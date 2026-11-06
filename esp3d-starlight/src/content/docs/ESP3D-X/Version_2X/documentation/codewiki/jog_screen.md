@@ -151,7 +151,7 @@ stateDiagram-v2
 | **JOG_SEQUENTIAL** | Jog − (single step on press) | Mode cycle | Jog + (single step on press) |
 | **JOG_CONTINUOUS** | Jog − (large distance on hold; stops on release) | Mode cycle | Jog + (large distance on hold; stops on release) |
 
-> **LVGL constraint**: Button press/release callbacks run on Core 1 inside the LVGL task. `startContinuousJog()` and `stopContinuousJog()` send GCode via `esp3dGcodeHandler` and must never block the LVGL thread. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the threading model.
+> **LVGL constraint**: Button press/release callbacks run on Core 1 inside the LVGL task. `startContinuousJog()` and `stopContinuousJog()` send GCode via `esp3dGcodeHandler` and must never block the LVGL thread. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the threading model.
 
 ---
 
@@ -361,7 +361,7 @@ Button layout adapts dynamically to the visible combination:
 
 ## Panel Component Integration
 
-The `PanelComponent` manages three encoder-navigable items. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the full `PanelComponent` contract.
+The `PanelComponent` manages three encoder-navigable items. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the full `PanelComponent` contract.
 
 | Item | LVGL object | Panel mode interaction | Encoder action |
 |---|---|---|---|
@@ -375,7 +375,7 @@ The `onPanelEvent()` unified callback handles all panel events and applies autom
 - Focusing `step_item_id` or `feedrate_item_id` while in **JOG_SEQUENTIAL** → auto-switch back to **NAVIGATION**.
 - `suppress_focus_event_` prevents re-entrancy during programmatic transitions.
 
-> **Touch-only boards** (`!ESP3D_HARDWARE_ENCODER_FEATURE`): the encoder is emulated when a panel item is active. `setEncoderEmulation(true)` remaps Button 1 to CW step and Button 2 to CCW step, swapping icons accordingly. See [input_emulation.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/input_emulation.md) for the full emulation architecture.
+> **Touch-only boards** (`!ESP3D_HARDWARE_ENCODER_FEATURE`): the encoder is emulated when a panel item is active. `setEncoderEmulation(true)` remaps Button 1 to CW step and Button 2 to CCW step, swapping icons accordingly. See [input_emulation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/input_emulation.md) for the full emulation architecture.
 
 ---
 
@@ -514,16 +514,16 @@ flowchart TD
 
 ## Related Documentation
 
-- [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — overall screen-based UI architecture, `GenericScreen`, `UIManager`, and LVGL threading model
-- [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — timer-safe transition patterns used by `cleanup_timer_cb` and `transition_timer_cb`
-- [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) — hardware encoder, 4-position switch, and virtual-button subsystem
-- [input_emulation.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/input_emulation.md) — encoder emulation for touch-only boards (Button 1/2 remapped to CW/CCW steps)
-- [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) — GCode pipeline, `purgeByRequestId`, and priority system used by jog and cancel commands
-- [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) — planner buffer flow control referenced by the progress bar
-- [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) — `ThemeStyles`, `applyButtonDefaultStyle`, and colour token constants used throughout this screen
+- [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — overall screen-based UI architecture, `GenericScreen`, `UIManager`, and LVGL threading model
+- [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — timer-safe transition patterns used by `cleanup_timer_cb` and `transition_timer_cb`
+- [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) — hardware encoder, 4-position switch, and virtual-button subsystem
+- [input_emulation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/input_emulation.md) — encoder emulation for touch-only boards (Button 1/2 remapped to CW/CCW steps)
+- [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) — GCode pipeline, `purgeByRequestId`, and priority system used by jog and cancel commands
+- [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) — planner buffer flow control referenced by the progress bar
+- [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) — `ThemeStyles`, `applyButtonDefaultStyle`, and colour token constants used throughout this screen
 
 
 ## Documents de conception (depot)
 
-- [jog_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/jog_screen.md)
-- [jog_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/jog_screen.md)
+- [jog_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/jog_screen.md)
+- [jog_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/jog_screen.md)

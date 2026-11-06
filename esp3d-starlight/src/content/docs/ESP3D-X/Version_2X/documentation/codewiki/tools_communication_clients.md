@@ -218,7 +218,7 @@ python tools/websocket/ws_transfer_test.py --host 192.168.1.100 --port 8282 uplo
 | `grblhal_telnet.py` | TCP (Telnet) | Tkinter | `ESP3DSocketClient` | `SOCKET_CLIENT_SERVICE` |
 | `ws_transfer_test.py` | WebSocket `/wsdata` | CLI | `ESP3DWebsocketClient` + `ESP3DWsDataService` | `WS_CLIENT_SERVICE` |
 
-> ⚠️ **Mutual exclusion:** The firmware's `cmake/sanity_check.cmake` forbids enabling both `SOCKET_CLIENT_SERVICE` and WebUI/SSDP services simultaneously. Bluetooth (BLE/SPP) and WiFi are also mutually exclusive on boards without PSRAM. See [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) before selecting a transport.
+> ⚠️ **Mutual exclusion:** The firmware's `cmake/sanity_check.cmake` forbids enabling both `SOCKET_CLIENT_SERVICE` and WebUI/SSDP services simultaneously. Bluetooth (BLE/SPP) and WiFi are also mutually exclusive on boards without PSRAM. See [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) before selecting a transport.
 
 ---
 
@@ -307,6 +307,6 @@ tools/
 
 - [Communication_Transports](Communication_Transports.md) — firmware implementations exercised by these tools
 - [Network_&_Web_Services](Network_and_Web_Services.md) — WebSocket server, HTTP, and mDNS services
-- [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) — general `tools/` directory guide (from `docs/guides/tools.md`)
-- [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) — WebSocket V1 binary protocol reference
+- [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) — general `tools/` directory guide (from `docs/guides/tools.md`)
+- [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) — WebSocket V1 binary protocol reference
 - [tools_build_scripts](tools_build_scripts.md) — build automation scripts (sibling module)

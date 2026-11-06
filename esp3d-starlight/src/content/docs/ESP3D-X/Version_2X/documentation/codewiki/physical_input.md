@@ -358,7 +358,7 @@ graph TD
     end
 ```
 
-> ⚠️ **LVGL thread safety:** All `*_read_cb` functions run on **Core 1** within the LVGL timer task. They must never block, must never perform dynamic allocation in the hot path, and must complete quickly. The LVGL task must remain responsive at all times — see [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for global LVGL constraints.
+> ⚠️ **LVGL thread safety:** All `*_read_cb` functions run on **Core 1** within the LVGL timer task. They must never block, must never perform dynamic allocation in the hot path, and must complete quickly. The LVGL task must remain responsive at all times — see [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for global LVGL constraints.
 
 ### Encoder: Adaptive Rate Limiting
 
@@ -460,7 +460,7 @@ Boards without physical inputs follow the same `board_init` pattern; `phy_*_conf
 | `phy_potentiometer` | ADC oneshot handle once at `configure` time | None |
 | `phy_switch` | None — static GPIO state only | None |
 
-**No dynamic allocation** occurs during normal operation (after `board_init` completes). The encoder ISR exclusively uses `xQueueSendFromISR` — the only safe FreeRTOS call from ISR context. All BSP read callbacks use only stack-allocated locals and `static` variables to avoid heap fragmentation. See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the platform-wide allocation policy.
+**No dynamic allocation** occurs during normal operation (after `board_init` completes). The encoder ISR exclusively uses `xQueueSendFromISR` — the only safe FreeRTOS call from ISR context. All BSP read callbacks use only stack-allocated locals and `static` variables to avoid heap fragmentation. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the platform-wide allocation policy.
 
 ---
 
@@ -483,9 +483,9 @@ graph LR
 - **ESP-IDF PCNT driver** — used exclusively by `phy_encoder` for hardware quadrature decoding.
 - **ESP-IDF ADC oneshot** — used exclusively by `phy_potentiometer`.
 - **FreeRTOS Queue** — bridges the PCNT ISR to `phy_encoder_read()` in task context.
-- **`esp3d_log`** — see [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) for macro usage and log levels.
+- **`esp3d_log`** — see [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) for macro usage and log levels.
 - **`activity_manager`** — called by BSP callbacks (not by drivers) to maintain display activity and detect wake-up cycles.
-- **LVGL** — input devices are registered by the BSP layer, not by the drivers themselves. See [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) and [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for how screens consume `control_event_t` payloads.
+- **LVGL** — input devices are registered by the BSP layer, not by the drivers themselves. See [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) and [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for how screens consume `control_event_t` payloads.
 
 ---
 
@@ -493,10 +493,10 @@ graph LR
 
 | Document | Topic |
 |---|---|
-| [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) | How LVGL input devices are consumed by UI screens |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Screen event-handling patterns and LVGL thread rules |
-| [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | How physical inputs trigger screen transitions |
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | SPI/RGB/i80 display drivers co-initialized in `board_init` |
-| [pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md) | GPIO pin assignments, schematics, and board layout |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 heap constraints and allocation rules |
-| [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) | Logging macro usage, levels, and debug workflow |
+| [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) | How LVGL input devices are consumed by UI screens |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Screen event-handling patterns and LVGL thread rules |
+| [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | How physical inputs trigger screen transitions |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI/RGB/i80 display drivers co-initialized in `board_init` |
+| [pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md) | GPIO pin assignments, schematics, and board layout |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 heap constraints and allocation rules |
+| [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) | Logging macro usage, levels, and debug workflow |

@@ -558,4 +558,4 @@ if (!files_screen_obj_instance || !files_screen_obj_instance->isValid()) {
 
 ## Documents de conception (depot)
 
-- [files_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/files_screen.md)
+- [files_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/files_screen.md)

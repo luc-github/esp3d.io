@@ -9,8 +9,8 @@ The `cnc_gcode_host_flow` module is the **CNC-specific flow control gate** for G
 **Read these first:**
 
 - [`gcode_host.md`](gcode_host.md) — central scheduler overview; layer table; dual-queue system; stream state machine
-- [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) — why the flow layer is split from the core at compile time; CMake selection; 3D printer future path; performance rules
-- [`gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) — host state machine detail; pause/abort semantics; ACK/timeout/keepalive; gate-yield livelock prevention
+- [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) — why the flow layer is split from the core at compile time; CMake selection; 3D printer future path; performance rules
+- [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) — host state machine detail; pause/abort semantics; ACK/timeout/keepalive; gate-yield livelock prevention
 
 ---
 
@@ -24,7 +24,7 @@ The `cnc_gcode_host_flow` module is the **CNC-specific flow control gate** for G
 - Updates the accounting on send (`gcodeHostFlowOnLineSent`), positive ack (`gcodeHostFlowOnAck`), and negative ack (`gcodeHostFlowOnNack`).
 - Provides a safe multi-task reset path (`gcodeHostFlowReset`) for purge and emergency stop.
 
-Urgent / realtime traffic (`ESP3DMessagePriority::high`) **never** calls this module — it goes directly through `_forwardUrgent()`. See [`esp3d_message_priority_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md).
+Urgent / realtime traffic (`ESP3DMessagePriority::high`) **never** calls this module — it goes directly through `_forwardUrgent()`. See [`esp3d_message_priority_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md).
 
 ---
 
@@ -126,7 +126,7 @@ flowchart TD
 | **RX window (hard)** | `s_inflight_bytes + wire_len` vs `getStreamRxBufferSize()` | grblHAL: 1024 B, FluidNC: 256 B. Does not depend on `\|Bf:\|` freshness. |
 | **RX bytes snapshot** | `wire_len` vs `getStreamRxBytesFree()` — from last `\|Bf:bytes\|` field | gate inactive until first status report |
 
-When blocked, `gcodeHostFlowCanSendLine()` returns `false` and the host saves the pending line per-stream (`_flow_pending_line` / `_flow_pending_cursor`) then yields back to `ready_to_read_cursor` — so queued scripts (e.g. the GRBL `?` poller that refreshes `|Bf:|`) can run and reopen the gate. See [`gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) §"Flow-gate yield".
+When blocked, `gcodeHostFlowCanSendLine()` returns `false` and the host saves the pending line per-stream (`_flow_pending_line` / `_flow_pending_cursor`) then yields back to `ready_to_read_cursor` — so queued scripts (e.g. the GRBL `?` poller that refreshes `|Bf:|`) can run and reopen the gate. See [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) §"Flow-gate yield".
 
 ---
 
@@ -303,7 +303,7 @@ All log calls use `esp3d_log` (standard verbose, always compiled). Logs remain v
 | `Flow reset` | On reset when `pending_ok > 0` | Previous `pending_ok` value |
 | `Flow error` | On `gcodeHostFlowOnError()` | Fixed string |
 
-To silence flow logs once streaming is validated, rename `esp3d_log(` → `esp3d_log_d(` inside `esp3d_gcode_host_flow.cpp` only. See [`esp3d_log_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md).
+To silence flow logs once streaming is validated, rename `esp3d_log(` → `esp3d_log_d(` inside `esp3d_gcode_host_flow.cpp` only. See [`esp3d_log_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md).
 
 ---
 
@@ -322,10 +322,10 @@ To silence flow logs once streaming is validated, rename `esp3d_log(` → `esp3d
 | Document | Relation |
 |---|---|
 | [`gcode_host.md`](gcode_host.md) | Full gcode_host module: scheduler, queue system, stream data structures, state machine |
-| [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Layer table, CMake selection, 3D printer future, performance rules |
-| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine detail, ACK/timeout/keepalive, gate-yield livelock fix, cursor rewind on resume |
+| [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Layer table, CMake selection, 3D printer future, performance rules |
+| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine detail, ACK/timeout/keepalive, gate-yield livelock fix, cursor rewind on resume |
 | [`cnc_fluidnc.md`](cnc_fluidnc.md) | FluidNC handler — `processStatus()`, `hasAck()`, `getStreamMaxInFlight()`, buffer cache |
 | [`cnc_grblhal.md`](cnc_grblhal.md) | grblHAL handler — same interface, different RX buffer size (1024 B) |
 | [`cnc_grbl.md`](cnc_grbl.md) | GRBL handler |
-| [`esp3d_message_priority_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) | Urgent bypass (`_forwardUrgent`) — why high-priority traffic never calls flow functions |
-| [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle; how `gcodeHostFlowReset()` fits into connection-loss recovery |
+| [`esp3d_message_priority_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) | Urgent bypass (`_forwardUrgent`) — why high-priority traffic never calls flow functions |
+| [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle; how `gcodeHostFlowReset()` fits into connection-loss recovery |

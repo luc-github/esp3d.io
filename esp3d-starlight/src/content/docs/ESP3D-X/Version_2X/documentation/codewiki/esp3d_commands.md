@@ -224,7 +224,7 @@ if (msg->authentication_level == ESP3DAuthenticationLevel::guest) {
 #endif
 ```
 
-See [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for how authentication levels are assigned per transport.
+See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for how authentication levels are assigned per transport.
 
 ---
 
@@ -283,7 +283,7 @@ Commands are grouped by functional area. Each group is compiled in or out via CM
 | `[ESP134]` | `SOCKET_CLIENT` or `WS_CLIENT` | Get / set connection timeout |
 | `[ESP135]` | `WS_CLIENT` | Get / set WebSocket path |
 
-See [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the transport lifecycle model.
+See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the transport lifecycle model.
 
 ### Timestamp `[ESP3D_TIMESTAMP_FEATURE]`
 
@@ -505,7 +505,7 @@ Each transport's RX handler runs in a single dedicated task, so origin-keyed sta
 
 Commands injected by the pendant UI (LVGL task) use `ESP3DMessagePriority::high` and are placed at the front of the TX queue via `addFrontTxData()`. Commands arriving from a remote terminal use normal priority and are appended to the back with `addTxData()`.
 
-See [esp3d_message_priority_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) for the full priority model.
+See [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) for the full priority model.
 
 ---
 
@@ -570,10 +570,10 @@ Build constraint rules are enforced in `cmake/sanity_check.cmake` — for exampl
 | Document | Content |
 |---|---|
 | [esp3d_core.md](esp3d_core.md) | `ESP3DClient`, `ESP3DMessage`, `ESP3DSettings`, `ESP3DX` — the core platform types this module builds on |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle, status codes, auth level assignment per transport |
-| [esp3d_message_priority_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) | High-priority vs. normal command queuing details |
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | How non-ESP messages (GCode) are forwarded by the command processor |
-| [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine for GCode streaming that runs alongside command dispatch |
-| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD access locking used by ESP740/ESP750 |
-| [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) | WebSocket command framing and the JSON protocol this module emits |
-| [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) | Full authentication service lifecycle |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle, status codes, auth level assignment per transport |
+| [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) | High-priority vs. normal command queuing details |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | How non-ESP messages (GCode) are forwarded by the command processor |
+| [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine for GCode streaming that runs alongside command dispatch |
+| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD access locking used by ESP740/ESP750 |
+| [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) | WebSocket command framing and the JSON protocol this module emits |
+| [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Full authentication service lifecycle |

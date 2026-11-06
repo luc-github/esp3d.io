@@ -650,4 +650,4 @@ graph TD
 | [`bsp_io_expanders.md`](bsp_io_expanders.md) | Dependency — TCA9554 expander on `hmi43v3` must be up before touch and display |
 | [`bsp_bus_drivers.md`](bsp_bus_drivers.md) | Dependency — I2C bus driver (`bus_i2c_init`) used by touch controller init |
 | [`bsp.md`](bsp.md) | Top-level BSP overview — full hardware abstraction layer map |
-| [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | Architecture reference — SPI vs RGB driver model, orientation math, `gfx.c` pixel conventions |
+| [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | Architecture reference — SPI vs RGB driver model, orientation math, `gfx.c` pixel conventions |

@@ -513,6 +513,6 @@ The `installer/` binaries are build outputs:
 | [pibot_pendant_v1_0_factory_app_main.md](pibot_pendant_v1_0_factory_app_main.md) | Embedded factory app that runs on the target; these tools flash and support it |
 | [pibot_pendant_v1_0_factory_app_display.md](pibot_pendant_v1_0_factory_app_display.md) | `gfx.c` / `ili9341.c` — consumes fonts from `generate_font.py`; produces `.raw` snapshots decoded by `snap2png.py` |
 | [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md) | Custom bootloader binary flashed by `flash_all.py --recovery` |
-| [Factory/factory_app_technical_doc.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/factory_app_technical_doc.md) | In-depth technical reference for the entire factory app system |
-| [guides/tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) | Project-wide host tools guide (WebSocket test, bridge, simulator, build scripts) |
-| [guides/board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | Build system context: partition table layout, binary paths, variant system |
+| [Factory/factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md) | In-depth technical reference for the entire factory app system |
+| [guides/tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | Project-wide host tools guide (WebSocket test, bridge, simulator, build scripts) |
+| [guides/board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | Build system context: partition table layout, binary paths, variant system |

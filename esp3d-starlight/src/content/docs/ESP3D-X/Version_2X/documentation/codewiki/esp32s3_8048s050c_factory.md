@@ -14,7 +14,7 @@ The `esp32s3_8048s050c_factory` module is the **recovery/factory partition appli
 
 This board has **no physical buttons, no buzzer, and no rotary encoder** in its default configuration — all three are defined as `GPIO_NUM_NC`. Navigation is entirely touch-based via three virtual on-screen buttons. The code is structurally identical to the reference implementation in [pibot_pendant_v1_0_factory_app.md](pibot_pendant_v1_0_factory_app.md) so it works unchanged if this board variant is ever populated with those physical parts.
 
-The factory app is entered exclusively via the software `[ESP444]FACTORY` trigger in the main firmware. Unlike boards such as `pibot_pendant_v1_0`, there is **no custom bootloader hook** because there is no physical button available to detect at boot time. See [`docs/Factory/factory_app_technical_doc.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/factory_app_technical_doc.md) for general factory-partition design context.
+The factory app is entered exclusively via the software `[ESP444]FACTORY` trigger in the main firmware. Unlike boards such as `pibot_pendant_v1_0`, there is **no custom bootloader hook** because there is no physical button available to detect at boot time. See [`docs/Factory/factory_app_technical_doc.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md) for general factory-partition design context.
 
 ---
 
@@ -499,7 +499,7 @@ Snapshots can be converted to PNG using `snap2png.py` from a board that ships th
 
 `FACTORY_LOG_LEVEL` is set at compile time by `ENABLE_FACTORY_DEBUG_LOG` in `Factory/CMakeLists.txt`. ESP-IDF internal logs emitted before `app_main()` (startup banner, partition scan, flash driver init) are silenced separately via `sdkconfig.prod_log`, applied by `cmake/targets.cmake` when debug logging is off — they cannot be gated at runtime because they fire before `app_main()` executes.
 
-See [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) for the main firmware logging patterns.
+See [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) for the main firmware logging patterns.
 
 ---
 

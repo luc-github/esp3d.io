@@ -584,9 +584,9 @@ graph TB
 - [screen_base_infrastructure](screen_base_infrastructure.md) — `ListMenuScreen`, `GenericScreen`, `ListMenuComponent`, `VirtualButtonsComponent`
 - [modal_dialog_screens](modal_dialog_screens.md) — `inputScreen` (password / PIN entry) and `messageBoxScreen` (error dialogs)
 - [connection_status_screen](connection_status_screen.md) — Post-WiFi-connect status screen with connecting spinner and auth-fail retry
-- [screens_architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — Overall screen system design and `UIManager`
-- [screen_transitions_flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — Safe timer-based transition pattern (`ESP3D_TRANSITION_START`, `ESP3D_CLEANUP_TIMER_BODY`)
-- [connection_management](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — Transport lifecycle, radio modes, and connection states
-- [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — WiFi vs BT build exclusions and RAM budgets
+- [screens_architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — Overall screen system design and `UIManager`
+- [screen_transitions_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — Safe timer-based transition pattern (`ESP3D_TRANSITION_START`, `ESP3D_CLEANUP_TIMER_BODY`)
+- [connection_management](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — Transport lifecycle, radio modes, and connection states
+- [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — WiFi vs BT build exclusions and RAM budgets
 - [`docs/features/mdns.md`](mdns.md) — mDNS registered services (relevant for `serverScanScreen`)
-- [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — Heap fragmentation, WiFi vs BT RAM allocation
+- [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — Heap fragmentation, WiFi vs BT RAM allocation

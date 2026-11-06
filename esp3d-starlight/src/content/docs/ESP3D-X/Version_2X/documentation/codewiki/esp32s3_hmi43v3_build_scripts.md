@@ -515,7 +515,7 @@ boards/esp32s3_hmi43v3/Factory/installer/
 
 All other options in `ROOT_CMAKE_OPTIONS` are forced to `OFF` by `make_variant_args()` to prevent any residual CMakeCache state from affecting the output.
 
-For the full list of options and their interactions (sanity checks, mutual exclusions), see [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md).
+For the full list of options and their interactions (sanity checks, mutual exclusions), see [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md).
 
 ---
 
@@ -551,7 +551,7 @@ TARGET_FW_FLUIDNC=ON           →    "fluidnc"
 combined                       →    "8mb_wifi_fluidnc"
 ```
 
-For full details on the UI resources system, partition binary format, and the `ui_resources_kit/`, see [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+For full details on the UI resources system, partition binary format, and the `ui_resources_kit/`, see [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 ---
 
@@ -648,8 +648,8 @@ python tools/build_scripts/build_mgr.py --board esp32s3_hmi43v3 --jobs=4
 | [esp32s3_hmi43v3_bsp.md](esp32s3_hmi43v3_bsp.md) | Runtime BSP: `board_init()`, LVGL setup, i80 flush callback — built by the firmware variants defined here |
 | [esp32s3_hmi43v3_factory_app.md](esp32s3_hmi43v3_factory_app.md) | Factory recovery app built by `factory_8mb`; provides bootloader and partition binaries required by all regular variants |
 | [tools_build_scripts.md](tools_build_scripts.md) | Shared build tools: `build_mgr.py` (multi-board orchestrator), `generate_resources.py` (UI partition generator), `package_user_resources_kit.py` (kit assembler), `flash_mgr.py` (flash map generator) |
-| [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | UI resources partition: binary format, `esp3d_ui_offsets.h` API, resource variant naming, board-specific overrides |
-| [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | Board-level build conventions, CMake option interactions, and sanity checks shared across all BSPs |
+| [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | UI resources partition: binary format, `esp3d_ui_offsets.h` API, resource variant naming, board-specific overrides |
+| [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | Board-level build conventions, CMake option interactions, and sanity checks shared across all BSPs |
 | [esp32s3_bzm_tft35_gt911_build_scripts.md](esp32s3_bzm_tft35_gt911_build_scripts.md) | Sibling board build scripts — same three-file pattern, different display (SPI ST7796 + GT911 touch) |
 | [pibot_pendant_v1_0_build_scripts.md](pibot_pendant_v1_0_build_scripts.md) | Sibling board build scripts — same three-file pattern, pendant hardware with ILI9341 |
 | [esp32s3_8048s070c_build_scripts.md](esp32s3_8048s070c_build_scripts.md) | Sibling board build scripts — RGB panel (ST7262), larger 7″ display |

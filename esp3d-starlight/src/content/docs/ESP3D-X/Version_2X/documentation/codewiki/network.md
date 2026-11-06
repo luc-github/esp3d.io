@@ -178,7 +178,7 @@ stateDiagram-v2
 | `wifi_ap_limited` | 6 | WiFi AP with limited functionality |
 | `none` | 7 | Radio initialised but idle |
 
-> ⚠️ **Mutual exclusion:** WiFi and Bluetooth cannot run simultaneously on this hardware (no PSRAM). `cmake/sanity_check.cmake` enforces this at build time. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+> ⚠️ **Mutual exclusion:** WiFi and Bluetooth cannot run simultaneously on this hardware (no PSRAM). `cmake/sanity_check.cmake` enforces this at build time. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 #### Key Methods
 
@@ -471,7 +471,7 @@ struct ESP3DWebSocketInfos {
 };
 ```
 
-For the full binary protocol specification, see [`docs/architecture/websockets_protocol.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md).
+For the full binary protocol specification, see [`docs/architecture/websockets_protocol.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md).
 
 ---
 
@@ -519,7 +519,7 @@ Implements UPnP Simple Service Discovery Protocol. Responds to M-SEARCH multicas
 
 The SSDP task is configured via `ssdp_config_t` with fields for UPnP UUID, friendly name, model, manufacturer, presentation URL, and service descriptions.
 
-> ⚠️ **Build constraint:** `SSDP_SERVICE` is **forbidden** when `SOCKET_CLIENT_SERVICE` is ON. See `cmake/sanity_check.cmake` and [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+> ⚠️ **Build constraint:** `SSDP_SERVICE` is **forbidden** when `SOCKET_CLIENT_SERVICE` is ON. See `cmake/sanity_check.cmake` and [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ---
 
@@ -559,7 +559,7 @@ flowchart TD
 
 Sessions are protected by `pthread_mutex_t _sessions_mutex` because the list is accessed concurrently from httpd worker threads, the socket server task, the WebSocket service, and `handle()`.
 
-For detailed authentication flows, see [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md).
+For detailed authentication flows, see [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md).
 
 ---
 
@@ -603,7 +603,7 @@ sequenceDiagram
 
 Auto-notification on connect is controlled by `_autonotification` flag, settable via HTTP command handler.
 
-For architecture details, see [`docs/architecture/notifications_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/notifications_system.md).
+For architecture details, see [`docs/architecture/notifications_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md).
 
 ---
 
@@ -676,8 +676,8 @@ sequenceDiagram
 ```
 
 For the full GCode host state machine and flow control details, see:
-- [`docs/architecture/gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md)
-- [`docs/architecture/gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md)
+- [`docs/architecture/gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md)
+- [`docs/architecture/gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md)
 
 ### Network Service Startup Sequence
 
@@ -786,7 +786,7 @@ The network module is entirely feature-gated. Options are set in `CMakeLists.txt
 | Bluetooth CNC | OFF | OFF | OFF | OFF |
 
 > 🔴 `sanity_check.cmake` aborts the build if forbidden combinations are detected.  
-> Full compatibility table: [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+> Full compatibility table: [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ### Memory Budget
 
@@ -799,7 +799,7 @@ WiFi requires approximately **~200 KB DRAM** at runtime, leaving very little for
 | WiFi + HTTP + WebSocket + mDNS | < 50 KB |
 
 Always verify `esp_get_minimum_free_heap_size()` in the boot logs after enabling new services.  
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the full fragmentation playbook, especially the *Serial CNC + WiFi remote — fragmentation playbook* subsection.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the full fragmentation playbook, especially the *Serial CNC + WiFi remote — fragmentation playbook* subsection.
 
 ---
 
@@ -811,13 +811,13 @@ See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pi
 | [CNC Firmware Integration](CNC_Firmware_Integration.md) | GCode host service, flow control, firmware-specific parsers |
 | [Core Platform & Infrastructure](Core_Platform_and_Infrastructure.md) | ESP3DValues, ESP3DSettings, ESP3DCommands |
 | [UI Framework & Screens](UI_Framework_and_Screens.md) | UIManager, screen transitions, WiFi/BT/server scan screens |
-| [`docs/architecture/connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Connection lifecycle and shared init sequence across transports |
-| [`docs/architecture/websockets_protocol.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) | WebSocket V1 binary protocol reference |
-| [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) | Session auth detailed lifecycle |
-| [`docs/architecture/notifications_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/notifications_system.md) | Notifications service architecture |
+| [`docs/architecture/connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Connection lifecycle and shared init sequence across transports |
+| [`docs/architecture/websockets_protocol.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) | WebSocket V1 binary protocol reference |
+| [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Session auth detailed lifecycle |
+| [`docs/architecture/notifications_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md) | Notifications service architecture |
 | [`docs/architecture/socket_client.md`](architecture/socket_client.md) | TCP socket client implementation details |
-| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/BT/CNC usage model, net "tickets" |
+| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/BT/CNC usage model, net "tickets" |
 | [`docs/features/mdns.md`](features/mdns.md) | mDNS registered services and `_device-info._tcp` TXT record reference |
-| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, WiFi vs BT RAM budgets |
-| [`docs/guides/https_tls_setup.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/https_tls_setup.md) | TLS certificate setup for HTTPS |
-| [`docs/guides/tools.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) | WebSocket test client, serial bridge, BT client tools |
+| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, WiFi vs BT RAM budgets |
+| [`docs/guides/https_tls_setup.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/https_tls_setup.md) | TLS certificate setup for HTTPS |
+| [`docs/guides/tools.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | WebSocket test client, serial bridge, BT client tools |

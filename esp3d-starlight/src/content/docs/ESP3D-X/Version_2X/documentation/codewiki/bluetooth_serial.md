@@ -616,7 +616,7 @@ if (!buf) {
 }
 ```
 
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the general fragmentation playbook.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the general fragmentation playbook.
 
 ---
 
@@ -645,7 +645,7 @@ graph TD
 - **BT Serial + Socket Client:** Socket Client requires WiFi, which is incompatible with BT.
 - **Memory reclaimed at `begin()`:** releasing BLE mode RAM is the prerequisite that makes the Classic BT stack fit in available DRAM.
 
-Refer to [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full feature compatibility matrix and resource ticket accounting.
+Refer to [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full feature compatibility matrix and resource ticket accounting.
 
 ---
 
@@ -659,6 +659,6 @@ Refer to [`docs/features/feature_resource_matrix.md`](https://github.com/luc-git
 | [`Core_Platform_&_Infrastructure`](Core_Platform_and_Infrastructure.md) | `ESP3DClient` base class, `ESP3DMessage`, `ESP3DSettings`, `ESP3DValues` |
 | [`CNC_Firmware_Integration`](CNC_Firmware_Integration.md) | `esp3dGcodeHandler.getInitCommand()` and `resetStartupCommandsSent()` used by `sendInitCommand()` |
 | [`UI_Framework_&_Screens`](UI_Framework_and_Screens.md) | `scan_bt_screen` (device picker), `settings_list_screen` (PIN/address), `connection_status_screen` (live status) |
-| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | BT vs. WiFi resource trade-offs and feature flag combinations |
-| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance for BT mode (~10 KB available heap) |
-| [`docs/architecture/connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Shared initialization sequence and `"U"/"T"/"C"/"?"` status model across all transports |
+| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | BT vs. WiFi resource trade-offs and feature flag combinations |
+| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance for BT mode (~10 KB available heap) |
+| [`docs/architecture/connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Shared initialization sequence and `"U"/"T"/"C"/"?"` status model across all transports |

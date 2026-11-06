@@ -557,7 +557,7 @@ logical names this module references:
 | `buzzer.c` | `BUZZER_PIN` | GPIO push-pull output |
 
 > For authoritative pin values and the board schematic see
-> [`docs/hardware/pibot-cnc-pendant-hardware-documentation.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md).
+> [`docs/hardware/pibot-cnc-pendant-hardware-documentation.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md).
 
 ---
 

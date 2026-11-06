@@ -158,7 +158,7 @@ graph TD
 - **[Storage & Configuration — Config File](config_file.md)** — INI parsing and `.ok` file generation (with secret scrambling) are delegated entirely to `ESP3DConfigFile`.
 - **[Core Platform — Settings](config_file.md)** — Setting validation and NVS writes go through `ESP3DSettings`.
 - **[UI Framework — Screens](common_screens.md)** — The update screen subscribes to `ESP3DValuesIndex::update_progress` and `update_status` to render the progress bar and status text in real time.
-- **[UI Framework — Resources](ui_core.md)** — `esp3d_resources_patch_sd()` applies individual binary/font patches to the `ui_resources` partition. See also [UI Resources — Development Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+- **[UI Framework — Resources](ui_core.md)** — `esp3d_resources_patch_sd()` applies individual binary/font patches to the `ui_resources` partition. See also [UI Resources — Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 ---
 
@@ -256,7 +256,7 @@ sequenceDiagram
     SVC->>IDF: esp_restart()
 ```
 
-For details on the binary format validated by this header check, see [UI Resources — Development Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+For details on the binary format validated by this header check, see [UI Resources — Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 ---
 
@@ -460,7 +460,7 @@ The update service is conditionally compiled based on `CMakeLists.txt` feature o
 - `std::string` is used only for file-suffix collision avoidance in `renameToOk()` / `renameToBad()`, which run after the main flash write — not in the hot path.  
 - All `malloc()` calls are guarded; a `nullptr` result produces a logged error and returns `false` immediately.  
 
-For general memory budget guidance see [ESP32 Memory Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+For general memory budget guidance see [ESP32 Memory Constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -471,8 +471,8 @@ For general memory budget guidance see [ESP32 Memory Constraints](https://github
 - [Core Platform — Settings](config_file.md)
 - [UI Framework — Core](ui_core.md)
 - [UI Framework — Common Screens](common_screens.md)
-- [Features — OTA Update](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/update_ota.md)
-- [UI Resources — Development Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md)
-- [UI Resources Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md)
-- [Board Build Guidelines](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md)
-- [ESP32 Memory Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)
+- [Features — OTA Update](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/update_ota.md)
+- [UI Resources — Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)
+- [UI Resources Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md)
+- [Board Build Guidelines](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md)
+- [ESP32 Memory Constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)

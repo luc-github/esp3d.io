@@ -6,7 +6,7 @@ title: "cnc_fluidnc"
 
 ## Introduction
 
-`cnc_fluidnc` is the **FluidNC-specific CNC firmware integration layer**. It implements `ESP3DGCodeHandlerService` — the single point of contact between the generic [gcode_host](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) core and the FluidNC firmware protocol.
+`cnc_fluidnc` is the **FluidNC-specific CNC firmware integration layer**. It implements `ESP3DGCodeHandlerService` — the single point of contact between the generic [gcode_host](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) core and the FluidNC firmware protocol.
 
 Its responsibilities are:
 
@@ -15,7 +15,7 @@ Its responsibilities are:
 - Managing a 6-phase startup sequence (polling interval, planner block size, report mask, SD card probe, parser state, initial status query).
 - Scheduling per-axis homing-capability queries (`$/axes/x/homing/cycle`, `$/axes/x/homing/allow_single_axis`) one command per UI tick to avoid flooding the transport.
 - Maintaining a thread-safe message history ring buffer for `[MSG:ERR:]` and `[MSG:INFO:]` firmware messages consumed by the [firmware_status_screen](firmware_status.md).
-- Providing flow-control parameters (`planner_blocks_free`, `rx_bytes_free`, `max_in_flight`) consumed by [cnc_gcode_host_flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) on every TX gate check.
+- Providing flow-control parameters (`planner_blocks_free`, `rx_bytes_free`, `max_in_flight`) consumed by [cnc_gcode_host_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) on every TX gate check.
 
 **Source files:**
 - `main/target/cnc/fluidnc/esp3d_gcode_handler_service.h`
@@ -27,7 +27,7 @@ Its responsibilities are:
 
 ## Architecture Overview
 
-`cnc_fluidnc` sits between the generic [gcode_host](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) core and the FluidNC firmware, translating in both directions. It is selected at **compile time** via CMake — exactly one CNC handler is compiled per firmware target.
+`cnc_fluidnc` sits between the generic [gcode_host](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) core and the FluidNC firmware, translating in both directions. It is selected at **compile time** via CMake — exactly one CNC handler is compiled per firmware target.
 
 ```mermaid
 graph TD
@@ -445,7 +445,7 @@ flowchart TD
 
 ## Flow Control Interface
 
-The [cnc_gcode_host_flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) module calls the following methods on every TX gate check. They must return cached integers — no string parsing is allowed on the hot path.
+The [cnc_gcode_host_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) module calls the following methods on every TX gate check. They must return cached integers — no string parsing is allowed on the hot path.
 
 | Method | Returns | Updated by |
 |---|---|---|
@@ -614,8 +614,8 @@ The handler interface is identical across all three CNC targets. Firmware-specif
 
 | Dependency | Role |
 |---|---|
-| [gcode_host](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Calls `getType()`, `processCommand()`, `hasAck()`, `sendStartupCommands()`, flow-control getters |
-| [cnc_gcode_host_flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Reads `_stream_planner_blocks` / `_stream_rx_bytes` for TX gating |
+| [gcode_host](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Calls `getType()`, `processCommand()`, `hasAck()`, `sendStartupCommands()`, flow-control getters |
+| [cnc_gcode_host_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Reads `_stream_planner_blocks` / `_stream_rx_bytes` for TX gating |
 | [ESP3DValues](values.md) | Observable value system — receives all parsed firmware state |
 | [ESP3DCommands](esp3d_core.md) | `canSendData()` guard; `dispatch()` for outgoing messages |
 | [ESP3DSettings](esp3d_core.md) | Reads `esp3d_polling_interval` and `esp3d_files_extensions` from NVS |
@@ -637,4 +637,4 @@ The handler interface is identical across all three CNC targets. Firmware-specif
 
 ## Documents de conception (depot)
 
-- [pibot_fluidnc_connection_comparison](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/pibot_fluidnc_connection_comparison.md)
+- [pibot_fluidnc_connection_comparison](https://github.com/luc-github/ESP3D-X/blob/main/docs/pibot_fluidnc_connection_comparison.md)

@@ -59,6 +59,8 @@ the admin password if authentication is enabled
 * `status` status of command, should be `ok`
 * `data` content of response, where each status is a key/value pair of id/value
 
+On boards built with `USB_CDC_CLIENT_FEATURE`, a `usb_cdc` entry is added after `serial`, with value `ON (connected)`, `ON (not connected)` or `OFF`, see [[ESP935]](../esp935/).
+
  - plain text format
 
 ```Text

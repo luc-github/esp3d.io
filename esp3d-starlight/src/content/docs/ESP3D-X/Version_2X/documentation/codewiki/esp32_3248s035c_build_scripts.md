@@ -117,7 +117,7 @@ graph TD
 | `4mb_wifi_grblhal` | 4 MB | WiFi + Serial | grblHAL | ✓ | ✓ | — |
 | `factory_4mb` *(special)* | 4 MB | — | Factory App | — | — | — |
 
-> **Note:** `SOCKET_CLIENT_SERVICE=ON` is used for WiFi CNC control (TCP socket to the machine). `WEBUI_SERVER` and `WS_SERVER_SERVICE` are intentionally OFF — the WiFi radio is dedicated to the CNC link. See the [feature resource matrix](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the rationale.
+> **Note:** `SOCKET_CLIENT_SERVICE=ON` is used for WiFi CNC control (TCP socket to the machine). `WEBUI_SERVER` and `WS_SERVER_SERVICE` are intentionally OFF — the WiFi radio is dedicated to the CNC link. See the [feature resource matrix](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the rationale.
 
 ### 3.3 `make_variant_args()` — Flag Generation
 

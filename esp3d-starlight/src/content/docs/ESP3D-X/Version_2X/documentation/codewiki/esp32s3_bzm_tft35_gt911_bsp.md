@@ -644,4 +644,4 @@ Refer to:
 | ESP32 3248S035R BSP | [esp32_3248s035r_bsp](esp32_3248s035r_bsp.md) | Similar SPI + ST7796 board with resistive touch (XPT2046) |
 | ESP32S3 4827S043C BSP | [esp32s3_4827s043c_bsp](esp32s3_4827s043c_bsp.md) | Similar ESP32-S3 board with RGB parallel display and FT5x06 touch |
 | Factory documentation | [docs/Factory](docs/Factory/) | Factory app architecture and OTA bootloader |
-| Display drivers architecture | [docs/architecture/display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | SPI vs RGB panel driver patterns |
+| Display drivers architecture | [docs/architecture/display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI vs RGB panel driver patterns |

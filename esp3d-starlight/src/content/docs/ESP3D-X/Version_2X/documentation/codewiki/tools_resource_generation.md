@@ -11,7 +11,7 @@ three categories of UI assets consumed by the firmware at runtime: **fonts**,
 These scripts run on a host PC, not on the ESP32. They produce binary artefacts
 that are either flashed inside the `ui_resources` partition or deployed via the
 SD-card update workflow documented in
-[`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+[`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 ---
 
@@ -125,8 +125,8 @@ graph TD
 
 Produce `.fnt` binary blobs that are registered in the `ui_resources`
 partition and loaded at runtime by `esp3d_resources.cpp`.
-See [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the blob format specification and
-[ui_resources_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) for the end-to-end workflow.
+See [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the blob format specification and
+[ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) for the end-to-end workflow.
 
 Both tools share the same output format via the shared library pair from
 [tools_build_scripts.md](tools_build_scripts.md):
@@ -575,9 +575,9 @@ python audit_translations.py -e unused.csv         # export unused IDs to CSV
 
 | Document | Topic |
 |----------|-------|
-| [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | `.fnt` / `.bin` binary blob format, `ui_resources` partition layout, full build pipeline |
-| [ui_resources_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) | End-to-end guide: add/modify icons and fonts, regenerate and flash the partition |
+| [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `.fnt` / `.bin` binary blob format, `ui_resources` partition layout, full build pipeline |
+| [ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) | End-to-end guide: add/modify icons and fonts, regenerate and flash the partition |
 | [tools_build_scripts.md](tools_build_scripts.md) | `generate_resources.py`, `resources_config.py`, `package_user_resources_kit.py` |
-| [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) | Colour token system (separate resource type in the same partition) |
-| [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) | LVGL style system; where generated icons and fonts are applied |
+| [theme_palette.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) | Colour token system (separate resource type in the same partition) |
+| [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) | LVGL style system; where generated icons and fonts are applied |
 | [Core_Platform_&_Infrastructure.md](Core_Platform_and_Infrastructure.md) | `ESP3DTranslationService` runtime (language pack consumer) |

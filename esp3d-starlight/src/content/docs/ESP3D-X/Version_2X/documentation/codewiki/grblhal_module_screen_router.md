@@ -254,7 +254,7 @@ The `output_selection` screen is included when **any** of the following flags ar
 - `ESP3D_WIFI_FEATURE`
 - `ESP3D_UART_EXT_FEATURE`
 
-> **Memory note:** On ESP32 with Bluetooth active, available heap can drop to ~10 KB. Feature flags that disable unused services reduce both binary size and runtime heap footprint. See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+> **Memory note:** On ESP32 with Bluetooth active, available heap can drop to ~10 KB. Feature flags that disable unused services reduce both binary size and runtime heap footprint. See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -305,7 +305,7 @@ sequenceDiagram
 ```
 
 > **LVGL threading constraint:** `createScreen()` **must** be called from the LVGL task (Core 1). Screen objects must never be created or destroyed from ISRs, FreeRTOS tasks on Core 0, or inside LVGL event callbacks. Use `lv_timer_create()` for deferred transitions.
-> See [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) for the transition timer pattern.
+> See [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the transition timer pattern.
 
 ---
 
@@ -371,7 +371,7 @@ The router itself does not interact with `UIManager` directly. The `create()` fu
        break;
    #endif
    ```
-5. **Implement `myNewScreen::create()`** following the transition-timer and LVGL lifecycle patterns documented in [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md).
+5. **Implement `myNewScreen::create()`** following the transition-timer and LVGL lifecycle patterns documented in [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ### Invariants
 
@@ -391,6 +391,6 @@ The router itself does not interact with `UIManager` directly. The `create()` fu
 - Use `lv_obj_del_async()` (not `lv_obj_del()`) when deleting a screen from an event context.
 - Apply change detection before `lv_obj_*` calls to avoid unnecessary redraws.
 
-> Full transition rules: [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md)
-> Screen architecture overview: [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)
-> Logging guide: [`docs/guides/esp3d_log_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md)
+> Full transition rules: [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)
+> Screen architecture overview: [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
+> Logging guide: [`docs/guides/esp3d_log_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md)

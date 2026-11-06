@@ -242,5 +242,5 @@ flowchart TD
 - [Common Screens](common_screens.md) — `inputScreen`, `messageBoxScreen`, `languagesScreen`, `baudrateScreen`
 - [CNC Shared Screens](cnc_shared.md) — sibling screens: main, jog, status, macros, firmware status
 - [Core Platform](esp3d_core.md) — `ESP3DSettings`, `ESP3DValues`, `UIManager`
-- [docs/architecture/screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — screen system architecture
-- [docs/architecture/screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — transition safety patterns
+- [docs/architecture/screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — screen system architecture
+- [docs/architecture/screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — transition safety patterns

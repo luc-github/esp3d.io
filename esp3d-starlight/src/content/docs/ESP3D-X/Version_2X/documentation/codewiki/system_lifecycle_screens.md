@@ -329,4 +329,4 @@ The update executes on Core 0 (the boot task), while all LVGL object mutations m
 
 ## Documents de conception (depot)
 
-- [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)
+- [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)

@@ -202,7 +202,7 @@ sequenceDiagram
     CSC->>LVGL: createScreen(connection_status)
 ```
 
-**Thread-safety note:** `static_on_status_update` is invoked from `ESP3DValues::handle()`, which runs on the LVGL task (Core 1). All subsequent LVGL calls inside the callback are therefore safe without additional locking. The timer-based screen transition (`open_status_screen_cb`) defers the screen creation to the next LVGL tick — this matches the safe screen-transition pattern mandated in [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md).
+**Thread-safety note:** `static_on_status_update` is invoked from `ESP3DValues::handle()`, which runs on the LVGL task (Core 1). All subsequent LVGL calls inside the callback are therefore safe without additional locking. The timer-based screen transition (`open_status_screen_cb`) defers the screen creation to the next LVGL tick — this matches the safe screen-transition pattern mandated in [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ---
 

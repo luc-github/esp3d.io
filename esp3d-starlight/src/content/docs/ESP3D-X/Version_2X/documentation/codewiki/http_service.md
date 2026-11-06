@@ -10,7 +10,7 @@ The HTTP service module (`main/modules/http/`) is the primary remote-access gate
 
 The module is **network-dependent**: it is started by [`ESP3DNetworkServices`](network.md) only after the WiFi stack is ready, and it shuts down cleanly when the network goes away. It is **conditionally compiled**: most subsystems (HTTPS, SD card, WebDAV, WebSocket, authentication, PSRAM cache, camera, SSDP) are gated behind `CMakeLists.txt` feature flags that are validated by `cmake/sanity_check.cmake`.
 
-> ⚠️ **SKU constraint** — The HTTP service and `SOCKET_CLIENT_SERVICE` are mutually exclusive in the default build (CNC-over-WiFi TCP blocks WebUI). See `cmake/sanity_check.cmake` and [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+> ⚠️ **SKU constraint** — The HTTP service and `SOCKET_CLIENT_SERVICE` are mutually exclusive in the default build (CNC-over-WiFi TCP blocks WebUI). See `cmake/sanity_check.cmake` and [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ---
 
@@ -380,7 +380,7 @@ flowchart TD
 
 ## PSRAM WebUI Cache (`ESP3DWebUiPsramCache`)
 
-Active only when `ESP3D_PSRAM_FEATURE` is defined. Preloads read-mostly WebUI assets from flash into SPIRAM at HTTP service startup so they can be served without touching the flash bus while a G-code stream is running (see [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md)).
+Active only when `ESP3D_PSRAM_FEATURE` is defined. Preloads read-mostly WebUI assets from flash into SPIRAM at HTTP service startup so they can be served without touching the flash bus while a G-code stream is running (see [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md)).
 
 ### Cached Asset Patterns
 
@@ -693,7 +693,7 @@ Both constraints are enforced at compile time with `#error` directives.
 
 ## Memory Considerations
 
-> See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the full fragmentation playbook.
+> See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the full fragmentation playbook.
 
 | Resource | Size / Allocation strategy |
 |----------|---------------------------|
@@ -722,5 +722,5 @@ Both constraints are enforced at compile time with `#error` directives.
 
 ## Documents de conception (depot)
 
-- [webdav](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/webdav.md)
-- [compression-support](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/compression-support.md)
+- [webdav](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/webdav.md)
+- [compression-support](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/compression-support.md)

@@ -301,7 +301,7 @@ Running on the ESP32's constrained heap requires explicit defensive coding throu
 | LVGL object deletion inside event callback | Screen follows the timer-based destruction pattern — objects are deleted only via `cleanup_timer_cb` / `transition_timer_cb`, never directly inside event handlers |
 | `std::string` in `saveToFile()` | Section headers use `snprintf` into a fixed `char[32]` buffer; path/desc lines are `std::string` but the write loop breaks immediately on `fwrite` failure |
 
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for general heap management guidance applicable to this module.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for general heap management guidance applicable to this module.
 
 ---
 
@@ -334,4 +334,4 @@ See [UI_Framework_&_Screens.md](UI_Framework_and_Screens.md) for the broader LVG
 
 ## Documents de conception (depot)
 
-- [macros_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/macros_screen.md)
+- [macros_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/macros_screen.md)

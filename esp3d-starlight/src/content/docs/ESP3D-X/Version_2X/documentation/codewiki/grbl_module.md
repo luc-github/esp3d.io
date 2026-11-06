@@ -272,4 +272,4 @@ sequenceDiagram
 
 ## Documents de conception (depot)
 
-- [fluidnc](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/)
+- [fluidnc](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/)

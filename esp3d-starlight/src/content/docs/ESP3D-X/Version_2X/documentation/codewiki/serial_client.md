@@ -10,7 +10,7 @@ The **Serial Client** module (`main/modules/serial/`) implements the UART-based 
 
 The module provides a full-duplex, line-oriented UART channel, a bidirectional message queue (using the shared `ESP3DClient` infrastructure), an automatic connection handshake, a periodic ping/inactivity-timeout mechanism, and run-time controls for baud-rate change and RX/TX pin swap.
 
-> **Build-model note:** Only one CNC transport is active at a time. When `SOCKET_CLIENT_SERVICE` is OFF (the default), serial is the CNC link. See [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the full transport-selection model and the [feature resource matrix](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for memory constraints.
+> **Build-model note:** Only one CNC transport is active at a time. When `SOCKET_CLIENT_SERVICE` is OFF (the default), serial is the CNC link. See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full transport-selection model and the [feature resource matrix](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for memory constraints.
 
 ---
 
@@ -477,7 +477,7 @@ graph LR
 - Buffers are `free()`'d in `end()` before the function returns.
 - `rx_buffer_size` comes from `UART_RX_BUFFER_SIZE * 2` (board config); the UART driver ring-buffer is doubled again (`rx_buffer_size * 2`) for driver headroom.
 - TX queue max is 4 KB so the full `[ESP0]` help output (~2700 bytes) fits in one pass. At 115 200 baud the UART drains ~115 bytes per 10 ms tick; a 1 KB limit causes livelock where each drain cycle frees less than the next entry adds.
-- See [`esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for heap, fragmentation, and WiFi-vs-BT RAM trade-offs that affect sizing decisions.
+- See [`esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for heap, fragmentation, and WiFi-vs-BT RAM trade-offs that affect sizing decisions.
 
 ---
 

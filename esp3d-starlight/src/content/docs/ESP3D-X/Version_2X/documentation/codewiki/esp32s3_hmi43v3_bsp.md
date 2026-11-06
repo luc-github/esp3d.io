@@ -509,7 +509,7 @@ flowchart TD
 6. Package the `ui_resources_kit/` for end-user SD-card updates (non-fatal if it fails).
 7. Write the flash address map.
 
-See [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) for the full cross-board build workflow and [`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the `ui_resources` partition format.
+See [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) for the full cross-board build workflow and [`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the `ui_resources` partition format.
 
 ---
 
@@ -577,7 +577,7 @@ graph TD
 
 **Key difference from the main BSP**: the factory `rm68120_flush_ready_cb` is `IRAM_ATTR` and posts to a FreeRTOS semaphore from ISR context (`xSemaphoreGiveFromISR` + `portYIELD_FROM_ISR`). This synchronous semaphore-wait pattern is appropriate for the single-purpose factory app but is incompatible with the LVGL async pipeline used in the main firmware.
 
-See [`docs/Factory/`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/) for factory app architecture details shared across all boards.
+See [`docs/Factory/`](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/) for factory app architecture details shared across all boards.
 
 ---
 
@@ -647,4 +647,4 @@ All board-specific constants are defined in `board_config.h` and `tasks_def.h`. 
 
 ---
 
-*For the general display driver architecture (SPI vs I80 vs RGB-parallel), see [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md). For memory constraints relevant to DMA buffer sizing, see [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).*
+*For the general display driver architecture (SPI vs I80 vs RGB-parallel), see [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md). For memory constraints relevant to DMA buffer sizing, see [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).*

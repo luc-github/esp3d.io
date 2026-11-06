@@ -303,7 +303,7 @@ All pin assignments and display geometry are resolved at compile time from `hw_c
 | `FONT_HEIGHT` | Character cell height in pixels (16) |
 | `FONT_BYTES_PER_ROW` | Bytes per glyph row in the `font8x16` bitmap |
 
-For the complete hardware schematic and pin mapping, see the [PiBot CNC Pendant Hardware Documentation](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md).
+For the complete hardware schematic and pin mapping, see the [PiBot CNC Pendant Hardware Documentation](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md).
 
 ---
 
@@ -370,4 +370,4 @@ graph TB
 | [`display_spi_drivers`](display_drivers_spi.md) | Parallel implementation — the main firmware uses the shared ESP LCD panel-API ILI9341 driver; the factory app uses its own lean version without LVGL dependency |
 | [`pibot_pendant_v1_0_bsp`](pibot_pendant_v1_0_bsp.md) | BSP layer that drives the same physical display with LVGL in the main firmware — different code path, same hardware |
 
-> **Important:** This module is part of the **factory firmware only**. It is **not linked** into the main pendant firmware. The main firmware display stack uses LVGL with the [`display_spi_drivers`](display_drivers_spi.md) panel driver via the [`pibot_pendant_v1_0_bsp`](pibot_pendant_v1_0_bsp.md) board support package. Refer to [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the full display driver architecture comparison between factory and main firmware.
+> **Important:** This module is part of the **factory firmware only**. It is **not linked** into the main pendant firmware. The main firmware display stack uses LVGL with the [`display_spi_drivers`](display_drivers_spi.md) panel driver via the [`pibot_pendant_v1_0_bsp`](pibot_pendant_v1_0_bsp.md) board support package. Refer to [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the full display driver architecture comparison between factory and main firmware.

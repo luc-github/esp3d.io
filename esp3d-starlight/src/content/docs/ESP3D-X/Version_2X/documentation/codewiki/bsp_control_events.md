@@ -136,7 +136,7 @@ typedef struct {
 extern snapshot_state_t g_snapshot;
 ```
 
-This structure is accessed from both the LVGL render task (Core 1) and snapshot management code. The `mutex` and `volatile` markers ensure safe concurrent access. See the [Factory App Snapshot documentation](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/Snapshot%20system.md) for snapshot lifecycle management.
+This structure is accessed from both the LVGL render task (Core 1) and snapshot management code. The `mutex` and `volatile` markers ensure safe concurrent access. See the [Factory App Snapshot documentation](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md) for snapshot lifecycle management.
 
 ---
 
@@ -402,5 +402,5 @@ Each board's BSP component is intentionally self-contained. The `control_types.h
 | [UI Framework & Generic Screens](UI_Framework_and_Screens.md) | Screens receive and handle `control_event_t` via LVGL event handlers |
 | [CNC Firmware UI Screens](cnc_shared.md) | `switch_event_cb`, `encoder_event_handler`, `potentiometer_event_cb` process control events |
 | [Core Platform & Application Services](Core_Platform_and_Infrastructure.md) | `activity_manager` / `activity_process_event()` integrated in all read callbacks |
-| [Input System Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) | Higher-level description of the input handling strategy |
-| [Factory App — Snapshot System](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/Snapshot%20system.md) | `snapshot_state_t` lifecycle and usage detail |
+| [Input System Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) | Higher-level description of the input handling strategy |
+| [Factory App — Snapshot System](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md) | `snapshot_state_t` lifecycle and usage detail |

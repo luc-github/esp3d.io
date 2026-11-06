@@ -9,7 +9,7 @@ browser-based GUI to customize the three kinds of UI resources baked into the pe
 `ui_resources` flash partition: **theme colors**, **images**, and **fonts**.
 
 It runs entirely on the developer's machine — no cloud, no device connection needed. After
-editing, it produces the artefacts consumed by the [UI resources pipeline](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md):
+editing, it produces the artefacts consumed by the [UI resources pipeline](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md):
 
 | Output artefact | Where it goes |
 |---|---|
@@ -19,10 +19,10 @@ editing, it produces the artefacts consumed by the [UI resources pipeline](https
 | `ui_resources.bin` | Flash via USB (full rebuild including all customizations) |
 
 > **Related documentation**
-> - [UI Resources Development Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) — binary format, partition layout, update mechanisms
-> - [Theme Palette Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) — all 26 semantic tokens, per-theme values, RGBA format
-> - [UI Style Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) — LVGL `ThemeStyles`, `apply*` functions, per-screen inventory
-> - [UI Resources Customization (User Doc)](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/user%20documentation/ui_resources_customization.md) — end-user guide to the SD kit
+> - [UI Resources Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) — binary format, partition layout, update mechanisms
+> - [Theme Palette Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — all 26 semantic tokens, per-theme values, RGBA format
+> - [UI Style Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) — LVGL `ThemeStyles`, `apply*` functions, per-screen inventory
+> - [UI Resources Customization (User Doc)](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/ui_resources_customization.md) — end-user guide to the SD kit
 
 ---
 
@@ -146,7 +146,7 @@ graph LR
     end
 ```
 
-See [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) for the full token reference with per-theme values and design conventions.
+See [theme_palette.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) for the full token reference with per-theme values and design conventions.
 
 ---
 
@@ -154,7 +154,7 @@ See [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/
 
 Registered at `/api/kit`. Operates on a **user-provided `ui_resources_kit/` folder** (the
 standalone kit shipped alongside each firmware release — see
-[development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the kit packaging process).
+[development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the kit packaging process).
 
 The kit folder contract:
 
@@ -435,7 +435,7 @@ flowchart TD
 
 ## Color Value Format
 
-All color values use the `0xRRGGBBAA` format defined in [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md):
+All color values use the `0xRRGGBBAA` format defined in [theme_palette.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md):
 
 ```
 0xRRGGBBAA

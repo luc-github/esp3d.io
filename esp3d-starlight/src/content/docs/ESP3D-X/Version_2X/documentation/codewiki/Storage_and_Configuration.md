@@ -181,5 +181,5 @@ graph TD
 
 ## Documents de conception (depot)
 
-- [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)
-- [update_ota.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/update_ota.md)
+- [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)
+- [update_ota.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/update_ota.md)

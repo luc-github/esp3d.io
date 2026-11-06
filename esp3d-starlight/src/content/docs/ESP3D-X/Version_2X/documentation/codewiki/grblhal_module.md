@@ -412,9 +412,9 @@ graph LR
 
 ## Documents de conception (depot)
 
-- [grblhal](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/)
+- [grblhal](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/)
 
 
 ## Documents de conception (depot)
 
-- [grblHAL_pendant_connection_flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md)
+- [grblHAL_pendant_connection_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md)

@@ -357,7 +357,7 @@ operator distinguish a previously successful run from a failed one without needi
 monitor.
 
 > For the `ui_resources.bin` binary format and how to generate it, see the
-> [`ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) guide.
+> [`ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) guide.
 
 ---
 

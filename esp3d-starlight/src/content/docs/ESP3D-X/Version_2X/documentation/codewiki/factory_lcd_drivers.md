@@ -233,7 +233,7 @@ esp_lcd_panel_draw_bitmap(s_panel, x0, y0, x1 + 1, y1 + 1, scratch);
 
 #### Orientation
 
-Both `esp32s3_8048s043c` and `esp32s3_8048s050c` are mounted in native landscape orientation. `DISP_ST7262_ORIENTATION_LANDSCAPE` is a pure passthrough — no `swap_xy` or `mirror` transformation is applied and the physical and logical resolutions are identical. This contrasts with `esp32s3_4827s043c` (documented in the main firmware BSP) which is rotated 90° and has differing physical/logical dimensions. See [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the full orientation and rotation math.
+Both `esp32s3_8048s043c` and `esp32s3_8048s050c` are mounted in native landscape orientation. `DISP_ST7262_ORIENTATION_LANDSCAPE` is a pure passthrough — no `swap_xy` or `mirror` transformation is applied and the physical and logical resolutions are identical. This contrasts with `esp32s3_4827s043c` (documented in the main firmware BSP) which is rotated 90° and has differing physical/logical dimensions. See [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the full orientation and rotation math.
 
 ---
 
@@ -430,7 +430,7 @@ void <controller>_flush(uint16_t x0, uint16_t y0,
 - [`factory_graphics.md`](factory_graphics.md) — `gfx.c` pixel rasterizer that calls into these drivers
 - [`factory_touch.md`](factory_touch.md) — Touch controller companion drivers
 - [`factory_hardware_drivers.md`](factory_app.md) — Complete factory hardware driver set including ILI9341, RM68120, ST7796-I80, buttons, buzzer, and encoder
-- [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) — Main firmware display architecture: SPI vs RGB parallel, physical/logical resolution, orientation and rotation math
+- [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) — Main firmware display architecture: SPI vs RGB parallel, physical/logical resolution, orientation and rotation math
 - [`bsp_display_drivers_spi.md`](bsp_display_drivers_spi.md) — Main firmware SPI panel drivers (ILI9341, ST7796)
 - [`bsp_display_drivers_rgb.md`](bsp_display_drivers_rgb.md) — Main firmware RGB parallel drivers (ST7262, EK9716, ILI9485)
 - [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md) — Main firmware I80 panel drivers (RM68120, ST7796-I80)

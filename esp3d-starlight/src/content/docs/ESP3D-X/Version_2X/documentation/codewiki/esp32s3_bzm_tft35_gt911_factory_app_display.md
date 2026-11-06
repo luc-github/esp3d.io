@@ -308,7 +308,7 @@ graph LR
 **Key constraints respected:**
 
 - No `malloc()` / `new` in any drawing path.
-- `char_buf` (462 bytes) is the largest per-call stack allocation; it falls within the 512-byte safe limit defined in the project [memory constraints guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+- `char_buf` (462 bytes) is the largest per-call stack allocation; it falls within the 512-byte safe limit defined in the project [memory constraints guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 - `line_buf` is a module-level static — the same buffer is reused for every row of every fill or clear operation, eliminating both allocation overhead and fragmentation risk.
 - `snap_write()` uses `fseek`/`fwrite` in a tight per-pixel loop with no intermediate heap buffer; the SD card's internal buffering handles I/O efficiency.
 

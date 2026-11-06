@@ -202,6 +202,6 @@ Features are selected via `CMakeLists.txt` OPTION() declarations, converted to d
 
 ## Documents de conception (depot)
 
-- [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md)
-- [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md)
-- [notifications_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/notifications_system.md)
+- [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md)
+- [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md)
+- [notifications_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md)

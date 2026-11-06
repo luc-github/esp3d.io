@@ -318,7 +318,7 @@ typedef struct {
 | `LV_EVENT_SWITCH_RELEASED` | Positional switch released (not fitted) |
 | `LV_EVENT_POTENTIOMETER_CHANGED` | Analog value changed (not fitted) |
 
-These slots are declared for BSP interface compatibility. They fire no hardware events on this board but are required so shared UI code compiles without `#ifdef` guards. See [Input System Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) for how screens consume control events.
+These slots are declared for BSP interface compatibility. They fire no hardware events on this board but are required so shared UI code compiles without `#ifdef` guards. See [Input System Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) for how screens consume control events.
 
 ---
 
@@ -353,7 +353,7 @@ graph LR
 | Rendering RX | 1 | 5 | 4 096 B |
 | Stream (`tftStream`) | 1 | 0 | 8 192 B |
 
-> **Important:** LVGL runs exclusively on Core 1 at the highest priority. All `lv_obj_*` calls must originate from the UI task (or under `lvgl_api_lock`). See the [Screens Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) documentation for safe patterns.
+> **Important:** LVGL runs exclusively on Core 1 at the highest priority. All `lv_obj_*` calls must originate from the UI task (or under `lvgl_api_lock`). See the [Screens Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) documentation for safe patterns.
 
 No PSRAM is fitted; `STREAM_CHUNK_SIZE` falls to 1 024 B (the `< 2 MB` branch in `tasks_def.h`).
 
@@ -378,7 +378,7 @@ Address    Name          Type   SubType   Size        Notes
 
 > **No factory partition** — there is no SD card and therefore no recovery mechanism for a bricked firmware. Dual OTA (`app0` / `app1`) is the only recovery path. Flash the initial firmware with the full esptool command; subsequent updates go through the OTA mechanism.
 
-The `ui_resources` partition is managed by the [UI Resources build pipeline](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md). The `flashfs` partition stores user configuration, macros, and language packs.
+The `ui_resources` partition is managed by the [UI Resources build pipeline](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md). The `flashfs` partition stores user configuration, macros, and language packs.
 
 ---
 
@@ -526,20 +526,20 @@ All sdkconfigs share these key settings:
 
 ### WiFi Fallback Behaviour
 
-This board sets `ESP3D_FALLBACK_MODE="1"` (stay in `wifi_sta` on connection failure) rather than the default AP-fallback. This means a failed WiFi connection keeps the pendant in STA mode, and the user reconnects manually via the [Connection Status Screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md).
+This board sets `ESP3D_FALLBACK_MODE="1"` (stay in `wifi_sta` on connection failure) rather than the default AP-fallback. This means a failed WiFi connection keeps the pendant in STA mode, and the user reconnects manually via the [Connection Status Screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md).
 
 ---
 
 ## Related Documentation
 
-- [Hardware — PiBot CNC Pendant](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md)
-- [Display Drivers Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md)
-- [Screens Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)
-- [Screen Transition Flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md)
-- [Input System](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md)
-- [Connection Management](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md)
-- [UI Resources Development](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md)
-- [UI Resources Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md)
-- [Memory Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)
-- [Feature Resource Matrix](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md)
-- [esp3d\_log Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md)
+- [Hardware — PiBot CNC Pendant](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md)
+- [Display Drivers Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
+- [Screens Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
+- [Screen Transition Flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)
+- [Input System](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)
+- [Connection Management](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)
+- [UI Resources Development](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)
+- [UI Resources Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md)
+- [Memory Constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
+- [Feature Resource Matrix](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)
+- [esp3d\_log Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md)

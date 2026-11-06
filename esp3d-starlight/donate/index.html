@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support ESP3D — Donate</title>
+<meta name="description" content="Support the ESP3D open-source ecosystem with a PayPal donation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://esp3d.io/donate/">
+<meta property="og:title" content="Send some good mojo to ESP3D">
+<meta property="og:description" content="They say time is money. I've got plenty of time, but I'm running low on the money part — please help!">
+<meta property="og:image" content="https://esp3d.io/donate/softy-hello.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fredoka:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfcfc;
+  --text:#3a3f45;
+  --dim:#6b727a;
+  --bright:#1b1d23;
+  --line:#dfe3e8;
+  --accent:#2663f2;
+  --accent-ink:#ffffff;
+  --ease-select:cubic-bezier(0.390,0.575,0.565,1.000);
+  --cjk:'PingFang TC','PingFang SC','Microsoft JhengHei','Microsoft YaHei','Noto Sans CJK TC','Noto Sans CJK SC','Noto Sans JP','Noto Sans KR','Noto Sans Thai';
+  --mono:'IBM Plex Mono',var(--cjk),ui-monospace,monospace;
+  --sans:'Archivo',var(--cjk),-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--accent);color:var(--accent-ink)}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* warm noise texture overlay */
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:60;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes appear{0%{opacity:0}100%{opacity:1}}
+.appear{opacity:0;animation:appear .3s ease-out forwards}
+
+/* ============ header ============ */
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.6rem 2.4rem;
+  animation-delay:.1s;
+}
+.wordmark{
+  display:flex;align-items:center;gap:.9rem;
+  font-family:var(--mono);font-size:.8rem;font-weight:500;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--bright);
+  text-decoration:none;
+}
+.wordmark svg{display:block}
+.wordmark img{height:72px;width:auto;display:block}
+.wordmark.has-logo .wm-label{display:none}
+.lang-btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  background:transparent;color:var(--dim);
+  border:1.5px dashed var(--line);
+  font-family:var(--mono);font-size:.72rem;font-weight:500;
+  letter-spacing:.12em;padding:.55rem 1rem;cursor:pointer;
+  transition:border-color .25s ease-in-out,color .25s ease-in-out;
+}
+.lang-btn:hover{border-color:var(--text);color:var(--bright)}
+.lang-btn svg{stroke:currentColor;flex:none}
+
+/* ============ modale langue ============ */
+.lang-modal{
+  position:fixed;inset:0;z-index:80;
+  display:grid;place-items:center;
+  background:rgba(27,29,35,.55);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease-in-out;
+}
+.lang-modal.open{opacity:1;pointer-events:auto}
+.lang-panel{
+  width:min(580px,calc(100vw - 2.8rem));
+  background:var(--bg);border:1.5px solid var(--line);
+  padding:2.4rem;
+  transform:translateY(10px);
+  transition:transform .35s var(--ease-select);
+}
+.lang-modal.open .lang-panel{transform:translateY(0)}
+.lang-panel-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:2rem;
+  font-family:var(--mono);font-size:.72rem;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--dim);
+}
+.lang-close{
+  background:none;border:none;cursor:pointer;
+  color:var(--dim);font:inherit;letter-spacing:inherit;
+  text-transform:inherit;padding:.3rem 0;
+  transition:color .25s ease-in-out;
+}
+.lang-close:hover{color:var(--bright)}
+/* minmax(0,1fr) : les colonnes ne s'élargissent pas selon leur texte
+   (sinon la colonne de droite déborde avec une police plus large ou un zoom) */
+.lang-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.lang-opt{
+  display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+  font-family:var(--mono);font-size:.78rem;font-weight:500;
+  letter-spacing:.06em;text-align:left;
+  color:var(--text);background:transparent;
+  border:1.5px dashed var(--line);
+  padding:.95rem 1.1rem;cursor:pointer;
+  transition:border-color .25s ease-in-out,color .25s ease-in-out,
+             background-color .4s var(--ease-select);
+}
+.lang-opt{min-width:0}
+.lang-opt > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang-opt .sig{flex:none}
+.lang-opt:hover{border-color:var(--text);color:var(--bright)}
+.lang-opt .sig{opacity:.45;font-size:.68rem}
+.lang-opt.on{
+  border:1.5px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);
+}
+.lang-opt.on .sig{opacity:.75}
+.lang-modal.open .lang-opt{animation:appear .3s ease-out backwards}
+@media (max-width:680px){
+  .lang-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lang-panel{padding:1.6rem}
+}
+
+/* ============ hero ============ */
+main{max-width:1100px;margin:0 auto;padding:0 2.4rem}
+.hero{padding:5vh 0 4vh}
+.hero .tag{
+  font-family:var(--mono);font-size:.72rem;font-weight:500;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--dim);
+  display:block;margin-bottom:1.4rem;
+}
+.hero .tag b{color:var(--accent);font-weight:500}
+.hero h1{
+  font-family:var(--sans);font-weight:700;
+  font-size:clamp(1.9rem,4.2vw,3rem);
+  line-height:1.15;letter-spacing:-.015em;
+  color:var(--bright);max-width:46rem;
+}
+.hero h1 .l1,.hero h1 .l2{display:block}
+.hero h1 .l1{animation-delay:.5s}
+.hero h1 .l2{animation-delay:.62s;color:var(--accent)}
+.hero p{
+  margin-top:1.4rem;max-width:36rem;
+  font-size:1rem;line-height:1.65;
+  animation-delay:.75s;
+}
+.hero-quote{
+  margin-top:1.3rem;max-width:34rem;
+  padding-left:1.2rem;border-left:1.5px solid var(--accent);
+  font-size:.98rem;line-height:1.6;color:var(--dim);
+  font-style:italic;animation-delay:.9s;
+}
+:lang(zh-TW) .hero-quote, :lang(zh-CN) .hero-quote,
+:lang(ja) .hero-quote, :lang(ko) .hero-quote, :lang(th) .hero-quote{
+  font-style:normal;
+}
+
+/* ============ mascotte Softy ============ */
+.mascot{
+  mix-blend-mode:multiply;
+  pointer-events:none;user-select:none;
+}
+.hero{position:relative}
+.mascot-hero{
+  position:absolute;right:0;bottom:0;
+  width:min(200px,20vw);
+  animation:appear .4s ease-out 1.1s backwards,
+            floaty 5s ease-in-out 1.6s infinite alternate;
+}
+@keyframes floaty{
+  from{transform:translateY(0) rotate(0deg)}
+  to{transform:translateY(-12px) rotate(1.5deg)}
+}
+.mascot-cta{
+  width:110px;margin-left:auto;flex:none;
+  animation:floaty 4s ease-in-out infinite alternate;
+}
+.mascot-thx{width:72px;flex:none}
+.mascot-info{width:96px;margin-left:auto;flex:none;align-self:center}
+@media (max-width:900px){
+  .mascot-hero{display:none}
+  .mascot-info{display:none}
+  .mascot-cta{width:84px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mascot-hero,.mascot-cta{animation:none}
+}
+
+/* ============ donation module ============ */
+.module{
+  position:relative;
+  border:1.5px solid var(--line);
+  margin:1rem 0 3rem;
+  animation-delay:1s;
+}
+.module-thanks{
+  position:fixed;inset:0;z-index:70;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  /* fond opaque : sinon le blend « multiply » de Softy laisse
+     apparaître le rectangle de l'image */
+  background:#fff;
+  animation:appear .25s ease-out;padding:2rem;
+}
+/* petits cœurs qui s'envolent */
+.thx-hearts{position:absolute;inset:0;pointer-events:none}
+.thx-hearts i{
+  position:absolute;bottom:-40px;width:var(--s,22px);aspect-ratio:1;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f472b6' d='M12 21.3C5.6 16.4 2.5 12.7 2.5 8.9c0-3 2.3-5.2 5-5.2 1.9 0 3.5 1 4.5 2.6 1-1.6 2.6-2.6 4.5-2.6 2.7 0 5 2.2 5 5.2 0 3.8-3.1 7.5-9.5 12.4Z'/%3E%3C/svg%3E");
+  opacity:0;animation:rise var(--d,4.5s) ease-in var(--w,0s) infinite;
+}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(-10deg);opacity:0}
+  15%{opacity:.85}
+  100%{transform:translateY(-650px) rotate(14deg);opacity:0}
+}
+.thx-softy{
+  position:absolute;right:1.2rem;bottom:1rem;
+  width:min(300px,40%);mix-blend-mode:multiply;
+  animation:appear .3s ease-out .15s backwards,floaty 3s ease-in-out .5s infinite alternate;
+  pointer-events:none;user-select:none;
+}
+.thx-body{
+  position:relative;text-align:center;max-width:36rem;
+  display:flex;flex-direction:column;align-items:center;gap:.8rem;
+}
+.thx-word{
+  font-family:'Fredoka',var(--sans);
+  font-size:clamp(2.8rem,7vw,4.4rem);font-weight:600;
+  color:#ec4899;line-height:1;
+  animation:pop .5s cubic-bezier(.34,1.56,.64,1) backwards;
+}
+@keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.thx-word{transform:rotate(-3deg)}
+:lang(zh-TW) .thx-word, :lang(zh-CN) .thx-word,
+:lang(ja) .thx-word, :lang(ko) .thx-word, :lang(th) .thx-word{
+  font-size:clamp(2rem,4.6vw,3rem);
+}
+@media (max-width:720px){
+  .module-thanks{align-items:flex-start;padding-top:3.5rem}
+  .thx-softy{width:min(280px,70%);left:0;right:0;margin:0 auto}
+}
+.thx-sub{
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text);line-height:1.6;
+}
+.thx-retry{
+  margin-top:.4rem;cursor:pointer;
+  font-family:var(--mono);font-size:.74rem;font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-ink);background:var(--accent);
+  border:none;border-radius:500px;padding:.7rem 1.4rem;
+  animation:appear .3s ease-out;
+}
+.thx-retry:hover{opacity:.85}
+.thx-close{
+  position:absolute;top:.9rem;right:1rem;z-index:1;
+  background:none;border:none;cursor:pointer;
+  font-size:1.6rem;line-height:1;color:var(--dim);padding:.3rem .5rem;
+}
+.thx-close:hover{color:var(--bright)}
+@media (prefers-reduced-motion:reduce){
+  .thx-hearts{display:none}
+  .thx-softy,.thx-word{animation:none}
+}
+.step{
+  display:grid;grid-template-columns:220px 1fr;gap:2rem;
+  padding:2.4rem 2.4rem 2.8rem;
+}
+.step + .step{border-top:1.5px solid var(--line)}
+.step-label{
+  font-family:var(--mono);font-size:.72rem;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--dim);
+  padding-top:.5rem;
+}
+.step-label b{display:block;color:var(--bright);margin-top:.4rem;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:.8rem}
+.chip{
+  font-family:var(--mono);font-size:.8rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text);background:transparent;
+  border:1.5px dashed var(--line);
+  padding:.85rem 1.4rem;cursor:pointer;
+  transition:border-color .25s ease-in-out,color .25s ease-in-out,
+             background-color .4s var(--ease-select);
+}
+.chip:hover{border-color:var(--text);color:var(--bright)}
+.chip.on{
+  border:1.5px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);
+}
+.amount-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.8rem,1fr));gap:.8rem}
+.mchip{
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;
+  padding:.95rem .7rem .8rem;cursor:pointer;text-align:center;
+  font-family:var(--mono);color:var(--text);background:transparent;
+  border:1.5px dashed var(--line);
+  transition:border-color .25s ease-in-out,color .25s ease-in-out,
+             background-color .4s var(--ease-select);
+}
+.mchip:hover{border-color:var(--text);color:var(--bright)}
+.mchip.on{
+  border:1.5px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);
+}
+.mchip svg{
+  width:1.4rem;height:1.4rem;stroke:currentColor;fill:none;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+}
+.mchip .mv{font-size:1.05rem;font-weight:500;letter-spacing:.04em}
+.mchip .ml{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.mcustom .mcur{display:flex;align-items:baseline;gap:.35rem;height:1.65rem}
+.mcustom input{
+  width:4.2rem;background:none;border:none;outline:none;text-align:center;
+  font-family:var(--mono);font-size:1.05rem;font-weight:500;color:inherit;
+  border-bottom:1.5px dashed var(--line);padding:.1rem 0;
+}
+.mcustom.on input{border-bottom-color:rgba(255,255,255,.7)}
+.mcustom input::placeholder{color:#aab1b8}
+.mcustom.on input::placeholder{color:rgba(255,255,255,.6)}
+.mcustom .cur{font-size:.68rem;letter-spacing:.06em;opacity:.7}
+.msg-input{
+  width:100%;background:transparent;
+  border:1.5px dashed var(--line);
+  padding:1.1rem 1.4rem;outline:none;resize:none;
+  font-family:var(--sans);font-size:1rem;color:var(--bright);
+  transition:border-color .25s ease-in-out;
+}
+.msg-input:focus{border:1.5px solid var(--text)}
+.msg-input::placeholder{color:#aab1b8}
+.msg-meta{
+  margin-top:.6rem;font-family:var(--mono);font-size:.68rem;
+  letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+  display:flex;justify-content:space-between;
+}
+
+/* ============ CTA ============ */
+.cta-zone{
+  display:flex;flex-wrap:wrap;align-items:center;gap:2rem;
+  padding:2.4rem;border-top:1.5px solid var(--line);
+}
+.cta{
+  display:inline-flex;align-items:center;gap:1rem;
+  background:var(--accent);color:var(--accent-ink);
+  border:1.5px solid var(--accent);border-radius:500px;
+  padding:1.15rem 2.6rem;cursor:pointer;
+  font-family:var(--sans);font-weight:700;font-size:.95rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  transition:opacity .3s ease-in-out,transform .1s ease-out;
+}
+.cta:hover{opacity:.85}
+.cta:active{transform:scale(.98)}
+.cta .arr{
+  width:1.7rem;height:1.7rem;border-radius:50%;
+  background:var(--accent-ink);display:grid;place-items:center;flex:none;
+}
+.cta .arr svg{stroke:var(--accent)}
+.cta .pp-badge{
+  width:1.9rem;height:1.9rem;border-radius:50%;
+  background:#fff;display:grid;place-items:center;flex:none;
+}
+.cta .pp-badge img{height:1.15rem;width:auto;display:block}
+.pp-word{height:15px;width:auto;flex:none}
+.summary{
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;
+  color:var(--dim);line-height:1.9;text-transform:uppercase;
+}
+.summary b{color:var(--bright);font-weight:500}
+.summary .acc{color:var(--accent)}
+.ppme-zone{
+  padding:1.8rem 2.4rem;border-top:1.5px solid var(--line);
+}
+.ppme{
+  display:inline-flex;align-items:center;gap:.9rem;
+  padding:.8rem .85rem .8rem 1.5rem;
+  border:1.5px solid var(--accent);border-radius:500px;
+  background:transparent;color:var(--text);text-decoration:none;
+  font-family:var(--mono);font-size:.74rem;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;
+  transition:background-color .3s ease-in-out,transform .1s ease-out;
+}
+.ppme:hover{background:rgba(38,99,242,.08)}
+.ppme:active{transform:scale(.98)}
+.ppme b{color:var(--accent);font-weight:600}
+.ppme .arr{
+  width:1.6rem;height:1.6rem;border-radius:50%;
+  background:var(--accent);display:grid;place-items:center;flex:none;
+  transition:transform .25s var(--ease-select);
+}
+.ppme .arr svg{stroke:var(--accent-ink)}
+.ppme:hover .arr{transform:translate(2px,-2px)}
+.hidden{display:none!important}
+.cta-err{
+  flex-basis:100%;
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
+  text-transform:uppercase;color:#c2410c;
+}
+.cta-err:empty{display:none}
+
+/* keyboard focus */
+button:focus-visible,a:focus-visible,.msg-input:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
+}
+.mcustom:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.mcustom input:focus-visible{outline:none}
+
+/* ============ info / footer ============ */
+.info{
+  display:flex;flex-wrap:wrap;gap:1rem 3rem;
+  padding:2rem 0 4rem;animation-delay:1.15s;
+}
+.info span{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim);
+}
+.info > span::before{content:"— ";color:var(--accent)}
+.info a{color:var(--accent);text-decoration:none;border-bottom:1.5px dashed currentColor}
+.info a:hover{border-bottom-style:solid}
+footer{
+  border-top:1.5px solid var(--line);
+  padding:1.8rem 2.4rem;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;
+  justify-content:space-between;align-items:center;
+  animation-delay:1.3s;
+}
+footer a{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);text-decoration:none;
+  transition:color .25s ease-in-out;
+}
+footer a:hover{color:var(--bright)}
+
+/* thank-you banner */
+.thx{
+  max-width:1100px;margin:2rem auto 0;padding:1.2rem 2.4rem;
+  border:1.5px solid var(--accent);
+  display:flex;align-items:center;gap:1.4rem;
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--bright);
+}
+.thx b{color:var(--accent);font-weight:500}
+
+/* CJK / Thai: letter-spacing and casing adjustments */
+:lang(zh-TW) .hero .tag, :lang(zh-CN) .hero .tag,
+:lang(ja) .hero .tag, :lang(ko) .hero .tag, :lang(th) .hero .tag,
+:lang(zh-TW) .step-label, :lang(zh-CN) .step-label,
+:lang(ja) .step-label, :lang(ko) .step-label, :lang(th) .step-label,
+:lang(zh-TW) .ppme, :lang(zh-CN) .ppme,
+:lang(ja) .ppme, :lang(ko) .ppme, :lang(th) .ppme,
+:lang(zh-TW) .info span, :lang(zh-CN) .info span,
+:lang(ja) .info span, :lang(ko) .info span, :lang(th) .info span{
+  letter-spacing:.1em;text-transform:none;
+}
+:lang(zh-TW) .hero h1, :lang(zh-CN) .hero h1,
+:lang(ja) .hero h1, :lang(ko) .hero h1, :lang(th) .hero h1{
+  letter-spacing:0;text-transform:none;line-height:1.1;
+}
+:lang(zh-TW) .cta, :lang(zh-CN) .cta,
+:lang(ja) .cta, :lang(ko) .cta, :lang(th) .cta{
+  letter-spacing:.04em;text-transform:none;
+}
+
+@media (max-width:720px){
+  header,main,footer{padding-left:1.4rem;padding-right:1.4rem}
+  .step{grid-template-columns:1fr;gap:1.4rem;padding:1.8rem 1.4rem 2rem}
+  .cta-zone,.ppme-zone{padding:1.8rem 1.4rem}
+  .hero{padding:6vh 0 5vh}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     CONFIG CENTRALE — c'est le SEUL endroit à modifier.
+     Tous les forks pointent vers cette page : une mise à jour
+     ici met à jour tous les projets d'un coup.
+     ============================================================ -->
+<script>
+const CONFIG = {
+  // Adresse email du compte PayPal (personnel) qui reçoit les dons :
+  PAYPAL_EMAIL: "lebosse.luc@tech-hunters.com",
+
+  // Merchant ID du compte (13 caractères, visible dans les paramètres
+  // PayPal) : s'il est renseigné, il REMPLACE l'email ci-dessus et
+  // celui-ci n'apparaît plus dans le code source :
+  MERCHANT_ID: "UV9V34RKD76AE",
+
+  // Identifiant PayPal.Me (optionnel) — ex. "esp3d" pour paypal.me/esp3d
+  // Laisser vide ("") pour masquer le lien secondaire :
+  PAYPAL_ME: "lebosseluc",
+
+  // Logo affiché dans l'en-tête (optionnel) : déposez le fichier
+  // dans le MÊME dossier que index.html et indiquez son nom ici.
+  // Laisser vide ("") = symbole WiFi par défaut.
+  LOGO: "ESP3D-X.png",
+
+  // Devise des dons : "USD", "EUR", "TWD"…
+  CURRENCY: "USD",
+
+  // Montants proposés :
+  AMOUNTS: [5, 10, 25, 50, 100],
+
+  // Montant pré-rempli quand on clique sur « Autre » :
+  CUSTOM_DEFAULT: 15,
+
+  // Lien Discord (ligne « sponsoring mensuel ») :
+  DISCORD: "https://discord.gg/3B3Yzav28V",
+
+  // Projets présentés dans le sélecteur.
+  // Un lien peut présélectionner un projet : ?project=ESP3D-TFT
+  // (casse, espaces et tirets ignorés). Projet inconnu ou absent
+  // => "General support", traduit automatiquement à l'affichage.
+  // Langue forcée possible : ?lang=fr (sinon langue du navigateur).
+  PROJECTS: [
+    "ESP3D",
+    "ESP3D-WEBUI",
+    "ESP3DLib",
+    "ESP3D-X",
+    "General support"
+  ],
+
+  // Liens du pied de page :
+  LINKS: [
+    { label: "esp3d.io",            url: "https://esp3d.io" },
+    { label: "GitHub — ESP3D",      url: "https://github.com/luc-github/ESP3D" },
+    { label: "GitHub — WEBUI",      url: "https://github.com/luc-github/ESP3D-WEBUI" }
+  ]
+};
+</script>
+
+<header class="appear">
+  <a class="wordmark" id="wordmark" href="https://esp3d.io">
+    <img id="logoImg" alt="ESP3D-X" style="display:none">
+    <svg id="logoFallback" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+      <circle cx="13" cy="19" r="2" fill="#2663f2"/>
+      <path d="M7 15a8.5 8.5 0 0 1 12 0" stroke="#3a3f45" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M3.5 10.5a13.5 13.5 0 0 1 19 0" stroke="#8a9199" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="wm-label">ESP3D · Support</span>
+  </a>
+  <button class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-label="Language">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke-width="1.2">
+      <circle cx="7" cy="7" r="5.8"/>
+      <path d="M1.2 7h11.6M7 1.2c-3.2 3.4-3.2 8.2 0 11.6M7 1.2c3.2 3.4 3.2 8.2 0 11.6"/>
+    </svg>
+    <span id="langSig">EN</span>
+  </button>
+</header>
+
+<div class="lang-modal" id="langModal" role="dialog" aria-modal="true" aria-label="Language">
+  <div class="lang-panel">
+    <div class="lang-panel-head">
+      <span data-i18n="langTitle"></span>
+      <button class="lang-close" id="langClose" data-i18n="langClose"></button>
+    </div>
+    <div class="lang-grid" id="langGrid"></div>
+  </div>
+</div>
+
+<div id="thx" class="thx hidden">
+  <img class="mascot mascot-thx" src="softy-highfive.png" alt="" aria-hidden="true">
+  <span id="thxText"></span>
+</div>
+
+<main>
+  <section class="hero">
+    <span class="tag appear" style="animation-delay:.4s" data-i18n="tag"></span>
+    <h1>
+      <span class="l1 appear" data-i18n="h1a"></span> <span class="l2 appear" data-i18n="h1b"></span>
+    </h1>
+    <p class="appear" data-i18n="intro"></p>
+    <blockquote class="hero-quote appear" data-i18n="quote"></blockquote>
+    <img class="mascot mascot-hero" src="softy-hello.png" alt="" aria-hidden="true">
+  </section>
+
+  <section class="module appear" aria-label="Donation">
+    <!-- 01 projet -->
+    <div class="step">
+      <div class="step-label">01<b data-i18n="step1"></b></div>
+      <div class="chips" id="projectChips" role="radiogroup"></div>
+    </div>
+
+    <!-- 02 montant -->
+    <div class="step">
+      <div class="step-label">02<b data-i18n="step2"></b></div>
+      <div class="amount-grid" id="amountGrid">
+        <div class="mchip mcustom" id="customWrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4.6A1.6 1.6 0 0 1 3 18.4v-5.8A1.6 1.6 0 0 1 4.6 11H7Z"/><path d="M7 20V11l3.7-6.9c1.4 0 2.4 1 2.4 2.3 0 1.1-.3 2.3-.7 3.3h4.8a2.3 2.3 0 0 1 2.2 2.9l-1.3 4.9A3 3 0 0 1 15.2 20H7Z"/></svg>
+          <span class="mcur"><input id="customAmount" type="number" min="1" step="1" inputmode="decimal" data-i18n-ph="customPh" aria-label="Custom amount"><span class="cur" id="curLabel">USD</span></span>
+          <span class="ml" data-i18n="aCustom"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 message -->
+    <div class="step">
+      <div class="step-label">03<b data-i18n="step3"></b></div>
+      <div>
+        <textarea class="msg-input" id="donorMsg" rows="2" maxlength="200"
+                  data-i18n-ph="msgPh"></textarea>
+        <div class="msg-meta">
+          <span data-i18n="msgHint"></span>
+          <span id="msgCount">0 / 200</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-zone">
+      <button class="cta" id="donateBtn" type="button">
+        <span class="pp-badge"><img src="paypal-pp.png" alt=""></span>
+        <span data-i18n="cta"></span>
+        <span class="arr">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke-width="1.8">
+            <path d="M1 11 11 1M4 1h7v7"/>
+          </svg>
+        </span>
+      </button>
+      <div class="summary" id="summary"></div>
+      <div class="cta-err" id="ctaErr" role="alert"></div>
+      <img class="mascot mascot-cta" src="softy-jump.png" alt="" aria-hidden="true">
+    </div>
+
+    <div class="ppme-zone hidden" id="ppmeZone">
+      <a class="ppme" id="ppmeLink" href="#" target="_blank" rel="noopener">
+        <img class="pp-word" src="paypal-logo.png" alt="PayPal">
+        <span id="ppmeText"></span>
+        <span class="arr">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke-width="1.8">
+            <path d="M1 11 11 1M4 1h7v7"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    <div class="module-thanks hidden" id="payThx" role="status">
+      <div class="thx-hearts" aria-hidden="true">
+        <i style="left:8%;--s:18px;--d:4.2s;--w:0s"></i>
+        <i style="left:20%;--s:28px;--d:5.2s;--w:.8s"></i>
+        <i style="left:34%;--s:16px;--d:4.6s;--w:1.9s"></i>
+        <i style="left:48%;--s:24px;--d:5.6s;--w:.4s"></i>
+        <i style="left:62%;--s:14px;--d:4.1s;--w:1.3s"></i>
+        <i style="left:76%;--s:26px;--d:5s;--w:2.4s"></i>
+        <i style="left:90%;--s:18px;--d:4.4s;--w:.6s"></i>
+      </div>
+      <img class="thx-softy" src="softy-thankyou.png" alt="" aria-hidden="true">
+      <button class="thx-close" id="thxClose" type="button" aria-label="Close">×</button>
+      <div class="thx-body">
+        <b class="thx-word" data-i18n="thxClick"></b>
+        <span class="thx-sub" id="thxSub"></span>
+        <button class="thx-retry hidden" id="thxRetry" type="button" data-i18n="thxRetry"></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="info appear">
+    <span data-i18n="info1"></span>
+    <span data-i18n="info2"></span>
+    <span data-i18n="info3"></span>
+    <span><span data-i18n="monthly"></span> <a id="discordLink" target="_blank" rel="noopener" data-i18n="monthlyLink"></a></span>
+    <img class="mascot mascot-info" src="softy-sit.png" alt="" aria-hidden="true">
+  </div>
+</main>
+
+<footer class="appear" id="footerLinks"></footer>
+
+<script>
+/* ================= langues ================= */
+const LANGS = [
+  ["en",    "English"],
+  ["fr",    "Français"],
+  ["de",    "Deutsch"],
+  ["es",    "Español"],
+  ["it",    "Italiano"],
+  ["pt",    "Português"],
+  ["nl",    "Nederlands"],
+  ["cs",    "Čeština"],
+  ["pl",    "Polski"],
+  ["hu",    "Magyar"],
+  ["zh-TW", "繁體中文"],
+  ["zh-CN", "简体中文"],
+  ["th",    "ไทย"],
+  ["ja",    "日本語"],
+  ["ko",    "한국어"]
+];
+
+/* ================= i18n ================= */
+const I18N = {
+  en: {
+    tag: "Open-source firmware — <b>ESP32 / ESP3D ecosystem</b>",
+    h1a: "If you're here,",
+    h1b: "you're a good person.",
+    intro: "All the projects I develop are built on spare time. If they help you, send a little support back — pick one below, pick an amount, and let the good mojo flow.",
+    quote: "They say time is money. I've got plenty of time, but I'm running low on the money part — please help!",
+    step1: "Choose a project",
+    step2: "Pick an amount",
+    step3: "Leave a word",
+    customPh: "Custom",
+    msgPh: "A word with your donation (optional)…",
+    msgHint: "Sent with your PayPal donation",
+    cta: "Donate with PayPal",
+    info1: "Everything goes to development (well, after PayPal's cut 😅)",
+    info2: "One-time donation, no account needed",
+    info3: "Processed securely by PayPal",
+    ppme: "Or send directly via <b>PayPal.Me</b>",
+    thx: "<b>Thank you!</b> Your donation just came back from PayPal — it means a lot for the project.",
+    noAmount: "Pick or enter an amount first",
+    notConfigured: "Setup needed: set CONFIG.MERCHANT_ID (or PAYPAL_EMAIL) at the top of this file.",
+    langTitle: "Language",
+    langClose: "Close",
+    a5: "High five",
+    a10: "Hug",
+    a25: "Some love",
+    a50: "Lots of love",
+    a100: "A test board",
+    aCustom: "Anything",
+    thxPpme: "PayPal.Me opened in a new tab.",
+    thxRetry: "Not redirected? Click here",
+    projGeneral: "General support",
+    monthly: "Monthly sponsoring?",
+    monthlyLink: "Let's talk on Discord",
+    thxClick: "Thank you!",
+    thxGo: "Opening PayPal… it will say “payment”: that's normal, it's your donation."
+  },
+  fr: {
+    tag: "Firmware open-source — <b>écosystème ESP32 / ESP3D</b>",
+    h1a: "Si vous êtes ici,",
+    h1b: "c'est que vous êtes une bonne personne.",
+    intro: "Tous les projets que je développe sont construits sur mon temps libre. S'ils vous sont utiles, un petit soutien en retour fait toujours plaisir — choisissez-en un ci-dessous, un montant, et le bon mojo circule.",
+    quote: "Comme on dit : le temps, c'est de l'argent — j'ai du temps, mais ça manque d'argent.",
+    step1: "Choisir un projet",
+    step2: "Choisir un montant",
+    step3: "Laisser un mot",
+    customPh: "Autre",
+    msgPh: "Un mot avec votre don (optionnel)…",
+    msgHint: "Transmis avec votre don PayPal",
+    cta: "Donner via PayPal",
+    info1: "Tout va au développement (enfin, après la part de PayPal 😅)",
+    info2: "Don unique, sans création de compte",
+    info3: "Traité de façon sécurisée par PayPal",
+    ppme: "Ou envoyez directement via <b>PayPal.Me</b>",
+    thx: "<b>Merci !</b> Votre don vient d'être confirmé par PayPal — il compte beaucoup pour le projet.",
+    noAmount: "Choisissez ou saisissez d'abord un montant",
+    notConfigured: "Configuration requise : renseignez CONFIG.MERCHANT_ID (ou PAYPAL_EMAIL) en haut de ce fichier.",
+    langTitle: "Langue",
+    langClose: "Fermer",
+    a5: "High five",
+    a10: "Câlin",
+    a25: "De l'amour",
+    a50: "Plein d'amour",
+    a100: "Une carte de test",
+    aCustom: "Au feeling",
+    thxPpme: "PayPal.Me s'est ouvert dans un nouvel onglet.",
+    thxRetry: "Pas redirigé ? Cliquez ici",
+    projGeneral: "Soutien général",
+    monthly: "Sponsoring mensuel ?",
+    monthlyLink: "Parlons-en sur Discord",
+    thxClick: "Merci !",
+    thxGo: "Ouverture de PayPal… il affichera « paiement » : c'est normal, c'est bien votre don."
+  },
+  de: {
+    tag: "Open-Source-Firmware — <b>ESP32 / ESP3D-Ökosystem</b>",
+    h1a: "Wenn du hier bist,",
+    h1b: "bist du ein guter Mensch.",
+    intro: "Alle Projekte, die ich entwickle, entstehen in meiner Freizeit. Wenn sie dir helfen, freue ich mich über eine kleine Unterstützung — wähle unten ein Projekt, einen Betrag, und das gute Mojo fließt.",
+    quote: "Zeit ist Geld — ich investiere meine Zeit, du darfst gern mitinvestieren.",
+    step1: "Projekt wählen",
+    step2: "Betrag wählen",
+    step3: "Nachricht hinterlassen",
+    customPh: "Eigener",
+    msgPh: "Ein paar Worte zu deiner Spende (optional)…",
+    msgHint: "Wird mit deiner PayPal-Spende übermittelt",
+    cta: "Mit PayPal spenden",
+    info1: "Alles fließt in die Entwicklung (na ja, nach PayPals Anteil 😅)",
+    info2: "Einmalige Spende, kein Konto nötig",
+    info3: "Sicher abgewickelt über PayPal",
+    ppme: "Oder direkt über <b>PayPal.Me senden</b>",
+    thx: "<b>Danke!</b> Deine Spende wurde von PayPal bestätigt — sie bedeutet dem Projekt sehr viel.",
+    noAmount: "Bitte zuerst einen Betrag wählen oder eingeben",
+    notConfigured: "Konfiguration erforderlich: CONFIG.MERCHANT_ID (oder PAYPAL_EMAIL) oben in dieser Datei eintragen.",
+    langTitle: "Sprache",
+    langClose: "Schließen",
+    a5: "High Five",
+    a10: "Umarmung",
+    a25: "Etwas Liebe",
+    a50: "Viel Liebe",
+    a100: "Ein Testboard",
+    aCustom: "Ganz frei",
+    thxPpme: "PayPal.Me wurde in einem neuen Tab geöffnet.",
+    thxRetry: "Nicht weitergeleitet? Hier klicken",
+    projGeneral: "Allgemeine Unterstützung",
+    monthly: "Monatliches Sponsoring?",
+    monthlyLink: "Lass uns auf Discord reden",
+    thxClick: "Danke!",
+    thxGo: "PayPal wird geöffnet… dort steht „Zahlung“ – keine Sorge, das ist deine Spende."
+  },
+  es: {
+    tag: "Firmware de código abierto — <b>ecosistema ESP32 / ESP3D</b>",
+    h1a: "Si estás aquí,",
+    h1b: "es que eres buena persona.",
+    intro: "Todos los proyectos que desarrollo nacen en mi tiempo libre. Si te son útiles, un pequeño apoyo siempre se agradece — elige uno abajo, un importe, y que fluya el buen mojo.",
+    quote: "Dicen que el tiempo es oro… y mis minutos me están saliendo carísimos. ¡Ayúdame!",
+    step1: "Elige un proyecto",
+    step2: "Elige un importe",
+    step3: "Deja un mensaje",
+    customPh: "Otro",
+    msgPh: "Unas palabras con tu donación (opcional)…",
+    msgHint: "Se envía con tu donación de PayPal",
+    cta: "Donar con PayPal",
+    info1: "Todo va al desarrollo (bueno, después de la parte de PayPal 😅)",
+    info2: "Donación única, sin cuenta",
+    info3: "Procesado de forma segura por PayPal",
+    ppme: "O envía directamente por <b>PayPal.Me</b>",
+    thx: "<b>¡Gracias!</b> Tu donación acaba de ser confirmada por PayPal — significa mucho para el proyecto.",
+    noAmount: "Elige o introduce primero un importe",
+    notConfigured: "Configuración necesaria: indica CONFIG.MERCHANT_ID (o PAYPAL_EMAIL) al principio de este archivo.",
+    langTitle: "Idioma",
+    langClose: "Cerrar",
+    a5: "Choca esos 5",
+    a10: "Abrazo",
+    a25: "Con cariño",
+    a50: "Mucho cariño",
+    a100: "Una placa de prueba",
+    aCustom: "Lo que quieras",
+    thxPpme: "PayPal.Me se abrió en una pestaña nueva.",
+    thxRetry: "¿No se abre? Haz clic aquí",
+    projGeneral: "Apoyo general",
+    monthly: "¿Patrocinio mensual?",
+    monthlyLink: "Hablemos en Discord",
+    thxClick: "¡Gracias!",
+    thxGo: "Abriendo PayPal… verás «pago»: es normal, es tu donación."
+  },
+  it: {
+    tag: "Firmware open source — <b>ecosistema ESP32 / ESP3D</b>",
+    h1a: "Se sei qui,",
+    h1b: "sei una bella persona.",
+    intro: "Tutti i progetti che sviluppo nascono nel mio tempo libero. Se ti sono utili, un piccolo sostegno fa sempre piacere — scegline uno qui sotto, un importo, e il buon mojo circola.",
+    quote: "Il tempo è denaro — io ci metto il tempo, voi potete metterci il denaro.",
+    step1: "Scegli un progetto",
+    step2: "Scegli un importo",
+    step3: "Lascia un messaggio",
+    customPh: "Altro",
+    msgPh: "Un messaggio con la tua donazione (facoltativo)…",
+    msgHint: "Inviato con la tua donazione PayPal",
+    cta: "Dona con PayPal",
+    info1: "Tutto va allo sviluppo (beh, dopo la fetta di PayPal 😅)",
+    info2: "Donazione unica, senza account",
+    info3: "Elaborata in sicurezza da PayPal",
+    ppme: "Oppure invia direttamente tramite <b>PayPal.Me</b>",
+    thx: "<b>Grazie!</b> La tua donazione è appena stata confermata da PayPal — conta molto per il progetto.",
+    noAmount: "Scegli o inserisci prima un importo",
+    notConfigured: "Configurazione richiesta: imposta CONFIG.MERCHANT_ID (o PAYPAL_EMAIL) in cima a questo file.",
+    langTitle: "Lingua",
+    langClose: "Chiudi",
+    a5: "Batti il 5",
+    a10: "Abbraccio",
+    a25: "Con affetto",
+    a50: "Tanto affetto",
+    a100: "Una scheda di test",
+    aCustom: "A piacere",
+    thxPpme: "PayPal.Me si è aperto in una nuova scheda.",
+    thxRetry: "Non si apre? Clicca qui",
+    projGeneral: "Supporto generale",
+    monthly: "Sponsorizzazione mensile?",
+    monthlyLink: "Parliamone su Discord",
+    thxClick: "Grazie!",
+    thxGo: "Apertura di PayPal… vedrai «pagamento»: è normale, è la tua donazione."
+  },
+  pt: {
+    tag: "Firmware open source — <b>ecossistema ESP32 / ESP3D</b>",
+    h1a: "Se está aqui,",
+    h1b: "é porque é uma boa pessoa.",
+    intro: "O ESP3D e os projetos irmãos são desenvolvidos no meu tempo livre. Se lhe são úteis, um pequeno apoio é sempre bem-vindo — escolha um projeto, um valor, e o bom mojo circula.",
+    quote: "Se tempo é dinheiro, com este projeto gratuito acabou de poupar uma fortuna. Que tal retribuir um pouquinho?",
+    step1: "Escolher um projeto",
+    step2: "Escolher um valor",
+    step3: "Deixar uma mensagem",
+    customPh: "Outro",
+    msgPh: "Uma mensagem com a sua doação (opcional)…",
+    msgHint: "Enviada com a sua doação PayPal",
+    cta: "Doar com PayPal",
+    info1: "Tudo vai para o desenvolvimento (bem, depois da parte do PayPal 😅)",
+    info2: "Doação única, sem conta",
+    info3: "Processado com segurança pelo PayPal",
+    ppme: "Ou envie diretamente via <b>PayPal.Me</b>",
+    thx: "<b>Obrigado!</b> A sua doação acabou de ser confirmada pelo PayPal — significa muito para o projeto.",
+    noAmount: "Escolha ou introduza primeiro um valor",
+    notConfigured: "Configuração necessária: defina CONFIG.MERCHANT_ID (ou PAYPAL_EMAIL) no topo deste ficheiro.",
+    langTitle: "Idioma",
+    langClose: "Fechar",
+    a5: "Toca aqui",
+    a10: "Abraço",
+    a25: "Com carinho",
+    a50: "Muito carinho",
+    a100: "Uma placa de teste",
+    aCustom: "À vontade",
+    thxPpme: "O PayPal.Me foi aberto numa nova janela.",
+    thxRetry: "Não abriu? Clique aqui",
+    projGeneral: "Apoio geral",
+    monthly: "Patrocínio mensal?",
+    monthlyLink: "Fale comigo no Discord",
+    thxClick: "Obrigado!",
+    thxGo: "A abrir o PayPal… vai aparecer «pagamento»: é normal, é a sua doação."
+  },
+  nl: {
+    tag: "Open-source firmware — <b>ESP32 / ESP3D-ecosysteem</b>",
+    h1a: "Als je hier bent,",
+    h1b: "ben je een goed mens.",
+    intro: "Alle projecten die ik ontwikkel, worden in mijn vrije tijd gebouwd. Zijn ze nuttig voor je, dan is een kleine steun altijd fijn — kies er hieronder een, kies een bedrag, en de goede mojo stroomt.",
+    quote: "Tijd is geld — ik lever de tijd, jullie mogen het geld leveren.",
+    step1: "Kies een project",
+    step2: "Kies een bedrag",
+    step3: "Laat een bericht achter",
+    customPh: "Ander",
+    msgPh: "Een berichtje bij je donatie (optioneel)…",
+    msgHint: "Wordt met je PayPal-donatie meegestuurd",
+    cta: "Doneren via PayPal",
+    info1: "Alles gaat naar ontwikkeling (nou ja, na het deel van PayPal 😅)",
+    info2: "Eenmalige donatie, geen account nodig",
+    info3: "Veilig verwerkt door PayPal",
+    ppme: "Of stuur direct via <b>PayPal.Me</b>",
+    thx: "<b>Bedankt!</b> Je donatie is zojuist door PayPal bevestigd — ze betekent veel voor het project.",
+    noAmount: "Kies of voer eerst een bedrag in",
+    notConfigured: "Configuratie vereist: vul CONFIG.MERCHANT_ID (of PAYPAL_EMAIL) bovenaan dit bestand in.",
+    langTitle: "Taal",
+    langClose: "Sluiten",
+    a5: "High five",
+    a10: "Knuffel",
+    a25: "Wat liefde",
+    a50: "Veel liefde",
+    a100: "Een testbord",
+    aCustom: "Vrije keuze",
+    thxPpme: "PayPal.Me is geopend in een nieuw tabblad.",
+    thxRetry: "Niet doorgestuurd? Klik hier",
+    projGeneral: "Algemene steun",
+    monthly: "Maandelijkse sponsoring?",
+    monthlyLink: "Laten we praten op Discord",
+    thxClick: "Bedankt!",
+    thxGo: "PayPal wordt geopend… er staat „betaling“: dat is normaal, het is je donatie."
+  },
+  cs: {
+    tag: "Open-source firmware — <b>ekosystém ESP32 / ESP3D</b>",
+    h1a: "Pokud jste tady,",
+    h1b: "jste dobrý člověk.",
+    intro: "Všechny projekty, které vyvíjím, vznikají v mém volném čase. Pokud vám pomáhají, malá podpora vždy potěší — vyberte projekt, částku a nechte dobré mojo proudit.",
+    quote: "Říká se, že čas jsou peníze. Času mám dost, jen ty peníze nějak chybí — pomozte!",
+    step1: "Vyberte projekt",
+    step2: "Vyberte částku",
+    step3: "Napište vzkaz",
+    customPh: "Jiná",
+    msgPh: "Pár slov k vašemu daru (nepovinné)…",
+    msgHint: "Odešle se s vaším darem přes PayPal",
+    cta: "Darovat přes PayPal",
+    info1: "Vše jde na vývoj (no, po odečtení podílu PayPalu 😅)",
+    info2: "Jednorázový dar, bez nutnosti účtu",
+    info3: "Bezpečně zpracováno přes PayPal",
+    ppme: "Nebo pošlete přímo přes <b>PayPal.Me</b>",
+    thx: "<b>Děkuji!</b> Váš dar byl právě potvrzen PayPalem — pro projekt to hodně znamená.",
+    noAmount: "Nejprve vyberte nebo zadejte částku",
+    notConfigured: "Nutné nastavení: vyplňte CONFIG.MERCHANT_ID (nebo PAYPAL_EMAIL) na začátku tohoto souboru.",
+    langTitle: "Jazyk",
+    langClose: "Zavřít",
+    a5: "High five",
+    a10: "Obejmutí",
+    a25: "Trocha lásky",
+    a50: "Hodně lásky",
+    a100: "Testovací deska",
+    aCustom: "Dle libosti",
+    thxPpme: "PayPal.Me se otevřel v nové záložce.",
+    thxRetry: "Nepřesměrovalo vás to? Klikněte sem",
+    projGeneral: "Obecná podpora",
+    monthly: "Měsíční sponzoring?",
+    monthlyLink: "Pojďme to probrat na Discordu",
+    thxClick: "Děkuji!",
+    thxGo: "Otevírám PayPal… uvidíte „platba“: to je v pořádku, je to váš dar."
+  },
+  pl: {
+    tag: "Firmware open source — <b>ekosystem ESP32 / ESP3D</b>",
+    h1a: "Skoro tu jesteś,",
+    h1b: "to znaczy, że jesteś dobrym człowiekiem.",
+    intro: "Wszystkie projekty, które rozwijam, powstają w moim wolnym czasie. Jeśli ci pomagają, małe wsparcie zawsze cieszy — wybierz projekt, kwotę i niech dobre mojo płynie.",
+    quote: "Mówią, że czas to pieniądz. Czasu mam pod dostatkiem, tylko z pieniędzmi krucho — pomóż!",
+    step1: "Wybierz projekt",
+    step2: "Wybierz kwotę",
+    step3: "Zostaw wiadomość",
+    customPh: "Inna",
+    msgPh: "Kilka słów do darowizny (opcjonalnie)…",
+    msgHint: "Wysyłane razem z darowizną PayPal",
+    cta: "Wesprzyj przez PayPal",
+    info1: "Wszystko idzie na rozwój (no, po odliczeniu działki PayPala 😅)",
+    info2: "Jednorazowa darowizna, bez zakładania konta",
+    info3: "Bezpiecznie obsługiwane przez PayPal",
+    ppme: "Albo wyślij bezpośrednio przez <b>PayPal.Me</b>",
+    thx: "<b>Dziękuję!</b> Twoja darowizna właśnie została potwierdzona przez PayPal — wiele znaczy dla projektu.",
+    noAmount: "Najpierw wybierz lub wpisz kwotę",
+    notConfigured: "Wymagana konfiguracja: ustaw CONFIG.MERCHANT_ID (lub PAYPAL_EMAIL) na początku tego pliku.",
+    langTitle: "Język",
+    langClose: "Zamknij",
+    a5: "Przybij piątkę",
+    a10: "Uścisk",
+    a25: "Trochę miłości",
+    a50: "Dużo miłości",
+    a100: "Płytka testowa",
+    aCustom: "Dowolnie",
+    thxPpme: "PayPal.Me otworzył się w nowej karcie.",
+    thxRetry: "Brak przekierowania? Kliknij tutaj",
+    projGeneral: "Wsparcie ogólne",
+    monthly: "Comiesięczny sponsoring?",
+    monthlyLink: "Pogadajmy na Discordzie",
+    thxClick: "Dziękuję!",
+    thxGo: "Otwieram PayPal… zobaczysz „płatność”: to normalne, to twoja darowizna."
+  },
+  hu: {
+    tag: "Nyílt forráskódú firmware — <b>ESP32 / ESP3D ökoszisztéma</b>",
+    h1a: "Ha itt vagy,",
+    h1b: "akkor jó ember vagy.",
+    intro: "Minden projektem a szabadidőmben készül. Ha hasznosak számodra, egy kis támogatás mindig jólesik — válassz projektet, összeget, és hadd áradjon a jó mojo.",
+    quote: "Azt mondják, az idő pénz. Időm van bőven, csak a pénz része hiányzik — segíts!",
+    step1: "Válassz projektet",
+    step2: "Válassz összeget",
+    step3: "Hagyj üzenetet",
+    customPh: "Egyéb",
+    msgPh: "Pár szó az adományodhoz (nem kötelező)…",
+    msgHint: "A PayPal-adományoddal együtt kerül elküldésre",
+    cta: "Adományozás PayPallal",
+    info1: "Minden a fejlesztésre megy (na jó, a PayPal része után 😅)",
+    info2: "Egyszeri adomány, fiók nélkül",
+    info3: "Biztonságos feldolgozás a PayPalon keresztül",
+    ppme: "Vagy küldd közvetlenül a <b>PayPal.Me</b> oldalon",
+    thx: "<b>Köszönöm!</b> Az adományodat a PayPal épp most igazolta vissza — sokat jelent a projektnek.",
+    noAmount: "Előbb válassz vagy adj meg egy összeget",
+    notConfigured: "Beállítás szükséges: add meg a CONFIG.MERCHANT_ID (vagy PAYPAL_EMAIL) értékét a fájl elején.",
+    langTitle: "Nyelv",
+    langClose: "Bezárás",
+    a5: "Pacsi",
+    a10: "Ölelés",
+    a25: "Egy kis szeretet",
+    a50: "Sok szeretet",
+    a100: "Egy tesztpanel",
+    aCustom: "Tetszés szerint",
+    thxPpme: "A PayPal.Me új lapon nyílt meg.",
+    thxRetry: "Nem történt átirányítás? Kattints ide",
+    projGeneral: "Általános támogatás",
+    monthly: "Havi támogatás?",
+    monthlyLink: "Beszéljük meg Discordon",
+    thxClick: "Köszönöm!",
+    thxGo: "PayPal megnyitása… „fizetés” fog megjelenni: ez normális, ez az adományod."
+  },
+  "zh-TW": {
+    tag: "開源韌體 — <b>ESP32 / ESP3D 生態系</b>",
+    h1a: "會來到這裡的您，",
+    h1b: "一定是位善良的人。",
+    intro: "我開發的所有專案都是利用空閒時間完成的。如果它們對您有幫助，歡迎回饋一點支持——在下面選個專案、選個金額，讓正能量流動起來。",
+    quote: "一寸光陰一寸金——光陰我出，金就靠您了。",
+    step1: "選擇專案",
+    step2: "選擇金額",
+    step3: "留下訊息",
+    customPh: "自訂",
+    msgPh: "隨捐款留下幾句話（選填）…",
+    msgHint: "將隨您的 PayPal 捐款一併傳送",
+    cta: "透過 PayPal 捐款",
+    info1: "全部用於開發（嗯，扣掉 PayPal 那份之後 😅）",
+    info2: "單次捐款，無需帳戶",
+    info3: "由 PayPal 安全處理",
+    ppme: "或直接透過 <b>PayPal.Me 傳送</b>",
+    thx: "<b>感謝您！</b>您的捐款已獲 PayPal 確認——對本專案意義重大。",
+    noAmount: "請先選擇或輸入金額",
+    notConfigured: "需要設定：請在此檔案頂部填入 CONFIG.MERCHANT_ID（或 PAYPAL_EMAIL）。",
+    langTitle: "語言",
+    langClose: "關閉",
+    a5: "擊掌",
+    a10: "抱抱",
+    a25: "一點愛",
+    a50: "滿滿的愛",
+    a100: "一塊測試板",
+    aCustom: "隨心",
+    thxPpme: "PayPal.Me 已在新分頁開啟。",
+    thxRetry: "沒有自動跳轉？請點這裡",
+    projGeneral: "整體支持",
+    monthly: "想每月贊助？",
+    monthlyLink: "到 Discord 聊聊",
+    thxClick: "謝謝您！",
+    thxGo: "正在開啟 PayPal… 頁面會顯示「付款」，這是正常的，就是您的捐款。"
+  },
+  "zh-CN": {
+    tag: "开源固件 — <b>ESP32 / ESP3D 生态系统</b>",
+    h1a: "会来到这里的您，",
+    h1b: "一定是位善良的人。",
+    intro: "我开发的所有项目都是利用业余时间完成的。如果它们对您有帮助，欢迎回馈一点支持——在下面选个项目、选个金额，让正能量流动起来。",
+    quote: "一寸光阴一寸金——光阴我出，金就靠您了。",
+    step1: "选择项目",
+    step2: "选择金额",
+    step3: "留下留言",
+    customPh: "自定义",
+    msgPh: "随捐款留下几句话（可选）…",
+    msgHint: "将随您的 PayPal 捐款一并发送",
+    cta: "通过 PayPal 捐款",
+    info1: "全部用于开发（嗯，扣掉 PayPal 那份之后 😅）",
+    info2: "单次捐款，无需账户",
+    info3: "由 PayPal 安全处理",
+    ppme: "或直接通过 <b>PayPal.Me 发送</b>",
+    thx: "<b>感谢！</b>您的捐款已获 PayPal 确认——对本项目意义重大。",
+    noAmount: "请先选择或输入金额",
+    notConfigured: "需要配置：请在此文件顶部填写 CONFIG.MERCHANT_ID（或 PAYPAL_EMAIL）。",
+    langTitle: "语言",
+    langClose: "关闭",
+    a5: "击掌",
+    a10: "抱抱",
+    a25: "一点爱",
+    a50: "更多的爱",
+    a100: "一块测试板",
+    aCustom: "随心",
+    thxPpme: "PayPal.Me 已在新标签页打开。",
+    thxRetry: "没有自动跳转？请点这里",
+    projGeneral: "整体支持",
+    monthly: "想每月赞助？",
+    monthlyLink: "来 Discord 聊聊",
+    thxClick: "谢谢！",
+    thxGo: "正在打开 PayPal… 页面会显示“付款”，这是正常的，就是您的捐款。"
+  },
+  th: {
+    tag: "เฟิร์มแวร์โอเพนซอร์ส — <b>ระบบนิเวศ ESP32 / ESP3D</b>",
+    h1a: "ถ้าคุณมาถึงตรงนี้",
+    h1b: "แสดงว่าคุณเป็นคนดีแน่ ๆ",
+    intro: "ทุกโครงการที่ผมพัฒนาทำในเวลาว่างทั้งสิ้น หากมีประโยชน์กับคุณ การสนับสนุนเล็ก ๆ น้อย ๆ เป็นกำลังใจเสมอ — เลือกโครงการด้านล่าง เลือกจำนวนเงิน แล้วพลังดี ๆ จะไหลกลับ",
+    quote: "เวลาเป็นทอง — ผมมีแต่เวลา ส่วนทองรอจากคุณ",
+    step1: "เลือกโครงการ",
+    step2: "เลือกจำนวนเงิน",
+    step3: "ฝากข้อความ",
+    customPh: "กำหนดเอง",
+    msgPh: "ข้อความประกอบการบริจาค (ไม่บังคับ)…",
+    msgHint: "จะถูกส่งไปพร้อมกับการบริจาคผ่าน PayPal",
+    cta: "บริจาคผ่าน PayPal",
+    info1: "ทั้งหมดนำไปพัฒนา (เอ่อ หลังหักส่วนของ PayPal แล้วนะ 😅)",
+    info2: "บริจาคครั้งเดียว ไม่ต้องมีบัญชี",
+    info3: "ดำเนินการอย่างปลอดภัยโดย PayPal",
+    ppme: "หรือส่งโดยตรงผ่าน <b>PayPal.Me</b>",
+    thx: "<b>ขอบคุณ!</b> การบริจาคของคุณได้รับการยืนยันจาก PayPal แล้ว — มีความหมายมากสำหรับโครงการ",
+    noAmount: "กรุณาเลือกหรือกรอกจำนวนเงินก่อน",
+    notConfigured: "ต้องตั้งค่า: ระบุ CONFIG.MERCHANT_ID (หรือ PAYPAL_EMAIL) ที่ด้านบนของไฟล์นี้",
+    langTitle: "ภาษา",
+    langClose: "ปิด",
+    a5: "ไฮไฟว์",
+    a10: "กอด",
+    a25: "ด้วยรัก",
+    a50: "รักมากมาย",
+    a100: "บอร์ดทดสอบ",
+    aCustom: "ตามใจ",
+    thxPpme: "เปิด PayPal.Me ในแท็บใหม่แล้ว",
+    thxRetry: "ไม่ถูกเปลี่ยนหน้า? คลิกที่นี่",
+    projGeneral: "สนับสนุนทั่วไป",
+    monthly: "สนับสนุนรายเดือน?",
+    monthlyLink: "คุยกันใน Discord",
+    thxClick: "ขอบคุณ!",
+    thxGo: "กำลังเปิด PayPal… จะแสดงว่า “ชำระเงิน” ซึ่งเป็นเรื่องปกติ นั่นคือการบริจาคของคุณ"
+  },
+  ja: {
+    tag: "オープンソースファームウェア — <b>ESP32 / ESP3D エコシステム</b>",
+    h1a: "ここに来てくれたあなたは、",
+    h1b: "きっと優しい人です。",
+    intro: "私が開発しているすべてのプロジェクトは、余暇の時間で作られています。役に立ったなら、小さな応援が何よりの励みです — 下からプロジェクトと金額を選んで、グッドモジョを届けてください。",
+    quote: "時は金なり——時間はたっぷりあるので、金のほうはお任せします。",
+    step1: "プロジェクトを選ぶ",
+    step2: "金額を選ぶ",
+    step3: "一言添える",
+    customPh: "その他",
+    msgPh: "寄付に添える一言（任意）…",
+    msgHint: "PayPal の寄付と一緒に送信されます",
+    cta: "PayPal で寄付する",
+    info1: "すべて開発に使われます（まあ、PayPal の取り分を除いて 😅）",
+    info2: "一回きりの寄付、アカウント不要",
+    info3: "PayPal により安全に処理されます",
+    ppme: "または <b>PayPal.Me で直接送る</b>",
+    thx: "<b>ありがとうございます！</b>あなたの寄付が PayPal で確認されました — プロジェクトにとって大きな励みです。",
+    noAmount: "先に金額を選択または入力してください",
+    notConfigured: "設定が必要です：このファイルの先頭で CONFIG.MERCHANT_ID（または PAYPAL_EMAIL）を設定してください。",
+    langTitle: "言語",
+    langClose: "閉じる",
+    a5: "ハイタッチ",
+    a10: "ハグ",
+    a25: "愛をひとつ",
+    a50: "愛をたくさん",
+    a100: "テスト用ボード",
+    aCustom: "おまかせ",
+    thxPpme: "PayPal.Me を新しいタブで開きました。",
+    thxRetry: "移動しない場合はこちら",
+    projGeneral: "全体への応援",
+    monthly: "毎月のスポンサー？",
+    monthlyLink: "Discord で話しましょう",
+    thxClick: "ありがとうございます！",
+    thxGo: "PayPal を開いています… 「支払い」と表示されますが、それがあなたの寄付です。"
+  },
+  ko: {
+    tag: "오픈소스 펌웨어 — <b>ESP32 / ESP3D 생태계</b>",
+    h1a: "여기까지 오셨다면,",
+    h1b: "분명 좋은 분이시네요.",
+    intro: "제가 개발하는 모든 프로젝트는 여가 시간에 만들어집니다. 도움이 되었다면 작은 후원이 큰 힘이 됩니다 — 아래에서 프로젝트와 금액을 선택하고 좋은 모조를 보내주세요.",
+    quote: "시간은 금이라죠 — 시간은 제가 낼 테니, 금은 여러분 몫입니다.",
+    step1: "프로젝트 선택",
+    step2: "금액 선택",
+    step3: "메시지 남기기",
+    customPh: "직접 입력",
+    msgPh: "후원과 함께 남기는 한마디(선택 사항)…",
+    msgHint: "PayPal 후원과 함께 전송됩니다",
+    cta: "PayPal로 후원하기",
+    info1: "전액 개발에 쓰입니다 (음, PayPal 몫을 빼고요 😅)",
+    info2: "일회성 후원, 계정 불필요",
+    info3: "PayPal에서 안전하게 처리됩니다",
+    ppme: "또는 <b>PayPal.Me로 직접 보내기</b>",
+    thx: "<b>감사합니다!</b> 후원이 PayPal에서 확인되었습니다 — 프로젝트에 큰 힘이 됩니다.",
+    noAmount: "먼저 금액을 선택하거나 입력하세요",
+    notConfigured: "설정 필요: 이 파일 상단에 CONFIG.MERCHANT_ID(또는 PAYPAL_EMAIL)를 입력하세요.",
+    langTitle: "언어",
+    langClose: "닫기",
+    a5: "하이파이브",
+    a10: "허그",
+    a25: "사랑을 담아",
+    a50: "더 많은 사랑",
+    a100: "테스트 보드",
+    aCustom: "자유롭게",
+    thxPpme: "PayPal.Me가 새 탭에서 열렸습니다.",
+    thxRetry: "이동되지 않나요? 여기를 클릭하세요",
+    projGeneral: "전체 후원",
+    monthly: "월간 후원?",
+    monthlyLink: "Discord에서 이야기해요",
+    thxClick: "감사합니다!",
+    thxGo: "PayPal을 여는 중… “결제”로 표시되지만 정상입니다. 바로 후원금이에요."
+  }
+};
+
+/* détection navigateur : zh-TW pour les variantes traditionnelles,
+   zh-CN pour le reste du chinois, anglais en dernier recours */
+function detectLang(){
+  const list = navigator.languages && navigator.languages.length
+    ? navigator.languages : [navigator.language || "en"];
+  for (const n of list) {
+    const l = (n || "").toLowerCase();
+    if (l.startsWith("zh")) {
+      return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN";
+    }
+    const base = l.split("-")[0];
+    if (I18N[base]) return base;
+  }
+  return "en";
+}
+/* paramètres d'URL : ?lang=fr  ?project=ESP3D-TFT */
+const QS = new URLSearchParams(location.search);
+function langFromParam(v){
+  if (!v) return null;
+  const l = v.toLowerCase();
+  if (l.startsWith("zh")) return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN";
+  return I18N[l] ? l : (I18N[l.split("-")[0]] ? l.split("-")[0] : null);
+}
+let LANG = langFromParam(QS.get("lang")) || detectLang();
+
+const $ = s => document.querySelector(s);
+const T = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+
+/* logo personnalisé (optionnel) */
+if (CONFIG.LOGO) {
+  const img = $("#logoImg");
+  img.onload = () => {
+    img.style.display = "block";
+    $("#logoFallback").style.display = "none";
+    $("#wordmark").classList.add("has-logo");
+  };
+  img.src = CONFIG.LOGO;
+}
+
+/* sigles courts affichés dans le bouton d'en-tête */
+const SIGLES = {
+  en:"EN", fr:"FR", de:"DE", es:"ES", it:"IT", pt:"PT", nl:"NL", cs:"CS", pl:"PL", hu:"HU",
+  "zh-TW":"繁", "zh-CN":"简", th:"TH", ja:"日", ko:"한"
+};
+
+/* modale de langue */
+const langModal = $("#langModal");
+const langGrid  = $("#langGrid");
+LANGS.forEach(([code, name], i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "lang-opt"; b.dataset.lang = code;
+  b.style.animationDelay = (0.08 + i * 0.035) + "s";
+  b.innerHTML = "<span>" + name + "</span><span class='sig'>" + SIGLES[code] + "</span>";
+  b.addEventListener("click", () => { LANG = code; applyLang(); closeLangModal(); });
+  langGrid.appendChild(b);
+});
+function openLangModal(){ langModal.classList.add("open"); }
+function closeLangModal(){ langModal.classList.remove("open"); }
+$("#langBtn").addEventListener("click", openLangModal);
+$("#langClose").addEventListener("click", closeLangModal);
+langModal.addEventListener("click", e => { if (e.target === langModal) closeLangModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLangModal(); });
+
+function applyLang(){
+  document.documentElement.lang = LANG;
+  $("#langSig").textContent = SIGLES[LANG] || LANG.toUpperCase();
+  langGrid.querySelectorAll(".lang-opt").forEach(b =>
+    b.classList.toggle("on", b.dataset.lang === LANG));
+  document.querySelectorAll("[data-i18n]").forEach(el => el.innerHTML = T(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
+  if (!$("#thx").classList.contains("hidden")) $("#thxText").innerHTML = T("thx");
+  projectChips.querySelectorAll(".chip").forEach(c => c.textContent = projLabel(c.dataset.p));
+  updateSummary();
+}
+
+/* sélection exclusive dans un groupe (classe .on + aria-checked) */
+function select(group, el){
+  group.forEach(x => {
+    x.classList.toggle("on", x === el);
+    x.setAttribute("aria-checked", x === el ? "true" : "false");
+  });
+}
+
+/* ================= état ================= */
+/* "General support" = projet par défaut, libellé traduit à l'affichage
+   (envoyé en anglais à PayPal pour garder un historique lisible) */
+const GENERAL = "General support";
+const DEFAULT_PROJECT = CONFIG.PROJECTS.includes(GENERAL)
+  ? GENERAL : CONFIG.PROJECTS[CONFIG.PROJECTS.length - 1];
+const projLabel = p => p === GENERAL ? T("projGeneral") : p;
+const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const wanted = norm(QS.get("project"));
+
+const state = {
+  project: (wanted && CONFIG.PROJECTS.find(p => norm(p) === wanted)) || DEFAULT_PROJECT,
+  amount: CONFIG.AMOUNTS[1] || 10
+};
+
+/* ================= puces projets ================= */
+const projectChips = $("#projectChips");
+CONFIG.PROJECTS.forEach(p => {
+  const c = document.createElement("button");
+  c.type = "button"; c.className = "chip"; c.dataset.p = p;
+  c.setAttribute("role", "radio");
+  c.setAttribute("aria-checked", p === state.project ? "true" : "false");
+  if (p === state.project) c.classList.add("on");
+  c.addEventListener("click", () => {
+    state.project = p;
+    select(projectChips.querySelectorAll(".chip"), c);
+    updateSummary();
+  });
+  projectChips.appendChild(c);
+});
+
+/* ================= puces montants ================= */
+const amountGrid  = $("#amountGrid");
+const customWrap  = $("#customWrap");
+const customInput = $("#customAmount");
+$("#curLabel").textContent = CONFIG.CURRENCY;
+
+/* icônes SVG (trait 1.5) + clés de libellé pour les montants connus */
+const ICONS = {
+  smile:  '<circle cx="12" cy="12" r="8.6"/><circle cx="9.2" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8.4 13.8c.9 1.4 2.2 2.1 3.6 2.1s2.7-.7 3.6-2.1"/>',
+  hug:    '<path d="M7.2 4.5C4.3 7.3 4.3 11.5 7 14.6"/><path d="M16.8 4.5c2.9 2.8 2.9 7-.2 10.1"/><circle cx="9.4" cy="17" r="1.7"/><circle cx="14.6" cy="17" r="1.7"/><path d="M11.1 17h1.8"/>',
+  heart:  '<path d="M12 20C6.2 15.6 3.6 12.2 3.6 8.9c0-2.5 1.9-4.2 4.1-4.2 1.7 0 3.2 1 4.3 2.6 1.1-1.6 2.6-2.6 4.3-2.6 2.2 0 4.1 1.7 4.1 4.2 0 3.3-2.6 6.7-8.4 11.1Z"/>',
+  hearts: '<path d="M14.6 20.2c-4.7-3.5-6.8-6.2-6.8-8.8 0-2 1.5-3.4 3.3-3.4 1.4 0 2.6.8 3.5 2.1.9-1.3 2.1-2.1 3.5-2.1 1.8 0 3.3 1.4 3.3 3.4 0 2.6-2.1 5.3-6.8 8.8Z"/><path d="M7.4 13.2C4.9 11.3 3.6 9.4 3.6 7.5c0-1.5 1.2-2.7 2.7-2.7 1 0 1.9.5 2.5 1.3"/>',
+  board:  '<rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2.5v3M12 2.5v3M15 2.5v3M9 18.5v3M12 18.5v3M15 18.5v3M2.5 9h3M2.5 12h3M2.5 15h3M18.5 9h3M18.5 12h3M18.5 15h3"/>'
+};
+const MOJO = { 5: ["smile","a5"], 10: ["hug","a10"], 25: ["heart","a25"], 50: ["hearts","a50"], 100: ["board","a100"] };
+
+amountGrid.setAttribute("role", "radiogroup");
+const amountChips = () => amountGrid.querySelectorAll(".mchip:not(.mcustom)");
+
+CONFIG.AMOUNTS.forEach(a => {
+  const c = document.createElement("button");
+  c.type = "button"; c.className = "mchip";
+  c.setAttribute("role", "radio");
+  c.setAttribute("aria-checked", a === state.amount ? "true" : "false");
+  const meta = MOJO[a];
+  let inner = "";
+  if (meta) inner += '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[meta[0]] + '</svg>';
+  inner += '<span class="mv">' + a + '</span>';
+  if (meta) inner += '<span class="ml" data-i18n="' + meta[1] + '"></span>';
+  c.innerHTML = inner;
+  if (a === state.amount) c.classList.add("on");
+  c.addEventListener("click", () => {
+    state.amount = a; customInput.value = "";
+    select(amountChips(), c);
+    customWrap.classList.remove("on");
+    updateSummary();
+  });
+  amountGrid.insertBefore(c, customWrap);
+});
+/* « Autre » : un clic n'importe où sur la case l'active, comme les autres
+   montants, avec CONFIG.CUSTOM_DEFAULT pré-rempli si le champ est vide */
+function activateCustom(){
+  if (!customInput.value) customInput.value = CONFIG.CUSTOM_DEFAULT || 15;
+  applyCustom();
+}
+customInput.addEventListener("focus", () => {
+  activateCustom();
+  /* sélection différée : sinon le clic de souris désélectionne aussitôt */
+  setTimeout(() => customInput.select(), 0);
+});
+customWrap.addEventListener("click", e => {
+  if (e.target === customInput) return;
+  customInput.focus();
+  activateCustom();
+});
+customInput.addEventListener("input", applyCustom);
+function applyCustom(){
+  /* PayPal n'accepte que 2 décimales */
+  const v = Math.round(parseFloat(customInput.value) * 100) / 100;
+  amountChips().forEach(x => { x.classList.remove("on"); x.setAttribute("aria-checked", "false"); });
+  if (!isNaN(v) && v > 0) {
+    state.amount = v;
+    customWrap.classList.add("on");
+  } else {
+    /* champ vidé : plus aucun montant choisi */
+    state.amount = 0;
+    customWrap.classList.remove("on");
+  }
+  updateSummary();
+}
+
+/* ================= message ================= */
+const donorMsg = $("#donorMsg");
+donorMsg.addEventListener("input", () => {
+  $("#msgCount").textContent = donorMsg.value.length + " / 200";
+});
+
+/* ================= résumé + PayPal.Me ================= */
+function updateSummary(){
+  const amt = state.amount ? state.amount + " " + CONFIG.CURRENCY : "—";
+  const meta = MOJO[state.amount];
+  const lbl = meta ? " · " + T(meta[1]) : "";
+  $("#summary").innerHTML =
+    "<b>" + amt + lbl + "</b> <span class='acc'>→</span> <b>" + projLabel(state.project) + "</b>";
+  $("#ctaErr").textContent = "";
+
+  if (CONFIG.PAYPAL_ME) {
+    const l = $("#ppmeLink");
+    $("#ppmeZone").classList.remove("hidden");
+    $("#ppmeText").innerHTML = T("ppme");
+    const amtPart = state.amount ? "/" + state.amount + CONFIG.CURRENCY : "";
+    l.href = "https://www.paypal.me/" + CONFIG.PAYPAL_ME + amtPart;
+  }
+}
+
+/* ================= envoi PayPal ================= */
+$("#donateBtn").addEventListener("click", () => {
+  const receiver = CONFIG.MERCHANT_ID || CONFIG.PAYPAL_EMAIL;
+  if (thxMode === "pay") return;   /* double-clic : un seul envoi */
+  const err = k => { $("#ctaErr").textContent = T(k); };
+  if (!receiver || receiver.includes("A_REMPLIR")) { err("notConfigured"); return; }
+  if (!state.amount || state.amount <= 0) { err("noAmount"); return; }
+
+  const msg = donorMsg.value.trim();
+  const f = document.createElement("form");
+  f.method = "post";
+  f.action = "https://www.paypal.com/cgi-bin/webscr";
+  f.style.display = "none";
+
+  const fields = {
+    cmd:           "_xclick",
+    business:      receiver,
+    item_name:     "ESP3D — " + state.project,
+    currency_code: CONFIG.CURRENCY,
+    amount:        state.amount,
+    charset:       "utf-8",
+    no_shipping:   "1",
+    on0:           "Project",
+    os0:           state.project,
+    custom:        (state.project + (msg ? " | " + msg : "")).slice(0, 250),
+    "return":      location.origin + location.pathname + location.search + "#merci",
+    cancel_return: location.href
+  };
+  if (msg) { fields.on1 = "Message"; fields.os1 = msg.slice(0, 200); }
+
+  for (const [k, v] of Object.entries(fields)) {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = k; i.value = v;
+    f.appendChild(i);
+  }
+  document.body.appendChild(f);
+  pendingForm = f;
+  openThanks("pay");
+  /* petit délai pour voir le merci, puis départ vers PayPal */
+  thxTimers.push(setTimeout(() => f.submit(), 1500));
+  /* filet de sécurité : si rien ne s'est passé, bouton manuel */
+  thxTimers.push(setTimeout(() => $("#thxRetry").classList.remove("hidden"), 5000));
+});
+
+/* ================= voile de remerciement ================= */
+let pendingForm = null;
+let thxTimers = [];
+let thxMode = null;
+function openThanks(mode){
+  thxMode = mode;
+  $("#thxSub").textContent = T(mode === "pay" ? "thxGo" : "thxPpme");
+  $("#thxRetry").classList.add("hidden");
+  $("#thxClose").setAttribute("aria-label", T("langClose"));
+  $("#payThx").classList.remove("hidden");
+}
+function closeThanks(){
+  thxTimers.forEach(clearTimeout); thxTimers = [];
+  if (pendingForm) { pendingForm.remove(); pendingForm = null; }
+  thxMode = null;
+  $("#payThx").classList.add("hidden");
+}
+$("#thxRetry").addEventListener("click", () => { if (pendingForm) pendingForm.submit(); });
+$("#thxClose").addEventListener("click", closeThanks);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && thxMode) closeThanks(); });
+
+/* PayPal.Me s'ouvre dans un nouvel onglet : on remercie aussi ici,
+   puis le voile se referme tout seul */
+$("#ppmeLink").addEventListener("click", () => {
+  closeThanks();
+  openThanks("ppme");
+  thxTimers.push(setTimeout(closeThanks, 6000));
+});
+
+/* ================= retour de PayPal ================= */
+if (location.hash === "#merci") {
+  $("#thxText").innerHTML = T("thx");
+  $("#thx").classList.remove("hidden");
+  /* retire #merci : pas de bandeau au rechargement ou au partage du lien */
+  history.replaceState(null, "", location.pathname + location.search);
+}
+
+/* retour arrière depuis PayPal : la page restaurée ne doit pas rester
+   bloquée sous le voile « Ouverture de PayPal… » */
+window.addEventListener("pageshow", closeThanks);
+
+/* lien Discord (ligne sponsoring mensuel) */
+$("#discordLink").href = CONFIG.DISCORD;
+
+/* ================= footer ================= */
+const fl = $("#footerLinks");
+CONFIG.LINKS.forEach(l => {
+  const a = document.createElement("a");
+  a.href = l.url; a.textContent = l.label;
+  a.target = "_blank"; a.rel = "noopener";
+  fl.appendChild(a);
+});
+
+applyLang();
+</script>
+</body>
+</html>

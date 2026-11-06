@@ -563,10 +563,10 @@ USB OTG and the standard UART can both log simultaneously.
 - [Build_Development_Tools.md](Build_and_Development_Tools.md) — `build_mgr.py`, variant conventions, `sanity_check.cmake`
 - [Communication_Transports.md](Communication_Transports.md) — USB serial, WiFi socket, and WebSocket transports
 - [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md) — GCode host, FluidNC / GRBL / grblHAL targets
-- [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — Heap and fragmentation guidance
-- [docs/features/feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — Feature compatibility matrix
+- [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — Heap and fragmentation guidance
+- [docs/features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — Feature compatibility matrix
 
 
 ## Documents de conception (depot)
 
-- [camera](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/camera.md)
+- [camera](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/camera.md)

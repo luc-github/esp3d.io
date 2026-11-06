@@ -211,7 +211,7 @@ sequenceDiagram
     CSS-->>User: Connection Status Screen shown
 ```
 
-> **LVGL safety rule:** Screen objects must never be destroyed *inside* an event callback — doing so risks use-after-free within the same LVGL dispatch cycle. The one-shot timer defers the screen switch to the next tick, which is the established safe pattern throughout this codebase. See [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) for the full rationale.
+> **LVGL safety rule:** Screen objects must never be destroyed *inside* an event callback — doing so risks use-after-free within the same LVGL dispatch cycle. The one-shot timer defers the screen switch to the next tick, which is the established safe pattern throughout this codebase. See [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the full rationale.
 
 ---
 
@@ -316,10 +316,10 @@ cs_component->prepareForDestruction();
 | Document | Topic |
 |---|---|
 | [`connection_status_screen.md`](connection_status_screen.md) | The full-screen overlay this component opens on tap |
-| [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | Safe screen transition patterns (timer-based destroy) |
-| [`screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Overall screen / component architecture |
+| [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | Safe screen transition patterns (timer-based destroy) |
+| [`screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Overall screen / component architecture |
 | [`values.md`](values.md) | `ESP3DValues` observable system — how status subscriptions work |
-| [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and the `?` / `T` / `C` / `A` / `.` status model |
+| [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and the `?` / `T` / `C` / `A` / `.` status model |
 | [`fluidnc_module_change_tool.md`](fluidnc_module_change_tool.md) | Sibling FluidNC screen that embeds this component |
 | [`fluidnc_module_files.md`](fluidnc_module_files.md) | Sibling FluidNC screen that embeds this component |
 | [`fluidnc_module_probe.md`](fluidnc_module_probe.md) | Sibling FluidNC screen that embeds this component |

@@ -505,5 +505,5 @@ Board-specific differences are limited to:
 | Board build system | [esp32s3_bzm_tft35_gt911_build.md](esp32s3_bzm_tft35_gt911_build_scripts.md) | Generates all `installer/` binaries consumed by these scripts |
 | Board support package | [esp32s3_bzm_tft35_gt911_bsp.md](esp32s3_bzm_tft35_gt911_bsp.md) | BSP used by the main firmware binary that `--fw` / `--full` modes write to `app0` |
 | Factory bootloader | [factory_bootloader.md](factory_bootloader.md) | Custom bootloader written at `0x1000`; implements OTA-data backup triggered by button press at boot |
-| General tools guide | [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) | Project-wide tools reference including flash helpers, WebSocket test, and bridge scripts |
+| General tools guide | [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | Project-wide tools reference including flash helpers, WebSocket test, and bridge scripts |
 | Factory documentation | [docs/Factory/](docs/Factory/) | High-level factory process and provisioning workflow documentation |

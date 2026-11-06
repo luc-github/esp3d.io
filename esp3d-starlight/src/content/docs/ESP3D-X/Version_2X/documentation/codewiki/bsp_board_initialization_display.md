@@ -325,7 +325,7 @@ flowchart TD
 
 **Key constraints**:
 - The mutex is taken **non-blocking** (`timeout = 0`) to guarantee the LVGL task is never stalled waiting for snapshot state.
-- File writes use fixed 120-byte chunks to stay within ESP32 safe stack and heap allocation patterns (see [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)).
+- File writes use fixed 120-byte chunks to stay within ESP32 safe stack and heap allocation patterns (see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)).
 - On error, both `g_snapshot.error` and `g_snapshot.ongoing` are set to stop the capture without crashing.
 - Pixel size is determined at runtime from `sizeof(lv_color_t)` (2 bytes for RGB565, 4 bytes for ARGB8888).
 
@@ -434,5 +434,5 @@ graph LR
 | [bsp_display_drivers_spi.md](bsp_display_drivers_spi.md) | SPI panel drivers (ILI9341, ST7796 SPI) — called from `board_init()` before `init_lvgl()` |
 | [bsp_display_drivers_i80.md](bsp_display_drivers_i80.md) | Intel 8080 panel drivers (RM68120, ST7796 i80) |
 | [bsp_display_drivers_rgb.md](bsp_display_drivers_rgb.md) | RGB parallel panel drivers (EK9716) |
-| [docs/architecture/display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | Architecture reference: SPI vs RGB driver architecture, orientation/rotation math, physical vs logical resolution |
-| [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Memory allocation rules relevant to buffer sizing and chunk-write patterns |
+| [docs/architecture/display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | Architecture reference: SPI vs RGB driver architecture, orientation/rotation math, physical vs logical resolution |
+| [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Memory allocation rules relevant to buffer sizing and chunk-write patterns |

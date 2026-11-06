@@ -572,7 +572,7 @@ Sets a one-shot redirect. When `create()` is next called (e.g., after a messageB
 
 ## 12. Memory Safety Strategy
 
-The ESP32 heap is severely constrained (see [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)). The module applies several defensive patterns:
+The ESP32 heap is severely constrained (see [docs/guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)). The module applies several defensive patterns:
 
 ### 12.1 Minimum Free Heap Guard
 

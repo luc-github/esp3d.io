@@ -80,7 +80,7 @@ Defined in `esp3d_socket_server.h`. One instance exists **per client slot** in t
 
 ### `ESP3DSocketServer` (class)
 
-Extends [`ESP3DClient`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) which provides the dual-deque (RX/TX) message queuing infrastructure.
+Extends [`ESP3DClient`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) which provides the dual-deque (RX/TX) message queuing infrastructure.
 
 **Capacity constants:**
 
@@ -219,7 +219,7 @@ When `ESP3D_AUTHENTICATION_FEATURE` is enabled:
 
 When `ESP3D_AUTHENTICATION_FEATURE` is **disabled**, every message receives `ESP3DAuthenticationLevel::admin` automatically.
 
-For the full authentication lifecycle, see [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md).
+For the full authentication lifecycle, see [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md).
 
 ---
 
@@ -291,7 +291,7 @@ flowchart LR
 
 ## Status Values
 
-The server reports its state through the `ESP3DValuesIndex::socket_server_status` observable (see [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md)):
+The server reports its state through the `ESP3DValuesIndex::socket_server_status` observable (see [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)):
 
 | Status token | Meaning |
 |---|---|
@@ -300,7 +300,7 @@ The server reports its state through the `ESP3DValuesIndex::socket_server_status
 | `"S"` | At least one client connected |
 | `"F"` | Authentication failure on last connection attempt |
 
-The [connection_status_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) subscribes to this value to display the server state in the UI.
+The [connection_status_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) subscribes to this value to display the server state in the UI.
 
 ---
 
@@ -313,7 +313,7 @@ Both settings are managed by `ESP3DSettings` and stored in NVS.
 | `esp3d_socket_on` | `uint8_t` | `ESP3DState::on` to enable the server; any other value skips `begin()` |
 | `esp3d_socket_port` | `uint32_t` | TCP port the server binds to (typically 23 for telnet-style access) |
 
-These settings are editable from the UI via the settings list screen (`onServerPortClick` / `onServerAddressClick`). See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the UI flow.
+These settings are editable from the UI via the settings list screen (`onServerPortClick` / `onServerAddressClick`). See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the UI flow.
 
 ---
 
@@ -397,12 +397,12 @@ graph TD
 | Module | Relationship |
 |---|---|
 | [socket_client.md](socket_client.md) | Sibling transport — mutually exclusive at build time; the client dials out, the server accepts inbound connections |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | `ESP3DClient` base class provides dual-deque message queues and mutex helpers |
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Ultimately receives routed commands from the server's RX queue via `esp3dCommands` |
-| [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Streaming flow that produces TX messages directed at specific socket fds |
-| [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) | Session creation, lookup, and teardown per connected client |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | `connection_status_screen` subscribes to `socket_server_status`; `settings_list_screen` edits port/enable settings |
-| [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) | Alternative WebSocket-based transport; cannot coexist with socket server in the same build |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `ESP3DClient` base class provides dual-deque message queues and mutex helpers |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Ultimately receives routed commands from the server's RX queue via `esp3dCommands` |
+| [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Streaming flow that produces TX messages directed at specific socket fds |
+| [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Session creation, lookup, and teardown per connected client |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | `connection_status_screen` subscribes to `socket_server_status`; `settings_list_screen` edits port/enable settings |
+| [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) | Alternative WebSocket-based transport; cannot coexist with socket server in the same build |
 | `docs/features/feature_resource_matrix.md` | Full WiFi / CNC transport compatibility matrix and resource ticket accounting |
 | `docs/guides/esp32_memory_constraints.md` | Heap fragmentation guidance relevant to the multi-buffer allocation strategy |
 

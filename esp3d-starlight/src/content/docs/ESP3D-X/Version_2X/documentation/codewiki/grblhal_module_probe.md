@@ -510,4 +510,4 @@ graph LR
 
 ## Documents de conception (depot)
 
-- [probe_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/probe_screen.md)
+- [probe_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/probe_screen.md)

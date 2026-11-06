@@ -291,7 +291,7 @@ sequenceDiagram
     LVGL->>LVGL: Schedule next render
 ```
 
-> **Why VSYNC synchronization?** RGB panels continuously scan out from a shared frame buffer in PSRAM. Without this synchronization, writing new pixel data races the ongoing scanout and produces visible tearing. The two semaphores ensure pixel data is written only during the vertical blanking interval. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the full RGB driver model.
+> **Why VSYNC synchronization?** RGB panels continuously scan out from a shared frame buffer in PSRAM. Without this synchronization, writing new pixel data races the ongoing scanout and produces visible tearing. The two semaphores ensure pixel data is written only during the vertical blanking interval. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the full RGB driver model.
 
 ---
 
@@ -453,7 +453,7 @@ sequenceDiagram
 
 The delay after each PCLK change allows the RGB panel to stabilize. Both functions guard against a NULL `disp_panel` handle and return `ESP_OK` immediately if the display was not initialized.
 
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) (§ Serial CNC + WiFi remote — fragmentation playbook) for a full analysis of PSRAM bus contention.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) (§ Serial CNC + WiFi remote — fragmentation playbook) for a full analysis of PSRAM bus contention.
 
 ---
 
@@ -523,13 +523,13 @@ Draw buffer allocations follow ESP32 memory constraints strictly. The capability
 
 On allocation failure, `board_init()` returns `ESP_ERR_NO_MEM` immediately. There is no fallback — display buffer allocation failure is considered unrecoverable. If double-buffer mode is enabled and the second allocation fails, the first buffer is freed before returning.
 
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for heap fragmentation analysis and buffer sizing guidance.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for heap fragmentation analysis and buffer sizing guidance.
 
 ---
 
 ## LVGL Threading Constraints
 
-> ⚠️ **Critical:** LVGL is single-threaded and runs exclusively on **Core 1** inside `tft_ui_task`. See [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md).
+> ⚠️ **Critical:** LVGL is single-threaded and runs exclusively on **Core 1** inside `tft_ui_task`. See [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md).
 
 The following rules apply to all callbacks registered by this module:
 
@@ -555,6 +555,6 @@ The following rules apply to all callbacks registered by this module:
 | [`bsp_io_expanders.md`](bsp_io_expanders.md) | TCA9554 and CH422G IO expander drivers |
 | [`bsp_buzzer.md`](bsp_buzzer.md) | Buzzer PWM driver |
 | [`display_core.md`](ui_core.md) | `esp3d_snapshot.h`, LVGL UI task (`tft_ui_task`), UIManager |
-| [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | SPI vs RGB driver architecture, rotation math, PCLK semantics |
-| [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | LVGL Core 1 threading model, screen lifecycle |
-| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation, PSRAM bus contention, buffer sizing playbook |
+| [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI vs RGB driver architecture, rotation math, PCLK semantics |
+| [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | LVGL Core 1 threading model, screen lifecycle |
+| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation, PSRAM bus contention, buffer sizing playbook |

@@ -444,4 +444,4 @@ This means the CDC-ACM host layer's public `cdc_acm_host_line_coding_set()` and 
 - [bsp.md](bsp.md) — Full BSP module overview and sibling driver modules
 - [bsp_bsp_board_initialization.md](bsp_bsp_board_initialization.md) — Board init sequence that determines which transport is active
 - [logging.md](esp3d_log.md) — `esp3d_log` / `esp3d_log_e` macro reference
-- [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — Cross-transport connection lifecycle and status codes
+- [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — Cross-transport connection lifecycle and status codes

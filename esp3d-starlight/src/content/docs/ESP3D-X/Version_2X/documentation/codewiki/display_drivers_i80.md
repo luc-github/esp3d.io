@@ -537,7 +537,7 @@ The i80 drivers themselves allocate only one small struct per panel (`calloc(1, 
 - **Flush path is allocation-free:** The `notify_flush_ready` ISR handler performs no heap operations.
 - **Snapshot feature:** When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb` writes pixel chunks to a file during the flush. Chunk size is fixed at 120 bytes to avoid stack pressure.
 
-See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for heap budget analysis across display configurations.
+See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for heap budget analysis across display configurations.
 
 ---
 
@@ -545,8 +545,8 @@ See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendan
 
 | Document | Topic |
 |---|---|
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | Top-level architecture: SPI vs i80 vs RGB, physical/logical resolution, orientation math |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | Top-level architecture: SPI vs i80 vs RGB, physical/logical resolution, orientation math |
 | [display_drivers_spi.md](display_drivers_spi.md) | SPI bus drivers: ILI9341, ST7796 SPI variant |
 | [display_drivers_rgb.md](display_drivers_rgb.md) | RGB parallel streaming drivers: EK9716, ILI9485, ST7262 |
 | [bsp.md](bsp.md) | Board Support Package: board_init, touch controllers, IO expanders, control events |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap budgets, DMA buffer sizing, fragmentation guidance |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap budgets, DMA buffer sizing, fragmentation guidance |

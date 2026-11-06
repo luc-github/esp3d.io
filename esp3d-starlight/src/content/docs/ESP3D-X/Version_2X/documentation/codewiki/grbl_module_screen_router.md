@@ -236,7 +236,7 @@ graph LR
     BT & WIFI & UART -->|"any one enables"| SOUT["output_selection"]
 ```
 
-Feature flags are declared as `OPTION()` in `CMakeLists.txt` and converted to preprocessor defines by `cmake/features.cmake`. Mutual-exclusion constraints (e.g. Bluetooth and WiFi cannot both be active) are validated by `cmake/sanity_check.cmake`. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
+Feature flags are declared as `OPTION()` in `CMakeLists.txt` and converted to preprocessor defines by `cmake/features.cmake`. Mutual-exclusion constraints (e.g. Bluetooth and WiFi cannot both be active) are validated by `cmake/sanity_check.cmake`. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
 
 ---
 
@@ -269,7 +269,7 @@ sequenceDiagram
     UI-->>CTmr: previous screen objects destroyed
 ```
 
-> **LVGL Constraint (Critical):** LVGL objects must never be created or destroyed inside the event callback that triggered the transition. The two-timer pattern (transition then cleanup) ensures both operations happen on separate LVGL ticks, safely outside the event stack. Violating this causes use-after-free crashes. See [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) for the authoritative reference.
+> **LVGL Constraint (Critical):** LVGL objects must never be created or destroyed inside the event callback that triggered the transition. The two-timer pattern (transition then cleanup) ensures both operations happen on separate LVGL ticks, safely outside the event stack. Violating this causes use-after-free crashes. See [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the authoritative reference.
 
 ---
 
@@ -310,8 +310,8 @@ The two `switch` bodies are identical. Target selection happens at build time th
 
 | Topic | Reference |
 |---|---|
-| Screen architecture overview | [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
-| Safe screen transition patterns | [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) |
+| Screen architecture overview | [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
+| Safe screen transition patterns | [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) |
 | grbl files screen | [grbl_module_files.md](grbl_module_files.md) |
 | grbl probe screen | [grbl_module_probe.md](grbl_module_probe.md) |
 | grbl tool change screen | [grbl_module_change_tool.md](grbl_module_change_tool.md) |
@@ -319,5 +319,5 @@ The two `switch` bodies are identical. Target selection happens at build time th
 | CNC shared screens (status, jog, macros, …) | [cnc_shared.md](cnc_shared.md) |
 | Common screens (splash, scan, settings pickers) | [common_screens.md](common_screens.md) |
 | UIManager, theme, and style system | [ui_core.md](ui_core.md) |
-| Feature flag compatibility matrix | [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) |
+| Feature flag compatibility matrix | [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) |
 | UX screen-by-screen flows | [`docs/ux_flows/`](ux_flows/) |

@@ -8,7 +8,7 @@ Reference documentation for `main/modules/authentication/`. Covers data
 structures, the full `ESP3DAuthenticationService` API, session mechanics, NVS
 settings, and integration points. For the service lifecycle, orchestration by
 `ESP3DNetworkServices`, and per-service defensive purge, see
-[authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md).
+[authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md).
 
 ---
 
@@ -113,7 +113,7 @@ instance-local.
 
 Only `ESP3DNetworkServices` calls these — HTTP, WebSocket, and socket server
 do not call them directly. See
-[authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) for the full
+[authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) for the full
 orchestration sequence.
 
 ### Password verification
@@ -311,8 +311,8 @@ Two instances share `ESP3DWsService`, distinguished by `authClientType()`:
 back to the correct endpoint rather than the wrong broadcast pool. Each
 instance calls `clearSessions(authClientType())` from its own `end()`.
 
-See [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) §"Client types
-sharing the session list" and [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md)
+See [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) §"Client types
+sharing the session list" and [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md)
 for the full routing story.
 
 ### Socket server / Telnet (`ESP3DSocketServer`)
@@ -333,14 +333,14 @@ NVS via `ESP550`; a full network restart applies it.
 
 ## Related documentation
 
-- [authentication_lifecycle.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/authentication_lifecycle.md) — service
+- [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) — service
   orchestration, `begin()`/`end()` sequencing, per-service defensive purge,
   and the client-type routing fix.
-- [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) — WebSocket endpoint
+- [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) — WebSocket endpoint
   routing and how `authClientType()` connects auth to message dispatch.
-- [ws_client_and_auth_roadmap.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/roadmap/ws_client_and_auth_roadmap.md) — planned
+- [ws_client_and_auth_roadmap.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/ws_client_and_auth_roadmap.md) — planned
   auth improvements for the WebSocket client path.
-- [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — broader network
+- [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — broader network
   service lifecycle that drives `ESP3DNetworkServices::begin()`/`end()`.
-- [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — heap budget
+- [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — heap budget
   and fragmentation guidance relevant to session list sizing.

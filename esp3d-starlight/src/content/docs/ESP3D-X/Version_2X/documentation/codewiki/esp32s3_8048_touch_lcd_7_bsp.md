@@ -518,7 +518,7 @@ sequenceDiagram
 
 Both functions guard against a `NULL` panel handle — they return `ESP_OK` immediately if the display was not initialized, so the filesystem layer can call them unconditionally.
 
-> See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the underlying RGB driver architecture and a full explanation of the FS clock-patch rationale.
+> See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the underlying RGB driver architecture and a full explanation of the FS clock-patch rationale.
 
 ---
 
@@ -676,6 +676,6 @@ Registers the three custom LVGL event IDs. Called automatically by `board_init()
 ### Cross-References
 
 - **Hardware drivers** consumed by this BSP: [Hardware_Peripheral_Drivers](Hardware_Peripheral_Drivers.md)
-- **Display driver architecture** (RGB parallel, orientation, FS patch rationale): [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md)
-- **LVGL constraints and UI task model**: [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)
-- **Memory constraints** (SPIRAM usage, DRAM budget): [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)
+- **Display driver architecture** (RGB parallel, orientation, FS patch rationale): [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
+- **LVGL constraints and UI task model**: [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
+- **Memory constraints** (SPIRAM usage, DRAM budget): [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)

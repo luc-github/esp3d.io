@@ -22,7 +22,7 @@ The `display_drivers_spi` module is the SPI panel-controller driver layer of the
 - Intel 8080 (i80) parallel panel drivers → see [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md)
 - Touch controller configuration → see [`bsp_touch_controllers.md`](bsp_touch_controllers.md)
 - Per-board pin assignments and LVGL flush-callback wiring → see [`bsp_board_initialization.md`](bsp_board_initialization.md)
-- Orientation math, SPI vs. RGB panel family comparison, `gfx.c` pixel-count convention → see [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md)
+- Orientation math, SPI vs. RGB panel family comparison, `gfx.c` pixel-count convention → see [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
 
 ---
 
@@ -122,7 +122,7 @@ Key board notes:
 
 - **`pibot_pendant_v1_0`** — The primary pendant target. ILI9341 in portrait orientation. Also has a standalone ILI9341 driver in `boards/pibot_pendant_v1_0/Factory/main/ili9341.c` for the factory app (independent of this module).
 - **`esp32_2432s028r`** — ILI9341 shares the SPI bus with the XPT2046 touch controller (`spi_bus.is_master = false`).
-- **`esp32_3248s035r` / `esp32_3248s035c`** — ST7796S with a MADCTL quirk (`0x88`) that bypasses the orientation enum. Documented in [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md).
+- **`esp32_3248s035r` / `esp32_3248s035c`** — ST7796S with a MADCTL quirk (`0x88`) that bypasses the orientation enum. Documented in [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
 - **`esp32s3_bzm_tft35_gt911`** — ST7796S with GT911 touch (I²C); orientation not yet hardware-verified.
 
 ---
@@ -205,7 +205,7 @@ Both drivers use the MADCTL register (0x36) to set orientation via three bits:
 | `portrait_invert` | ✗ | (✓, ✓) |
 | `landscape_invert` | ✓ | (✓, ✓) |
 
-> ⚠️ `swap_xy` without any mirror is a **reflection**, not a rotation — the `landscape` ST7796 case may require a board-specific MADCTL override. See [`display_drivers.md § Orientation math`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation) for the proof and per-board workaround values.
+> ⚠️ `swap_xy` without any mirror is a **reflection**, not a rotation — the `landscape` ST7796 case may require a board-specific MADCTL override. See [`display_drivers.md § Orientation math`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation) for the proof and per-board workaround values.
 
 ---
 
@@ -290,11 +290,11 @@ For per-function documentation, configuration field descriptions, init command t
 
 | Document | Content |
 |---|---|
-| [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | SPI vs. RGB panel family comparison; orientation/rotation math; PCLK cost of `swap_xy`; `gfx.c` pixel-count convention; `ESP3D_DYNAMIC_ROTATION_FEATURE`; full board reference table |
+| [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI vs. RGB panel family comparison; orientation/rotation math; PCLK cost of `swap_xy`; `gfx.c` pixel-count convention; `ESP3D_DYNAMIC_ROTATION_FEATURE`; full board reference table |
 | [`bsp_display_drivers_spi.md`](bsp_display_drivers_spi.md) | Per-driver component reference: config structs, panel structs, operation tables, init flow diagrams, public API |
 | [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md) | I80 parallel bus drivers (RM68120, ST7796 i80) |
 | [`bsp_display_drivers_rgb.md`](bsp_display_drivers_rgb.md) | RGB parallel drivers (EK9716, ILI9485, ST7262) |
 | [`bsp_board_initialization.md`](bsp_board_initialization.md) | Per-board `board_init.c` — calls these drivers and wires `lvgl_flush_cb` |
 | [`bsp_board_initialization_display.md`](bsp_board_initialization_display.md) | Display-specific BSP init: flush callbacks, vsync events, flush-ready signaling |
 | [`bsp_touch_controllers.md`](bsp_touch_controllers.md) | Touch controllers — orientation must be calibrated independently from display |
-| [`guides/board_build_guidelines.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | Porting steps for new SPI boards |
+| [`guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | Porting steps for new SPI boards |

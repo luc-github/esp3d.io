@@ -547,7 +547,7 @@ python tools/build_scripts/build_mgr.py --board esp32s3_4827s043c --jobs=8
 3. Verify the CMake configuration: `python build_one.py 16mb_serial_grblhal --check`.
 4. Run a full build: `python build_one.py 16mb_serial_grblhal`.
 
-> **Constraint reminder:** WiFi (`WIFI_SERVICE`) and Bluetooth (`BT_SERVICE`) are mutually exclusive on this board (no PSRAM). `cmake/sanity_check.cmake` enforces this at configure time. Refer to [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) before adding new service combinations, and [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for RAM budget implications.
+> **Constraint reminder:** WiFi (`WIFI_SERVICE`) and Bluetooth (`BT_SERVICE`) are mutually exclusive on this board (no PSRAM). `cmake/sanity_check.cmake` enforces this at configure time. Refer to [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) before adding new service combinations, and [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for RAM budget implications.
 
 ---
 
@@ -562,7 +562,7 @@ python tools/build_scripts/build_mgr.py --board esp32s3_4827s043c --jobs=8
 | [`esp32_3248s035r_build_scripts.md`](esp32_3248s035r_build_scripts.md) | Sibling board build scripts — SPI display, resistive touch |
 | [`esp32s3_8048s043c.md`](esp32s3_8048s043c.md) | Sibling ESP32-S3 board — 800×480 RGB display, same build script pattern |
 | [`esp32s3_8048s070c_build_scripts.md`](esp32s3_8048s070c_build_scripts.md) | Sibling ESP32-S3 board — 800×480 7-inch display |
-| [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | Cross-board build conventions and guidelines |
-| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility matrix — consult before changing transport or service flags |
-| [`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | UI resource partition format; explains `generate_resources.py` inputs and outputs |
-| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32-S3 heap constraints relevant to variant selection |
+| [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | Cross-board build conventions and guidelines |
+| [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility matrix — consult before changing transport or service flags |
+| [`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | UI resource partition format; explains `generate_resources.py` inputs and outputs |
+| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32-S3 heap constraints relevant to variant selection |

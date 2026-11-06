@@ -367,4 +367,4 @@ For the analogous storage module on boards sharing the same factory app pattern,
 - [pibot_pendant_v1_0_factory_app_storage](pibot_pendant_v1_0_factory_app_storage.md)
 - [esp32s3_8048s070c_factory_app_storage](esp32s3_8048s070c_factory_app_storage.md)
 
-For the broader factory app context (partition layout, bootloader interaction, OTA workflow), see [`factory_app_technical_doc.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/factory_app_technical_doc.md).
+For the broader factory app context (partition layout, bootloader interaction, OTA workflow), see [`factory_app_technical_doc.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md).

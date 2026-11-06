@@ -199,7 +199,7 @@ The FYSETC WiFi Pro uses a **software multiplexing** scheme to share the SD card
 | `SD_SHARED_D1_PIN`           | GPIO_NUM_4  | SDIO D1 isolation (INPUT_PULLUP when MCU owns bus) |
 | `SD_SHARED_D2_PIN`           | GPIO_NUM_12 | SDIO D2 isolation (INPUT_PULLUP when MCU owns bus) |
 
-> For the full shared SD arbitration state machine and ownership protocol, see [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md).
+> For the full shared SD arbitration state machine and ownership protocol, see [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md).
 
 ---
 
@@ -257,7 +257,7 @@ This BSP is intentionally stripped compared to all other boards in the project. 
 | `BUZZER_SERVICE`                 | OFF (forced)    | Optional                 |
 | `WIFI_SERVICE`                   | ON              | Optional                 |
 
-The UI system, LVGL task, and display driver documentation are **not applicable** to this board. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) and [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for those systems.
+The UI system, LVGL task, and display driver documentation are **not applicable** to this board. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) and [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for those systems.
 
 ---
 
@@ -306,7 +306,7 @@ SD_CARD_SERVICE=ON    SD_SHARED_SERVICE=ON
 UPDATE_SERVICE=ON
 ```
 
-> **`TARGET_FW_NONE`** means the firmware does not parse CNC-specific responses (no position tracking, no GCode host state machine). The board acts purely as a transparent WiFi SD bridge with a WebUI. See [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) for when a CNC firmware target is active.
+> **`TARGET_FW_NONE`** means the firmware does not parse CNC-specific responses (no position tracking, no GCode host state machine). The board acts purely as a transparent WiFi SD bridge with a WebUI. See [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) for when a CNC firmware target is active.
 
 ### Building
 
@@ -421,7 +421,7 @@ Stream chunk size scales with PSRAM. With no PSRAM on this board, `STREAM_CHUNK_
 | `CONFIG_COMPILER_CXX_EXCEPTIONS`      | y       | Required for `std::bad_alloc` catch              |
 | `CONFIG_ESP_GDBSTUB_ENABLED`          | y       | GDB remote debugging support                     |
 
-For heap fragmentation implications of static WiFi buffers see [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+For heap fragmentation implications of static WiFi buffers see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -448,7 +448,7 @@ esp3d_sd_config_t esp3dSdConfig = {
 };
 ```
 
-The shared SD arbitration logic (CS sense on `GPIO32`, power control on `GPIO27`, D1/D2 isolation on `GPIO4`/`GPIO12`) is handled by the SD Shared Service layer above the BSP. The BSP does not call any arbitration functions directly. See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full ownership protocol.
+The shared SD arbitration logic (CS sense on `GPIO32`, power control on `GPIO27`, D1/D2 isolation on `GPIO4`/`GPIO12`) is handled by the SD Shared Service layer above the BSP. The BSP does not call any arbitration functions directly. See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full ownership protocol.
 
 ---
 
@@ -491,12 +491,12 @@ The BSP's responsibility ends at step E. Everything after is driven by the appli
 
 | Document | Topic |
 |---|---|
-| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD bus arbitration protocol between ESP32 and CNC MCU |
-| [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/CNC transport usage model |
-| [features.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features.md) | Full hardware/connectivity/services x SKU matrix |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation, WiFi RAM budget, static buffer strategy |
-| [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | How to add or modify board BSPs |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and connection status system |
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | GCode host (not active in TARGET_FW_NONE mode) |
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | Display driver architecture (not applicable to this board) |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | UI screen system (not applicable to this board) |
+| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD bus arbitration protocol between ESP32 and CNC MCU |
+| [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/CNC transport usage model |
+| [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) | Full hardware/connectivity/services x SKU matrix |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation, WiFi RAM budget, static buffer strategy |
+| [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | How to add or modify board BSPs |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and connection status system |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | GCode host (not active in TARGET_FW_NONE mode) |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | Display driver architecture (not applicable to this board) |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | UI screen system (not applicable to this board) |

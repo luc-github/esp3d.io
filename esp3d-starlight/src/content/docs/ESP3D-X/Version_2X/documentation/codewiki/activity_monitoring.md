@@ -301,9 +301,9 @@ For the standard "user did something" notification path, call `activity_process_
 | Document | Topic |
 |---|---|
 | [esp3d_activity_manager.md](esp3d_activity_manager.md) | Full ActivitySubscriber state machine, C broadcaster API, BSP integration pattern, input-consumption sequence |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Screen lifecycle; where `setup()` is called in the splash and main screen `create()` functions |
-| [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | Safe LVGL timer patterns; object lifetime rules that apply to the activity timer |
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | `disp_backlight` API (`backlight_set`, `backlight_config_t`) used by the wake/sleep lambdas |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Screen lifecycle; where `setup()` is called in the splash and main screen `create()` functions |
+| [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | Safe LVGL timer patterns; object lifetime rules that apply to the activity timer |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | `disp_backlight` API (`backlight_set`, `backlight_config_t`) used by the wake/sleep lambdas |
 | [Core_Platform_&_Infrastructure.md](Core_Platform_and_Infrastructure.md) | `ESP3DSettings` NVS reads and `ESP3DValues` subscription API |
-| [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) | How `activity_process_event()` return value suppresses the wake touch in the BSP input pipeline |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap budget context explaining the static subscriber table design |
+| [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) | How `activity_process_event()` return value suppresses the wake touch in the BSP input pipeline |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap budget context explaining the static subscriber table design |

@@ -8,9 +8,9 @@ The WiFi module (`main/modules/wifi/`) provides the low-level WiFi driver lifecy
 
 > **See also:**
 > - [Network module](network.md) — orchestrates which radio mode is active and calls into this module
-> - [Connection Management](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — overall connection lifecycle across all transports
-> - [Feature / Resource Matrix](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — WiFi vs CNC transport usage model and build constraints
-> - [ESP32 Memory Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — heap impact of running WiFi
+> - [Connection Management](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — overall connection lifecycle across all transports
+> - [Feature / Resource Matrix](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — WiFi vs CNC transport usage model and build constraints
+> - [ESP32 Memory Constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — heap impact of running WiFi
 
 ---
 
@@ -505,7 +505,7 @@ graph TB
 - When `SOCKET_CLIENT_SERVICE` is ON (WiFi as CNC transport), `SSDP_SERVICE`, `WEBUI_SERVER`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` are **forbidden**.
 - The **default `CMakeLists.txt`** has `SOCKET_CLIENT_SERVICE` OFF, WebUI and SSDP ON — WiFi is the remote access transport while CNC runs over serial or USB serial.
 
-See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) §2–§4 for the full compatibility matrix.
+See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) §2–§4 for the full compatibility matrix.
 
 ---
 
@@ -526,7 +526,7 @@ Design decisions made to minimise allocation pressure:
 - WiFi settings are read into **stack-allocated** fixed-size char buffers (max 65 bytes), never into heap-allocated `std::string` in hot paths.
 - `WIFI_STORAGE_RAM` is set immediately after `esp_wifi_init()` to prevent the WiFi driver from persisting configuration to flash (reduces write wear and init latency).
 
-See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — subsection *Serial CNC + WiFi remote — fragmentation playbook* — for fragmentation analysis under mixed workloads.
+See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — subsection *Serial CNC + WiFi remote — fragmentation playbook* — for fragmentation analysis under mixed workloads.
 
 ---
 

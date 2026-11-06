@@ -377,4 +377,4 @@ The sensor module follows the project's memory constraint rules:
 
 ## Documents de conception (depot)
 
-- [sensors](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/sensors.md)
+- [sensors](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/sensors.md)

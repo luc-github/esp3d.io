@@ -320,7 +320,7 @@ between the binary variant and the target board's configuration is logged as a
 warning but does **not** abort the flash — this preserves compatibility with
 older binaries that pre-date the header.
 
-> See [`ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the
+> See [`ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the
 > full binary format specification and the `generate_resources.py` pipeline.
 
 ---
@@ -342,7 +342,7 @@ is intentional:
 - A `malloc` failure mid-flash would leave the partition in a half-written
   state with no graceful recovery path.
 - 1024 bytes is within the project-wide safe stack buffer limit (see
-  [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)).
+  [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)).
 
 ### OTA API vs Raw Partition Write
 
@@ -473,7 +473,7 @@ stack (FatFS/SDMMC) is silenced via `factory_log_silence_sd_stack()` called in
 values are logged at flash entry and after SD mount via `esp_get_free_heap_size()`
 for diagnostic purposes.
 
-> See [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) for the general
+> See [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) for the general
 > logging convention. `FACTORY_LOGD` is a bare-C adaptation of the same
 > pattern used in the main firmware.
 
@@ -489,6 +489,6 @@ for diagnostic purposes.
 | [factory_menu_system.md](factory_menu_system.md) | Menu draw, navigation, SD indicators |
 | [factory_sdcard.md](factory_sdcard.md) | SD card mount / unmount implementation |
 | [factory_snapshot.md](factory_snapshot.md) | Screen snapshot capture to SD (debug feature) |
-| [ui_resources/development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | `ui_resources` binary format and build pipeline |
-| [guides/tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) | Host-side flash helpers (`flash_factory.py`, `flash_all.py`) |
-| [guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap and fragmentation constraints |
+| [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `ui_resources` binary format and build pipeline |
+| [guides/tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | Host-side flash helpers (`flash_factory.py`, `flash_all.py`) |
+| [guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap and fragmentation constraints |

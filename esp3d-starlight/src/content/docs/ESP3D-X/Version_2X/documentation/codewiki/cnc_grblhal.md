@@ -8,7 +8,7 @@ title: "cnc_grblhal Module"
 
 The `cnc_grblhal` module is the grblHAL-specific implementation of the CNC firmware integration layer. It provides full bidirectional communication with a [grblHAL](https://github.com/grblHAL) controller: parsing its status reports and bracketed responses, managing the multi-phase startup sequence, implementing the MPG token-based access-control state machine, and updating the observable value system so the UI reacts in real time.
 
-This is one of three CNC firmware targets in the project (`cnc_grbl`, `cnc_fluidnc`, and **`cnc_grblhal`**). All three share the same abstract interface declared in the `none_target` stub and are consumed identically by the [GCode host](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) streaming engine and the `grblhal_module` UI screens.
+This is one of three CNC firmware targets in the project (`cnc_grbl`, `cnc_fluidnc`, and **`cnc_grblhal`**). All three share the same abstract interface declared in the `none_target` stub and are consumed identically by the [GCode host](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) streaming engine and the `grblhal_module` UI screens.
 
 ---
 
@@ -670,7 +670,7 @@ The startup reset uses a **generation counter pattern**: callers increment the a
 
 ## Memory Constraints
 
-Following the project's [ESP32 memory constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md):
+Following the project's [ESP32 memory constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md):
 
 - All send buffers use fixed-size stack arrays (`kSendBufferSize = 256`)
 - No VLA or unbounded `std::string` in hot paths
@@ -683,12 +683,12 @@ Following the project's [ESP32 memory constraints](https://github.com/luc-github
 
 | Document | Description |
 |----------|-------------|
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Core GCode host architecture — how `sendGcode()` and flow-control metrics are consumed |
-| [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Streaming state machine, flow control, scheduler |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and `server_status` state machine |
-| [esp3d_message_priority_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) | Message priority system used by `sendGcode()` |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | UI screen system — how grblHAL screens subscribe to observables |
-| [features.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features.md) | Feature × SKU matrix including grblHAL target |
-| [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility and resource constraints |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, and allocation rules |
-| [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) | Logging macros and debug workflow |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Core GCode host architecture — how `sendGcode()` and flow-control metrics are consumed |
+| [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Streaming state machine, flow control, scheduler |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and `server_status` state machine |
+| [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) | Message priority system used by `sendGcode()` |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | UI screen system — how grblHAL screens subscribe to observables |
+| [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) | Feature × SKU matrix including grblHAL target |
+| [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility and resource constraints |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, and allocation rules |
+| [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) | Logging macros and debug workflow |

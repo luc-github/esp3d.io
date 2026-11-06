@@ -398,7 +398,7 @@ Resolves the display letter for a jog axis row. Reads `ESP3DValuesIndex::axis_na
 Generic helpers used by the six per-axis click callbacks (`onXStepsClick`, …, `onCFeedrateClick`). They save `last_selected_index`, read the current NVS value into a stack buffer, then build and pass an `InputScreenData` struct to `inputScreen::create()`, encoding the axis index as `user_data` (via `reinterpret_cast<intptr_t>`) for the save callback.
 
 ### `cleanup_timer_cb` / `transition_timer_cb`
-Standard two-stage deferred transition used throughout the CNC UI layer. `cleanup_timer_cb` calls `prepareForDestruction()` to disable input and stop LVGL updates on the outgoing screen; `transition_timer_cb` then calls `createScreen(next_screen_target)`. See [Screen Transitions Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the full pattern.
+Standard two-stage deferred transition used throughout the CNC UI layer. `cleanup_timer_cb` calls `prepareForDestruction()` to disable input and stop LVGL updates on the outgoing screen; `transition_timer_cb` then calls `createScreen(next_screen_target)`. See [Screen Transitions Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the full pattern.
 
 ### `onScreenDestroy(e)`
 `LV_EVENT_DELETE` handler attached to the LVGL screen object. Calls `prepareForDestruction()` as a safety net if the normal transition path has not already done so, then calls `ui_manager.unregisterScreen()` and `delete`s the `ListMenuScreen` C++ object.
@@ -438,7 +438,7 @@ Key constraints respected by this module:
 - `refresh_visible_items()` redraws only the visible LVGL objects, avoiding a full list rebuild and minimising GPU load.
 - Transition timers defer screen switching out of the LVGL event callback stack using `lv_timer_create`, avoiding re-entrant deletion.
 
-For the general LVGL threading model and safety rules see [CLAUDE.md — LVGL Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/CLAUDE.md).
+For the general LVGL threading model and safety rules see [CLAUDE.md — LVGL Constraints](https://github.com/luc-github/ESP3D-X/blob/main/CLAUDE.md).
 
 ---
 
@@ -456,10 +456,10 @@ For the general LVGL threading model and safety rules see [CLAUDE.md — LVGL Co
 | [esp3d_core — ESP3DSettings](esp3d_core.md) | NVS read/write backend for all persisted settings |
 | [values — ESP3DValues](values.md) | `axis_names` observable read by `getAxisLetter()` for dynamic axis letter resolution |
 | [translations](translations.md) | `esp3dTranslationService.translate()` for all displayed labels and formatted jog titles |
-| [screens_architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | General screen lifecycle, safe transition patterns, and two-stage timer model |
+| [screens_architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | General screen lifecycle, safe transition patterns, and two-stage timer model |
 
 
 ## Documents de conception (depot)
 
-- [settings_list_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/settings_list_screen.md)
-- [settings_list_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/settings_list_screen.md)
+- [settings_list_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/settings_list_screen.md)
+- [settings_list_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/settings_list_screen.md)

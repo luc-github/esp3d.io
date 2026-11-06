@@ -11,7 +11,7 @@ The module is structured in two layers:
 - **`components/SSDP_IDF/`** — A portable, pure-C ESP-IDF component that implements the SSDP wire protocol using lwIP sockets, FreeRTOS tasks, and semaphores.
 - **`main/modules/ssdp/esp3d_ssdp.h`** (`ESP3Dssdp`) — A thin C++ wrapper that integrates the component into the application's service lifecycle, reading device identity from ESP3DSettings and coordinating startup through `ESP3DNetworkServices`.
 
-> **Build constraint:** `SSDP_SERVICE` is enabled by default for the serial/USB CNC + WiFi remote configuration. It is **mutually exclusive** with `SOCKET_CLIENT_SERVICE` — see `cmake/sanity_check.cmake`. Do not enable both. Refer to [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) before changing transport policy.
+> **Build constraint:** `SSDP_SERVICE` is enabled by default for the serial/USB CNC + WiFi remote configuration. It is **mutually exclusive** with `SOCKET_CLIENT_SERVICE` — see `cmake/sanity_check.cmake`. Do not enable both. Refer to [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) before changing transport policy.
 
 ---
 
@@ -389,7 +389,7 @@ flowchart LR
     SSDP_CHECK -->|yes| SSDP_START
 ```
 
-See [mdns.md](mdns.md) for the companion mDNS service that runs alongside SSDP. For the full network lifecycle, see [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md).
+See [mdns.md](mdns.md) for the companion mDNS service that runs alongside SSDP. For the full network lifecycle, see [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md).
 
 ---
 
@@ -401,7 +401,7 @@ See [mdns.md](mdns.md) for the companion mDNS service that runs alongside SSDP. 
 | `SOCKET_CLIENT_SERVICE=ON` | **Forbidden** | `sanity_check.cmake` hard-blocks this combination |
 | Bluetooth mode active | **N/A** | WiFi stack absent; SSDP does not compile or start |
 
-When `SOCKET_CLIENT_SERVICE` is ON, the WiFi stack is fully committed to the TCP CNC link. Running SSDP multicast on the same interface increases fragmentation risk and can cause `EAGAIN` errors on the lwIP stack. See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the fragmentation playbook and [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full feature compatibility matrix.
+When `SOCKET_CLIENT_SERVICE` is ON, the WiFi stack is fully committed to the TCP CNC link. Running SSDP multicast on the same interface increases fragmentation risk and can cause `EAGAIN` errors on the lwIP stack. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the fragmentation playbook and [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full feature compatibility matrix.
 
 ---
 
@@ -454,7 +454,7 @@ The SSDP component performs multiple `calloc()` allocations during `ssdp_start()
 | Document | Relationship |
 |---|---|
 | [mdns.md](mdns.md) | Peer discovery service managed alongside SSDP by `ESP3DNetworkServices` |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Network lifecycle that gates SSDP startup |
-| [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility matrix; WiFi/CNC usage model and net "tickets" design |
-| [features.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features.md) | Hardware / connectivity / services × SKU matrix |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation playbook; Serial CNC + WiFi remote fragmentation section |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Network lifecycle that gates SSDP startup |
+| [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility matrix; WiFi/CNC usage model and net "tickets" design |
+| [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) | Hardware / connectivity / services × SKU matrix |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation playbook; Serial CNC + WiFi remote fragmentation section |

@@ -127,12 +127,12 @@ Development: `npm run dev` runs webpack-dev-server plus the express mock backend
 
 ## Related Design Documents (repository)
 
-- [Embedded WebUI — function inventory](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/embedded/embedded_webui_function_inventory.md)
-- [Embedded WebUI — build flow and JSON/API contract](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/embedded/embedded_webui_build_and_json_flow.md)
-- [Embedded WebUI — rewrite risks and anti-patterns](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/embedded/embedded_webui_rewrite_risks_and_antipatterns.md)
-- [docs/embedded README](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/embedded/README.md)
+- [Embedded WebUI — function inventory](https://github.com/luc-github/ESP3D-X/blob/main/docs/embedded/embedded_webui_function_inventory.md)
+- [Embedded WebUI — build flow and JSON/API contract](https://github.com/luc-github/ESP3D-X/blob/main/docs/embedded/embedded_webui_build_and_json_flow.md)
+- [Embedded WebUI — rewrite risks and anti-patterns](https://github.com/luc-github/ESP3D-X/blob/main/docs/embedded/embedded_webui_rewrite_risks_and_antipatterns.md)
+- [docs/embedded README](https://github.com/luc-github/ESP3D-X/blob/main/docs/embedded/README.md)
 
 
 ## Documents de conception (depot)
 
-- [compression-support](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/compression-support.md)
+- [compression-support](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/compression-support.md)

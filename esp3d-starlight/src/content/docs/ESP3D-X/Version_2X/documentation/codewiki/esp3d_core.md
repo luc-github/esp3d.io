@@ -533,7 +533,7 @@ flowchart TD
 
 Each FreeRTOS task has its own copy of every `thread_local` buffer. Two tasks can call the same helper concurrently without races. Within one task, a second call **overwrites** the previous result.
 
-> ⚠️ `std::string` operations in these utilities can throw `std::bad_alloc` on heap exhaustion. All functions catch this and return a safe fallback (usually the original input), in compliance with the project's [Memory Constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+> ⚠️ `std::string` operations in these utilities can throw `std::bad_alloc` on heap exhaustion. All functions catch this and return a safe fallback (usually the original input), in compliance with the project's [Memory Constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -696,7 +696,7 @@ sequenceDiagram
 | LVGL operations | Must run on **Core 1** LVGL task only; never call from Core 0 or ISR |
 | Dynamic allocation | Heap checks required — worst case ~10 KB available in BT mode |
 
-> See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the full heap fragmentation playbook.
+> See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the full heap fragmentation playbook.
 
 ---
 
@@ -734,5 +734,5 @@ sequenceDiagram
 | [translations.md](translations.md) | Translation service, called by UI using `esp3d_string` helpers |
 | [Communication_Transports.md](Communication_Transports.md) | All transports subclass `ESP3DClient` |
 | [ui_core.md](ui_core.md) | LVGL UI uses snapshot and timer utilities from this module |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap / fragmentation constraints that govern allocation rules here |
-| [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) | `esp3d_log` macro levels, backends, hook registration |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap / fragmentation constraints that govern allocation rules here |
+| [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) | `esp3d_log` macro levels, backends, hook registration |

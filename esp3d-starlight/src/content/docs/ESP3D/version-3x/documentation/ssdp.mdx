@@ -1,0 +1,100 @@
+---
+description : "SSDP discovery"
+title : "SSDP"
+weight : 9
+---
+
+## About SSDP
+
+SSDP (Simple Service Discovery Protocol) is the discovery protocol of UPnP. It is supported on Windows out of the box: the board is shown in the `Network` section of the file explorer, and a double click opens the web interface.
+
+It needs `SSDP_FEATURE`, `MDNS_FEATURE` and `HTTP_FEATURE` in `configuration.h`.
+SSDP is only started in station mode (WiFi client or Ethernet) when the HTTP server is running, not in access point mode.
+
+To find your board from a computer, see [SSDP Discovery](/tools/discovery/ssdp/).
+
+Its state is reported by [[ESP420]](../commands/esp420/) as `SSDP` (ESP32 only) with the IP address used, and by mDNS as `ssdp` TXT record, see [mDNS](../mdns/).
+
+## Device description
+
+The board answers the SSDP search requests as `upnp:rootdevice`, and the device description is available at `http://(board ip)/description.xml`.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Friendly name</td>
+      <td>hostname</td>
+    </tr>
+    <tr>
+      <td>Serial number</td>
+      <td>chip id</td>
+    </tr>
+    <tr>
+      <td>Presentation URL</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>Model name</td>
+      <td>`ESP_MODEL_NAME`</td>
+    </tr>
+    <tr>
+      <td>Model number</td>
+      <td>`ESP_MODEL_NUMBER`</td>
+    </tr>
+    <tr>
+      <td>Model URL</td>
+      <td>`ESP_MODEL_URL`</td>
+    </tr>
+    <tr>
+      <td>Model description</td>
+      <td>`ESP_MODEL_DESCRIPTION` (optional, not used by Windows)</td>
+    </tr>
+    <tr>
+      <td>Manufacturer</td>
+      <td>`ESP_MANUFACTURER_NAME`</td>
+    </tr>
+    <tr>
+      <td>Manufacturer URL</td>
+      <td>`ESP_MANUFACTURER_URL`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Customization
+
+The model and manufacturer fields can be changed in `configuration.h`:
+
+```cpp
+/* Model name
+ * Modele name of device
+ */
+#define ESP_MODEL_NAME "ESP Board"
+
+/* Model number
+ * Modele number of device
+ */
+#define ESP_MODEL_NUMBER "ESP3D 3.0"
+
+/* Model url
+ * Modele url of device
+ */
+#define ESP_MODEL_URL "https://www.espressif.com/en/products/devkits"
+
+/* Manufacturer name
+ * Manufacturer name of device
+ */
+#define ESP_MANUFACTURER_NAME "Espressif Systems"
+
+/* Manufacturer url
+ * Manufacturer url of device
+ */
+#define ESP_MANUFACTURER_URL "https://www.espressif.com"
+```

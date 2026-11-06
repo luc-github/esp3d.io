@@ -373,7 +373,7 @@ effective_y_end   = y_end   + y_gap   (stored as y_end - 1 in RASET register)
 transfer_bytes    = (x_end - x_start) × (y_end - y_start) × bits_per_pixel / 8
 ```
 
-The gap mechanism handles physical vs. logical resolution offsets when a panel's active area does not start at controller address 0,0. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the broader orientation and gap design context.
+The gap mechanism handles physical vs. logical resolution offsets when a panel's active area does not start at controller address 0,0. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the broader orientation and gap design context.
 
 ---
 
@@ -498,4 +498,4 @@ This compensates for endianness differences between LVGL's internal color repres
 - [bsp_bsp_board_initialization.md](bsp_bsp_board_initialization.md) — Full board init sequence and display feature flags
 - [bsp_io_expanders.md](bsp_io_expanders.md) — TCA9554 / CH422G IO expanders used for panel reset/power on HMI43v3
 - [bsp_touch_controllers.md](bsp_touch_controllers.md) — Touch controller drivers paired with these displays
-- [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) — High-level display driver architecture: SPI vs. i80 vs. RGB, physical/logical resolution, rotation math
+- [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) — High-level display driver architecture: SPI vs. i80 vs. RGB, physical/logical resolution, rotation math

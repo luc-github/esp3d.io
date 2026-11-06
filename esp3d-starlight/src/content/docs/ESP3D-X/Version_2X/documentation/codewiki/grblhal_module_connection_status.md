@@ -191,7 +191,7 @@ static void open_status_screen_cb(lv_timer_t *timer)
     └─► calls createScreen(ESP3DScreenType::connection_status)
 ```
 
-The timer-deferred navigation pattern is **mandatory** per the LVGL threading rules documented in [`screens_architecture`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md): UI objects must never be destroyed synchronously inside an event callback.
+The timer-deferred navigation pattern is **mandatory** per the LVGL threading rules documented in [`screens_architecture`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md): UI objects must never be destroyed synchronously inside an event callback.
 
 ---
 
@@ -337,7 +337,7 @@ static void onScreenDestroy(lv_event_t *e) {
 }
 ```
 
-> **Memory note:** Use `new (std::nothrow)` and always check `isValid()`. The embedded heap can be very small (< 1 KB largest free block under load). Never throw inside an LVGL event or screen callback — an uncaught exception resets the board. See [`esp32_memory_constraints`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+> **Memory note:** Use `new (std::nothrow)` and always check `isValid()`. The embedded heap can be very small (< 1 KB largest free block under load). Never throw inside an LVGL event or screen callback — an uncaught exception resets the board. See [`esp32_memory_constraints`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -352,6 +352,6 @@ static void onScreenDestroy(lv_event_t *e) {
 | [`grbl_module_connection_status`](grbl_module_connection_status.md) | grbl counterpart (identical API, no `"R"` state) |
 | [`fluidnc_module_connection_status`](fluidnc_module_connection_status.md) | fluidnc counterpart (identical API, no `"R"` state) |
 | [`values`](values.md) | `ESP3DValues` observable store that powers status updates |
-| [`connection_management`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Overall connection lifecycle and status character semantics |
-| [`screens_architecture`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | LVGL screen system and mandatory timer-based transition rules |
-| [`esp32_memory_constraints`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation and safe allocation patterns for ESP32 |
+| [`connection_management`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Overall connection lifecycle and status character semantics |
+| [`screens_architecture`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | LVGL screen system and mandatory timer-based transition rules |
+| [`esp32_memory_constraints`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation and safe allocation patterns for ESP32 |

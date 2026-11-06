@@ -238,7 +238,7 @@ graph LR
 
 When `ESP3D_SNAPSHOT_FEATURE` is compiled in, `lvgl_flush_cb` intercepts each flush and streams pixel data to an open file (`g_snapshot.file`) in 120-byte chunks. The snapshot is marked complete when `captured_pixels >= expected_pixels`. Write errors set `g_snapshot.error = true` and abort the capture.
 
-> The 120-byte chunk limit is deliberately small to stay within safe stack and heap budgets on the ESP32-S3. See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for fragmentation guidance.
+> The 120-byte chunk limit is deliberately small to stay within safe stack and heap budgets on the ESP32-S3. See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for fragmentation guidance.
 
 ---
 

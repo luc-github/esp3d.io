@@ -440,5 +440,5 @@ graph LR
 - [CNC Firmware Integration](CNC_Firmware_Integration.md) — GCode handler service, message history provider, realtime command constants
 - [values](values.md) — `ESP3DValues` observable bus, subscription model, value indices
 - [esp3d_core](esp3d_core.md) — System message history (`ESP3DSystemMessage`, `ESP3DSystemMessageType`)
-- [theme_palette](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) — Semantic color tokens referenced in state-to-color mapping
-- [development](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) — Icon and font management (icon variables such as `idle_s`, `alarm_s`)
+- [theme_palette](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — Semantic color tokens referenced in state-to-color mapping
+- [development](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) — Icon and font management (icon variables such as `idle_s`, `alarm_s`)

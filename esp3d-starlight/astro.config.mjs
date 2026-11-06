@@ -12,6 +12,10 @@ export default defineConfig({
   site: 'https://esp3d.io',
   base: '/',
 
+  redirects: {
+    '/esp3d/version-3x/documentation/otg/': '/esp3d/version-3x/documentation/usb/',
+  },
+
   vite: {
     resolve: {
       alias: {
@@ -264,7 +268,9 @@ export default defineConfig({
                     { label: 'FTP', link: '/esp3d/version-3x/documentation/ftp/' },
                     { label: 'WebDAV', link: '/esp3d/version-3x/documentation/webdav/' },
                     { label: 'Telnet', link: '/esp3d/version-3x/documentation/telnet/' },
-                    { label: 'OTG', link: '/esp3d/version-3x/documentation/otg/' },
+                    { label: 'mDNS', link: '/esp3d/version-3x/documentation/mdns/' },
+                    { label: 'SSDP', link: '/esp3d/version-3x/documentation/ssdp/' },
+                    { label: 'USB', link: '/esp3d/version-3x/documentation/usb/' },
                     { label: 'Lua', link: '/esp3d/version-3x/documentation/lua/' },
                     { label: 'Compilation', link: '/esp3d/version-3x/documentation/compilation/' },
                     { label: 'FAQ', link: '/esp3d/version-3x/documentation/faq/' },

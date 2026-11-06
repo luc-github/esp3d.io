@@ -428,7 +428,7 @@ ret = init_lvgl();
 
 ### Why static singletons?
 
-Both drivers store all state in file-scope static variables (`_is_initialized`, `_i2c_port`, `_config`, `_i2c_addr`). On a memory-constrained ESP32 with a fragmented heap, avoiding `malloc()` in driver init paths eliminates a class of allocation failure at the cost of flexibility. The hardware itself is a singleton — there is at most one CH422G and one TCA9554 per board. See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the general heap constraints that motivate this pattern across the codebase.
+Both drivers store all state in file-scope static variables (`_is_initialized`, `_i2c_port`, `_config`, `_i2c_addr`). On a memory-constrained ESP32 with a fragmented heap, avoiding `malloc()` in driver init paths eliminates a class of allocation failure at the cost of flexibility. The hardware itself is a singleton — there is at most one CH422G and one TCA9554 per board. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the general heap constraints that motivate this pattern across the codebase.
 
 ### Why no interrupt support?
 

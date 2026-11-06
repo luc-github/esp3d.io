@@ -8,7 +8,7 @@ title: "BSP Display Drivers — RGB Parallel (DPI) Panel Module"
 > **Path:** `hardware/drivers_video_rgb/`
 > **Scope:** Configuration structures and panel identities for all RGB parallel (DPI) display
 > controllers supported by this firmware.
-> **Related:** See [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the authoritative cross-family
+> **Related:** See [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the authoritative cross-family
 > architecture reference (SPI vs RGB vs i80, orientation math, PCLK cost, `gfx.c` conventions).
 
 ---
@@ -121,7 +121,7 @@ Understanding the difference is essential before modifying any RGB driver.
 | Flush sync mechanism | `notify_lvgl_flush_ready` callback | `i80_flush_ready_cb` callback | **`disp_on_vsync_event` VSYNC ISR + semaphore pair** |
 | PSRAM required? | No | No | **Yes** (frame buffer lives in PSRAM) |
 
-For the full architectural discussion of both families, see [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md).
+For the full architectural discussion of both families, see [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
 
 ---
 
@@ -277,7 +277,7 @@ typedef enum {
 > exactly one mirrored axis alongside it to form a genuine 90° or 270° rotation.
 >
 > This was a real bug found and fixed in `disp_ili9485.c` during `esp32s3_4827s043c` bring-up
-> (2026-08-05). See [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) §5 for the full mathematical
+> (2026-08-05). See [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) §5 for the full mathematical
 > proof and correction history.
 
 ### Link to `ESP3D_DEFAULT_ORIENTATION`
@@ -285,7 +285,7 @@ typedef enum {
 The BSP's per-board `disp_<panel>_def.h` maps the CMake-level `ESP3D_ORIENTATION_*` macro
 directly to the driver's orientation enum via a 4-way `#if` chain. This ensures the physical
 driver orientation always tracks the UI-layer orientation setting and cannot drift silently.
-See [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) §9 for the full `ESP3D_DEFAULT_ORIENTATION`
+See [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) §9 for the full `ESP3D_DEFAULT_ORIENTATION`
 unification architecture.
 
 ---
@@ -414,7 +414,7 @@ a "done" interrupt.
 > ⚠️ Orientation values for the 800×480 boards are listed as expected values based on their
 > native landscape glass. **Hardware-confirm before shipping.** Touch orientation must always
 > be re-derived independently on real hardware after any display orientation change.
-> See the hardware-confirmation status table in [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) §11.
+> See the hardware-confirmation status table in [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) §11.
 
 ---
 
@@ -472,7 +472,7 @@ cost.
 Factory app's `gfx.c` may call `_flush()` multiple times with the same buffer (one call per
 row, for efficiency). An in-place swap inverts the byte order on the first call and reverts it
 on the second, silently corrupting every other row/line. If a byte-swap is needed, always swap
-into a **separate scratch buffer**. See [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) §8 for the
+into a **separate scratch buffer**. See [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) §8 for the
 `gfx.c` pixel-count convention and the scratch-buffer rule.
 
 ### Touch orientation is always independently tuned
@@ -498,9 +498,9 @@ registered at the wrong aspect ratio, with no compile-time error.
 
 | Module / Document | Relationship |
 |---|---|
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | **Primary architecture reference**: SPI vs RGB vs i80 families, orientation math (swap_xy determinant proof), PCLK cost, `gfx.c` pixel-count convention, physical vs logical resolution, `ESP3D_DEFAULT_ORIENTATION` / `ESP3D_FIXED_UI` architecture, board hardware-confirmation status table |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | **Primary architecture reference**: SPI vs RGB vs i80 families, orientation math (swap_xy determinant proof), PCLK cost, `gfx.c` pixel-count convention, physical vs logical resolution, `ESP3D_DEFAULT_ORIENTATION` / `ESP3D_FIXED_UI` architecture, board hardware-confirmation status table |
 | [bsp_display_drivers_spi.md](bsp_display_drivers_spi.md) | SPI panel drivers (ILI9341, ST7796) — same config-structure pattern, SPI transport; MADCTL-based orientation is free (no CPU cost) |
 | [bsp_display_drivers_i80.md](bsp_display_drivers_i80.md) | i80 parallel panel drivers (RM68120, ST7796-i80) — DMA transport; `notify_flush_ready` sync instead of VSYNC semaphore |
 | [bsp_bsp_board_initialization.md](bsp_bsp_board_initialization.md) | Where `disp_<panel>_configure()` is called, semaphores are created, and `disp_on_vsync_event` / `lvgl_flush_cb` are wired to LVGL |
 | [bsp_touch_controllers.md](bsp_touch_controllers.md) | Touch drivers (GT911, FT6336U, FT5x06) paired with RGB-panel boards — orientation tuned independently from display |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | LVGL UI layer that consumes the logical resolution produced by this module's config |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | LVGL UI layer that consumes the logical resolution produced by this module's config |

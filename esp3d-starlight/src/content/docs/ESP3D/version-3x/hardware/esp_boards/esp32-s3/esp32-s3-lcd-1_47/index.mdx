@@ -132,5 +132,20 @@ Low dropout regulator, 800mA output (Max.)
 <aside class="info-panel">
   <p><strong>Note:</strong></p>
 
+    The board has no USB-UART chip, the USB port is the native USB of the ESP32-S3. It can be used in two ways:
+
+    * As serial port for a computer (USB CDC client): build with `USB_CDC_CLIENT_FEATURE` and `ARDUINO_USB_CDC_ON_BOOT=1`, the printer / CNC is then connected to the Serial pins (UART0 is `Serial0`), see [USB](../../../../documentation/usb/#usb-cdc) and [[ESP935]](../../../../documentation/commands/esp935/).
+    * As USB Serial OTG: build with `USB_SERIAL_FEATURE`, the board is connected to printer/cnc USB port if supported, see [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel">
+  <p><strong>Note 2:</strong></p>
+
+    This is not the [ESP32-S3-Touch-LCD-1.47](../esp32-s3-touch-lcd-1_47/) (JD9853 display with touch), the SD card pinout is different.
+</aside>
+
+<aside class="info-panel">
+  <p><strong>Note 3:</strong></p>
+
     If doing soldering on this board be very careful, the board seems easy to damage if you are not careful.
 </aside>

@@ -523,5 +523,5 @@ any touch driver headers or GPIO ISR registrations.
   initialised by the display driver; `spi_bus_add_device()` attaches it as a second device
 - [BSP Control Events](bsp_bsp_control_events.md) — per-board control event types, registered
   in `board_init()` alongside touch setup
-- [Display Drivers Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) — physical vs. logical
+- [Display Drivers Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) — physical vs. logical
   resolution, rotation math, and SPI/RGB panel architecture

@@ -373,4 +373,4 @@ All three implement identical state machines and UX flows. The grbl variant uses
 
 ## Documents de conception (depot)
 
-- [change_tool_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md)
+- [change_tool_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md)

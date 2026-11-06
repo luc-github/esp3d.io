@@ -66,13 +66,13 @@ graph TD
     CSS -->|"navigates to\n(on auth failure)"| IS
 ```
 
-The screen follows the same lifecycle patterns as `firmware_status_screen` — static module-level state, timer-based transitions, `prepareForDestruction()` guard, and UIManager registration — so developers already familiar with that screen can navigate this one immediately. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the general screen system description.
+The screen follows the same lifecycle patterns as `firmware_status_screen` — static module-level state, timer-based transitions, `prepareForDestruction()` guard, and UIManager registration — so developers already familiar with that screen can navigate this one immediately. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the general screen system description.
 
 ---
 
 ## Status Character Protocol
 
-The connection model uses a single `char` per logical layer, published through `ESP3DValues`. See [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the full protocol definition.
+The connection model uses a single `char` per logical layer, published through `ESP3DValues`. See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full protocol definition.
 
 | Char | Meaning | Title bar color token |
 |------|---------|-----------------------|
@@ -247,7 +247,7 @@ flowchart TD
     Q --> R["LV_EVENT_DELETE → onScreenDestroy\nUIManager::unregisterScreen()\ndelete screen_instance_"]
 ```
 
-The `prepareForDestruction()` guard (`is_prepared_for_destruction_` + `cleanup_executed_`) prevents double-unsubscription if both a timer callback and `onScreenDestroy` fire in quick succession — a real risk in the LVGL event model during rapid transitions. This pattern is described in detail in [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md).
+The `prepareForDestruction()` guard (`is_prepared_for_destruction_` + `cleanup_executed_`) prevents double-unsubscription if both a timer callback and `onScreenDestroy` fire in quick succession — a real risk in the LVGL event model during rapid transitions. This pattern is described in detail in [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ---
 
@@ -295,7 +295,7 @@ sequenceDiagram
     BT-->>Screen: connection_status → 'T' then 'C' or 'A'
 ```
 
-See [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) for details on the PIN and alphanumeric keyboard modes.
+See [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) for details on the PIN and alphanumeric keyboard modes.
 
 ---
 
@@ -337,7 +337,7 @@ The screen compiles conditionally based on active transport features. Only enabl
 | `ESP3D_UART_EXT_FEATURE` | Enables external UART module connect / disconnect |
 | `ESP3D_SOCKET_SERVER_FEATURE` | Adds `socket_label_` showing local socket server state (WiFi STA only) |
 
-> **Mutual exclusion**: `ESP3D_SOCKET_CLIENT_FEATURE` and `ESP3D_BT_SERIAL_FEATURE` / `ESP3D_BT_BLE_FEATURE` are mutually exclusive at the build level, enforced by `cmake/sanity_check.cmake`. The center button logic reflects this: BT builds always hide Btn 1; WiFi + Socket builds show it only when the active output client is an IP client. See [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
+> **Mutual exclusion**: `ESP3D_SOCKET_CLIENT_FEATURE` and `ESP3D_BT_SERIAL_FEATURE` / `ESP3D_BT_BLE_FEATURE` are mutually exclusive at the build level, enforced by `cmake/sanity_check.cmake`. The center button logic reflects this: BT builds always hide Btn 1; WiFi + Socket builds show it only when the active output client is an IP client. See [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
 
 ---
 
@@ -375,10 +375,10 @@ In WiFi + socket/WebSocket builds, the network label and device info label use t
 
 ## Related Documentation
 
-- [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — Screen system overview, `GenericScreen` base class, UIManager screen registry
-- [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — Timer-based transition patterns: `cleanup_timer`, `transition_timer`, `prepareForDestruction()` guard
-- [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — Full connection status protocol (`U`, `T`, `C`, `?`, `A`), shared initialization sequence across transports
-- [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) — `inputScreen` PIN / password entry modal used for authentication retry flows
+- [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — Screen system overview, `GenericScreen` base class, UIManager screen registry
+- [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — Timer-based transition patterns: `cleanup_timer`, `transition_timer`, `prepareForDestruction()` guard
+- [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — Full connection status protocol (`U`, `T`, `C`, `?`, `A`), shared initialization sequence across transports
+- [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) — `inputScreen` PIN / password entry modal used for authentication retry flows
 - [ui_components.md](ui_components.md) — `VirtualButtonsComponent`, `GenericScreen`, and other shared UI building blocks
 - [values.md](values.md) — `ESP3DValues` observable store, subscription API, thread-safety model
-- [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — WiFi / BT / socket-client mutual exclusion rules, resource budgets
+- [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — WiFi / BT / socket-client mutual exclusion rules, resource budgets

@@ -57,5 +57,5 @@ Standard Lua modules loaded: base, table, string, math, utf8. Typical examples (
 
 ## Related Design Documents (repository)
 
-- [Lua Interpreter Architecture](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/lua_interpreter.md) — task design, queues, lifecycle
-- [Lua Scripting Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/user%20documentation/lua_scripting.md) — end-user guide with examples
+- [Lua Interpreter Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/lua_interpreter.md) — task design, queues, lifecycle
+- [Lua Scripting Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/lua_scripting.md) — end-user guide with examples

@@ -17,7 +17,7 @@ Two display controllers are supported:
 
 A shared backlight configuration structure (`disp_backlight`) is also part of this module and is referenced by both drivers.
 
-> **Scope note:** This module covers SPI-only panel controllers. For Intel 8080 (i80) parallel bus drivers see [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md). For RGB parallel drivers see [`bsp_display_drivers_rgb.md`](bsp_display_drivers_rgb.md). For orientation/rotation math and the physical-vs-logical resolution model shared by all display types see [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md).
+> **Scope note:** This module covers SPI-only panel controllers. For Intel 8080 (i80) parallel bus drivers see [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md). For RGB parallel drivers see [`bsp_display_drivers_rgb.md`](bsp_display_drivers_rgb.md). For orientation/rotation math and the physical-vs-logical resolution model shared by all display types see [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
 
 ---
 
@@ -583,7 +583,7 @@ MADCTL bit layout (D7–D0):
 
 `mirror` and `swap_xy` operations update the live `madctl_val` shadow and immediately issue a MADCTL write — there is no deferred apply step.
 
-> See [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the system-wide discussion of `swap_xy` + `mirror` semantics and physical vs. logical resolution conventions used across all display driver types.
+> See [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the system-wide discussion of `swap_xy` + `mirror` semantics and physical vs. logical resolution conventions used across all display driver types.
 
 ---
 
@@ -603,9 +603,9 @@ All allocations follow the project's embedded memory rules (ESP32, constrained D
 
 | Document | Relationship |
 |---|---|
-| [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | System-level display driver architecture; physical vs. logical resolution; orientation/rotation math for all driver types |
+| [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | System-level display driver architecture; physical vs. logical resolution; orientation/rotation math for all driver types |
 | [`bsp_display_drivers_i80.md`](bsp_display_drivers_i80.md) | Intel 8080 parallel bus display drivers (RM68120, ST7796 i80) |
 | [`bsp_display_drivers_rgb.md`](bsp_display_drivers_rgb.md) | RGB parallel bus display drivers (EK9716, ILI9485, ST7262) |
 | [`bsp_bsp_board_initialization.md`](bsp_bsp_board_initialization.md) | Board init layer that calls these drivers and wires LVGL |
 | [`bsp_touch_controllers.md`](bsp_touch_controllers.md) | Touch drivers — XPT2046 may share the SPI bus with the display |
-| [`features_ui.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features_ui.md) | TFT / LVGL UI × SKU matrix showing which boards use which display driver |
+| [`features_ui.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features_ui.md) | TFT / LVGL UI × SKU matrix showing which boards use which display driver |

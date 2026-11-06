@@ -75,7 +75,7 @@ static int menu_count    = 0;                  /* populated item count  */
 static int menu_selected = 0;                  /* 0-based cursor index  */
 ```
 
-All three are module-level statics — no heap allocation. This is intentional: the factory app targets worst-case fragmented heap (see [esp32_memory_constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)).
+All three are module-level statics — no heap allocation. This is intentional: the factory app targets worst-case fragmented heap (see [esp32_memory_constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)).
 
 ---
 
@@ -272,7 +272,7 @@ All layout constants are `#define` literals local to each board's `Factory/main/
 
 The `MENU_START_Y` (top of first item), `STATUS_Y` (footer band top), and separator line Y coordinates follow the same scaling rationale so all zones remain proportionally identical regardless of display size.
 
-For display driver details and orientation/rotation semantics, see [display_drivers](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md).
+For display driver details and orientation/rotation semantics, see [display_drivers](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
 
 ---
 
@@ -402,5 +402,5 @@ When adding a new board variant:
 4. **Recalculate `OTADATA_BACKUP_OFFSET`** if the partition table layout differs. This value must match `esp444.cpp` in the main firmware exactly (see the comments in every board's `main.c`).
 5. **Set `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`** in the factory `sdkconfig`. This is required for direct raw flash writes below the first partition.
 
-For display driver setup and orientation mapping, see [display_drivers](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md).  
+For display driver setup and orientation mapping, see [display_drivers](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).  
 For the full factory application entry and boot sequence, see [factory_app_entry](factory_app_entry.md).

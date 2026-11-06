@@ -12,10 +12,10 @@ The `gcode_host` module is the **central CNC command scheduler** of the pendant 
 
 | Document | Topic |
 |----------|-------|
-| [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Core + domain flow split, CMake wiring, testing scope |
-| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine detail, pause/resume/abort semantics, flow gates |
-| [`esp3d_message_priority_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) | Normal vs high-priority message routing |
-| [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle, connection status |
+| [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Core + domain flow split, CMake wiring, testing scope |
+| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine detail, pause/resume/abort semantics, flow gates |
+| [`esp3d_message_priority_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) | Normal vs high-priority message routing |
+| [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle, connection status |
 | [`Core_Platform_&_Infrastructure.md`](Core_Platform_and_Infrastructure.md) | ESP3DClient base class, message system |
 
 ---
@@ -360,7 +360,7 @@ flowchart LR
 
 Typical urgent commands: feed hold `!`, cycle start `~`, soft reset `0x18`, jog cancel `0x85`, probe/estop flows, keepalive `?` injected by the watchdog, and post-purge cancel commands injected by `_sendHighPriorityCommand()`.
 
-See [`esp3d_message_priority_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/esp3d_message_priority_system.md) for the full priority routing reference.
+See [`esp3d_message_priority_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_message_priority_system.md) for the full priority routing reference.
 
 ---
 
@@ -473,7 +473,7 @@ flowchart TD
 
 `handle()` in `ESP3DXStream` polls all active transport clients once per tick (except `esp3dSocketClient`, which is driven entirely by its own RX task to avoid interleaved writes on the TCP wire).
 
-See [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for transport lifecycle details.
+See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for transport lifecycle details.
 
 ---
 
@@ -580,7 +580,7 @@ graph TB
 ## 18. Build Notes
 
 - **PSRAM:** when `ESP3D_PSRAM_FEATURE` is defined, the file read buffer is allocated from PSRAM via `heap_caps_malloc(MALLOC_CAP_SPIRAM)`. Without PSRAM, a fixed DRAM array of `STREAM_CHUNK_SIZE` bytes is used.
-- **CMake flow selection:** `cmake/features.cmake` adds the correct include path (`-I main/target/<family>/modules/gcode_host`) so exactly one `esp3d_gcode_host_flow.cpp` is compiled per target family. See [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) for the full CMake mapping.
+- **CMake flow selection:** `cmake/features.cmake` adds the correct include path (`-I main/target/<family>/modules/gcode_host`) so exactly one `esp3d_gcode_host_flow.cpp` is compiled per target family. See [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) for the full CMake mapping.
 - **FreeRTOS notification slots:** `CONFIG_FREERTOS_TASK_NOTIFICATION_ARRAY_ENTRIES` must be **≥ 4** (wake=0, pause=1, resume=2, abort=3). A `static_assert` inside `_handle_notifications()` enforces this at compile time.
-- **Memory constraints:** see [`esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for heap fragmentation guidance relevant to stream node and message allocations.
-- **Logging:** flow instrumentation uses `esp3d_log` (standard verbose, always present in builds). See [`esp3d_log_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) for log levels and backend configuration.
+- **Memory constraints:** see [`esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for heap fragmentation guidance relevant to stream node and message allocations.
+- **Logging:** flow instrumentation uses `esp3d_log` (standard verbose, always present in builds). See [`esp3d_log_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) for log levels and backend configuration.

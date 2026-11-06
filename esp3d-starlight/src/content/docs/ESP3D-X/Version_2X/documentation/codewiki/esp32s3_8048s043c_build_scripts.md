@@ -661,5 +661,5 @@ If `IDF_PATH` is not set, `common.py` falls back to `C:\Users\luc\esp\v5.4.3\esp
 - **[Build,_Resource_&_Development_Toolchain.md](Build_and_Development_Tools.md)** — Shared build tooling: `build_mgr.py` (batch builds), `generate_resources.py` (UI resources partition), `package_user_resources_kit.py`, size reporting scripts
 - **[esp32s3_4827s043c_build_scripts.md](esp32s3_4827s043c_build_scripts.md)** — Sibling board build scripts (same three-file pattern, different display resolution and variants)
 - **[esp32s3_8048_touch_lcd_7_build_scripts.md](esp32s3_8048_touch_lcd_7_build_scripts.md)** — Sibling 800×480 board with identical RGB panel type but different BSP
-- **[docs/guides/board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md)** — Project-level build guide: IDF setup, feature flags, partition strategy
-- **[docs/ui_resources/development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md)** — UI resources partition format, `generate_resources.py` API, SD-card update workflow
+- **[docs/guides/board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md)** — Project-level build guide: IDF setup, feature flags, partition strategy
+- **[docs/ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)** — UI resources partition format, `generate_resources.py` API, SD-card update workflow

@@ -10,7 +10,7 @@ The `none_target` module is the **null firmware target** for the [CNC Firmware I
 
 - [`gcode_host.md`](gcode_host.md) — central scheduler; how the host task calls into handler and flow hooks
 - [`cnc_gcode_host_flow.md`](cnc_gcode_host_flow.md) — the real flow-control implementation this module replaces at link time
-- [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) — layer table; CMake target selection; why the split is link-time, not runtime
+- [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) — layer table; CMake target selection; why the split is link-time, not runtime
 
 ---
 
@@ -211,7 +211,7 @@ No dynamic allocation, no FreeRTOS objects, no mutex, no static state. The none 
 |---|---|
 | [`gcode_host.md`](gcode_host.md) | Full gcode_host module: scheduler, dual queues, state machine, how flow hooks are called |
 | [`cnc_gcode_host_flow.md`](cnc_gcode_host_flow.md) | Real flow implementation — linked instead of this file for CNC targets; describes all four gates and the in-flight ring |
-| [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | Layer table, CMake selection, performance rules, future 3D-printer path |
+| [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Layer table, CMake selection, performance rules, future 3D-printer path |
 | [`CNC_Firmware_Integration.md`](CNC_Firmware_Integration.md) | Parent module overview |
 | [`cnc_fluidnc.md`](cnc_fluidnc.md) | FluidNC handler — `processStatus()`, `hasAck()`, buffer cache |
 | [`cnc_grblhal.md`](cnc_grblhal.md) | GrblHAL handler |

@@ -535,4 +535,4 @@ The USB serial driver is conditionally compiled via the feature flag system (see
 
 ## Documents de conception (depot)
 
-- [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md)
+- [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)

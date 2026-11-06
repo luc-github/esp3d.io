@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import { slug as githubSlug } from 'github-slugger';
 import SubpagesTree from './SubpagesTree.astro';
 import type { SubpageNode } from '~/types/subpages';
@@ -38,10 +39,8 @@ function toCollectionSlug(relativePath: string): string {
 
 const directoryRoot = toCollectionSlug(directory);
 
-const modules = import.meta.glob('../content/docs/**/*.{md,mdx}', { eager: true }) as Record<
-	string,
-	{ frontmatter?: { title?: string; description?: string; weight?: number } }
->;
+/** Collection metadata only: an eager glob of the MDX files compiled every page (OOM) and imported this component circularly. */
+const entries = await getCollection('docs');
 
 /** Pages without `weight` sort after all weighted siblings (same depth). */
 function parseListWeight(value: unknown): number | null {
@@ -50,20 +49,15 @@ function parseListWeight(value: unknown): number | null {
 	return Number.isFinite(n) ? n : null;
 }
 
-const pages = Object.entries(modules)
-	.map(([filePath, module]) => {
-		const normalized = normalizePath(filePath);
-		const marker = 'content/docs/';
-		const markerIdx = normalized.indexOf(marker);
-		const sourcePath =
-			markerIdx === -1 ? normalized : normalized.slice(markerIdx + marker.length);
-		const slug = toCollectionSlug(sourcePath);
-		const title = module?.frontmatter?.title ?? slug.split('/').pop() ?? 'Untitled';
-		const description = module?.frontmatter?.description?.trim() ?? '';
+const pages = entries
+	.map((entry) => {
+		const slug = entry.id;
+		const title = entry.data.title ?? slug.split('/').pop() ?? 'Untitled';
+		const description = entry.data.description?.trim() ?? '';
 		const href = slugToPathname(slug);
 		const relativePath = slug === directoryRoot ? '' : slug.replace(`${directoryRoot}/`, '');
 		const depth = relativePath === '' ? 0 : relativePath.split('/').length;
-		const weight = parseListWeight(module?.frontmatter?.weight);
+		const weight = parseListWeight(entry.data.weight);
 		return {
 			slug,
 			title,

@@ -148,7 +148,7 @@ def make_variant_args(*on_flags):
 
 All firmware variants include: `SERIAL_SERVICE`, `TFT_UI_SERVICE`, `TFT_TOUCH_SERVICE`, `UPDATE_SERVICE`.
 
-> **WiFi + socket-client constraint:** When `SOCKET_CLIENT_SERVICE=ON`, `cmake/sanity_check.cmake` forbids `WEBUI_SERVER`, `SSDP_SERVICE`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` from being enabled simultaneously. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
+> **WiFi + socket-client constraint:** When `SOCKET_CLIENT_SERVICE=ON`, `cmake/sanity_check.cmake` forbids `WEBUI_SERVER`, `SSDP_SERVICE`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` from being enabled simultaneously. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
 
 ##### Factory Variants (`FACTORY_VARIANTS`)
 
@@ -211,7 +211,7 @@ Full build pipeline for a single variant configuration dict.
 
 7. **`_copy_ui_resources_bin`** — Copies the `ui_resources_*.bin` generated in step 3 from `build_dir` into the installer directory.
 
-8. **`_package_user_resources_kit`** — Calls `tools/build_scripts/package_user_resources_kit.py` to assemble a standalone kit under `installer/<config>/ui_resources_kit/`. This self-contained kit allows end users to customise images, fonts, and theme colors via SD card without a full repository clone. See [`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+8. **`_package_user_resources_kit`** — Calls `tools/build_scripts/package_user_resources_kit.py` to assemble a standalone kit under `installer/<config>/ui_resources_kit/`. This self-contained kit allows end users to customise images, fonts, and theme colors via SD card without a full repository clone. See [`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 9. **`_log_firmware_artifacts`** — Appends a timestamped record to `installer_history.log`, tagging each file as `FACTORY` (from the factory build) or `FIRMWARE` (from this build).
 

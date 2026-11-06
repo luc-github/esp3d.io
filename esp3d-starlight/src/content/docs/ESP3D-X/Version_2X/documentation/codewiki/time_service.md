@@ -244,7 +244,7 @@ All reads go through [ESP3DSettings](config_file.md) (NVS-backed).
 
 | Module | Relationship |
 |---|---|
-| [Connection management](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Provides the active network mode queried in `begin()` to gate NTP startup |
+| [Connection management](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Provides the active network mode queried in `begin()` to gate NTP startup |
 | [ESP3DSettings](config_file.md) | NVS reads for all five settings keys |
 | [ESP3DValues](values.md) | Receives `status_bar_label` push after successful NTP sync |
 | [mDNS](mdns.md) | Advertises `time = "ntp"` / `"manual"` in the `_device-info._tcp` TXT record |

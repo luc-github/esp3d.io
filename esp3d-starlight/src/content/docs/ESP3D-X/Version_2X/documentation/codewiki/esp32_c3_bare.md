@@ -416,7 +416,7 @@ The following features are **absent from all variant definitions** (OFF by omiss
 | `NOTIFICATIONS_SERVICE` | Not required |
 | `CAMERA_SERVICE` | No camera hardware |
 
-For the system-wide constraints table (WiFi vs. BT, SOCKET_CLIENT vs. WEB_SERVICES, etc.), refer to [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+For the system-wide constraints table (WiFi vs. BT, SOCKET_CLIENT vs. WEB_SERVICES, etc.), refer to [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ---
 
@@ -513,17 +513,17 @@ python build_one.py <variant>
 
 | Document | Relevance |
 |---|---|
-| [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/CNC usage model, resource "tickets" |
-| [features.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features.md) | Full hardware × SKU feature matrix |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, WiFi vs BT RAM budget |
-| [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | General board build conventions |
+| [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/CNC usage model, resource "tickets" |
+| [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) | Full hardware × SKU feature matrix |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, WiFi vs BT RAM budget |
+| [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | General board build conventions |
 | [tools_build_scripts.md](tools_build_scripts.md) | `build_mgr.py`, `generate_resources.py`, `flash_mgr.py` |
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | GCode host service architecture |
-| [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | GCode streaming state machine and flow control |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | GCode host service architecture |
+| [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | GCode streaming state machine and flow control |
 | [cnc_grbl.md](cnc_grbl.md) | Grbl target: parser, response handling |
 | [cnc_grblhal.md](cnc_grblhal.md) | grblHAL target: parser, flow control |
 | [cnc_fluidnc.md](cnc_fluidnc.md) | FluidNC target: parser, file streaming |
-| [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and status model |
+| [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Transport lifecycle and status model |
 | [mdns.md](mdns.md) | mDNS registered services reference |
 | [pibot_pendant_v1_0_bsp.md](pibot_pendant_v1_0_bsp.md) | Full-pendant BSP (contrasting reference) |
-| [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) | Development tools (serial bridge, WebSocket test, simulators) |
+| [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | Development tools (serial bridge, WebSocket test, simulators) |

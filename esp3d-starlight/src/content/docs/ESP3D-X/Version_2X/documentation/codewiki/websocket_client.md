@@ -24,7 +24,7 @@ The module is **mutually exclusive** with the TCP Socket Client (`ESP3D_SOCKET_C
 | Socket Client (TCP) | `esp3d_socket_client.*` | WiFi TCP | Mutually exclusive with this module |
 | **WebSocket Client** | `esp3d_websocket_client.*` | **WiFi WS/WSS** | **This module** |
 
-See [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the high-level connection flow and status observable semantics, and [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) §2 for the full build-exclusion matrix.
+See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the high-level connection flow and status observable semantics, and [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) §2 for the full build-exclusion matrix.
 
 ---
 
@@ -319,7 +319,7 @@ Configured via `ESP3DSettingIndex::esp3d_ws_client_subprotocol`; affects the HTT
 | `esp3d_v1` (2) | `esp3d-v1` | Ignored (text frames only) |
 | `arduino` (3) | `arduino` | Ignored (text frames only) |
 
-The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/websockets_protocol.md) for the full binary framing specification (V1 opcodes, message layout).
+The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) for the full binary framing specification (V1 opcodes, message layout).
 
 ---
 
@@ -352,7 +352,7 @@ Values from `tasks_def.h` (pibot_pendant_v1_0 variant; other boards use the same
 
 **RX queue eviction:** When `addRxData()` fails (queue full), the oldest message is dropped to make room; the incoming message is retried once. If the retry also fails, the incoming message is dropped with `esp3d_log_e`. This is the same back-pressure pattern as `bt_serial`, `bt_ble`, and `usb_serial`. The eviction loop calls `ESP3DClient::deleteMsg()` without `esp3dCommands.process()` — safe from both the event callback and the RX task contexts.
 
-For the overall heap fragmentation budget see [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+For the overall heap fragmentation budget see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -375,7 +375,7 @@ For the overall heap fragmentation budget see [esp32_memory_constraints.md](http
 | `server_status` | `"T"` | `WEBSOCKET_EVENT_CONNECTED` |
 | `server_status` | `"?"` | Disconnect / error / inactivity / `disconnect()` / `stopAutoConnect()` |
 
-Full token semantics (`"U"`, `"T"`, `"C"`, `"?"`, `"A"`) are documented in [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md).
+Full token semantics (`"U"`, `"T"`, `"C"`, `"?"`, `"A"`) are documented in [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md).
 
 ### GCode Handler
 
@@ -454,7 +454,7 @@ tft_ui_task
 | `_ws_client` pointer | Null-checked before every use; written only under `_started` guard |
 | `_state` enum | Written from WS event callback (IDF task); read from RX task — single-word load, no torn reads on Xtensa |
 
-> **LVGL constraint:** `esp3dCommands.process()` runs on the RX task, not on the LVGL task. Commands that update the UI must use `esp3dXValues.set_value()`. The observable system dispatches the result to the LVGL task via `ESP3DValues::handle()`. Direct `lv_obj_*` calls from the RX task are forbidden. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md).
+> **LVGL constraint:** `esp3dCommands.process()` runs on the RX task, not on the LVGL task. Commands that update the UI must use `esp3dXValues.set_value()`. The observable system dispatches the result to the LVGL task via `ESP3DValues::handle()`. Direct `lv_obj_*` calls from the RX task are forbidden. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md).
 
 ---
 

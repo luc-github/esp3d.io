@@ -51,7 +51,7 @@ orientation enum             ←  logical orientation for the mounted board
 hor_res / ver_res            ←  logical (LVGL-facing) resolution
 ```
 
-For orientation math, validation status, and the UI-layer implications of these choices, see [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md), which is the canonical cross-family reference.
+For orientation math, validation status, and the UI-layer implications of these choices, see [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md), which is the canonical cross-family reference.
 
 ---
 
@@ -206,7 +206,7 @@ Both the ST7262 and EK9716 orientation enums follow the same straightforward map
 
 ### ILI9485 (native-landscape — orientation mapping differs)
 
-The ILI9485's native glass layout is **landscape** (480×272). The `esp32s3_4827s043c` board mounts it 90° rotated inside the pendant enclosure, so its `PORTRAIT` enum value does **not** mean 0° — it means a 90°-rotated presentation. The mapping was corrected in 2026-08 to fix a reflection bug (see [display_drivers.md §Orientation math](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation)):
+The ILI9485's native glass layout is **landscape** (480×272). The `esp32s3_4827s043c` board mounts it 90° rotated inside the pendant enclosure, so its `PORTRAIT` enum value does **not** mean 0° — it means a 90°-rotated presentation. The mapping was corrected in 2026-08 to fix a reflection bug (see [display_drivers.md §Orientation math](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation)):
 
 | Enum value | Logical orientation | `swap_xy` | `mirror_x` | `mirror_y` | Determinant | Comment |
 |---|---|---|---|---|---|---|
@@ -215,7 +215,7 @@ The ILI9485's native glass layout is **landscape** (480×272). The `esp32s3_4827
 | `PORTRAIT` | 90° | ✓ | ✓ | — | +1 ✅ | swap + mirror X |
 | `PORTRAIT_INVERTED` | 270° | ✓ | — | ✓ | +1 ✅ | swap + mirror Y |
 
-> ⚠️ **Critical rule:** `swap_xy` alone has a transform matrix determinant of −1 (a reflection, not a rotation — text renders mirrored/backwards on hardware). `swap_xy` always requires exactly **one** mirrored axis alongside it to produce a genuine rotation (determinant +1). This was a confirmed hardware bug in an earlier revision. See [display_drivers.md §Orientation math](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation) for the full derivation.
+> ⚠️ **Critical rule:** `swap_xy` alone has a transform matrix determinant of −1 (a reflection, not a rotation — text renders mirrored/backwards on hardware). `swap_xy` always requires exactly **one** mirrored axis alongside it to produce a genuine rotation (determinant +1). This was a confirmed hardware bug in an earlier revision. See [display_drivers.md §Orientation math](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#orientation-math-why-swap_xy-alone-is-a-reflection-not-a-rotation) for the full derivation.
 
 ---
 
@@ -367,7 +367,7 @@ sequenceDiagram
 
 > **Not all RGB boards have this constraint.** `esp32s3_4827s043c` does not expose `bsp_accessFs`/`bsp_releaseFs` because its SD card uses dedicated pins. Check the specific board's `board_init.c` before accessing the filesystem on an RGB board.
 
-See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full SD-sharing protocol.
+See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full SD-sharing protocol.
 
 ---
 
@@ -381,7 +381,7 @@ See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendan
 | `esp32s3_8048s070c` | `disp_ek9716_config_t` | 800×480 | 800×480 (landscape) | TBD — not yet ported | **Yes** |
 | `esp32s3_8048_touch_lcd_7` | `disp_ek9716_config_t` | 1024×600 | 1024×600 (landscape) | TBD — not yet ported | **Yes** |
 
-> **"Not yet ported"** entries: orientation, PCLK frequency, and touch calibration must be hardware-confirmed on each board before marking as complete. Do not assume values transfer from a sibling board — see [display_drivers.md §Common pitfalls](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#common-pitfalls).
+> **"Not yet ported"** entries: orientation, PCLK frequency, and touch calibration must be hardware-confirmed on each board before marking as complete. Do not assume values transfer from a sibling board — see [display_drivers.md §Common pitfalls](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#common-pitfalls).
 
 ---
 
@@ -411,7 +411,7 @@ flowchart TD
 
 The `orientation` field in the config struct drives the `swap_xy`/`mirror` call sequence — it is the **single authoritative source** for physical display orientation. The `hor_res`/`ver_res` fields are passed directly to `lv_display_create()` as the logical LVGL canvas size.
 
-On boards that link `DEFAULT_ORIENTATION` from CMake (e.g. `esp32s3_4827s043c`), the `orientation` field is derived from the CMake-level `ESP3D_ORIENTATION_*` macro — the physical driver orientation and the UI-layer orientation selection share the same source of truth. See [display_drivers.md §UI-layer orientation](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#ui-layer-orientation-esp3d_dynamic_rotation_feature--esp3d_default_orientation) for the full unification design.
+On boards that link `DEFAULT_ORIENTATION` from CMake (e.g. `esp32s3_4827s043c`), the `orientation` field is derived from the CMake-level `ESP3D_ORIENTATION_*` macro — the physical driver orientation and the UI-layer orientation selection share the same source of truth. See [display_drivers.md §UI-layer orientation](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#ui-layer-orientation-esp3d_dynamic_rotation_feature--esp3d_default_orientation) for the full unification design.
 
 ---
 
@@ -515,19 +515,19 @@ graph TD
 
 ESP-IDF's `esp_lcd_rgb_panel` implements `swap_xy` as a per-pixel index computation (`rgb_lcd_rotation_sw.h`) instead of the plain `memcpy` used for unrotated panels. This measurably increases CPU load on every `draw_bitmap()` call.
 
-> **If a rotated RGB board shows screen tearing or drift that a non-rotated board of the same family does not:** reduce `DISPLAY_PCLK_FREQ_HZ` first (e.g. 14 MHz → 8 MHz was needed for `esp32s3_4827s043c`). Do not assume it is the same flash/PSRAM bandwidth issue documented in [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — they present similarly but have different root causes.
+> **If a rotated RGB board shows screen tearing or drift that a non-rotated board of the same family does not:** reduce `DISPLAY_PCLK_FREQ_HZ` first (e.g. 14 MHz → 8 MHz was needed for `esp32s3_4827s043c`). Do not assume it is the same flash/PSRAM bandwidth issue documented in [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — they present similarly but have different root causes.
 
 ### Touch Calibration Is Independent
 
-Touch controllers (GT911, FT5x06, FT6336U) have their own `swap_xy`/`invert_x`/`invert_y` settings that are physically unrelated to the display driver's orientation. These **must be re-derived from scratch** on real hardware every time the display orientation changes, including between `PORTRAIT` and `PORTRAIT_INVERTED` variants. There is no formula that maps display `swap_xy`/`mirror` bits to touch config bits. See [display_drivers.md §Touch axis tuning](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#touch-axis-tuning).
+Touch controllers (GT911, FT5x06, FT6336U) have their own `swap_xy`/`invert_x`/`invert_y` settings that are physically unrelated to the display driver's orientation. These **must be re-derived from scratch** on real hardware every time the display orientation changes, including between `PORTRAIT` and `PORTRAIT_INVERTED` variants. There is no formula that maps display `swap_xy`/`mirror` bits to touch config bits. See [display_drivers.md §Touch axis tuning](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#touch-axis-tuning).
 
 ### Never Byte-Swap a Reused Buffer In Place
 
-If `DISPLAY_SWAP_COLOR_FLAG` is set, the byte-swap operation must target a **separate scratch buffer**, not the caller's pixel map. The BSP calls `lv_draw_sw_rgb565_swap()` on the `px_map` pointer before the VSync wait; if LVGL reuses the same buffer across multiple `lvgl_flush_cb()` calls (e.g. for multi-row fills), an in-place swap will corrupt every other call. See [display_drivers.md §gfx.c pixel-count convention](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#gfxcs-pixel-count-convention) for the related `gfx.c` byte-order caveat.
+If `DISPLAY_SWAP_COLOR_FLAG` is set, the byte-swap operation must target a **separate scratch buffer**, not the caller's pixel map. The BSP calls `lv_draw_sw_rgb565_swap()` on the `px_map` pointer before the VSync wait; if LVGL reuses the same buffer across multiple `lvgl_flush_cb()` calls (e.g. for multi-row fills), an in-place swap will corrupt every other call. See [display_drivers.md §gfx.c pixel-count convention](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#gfxcs-pixel-count-convention) for the related `gfx.c` byte-order caveat.
 
 ### Orientation Isolation: CMake → Driver → UI Must Stay in Sync
 
-On boards that wire `DEFAULT_ORIENTATION` through CMake (e.g. `esp32s3_4827s043c`), the `orientation` field of the config struct is derived from a CMake macro chain. If the CMake-level value and the hardcoded C value are ever allowed to diverge, the panel will scan in the wrong direction while LVGL renders in the other — a failure mode that compiles silently. Always drive orientation from a single CMake source of truth. See [display_drivers.md §UI-layer orientation](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md#ui-layer-orientation-esp3d_dynamic_rotation_feature--esp3d_default_orientation).
+On boards that wire `DEFAULT_ORIENTATION` through CMake (e.g. `esp32s3_4827s043c`), the `orientation` field of the config struct is derived from a CMake macro chain. If the CMake-level value and the hardcoded C value are ever allowed to diverge, the panel will scan in the wrong direction while LVGL renders in the other — a failure mode that compiles silently. Always drive orientation from a single CMake source of truth. See [display_drivers.md §UI-layer orientation](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#ui-layer-orientation-esp3d_dynamic_rotation_feature--esp3d_default_orientation).
 
 ### Physical Resolution in `panel_config.timings` Must Match the Glass
 
@@ -535,7 +535,7 @@ On boards that wire `DEFAULT_ORIENTATION` through CMake (e.g. `esp32s3_4827s043c
 
 ### PSRAM Allocation Can Fail Under Fragmentation
 
-Draw buffers for RGB panels are large (an 800×480 RGB565 buffer is ~768 KB). These must be allocated from PSRAM (`MALLOC_CAP_SPIRAM`). The allocation is performed in `init_lvgl()` with a logged failure path — always check the log and the largest free PSRAM block before concluding that "there is enough memory." See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+Draw buffers for RGB panels are large (an 800×480 RGB565 buffer is ~768 KB). These must be allocated from PSRAM (`MALLOC_CAP_SPIRAM`). The allocation is performed in `init_lvgl()` with a logged failure path — always check the log and the largest free PSRAM block before concluding that "there is enough memory." See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -543,10 +543,10 @@ Draw buffers for RGB panels are large (an 800×480 RGB565 buffer is ~768 KB). Th
 
 | Document | Relevance |
 |---|---|
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | **Primary cross-family reference:** SPI vs RGB vs I80 comparison, orientation math (determinant proof), physical vs logical resolution, PCLK cost, touch tuning, `gfx.c` pixel-count convention, UI-layer orientation (`ESP3D_DYNAMIC_ROTATION_FEATURE`), board reference table |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | **Primary cross-family reference:** SPI vs RGB vs I80 comparison, orientation math (determinant proof), physical vs logical resolution, PCLK cost, touch tuning, `gfx.c` pixel-count convention, UI-layer orientation (`ESP3D_DYNAMIC_ROTATION_FEATURE`), board reference table |
 | [display_drivers_spi.md](display_drivers_spi.md) | SPI panel driver details (ILI9341, ST7796) — MADCTL, GRAM, zero-cost orientation |
 | [display_drivers_i80.md](display_drivers_i80.md) | Intel 8080 parallel driver details (RM68120, ST7796-i80) — `notify_flush_ready`, `i80_flush_ready_cb` |
-| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD card shared-bus protocol for RGB boards with pin-muxed SD (`bsp_accessFs`/`bsp_releaseFs`) |
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | LVGL screen system that consumes the display initialised by this module |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | PSRAM fragmentation, heap constraints, draw-buffer allocation strategy |
-| [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | How to port a new board, including RGB panel orientation bring-up checklist |
+| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD card shared-bus protocol for RGB boards with pin-muxed SD (`bsp_accessFs`/`bsp_releaseFs`) |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | LVGL screen system that consumes the display initialised by this module |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | PSRAM fragmentation, heap constraints, draw-buffer allocation strategy |
+| [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | How to port a new board, including RGB panel orientation bring-up checklist |

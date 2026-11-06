@@ -645,7 +645,7 @@ Total size for 272 × 480: `8 + 272 × 480 × 2 = 261,128 bytes`.
 to native endian before writing, so the file contains true RGB565 decodable
 without further processing.
 
-See [docs/Factory/Snapshot system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/Snapshot%20system.md) for the
+See [docs/Factory/Snapshot system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md) for the
 full snapshot pipeline reference.
 
 ---
@@ -743,6 +743,6 @@ iterating on the recovery app without re-flashing the bootloader or firmware.
 | [display_drivers_i80.md](display_drivers_i80.md) | Shared `disp_rm68120` component wrapped by `rm68120.c` |
 | [touch_drivers.md](touch_drivers.md) | Shared `touch_ft5x06` component wrapped by `touch.c` |
 | [io_expander_drivers.md](io_expanders.md) | `io_tca9554` component used for backlight enable and touch reset |
-| [docs/Factory/factory_app_technical_doc.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/factory_app_technical_doc.md) | General factory app design; patterns shared across all boards |
-| [docs/Factory/Snapshot system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/Snapshot%20system.md) | Snapshot capture pipeline reference |
-| [docs/architecture/display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | SPI vs. RGB/i80 parallel driver architecture; rotation and orientation math |
+| [docs/Factory/factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md) | General factory app design; patterns shared across all boards |
+| [docs/Factory/Snapshot system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md) | Snapshot capture pipeline reference |
+| [docs/architecture/display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI vs. RGB/i80 parallel driver architecture; rotation and orientation math |

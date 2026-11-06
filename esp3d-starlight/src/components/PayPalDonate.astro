@@ -1,25 +1,40 @@
 <div class="paypal-box">
-  <p style="margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--sl-color-gray-3);">
-    ❤️ Support ESP3D-X ❤️
-  </p>
-  <script src="https://www.paypalobjects.com/donate/sdk/donate-sdk.js" charset="UTF-8"></script>
-  <div id="donate-button-container"></div>
-
-  <script>
-    PayPal.Donation.Button({
-      env: 'production',
-      hosted_button_id: 'FQL59C749A78L',
-      image: {
-        src: 'https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG_global.gif',
-        alt: 'Donate with PayPal'
-      }
-    }).render('#donate-button-container');
-  </script>
+  <!-- Page de don centralisée : une seule page à maintenir pour tous les projets -->
+  <a class="donate-link" href="https://esp3d.io/donate/" target="_blank" rel="noopener">
+    <span class="donate-title">❤️ Support ESP3D-X ❤️</span>
+    <img src="/img/btn_donateCC_LG_global.gif" width="122" height="47" alt="Donate with PayPal" />
+  </a>
 </div>
 
 <style>
   .paypal-box {
     padding: 1rem;
     background: var(--sl-color-bg-sidebar);
+    text-align: center;
   }
+  /* !important : la sidebar Starlight souligne / colore ses liens */
+  .donate-link,
+  .donate-link:hover,
+  .donate-link:focus {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 0.5rem;
+    text-decoration: none !important;
+    border: none !important;
+    background: none !important;
+  }
+  .donate-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    color: var(--sl-color-gray-2);
+  }
+  .donate-link img {
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.1s ease-out, opacity 0.25s ease-in-out;
+  }
+  .donate-link:hover img { opacity: 0.85; }
+  .donate-link:active img { transform: scale(0.97); }
 </style>

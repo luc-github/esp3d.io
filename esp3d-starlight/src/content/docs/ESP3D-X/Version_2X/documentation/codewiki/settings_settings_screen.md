@@ -474,7 +474,7 @@ flowchart LR
 | [`CircularMenuScreen`](architecture/screen_base_infrastructure.md) | Base class — radial menu, orientation, virtual buttons, two-phase teardown |
 | [`ConnectionStatusComponent`](grbl_module_connection_status.md) | Live connection-state overlay; same component as jog/status/probe screens |
 | `FirmwareStatusComponent` (`cnc/components/firmware_status.h`) | Live firmware-state overlay |
-| [`messageBoxScreen`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Confirmation and information dialogs for Reset Settings and Factory Reboot |
+| [`messageBoxScreen`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Confirmation and information dialogs for Reset Settings and Factory Reboot |
 | `UIManager` (`esp3d_ui.h`) | Theme management (`getTheme`, `setTheme`, `nextTheme`, `previousTheme`, `getCurrentThemeName`), orientation (`setOrientationFromAngle`, `getOrientationAngle`), hide-lock state |
 | `ESP3DSettings` / `esp3dXsettings` | NVS read/write for `esp3d_output_client`, `esp3d_brightness_level` |
 | `esp3d_buzzer` | Buzzer on/off toggle and enabled-state query |
@@ -488,9 +488,9 @@ flowchart LR
 ## Related Documentation
 
 - [`screen_base_infrastructure.md`](architecture/screen_base_infrastructure.md) — `GenericScreen`, `CircularMenuScreen`, two-phase teardown pattern
-- [`screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — full screen connection map and hardware matrix
-- [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — timer-based transition protocol detail
+- [`screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — full screen connection map and hardware matrix
+- [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — timer-based transition protocol detail
 - [`settings_settings_list_screen.md`](settings_settings_list_screen.md) — child screen for advanced pendant settings (jog steps/feedrates, network parameters, polling, etc.)
 - [`grbl_module_connection_status.md`](grbl_module_connection_status.md) — `ConnectionStatusComponent` API reference
-- [`ui_style_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) — theme token reference (`ESP3D_ACCENT_ACTIVE_COLOR`, `ESP3D_ACCENT_SELECT_COLOR`, etc.)
-- [`theme_palette.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) — semantic color token definitions for the theme system
+- [`ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) — theme token reference (`ESP3D_ACCENT_ACTIVE_COLOR`, `ESP3D_ACCENT_SELECT_COLOR`, etc.)
+- [`theme_palette.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — semantic color token definitions for the theme system

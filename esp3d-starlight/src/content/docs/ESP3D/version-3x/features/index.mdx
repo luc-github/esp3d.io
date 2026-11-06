@@ -41,8 +41,9 @@ The V3.X features are :
     * NOT SUPPORTED ANYMORE
         * M28/M29 File transfer protocol
     * WebSocket file transfer using V1 binary protocol on `/wsdata`
-* USB support
-    * planned
+* USB support (ESP32-S2/S3 only)
+    * USB Serial: the ESP is USB host, the printer is connected to the OTG port, see [USB](../documentation/usb/#usb-serial-otg)
+    * USB CDC client: the ESP is USB device, a computer connected to its native USB port can send commands (ESP32-S2/S3/C3/C6), see [USB](../documentation/usb/#usb-cdc)
 * Global FS under FTP / Webdav : SD + Local FS in same directory
 * Buzzer support
 * Recovery pin support

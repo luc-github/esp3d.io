@@ -8,8 +8,8 @@ title: "UI Components Module"
 
 The `ui_components` module (`main/display/components/`) provides the reusable, self-contained LVGL widget building blocks that power every screen in the Pibot CNC Pendant firmware. Rather than duplicating navigation and input logic screen by screen, this module centralises six distinct component types behind a consistent lifecycle and encoder-handling contract.
 
-**Primary consumers:** [`common_screens`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md), `cnc_shared` screens (jog, status, macros, settings), and firmware-specific screens (FluidNC, grbl, grblHAL).  
-**Primary dependencies:** [`ui_core`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) (`UIManager`, `ThemeStyles`, theme tokens), Core Platform (FreeRTOS, LVGL), and [`Input_system`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) (hardware encoder/button events).
+**Primary consumers:** [`common_screens`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md), `cnc_shared` screens (jog, status, macros, settings), and firmware-specific screens (FluidNC, grbl, grblHAL).  
+**Primary dependencies:** [`ui_core`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) (`UIManager`, `ThemeStyles`, theme tokens), Core Platform (FreeRTOS, LVGL), and [`Input_system`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) (hardware encoder/button events).
 
 > ⚠️ **LVGL threading constraint:** All component methods must be called from Core 1 (the LVGL task). The only exception is `RotaryBaseComponent::handleEncoderEvent()`, which uses a FreeRTOS mutex to safely accumulate encoder steps from the ISR before dispatching them on the LVGL task.
 
@@ -581,7 +581,7 @@ sequenceDiagram
     Comp->>Comp: Free allocated memory\n(sections, nodes, items, etc.)
 ```
 
-> ⚠️ **Never destroy component objects directly inside LVGL event callbacks.** Always use a `cleanup_timer_cb` — see [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) for the canonical pattern used by all screens.
+> ⚠️ **Never destroy component objects directly inside LVGL event callbacks.** Always use a `cleanup_timer_cb` — see [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the canonical pattern used by all screens.
 
 The `is_valid_` flag guards against operating on partially-constructed components in case the constructor throws (e.g. allocation failure on a fragmented heap).
 
@@ -612,10 +612,10 @@ graph TD
 
 | Topic | Document |
 |---|---|
-| Screen creation, registration, and navigation overview | [`screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
-| Safe timer-based screen transitions | [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) |
-| Hardware encoder / button / switch / potentiometer BSP | [`Input_system.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) |
-| Theme tokens, `ThemeStyles`, `apply*` style functions | [`ui_style_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) |
-| Theme colour tokens (`ESP3D_*` constants, 26 semantic tokens) | [`theme_palette.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) |
-| Image and font resources loaded by components | [`development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) |
-| `UIManager`, `ESP3DXUi`, display driver integration | [`display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) |
+| Screen creation, registration, and navigation overview | [`screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
+| Safe timer-based screen transitions | [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) |
+| Hardware encoder / button / switch / potentiometer BSP | [`Input_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) |
+| Theme tokens, `ThemeStyles`, `apply*` style functions | [`ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) |
+| Theme colour tokens (`ESP3D_*` constants, 26 semantic tokens) | [`theme_palette.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) |
+| Image and font resources loaded by components | [`development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) |
+| `UIManager`, `ESP3DXUi`, display driver integration | [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) |

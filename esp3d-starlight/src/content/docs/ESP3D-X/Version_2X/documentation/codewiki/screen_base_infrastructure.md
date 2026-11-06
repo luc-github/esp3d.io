@@ -498,7 +498,7 @@ sequenceDiagram
 ```
 
 > **Critical rule:** Never call `lv_obj_del()` on a screen from inside an LVGL event callback.
-> Always defer through a timer. See [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md).
+> Always defer through a timer. See [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ### CircularMenuScreen Destruction Detail
 
@@ -610,11 +610,11 @@ graph LR
 | `CircularMenuComponent` | Radial section picker with encoder and touch-drag navigation; managed by `CircularMenuScreen`. See [ui_components.md](ui_components.md). |
 | `ListMenuComponent` | Scrollable list with title, footer, and encoder navigation; managed by `ListMenuScreen`. See [ui_components.md](ui_components.md). |
 | `RotaryBaseComponent` | Thread-safe encoder step accumulator and dispatcher; base of both menu components. See [ui_components.md](ui_components.md). |
-| `UIManager` | Global registry for active screens and components; source of orientation/theme/language callbacks. See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md). |
-| `ThemeStyles` | Shared `lv_style_t` pool initialized once per theme, referenced by all style-apply helpers. See [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md). |
+| `UIManager` | Global registry for active screens and components; source of orientation/theme/language callbacks. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md). |
+| `ThemeStyles` | Shared `lv_style_t` pool initialized once per theme, referenced by all style-apply helpers. See [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md). |
 | `ESP3DScreenType` | Enum identifying each screen; key in `UIManager` registries. |
 | LVGL | All object creation, styling, animation, and event delivery. |
-| `esp3d_log` | Structured debug and error logging; macros compile out in production builds. See [esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md). |
+| `esp3d_log` | Structured debug and error logging; macros compile out in production builds. See [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md). |
 
 ---
 
@@ -623,7 +623,7 @@ graph LR
 The following module groups build their concrete screens on top of this infrastructure:
 
 - **`modal_dialog_screens`** — `input_screen`, `message_box_screen` (use `GenericScreen`
-  directly via a custom keyboard/modal layout, see [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)).
+  directly via a custom keyboard/modal layout, see [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)).
 - **`network_scan_screens`** — `wifi_scan_screen`, `scan_bt_screen`, `server_scan_screen`
   (use `ListMenuScreen`).
 - **`settings_selection_screens`** — `baudrate_screen`, `polling_screen`,
@@ -632,7 +632,7 @@ The following module groups build their concrete screens on top of this infrastr
 - **`system_lifecycle_screens`** — `splash_screen`, `update_screen` (use `GenericScreen`).
 - **`cnc_shared`** — `main_screen`, `settings_screen` use `CircularMenuScreen`; `jog_screen`,
   `status_screen`, `macros_screen`, `settings_list_screen` use `ListMenuScreen`; see
-  [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) for the CNC integration layer.
+  [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) for the CNC integration layer.
 - **`fluidnc_module`**, **`grbl_module`**, **`grblhal_module`** — firmware-specific screens
   (`files_screen`, `probe_screen`, `change_tool_screen`) built on `ListMenuScreen` and
   `GenericScreen`.
@@ -651,8 +651,8 @@ The following module groups build their concrete screens on top of this infrastr
 | Call `prepareForDestruction()` before any timer fires | Prevents in-flight callbacks from accessing a partially destroyed screen |
 | Do not construct screen objects from Core 0 | Data fed from Core 0 tasks must go through `ESP3DValues` subscriptions dispatched to the LVGL task |
 
-See [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) for the full threading model and
-[screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) for the canonical timer-based
+See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the full threading model and
+[screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the canonical timer-based
 transition pattern.
 
 ---
@@ -674,7 +674,7 @@ mode):
 - All constructors set `is_valid_ = false` by default and only set it to `true` on complete
   success. **Always check `isValid()` after construction** before accessing any members.
 
-For heap fragmentation guidance, see [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md).
+For heap fragmentation guidance, see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
@@ -682,11 +682,11 @@ For heap fragmentation guidance, see [esp32_memory_constraints.md](https://githu
 
 | Document | Relationship |
 |---|---|
-| [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Overall screen system: UIManager, screen types, full lifecycle |
-| [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | Canonical timer-based safe transition patterns; cleanup sequence detail |
+| [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Overall screen system: UIManager, screen types, full lifecycle |
+| [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | Canonical timer-based safe transition patterns; cleanup sequence detail |
 | [ui_components.md](ui_components.md) | `VirtualButtonsComponent`, `CircularMenuComponent`, `ListMenuComponent`, `RotaryBaseComponent` |
-| [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) | `ThemeStyles` architecture, `apply*` functions, per-screen style inventory |
-| [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) | Physical encoder, buttons, potentiometer, and switch integration |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation playbook; allocation rules for constrained builds |
-| [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) | Color tokens (`ESP3D_*` constants) referenced by `ThemeStyles` |
-| [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | CNC integration that drives screen content updates |
+| [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) | `ThemeStyles` architecture, `apply*` functions, per-screen style inventory |
+| [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) | Physical encoder, buttons, potentiometer, and switch integration |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation playbook; allocation rules for constrained builds |
+| [theme_palette.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) | Color tokens (`ESP3D_*` constants) referenced by `ThemeStyles` |
+| [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | CNC integration that drives screen content updates |

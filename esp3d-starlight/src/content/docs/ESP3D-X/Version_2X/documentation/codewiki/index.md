@@ -1,12 +1,12 @@
 ---
-title: "Pibot-cnc-pendant-firmware Repository Overview"
+title: "ESP3D-X Repository Overview"
 ---
 
-# Pibot-cnc-pendant-firmware Repository Overview
+# ESP3D-X Repository Overview
 
 ## Purpose
 
-`Pibot-cnc-pendant-firmware` is an ESP-IDF 5.x firmware project for a touchscreen CNC pendant running on ESP32/ESP32-S3 hardware. It provides a multi-transport, multi-firmware-target pendant UI for CNC machines controlled by FluidNC, grbl, or grblHAL. The firmware handles real-time GCode streaming, machine status display, jog control, probing, file management, and remote access — all on a single constrained MCU with no external PSRAM on the primary target board.
+`ESP3D-X` is an ESP-IDF 5.x firmware project for a touchscreen CNC pendant running on ESP32/ESP32-S3 hardware. It provides a multi-transport, multi-firmware-target pendant UI for CNC machines controlled by FluidNC, grbl, or grblHAL. The firmware handles real-time GCode streaming, machine status display, jog control, probing, file management, and remote access — all on a single constrained MCU with no external PSRAM on the primary target board.
 
 ---
 
@@ -342,23 +342,23 @@ cd tools/ui_studio && python app.py
 
 ## Module Documentation
 
-| Module | Contenu |
+| Module | Content |
 |---|---|
-| [Board_Support_Packages](Board_Support_Packages.md) | Les 16 cartes supportees : BSP, factory apps, bootloaders, scripts de build |
-| [Hardware_Peripheral_Drivers](Hardware_Peripheral_Drivers.md) | Pilotes d'affichage (SPI/I80/RGB), tactiles, entrees physiques, bus, buzzer |
-| [Core_Platform_&_Infrastructure](Core_Platform_and_Infrastructure.md) | Point d'entree, esp3d_core, commandes [ESPxxx], valeurs observables, logs, traductions |
-| [UI_Framework_&_Screens](UI_Framework_and_Screens.md) | Framework LVGL, composants reutilisables, ecrans generiques et CNC (FluidNC/grbl/grblHAL) |
-| [CNC_Firmware_Integration](CNC_Firmware_Integration.md) | G-code host, streaming, parseurs de protocole FluidNC / grbl / grblHAL |
-| [Communication_Transports](Communication_Transports.md) | UART, Bluetooth SPP/BLE, USB OTG, sockets TCP, WebSocket client |
-| [Network_&_Web_Services](Network_and_Web_Services.md) | WiFi, serveur HTTP/WebUI, WebSocket serveur, mDNS, SSDP, authentification |
-| [Storage_&_Configuration](Storage_and_Configuration.md) | Systemes de fichiers (flash/SD), service de mise a jour, fichier de config INI |
-| [Build_&_Development_Tools](Build_and_Development_Tools.md) | Scripts de build, simulateur firmware, UI Studio, clients de communication |
-| [embedded_webui](embedded_webui.md) | Page web embarquee minimale (terminal, fichiers, mise a jour) servie depuis la flash |
-| [logging_backends](logging_backends.md) | Backends de journalisation (seriemoniteur, SD, reseau) |
+| [Board_Support_Packages](Board_Support_Packages.md) | The 16 supported boards: BSP, factory apps, bootloaders, build scripts |
+| [Hardware_Peripheral_Drivers](Hardware_Peripheral_Drivers.md) | Display drivers (SPI/I80/RGB), touch, physical inputs, buses, buzzer |
+| [Core_Platform_&_Infrastructure](Core_Platform_and_Infrastructure.md) | Entry point, esp3d_core, [ESPxxx] commands, observable values, logging, translations |
+| [UI_Framework_&_Screens](UI_Framework_and_Screens.md) | LVGL framework, reusable components, generic and CNC screens (FluidNC/grbl/grblHAL) |
+| [CNC_Firmware_Integration](CNC_Firmware_Integration.md) | G-code host, streaming, FluidNC / grbl / grblHAL protocol parsers |
+| [Communication_Transports](Communication_Transports.md) | UART, Bluetooth SPP/BLE, USB OTG, TCP sockets, WebSocket client |
+| [Network_&_Web_Services](Network_and_Web_Services.md) | WiFi, HTTP/WebUI server, WebSocket server, mDNS, SSDP, authentication |
+| [Storage_&_Configuration](Storage_and_Configuration.md) | File systems (flash/SD), update service, INI configuration file |
+| [Build_&_Development_Tools](Build_and_Development_Tools.md) | Build scripts, firmware simulator, UI Studio, communication clients |
+| [embedded_webui](embedded_webui.md) | Minimal embedded web page (terminal, files, update) served from flash |
+| [logging_backends](logging_backends.md) | Logging backends (serial monitor, SD, network) |
 
 ---
 
-## Modules complementaires
+## Additional modules
 
 - [logging_backends](logging_backends.md)
 
@@ -367,31 +367,31 @@ cd tools/ui_studio && python app.py
 
 ## Developer Guides (tutorials)
 
-Guides pratiques pour **etendre** le firmware (extraits de l'analyse DeepWiki) :
+Practical guides to **extend** the firmware (extracted from the DeepWiki analysis):
 
-- [guide_development](guide_development.md) — vue d'ensemble des guides
-- [guide_build_system](guide_build_system.md) — systeme de build et feature flags
-- [guide_adding_screens](guide_adding_screens.md) — ajouter un ecran
-- [guide_adding_settings](guide_adding_settings.md) — ajouter un setting persistant
-- [guide_adding_realtime_values](guide_adding_realtime_values.md) — ajouter une valeur temps reel
-- [guide_extending_gcode](guide_extending_gcode.md) — etendre le support G-code
-- [guide_translations](guide_translations.md) — travailler avec les traductions
-- [guide_custom_ui_components](guide_custom_ui_components.md) — creer un composant UI
-- [guide_debugging](guide_debugging.md) — debogage et tests
+- [guide_development](guide_development.md) — overview of the guides
+- [guide_build_system](guide_build_system.md) — build system and feature flags
+- [guide_adding_screens](guide_adding_screens.md) — adding a screen
+- [guide_adding_settings](guide_adding_settings.md) — adding a persistent setting
+- [guide_adding_realtime_values](guide_adding_realtime_values.md) — adding a real-time value
+- [guide_extending_gcode](guide_extending_gcode.md) — extending G-code support
+- [guide_translations](guide_translations.md) — working with translations
+- [guide_custom_ui_components](guide_custom_ui_components.md) — creating a UI component
+- [guide_debugging](guide_debugging.md) — debugging and testing
 
-References complementaires :
+Additional references:
 
-- [settings_reference](settings_reference.md) — catalogue complet des settings (clés NVS, types, defauts)
-- [glossary](glossary.md) — glossaire du projet
-
-
-## Documents de conception (depot)
-
-- [features.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features.md)
-- [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md)
-- [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)
+- [settings_reference](settings_reference.md) — complete settings catalog (NVS keys, types, defaults)
+- [glossary](glossary.md) — project glossary
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
-- [user_documentation](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/user%20documentation/user_doc/user_documentation.md)
+- [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md)
+- [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)
+- [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
+
+
+## User documentation (repository)
+
+- [user_documentation](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/user_doc/user_documentation.md)

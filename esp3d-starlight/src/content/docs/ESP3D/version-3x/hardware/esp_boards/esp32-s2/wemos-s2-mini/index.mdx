@@ -11,7 +11,10 @@ description :  "Wemos S2 mini"
 <aside class="info-panel">
   <p><strong>Note:</strong></p>
 
-    The USB port is USB Serial OTG, so it can be connected to printer/cnc USB port if supported, but it cannot be used as Serial communication with PC USB port, Serial port emulation is not implemented. For this you must use Serial pins of board and any ftdi or Serial/USB adaptor.
+    The board has no USB-UART chip, the USB port is the native USB of the ESP32-S2.
+
+    * With the PlatformIO environment `wemos_s2_mini`, the USB port is used as serial port by a computer (USB CDC client, see [USB](../../../../documentation/usb/#usb-cdc)), and the printer / CNC uses the Serial pins RX=GPIO37 / TX=GPIO39, because the default UART0 pins (43/44) are not exposed on this board.
+    * With `USB_SERIAL_FEATURE` instead, the USB port is USB Serial OTG, so it can be connected to printer/cnc USB port if supported, see [USB](../../../../documentation/usb/#usb-serial-otg).
 </aside>
 <aside class="info-panel">
   <p><strong>Note 2:</strong></p>

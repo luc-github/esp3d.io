@@ -398,7 +398,7 @@ boards/esp32s3_bzm_tft35_gt911/Factory/installer/
 
 All firmware variants include: `TFT_UI_SERVICE`, `TFT_TOUCH_SERVICE`, and `SERIAL_SERVICE` (even WiFi variants retain serial for debugging/fallback).
 
-> ⚠️ WiFi and Bluetooth are mutually exclusive on this board (no PSRAM). The BZM TFT35 GT911 has no BT variants defined — only WiFi or serial. See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) and `cmake/sanity_check.cmake` for the underlying constraints.
+> ⚠️ WiFi and Bluetooth are mutually exclusive on this board (no PSRAM). The BZM TFT35 GT911 has no BT variants defined — only WiFi or serial. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) and `cmake/sanity_check.cmake` for the underlying constraints.
 
 ---
 
@@ -485,7 +485,7 @@ python build_one.py 8mb_serial_grbl --dev
 
 Place custom icon PNGs, fonts, or theme color files in `boards/esp32s3_bzm_tft35_gt911/resources/`. The build scripts automatically detect this directory and pass `--board-resources` to `generate_resources.py`, overriding the shared defaults for this board only.
 
-See [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) (ui_resources) and [ui_resources_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) for the full workflow.
+See [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) (ui_resources) and [ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) for the full workflow.
 
 ---
 

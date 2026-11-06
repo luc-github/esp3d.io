@@ -389,11 +389,11 @@ graph LR
 
 | Component | Source Module | Values Written |
 |-----------|---------------|----------------|
-| `ESP3DGCodeHandlerService` | [CNC Firmware Integration](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | All CNC system + target values (positions, status, overrides, job progress…) |
-| `ESP3DSerialClient`, `ESP3DBTSerialClient`, `ESP3DBTBleClient`, `ESP3DSocketClient`, `ESP3DUsbSerialClient` | [Communication Transports](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | `connection_status`, `server_status` |
-| `ESP3DNetwork` | [Network & Web Services](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | `current_ip`, `connection_status` |
+| `ESP3DGCodeHandlerService` | [CNC Firmware Integration](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | All CNC system + target values (positions, status, overrides, job progress…) |
+| `ESP3DSerialClient`, `ESP3DBTSerialClient`, `ESP3DBTBleClient`, `ESP3DSocketClient`, `ESP3DUsbSerialClient` | [Communication Transports](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `connection_status`, `server_status` |
+| `ESP3DNetwork` | [Network & Web Services](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `current_ip`, `connection_status` |
 | `ESP3DUpdateService` | Storage & Configuration | `update_progress`, `update_status` |
-| `UIManager` | [UI Framework](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | `orientation`, `firmware_status`, `local_message_history` |
+| `UIManager` | [UI Framework](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | `orientation`, `firmware_status`, `local_message_history` |
 
 ### Consumers — register via `subscribe()`, react in callbacks
 
@@ -450,9 +450,9 @@ Defined in `main/modules/values/esp3d_values.h`:
 | Document | Relevance |
 |----------|-----------|
 | [`esp3d_core.md`](esp3d_core.md) | Core platform, `ESP3DX::begin()`, system initialisation and LVGL task |
-| [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) | How transports set `connection_status` and `server_status` |
-| [`gcode_host_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) | How GCode handlers parse firmware responses and write CNC values |
-| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine that drives value updates during job streaming |
-| [`screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | How screens subscribe to values and respond to callbacks |
-| [`screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | Subscribe/unsubscribe lifecycle tied to screen creation/destruction |
+| [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | How transports set `connection_status` and `server_status` |
+| [`gcode_host_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | How GCode handlers parse firmware responses and write CNC values |
+| [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine that drives value updates during job streaming |
+| [`screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | How screens subscribe to values and respond to callbacks |
+| [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | Subscribe/unsubscribe lifecycle tied to screen creation/destruction |
 | [`esp3d_log.md`](esp3d_log.md) | Logging macros (`esp3d_log`, `esp3d_log_e`) used throughout the values module |

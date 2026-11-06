@@ -246,5 +246,5 @@ python tools/build_scripts/gen_ota_initial.py --output ota_data_initial_4MB.bin
 
 ## Documents de conception (depot)
 
-- [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md)
-- [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md)
+- [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md)
+- [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md)

@@ -515,7 +515,7 @@ void read_temperature_sensor(void) {
 ## 14. Related Documentation
 
 - **[sensors.md](features/sensors.md)** — `ESP3DSensor` facade, all three sensor driver types, polling model, `[ESP210]`/`[ESP420]` commands, mDNS `sensor` TXT record, and `ESP3DValues` integration status.
-- **[esp3d_log_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md)** — `esp3d_log` / `esp3d_log_e` macro levels and backend configuration used throughout this driver.
-- **[esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)** — Heap fragmentation constraints relevant to all ESP32 hardware drivers.
-- **[Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md)** — LVGL virtual keyboard and input handling (consumer of `phy_potentiometer`, not `sensor_analog`).
-- **[display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md)** — SPI / I80 / RGB panel driver architecture for context on the broader BSP driver layer.
+- **[esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md)** — `esp3d_log` / `esp3d_log_e` macro levels and backend configuration used throughout this driver.
+- **[esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)** — Heap fragmentation constraints relevant to all ESP32 hardware drivers.
+- **[Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)** — LVGL virtual keyboard and input handling (consumer of `phy_potentiometer`, not `sensor_analog`).
+- **[display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)** — SPI / I80 / RGB panel driver architecture for context on the broader BSP driver layer.

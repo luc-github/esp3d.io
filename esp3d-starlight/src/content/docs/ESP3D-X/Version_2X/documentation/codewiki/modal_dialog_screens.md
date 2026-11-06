@@ -414,7 +414,7 @@ flowchart LR
 ## LVGL Safety Constraints
 
 The following rules are enforced throughout both screens, consistent with the project's
-[LVGL constraints](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/CLAUDE.md):
+[LVGL constraints](https://github.com/luc-github/ESP3D-X/blob/main/CLAUDE.md):
 
 | Rule | Implementation |
 |---|---|
@@ -435,11 +435,11 @@ The following rules are enforced throughout both screens, consistent with the pr
 Both screens are invoked from a wide range of application screens. Refer to the following module
 documentation for usage context:
 
-- **[screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)** — overall screen hierarchy and how modal
+- **[screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)** — overall screen hierarchy and how modal
   dialogs fit into the navigation flow.
-- **[screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md)** — the transition timer pattern and
+- **[screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)** — the transition timer pattern and
   `createScreen()` dispatch.
-- **[Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md)** — how physical encoder and button events are routed into
+- **[Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)** — how physical encoder and button events are routed into
   the virtual buttons that close these screens.
 
 Key callers include:
@@ -459,8 +459,8 @@ Key callers include:
 
 | Dependency | Role |
 |---|---|
-| `GenericScreen` ([screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)) | Base screen, container, `VirtualButtonsComponent` factory |
-| `UIManager` ([ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md)) | Style application, screen registration, orientation angle |
+| `GenericScreen` ([screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)) | Base screen, container, `VirtualButtonsComponent` factory |
+| `UIManager` ([ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md)) | Style application, screen registration, orientation angle |
 | `customKeyboard` | Key input, OK/Cancel events, PIN mode |
 | `ESP3DScreenType` | Enum identifying registered screens for `UIManager` |
 | `esp3d_log` / `esp3d_log_e` | Diagnostic output (verbose / error level) |
@@ -569,14 +569,14 @@ messageBoxScreen::create(data);
 
 ## Related Documentation
 
-- [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — full UI screen hierarchy, `GenericScreen`,
+- [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — full UI screen hierarchy, `GenericScreen`,
   `UIManager`, `VirtualButtonsComponent`.
-- [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) — timer-based transition pattern
+- [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — timer-based transition pattern
   (`ESP3D_TRANSITION_START`, `ESP3D_CLEANUP_TIMER_BODY` macros).
-- [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) — hardware button / encoder / touch routing into virtual
+- [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) — hardware button / encoder / touch routing into virtual
   buttons.
-- [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) — `ThemeStyles`, `applyLabelStyle`,
+- [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) — `ThemeStyles`, `applyLabelStyle`,
   `applyTextareaInputStyle`, colour tokens.
-- [theme_palette.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) — `accent_active`, `accent_alert`,
+- [theme_palette.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — `accent_active`, `accent_alert`,
   `accent_select`, `accent_action` token values used in the message box title bars.
-- [features_ui.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/features_ui.md) — which SKUs expose which input/dialog flows.
+- [features_ui.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features_ui.md) — which SKUs expose which input/dialog flows.

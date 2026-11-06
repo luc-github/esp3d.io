@@ -1,4 +1,4 @@
-# Pibot-cnc-pendant-firmware
+# ESP3D-X
 PiBot CNC Pendant Firmware is based on espressif IDF framework 5.4.1 and lvgl 9.2.2.
 
 # Status : pre- alpha, work in progress

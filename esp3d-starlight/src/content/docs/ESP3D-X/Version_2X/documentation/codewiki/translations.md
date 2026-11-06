@@ -568,9 +568,9 @@ The translation service is designed to operate within the severe heap constraint
 
 ## Documents de conception (depot)
 
-- [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md)
+- [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)
 
 
 ## Documents de conception (depot)
 
-- [language_packs](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/user%20documentation/language_packs.md)
+- [language_packs](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/language_packs.md)

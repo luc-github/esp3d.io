@@ -317,13 +317,13 @@ graph TD
 
 ### Memory
 
-Both drivers use only **static storage** (`s_installed[]` for I²C; GPIO state for SW SPI). There is **no heap allocation** at runtime. This is intentional on a memory-constrained ESP32 where dynamic allocation during the init path risks fragmentation. See [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the general heap budget.
+Both drivers use only **static storage** (`s_installed[]` for I²C; GPIO state for SW SPI). There is **no heap allocation** at runtime. This is intentional on a memory-constrained ESP32 where dynamic allocation during the init path risks fragmentation. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the general heap budget.
 
 ### Real-Time Safety
 
 - `bus_i2c_init` / `bus_i2c_deinit` are **not ISR-safe**. They must be called from a task context only — always from `board_init()` before the LVGL task starts.
 - `bus_sw_spi_read_reg16()` is called from the LVGL touch-read callback (`touch_read_cb`), which runs on the LVGL task (Core 1) every 10 ms. The bit-bang loop must complete within a safe margin of the LVGL tick period. **Do not call this from a high-frequency ISR.**
-- I²C reads issued by touch controllers and IO expanders during LVGL polling use `i2c_master_write_read_device()`, which blocks for the duration of the I²C transaction. Keep I²C clock speeds within proven ranges (typically 400 kHz) to avoid stalling the LVGL task. See [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for LVGL task timing constraints.
+- I²C reads issued by touch controllers and IO expanders during LVGL polling use `i2c_master_write_read_device()`, which blocks for the duration of the I²C transaction. Keep I²C clock speeds within proven ranges (typically 400 kHz) to avoid stalling the LVGL task. See [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for LVGL task timing constraints.
 
 ### Shared Bus Ordering
 

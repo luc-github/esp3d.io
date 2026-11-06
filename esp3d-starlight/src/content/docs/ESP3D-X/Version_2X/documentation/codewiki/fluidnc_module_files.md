@@ -280,7 +280,7 @@ The stall counter resets whenever `total_entries_processed` increases, so any da
 
 ### Loading Spinner
 
-A temporary `lv_spinner` widget with a status label (`"Processing: N"`) is overlaid on the list container while the listing is in progress. It is created by `create_loading_spinner()` and destroyed by `destroy_loading_spinner()` as part of the Done / Error / Timeout transitions. Both widgets use theme tokens (`ESP3D_SPINNER_*`, `ESP3D_ACCENT_ACTIVE_COLOR`) for visual consistency. See [UI Style Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md).
+A temporary `lv_spinner` widget with a status label (`"Processing: N"`) is overlaid on the list container while the listing is in progress. It is created by `create_loading_spinner()` and destroyed by `destroy_loading_spinner()` as part of the Done / Error / Timeout transitions. Both widgets use theme tokens (`ESP3D_SPINNER_*`, `ESP3D_ACCENT_ACTIVE_COLOR`) for visual consistency. See [UI Style Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
 
 ---
 
@@ -363,7 +363,7 @@ The files screen runs on a heavily resource-constrained ESP32. Several guards ar
 | `std::nothrow` new | `ListMenuScreen` construction in `create()` | Return without creating screen, previous screen preserved |
 | `file_entries_modification_in_progress` flag | Concurrent modification detection | Declared `volatile`, prevents interleaved async updates |
 
-See [ESP32 Memory Constraints Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) for the broader allocation policy.
+See [ESP32 Memory Constraints Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the broader allocation policy.
 
 ---
 
@@ -409,7 +409,7 @@ Like all CNC screens, the files screen uses the standard two-timer pattern to av
 | `cleanup_timer` | Calls `prepareForDestruction()` then schedules `transition_timer` |
 | `transition_timer` | Calls `createScreen(next_screen_target)` after `ESP3D_TRANSITION_SCREEN_DELAY_MS` |
 
-For the full pattern specification see [Screen Transitions Flow](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md).
+For the full pattern specification see [Screen Transitions Flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ---
 
@@ -503,11 +503,11 @@ graph LR
 | Probe screen (FluidNC) | [fluidnc_module_probe.md](fluidnc_module_probe.md) |
 | Connection status component | [fluidnc_module_connection_status.md](fluidnc_module_connection_status.md) |
 | GCode Host & streaming architecture | [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md) |
-| Screen transition timer pattern | [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) |
-| Theme tokens & LVGL style guide | [ui_style_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) |
-| ESP32 memory constraints | [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) |
+| Screen transition timer pattern | [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) |
+| Theme tokens & LVGL style guide | [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) |
+| ESP32 memory constraints | [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) |
 
 
 ## Documents de conception (depot)
 
-- [files_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/files_screen.md)
+- [files_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/files_screen.md)

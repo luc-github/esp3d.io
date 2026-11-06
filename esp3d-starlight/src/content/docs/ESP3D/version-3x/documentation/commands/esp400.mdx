@@ -40,6 +40,7 @@ Passwords are not displayed and replaced by `********`
 {"F":"network/sta","P":"1029","T":"A","R":"1","V":"192.168.0.1","H":"DNS"},
 {"F":"network/sta","P":"1035","T":"B","R":"0","V":"5","H":"sta fallback mode","O":[{"none":"0"},
 {"setup":"5"}]},
+{"F":"network/sta","P":"1257","T":"B","R":"1","V":"0","H":"sta fallback retry","O":[{"no":"0"},{"yes":"1"}]},
 {"F":"network/ap","P":"218","T":"S","R":"1","V":"ESP3D","S":"32","H":"SSID","M":"1"},
 {"F":"network/ap","P":"251","T":"S","N":"1","MS":"0","R":"1","V":"********","S":"64","H":"pwd","M":"8"},
 {"F":"network/ap","P":"316","T":"A","R":"1","V":"192.168.0.1","H":"ip"},
@@ -168,6 +169,11 @@ or
     -   O: is an array of `{label:value}` used for possible values in selection or bits labels list
     -   R: need restart to be applied
 
+On boards built with `USB_CDC_CLIENT_FEATURE`, there is also the native USB CDC client entry, see [[ESP935]](../esp935/):
+```json
+{"F":"service/usb_cdc","P":"1258","T":"B","R":"1","V":"1","H":"enable","O":[{"no":"0"},{"yes":"1"}]},
+```
+
 Note: if Type `M` and `X` use `O` entry to define the label / position, if `O` is `[]` then axis label are used according need `X`, `Y`, `Z`, `A`, `B`, `C`  
 Note2 : the 2.1 Flag type is no more used, several entries are used instead grouped by sub-section    
 
@@ -186,6 +192,7 @@ network/sta/gw: 192.168.0.254
 network/sta/msk: 255.255.255.0
 network/sta/DNS: 192.168.0.254
 network/sta/sta fallback mode: 5
+network/sta/sta fallback retry: 0
 network/ap/SSID: ESP3D
 network/ap/pwd: ********
 network/ap/ip: 192.168.0.1

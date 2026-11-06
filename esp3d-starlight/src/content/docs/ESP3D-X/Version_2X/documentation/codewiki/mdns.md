@@ -415,4 +415,4 @@ timeline
 
 ## Documents de conception (depot)
 
-- [mdns](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/mdns.md)
+- [mdns](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md)

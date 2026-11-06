@@ -115,7 +115,7 @@ sequenceDiagram
 
 ### Consequence
 
-During an active job (or any period when the SD is owned elsewhere), SD logging goes silent for that duration. This is by design. See [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the SD arbitration model.
+During an active job (or any period when the SD is owned elsewhere), SD logging goes silent for that duration. This is by design. See [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the SD arbitration model.
 
 ---
 
@@ -194,7 +194,7 @@ sequenceDiagram
 
 ### Build Constraint
 
-`SOCKET_SERVER_SERVICE` and `SOCKET_CLIENT_SERVICE` (CNC-over-WiFi TCP) are mutually exclusive. The Telnet backend cannot be used with CNC-over-WiFi variants. See [`feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the compatibility table.
+`SOCKET_SERVER_SERVICE` and `SOCKET_CLIENT_SERVICE` (CNC-over-WiFi TCP) are mutually exclusive. The Telnet backend cannot be used with CNC-over-WiFi variants. See [`feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the compatibility table.
 
 ---
 
@@ -298,7 +298,7 @@ extern "C" const esp3d_log_backend_t *esp3d_log_get_backend(void) {
 | [esp3d_log.md](esp3d_log.md) | Parent system: macros, format pipeline, mutex, hook mechanism that call into these backends |
 | `components/esp3d_log/esp3d_log_backend.h` | Defines `esp3d_log_backend_t` — the interface all backends implement |
 | `components/esp3d_log/esp3d_log.c` | Calls `esp3d_log_get_backend()` at init; calls `write()` and `flush()` on every log event |
-| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) uses `ESP3DSd::accessFS()` / `releaseFS()` — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) |
+| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) uses `ESP3DSd::accessFS()` / `releaseFS()` — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) |
 | [socket_server.md](socket_server.md) | Telnet backend (3) depends on `esp3dSocketServer` |
 | [websocket_server.md](websocket_server.md) | WebSocket backend (4) depends on `esp3dWsServerDataService` |
 | `cmake/dev_tools.cmake` | Sets `ESP3D_LOG_BACKEND` (default: `0`); comment enumerates all valid values |

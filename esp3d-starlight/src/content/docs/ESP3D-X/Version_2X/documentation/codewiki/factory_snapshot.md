@@ -430,4 +430,4 @@ This struct is **not used** by the factory snapshot module. The factory module u
 
 ## Documents de conception (depot)
 
-- [Snapshot system](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/Snapshot%20system.md)
+- [Snapshot system](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md)

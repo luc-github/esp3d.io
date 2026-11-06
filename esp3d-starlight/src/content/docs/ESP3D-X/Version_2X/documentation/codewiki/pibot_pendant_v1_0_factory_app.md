@@ -240,4 +240,4 @@ graph TD
 
 - [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md) — Custom bootloader hooks: `is_button_pressed`, `backup_and_erase_otadata`, `beep_confirm`
 - [pibot_pendant_v1_0_bsp.md](pibot_pendant_v1_0_bsp.md) — Main firmware BSP: LVGL, full control event system, production driver stack
-- [`docs/Factory/`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/Factory/) — Factory design notes and partition layout details
+- [`docs/Factory/`](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/) — Factory design notes and partition layout details

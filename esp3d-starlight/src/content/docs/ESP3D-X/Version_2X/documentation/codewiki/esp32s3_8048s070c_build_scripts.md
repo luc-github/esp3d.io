@@ -130,7 +130,7 @@ def make_variant_args(*on_flags):
 
 > **WiFi + Socket Client constraint:** `SOCKET_CLIENT_SERVICE=ON` is the correct WiFi CNC transport for this board.  
 > The build system (`cmake/sanity_check.cmake`) forbids `WEBUI_SERVER`, `SSDP_SERVICE`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` when `SOCKET_CLIENT_SERVICE` is ON.  
-> See [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) and the feature resource matrix for details.
+> See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) and the feature resource matrix for details.
 
 #### Directory Layout
 
@@ -433,8 +433,8 @@ generate_resources.py
 | `esp3d_lang_packs.h` | `main/display/` | Language slot IDs compiled into firmware |
 | `ui_resources_manifest_*.json` | `build/<variant>/` | Input for `package_user_resources_kit.py` |
 
-For the UI partition binary format see [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).  
-For customising icons and fonts via the SD-card kit see [ui_resources_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md).
+For the UI partition binary format see [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).  
+For customising icons and fonts via the SD-card kit see [ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md).
 
 ---
 
@@ -459,9 +459,9 @@ This module follows an identical three-file pattern to the other ESP32-S3 boards
 | [esp32s3_8048s070c_bsp.md](esp32s3_8048s070c_bsp.md) | BSP: display init, touch, LVGL integration for this board |
 | [esp32s3_8048s070c_factory_app.md](esp32s3_8048s070c_factory_app.md) | Factory recovery application built by `factory_16mb` |
 | [tools_build_scripts.md](tools_build_scripts.md) | `build_mgr.py`, `generate_resources.py`, `package_user_resources_kit.py` |
-| [development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | `ui_resources` partition format, binary layout, SD-card update mechanics |
-| [ui_resources_guide.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) | How to add/replace icons and fonts; SD-card kit workflow |
-| [board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) | Cross-board build conventions and onboarding a new board |
-| [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) | RGB parallel driver architecture, rotation/orientation math |
-| [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility; WiFi + Socket Client transport policy |
-| [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance for serial + WiFi configurations |
+| [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `ui_resources` partition format, binary layout, SD-card update mechanics |
+| [ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) | How to add/replace icons and fonts; SD-card kit workflow |
+| [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | Cross-board build conventions and onboarding a new board |
+| [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | RGB parallel driver architecture, rotation/orientation math |
+| [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility; WiFi + Socket Client transport policy |
+| [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance for serial + WiFi configurations |

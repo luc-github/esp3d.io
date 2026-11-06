@@ -45,9 +45,9 @@ The firmware renders its entire UI from assets stored in a dedicated `ui_resourc
 The firmware resolves every resource by a stable 16-bit djb2 ID looked up in the partition's own binary directory — no compiled-in offsets — so partition layouts can change between builds without requiring a firmware recompile.
 
 > **See also:**
-> - [UI Resources Development Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) — binary format details, `esp3d_resources.h/.cpp` API, partition tables.
-> - [UI Resources Guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) — step-by-step workflows for modifying icons/fonts, regenerating, and flashing.
-> - [Theme Palette Reference](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) — the 26 semantic color tokens and their roles.
+> - [UI Resources Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) — binary format details, `esp3d_resources.h/.cpp` API, partition tables.
+> - [UI Resources Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) — step-by-step workflows for modifying icons/fonts, regenerating, and flashing.
+> - [Theme Palette Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — the 26 semantic color tokens and their roles.
 > - [Build Management Scripts](tools_build_scripts_build_management.md) — `build_mgr.py` that orchestrates this module.
 
 ---

@@ -621,4 +621,4 @@ graph LR
 
 ## Documents de conception (depot)
 
-- [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md)
+- [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md)

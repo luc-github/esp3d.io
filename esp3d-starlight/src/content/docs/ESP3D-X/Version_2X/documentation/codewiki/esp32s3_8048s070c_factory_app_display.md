@@ -121,7 +121,7 @@ static uint16_t scratch[SCREEN_WIDTH];    /* byte-swap scratch buffer, prevents 
 | PCLK active edge | Negative |
 | Framebuffer location | PSRAM (`fb_in_psram = true`) |
 
-> **Note on pixel clock:** The comment in `hw_config.h` flags 12 MHz as a first-pass value. If a "clean horizontal screen shift" symptom appears after initial flash, lower the clock (e.g. to 11 MHz or 10 MHz) — this is the same diagnosis pattern observed on `esp32s3_8048s050c`. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the general orientation/timing diagnosis methodology.
+> **Note on pixel clock:** The comment in `hw_config.h` flags 12 MHz as a first-pass value. If a "clean horizontal screen shift" symptom appears after initial flash, lower the clock (e.g. to 11 MHz or 10 MHz) — this is the same diagnosis pattern observed on `esp32s3_8048s050c`. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the general orientation/timing diagnosis methodology.
 
 ---
 
@@ -355,7 +355,7 @@ void      ek9716_flush(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,
 
 ### Native Landscape — No Physical/Logical Split
 
-The EK9716 panel is mounted in its natural landscape orientation. `SCREEN_WIDTH` = `TFT_PANEL_PHYSICAL_WIDTH` = 800 and `SCREEN_HEIGHT` = `TFT_PANEL_PHYSICAL_HEIGHT` = 480. `DISP_EK9716_ORIENTATION_LANDSCAPE` applies no `swap_xy` or mirror — it is a pure passthrough. This is in contrast to `esp32s3_4827s043c`, where the 4.3" panel is rotated 90° on the PCB and requires a physical/logical dimension split. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) for the full orientation and rotation math model.
+The EK9716 panel is mounted in its natural landscape orientation. `SCREEN_WIDTH` = `TFT_PANEL_PHYSICAL_WIDTH` = 800 and `SCREEN_HEIGHT` = `TFT_PANEL_PHYSICAL_HEIGHT` = 480. `DISP_EK9716_ORIENTATION_LANDSCAPE` applies no `swap_xy` or mirror — it is a pure passthrough. This is in contrast to `esp32s3_4827s043c`, where the 4.3" panel is rotated 90° on the PCB and requires a physical/logical dimension split. See [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for the full orientation and rotation math model.
 
 ### PSRAM Framebuffer (RGB Parallel Interface)
 

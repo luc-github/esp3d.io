@@ -10,7 +10,7 @@ The Socket Client module (`main/modules/socket_client/`) implements the **WiFi T
 
 When active, the module establishes a persistent raw TCP connection (Telnet-style) to a CNC controller running FluidNC, grbl, or grblHAL. It handles all connection lifecycle events — WiFi not ready, host unreachable, half-open connections, graceful reconnection — within a single self-healing FreeRTOS task, without requiring the network layer to restart it on each reconnect.
 
-> **Build exclusivity:** `SOCKET_CLIENT_SERVICE` and `SOCKET_SERVER_SERVICE` / WebUI / SSDP / WS services are mutually exclusive. See `cmake/sanity_check.cmake` and [`feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) before changing transport policy.
+> **Build exclusivity:** `SOCKET_CLIENT_SERVICE` and `SOCKET_SERVER_SERVICE` / WebUI / SSDP / WS services are mutually exclusive. See `cmake/sanity_check.cmake` and [`feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) before changing transport policy.
 
 ---
 
@@ -453,7 +453,7 @@ Settings are read from NVS via `ESP3DSettings` on each `begin()` call. They can 
 option(SOCKET_CLIENT_SERVICE "Enable TCP socket client (WiFi CNC)" OFF)
 ```
 
-When `ON`, `cmake/sanity_check.cmake` forbids `SSDP_SERVICE`, `WEBUI_SERVER`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` from being active simultaneously. See [`feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
+When `ON`, `cmake/sanity_check.cmake` forbids `SSDP_SERVICE`, `WEBUI_SERVER`, `WS_SERVER_SERVICE`, and `WS_CLIENT_SERVICE` from being active simultaneously. See [`feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
 
 ---
 
@@ -504,7 +504,7 @@ The socket client writes to `ESP3DValuesIndex::server_status` to drive the conne
 | `"C"` | GCode handler | **Connected** — firmware identified, fully operational |
 | `"?"` | `begin()` / `end()` / error paths | **Unknown / disconnected** — no active connection, or waiting for configuration |
 
-See [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the full status lifecycle across all transports.
+See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full status lifecycle across all transports.
 
 ---
 
@@ -561,7 +561,7 @@ graph LR
 
 ## Memory Considerations
 
-This module follows the project-wide ESP32 memory rules (see [`esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md)):
+This module follows the project-wide ESP32 memory rules (see [`esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)):
 
 - **Dynamic buffers:** Two `malloc()` calls in `begin()`, each 1025 bytes — `_data` (raw `recv()` destination) and `_buffer` (line-assembly accumulator). Both are checked for failure with logging of free heap and largest free block.
 - **Queue byte caps:** TX and RX queues are capped at `ESP3D_SOCKET_CLIENT_QUEUE_MAX_BYTES` (2048 bytes) to bound worst-case heap reservation.
@@ -589,11 +589,11 @@ This module follows the project-wide ESP32 memory rules (see [`esp32_memory_cons
 
 ## Related Documentation
 
-- [`connection_management.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — Connection status lifecycle across all transports, `server_status` values
+- [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — Connection status lifecycle across all transports, `server_status` values
 - [`gcode_host.md`](gcode_host.md) — GCode host service architecture and startup sequence
 - [`serial_client.md`](serial_client.md) — Serial transport (ping/inactivity pattern mirrored here)
 - [`socket_server.md`](socket_server.md) — Counterpart server-side TCP transport (mutually exclusive with this module)
 - [`websocket_client.md`](websocket_client.md) — WebSocket transport (alternative to socket client; also mutually exclusive)
 - [`network.md`](network.md) — Network orchestrator and radio mode management
 - [`wifi.md`](wifi.md) — WiFi STA/AP lifecycle
-- [`feature_resource_matrix.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — Feature compatibility and WiFi/CNC SKU model
+- [`feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — Feature compatibility and WiFi/CNC SKU model

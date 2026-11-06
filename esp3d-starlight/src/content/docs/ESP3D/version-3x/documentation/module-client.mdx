@@ -14,6 +14,7 @@ WebDAV, FTP, SSDP and mDNS are **not** module clients — they are modules that 
 The main clients are:
 - **Serial** — full duplex, default output client for printer/CNC
 - **USB Serial** — full duplex, optional output for ESP32-S2/S3 only
+- **USB CDC** — full duplex, native USB port of ESP32-S2/S3/C3/C6 used as serial port by a computer
 - **Telnet** — full duplex
 - **WebSocket** — full duplex
 - **HTTP** — half duplex for everything except ESP3D commands (full duplex for ESP commands)
@@ -86,3 +87,17 @@ The library has two initialization functions:
 If no need to handle USB events, just call `usb_serial_init()` and do not call `usb_serial_create_task()`.
 
 The USB Serial client has a dedicated task that checks if any supported USB Serial device is connected. It tries all drivers one by one until it finds one that matches the supported ones. If a device is found, it hooks a USB event function and an `onReceive` function to handle data.
+
+## USB CDC client
+
+USB CDC client is a full duplex client for boards using the native USB port of the **ESP32-S2/S3/C3/C6** as serial port (USB CDC device): a computer connected to this port can send ESP3D commands and receive the printer/CNC output.
+It is not the same as [USB Serial](#usb-serial): with USB Serial the ESP is USB host and the printer is connected to it, with USB CDC the ESP is USB device and it is connected to a computer.
+
+See [USB](../usb/#usb-cdc) for the configuration and the log output.
+
+### Behavior
+
+* The output to the printer is also sent to the USB CDC client when a host is connected, so the computer sees the same data as the other clients
+* Like the serial client, the authentication follows the serial security setting, when the host disconnects the next host must authenticate again
+* The buffer is flushed if no `\n` or `\r` is received after 1.5 seconds
+* Its state is reported by [[ESP420]](../commands/esp420/) as `usb_cdc` and by mDNS as `usb-cdc` TXT record

@@ -473,4 +473,4 @@ The `%ESP_NAME%` and `%ESP_IP%` placeholders (and any others supported by `esp3d
 
 ## Documents de conception (depot)
 
-- [notifications_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/notifications_system.md)
+- [notifications_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md)

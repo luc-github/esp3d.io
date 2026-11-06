@@ -418,7 +418,7 @@ A reference counter (`resetSoundStateLockerCount`) prevents mismatched save/rest
 | **`buzzer_bip()` is blocking** | Called from the LVGL task via UI macros — keep individual bip durations ≤ 100 ms to avoid perceptible UI lag. |
 | **`buzzer_play()` is non-blocking** | Spawns a task at `tskIDLE_PRIORITY + 1` (lowest real priority). Safe to call from any task context. |
 | **One play task at a time** | A second `play()` call while a sequence is running returns `ESP_ERR_INVALID_STATE`. There is no queue. |
-| **Heap allocation in `buzzer_play()`** | `(count + 1) × sizeof(buzzer_tone_t)` bytes; freed by the task. For 8 tones = 120 bytes. Follow [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md). |
+| **Heap allocation in `buzzer_play()`** | `(count + 1) × sizeof(buzzer_tone_t)` bytes; freed by the task. For 8 tones = 120 bytes. Follow [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md). |
 | **No ISR usage** | No buzzer function is called from an interrupt context. |
 | **Core affinity** | `buzzer_play_task` is created without core pinning and may be scheduled on either core. |
 | **LEDC resource ownership** | The driver holds the LEDC timer and channel for the lifetime of the firmware. No other module may use the same timer/channel indices. |

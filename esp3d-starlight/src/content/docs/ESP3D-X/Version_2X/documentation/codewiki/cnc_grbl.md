@@ -590,7 +590,7 @@ Setting `executeAsMacro = true` places the stream at the **front** of the script
 
 ## UI Screen Router
 
-The `grbl_module` registers its own screen router `createScreen()` in `main/display/cnc/grbl/screens/esp3d_screen_type.cpp`. All screen creation for the GRBL variant passes through this function. Screens are shared with the other CNC variants where possible (see [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md)).
+The `grbl_module` registers its own screen router `createScreen()` in `main/display/cnc/grbl/screens/esp3d_screen_type.cpp`. All screen creation for the GRBL variant passes through this function. Screens are shared with the other CNC variants where possible (see [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)).
 
 ```mermaid
 flowchart TD
@@ -684,7 +684,7 @@ This module writes to `ESP3DValues` on every status parse cycle. See [values.md]
 - [gcode_host.md](gcode_host.md) — Streaming pipeline and flow-control architecture
 - [cnc_gcode_host_flow.md](cnc_gcode_host_flow.md) — 3-gate flow control implementation
 - [values.md](values.md) — `ESP3DValues` observable store
-- [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) — Transport lifecycle and connection status model
-- [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) — GCode host core and CNC flow split
-- [gcode_host_streaming_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_streaming_flow.md) — Streaming state machine detail
-- [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) — UI screen system overview
+- [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — Transport lifecycle and connection status model
+- [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) — GCode host core and CNC flow split
+- [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) — Streaming state machine detail
+- [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — UI screen system overview

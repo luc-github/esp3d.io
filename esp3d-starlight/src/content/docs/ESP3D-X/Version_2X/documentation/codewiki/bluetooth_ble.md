@@ -4,7 +4,7 @@ title: "Bluetooth BLE Module (`bluetooth_ble`)"
 
 # Bluetooth BLE Module (`bluetooth_ble`)
 
-The `bluetooth_ble` module provides a **BLE GATT Client** transport for the ESP32 CNC pendant. It allows the pendant to communicate with CNC controllers (e.g., BTT SKR Pico) via Bluetooth Low Energy, using a UART-over-BLE protocol. This is one of four independent transport options alongside Serial, BT Serial (SPP), and Socket Client — see [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the shared connection model.
+The `bluetooth_ble` module provides a **BLE GATT Client** transport for the ESP32 CNC pendant. It allows the pendant to communicate with CNC controllers (e.g., BTT SKR Pico) via Bluetooth Low Energy, using a UART-over-BLE protocol. This is one of four independent transport options alongside Serial, BT Serial (SPP), and Socket Client — see [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the shared connection model.
 
 > ⚠️ **Hardware constraint:** Bluetooth and WiFi are mutually exclusive on supported boards (no PSRAM). Only one radio transport may be active at a time. See `cmake/sanity_check.cmake`.
 
@@ -214,7 +214,7 @@ sequenceDiagram
 
 ## 4. Connection State Machine
 
-All transports share the same five-state connection model. See [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) for the full cross-transport description.
+All transports share the same five-state connection model. See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full cross-transport description.
 
 ```mermaid
 stateDiagram-v2
@@ -557,7 +557,7 @@ class FluidNcBle:
     # GCode command/response behaviour independently of the pendant.
 ```
 
-See [tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) for the full list of communication test clients.
+See [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) for the full list of communication test clients.
 
 ---
 
@@ -612,13 +612,13 @@ graph LR
 
 | Topic | File |
 |---|---|
-| Shared connection model (status codes, init sequence, all transports) | [architecture/connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) |
+| Shared connection model (status codes, init sequence, all transports) | [architecture/connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) |
 | BT Serial (SPP alternative transport) | [bluetooth_serial.md](bluetooth_serial.md) |
 | Serial transport | [serial_client.md](serial_client.md) |
 | Socket client transport (WiFi TCP) | [socket_client.md](socket_client.md) |
 | Network orchestrator (`ESP3DNetwork`) | [network.md](network.md) |
-| GCode host and init command | [architecture/gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) |
-| Memory constraints (BLE mode: ~10 KB free heap) | [guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) |
-| Feature compatibility matrix (BT vs WiFi exclusions) | [features/feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) |
-| Build system and feature flags | [guides/board_build_guidelines.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/board_build_guidelines.md) |
-| Communication test tools | [guides/tools.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/tools.md) |
+| GCode host and init command | [architecture/gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) |
+| Memory constraints (BLE mode: ~10 KB free heap) | [guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) |
+| Feature compatibility matrix (BT vs WiFi exclusions) | [features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) |
+| Build system and feature flags | [guides/board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) |
+| Communication test tools | [guides/tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) |

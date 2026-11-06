@@ -374,6 +374,6 @@ graph TD
 |---|---|
 | [factory_app.md](factory_app.md) | Parent module — describes the full factory app scope and all sibling sub-modules |
 | [docs/Factory/](Factory/) | Supplementary factory app design notes and bootloader integration |
-| [docs/architecture/screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Contrasts with the main firmware LVGL screen model; factory uses bare-metal GFX with no LVGL |
-| [docs/features/feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Partition layout and OTA slot strategy that the backup/restore mechanism depends on |
-| [docs/hardware/pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md) | Physical button and encoder wiring for `pibot_pendant_v1_0` |
+| [docs/architecture/screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Contrasts with the main firmware LVGL screen model; factory uses bare-metal GFX with no LVGL |
+| [docs/features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Partition layout and OTA slot strategy that the backup/restore mechanism depends on |
+| [docs/hardware/pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md) | Physical button and encoder wiring for `pibot_pendant_v1_0` |

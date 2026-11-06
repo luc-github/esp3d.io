@@ -488,7 +488,7 @@ so that the potentiometer's physical resting position maps to the preset view wi
 
 ## Screen Transition Safety
 
-Screen transitions follow the project-wide `ESP3D_TRANSITION_START` / `ESP3D_CLEANUP_TIMER_BODY` / `ESP3D_TRANSITION_TIMER_BODY` macro chain (see [screen_transitions_flow.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md)):
+Screen transitions follow the project-wide `ESP3D_TRANSITION_START` / `ESP3D_CLEANUP_TIMER_BODY` / `ESP3D_TRANSITION_TIMER_BODY` macro chain (see [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)):
 
 1. `cleanup_timer_cb` fires after `ESP3D_TRANSITION_SCREEN_DELAY_MS`: calls `prepareForDestruction()`, schedules `transition_timer`.
 2. `transition_timer_cb` fires after the second delay: calls `createScreen()` on the target screen.
@@ -573,19 +573,19 @@ Following the project-wide LVGL constraints (single-threaded on Core 1):
 | Component | Role | Reference |
 |---|---|---|
 | `GenericScreen` | Base screen container + virtual buttons | [screen_base_infrastructure.md](architecture/screen_base_infrastructure.md) |
-| `PanelComponent` | Focusable item navigation + encoder dispatching | [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
+| `PanelComponent` | Focusable item navigation + encoder dispatching | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
 | `FirmwareStatusComponent` | Top-left state overlay | [firmware_status.md](firmware_status.md) |
 | `ConnectionStatusComponent` | Top-right connection overlay | [grbl_module_connection_status.md](grbl_module_connection_status.md) |
-| `VirtualButtonsComponent` | Physical/virtual button management + switch/pot emulation | [Input_system.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/Input_system.md) |
-| `inputScreen` | Numeric/text input modal (feed rate, spindle speed) | [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
-| `messageBoxScreen` | Information/confirmation modal (GC info) | [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
-| `ESP3DValues` / `esp3dXValues` | Observable system — all CNC state | [connection_management.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/connection_management.md) |
-| `esp3dGcodeHandler` | G-code send + parser helpers (`parseMCodes`, `extractValue`, `extractWCS`) | [gcode_host_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/gcode_host_architecture.md) |
-| `UIManager` / `ui_manager` | Theme tokens, lock state, screen registration | [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
-| `ESP3DTranslationService` | Label translation | [screens_architecture.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) |
+| `VirtualButtonsComponent` | Physical/virtual button management + switch/pot emulation | [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md) |
+| `inputScreen` | Numeric/text input modal (feed rate, spindle speed) | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
+| `messageBoxScreen` | Information/confirmation modal (GC info) | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
+| `ESP3DValues` / `esp3dXValues` | Observable system — all CNC state | [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) |
+| `esp3dGcodeHandler` | G-code send + parser helpers (`parseMCodes`, `extractValue`, `extractWCS`) | [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) |
+| `UIManager` / `ui_manager` | Theme tokens, lock state, screen registration | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
+| `ESP3DTranslationService` | Label translation | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
 
 
 ## Documents de conception (depot)
 
-- [status_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/fluidnc/status_screen.md)
-- [status_screen](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ux_flows/grblhal/status_screen.md)
+- [status_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/status_screen.md)
+- [status_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/status_screen.md)

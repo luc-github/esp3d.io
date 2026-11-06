@@ -1008,6 +1008,21 @@ main .content-panel + .content-panel::before {
   margin: 2rem 0;
 }
 
+/* Bouton vers la page de don centralisée (https://esp3d.io/donate/) */
+.donate-cta {
+  display: inline-block;
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black) !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none !important;
+  transition: opacity 0.25s ease-in-out, transform 0.1s ease-out;
+}
+.donate-cta:hover { opacity: 0.85; }
+.donate-cta:active { transform: scale(0.98); }
+
 .sponsors-page .benefits {
   list-style: none;
   padding: 0;

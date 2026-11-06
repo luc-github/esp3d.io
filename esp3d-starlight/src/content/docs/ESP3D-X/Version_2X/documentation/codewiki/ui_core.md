@@ -312,7 +312,7 @@ lv_opa_t   opa   = esp3d_token_opa(tokens.accent_select);       // RGBA → alph
 uint32_t   rgb   = esp3d_token_rgb(tokens.accent_select);       // RGBA → 0xRRGGBB
 ```
 
-For the authoritative per-theme token values, token naming conventions, and design rationale see [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md).
+For the authoritative per-theme token values, token naming conventions, and design rationale see [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md).
 
 #### 3.2 Palette Storage and Fallback
 
@@ -355,7 +355,7 @@ sequenceDiagram
     UPD->>UPD: reboot (mmap view is stale after write)
 ```
 
-INI values accept either `0xRRGGBB` (6 hex digits, alpha appended as `0xFF`) or `0xRRGGBBAA` (8 digits, explicit alpha). Partial sections and missing keys are legal — missing keys keep the current partition values. See [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) and the `esp3dtheme.ini.example` preset files for the full ini schema.
+INI values accept either `0xRRGGBB` (6 hex digits, alpha appended as `0xFF`) or `0xRRGGBBAA` (8 digits, explicit alpha). Partial sections and missing keys are legal — missing keys keep the current partition values. See [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) and the `esp3dtheme.ini.example` preset files for the full ini schema.
 
 #### 3.5 ThemeStyles — LVGL Style Registry
 
@@ -392,7 +392,7 @@ flowchart TD
 
 > **Style sharing rule:** Styles are shared objects — do **not** call `lv_obj_remove_style_all()` on a styled widget. Use `lv_obj_remove_style(obj, &style, part)` to remove a specific style while leaving others intact.
 
-For the full per-screen style inventory, visual review checklist, and design decisions see [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md).
+For the full per-screen style inventory, visual review checklist, and design decisions see [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
 
 #### 3.6 `applyListNodeStyle` — Special Propagation Logic
 
@@ -417,7 +417,7 @@ ESP3D_RESTORE_SOUND_STATE            // → restoreSoundState()
 
 ### 4. Resource System — `esp3d_resources.cpp`
 
-The resource system memory-maps the entire `ui_resources` flash partition and resolves images, fonts, and blobs into LVGL-ready descriptors at boot. See [`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the full binary format specification, partition table configuration, and build pipeline integration.
+The resource system memory-maps the entire `ui_resources` flash partition and resolves images, fonts, and blobs into LVGL-ready descriptors at boot. See [`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the full binary format specification, partition table configuration, and build pipeline integration.
 
 #### 4.1 Partition Binary Layout
 
@@ -522,7 +522,7 @@ sequenceDiagram
 - `*.fnt` font patch: blob must fit within `slot_size` (padded slots allow smaller replacements). The `data_size` field in the directory is updated atomically via a separate sector write after the data is written.
 - Power loss between the data write and the rename leaves the file un-renamed; the patch is safely re-applied on the next boot.
 
-See [`docs/guides/ui_resources_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) for the end-to-end SD-card update workflow.
+See [`docs/guides/ui_resources_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) for the end-to-end SD-card update workflow.
 
 ---
 
@@ -652,7 +652,7 @@ flowchart LR
 | Rule | Rationale |
 |------|-----------|
 | All `lv_obj_*` / `lv_style_*` calls must be inside `_lock_acquire` / `_lock_release` or within LVGL event/timer callbacks | LVGL is strictly single-threaded on Core 1 |
-| Never destroy LVGL objects inside an event callback | Use `lv_timer_create()` cleanup timers — see [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) |
+| Never destroy LVGL objects inside an event callback | Use `lv_timer_create()` cleanup timers — see [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) |
 | `initializeStyles()` / `resetStyles()` only from the LVGL task or before it starts | `lv_style_*` APIs are not thread-safe |
 | Never call `lv_obj_remove_style_all()` on widgets styled via `apply*Style()` | Styles are shared objects; removing all strips them from the shared pool, affecting all other widgets using the same style |
 | `esp3d_resources_init()` is idempotent — safe to call multiple times | Guarded by `g_img_base != nullptr` check |
@@ -666,17 +666,17 @@ flowchart LR
 
 | Document | Content |
 |----------|---------|
-| [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screens_architecture.md) | Screen base types, `GenericScreen` / `CircularMenuScreen` / `ListMenuScreen` inheritance and registration patterns |
-| [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/screen_transitions_flow.md) | Timer-based safe screen transition patterns; cleanup timer idiom for safe object destruction |
-| [`docs/ui_resources/development.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | `ui_resources` partition binary format (byte-map), `esp3d_resources.h` full API, `generate_resources.py`, SD-card update mechanisms |
-| [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/theme_palette.md) | Authoritative 26-token reference; per-theme RGBA values; design conventions |
-| [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/ui_style_guide.md) | `ThemeStyles` architecture; full `apply*` catalog; per-screen style inventory and visual review checklist |
-| [`docs/guides/ui_resources_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/ui_resources_guide.md) | How to add/modify icons and fonts; regenerate `ui_resources.bin`; SD-card update and no-PC workflow |
-| [`docs/guides/esp3d_log_guide.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp3d_log_guide.md) | `esp3d_log` / `esp3d_log_d` macros and hook registration used by `esp3d_system_message_hook_log_errors()` |
-| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance; why `largest_free_block` matters more than total free heap |
+| [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Screen base types, `GenericScreen` / `CircularMenuScreen` / `ListMenuScreen` inheritance and registration patterns |
+| [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) | Timer-based safe screen transition patterns; cleanup timer idiom for safe object destruction |
+| [`docs/ui_resources/development.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `ui_resources` partition binary format (byte-map), `esp3d_resources.h` full API, `generate_resources.py`, SD-card update mechanisms |
+| [`docs/ui_resources/theme_palette.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) | Authoritative 26-token reference; per-theme RGBA values; design conventions |
+| [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) | `ThemeStyles` architecture; full `apply*` catalog; per-screen style inventory and visual review checklist |
+| [`docs/guides/ui_resources_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) | How to add/modify icons and fonts; regenerate `ui_resources.bin`; SD-card update and no-PC workflow |
+| [`docs/guides/esp3d_log_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md) | `esp3d_log` / `esp3d_log_d` macros and hook registration used by `esp3d_system_message_hook_log_errors()` |
+| [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance; why `largest_free_block` matters more than total free heap |
 
 
 ## Documents de conception (depot)
 
-- [Lvgl refresh optimization guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/Lvgl%20refresh%20optimization%20guide.md)
-- [ui_resources_customization](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/user%20documentation/ui_resources_customization.md)
+- [Lvgl refresh optimization guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/Lvgl%20refresh%20optimization%20guide.md)
+- [ui_resources_customization](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/ui_resources_customization.md)

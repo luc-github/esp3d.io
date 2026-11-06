@@ -150,7 +150,7 @@ All options are C preprocessor defines. They are set via `add_compile_options()`
 | `ESP3D_LOG_BACKEND` | `0` (serial) | Output destination. See [Backends](#backends). |
 | `ESP3D_LOG_PREFIX` | `";"` | String prepended to every output line. The default `";"` makes lines look like G-code comments — if the same UART is shared with the CNC controller, the target firmware ignores them. Set to `""` to disable. |
 | `ESP3D_LOG_TIMESTAMP` | `0` | When `1`, prepends `[+SSSSs.MMM]` (seconds.milliseconds since boot) before each line. |
-| `ESP3D_LOG_BUFFER_SIZE` | `512` | Max bytes in one formatted log line (static buffer). Increase if messages are truncated; watch DRAM budget — see [`esp32_memory_constraints.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md). |
+| `ESP3D_LOG_BUFFER_SIZE` | `512` | Max bytes in one formatted log line (static buffer). Increase if messages are truncated; watch DRAM budget — see [`esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md). |
 | `DISABLE_COLOR_LOG` | *(unset = colors on)* | When `1`, replaces ANSI color escapes with plain `[LOG]`/`[ERR]`/`[WNG]`/`[DBG]` tags for terminals that do not handle ANSI color. |
 
 ---
@@ -300,7 +300,7 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE "-u esp3d_log_get_backend")
 **Status:** Implemented. Requires `SD_CARD_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`).  
 **Dependency:** `ESP3DSd` (`main/modules/filesystem/esp3d_sd.h`)
 
-This backend is **best-effort by design** — the SD card is a shared, arbitrated resource (see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)):
+This backend is **best-effort by design** — the SD card is a shared, arbitrated resource (see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)):
 
 - Every `write()` performs the full acquire / open / write / close / release cycle. The SD is never held open across calls.
 - If `sd.accessFS()` returns false (SD busy with a streaming job or MCU-owned), the log line is **silently dropped** — no queue, no retry, no blocking.
@@ -506,7 +506,7 @@ flowchart TD
 | `main/core/esp3d_system_message_history.cpp` | Implements `onLogHook`; forwards errors to `esp3dXValues` (`local_message_history`) and the firmware status screen |
 | `main/modules/socket_server/` | Telnet backend (3) depends on `esp3dSocketServer` |
 | `main/modules/websocket_server/` | WebSocket backend (4) depends on `esp3dWsServerDataService` |
-| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) depends on the shared SD accessor — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) |
+| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) depends on the shared SD accessor — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) |
 | `cmake/dev_tools.cmake` | Sets `ESP3D_LOG`, `ESP3D_LOG_BACKEND`, `ESP3D_LOG_TIMESTAMP`, `DISABLE_COLOR_LOG`, `ESP3D_LOG_BUFFER_SIZE` |
 | `cmake/sanity_check.cmake` | Fatal errors if SD/Telnet/WebSocket backends are selected without their required services |
 

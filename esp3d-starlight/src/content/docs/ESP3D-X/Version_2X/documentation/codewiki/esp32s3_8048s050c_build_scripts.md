@@ -227,7 +227,7 @@ Calls `tools/build_scripts/generate_resources.py` (see [tools_build_scripts.md](
 - `ui_resources_<variant>.bin` — the partition image
 - `esp3d_ui_offsets.h` — symbol offsets header included by the firmware
 
-If a `boards/esp32s3_8048s050c/resources/` directory exists, it is passed as `--board-resources` to inject board-specific icon/font overrides before the shared defaults. See the [ui_resources development guide](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+If a `boards/esp32s3_8048s050c/resources/` directory exists, it is passed as `--board-resources` to inject board-specific icon/font overrides before the shared defaults. See the [ui_resources development guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 #### `copy_factory_artifacts(cmake_args) → int`
 
@@ -335,7 +335,7 @@ graph LR
     end
 ```
 
-WiFi variants use `SOCKET_CLIENT_SERVICE` (TCP socket to the CNC controller) rather than `WEBUI_SERVER`. This is the "WiFi CNC" product model described in the project architecture — WiFi is reserved for the CNC transport link. `SSDP_SERVICE` and `WEBUI_SERVER` are **not** enabled (they conflict with `SOCKET_CLIENT_SERVICE` per `cmake/sanity_check.cmake`). See [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+WiFi variants use `SOCKET_CLIENT_SERVICE` (TCP socket to the CNC controller) rather than `WEBUI_SERVER`. This is the "WiFi CNC" product model described in the project architecture — WiFi is reserved for the CNC transport link. `SSDP_SERVICE` and `WEBUI_SERVER` are **not** enabled (they conflict with `SOCKET_CLIENT_SERVICE` per `cmake/sanity_check.cmake`). See [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ### Serial variants (`16mb_serial_fluidnc`, `16mb_serial_grbl`)
 
@@ -474,7 +474,7 @@ python build_one.py 16mb_wifi_fluidnc
 ```
 
 3. Verify the new variant key is recognised by `resource_variant_string()` in `common.py` — add a transport mapping there if needed.
-4. Check build constraint compatibility with `cmake/sanity_check.cmake` before enabling service combinations (e.g. BT and WiFi cannot coexist; `SOCKET_CLIENT_SERVICE` excludes `WEBUI_SERVER`). See [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).
+4. Check build constraint compatibility with `cmake/sanity_check.cmake` before enabling service combinations (e.g. BT and WiFi cannot coexist; `SOCKET_CLIENT_SERVICE` excludes `WEBUI_SERVER`). See [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ---
 
@@ -483,7 +483,7 @@ python build_one.py 16mb_wifi_fluidnc
 - **BSP layer**: [esp32s3_8048s050c_bsp.md](esp32s3_8048s050c_bsp.md) — `board_init()`, LVGL flush, touch driver, vsync, SD access guard
 - **Factory app**: [esp32s3_8048s050c_factory.md](esp32s3_8048s050c_factory.md) — bootloader hooks, OTA recovery, SD update menu
 - **Shared tooling**: [tools_build_scripts.md](tools_build_scripts.md) — `generate_resources.py`, `build_mgr.py`, `package_user_resources_kit.py`
-- **UI resources**: [ui_resources_development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) — partition format, board-specific overrides, SD-card update
-- **Feature matrix**: [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) — WiFi/CNC usage model, service exclusions
-- **Memory constraints**: [esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) — heap budgets per transport configuration
-- **Display architecture**: [display_drivers.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/architecture/display_drivers.md) — RGB parallel panel, ST7262 specifics
+- **UI resources**: [ui_resources_development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) — partition format, board-specific overrides, SD-card update
+- **Feature matrix**: [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — WiFi/CNC usage model, service exclusions
+- **Memory constraints**: [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — heap budgets per transport configuration
+- **Display architecture**: [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) — RGB parallel panel, ST7262 specifics

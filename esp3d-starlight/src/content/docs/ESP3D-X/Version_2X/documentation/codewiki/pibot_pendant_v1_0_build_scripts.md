@@ -180,7 +180,7 @@ graph LR
 | `BT_BLE_SERVICE` | — | — | — | ✓ | — | — | ✓² |
 | `LUA_INTERPRETER_SERVICE` | — | — | — | — | ✓³ | ✓³ | — |
 
-> ¹ WiFi variants use `SOCKET_CLIENT_SERVICE` (CNC over TCP) + `MDNS_SERVICE`. This matches the WiFi-as-CNC-transport model described in [feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md).  
+> ¹ WiFi variants use `SOCKET_CLIENT_SERVICE` (CNC over TCP) + `MDNS_SERVICE`. This matches the WiFi-as-CNC-transport model described in [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).  
 > ² `BT_SERIAL_SERVICE` and `BT_BLE_SERVICE` are mutually exclusive — never both `ON`.  
 > ³ Lua is available only in 8 MB WiFi/serial FluidNC builds. BT variants and all 4 MB builds cannot accommodate it within the ESP32 RAM budget.
 
@@ -377,7 +377,7 @@ graph LR
 
 ## 7. Partition Layout Reference
 
-Both layouts use a custom bootloader that requires `CONFIG_PARTITION_TABLE_OFFSET=0xC000` (44 KB bootloader, vs the ESP-IDF default 32 KB). The `ui_resources` partition (custom subtype `0x42`) is the UI resource store — see [ui_resources/development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md).
+Both layouts use a custom bootloader that requires `CONFIG_PARTITION_TABLE_OFFSET=0xC000` (44 KB bootloader, vs the ESP-IDF default 32 KB). The `ui_resources` partition (custom subtype `0x42`) is the UI resource store — see [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
 ### 4 MB layout — single OTA slot
 
@@ -453,7 +453,7 @@ generate_resources.py
   [--board-resources  boards/pibot_pendant_v1_0/resources/]  # only when dir exists
 ```
 
-The `--board-resources` flag layers board-specific overrides (PiBot branded boot logo, one per firmware target) on top of the shared `resources/` defaults. See [ui_resources/development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) for the override mechanism.
+The `--board-resources` flag layers board-specific overrides (PiBot branded boot logo, one per firmware target) on top of the shared `resources/` defaults. See [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the override mechanism.
 
 ### 9.2 `package_user_resources_kit.py`
 
@@ -611,6 +611,6 @@ graph TB
 | `pibot_pendant_v1_0_bootloader` | [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md) | Custom bootloader hooks: `backup_and_erase_otadata`, buzzer confirmation tones, physical button detection at boot |
 | `build_system` | [build_system.md](tools_build_scripts.md) | Same three-file pattern (`build_one.py`, `common.py`, `variants.py`) shared by all boards; pibot adds unique steps (physical-input flags, board-resources overrides, factory auto-rebuild guard) |
 | `factory_tools` | [factory_tools.md](factory_tools.md) | `flash_all.py` and `flash_factory.py` in `Factory/tools/` — low-level flash scripts for direct chip programming, bypassing `flash_mgr` |
-| UI resources | [ui_resources/development.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/ui_resources/development.md) | `ui_resources` partition generated pre-build; board-specific overrides in `boards/pibot_pendant_v1_0/resources/` (PiBot boot logo per firmware target) |
-| Feature matrix | [features/feature_resource_matrix.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/features/feature_resource_matrix.md) | Documents WiFi-as-CNC-transport vs WiFi-as-remote; pibot WiFi variants use `SOCKET_CLIENT_SERVICE=ON` (CNC over TCP) |
-| Memory constraints | [guides/esp32_memory_constraints.md](https://github.com/luc-github/Pibot-cnc-pendant-firmware/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 without PSRAM; drives the 4 MB FluidNC-only restriction and Lua exclusion from all BT variants |
+| UI resources | [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `ui_resources` partition generated pre-build; board-specific overrides in `boards/pibot_pendant_v1_0/resources/` (PiBot boot logo per firmware target) |
+| Feature matrix | [features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Documents WiFi-as-CNC-transport vs WiFi-as-remote; pibot WiFi variants use `SOCKET_CLIENT_SERVICE=ON` (CNC over TCP) |
+| Memory constraints | [guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 without PSRAM; drives the 4 MB FluidNC-only restriction and Lua exclusion from all BT variants |
