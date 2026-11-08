@@ -385,9 +385,10 @@ Both layouts use a custom bootloader that requires `CONFIG_PARTITION_TABLE_OFFSE
 |-----------|------|--------|------|-------|
 | `nvs` | data/nvs | `0xD000` | 12 KB | NVS-backed settings (`ESP3DSettings`) |
 | `otadata` | data/ota | `0x10000` | 8 KB | OTA slot selector |
-| `app0` | app/ota_0 | `0x20000` | 2,880 KB | Single app slot — OTA overwrites in place |
-| `ui_resources` | data/`0x42` | `0x2F0000` | 192 KB | UI icons, fonts, theme colors |
-| `flashfs` | data/spiffs | `0x320000` | 576 KB | LittleFS user file storage |
+| `app0` | app/ota_0 | `0x20000` | 2,560 KB | Single app slot — OTA overwrites in place |
+| `ui_resources` | data/`0x42` | `0x2A0000` | 256 KB | UI icons, fonts, theme colors, language packs, sounds |
+| `flashfs` | data/spiffs | `0x2E0000` | 768 KB | LittleFS user file storage |
+| *(factory)* | app/factory | `0x3A0000` | 384 KB | Commented out in the CSV; the factory image is flashed there |
 
 ### 8 MB layout — dual OTA (A/B)
 
@@ -395,12 +396,18 @@ Both layouts use a custom bootloader that requires `CONFIG_PARTITION_TABLE_OFFSE
 |-----------|------|--------|------|-------|
 | `nvs` | data/nvs | `0xD000` | 12 KB | NVS-backed settings |
 | `otadata` | data/ota | `0x10000` | 8 KB | OTA slot selector |
-| `app0` | app/ota_0 | `0x20000` | 3,200 KB | OTA slot A |
-| `app1` | app/ota_1 | `0x340000` | 3,200 KB | OTA slot B |
-| `ui_resources` | data/`0x42` | `0x660000` | 192 KB | UI icons, fonts, theme colors |
-| `flashfs` | data/spiffs | `0x690000` | 896 KB | LittleFS user file storage |
+| `app0` | app/ota_0 | `0x20000` | 3,072 KB | OTA slot A |
+| `app1` | app/ota_1 | `0x320000` | 3,072 KB | OTA slot B |
+| `ui_resources` | data/`0x42` | `0x620000` | 256 KB | UI icons, fonts, theme colors, language packs, sounds |
+| `flashfs` | data/spiffs | `0x660000` | 1,152 KB | LittleFS user file storage |
+| *(factory)* | app/factory | `0x780000` | 512 KB | Commented out in the CSV; the factory image is flashed there |
 
-> **4 MB vs 8 MB**: The 4 MB layout has a single app slot — OTA overwrites it in place. The 8 MB layout adds a full `app1` slot for true atomic A/B OTA. Both keep the same 192 KB `ui_resources` allocation.
+> **4 MB vs 8 MB**: The 4 MB layout has a single app slot — OTA overwrites it in place. The 8 MB layout adds a full `app1` slot for true atomic A/B OTA. Both use 256 KB for `ui_resources` (layout redesigned 2026-10-21; a full `ui_resources` is expected, since the font slots absorb the free space). The factory partition line is commented out in both CSVs: the factory app sits at the end of the flash, outside the table.
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name` (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)); `copy_factory_artifacts(cmake_args, build_dir)` uses the CMake installer name.
 
 ---
 

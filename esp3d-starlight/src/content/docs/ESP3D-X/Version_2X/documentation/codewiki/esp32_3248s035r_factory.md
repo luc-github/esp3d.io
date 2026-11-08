@@ -229,26 +229,26 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
     [*] --> Mount: action_sd_update(label)
-    Mount --> OpenFile: "sdcard_mount() OK"
+    Mount --> OpenFile: sdcard_mount() OK
     Mount --> ErrorSD: Mount failed
     OpenFile --> ValidateSize: fopen /sdcard/esp3dfw.bin
     OpenFile --> ErrorNoFile: File not found
     ValidateSize --> DrawFlashing: 0 < size ≤ partition.size
     ValidateSize --> ErrorSize: Invalid size
-    DrawFlashing --> OtaBegin: "draw_flashing_screen()"
-    OtaBegin --> WriteLoop: "esp_ota_begin()"
+    DrawFlashing --> OtaBegin: draw_flashing_screen()
+    OtaBegin --> WriteLoop: esp_ota_begin()
     OtaBegin --> ErrorOta: begin failed
     WriteLoop --> WriteLoop: fread(1024B) → esp_ota_write\ndraw_progress(%)
     WriteLoop --> OtaEnd: written == fw_size
     WriteLoop --> ErrorWrite: I/O error
-    OtaEnd --> SetBoot: "esp_ota_end()"
-    SetBoot --> Rename: "set_boot_partition()\nrename → esp3dfw.ok"
-    Rename --> Reboot: "vTaskDelay(2s)\nesp_restart()"
+    OtaEnd --> SetBoot: esp_ota_end()
+    SetBoot --> Rename: set_boot_partition()\nrename → esp3dfw.ok
+    Rename --> Reboot: vTaskDelay(2s)\nesp_restart()
     ErrorSD --> [*]: show_status red
     ErrorNoFile --> [*]: show_status red
     ErrorSize --> [*]: show_status red
     ErrorOta --> [*]: show_status red
-    ErrorWrite --> AbortOta: "esp_ota_abort()\nrename → esp3dfw.bad"
+    ErrorWrite --> AbortOta: esp_ota_abort()\nrename → esp3dfw.bad
     AbortOta --> [*]: draw_menu()
 ```
 
@@ -463,7 +463,7 @@ sequenceDiagram
     Main->>Flash: Write entry1 to backup sector (0xB000, 32B)
     Main->>Flash: Write entry2 to backup sector (0xB000+32, 32B)
     Main->>Flash: Write magic 0xAA55AA55 at (0xB000+0x40)
-    Main->>Flash: esp_ota_set_boot_partition('factory')
+    Main->>Flash: esp_ota_set_boot_partition("factory")
     Main->>Main: esp_restart()
 
     Note over Factory: app_main() - first operation

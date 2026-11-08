@@ -268,7 +268,7 @@ sequenceDiagram
     participant LCD as LCD Driver (st7796 / st7262 / ...)
     participant HW as Physical Display
 
-    APP->>GFX: gfx_draw_string(x, y, 'Hello', fg, bg)
+    APP->>GFX: gfx_draw_string(x, y, "Hello", fg, bg)
     loop per character
         GFX->>GFX: gfx_draw_char() - build char_buf on stack
         GFX->>GFX: gfx_flush(x, y, x1, y1, char_buf, count)
@@ -286,7 +286,7 @@ sequenceDiagram
     participant LCD as LCD Driver
     participant FILE as SD Card .snap file
 
-    APP->>GFX: gfx_snapshot_begin('/sdcard/snap0001.snap')
+    APP->>GFX: gfx_snapshot_begin("/sdcard/snap0001.snap")
     GFX->>FILE: fopen() - write 8-byte header, pre-fill zeros
 
     note over APP,FILE: Caller triggers a full screen redraw

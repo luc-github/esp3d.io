@@ -80,8 +80,8 @@ graph TB
 
 | Method | Description |
 |--------|-------------|
-| `begin()` | Initialises all subsystems in dependency order (settings, values, transports, UI, …) |
-| `end()` | Shuts down subsystems in reverse order |
+| `begin()` | Initialises all subsystems in dependency order (see below) |
+| `end()` | Stub, returns `true` (nothing is shut down) |
 
 The class is marked `final` — it is not meant to be subclassed. It acts as a composition root: nothing about the internal startup order leaks to other modules.
 
@@ -91,16 +91,30 @@ sequenceDiagram
     participant X as ESP3DX
     participant S as ESP3DSettings
     participant V as ESP3DValues
-    participant T as Transports
-    participant UI as UIManager
+    participant UI as UI (esp3dXui / esp3dSmallUi)
+    participant ST as esp3dXstream
+    participant N as esp3dXnetwork
 
     main->>X: begin()
-    X->>S: initialise / validate NVS schema
-    X->>V: register all value slots
-    X->>T: begin each enabled transport
-    X->>UI: start LVGL task
-    X-->>main: true (ready)
+    X->>X: log reset reason, nvs_flash_init(), board_init()
+    X->>S: validate NVS schema (reset to defaults if invalid)
+    X->>X: optional services: sound, Lua, sensor, USB serial, camera
+    X->>X: flash FS + SD, detect pending update (no execution yet)
+    X->>V: initialize()
+    X->>UI: translations + UI task (or Small UI dashboard)
+    X->>X: headless or UI-driven update execution, then reboot
+    X->>ST: begin() - CNC output client and gcode host
+    X->>X: USB CDC device client (PC commands, when enabled)
+    X->>N: begin() - WiFi / BT
+    X-->>main: success
 ```
+
+Notes on the current order:
+
+- The **reset reason** is logged at error level on purpose (visible at any log level).
+- A pending update (firmware, config, resources, resource patches) is only **detected** before the UI starts; with a display, the update screen runs it after the first frame is rendered (`waitFirstFrameRendered()`); without a display, it runs log-only. The Small UI tier has no update screen: it shows the progress through the `update_progress` / `update_status` values.
+- **USB CDC device** (`ESP3D_USB_CDC_DEVICE_FEATURE`): when it is not the CNC output, the PC command client on CDC #0 starts after the stream; a failure does not fail the boot. `[ESP935]DISABLE` keeps the client stopped but the driver stays installed (the log port on CDC #1 keeps working). When it is the CNC output (`[ESP950]USB-CDC`), the stream already started it.
+- `esp3d_heap_milestone()` records the heap after each stage (`after_nvs_board`, `after_fs`, `after_lvgl_ui`, `after_gcode_stream`, `before_network_task`, `boot_complete`).
 
 > See [entry_point.md](entry_point.md) for `app_main` context.
 
@@ -116,8 +130,12 @@ sequenceDiagram
 
 - **Type-safe access** — separate read/write methods per type (`byte`, `uint32`, `string`, `IP`).
 - **Thread-safe writes** — a `pthread_mutex_t` serialises NVS write+commit sequences and `reset()`. Reads are lock-free because NVS itself is internally thread-safe and returns either the committed old or new value, never a torn read.
-- **Schema versioning** — `checkSchemaVersion()` detects stale NVS layouts after a firmware upgrade and triggers a reset to defaults.
-- **Validation** — every public write is gated by a validation method before touching NVS.
+- **Schema versioning** — `checkSchemaVersion()` detects stale NVS layouts after a firmware upgrade and triggers a reset to defaults. `reset()` itself writes the schema version once the defaults are stored: without it, the next boot saw version 0 (major mismatch) and reset again, losing every setting changed since the first reset (e.g. the output client chosen on the first boot after a flash erase).
+- **Validation** — every public write is gated by a validation method before touching NVS. Examples of build-aware rules:
+  - `esp3d_radio_mode` only accepts the radio modes compiled in the build (off, WiFi STA / AP / setup AP, BT serial, BLE); `esp3d_fallback_mode` (WiFi builds) only accepts off, STA, setup AP, limited AP and BT serial;
+  - jog step / feedrate lists (`esp3d_<axis>_jog_steps` / `_jog_feedrates`) accept the `mm` / `in` section tags (case-insensitive) besides numbers, see [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md);
+  - `esp3d_jog_wheel_sensitivity` (encoder builds, CNC targets) accepts 0–100 (0 = classic step jog).
+- **IP settings** — `readUint32()` also reads `ip_t` settings in WiFi builds (and returns the default IP on failure); the settings API used to return a wrong value for them.
 
 #### Setting index
 
@@ -275,8 +293,20 @@ flowchart LR
     Dispatcher -->|"popTx()"| Transport
 ```
 
-- Max queue sizes are set per-client via `setRxMaxSize()` / `setTxMaxSize()`.
+- Max queue sizes are set per-client via `setRxMaxSize()` / `setTxMaxSize()` (1024 bytes by default).
 - `purgeRxByOrigin()` / `purgeTxByOrigin()` allow selective eviction when a transport disconnects.
+- `addRxData()` / `addTxData()` catch `std::bad_alloc` from the deque and log total free + largest block.
+
+#### Low-memory admission guard
+
+Every transport calls `ESP3DClient::rxAdmit(origin, data, size)` in its `pushMsgToRxQueue()`, **before any allocation**. Thresholds (`main/core/esp3d_client.cpp`): reserve 6144 B free / 2048 B largest block; hard floor for the CNC link 3072 / 1024 B.
+
+| Origin | Heap above reserve | Below reserve | Below the CNC hard floor |
+|---|---|---|---|
+| CNC link (output client) | admitted | only vital lines (`ok`, `error`, `ALARM:`, `Grbl…` banner, `<…>` status reports) are admitted; echoes, `[MSG:…]`, `[GC:…]` are skipped | vital lines refused too: memory saturation (overflow) |
+| Any other input | admitted | refused; inside a burst (another line < 500 ms before) or the 3rd refusal within 1 s → overflow, otherwise only this line is dropped (isolated drop) | — |
+
+An overflow (`esp3d_rx_overflow_raise()`) **closes the input**: every input except the CNC link is refused until Restart / Recover (`esp3d_rx_input_reopen()`), single safety realtime commands (`! ~ ? 0x18 0x85`, `esp3d_rx_is_safety_realtime()`) excepted. The same file holds the other allocation-free lost-line flags read by the gcode host task: `esp3d_rx_line_lost()` / `esp3d_rx_buffer_lost()` (line lost after admission, per origin), `esp3d_tx_line_lost()` (line for the controller not sent). Host reactions: [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md) "Lost Lines, Input Overflow and Resets"; design: [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) §3.
 
 ---
 
@@ -304,22 +334,27 @@ flowchart TD
 - `dispatch()` is overloaded to accept raw buffers, C strings, or a full `ESP3DMessage*`.
 - `dispatchAnswer()` formats JSON or plain-text response messages.
 - `_lastESP3DCmdOrigin` swallows the trailing `\n`/`\r` **only on the same transport** that sent the command — preventing a stray newline on Serial from being silently dropped because of a BT command.
+- `checkCommandChannelLine(level, msg, size)` (authentication builds) gates the command channels that have no session record — the UART0 console and the USB CDC device client keep their own `level`. A `pwd=` on an ESP command sets the level (a wrong password gives guest); on another line it can only log a guest in. The line is refused when the level is guest and it is not an ESP command. See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md) §2.2.
+- **Serial debug echo** of the CNC lines (when serial is not the output client): status reports `<…>` from the socket / WebSocket client are not echoed (they arrive every ~200 ms), except the answer to a `?` typed on the serial console within the last second; a bare line ending is skipped only when it follows a skipped line (FluidNC sends `\r\n`, split in two by the transport).
+- `ESP3DClientType::usb_cdc_device` (18) is the native USB CDC device client (`ESP3D_USB_CDC_DEVICE_FEATURE`): `dispatch()` routes to `usbCdcDeviceClient.process()` and refuses the message when the client is not started.
 
 #### Command range overview
 
 | Range | Area |
 |-------|------|
-| ESP0 | Echo / test |
-| ESP100–ESP135 | Network (WiFi, BT, socket, WebSocket) |
+| ESP0 | Help / command list |
+| ESP100–ESP115 | Radio and network setup (STA / AP, IP, hostname, radio mode, `[ESP109]` STA rejoin from the setup fallback) |
+| ESP120–ESP135 | HTTP, socket server, CNC-over-IP client (TCP socket / WebSocket) |
 | ESP140 | Time / NTP |
-| ESP160–ESP171 | WebSocket server, camera |
-| ESP200–ESP216 | SD card, sensor, display snapshot |
-| ESP250–ESP290 | Buzzer, screen brightness, UI |
-| ESP400–ESP455 | Settings read/write, update, mDNS |
+| ESP160–ESP190 | WebSocket server, camera, WebDAV |
+| ESP200–ESP216 | SD card, sensor, screen status output, display snapshot |
+| ESP250–ESP290 | Sound, brightness, orientation, theme, delay |
+| ESP300–ESP301 | Lua scripts (run, status / control) |
+| ESP400–ESP460 | Settings, AP scan, status (`[ESP420]`, incl. build variant), LVGL memory pool, `[ESP444]` RESET / RESTART / FACTORY (boot to the factory app), ESP3D and CNC-over-IP discovery (mDNS), UI language |
 | ESP500–ESP555 | Authentication / passwords |
 | ESP600–ESP610 | Push notifications |
-| ESP700–ESP800 | File system (flash & SD), GCode streaming |
-| ESP900–ESP950 | Serial config, USB, BT, Lua |
+| ESP700–ESP800 | Flash / SD / global file systems, file streaming and its scripts, firmware version |
+| ESP900–ESP950 | Serial and USB serial, buzzer, native USB CDC device client (`[ESP935]`), default output client (`[ESP950]`, incl. `USB-OTG` / `USB-CDC`) |
 
 > Individual command implementations live in [esp3d_commands.md](esp3d_commands.md).
 
@@ -343,7 +378,8 @@ The `esp3d_hal` namespace wraps FreeRTOS timing primitives so the rest of the fi
 | `esp3d_hal::micros()` | Microseconds since boot (`int64_t`) |
 | `esp3d_hal::seconds()` | Seconds since boot (`int64_t`) |
 | `esp3d_hal::getEfuseMac()` | Unique 64-bit chip MAC address |
-| `esp3d_hal::wait(ms)` | Blocking delay — minimum `ESP3D_MINIMAL_WAIT` (10 ms = 1 FreeRTOS tick at 100 Hz). `wait(0)` = pure `taskYIELD()`. |
+| `esp3d_hal::wait(ms)` | Blocking delay — minimum `ESP3D_MINIMAL_WAIT` (10 ms = 1 FreeRTOS tick at 100 Hz). `wait(0)` = pure `taskYIELD()`. A value below one tick is only a yield and logs an error (tripwire) |
+| `esp3d_hal::resetReason()` | Readable reason of the last reset (power-on, external pin, software restart, PANIC, interrupt / task / other watchdog, deep sleep, BROWNOUT, SDIO). Logged at boot and reported by `[ESP420]` debug, to tell a cable / supply problem from a crash or a watchdog |
 | `Esp3dTimout` | RAII timeout object |
 
 #### `Esp3dTimout`
@@ -399,7 +435,7 @@ A mutex-protected state machine captures every LVGL flush callback pixel into a 
 ```mermaid
 stateDiagram-v2
     [*] --> Uninitialised
-    Uninitialised --> Ready: "esp3d_snapshot_init()"
+    Uninitialised --> Ready: esp3d_snapshot_init()
     Ready --> Capturing: esp3d_snapshot(filename)
     Capturing --> Ready: capture complete / error / abort
     Ready --> [*]: esp3d_snapshot_deinit()
@@ -469,6 +505,8 @@ struct ESP3DSystemMessage {
 | `esp3d_system_message_clear()` | Empty buffer; clears UI value |
 | `esp3d_system_message_get_history()` | Returns a **snapshot copy** under lock — never iterate the live deque directly |
 | `esp3d_system_message_hook_log_errors()` | Register an `esp3d_log` hook: every `esp3d_log_e()` call anywhere in firmware is automatically forwarded here as an `error` message |
+
+Allocation failures are absorbed: `std::bad_alloc` on `push_back` or on the snapshot copy is caught and only counted (`s_drop_count`). The add path does not log anything itself — it runs from the log error hook while the log mutex is held, so calling `esp3d_log` there would self-deadlock.
 
 #### Integration with ESP3DValues
 
@@ -596,17 +634,18 @@ sequenceDiagram
     main->>X: begin()
     X->>S: isValidSettingsNvs() / checkSchemaVersion()
     alt Schema invalid or first boot
-        S->>S: reset() → write all defaults to NVS
+        S->>S: reset() → write all defaults + schema version
     end
-    X->>V: initialise value slots
-    X->>H: esp3d_system_message_hook_log_errors()
     X->>J: (ready - lazy init on first use)
-    X->>C: initialise command dispatcher
-    X->>T: begin() each enabled transport task
+    X->>V: initialise value slots
     X->>UI: start LVGL task (Core 1)
-    UI-->>X: UI ready
-    X-->>main: true
+    UI->>H: esp3d_system_message_hook_log_errors() (in UIManager::initialize)
+    X->>T: esp3dXstream.begin() - output client + gcode host
+    X->>T: esp3dXnetwork.begin() - WiFi / BT transports
+    X-->>main: success
 ```
+
+`ESP3DCommands` is a global instance with no explicit start step. The full order, with the optional services, is in [ESP3DX — Bootstrap](#esp3dx--bootstrap).
 
 ---
 
@@ -664,7 +703,7 @@ sequenceDiagram
     participant LVGL as LVGL flush callback
     participant SD as SD Card
 
-    CMD->>Snap: esp3d_snapshot('/sd/snap.raw')
+    CMD->>Snap: esp3d_snapshot("/sd/snap.raw")
     Snap->>Snap: take mutex
     Snap->>SD: open file, write raw_header_t
     Snap->>Snap: set ongoing=true, release mutex

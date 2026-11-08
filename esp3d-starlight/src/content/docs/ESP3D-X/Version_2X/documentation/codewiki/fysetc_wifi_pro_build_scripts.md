@@ -233,7 +233,7 @@ sequenceDiagram
     participant FM as flash_mgr.py
 
     Dev->>B1: python build_one.py 4mb_wifi_generic [--clean|--check]
-    B1->>VR: look up VARIANTS['4mb_wifi_generic']
+    B1->>VR: look up VARIANTS["4mb_wifi_generic"]
     VR-->>B1: config {name, cmake, cwd, build_dir}
 
     alt --check
@@ -314,6 +314,13 @@ graph TB
     SD --> WDA
     SD --> UPD
 ```
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure.
+- This board has no screen: no `ui_resources`, no `--build-name`.
 
 ---
 

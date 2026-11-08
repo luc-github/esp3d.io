@@ -217,15 +217,15 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Uninitialized : module loaded
 
-    Uninitialized --> Initialized : "sensor_analog_configure() returns ESP_OK"
+    Uninitialized --> Initialized : sensor_analog_configure() returns ESP_OK
 
-    Initialized --> Reading : "sensor_analog_read() called"
+    Initialized --> Reading : sensor_analog_read() called
     Reading --> Initialized : read complete (success or error)
 
-    Initialized --> Uninitialized : "sensor_analog_deinit()"
+    Initialized --> Uninitialized : sensor_analog_deinit()
 
-    Uninitialized --> Uninitialized : "sensor_analog_deinit() [no-op]"
-    Initialized --> Initialized : "sensor_analog_configure() [already init, returns ESP_OK immediately]"
+    Uninitialized --> Uninitialized : sensor_analog_deinit() [no-op]
+    Initialized --> Initialized : sensor_analog_configure() [already init, returns ESP_OK immediately]
 ```
 
 **Internal static variables:**

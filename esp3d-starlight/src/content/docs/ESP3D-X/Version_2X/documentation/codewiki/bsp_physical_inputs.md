@@ -160,11 +160,11 @@ typedef struct {
 
 ```mermaid
 sequenceDiagram
-    participant HW as 'Encoder Pins (A, B)'
-    participant PCNT as 'PCNT Unit (ESP-IDF)'
-    participant ISR as 'encoder_pcnt_on_reach (ISR)'
-    participant Q as 'FreeRTOS Queue'
-    participant Read as 'phy_encoder_read()'
+    participant HW as "Encoder Pins (A, B)"
+    participant PCNT as "PCNT Unit (ESP-IDF)"
+    participant ISR as "encoder_pcnt_on_reach (ISR)"
+    participant Q as "FreeRTOS Queue"
+    participant Read as "phy_encoder_read()"
 
     HW->>PCNT: Edge transitions on A/B
     PCNT->>PCNT: Quadrature decode (±1 per click, 4X mode)
@@ -379,10 +379,10 @@ All four BSP callbacks participate in the **activity manager** to support screen
 
 ```mermaid
 sequenceDiagram
-    participant DRV as 'phy_* driver'
-    participant CB as 'BSP read callback'
-    participant AM as 'activity_process_event()'
-    participant UI as 'Active LVGL Screen'
+    participant DRV as "phy_* driver"
+    participant CB as "BSP read callback"
+    participant AM as "activity_process_event()"
+    participant UI as "Active LVGL Screen"
 
     CB->>DRV: read hardware state
     DRV-->>CB: state changed
@@ -406,7 +406,7 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Unconfigured
-    Unconfigured --> Configured : "phy_encoder_configure()"
+    Unconfigured --> Configured : phy_encoder_configure()
     note right of Configured
         PCNT unit created
         Two quadrature channels installed
@@ -416,11 +416,11 @@ stateDiagram-v2
         Queue created (depth 10)
         Counter cleared and started
     end note
-    Configured --> Counting : "pcnt_unit_start()"
-    Counting --> Counting : "pcnt_unit_get_count() + clear [per read]"
+    Configured --> Counting : pcnt_unit_start()
+    Counting --> Counting : pcnt_unit_get_count() + clear [per read]
     Counting --> LimitHit : Watch point fired → ISR → queue
-    LimitHit --> Counting : "phy_encoder_read() drains queue → resets accumulator"
-    Counting --> Unconfigured : "phy_encoder_deinit()"
+    LimitHit --> Counting : phy_encoder_read() drains queue → resets accumulator
+    Counting --> Unconfigured : phy_encoder_deinit()
     note right of Unconfigured
         pcnt_unit_stop()
         pcnt_unit_disable()

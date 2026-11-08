@@ -114,7 +114,13 @@ The icon imagery maps to `ESP3DFirmwareState` values (defined in `main/display/c
 | Index | Handler | Effect |
 |---|---|---|
 | `ESP3DValuesIndex::firmware_status` | `static_on_status_update` | Redraws the icon to match the new firmware state |
-| `ESP3DValuesIndex::connection_status` | `static_on_connection_update` | Shows or hides the component based on connection availability |
+| `ESP3DValuesIndex::server_status` | `static_on_connection_update` | Shows or hides the component based on connection availability |
+
+**Input overflow (a14):** while `gcodeHostService.inputOverflowLatched()` is true, the icon shows `error` whatever the CNC state, until the user presses Restart in `FirmwareStatusScreen` (which calls `gcodeHostService.resetAll()`). The last state received is kept in `current_state_`.
+
+**Theme refresh (a14):** `updateThemeColor()` re-applies the press circle border color (`ESP3D_ACCENT_SELECT_COLOR`) and redraws the icon from `current_state_`. The settings screen calls it on a live theme preview and when a theme is applied.
+
+**Construction (a14):** the constructor no longer throws (callers use `new (std::nothrow)` and check `isValid()`; an exception would reach `std::terminate`). On a failure it returns early after rolling back what it already did (value subscriptions, component registration), and the destructor then skips `prepareForDestruction()`.
 
 ### Navigation Flow
 
@@ -132,7 +138,7 @@ sequenceDiagram
     FSScreen-->>Operator: Full-screen view displayed
 ```
 
-The timer indirection keeps the LVGL event callback short and non-blocking (LVGL constraint: no heavy work inside event callbacks; no screen destruction from within an event).
+The timer indirection keeps the LVGL event callback short and non-blocking (LVGL constraint: no heavy work inside event callbacks; no screen destruction from within an event). Once the timer is created, the component calls `ui_manager.beginScreenTransition()`: the global transition signal tells code outside the screen flow (the critical alert) that a transition is pending (see [ui_core.md](ui_core.md)).
 
 ### Static Position Helpers
 
@@ -191,14 +197,20 @@ struct FirmwareStatusScreenConfig {
 | Firmware State | Header Color Token | Primary Button | GCode Sent | Secondary Button | GCode Sent |
 |---|---|---|---|---|---|
 | `ALARM` | `ESP3D_ACCENT_ALERT_COLOR` | `alarm_off_b` | `$X` (unlock) | `soft_reset_b` | `0x18` (soft reset) |
-| `HOLD` | `ESP3D_ACCENT_ACTION_COLOR` | `play_b` | `~` (resume) | `refresh_b` | `?` (status query) |
-| `RUN` | `ESP3D_ACCENT_SELECT_COLOR` | `hold_feed_b` | `!` (feed hold) | `refresh_b` | `?` (status query) |
-| `JOG` | `ESP3D_ACCENT_SELECT_COLOR` | `stop_jog_b` | `0x85` (jog cancel) | `refresh_b` | `?` (status query) |
-| `IDLE` | `ESP3D_ACCENT_ACTIVE_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `refresh_b` | `?` (status query) |
-| `ERROR` | `ESP3D_ACCENT_ALERT_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `refresh_b` | `?` (status query) |
-| Others | `ESP3D_ACCENT_SELECT_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `refresh_b` | `?` (status query) |
+| `HOLD` | `ESP3D_ACCENT_ACTION_COLOR` | `play_b` | `~` (resume) | `status_query_b` | `?` (status query) |
+| `RUN` | `ESP3D_ACCENT_SELECT_COLOR` | `hold_feed_b` | `!` (feed hold) | `status_query_b` | `?` (status query) |
+| `JOG` | `ESP3D_ACCENT_SELECT_COLOR` | `stop_jog_b` | `0x85` (jog cancel) | `status_query_b` | `?` (status query) |
+| `IDLE` | `ESP3D_ACCENT_ACTIVE_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `status_query_b` | `?` (status query) |
+| `ERROR` | `ESP3D_ACCENT_ALERT_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `status_query_b` | `?` (status query) |
+| Others | `ESP3D_ACCENT_SELECT_COLOR` | `soft_reset_b` | `0x18` (soft reset) | `status_query_b` | `?` (status query) |
 
 The Back button (button 2) always navigates to `return_screen`. None of the contextual buttons close the screen — the operator can issue multiple commands without leaving the view.
+
+**Soft reset (a14):** before sending `0x18`, the soft reset action calls `gcodeHostService.resetAll()`. The controller discards its buffer on reset, so the line in flight would never be acknowledged and the host would wait forever; `resetAll()` drops the host queues and also clears the input overflow latch. A status query `?` follows the reset.
+
+**Input overflow (a14):** while `gcodeHostService.inputOverflowLatched()` is true, the header shows `ERROR` (and the ERROR buttons, with Restart) over the CNC status, until Restart clears the latch. See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+
+The secondary button uses the `status_query_b` icon (refresh arrows with a `?`), so it reads as "query the CNC status" rather than a local refresh.
 
 ### Value Subscriptions
 
@@ -207,6 +219,38 @@ The Back button (button 2) always navigates to `return_screen`. None of the cont
 | `ESP3DValuesIndex::firmware_status` | `esp3dGcodeHandler` | `onFirmwareStatusUpdate` | Updates header color, icon, title text, and button set |
 | `ESP3DValuesIndex::message_history` | `esp3dGcodeHandler` | `onMessageHistoryUpdate` | Rebuilds message list when Remote source is active |
 | `ESP3DValuesIndex::local_message_history` | `esp3d_system_message_history` | `onMessageHistoryUpdate` | Rebuilds message list when Local source is active |
+
+---
+
+## Critical Alert (`criticalAlert`)
+
+**Files:** `main/display/cnc/components/critical_alert.h/.cpp` (new in a14). `criticalAlert::begin()` is called once from `UIManager::initialize()` (LVGL task).
+
+The critical alert opens an error message box **on top of whatever screen is active** when a condition raised outside the UI needs the user. Today the only one is the input overflow purge.
+
+```mermaid
+sequenceDiagram
+    participant GH as gcode host task
+    participant XV as esp3dXValues
+    participant CA as criticalAlert (LVGL task)
+    participant UIM as UIManager
+    participant MB as messageBoxScreen
+
+    GH->>XV: set critical_alert "overflow:<details>"
+    XV->>CA: onCriticalAlert()
+    CA->>CA: build title + content, start retry timer (100 ms)
+    loop until safe
+        CA->>UIM: isScreenTransitionPending()? getActiveScreen()? getActiveScreenDestructor()?
+    end
+    CA->>MB: create(Error, prepare = active screen destructor, OK = onRecover)
+    MB-->>CA: OK pressed
+    CA->>GH: resetAll(), then 0x18 soft reset + ? status query
+```
+
+- The gcode host task publishes `ESP3DValuesIndex::critical_alert` as `"<kind>[:<details>]"`; an empty value clears it (and cancels a pending open). Value callbacks run in the LVGL task.
+- `overflow` uses the translated `input_overflow_title` / `input_overflow_msg` labels with the details in parentheses; any other kind shows the generic error title with the raw value.
+- Opening follows Pattern 3 of [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md), with the destructor the active screen registered in `UIManager::registerScreen()`. The timer retries every `CRITICAL_ALERT_RETRY_MS` (100 ms) while it is not safe: a deferred screen transition is pending, there is no active screen, a firmware update is running (never interrupted), or a message box is already shown (single instance, it cannot replace itself).
+- OK (`onRecover`) calls `gcodeHostService.resetAll()`, sends a soft reset (high priority) and a status query, and the message box returns to the main screen.
 
 ---
 
@@ -319,7 +363,7 @@ sequenceDiagram
     FSS->>XV: subscribe(firmware_status)
     FSS->>XV: subscribe(message_history)
     FSS->>XV: subscribe(local_message_history)
-    FSS->>UIManager: registerScreen(firmware_status)
+    FSS->>UIManager: registerScreen(firmware_status, prepareForDestruction)
     FSS->>FSS: lv_obj_add_event_cb(LV_EVENT_DELETE → onScreenDestroy)
     FSS->>FSS: lv_obj_add_event_cb(LV_EVENT_KEY   → onEncoderEvent)
 
@@ -406,7 +450,8 @@ graph LR
 
 | Function | Description |
 |---|---|
-| `FirmwareStatusComponent(parent, host_screen, config, angle)` | Creates the icon widget and subscribes to value updates |
+| `FirmwareStatusComponent(parent, host_screen, config, angle)` | Creates the icon widget and subscribes to value updates (no exceptions; check `isValid()`) |
+| `updateThemeColor()` | Re-applies theme-dependent colors (press circle, icon) |
 | `~FirmwareStatusComponent()` | Unsubscribes from values and destroys LVGL objects |
 | `updateOrientation(angle)` | Repositions the icon for a new display rotation |
 | `updatePosition(align, x, y)` | Moves the icon within its parent |
@@ -438,7 +483,8 @@ graph LR
 
 - [UI Framework & Screens](UI_Framework_and_Screens.md) — `GenericScreen` base class, screen lifecycle patterns, transition macros
 - [CNC Firmware Integration](CNC_Firmware_Integration.md) — GCode handler service, message history provider, realtime command constants
-- [values](values.md) — `ESP3DValues` observable bus, subscription model, value indices
+- [values](values.md) — `ESP3DValues` observable bus, subscription model, value indices (`critical_alert`)
+- [ui_core](ui_core.md) — screen registry destructors and the global transition signal used by the critical alert
 - [esp3d_core](esp3d_core.md) — System message history (`ESP3DSystemMessage`, `ESP3DSystemMessageType`)
 - [theme_palette](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/theme_palette.md) — Semantic color tokens referenced in state-to-color mapping
 - [development](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) — Icon and font management (icon variables such as `idle_s`, `alarm_s`)

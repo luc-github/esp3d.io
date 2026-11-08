@@ -254,12 +254,12 @@ graph LR
 | `docs/ui_resources/development.md` | `ui_resources` partition binary format; SD-card update mechanisms (relevant for `updateScreen` and `languagesScreen`) |
 | `docs/architecture/connection_management.md` | Transport lifecycle and connection state character protocol |
 
-## Modules complementaires
+## Related modules
 
 - [network_scan_screens](network_scan_screens.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
 - [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)

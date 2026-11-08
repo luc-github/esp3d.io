@@ -192,15 +192,15 @@ stateDiagram-v2
     UNKNOWN --> DISCONNECTED : 2000ms timeout with no response
 
     PASSIVE --> ACTIVE : MPG:1 received after sending 0x8B\n(token acquired)
-    PASSIVE --> UNKNOWN : 300ms no-response watchdog
+    PASSIVE --> UNKNOWN : no-response watchdog\nmax(300ms, 3x reporting interval)
 
     ACTIVE --> PASSIVE : MPG:0 received\n(token lost)
-    ACTIVE --> UNKNOWN : 300ms no-response watchdog
+    ACTIVE --> UNKNOWN : no-response watchdog\nmax(300ms, 3x reporting interval)
 ```
 
 #### Token Acquisition (PASSIVE state)
 
-While in `PASSIVE`, `_tickMpgStateMachine()` sends `0x8B` every **300 ms** until `|MPG:1` is observed in an incoming status report. The watchdog resets to `UNKNOWN` if no response is received for 300 ms.
+While in `PASSIVE`, `_tickMpgStateMachine()` sends `0x8B` every **300 ms** until `|MPG:1` is observed in an incoming status report. The watchdog resets to `UNKNOWN` if no response is received for `max(300 ms, 3 × reporting interval)` (a14: a fixed 300 ms fired between two `<…>` reports when the reporting interval was 500 ms or more, and re-ran the startup sequence in a loop, resending `$I` every cycle; `esp3d_polling_interval_ms` is kept current by `updateReportingInterval()`).
 
 ```mermaid
 sequenceDiagram
@@ -242,7 +242,7 @@ flowchart TD
     START([New Transport Connection]) --> P0
 
     P0{Phase 0\nDetect transport type}
-    P0 -->|Serial/USB-serial| P0S[Set status C\nSend 0x87 → Phase 7]
+    P0 -->|Serial/USB-serial/USB CDC| P0S[Set status C\nSend 0x87 → Phase 7]
     P0 -->|TCP/BT + MPG OFF| P0N[Send 0x87 → Phase 7]
     P0 -->|TCP/BT + MPG ON| P0M[Enter UNKNOWN\n400ms listen → Phase 1]
 
@@ -267,7 +267,7 @@ flowchart TD
     P5 -->|Yes - skip $376| P9
     P5 -->|No - send $376| P6{Phase 6\nWait for $376 response}
     P6 --> P9
-    P9[Phase 9\nSend $G\nMark startup done\nupdateReportingInterval]
+    P9[Phase 9\nSend $G + $13\nMark startup done\nupdateReportingInterval]
     P9 --> DONE([Startup Complete])
 ```
 
@@ -284,7 +284,13 @@ flowchart TD
 | 4 | Wait for `[AXS:]` response | `_fw_info_received` |
 | 5 | Send `$376` (axis mode) if >3 axes, otherwise skip | Immediate |
 | 6 | Wait for `$376` response | `_axis_mode_received` |
-| 9 | Send `$G`; mark startup complete; configure `$481` | Immediate |
+| 9 | Send `$G` and `$13` (report unit); mark startup complete; configure `$481` | Immediate |
+
+**a14 changes:**
+
+- `handle()` first applies a pending controller session reset (`gcodeHostService.consumeControllerSessionReset()`) before any startup command of the tick is queued, so the purge never drops the replayed sequence. The welcome message (new controller session: the controller discarded its buffer) calls `gcodeHostService.requestControllerSessionReset()` before the startup replay; see [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+- The USB CDC device transport (`usb_cdc_device`) is handled like serial / USB serial: grblHAL is already running, no welcome on port open.
+- `$13` (`$13=` reply → `report_unit`, `0` mm / `1` inch) gives the unit of the positions in status reports, independent of G20/G21. Outgoing G-code is not parsed: the UI re-sends `$G` after its own modal commands and when the jog screen opens.
 
 ---
 
@@ -314,6 +320,8 @@ sequenceDiagram
 
 > If the polling interval NVS setting is `0`, the module does not touch `$481` or `0x8C` — the controller's own NVS configuration is authoritative.
 
+When `|Bf:` is missing from the reports, the module sends `$10=2` once (was `$10=3`; one-shot, allowed again after a controller reset): WPos plus buffer. Reported values are rounded to 3 decimals, so WPos computed as MPos − WCO can be off by 0.001 (for example right after `G92 X0`); the work position is reported exactly and MPos is computed (WPos + WCO).
+
 ---
 
 ### 6. Command Pipeline (`sendGcode`)
@@ -330,7 +338,7 @@ flowchart LR
     GATE -->|Yes| BYPASS
 
     BYPASS --> NEWLINE{Needs newline?}
-    NEWLINE -->|Yes - use stack buffer| BUF["Copy to 256-byte\nstack buffer + newline"]
+    NEWLINE -->|Yes - use stack buffer| BUF[Copy to 256-byte\nstack buffer + newline]
     NEWLINE -->|No| DIRECT[Use data directly]
 
     BUF & DIRECT --> MSG[Create ESP3DMessage\nset priority, request_id]
@@ -350,13 +358,13 @@ Every line received from grblHAL is classified before routing:
 flowchart TD
     DATA([Incoming line]) --> EMPTY{Empty / whitespace?}
     EMPTY -->|Yes| T_EMPTY[empty_line]
-    EMPTY -->|No| STATUS{"Starts with < ends with >?"}
+    EMPTY -->|No| STATUS{Starts with < ends with >?}
     STATUS -->|Yes| T_RESPONSE[response]
     STATUS -->|No| ACK{Anchored 'ok'?}
     ACK -->|Yes| T_ACK[ack]
     ACK -->|No| COMMENT{"; # or ( prefix?"}
     COMMENT -->|Yes| T_COMMENT[comment]
-    COMMENT -->|No| GCODE{"M/G/T + digit sequence?"}
+    COMMENT -->|No| GCODE{M/G/T + digit sequence?}
     GCODE -->|Emergency match| T_EMERGENCY[emergency_command]
     GCODE -->|Normal| T_GCODE[gcode]
     GCODE -->|No| DOLLAR{$ prefix?}
@@ -389,6 +397,8 @@ flowchart TD
     CALC_W & CALC_M & SKIP --> DISPATCH[Dispatch to ESP3DValues\nposition_mx/my/mz/ma/mb/mc\nposition_wx/wy/wz/wa/wb/wc\nwco_x/y/z/a/b/c]
     DISPATCH --> AXES[Update axis_count\nSchedule homing queries]
 ```
+
+Positions and WCO keep the firmware report precision (a14): 3 decimals in mm, 4 in inch (`report_unit` = `1`). `|Pn:` is only reported while a pin is active; without it `pin_states` is cleared once, so the UI drops stale pins.
 
 ---
 
@@ -432,12 +442,12 @@ sequenceDiagram
 
     Handler->>grblHAL: $F  (_sd_listing_active = true)
     grblHAL-->>Handler: [FILE:/dir/part.nc SIZE:12345]
-    Handler->>FilesScreen: firmware_file_entry = '[FILE:...]'
+    Handler->>FilesScreen: firmware_file_entry = "[FILE:...]"
     grblHAL-->>Handler: [FILE:/dir/tool.nc SIZE:8765]
-    Handler->>FilesScreen: firmware_file_entry = '[FILE:...]'
+    Handler->>FilesScreen: firmware_file_entry = "[FILE:...]"
     grblHAL-->>Handler: ok
     Note over Handler: _sd_listing_active = false
-    Handler->>FilesScreen: firmware_file_entry = '[FILE_LIST_END]'
+    Handler->>FilesScreen: firmware_file_entry = "[FILE_LIST_END]"
 ```
 
 Mount-point prefixes are stripped on forward: `/sd/dir/x` → `dir/x`, `/dir/x` → `dir/x`.
@@ -456,6 +466,15 @@ struct FirmwareMessage {
 ```
 
 `getMessageHistory()` returns a **snapshot copy** taken under the mutex — the live deque is never exposed to callers that may hold it across LVGL frames.
+
+**Out of memory (a14):** the string build and the deque push are wrapped in `try` / `catch (std::bad_alloc)`; on OOM in the RX task the message is dropped and the previous history kept, instead of `abort()` resetting the board.
+
+### 12. Reset Before Resume and Target Settings (a14)
+
+- `requestResetBeforeResume()` (probe and tool change STOP) arms the state machine shared with the FluidNC and grbl targets: while armed, a cycle start `~` sent through `sendGcode()` becomes `gcodeHostService.resetAll()` + soft reset `0x18`. Any status other than HOLD (or RUN just after `!`), including TOOL, clears it. See [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14).
+- `sendGcode()` sets `msg->realtime` from the command type it knows.
+- `$F` file entries and the `[FILE_LIST_END]` marker are published with `set_value_wait()`.
+- New target settings (same keys and defaults as FluidNC, see [cnc_fluidnc.md](cnc_fluidnc.md#target-settings-a14)): `esp3d_jog_show_all_axes`, `esp3d_jog_position_unit`, `esp3d_<axis>_probe_params`, jog lists with `mm;…;in;…` sections, `esp3d_jog_wheel_sensitivity` (encoder builds).
 
 ---
 

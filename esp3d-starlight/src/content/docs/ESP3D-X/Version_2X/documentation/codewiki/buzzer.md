@@ -1,307 +1,154 @@
 ---
-title: "Buzzer Module"
+title: "Buzzer Module (sound system)"
 ---
 
-# Buzzer Module
+# Buzzer Module (sound system)
 
-The **Buzzer** module provides audible feedback for the ESP3D-X pendant firmware. It is organized as a two-layer stack: a low-level C hardware driver built on the ESP-IDF LEDC peripheral, and a C++ application wrapper that adds lifecycle management, NVS-backed enable/disable persistence, and integration with the UI sound-state system.
+The **Buzzer** module provides audible feedback for the ESP3D-X pendant firmware. Since a14 it is the **sound module** (`main/modules/buzzer/`, global `esp3d_sound`): the rest of the firmware only names *what happened* (`ESP3DSoundEvent`), never how it sounds. The module resolves each event to a note list (compiled defaults, `ui_resources` blob, or a user `/esp3dsound.ini`), sequences it with a single `esp_timer`, and drives the hardware through a backend interface. Today's only backend is a PWM tone on the LEDC buzzer driver; an audio decoder backend can be added later without touching callers.
+
+Authoritative design reference: [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) (API rules, engine, priorities, limits, ini format, blob layout). Design rationale and remaining work: [sound_customization_design.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/sound_customization_design.md).
+
+Built only when `BUZZER_SERVICE` is ON (`ESP3D_BUZZER_FEATURE`); today only `pibot_pendant_v1_0` enables it.
 
 ---
 
 ## Table of Contents
 
-1. [Architecture Overview](#architecture-overview)
-2. [Layer 1 — Hardware Driver](#layer-1--hardware-driver)
-3. [Layer 2 — Application Module](#layer-2--application-module)
-4. [Musical Note Constants](#musical-note-constants)
-5. [Board-Level Configuration](#board-level-configuration)
-6. [UI Sound-State Integration](#ui-sound-state-integration)
-7. [Factory App & Bootloader Buzzer](#factory-app--bootloader-buzzer)
-8. [Data Flow](#data-flow)
-9. [FreeRTOS Task Model](#freertos-task-model)
-10. [Error Handling](#error-handling)
-11. [Build Configuration](#build-configuration)
-12. [Related Modules](#related-modules)
+- [Architecture Overview](#architecture-overview)
+- [Layer 1 — Hardware Driver](#layer-1--hardware-driver)
+- [Layer 2 — Sound Module](#layer-2--sound-module)
+- [Definitions and Customization](#definitions-and-customization)
+- [UI Integration](#ui-integration)
+- [Board-Level Configuration](#board-level-configuration)
+- [Factory App & Bootloader Buzzer](#factory-app--bootloader-buzzer)
+- [Build Configuration](#build-configuration)
+- [Related Modules](#related-modules)
 
 ---
 
 ## Architecture Overview
 
-The buzzer module spans two distinct layers, each with a well-defined responsibility boundary.
-
 ```mermaid
 graph TD
-    subgraph APP["Application Layer (C++)"]
-        BZ["Buzzer class\nmain/modules/buzzer/esp3d_buzzer.h/.cpp"]
-        NOTE["Note constants\nmain/modules/buzzer/esp3d_notes.h"]
+    subgraph Callers["Callers"]
+        UI["UI macros (esp3d_ui.h)\nESP3D_SELECTION_BEEP …"]
+        CMD["[ESP250] playTone()\n[ESP910] / [ESP401] begin()"]
+        SET["settings_screen\nenable()"]
     end
-
-    subgraph DRV["Hardware Driver Layer (C)"]
-        HH["buzzer.h - public API"]
-        HC["buzzer.c - LEDC PWM driver"]
-        CFG["buzzer_config.h - buzzer_config_t"]
-        TONE["buzzer_tone.h - buzzer_tone_t"]
+    subgraph Module["main/modules/buzzer/"]
+        SND["ESP3DSound (esp3d_sound)\nevents · priorities · limits\nmute stack · enabled setting"]
+        DEF["Definitions\ncompiled defaults (esp3d_sound_defaults.h)\nor ui_resources blob 'sounds'"]
+        TIM["esp_timer one-shot\nnote sequencer (esp_timer task, Core 0)"]
+        BK["ESP3DSoundBackend\ntone backend (esp3d_sound_backend_tone.cpp)"]
     end
-
-    subgraph BSP["Board Support Layer"]
-        BDEF["buzzer_def.h - board buzzer_cfg instance"]
-        BINIT["board_init() - calls buzzer_configure()"]
+    subgraph Driver["hardware/common/drivers/buzzer/"]
+        DRV["buzzer.c\nbuzzer_tone_start() / buzzer_tone_stop()\nLEDC PWM"]
     end
-
-    subgraph UI["UI Manager"]
-        UIMGR["esp3d_ui.cpp\nsaveSoundStateAndDisable\nrestoreSoundState"]
-    end
-
-    subgraph NVS["Settings"]
-        SETTINGS["esp3d_settings\n(ESP3DSettingIndex::esp3d_buzzer_on)"]
-    end
-
-    BINIT -->|"buzzer_configure(&buzzer_cfg)"| HC
-    BZ -->|"buzzer_bip / buzzer_play"| HC
-    BZ -->|"enabled / enable"| SETTINGS
-    UIMGR -->|"esp3d_buzzer.enable()"| BZ
-    NOTE -.->|"used by callers"| BZ
-    BDEF --> BINIT
-    HC --> CFG
-    HC --> TONE
-    HH --> CFG
-    HH --> TONE
+    UI --> SND
+    CMD --> SND
+    SET --> SND
+    SND --> DEF
+    SND --> TIM --> BK --> DRV
+    BSP["board_init()\nbuzzer_configure(&buzzer_cfg)"] --> DRV
 ```
-
-The driver has no dependency on the C++ layer. The application module (`Buzzer`) wraps the C API and adds enable/disable logic and NVS persistence. The BSP layer provides the board-specific hardware configuration, and the UI layer manages transient muting during screen transitions.
 
 ---
 
 ## Layer 1 — Hardware Driver
 
-**Location:** `hardware/common/drivers/buzzer/`
+**Location:** `hardware/common/drivers/buzzer/` (`buzzer.c`, `buzzer.h`, `buzzer_config.h`)
 
-| File | Purpose |
+The driver only starts and stops a PWM tone. Sequencing and timing belong to the sound module. The former blocking `buzzer_bip()`, the malloc + task based `buzzer_play()` and `buzzer_tone.h` were removed.
+
+| Function | Description |
 |---|---|
-| `buzzer.h` | Public C API — three functions |
-| `buzzer.c` | Implementation (LEDC + FreeRTOS mutex/task) |
-| `buzzer_config.h` | `buzzer_config_t` configuration structure |
-| `buzzer_tone.h` | `buzzer_tone_t` tone data structure |
+| `esp_err_t buzzer_configure(const buzzer_config_t *config)` | Configures the LEDC timer and channel for the buzzer GPIO |
+| `esp_err_t buzzer_tone_start(uint16_t freq_hz)` | Starts a continuous tone; non-blocking, no log on success, safe from an `esp_timer` callback. `0` silences the buzzer |
+| `esp_err_t buzzer_tone_stop(void)` | Silences the buzzer; non-blocking, no log on success |
 
-### Data Structures
+`buzzer_config_t`:
 
-#### `buzzer_config_t`
-
-```c
-// hardware/common/drivers/buzzer/buzzer_config.h
-typedef struct {
-    bool output_invert;       // true → GPIO is inverted (active-low buzzer)
-    gpio_num_t gpio_num;      // GPIO pin driving the buzzer
-    int timer_idx;            // LEDC timer index (0–3)
-    int channel_idx;          // LEDC channel index (0–7)
-    uint16_t freq_hz;         // Default/initial PWM frequency in Hz
-    uint8_t resolution_bits;  // PWM resolution (e.g. 8 = 256 levels)
-} buzzer_config_t;
-```
-
-#### `buzzer_tone_t`
-
-```c
-// hardware/common/drivers/buzzer/buzzer_tone.h
-typedef struct {
-    uint16_t freq_hz;         // Frequency in Hz (0 = silence)
-    uint32_t duration_ms;     // Duration in milliseconds
-} buzzer_tone_t;
-```
-
-Setting `freq_hz` to **0** in either `buzzer_bip` or a tone entry causes `buzzer_bip` to emit silence (LEDC duty set to 0) for the given duration, which is useful for gaps between notes.
-
-### Public API
-
-```c
-// Configure the driver (must be called once, before bip/play)
-esp_err_t buzzer_configure(const buzzer_config_t *config);
-
-// Play a single tone — BLOCKING (caller's task is delayed for duration_ms)
-esp_err_t buzzer_bip(uint16_t freq_hz, uint32_t duration_ms);
-
-// Play a sequence of tones — NON-BLOCKING (spawns buzzer_play_task)
-esp_err_t buzzer_play(const buzzer_tone_t *tones, uint32_t count);
-```
-
-### Internal State
-
-The driver maintains a small set of file-scoped statics, all protected by a FreeRTOS mutex:
-
-| Variable | Type | Role |
-|---|---|---|
-| `buzzer_config` | `buzzer_config_t` | Working copy of configuration |
-| `_is_initialized` | `bool` | Guards against double-init and premature calls |
-| `_buzzer_mutex` | `SemaphoreHandle_t` | Serializes access to LEDC registers and task handle |
-| `_play_task_handle` | `TaskHandle_t` | Non-null while a sequence is playing; prevents concurrent sequences |
-
-### Initialization Sequence
-
-```mermaid
-sequenceDiagram
-    participant BSP as board_init()
-    participant DRV as buzzer.c
-    participant LEDC as ESP-IDF LEDC
-
-    BSP->>DRV: buzzer_configure(&buzzer_cfg)
-    DRV->>DRV: validate GPIO
-    DRV->>DRV: xSemaphoreCreateMutex()
-    DRV->>LEDC: ledc_timer_config()
-    DRV->>LEDC: ledc_channel_config()
-    DRV->>DRV: _is_initialized = true
-    DRV-->>BSP: ESP_OK
-```
-
-### Single-Tone Playback (`buzzer_bip`)
-
-`buzzer_bip` is **blocking** — it uses `vTaskDelay` to hold the caller for `duration_ms`. It must not be called from the LVGL task or any ISR.
-
-```mermaid
-flowchart LR
-    A([buzzer_bip called]) --> B{initialized?}
-    B -- No --> ERR1([ESP_ERR_INVALID_STATE])
-    B -- Yes --> C{freq_hz == 0?}
-    C -- Yes --> SIL[Set duty = 0\nReturn ESP_OK]
-    C -- No --> D["ledc_set_freq\nledc_set_duty 50%\nledc_update_duty"]
-    D --> E[vTaskDelay duration_ms]
-    E --> F[ledc_set_duty = 0\nledc_update_duty]
-    F --> OK([ESP_OK])
-```
-
-### Sequence Playback (`buzzer_play` + `buzzer_play_task`)
-
-`buzzer_play` copies the caller's tone array, stores the count in the first element's `duration_ms` field (a compact encoding to pass a single pointer to the task), and spawns `buzzer_play_task`. The call returns immediately.
-
-```mermaid
-sequenceDiagram
-    participant CALLER as Caller
-    participant PLAY as buzzer_play()
-    participant TASK as buzzer_play_task (FreeRTOS)
-    participant BIP as buzzer_bip()
-
-    CALLER->>PLAY: buzzer_play(tones, count)
-    PLAY->>PLAY: take mutex
-    PLAY->>PLAY: check _play_task_handle == NULL
-    PLAY->>PLAY: malloc (count+1) * sizeof(buzzer_tone_t)
-    PLAY->>PLAY: tones_copy[0].duration_ms = count
-    PLAY->>PLAY: memcpy tones into [1..count]
-    PLAY->>TASK: xTaskCreate(buzzer_play_task, stack=2048)
-    PLAY->>PLAY: give mutex
-    PLAY-->>CALLER: ESP_OK
-
-    loop for each tone i
-        TASK->>TASK: take mutex
-        TASK->>BIP: buzzer_bip(tones[i].freq_hz, duration_ms)
-        BIP-->>TASK: ESP_OK
-        TASK->>TASK: give mutex
-        TASK->>TASK: vTaskDelay(10 ms gap)
-    end
-
-    TASK->>TASK: free(tones_copy)
-    TASK->>TASK: _play_task_handle = NULL
-    TASK->>TASK: vTaskDelete(NULL)
-```
-
-The 10 ms inter-tone gap prevents clicks caused by abrupt frequency changes between consecutive LEDC reconfiguration calls.
+| Field | Meaning |
+|---|---|
+| `output_invert` | Invert the GPIO (active-low buzzer) |
+| `gpio_num` | Buzzer GPIO |
+| `timer_idx` / `channel_idx` | LEDC timer / channel |
+| `freq_hz` | Default PWM frequency |
+| `resolution_bits` | PWM resolution |
+| `duty_percent` | Tone duty cycle 1–50 % = **volume** (50 = loudest, lower = quieter and less supply current); 0 (field omitted) = 50 %, the previous behavior |
 
 ---
 
-## Layer 2 — Application Module
+## Layer 2 — Sound Module
 
 **Location:** `main/modules/buzzer/`
 
-| File | Purpose |
+| File | Role |
 |---|---|
-| `esp3d_buzzer.h` | `Buzzer` class declaration, `extern Buzzer esp3d_buzzer` |
-| `esp3d_buzzer.cpp` | Class implementation; compiled only when `ESP3D_BUZZER_FEATURE == 1` |
-| `esp3d_notes.h` | Musical note frequency macros (C4–C6) |
+| `esp3d_sound.h` | Public API: `ESP3DSoundEvent`, `ESP3DSound`, `esp3d_sound` |
+| `esp3d_sound.cpp` | Engine: definitions, limits, priorities, `esp_timer` sequencer, mute stack, `/esp3dsound.ini` update |
+| `esp3d_sound_defaults.h` | **Generated** (gitignored) from `resources/sounds/sounds_default.ini`: compiled-in defaults + blob ID |
+| `esp3d_sound_backend.h` | Backend interface (internal) |
+| `esp3d_sound_backend_tone.cpp` | Tone backend (LEDC buzzer driver) |
 
-### `Buzzer` Class
+### Events
 
-```cpp
-class Buzzer final {
- public:
-  Buzzer();
-  ~Buzzer();
-  bool begin();                               // Read NVS → _enabled; return true always
-  void end();                                 // _enabled = false
-  bool enabled(bool fromSettings = false);    // Query (optionally re-read NVS)
-  void enable(bool enable = true,             // Toggle; toSetting → write NVS
-              bool toSetting = false);
-  esp_err_t bip(uint16_t freq_hz,            // Guard + buzzer_bip()
-                uint32_t duration_ms);
-  esp_err_t play(const buzzer_tone_t *tones, // Guard + buzzer_play()
-                 uint32_t count);
- private:
-  bool _enabled;
-};
+`selection`, `forward`, `backward`, `active_item`, `back`, `response_no`, `error`, `lock`, `wakeup`, `success`, `startup`, `unlock` (`ESP3DSoundEvent`, in storage order — new events are always appended).
 
-extern Buzzer esp3d_buzzer;  // Global singleton
-```
+### `ESP3DSound` API
 
-### Lifecycle
+| Method | Description |
+|---|---|
+| `begin()` / `end()` | Start (idempotent, also reloads the enabled state from settings) / stop |
+| `reloadDefinitions()` | Point each event to its slot in the mapped `ui_resources` blob, or keep the compiled default |
+| `enabled(fromSettings)` / `enable(on, toSettings)` | Global on / off (`esp3d_buzzer_on` setting) |
+| `play(event)` | Non-blocking, any task, best effort: dropped when disabled or when a higher-priority sound is playing |
+| `playTone(freq_hz, duration_ms)` | Raw tone for `[ESP250]`: 100–5000 Hz, 1–3000 ms; `ESP_ERR_INVALID_STATE` when disabled or busy, `ESP_ERR_INVALID_ARG` when out of range |
+| `stop()` | Stop the current sound |
+| `muteAndSave()` / `restoreMute()` / `resetMute()` | Counted mute stack (tool change, probe…); does not touch the setting |
 
-```mermaid
-stateDiagram-v2
-    [*] --> Constructed : "Buzzer()"
-    Constructed --> Ended : "end() called in ctor"
-    Ended --> Started : "begin()"
-    Started --> Ended : "end()"
-    Started --> Started : "bip() / play()"
-    Started --> Muted : enable(false)
-    Muted --> Started : enable(true)
-```
+### Engine
 
-### Settings Persistence
+One static one-shot `esp_timer` sequences the notes: no task, no queue, no heap allocation at play time. `play()` stores the event as pending under a spinlock and fires the timer; the timer callback (esp_timer task, Core 0) starts / stops notes through the backend outside the spinlock, with a 10 ms gap between notes. The hardware is only touched from the callback, so there is no concurrent LEDC access. The callback shares the esp_timer task with the LVGL tick timer: no LVGL call, no blocking call, no log on the normal path.
 
-`Buzzer::enabled()` and `Buzzer::enable()` both interact with `esp3dXsettings` (see [Core Platform & Application Services](Core_Platform_and_Infrastructure.md)):
+**Priority** — a new sound preempts the current one if its priority is ≥ the current one, otherwise it is dropped: 0 = `forward` / `backward`; 1 = `selection`, `back`, `active_item`, `response_no`; 2 = `error`, `lock`, `unlock`, `wakeup`, `success`, `startup`, raw tone. An error is never cut by an encoder click, and fast encoder turns restart the click instead of piling up.
 
-| Operation | Settings key | Direction |
-|---|---|---|
-| `begin()` | `esp3d_buzzer_on` | Read (NVS → `_enabled`) |
-| `enabled(true)` | `esp3d_buzzer_on` | Read (NVS → `_enabled`) |
-| `enable(val, true)` | `esp3d_buzzer_on` | Write (`_enabled` → NVS) |
-
-### Enable/Disable Guard
-
-Both `bip()` and `play()` return `ESP_ERR_INVALID_STATE` immediately when `_enabled == false`, so callers need no special handling — a silenced buzzer is transparent to all call sites.
+**Limits** (applied at play time) — max notes / total duration per event class, from 1 note / 40 ms (`forward`, `backward`) to 16 notes / 3000 ms (`startup`); frequencies outside 100–5000 Hz play as rests. Full table: [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) "Limits".
 
 ---
 
-## Musical Note Constants
+## Definitions and Customization
 
-**File:** `main/modules/buzzer/esp3d_notes.h`
+Single source of the default sounds: `resources/sounds/sounds_default.ini`. `generate_resources.py` (with `tools/build_scripts/sound_defs.py`) derives from it both the `sounds` blob of the `ui_resources` partition and the compiled-in fallback header.
 
-Provides human-readable frequency macros for composing tone sequences without magic numbers.
+- Early boot: `esp3d_sound.begin()` uses the compiled defaults (partition not mapped yet).
+- `UIManager::initialize()` calls `reloadDefinitions()` right after `esp3d_resources_init()`: events then read the mapped blob (no copy); an absent, invalid or older blob (fewer events) keeps the compiled defaults.
 
-| Macro | Frequency (Hz) | Note |
-|---|---|---|
-| `NOTE_C4` | 262 | Middle C |
-| `NOTE_D4` | 294 | D4 |
-| `NOTE_E4` | 330 | E4 |
-| `NOTE_F4` | 349 | F4 |
-| `NOTE_G4` | 392 | G4 |
-| `NOTE_A4` | 440 | Concert A |
-| `NOTE_B4` | 494 | B4 |
-| `NOTE_C5` | 523 | C5 |
-| `NOTE_D5` | 587 | D5 |
-| `NOTE_E5` | 659 | E5 |
-| `NOTE_F5` | 698 | F5 |
-| `NOTE_G5` | 784 | G5 |
-| `NOTE_A5` | 880 | A5 |
-| `NOTE_B5` | 988 | B5 |
-| `NOTE_C6` | 1047 | C6 |
+Customization paths (same ini format, partial files allowed):
 
-**Example usage:**
+| Path | How |
+|---|---|
+| SD card `/esp3dsound.ini` | Applied at boot by the update service (`ESP3DUpdateType::sounds`): merged into the current definitions, blob rewritten, file renamed `.ok` / `.bad`, reboot. A syntax error rejects the whole file |
+| Board overlay | `boards/<board>/resources/sounds/esp3dsound.ini`, merged at build time |
+| Rebuild | Edit `sounds_default.ini` and rebuild `ui_resources` |
+| SD kit (`ui_resources_kit`) | An `esp3dsound.ini` in the overrides folder is baked into the rebuilt `ui_resources.bin` |
 
-```c
-const buzzer_tone_t startup_melody[] = {
-    { NOTE_C5, 150 },
-    { NOTE_E5, 150 },
-    { NOTE_G5, 300 },
-};
-esp3d_buzzer.play(startup_melody, 3);
+Format (one section per event, `notes = freq:duration_ms, …`, note names `C3`..`B8` with optional `#`, `0` = rest, `off` mutes the event):
+
+```ini
+[error]
+notes = 100:200
+[forward]
+notes = off
 ```
+
+User guide: `docs/user documentation/ui_resources_customization.md`; example: `docs/ui_resources/esp3dsound.ini.example`.
+
+---
+
+## UI Integration
+
+`main/display/esp3d_ui.h` maps the UI macros to events (empty when the feature is off): `ESP3D_SELECTION_BEEP` → `selection`, `ESP3D_MOVEMENT_FORWARD_BEEP` / `_BACKWARD_BEEP` → `forward` / `backward`, `ESP3D_ACTIVE_ITEM_BEEP`, `ESP3D_BACK_BEEP`, `ESP3D_RESPONSE_NO_BEEP`, `ESP3D_ERROR_BEEP`, `ESP3D_LOCK_BEEP`, `ESP3D_UNLOCK_BEEP`, `ESP3D_WAKEUP_SOUND`, `ESP3D_SUCCESS_SOUND`, `ESP3D_STARTING_SOUND`; `ESP3D_SAVE_SOUND_STATE_AND_DISABLE` / `ESP3D_RESTORE_SOUND_STATE` → `muteAndSave()` / `restoreMute()`. See [ui_core.md](ui_core.md) §3.7.
 
 ---
 
@@ -309,66 +156,23 @@ esp3d_buzzer.play(startup_melody, 3);
 
 **File:** `boards/pibot_pendant_v1_0/components/bsp/buzzer_def.h`
 
-Each board that supports a buzzer defines a static `buzzer_cfg` instance derived from board-specific constants in `board_config.h`:
-
 ```c
 buzzer_config_t buzzer_cfg = {
-    .output_invert    = !BUZZER_ACTIVE_HIGH_FLAG,
-    .gpio_num         = BUZZER_PIN,
-    .timer_idx        = BUZZER_PWM_TIMER_IDX,
-    .channel_idx      = BUZZER_PWM_CHANNEL_IDX,
-    .freq_hz          = BUZZER_PWM_FREQ_HZ,
-    .resolution_bits  = BUZZER_PWM_RESOLUTION_BITS,
+    .output_invert   = !BUZZER_ACTIVE_HIGH_FLAG, // Invert if not active-high
+    .gpio_num        = BUZZER_PIN,
+    .timer_idx       = BUZZER_PWM_TIMER_IDX,
+    .channel_idx     = BUZZER_PWM_CHANNEL_IDX,
+    .freq_hz         = BUZZER_PWM_FREQ_HZ,
+    .resolution_bits = BUZZER_PWM_RESOLUTION_BITS,
+    .duty_percent    = BUZZER_PWM_DUTY_PERCENT,
 };
 ```
 
-This configuration is passed to `buzzer_configure()` inside `board_init()`, gated by `#if ESP3D_BUZZER_FEATURE`:
-
-```c
-// boards/pibot_pendant_v1_0/components/bsp/board_init.c
-#if ESP3D_BUZZER_FEATURE
-    ret = buzzer_configure(&buzzer_cfg);
-    if (ret != ESP_OK) {
-        esp3d_log_e("Buzzer initialization failed");
-        return ret;
-    }
-#endif
-```
+`board_init()` passes it to `buzzer_configure()` when `ESP3D_BUZZER_FEATURE` is set. PiBot: `BUZZER_PWM_DUTY_PERCENT` = 15 (lowered because SC8002B current peaks on fast repeated key beeps are suspected of causing BROWNOUT resets, 2026-11-01, not yet confirmed on hardware). The volume is fixed at build time: there is no user volume setting.
 
 The `output_invert` field handles both active-high and active-low buzzers without changing driver logic: `!BUZZER_ACTIVE_HIGH_FLAG` inverts the GPIO signal for active-low hardware, keeping the drive waveform correct in either polarity.
 
 Boards without a physical buzzer either leave `ESP3D_BUZZER_FEATURE` OFF in their CMakeLists, or define `BUZZER_PIN` as `GPIO_NUM_NC`. In the latter case the driver's `GPIO_IS_VALID_OUTPUT_GPIO` check returns `ESP_ERR_INVALID_ARG` at configure time.
-
----
-
-## UI Sound-State Integration
-
-**File:** `main/display/esp3d_ui.cpp`
-
-The UI manager includes a reference-counted sound locking mechanism to temporarily silence the buzzer during screen transitions or modal dialogs, then restore the previous state when the transition completes.
-
-```mermaid
-sequenceDiagram
-    participant UI as UIManager
-    participant BZ as esp3d_buzzer
-
-    Note over UI: Screen transition begins
-    UI->>BZ: enabled() → save is_sound_enabled
-    UI->>BZ: enable(false)
-    Note over UI: Transition / modal active
-    Note over UI: Transition complete
-    UI->>BZ: enable(is_sound_enabled)
-```
-
-### Functions
-
-| Function | Signature | Behaviour |
-|---|---|---|
-| `saveSoundStateAndDisable` | `uint saveSoundStateAndDisable()` | Saves `_enabled` on first call (re-entrant via counter), disables buzzer, returns current lock depth |
-| `restoreSoundState` | `uint restoreSoundState()` | Decrements counter; restores the saved state only when count reaches 0 |
-| `resetSoundStateLockerCount` | `void resetSoundStateLockerCount()` | Emergency reset of the reference counter (e.g., after a screen teardown without a paired restore) |
-
-The reference-counting design allows nested callers — for example, a modal opened during an ongoing screen transition — to each independently save and restore sound state, without the inner caller clobbering the outer caller's saved value.
 
 ---
 
@@ -412,105 +216,21 @@ These functions provide auditory confirmation of button-triggered factory-reset 
 ```mermaid
 graph LR
     A["Bootloader\ngpio_ll_set_level\nNo RTOS, no heap"] --> B["Factory App\nGPIO toggle + esp_rom_delay_us\nNo LEDC, no tasks"]
-    B --> C["Main Firmware\nLEDC PWM + FreeRTOS\nFull driver + C++ wrapper"]
+    B --> C["Main Firmware\nLEDC PWM + esp_timer sequencer\nsound module"]
 ```
 
-Each context uses a progressively richer mechanism matched to what the runtime environment provides.
-
----
-
-## Data Flow
-
-```mermaid
-flowchart TD
-    CALLER["Application code\nscreen handler, UI event, etc."]
-
-    subgraph APP["Application Module"]
-        BZ_PLAY["esp3d_buzzer.play(tones, n)"]
-        BZ_BIP["esp3d_buzzer.bip(freq, ms)"]
-        GUARD{"_enabled?"}
-    end
-
-    subgraph DRV["Hardware Driver"]
-        PLAY["buzzer_play()"]
-        BIP["buzzer_bip()"]
-        TASK["buzzer_play_task\nFreeRTOS, priority IDLE+1"]
-        MUTEX["_buzzer_mutex"]
-        LEDC["LEDC peripheral"]
-    end
-
-    CALLER --> BZ_PLAY
-    CALLER --> BZ_BIP
-    BZ_PLAY --> GUARD
-    BZ_BIP --> GUARD
-    GUARD -- "disabled" --> RET(["ESP_ERR_INVALID_STATE"])
-    GUARD -- "enabled" --> PLAY
-    GUARD -- "enabled" --> BIP
-    PLAY --> MUTEX --> TASK --> BIP
-    BIP --> LEDC
-```
-
----
-
-## FreeRTOS Task Model
-
-The `buzzer_play_task` is the only FreeRTOS task created by the buzzer module at runtime.
-
-| Property | Value |
-|---|---|
-| Task name | `"buzzer_play"` |
-| Stack size | 2048 bytes |
-| Priority | `tskIDLE_PRIORITY + 1` |
-| Core affinity | Not pinned (scheduler decides) |
-| Lifetime | Self-deletes after the last tone completes |
-| Concurrency guard | Only one task may exist at a time; `buzzer_play()` returns `ESP_ERR_INVALID_STATE` if `_play_task_handle != NULL` |
-
-**Memory:** The task receives a heap-allocated copy of the tone array of size `(count + 1) * sizeof(buzzer_tone_t)` and calls `free()` on it before `vTaskDelete(NULL)`. On allocation failure, `buzzer_play()` returns `ESP_ERR_NO_MEM` and no task is created.
-
-> ⚠️ **ESP32 memory constraint:** A 2048-byte stack allocation must succeed under worst-case heap fragmentation. See `docs/guides/esp32_memory_constraints.md` for guidance. The driver does not fall back to synchronous playback if the allocation fails — the caller receives `ESP_ERR_NO_MEM`.
-
----
-
-## Error Handling
-
-| Error code | Source | Meaning |
-|---|---|---|
-| `ESP_ERR_INVALID_ARG` | `buzzer_configure` | `config == NULL` or invalid GPIO number |
-| `ESP_ERR_INVALID_STATE` | `buzzer_configure` | Driver already initialized |
-| `ESP_ERR_INVALID_STATE` | `buzzer_bip` / `buzzer_play` | Driver not yet initialized |
-| `ESP_ERR_INVALID_STATE` | `buzzer_play` | A sequence is already in progress |
-| `ESP_ERR_INVALID_STATE` | `Buzzer::bip` / `Buzzer::play` | Buzzer disabled (`_enabled == false`) |
-| `ESP_ERR_NO_MEM` | `buzzer_configure` | Mutex creation failed |
-| `ESP_ERR_NO_MEM` | `buzzer_play` | `malloc` for tone copy failed, or `xTaskCreate` failed |
-| `ESP_ERR_TIMEOUT` | `buzzer_play` | Failed to acquire mutex (should not occur with `portMAX_DELAY`) |
-
-All LEDC API errors surfaced inside `buzzer_bip` are propagated transparently to the caller.
+The Factory apps keep their own `buzzer.c` copies, independent of the main firmware driver.
 
 ---
 
 ## Build Configuration
 
-The main firmware buzzer stack is entirely controlled by a compile-time feature flag:
-
 ```cmake
 # CMakeLists.txt
-option(ESP3D_BUZZER_FEATURE "Enable buzzer support" OFF)
+OPTION(BUZZER_SERVICE "Buzzer service" OFF)
 ```
 
-This flag is converted to a C/C++ preprocessor define by `cmake/features.cmake`:
-
-```c
-// Resulting define when the option is ON:
-#define ESP3D_BUZZER_FEATURE 1
-```
-
-`esp3d_buzzer.cpp` is compiled only when `ESP3D_BUZZER_FEATURE == 1`. Without this flag:
-
-- The `Buzzer` class and global `esp3d_buzzer` object do not exist in the build.
-- `board_init()` skips the `buzzer_configure()` call entirely.
-- No LEDC timer or channel is allocated, and no FreeRTOS mutex is created.
-
-Boards that have no physical buzzer should leave the feature OFF in their `CMakeLists.txt` to avoid consuming LEDC resources.
+`cmake/features.cmake` turns it into `-DESP3D_BUZZER_FEATURE=1`. Without it, the sound module is not built, the UI macros are empty, `board_init()` skips `buzzer_configure()` and no LEDC timer or channel is allocated.
 
 ---
 
@@ -518,8 +238,10 @@ Boards that have no physical buzzer should leave the feature OFF in their `CMake
 
 | Module | Relationship |
 |---|---|
-| [bsp_board_initialization](bsp_board_initialization.md) | `board_init()` calls `buzzer_configure()` with the board-specific `buzzer_cfg` at startup |
-| [bsp_buzzer](bsp_buzzer.md) | BSP sub-module grouping the hardware driver files and the `Buzzer` class header |
-| [Core Platform & Application Services](Core_Platform_and_Infrastructure.md) | `esp3d_settings` provides NVS read/write for the `esp3d_buzzer_on` persistent key |
-| [UI Framework & Generic Screens](UI_Framework_and_Screens.md) | `UIManager` (`saveSoundStateAndDisable` / `restoreSoundState`) temporarily mutes the buzzer during screen transitions |
-| [Factory Application & Bootloader](factory_app.md) | Standalone bit-banged and GPIO-LL buzzer implementations used exclusively during factory testing and custom bootloader hooks — independent of this module |
+| [bsp_board_initialization](bsp_board_initialization.md) | `board_init()` calls `buzzer_configure()` with the board-specific `buzzer_cfg` |
+| [bsp_buzzer](bsp_buzzer.md) | BSP view of the driver |
+| [ui_core](ui_core.md) | UI sound macros, `reloadDefinitions()` call in `UIManager::initialize()` |
+| [esp3d_commands](esp3d_commands.md) | `[ESP250]` raw tone, `[ESP910]` enable / disable |
+| [update_service](update_service.md) | `/esp3dsound.ini` SD update (`ESP3DUpdateType::sounds`) |
+| [tools_resource_generation](tools_resource_generation.md) | `sounds` blob generation |
+| [factory_app](factory_app.md) | Standalone buzzer implementations of the factory apps and the custom bootloader |

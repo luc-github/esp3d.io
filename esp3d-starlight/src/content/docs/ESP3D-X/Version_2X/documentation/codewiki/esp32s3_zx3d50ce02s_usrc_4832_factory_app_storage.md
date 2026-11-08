@@ -139,14 +139,14 @@ Unmounts the FAT VFS and clears the `sdmmc_card_t` handle.
 stateDiagram-v2
     [*] --> Uninitialised : power-on\n(card=NULL, spi_bus_inited=false)
 
-    Uninitialised --> BusReady : "sdcard_mount()\nspi_bus_initialize() OK\nspi_bus_inited=true"
-    BusReady --> Mounted : "esp_vfs_fat_sdspi_mount() OK\ncard != NULL"
-    Mounted --> Mounted : "sdcard_mount() called again\nearly return ESP_OK, no-op"
-    Mounted --> BusReady : "sdcard_unmount()\ncard=NULL, bus kept alive"
-    BusReady --> Mounted : "sdcard_mount()\nskips spi_bus_initialize()\ncard != NULL"
+    Uninitialised --> BusReady : sdcard_mount()\nspi_bus_initialize() OK\nspi_bus_inited=true
+    BusReady --> Mounted : esp_vfs_fat_sdspi_mount() OK\ncard != NULL
+    Mounted --> Mounted : sdcard_mount() called again\nearly return ESP_OK, no-op
+    Mounted --> BusReady : sdcard_unmount()\ncard=NULL, bus kept alive
+    BusReady --> Mounted : sdcard_mount()\nskips spi_bus_initialize()\ncard != NULL
 
-    Uninitialised --> Uninitialised : "sdcard_mount() fails\nbus init error"
-    BusReady --> BusReady : "sdcard_mount() fails\ncard absent or FS error"
+    Uninitialised --> Uninitialised : sdcard_mount() fails\nbus init error
+    BusReady --> BusReady : sdcard_mount() fails\ncard absent or FS error
 ```
 
 ---
@@ -165,12 +165,12 @@ sequenceDiagram
 
     MAIN->>STORAGE: sdcard_mount()
     STORAGE->>VFS: spi_bus_initialize() [first call only]
-    STORAGE->>VFS: esp_vfs_fat_sdspi_mount('/sdcard', ...)
+    STORAGE->>VFS: esp_vfs_fat_sdspi_mount("/sdcard", ...)
     VFS->>SD: SPI - card init + FAT parse
     VFS-->>STORAGE: ESP_OK
     STORAGE-->>MAIN: ESP_OK
 
-    MAIN->>VFS: fopen('/sdcard/esp3dfw.bin', 'rb')
+    MAIN->>VFS: fopen("/sdcard/esp3dfw.bin", "rb")
     loop read 1 KB chunks
         MAIN->>VFS: fread(buf, 1, 1024, fw_file)
         VFS->>SD: SPI read
@@ -180,10 +180,10 @@ sequenceDiagram
         MAIN->>MAIN: draw_progress(percent)
     end
     MAIN->>VFS: fclose(fw_file)
-    MAIN->>VFS: rename('esp3dfw.bin', 'esp3dfw.ok')
+    MAIN->>VFS: rename("esp3dfw.bin", "esp3dfw.ok")
 
     MAIN->>STORAGE: sdcard_unmount()
-    STORAGE->>VFS: esp_vfs_fat_sdcard_unmount('/sdcard', card)
+    STORAGE->>VFS: esp_vfs_fat_sdcard_unmount("/sdcard", card)
     Note over STORAGE: SPI bus stays alive (shared with TFT)
     STORAGE-->>MAIN: void
     MAIN->>MAIN: esp_restart()
@@ -201,11 +201,11 @@ sequenceDiagram
     STORAGE-->>MAIN: ESP_OK or error
 
     alt mount succeeded
-        MAIN->>VFS: fopen('/sdcard/esp3dfw.bin', 'rb')
+        MAIN->>VFS: fopen("/sdcard/esp3dfw.bin", "rb")
         VFS-->>MAIN: FILE* or NULL
         Note over MAIN: sd_has_fw = (f != NULL)
 
-        MAIN->>VFS: fopen('/sdcard/ui_resources.bin', 'rb')
+        MAIN->>VFS: fopen("/sdcard/ui_resources.bin", "rb")
         VFS-->>MAIN: FILE* or NULL
         Note over MAIN: sd_has_res = (f != NULL)
 
@@ -227,8 +227,8 @@ sequenceDiagram
     MAIN->>STORAGE: sdcard_mount()
     STORAGE-->>MAIN: ESP_OK
 
-    MAIN->>GFX: gfx_snapshot_begin('/sdcard/snapNNN.raw')
-    GFX->>VFS: fopen(..., 'wb')
+    MAIN->>GFX: gfx_snapshot_begin("/sdcard/snapNNN.raw")
+    GFX->>VFS: fopen(..., "wb")
 
     MAIN->>GFX: draw_menu() / draw_flashing_screen()
     Note over GFX: Every gfx_flush() also writes pixels to the open .raw file

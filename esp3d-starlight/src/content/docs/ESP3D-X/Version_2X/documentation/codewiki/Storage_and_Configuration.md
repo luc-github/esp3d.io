@@ -174,12 +174,12 @@ graph TD
 - `main/core/includes/esp3d_settings.h` — NVS settings read by update service and sensor module
 - `main/modules/values/esp3d_values.h` — Observable system used for update-progress feedback to LVGL
 
-## Modules complementaires
+## Related modules
 
 - [sensors](sensors.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)
 - [update_ota.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/update_ota.md)

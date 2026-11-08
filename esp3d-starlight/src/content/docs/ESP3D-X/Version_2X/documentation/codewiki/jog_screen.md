@@ -111,14 +111,16 @@ graph TD
 | Element | LVGL object | Description |
 |---|---|---|
 | Axis chip | `btnAxe` + `axe_label` | Shows current axis letter (X/Y/Z/A/B/C) or lock icon; tappable to cycle axis (touch-only) or cycle extended axes (hardware switch + >4 axes) |
-| Position button | `position_btn` | Contains WPos big label and MPos small label; is also the `jog` panel item |
+| Position button | `position_btn` | Contains WPos big label and MPos small label; is also the `jog` panel item. a14: unit badge (`mm` / `in` of the reported positions, degrees for a rotary axis) top right and active WCS badge (`G54`…, `---` while unknown) bottom right; the button is widened for the badges and slides while the custom edit button is shown |
 | Step button | `step_btn` | Cycles through preset step sizes + Custom slot; is the `step` panel item |
 | Feedrate button | `feedrate_btn` | Cycles through preset feedrates + Custom slot; is the `feedrate` panel item |
 | Planner bar | `planner_progress_bar` | Colour-coded bar showing free planner buffer (green/yellow/red) |
 | Pin indicators | `pins_labels[0..5]` | Square chips for X/Y/Z (linear row) and A/B/C (rotary row); hidden unless that pin is active |
 | Home button | `home_btn` | Homes the current single axis (`$H{axis}`); hidden when single-axis homing is disabled |
 | Home All button | `home_all_btn` | Homes all axes (`$H`); hidden when no axis has a homing cycle |
-| Zero button | `zero_btn` | Zeroes WPos for the current axis (`G92 {axis}0`) |
+| Zero button | `zero_btn` | Zeroes WPos for the current axis with `G10 L20 P0 {axis}0` (a14, was `G92`): the zero is set in the active WCS and stored by the controller; `G92` is a temporary offset added to every WCS, lost at power off on grbl. Same as the probe screen, FluidDial and ESP3D-WebUI |
+| WCS button (a14) | — | Each press activates the next work coordinate system (G54 → G59 → G54), sent at once like Home / Zero. Its text is the WCS the next press sends; disabled unless idle, connected, unlocked and no job running (`gcStateScreen::canChangeModalState()`); a WCS sent but not yet reported by `[GC:]` lets a fast second press continue from it |
+| Stop Jog button (a14) | — | Replaces Home / Home All / WCS / Zero while the machine state is Jog or Home (shown even when locked). In Jog: purge the queued jog lines, then a single realtime `0x85`. In Home: soft reset (homing ignores jog cancel and feed hold), same sequence as the status screen STOP; the icon is then a stop |
 | Edit indicator | `edit_btn` | Small edit symbol; appears above Step or Feedrate when on the Custom slot in editing mode; tapping or pressing OK launches the numeric input |
 | Virtual buttons | `VirtualButtonsComponent` | 3 buttons whose meaning changes with `JogUIMode` |
 
@@ -130,7 +132,7 @@ The centre virtual button (Button 1) cycles through three modes on each release.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> NAVIGATION : "create()"
+    [*] --> NAVIGATION : create()
 
     NAVIGATION --> JOG_SEQUENTIAL : Button 1 released\nor OK pressed on jog item
     JOG_SEQUENTIAL --> JOG_CONTINUOUS : Button 1 released
@@ -213,7 +215,7 @@ struct AxisValues {
 | B | `esp3d_b_jog_steps` | `esp3d_b_jog_feedrates` | `esp3d_b_jog_step_idx` | `esp3d_b_jog_feedrate_idx` |
 | C | `esp3d_c_jog_steps` | `esp3d_c_jog_feedrates` | `esp3d_c_jog_step_idx` | `esp3d_c_jog_feedrate_idx` |
 
-Preset strings are semicolon-separated (e.g. `"0.01;0.1;1;10;50"`). The selected index byte is persisted to NVS on every encoder step. Indices are validated at load time and reset to 0 if out of bounds, handling preset list changes across firmware upgrades cleanly. The `axis_values_map` is not cleared across screen transitions unless `axis_count` changes, preserving user-selected indices when navigating back to the jog screen.
+Preset strings are semicolon-separated. Since a14 the linear axes lists hold one section per work unit (`"mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4"`), and the screen uses the section of the active jog unit as is, with no conversion (see [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md)); rotary axes use a plain list in degrees. The lists are reloaded when the jog unit changes (indices restored from their saved settings, then clamped). The selected index byte is persisted to NVS on every encoder step. Indices are validated at load time and reset to 0 if out of bounds, handling preset list changes across firmware upgrades cleanly. The `axis_values_map` is not cleared across screen transitions unless `axis_count` changes, preserving user-selected indices when navigating back to the jog screen.
 
 ### Custom Slot
 
@@ -224,7 +226,7 @@ The cycler includes one extra slot past the presets (index == `step_values.size(
 - The typed value is stored in `custom_step_value` / `custom_feedrate_value` — **session-only, never written to NVS**.
 - If no value has been typed yet, the first preset is used as the actual jog value so the machine never receives an empty command string.
 
-Units are resolved from `ESP3DValuesIndex::current_unit` (G20 = inches, G21 = mm) for linear axes. Rotary axes always use degrees/degrees-per-minute regardless of the work unit.
+**Jog unit (a14):** for linear axes, the work unit G20/G21 (`current_unit`), or the report unit (`$13` / `report_inches`, `report_unit`) when `esp3d_jog_position_unit` is on (read at each screen creation; the settings screen recreates the jog screen on return). Rotary axes always use degrees / degrees per minute. A change of the work unit (or of the report unit in position-unit mode) reloads the lists and labels, so the displayed unit always matches what the firmware applies (a 25.4× mistake otherwise).
 
 ---
 
@@ -234,8 +236,10 @@ Units are resolved from `ESP3DValuesIndex::current_unit` (G20 = inches, G21 = mm
 
 Builds and sends:
 ```
-$J=G91{axis}{sign}{step}F{feedrate}
+$J=G91[unit]{axis}{sign}{step}F{feedrate}
 ```
+
+`[unit]` (`jogUnitWord()`, non-modal inside a `$J`): rotary axis → always `G21` (degrees are never scaled, while a modal G20 could scale them on a firmware treating every axis as linear); linear axis → none in classic mode (the modal G20/G21 applies), the report unit word in position-unit mode.
 
 Before sending, the planner buffer (`ESP3DValuesIndex::buffer_blocks`) is compared against `ESP3D_PLANNER_BUFFER_SIZE_THRESHOLD = 5`. If available blocks are at or below this threshold the command is silently dropped to avoid overflowing the firmware's motion planner.
 
@@ -350,12 +354,26 @@ Visibility is evaluated on every `updateAxisDisplay()` call using three helpers 
 
 Button layout adapts dynamically to the visible combination:
 
-| Visible buttons | Layout |
-|---|---|
-| Home + HomeAll + Zero | Left / Centre / Right |
-| HomeAll + Zero | Left / Right |
-| Home + Zero | Left / Right |
-| Zero only | Centre |
+Since a14 the bottom row holds 1 to 4 buttons, left to right Home, Home All, WCS, Zero (Zero keeps its right slot): 1 = centre, 2 = left / right, 3 = left / centre / right, 4 = the free width split in 5 equal gaps (edges included: the slot margins do not leave room for 4 buttons on a 240 px wide area). The button size is defined per resolution where the default does not fit 4 buttons (`res_320_240`: 45 px). `updateBottomButtons()` has its own change detection, so it is called on every update that can change them: the homing capabilities (`$/axes/*/homing/*` arrive seconds after connection, possibly after the screen was built) and the machine state. While jogging or homing only Stop Jog is shown (centred).
+
+---
+
+## Handwheel Jog (a14)
+
+Hardware encoder rotated while the jog item is active ([handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)):
+
+- The LVGL encoder events are only the **permission gate** (`handwheelOnGateEvent`): screen awake, jog item active, mode allows it. The detents actually moved are read from the encoder driver (absolute position sampled every 10 ms, nothing lost, see [physical_input.md](physical_input.md)).
+- **Sensitivity 0** (classic, `esp3d_jog_wheel_sensitivity`, read at screen entry): one `$J` per batch, distance = detents × step, at the selected feedrate. Every detent is kept even when the machine cannot keep up, and stopping the wheel cancels nothing: 1 detent = 1 full step.
+- **Sensitivity 1–100:** the feedrate follows the wheel (wheel speed × step, capped at the selected feedrate); above a speed threshold (log-interpolated between sensitivity 1 and 100, with hysteresis and confirmation; calibrated 2026-10-19: slow 10–20, normal 20–80, fast 290–700 detents/s) a detent is worth the next step of the axis list; the distance is capped to what the machine can follow (estimated backlog) and detents beyond are dropped. Nothing is left queued, so stopping the wheel stops the axis without a jog cancel.
+- **Reversal** (any sensitivity): jog cancel `0x85` + purge of the queued jog lines, then the opposite batch goes out on a later tick (the controller needs about 20 ms to process the cancel, `deferredJogSendCb`). A reversal is treated as an emergency reflex (field report 2026-10-14).
+- Detents that cannot be sent now (planner buffer full, cancel just sent) are kept and retried on the next tick while the gate is armed.
+
+## Other a14 Changes
+
+- **Planner bar:** the denominator (`planner_blocks`) is resynchronized on every update, since it may arrive after the screen was created; an unknown max shows the neutral select color instead of red.
+- Updates arriving right after `unsubscribe()` are ignored (same guard as `on_axis_count_update`).
+- The initial focus is restored with `setFocusedItem(id, true)` (no beep at creation).
+- The WCS badge is refreshed on each opening (grbl / grblHAL only report the parser state at connection; `$G` is re-sent when connected).
 
 ---
 
@@ -523,7 +541,7 @@ flowchart TD
 - [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md) — `ThemeStyles`, `applyButtonDefaultStyle`, and colour token constants used throughout this screen
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [jog_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/jog_screen.md)
 - [jog_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/jog_screen.md)

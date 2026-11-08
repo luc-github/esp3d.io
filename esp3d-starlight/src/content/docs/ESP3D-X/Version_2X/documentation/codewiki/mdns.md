@@ -14,9 +14,9 @@ The mDNS module (`ESP3DmDNS`) makes the pendant visible to other devices on the 
 
 ```mermaid
 graph TD
-    NW["ESP3DNetwork<br/>network.h"] -->|"begin()"| NS["ESP3DNetworkServices<br/>network_services.cpp"]
-    NS -->|"deferred begin()"| MDNS["ESP3DmDNS<br/>esp3d_mdns.cpp"]
-    NS -->|"deferred begin() - after mDNS"| SSDP["ESP3Dssdp<br/>ssdp.h"]
+    NW[ESP3DNetwork<br/>network.h] -->|"begin()"| NS[ESP3DNetworkServices<br/>network_services.cpp]
+    NS -->|"deferred begin()"| MDNS[ESP3DmDNS<br/>esp3d_mdns.cpp]
+    NS -->|"deferred begin() - after mDNS"| SSDP[ESP3Dssdp<br/>ssdp.h]
 
     MDNS -->|"mdns_init() / mdns_hostname_set()"| IDF_MDNS[ESP-IDF mdns component]
     MDNS -->|"registerAnnouncedServices()"| SVC_ESP3D["_esp3d._tcp"]
@@ -26,7 +26,7 @@ graph TD
     MDNS -->|"conditional"| SVC_WD["_webdav._tcp"]
     MDNS -->|"conditional"| SVC_TEL["_telnet._tcp"]
 
-    CMD["ESP Commands<br/>ESP120/121/130/131/160/190/401"] -->|"refreshAnnouncements()"| MDNS
+    CMD[ESP Commands<br/>ESP120/121/130/131/160/190/401] -->|"refreshAnnouncements()"| MDNS
 
     SCAN["servicesScan() / getRecord()"] -->|"mdns_query_ptr()"| IDF_MDNS
 
@@ -245,6 +245,9 @@ A record is absent when the feature is not compiled in, or when the NVS setting 
 | `time` | `"ntp"` / `"manual"` | `ESP3D_TIMESTAMP_FEATURE` (NVS) | `esp3d_use_internet_time` |
 | `sd` | `"SPI"` / `"SDIO"` | `ESP3D_SD_CARD_FEATURE` (compile-time via board config) | `esp3dSdConfig.interface_type` |
 | `usb` | `"enabled"` | `ESP3D_USB_SERIAL_FEATURE` (compile-time) | — |
+| `usb-cdc` (a14) | `"enabled"` | `ESP3D_USB_CDC_DEVICE_FEATURE` (compile-time) | — |
+
+> `usb-cdc` uses the same slot as `usb`: `USB_CDC_DEVICE_SERVICE` and `USB_SERIAL_SERVICE` are mutually exclusive (`cmake/sanity_check.cmake`), so the 21 built-in slots still hold.
 | `ssdp` | `"enabled"` | `ESP3D_SSDP_FEATURE` (compile-time) | — |
 
 > **`notification`**: absent when type is `none`. A missing record means no active notification channel — not that the feature is absent.
@@ -257,12 +260,12 @@ A record is absent when the feature is not compiled in, or when the NVS setting 
 
 ```mermaid
 flowchart TD
-    A[registerDeviceInfoService called] --> B["Stack-allocate value buffers<br/>flash_val fs_val log_val ..."]
+    A[registerDeviceInfoService called] --> B[Stack-allocate value buffers<br/>flash_val fs_val log_val ...]
     B --> C[Compute flash size via esp_flash_get_size]
     C --> D[Compute fs_val from flashFs]
     D --> E[Compute log_val from compile-time constants]
-    E --> F["Declare txt array - mdns_txt_item_t txt 21 + CUSTOM_MAX"]
-    F --> G["Fill fixed records<br/>name board fw ver target sdk flash auth log fs"]
+    E --> F[Declare txt array - mdns_txt_item_t txt 21 + CUSTOM_MAX]
+    F --> G[Fill fixed records<br/>name board fw ver target sdk flash auth log fs]
     G --> H{Feature guards}
     H -->|CONFIG_SPIRAM| I[append psram]
     H -->|ESP3D_NOTIFICATIONS_FEATURE| J[read NVS - append notification]
@@ -276,7 +279,7 @@ flowchart TD
     H -->|ESP3D_USB_SERIAL_FEATURE| R[append usb]
     H -->|ESP3D_SSDP_FEATURE| S[append ssdp]
     I & J & K & L & M & N & O & P & Q & R & S --> T{ESP3D_MDNS_CUSTOM_DEVICE_INFO_TXT defined?}
-    T -->|Yes| U["Merge custom records<br/>override existing keys or append new"]
+    T -->|Yes| U[Merge custom records<br/>override existing keys or append new]
     T -->|No| V[mdns_service_add _device-info._tcp with n records]
     U --> V
 ```
@@ -321,7 +324,7 @@ sequenceDiagram
     participant MDNS as ESP3DmDNS
     participant IDF as ESP-IDF mdns
 
-    Caller->>MDNS: servicesScan('_esp3d', '_tcp')
+    Caller->>MDNS: servicesScan("_esp3d", "_tcp")
     MDNS->>MDNS: freeServiceScan() - release previous results
     MDNS->>IDF: mdns_query_ptr(service, proto, 3000 ms, MAX_RESULTS)
     IDF-->>MDNS: mdns_result_t* list or NULL
@@ -413,6 +416,6 @@ timeline
 | `main/core/commands/esp120.cpp` … `esp401.cpp` | `refreshAnnouncements()` call sites after setting changes |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [mdns](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md)

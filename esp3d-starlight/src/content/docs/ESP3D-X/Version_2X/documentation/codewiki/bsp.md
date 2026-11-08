@@ -206,8 +206,8 @@ All touch `touch_read_cb` implementations share the same activity-manager wake-u
 stateDiagram-v2
     [*] --> Released
     Released --> FirstPress: touch_data.is_pressed\n(screen was idle)
-    FirstPress --> WakeUpConsumed: "activity_process_event() == false\n(was sleeping)"
-    FirstPress --> NormalPress: "activity_process_event() == true\n(already active)"
+    FirstPress --> WakeUpConsumed: activity_process_event() == false\n(was sleeping)
+    FirstPress --> NormalPress: activity_process_event() == true\n(already active)
     WakeUpConsumed --> Released: finger lifted\n(event suppressed to LVGL)
     NormalPress --> Released: finger lifted\n(event forwarded to LVGL)
     Released --> NormalPress: touch_data.is_pressed\n(screen already active)
@@ -259,5 +259,5 @@ The snapshot is considered complete when `captured_pixels >= expected_pixels`.
 - **[UI Framework](ui_core.md)** (`ESP3DXUi` / `tft_ui_task`): calls `get_lvgl_display()`, `get_lvgl_lock()`, and `get_touch_indev()` after `board_init()` completes to drive the LVGL event loop on Core 1.
 - **[Core Platform](esp3d_core.md)** (`esp3d_lvgl.cpp`): uses `lv_timer_pause_all()` / `lv_timer_resume_all()` and integrates the snapshot deinit hook.
 - **[Filesystem](filesystem.md)** (`ESP3DFlash`, `ESP3DSd`): calls `bsp_accessFs()` / `bsp_releaseFs()` on boards with pixel-clock / SPI-bus contention (RGB display + SD card).
-- **[Buzzer Application Module](esp3d_core.md)** (`esp3d_buzzer.h`): the application-level `Buzzer` class wraps the BSP buzzer driver in `hardware/common/drivers/buzzer/`.
+- **[Sound module](buzzer.md)** (`main/modules/buzzer/esp3d_sound.h`): the application-level `ESP3DSound` (`esp3d_sound`) drives the BSP buzzer driver in `hardware/common/drivers/buzzer/` through its tone backend.
 - **[Activity Manager](esp3d_core.md)**: initialized by `board_init()` and consulted on every touch or physical-input event to manage screen idle/wake state.

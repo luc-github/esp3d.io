@@ -116,7 +116,7 @@ sequenceDiagram
     participant L as LVGL Task (Core 1)
     participant CB as Screen Callback
 
-    T->>V: set_value(index, '1.234', Update)
+    T->>V: set_value(index, "1.234", Update)
     V->>Q: enqueue (or replace duplicate)
     loop every LVGL tick
         L->>V: handle()
@@ -169,7 +169,7 @@ sequenceDiagram
 | `docs/features/feature_resource_matrix.md` | Feature-flag compatibility matrix; mutual exclusion rules |
 | `cmake/sanity_check.cmake` | Build-time enforcement of feature flag constraints |
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
 - [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md)

@@ -103,7 +103,7 @@ sequenceDiagram
     BLE->>UI: root.after(0, _on_connected, addr)
 
     Radio-->>BLE: notification (CNC data)
-    BLE->>UI: root.after(0, _log, 'RX: ...', tag)
+    BLE->>UI: root.after(0, _log, "RX: ...", tag)
 
     UI->>BLE: _schedule(_do_write(data))
     BLE->>Radio: write_gatt_char(TX_CHAR_UUID, chunk 0-20 bytes)
@@ -174,7 +174,7 @@ sequenceDiagram
     loop Receive loop
         RX->>Port: ser.read(256) blocking 1 s timeout
         Port-->>RX: bytes from pendant
-        RX->>UI: root.after(0, _log, 'RX: ...', tag)
+        RX->>UI: root.after(0, _log, "RX: ...", tag)
     end
 
     UI->>Port: ser.write(data) - UI thread, small non-blocking write
@@ -294,13 +294,13 @@ sequenceDiagram
     BLE->>Pendant: BleakClient.connect()
     Pendant-->>BLE: Connected
     BLE->>Pendant: start_notify(0xFFF1, _on_notify)
-    BLE->>UI: _on_connected - status 'Connected' lime
+    BLE->>UI: _on_connected - status "Connected" lime
 
-    User->>UI: Click '? Status query'
-    UI->>BLE: _schedule(_do_write(b'?'))
-    BLE->>Pendant: write_gatt_char(0xFFF2, b'?')
-    Pendant-->>BLE: notify(0xFFF1, b'<Idle|MPos:...>\n')
-    BLE->>UI: root.after(0, _log, 'RX: <Idle|...>', 'rx')
+    User->>UI: Click "? Status query"
+    UI->>BLE: _schedule(_do_write(b"?"))
+    BLE->>Pendant: write_gatt_char(0xFFF2, b"?")
+    Pendant-->>BLE: notify(0xFFF1, b"<Idle|MPos:...>\n")
+    BLE->>UI: root.after(0, _log, "RX: <Idle|...>", "rx")
     UI->>User: Lime line in log
 ```
 
@@ -315,26 +315,26 @@ sequenceDiagram
     participant Pendant as ESP32 Pendant BT SPP Server
 
     User->>UI: Click Connect - COM5 at 115200
-    UI->>Port: serial.Serial('COM5', 115200, timeout=1)
+    UI->>Port: serial.Serial("COM5", 115200, timeout=1)
     UI->>RX: start recv_thread daemon
 
     loop Receive loop
         RX->>Port: ser.read(256)
         Port-->>RX: bytes from pendant
-        RX->>UI: root.after(0, _log, 'RX: ...', tag)
+        RX->>UI: root.after(0, _log, "RX: ...", tag)
     end
 
-    User->>UI: Click '! Feed hold'
-    UI->>Port: ser.write(b'!')
-    UI->>UI: _log('TX: [! Feed hold]  bytes: 21', 'tx')
+    User->>UI: Click "! Feed hold"
+    UI->>Port: ser.write(b"!")
+    UI->>UI: _log("TX: [! Feed hold]  bytes: 21", "tx")
 
     User->>UI: Click Full sequence
     UI->>UI: start daemon thread
     loop INIT_COMMANDS with 200 ms gap
-        UI->>Port: ser.write('$I\n')
-        UI->>Port: ser.write('$Report/Interval=100\n')
-        UI->>Port: ser.write('$planner_blocks\n')
-        UI->>Port: ser.write('$10=3\n')
+        UI->>Port: ser.write("$I\n")
+        UI->>Port: ser.write("$Report/Interval=100\n")
+        UI->>Port: ser.write("$planner_blocks\n")
+        UI->>Port: ser.write("$10=3\n")
     end
 ```
 

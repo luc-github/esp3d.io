@@ -15,7 +15,7 @@ It contains:
 - **Shared definitions** — `esp3d_firmware_states.h` (the canonical machine-state enumeration mapped to colors/labels) and `esp3d_system_translations_defs.inc` (screen translations)
 - **Per-resolution resources** (`res_320_240/`, `res_480_272/`, `res_480_320/`, `res_800_480/`) — fonts, images, and layout constants for each supported display size
 
-> **Parent module:** [UI_Framework_&_Screens](UI_Framework_%26_Screens.md) — cnc_shared builds on the generic screen framework ([ui_core](ui_core.md), [ui_components](ui_components.md)) and the reusable components it provides (virtual buttons, circular menu, list menus, message boxes).
+> **Parent module:** [UI_Framework_&_Screens](UI_Framework_and_Screens.md) — cnc_shared builds on the generic screen framework ([ui_core](ui_core.md), [ui_components](ui_components.md)) and the reusable components it provides (virtual buttons, circular menu, list menus, message boxes).
 
 ---
 
@@ -90,7 +90,7 @@ cnc_shared deliberately contains **no protocol logic**. Command formatting, stat
 The shared screens emit commands and consume status through the common G-code handler and client transport layers (see [gcode_host](gcode_host.md) and [Communication_Transports](Communication_Transports.md)), which is what allows one screen implementation to serve all three firmware dialects.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
 - [fluidnc](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/)

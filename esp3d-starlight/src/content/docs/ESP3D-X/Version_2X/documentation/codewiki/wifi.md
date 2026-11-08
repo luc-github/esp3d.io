@@ -168,9 +168,9 @@ flowchart TD
     D -->|No| E[esp_netif_create_default_wifi_sta]
     D -->|Yes| F{WiFi driver initialized?}
     E --> F
-    F -->|No| G["esp_wifi_init\n+ WIFI_STORAGE_RAM"]
+    F -->|No| G[esp_wifi_init\n+ WIFI_STORAGE_RAM]
     F -->|Yes| H[Reuse existing driver]
-    G --> I["Register event handlers\nWIFI_EVENT + IP_EVENT"]
+    G --> I[Register event handlers\nWIFI_EVENT + IP_EVENT]
     H --> I
     I --> J[Read NVS: SSID, password, IP mode]
     J --> K{Static IP mode?}
@@ -178,7 +178,7 @@ flowchart TD
     K -->|No| M[Start DHCP client]
     L --> N[Configure wifi_config_t\nSSID, password, scan method]
     M --> N
-    N --> O["Set hostname + NetBIOS init"]
+    N --> O[Set hostname + NetBIOS init]
     O --> P[esp_wifi_start]
     P --> Q[xEventGroupWaitBits\nmax 45 seconds]
     Q --> R{Bits received?}
@@ -197,27 +197,27 @@ The STA event handler (`wifi_sta_event_handler`) implements a layered retry stra
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Connecting : "WIFI_EVENT_STA_START\nclearAutoReconnectDisabled()\nstatus = T"
+    [*] --> Connecting : WIFI_EVENT_STA_START\nclearAutoReconnectDisabled()\nstatus = T
 
-    Connecting --> Associated : "esp_wifi_connect() OK"
+    Connecting --> Associated : esp_wifi_connect() OK
     Associated --> GotIP : IP_EVENT_STA_GOT_IP\nWIFI_CONNECTED_BIT set
-    GotIP --> Active : "connect() unblocked\nstatus = C\nNetworkServices.begin()"
+    GotIP --> Active : connect() unblocked\nstatus = C\nNetworkServices.begin()
 
-    Connecting --> ConnectFailed : "esp_wifi_connect() error\nWIFI_FAIL_BIT set"
+    Connecting --> ConnectFailed : esp_wifi_connect() error\nWIFI_FAIL_BIT set
 
     Active --> LostIP : IP_EVENT_STA_LOST_IP\nstatus = ?
     LostIP --> Reconnected : IP_EVENT_STA_GOT_IP\nstatus = C\nneedServicesRestart = true
-    Reconnected --> Active : "NetworkServices restarted\nby networkTask handle()"
+    Reconnected --> Active : NetworkServices restarted\nby networkTask handle()
 
     Active --> Disconnected : WIFI_EVENT_STA_DISCONNECTED
 
     Disconnected --> AuthFailed : reason == AUTH_FAIL\nor 4WAY_HANDSHAKE_TIMEOUT\nstatus = A\nauto_reconnect_disabled = true\nWIFI_FAIL_BIT set
 
-    Disconnected --> Retrying : "retry_num < 10\nstatus = ?\nesp_wifi_connect()"
+    Disconnected --> Retrying : retry_num < 10\nstatus = ?\nesp_wifi_connect()
     Retrying --> Associated : connect OK
     Retrying --> RetryFailed : retry_num >= 10\nWIFI_FAIL_BIT set
 
-    Disconnected --> Stopped : "isAutoReconnectDisabled()\ndo not retry"
+    Disconnected --> Stopped : isAutoReconnectDisabled()\ndo not retry
 
     ConnectFailed --> [*]
     AuthFailed --> [*]
@@ -236,6 +236,14 @@ stateDiagram-v2
 
 ---
 
+## Safety Fixes (a14)
+
+- **SSID / password copy:** `wifi_config` is zeroed, then the SSID and password are copied with `memcpy(…, strnlen(…, sizeof(field)))` instead of `strcpy()`: the fields are fixed-size arrays, not C strings, so a 32-byte SSID or 64-byte password can no longer overflow them (STA and AP).
+- **AP:** the password buffer is 65 bytes (was 32, too small for a 64-character WPA2 passphrase), and `ap.ssid_len` is computed from the SSID (it was computed from the password).
+- **`getLocalIp()`:** the netif is chosen from the active radio mode (`wifi_sta` → STA netif; `wifi_ap`, `wifi_ap_config`, `wifi_ap_limited` → AP netif). The STA netif is kept alive by `disconnect()` (for example a failed STA connection falling back to the setup AP), so its mere presence did not mean STA was the active role, and in setup AP mode the STA netif (with no address) was read instead of the AP one.
+
+---
+
 ## AP Mode: Startup and Teardown
 
 ### `startAP()` Flow
@@ -246,7 +254,7 @@ flowchart TD
     B -->|Yes| C[stopAP first]
     C --> D{WiFi driver initialized?}
     B -->|No| D
-    D -->|No| E["esp_wifi_init\n+ WIFI_STORAGE_RAM"]
+    D -->|No| E[esp_wifi_init\n+ WIFI_STORAGE_RAM]
     D -->|Yes| F[Reuse existing driver]
     E --> G[Register wifi_ap_event_handler]
     F --> G
@@ -375,7 +383,7 @@ The WiFi module writes to `ESP3DValuesIndex::connection_status` (and conditional
 | `"?"` | Disconnected / IP lost | `STA_DISCONNECTED`, `STA_LOST_IP`, connect timeout |
 | `"A"` | Authentication failure | `AUTH_FAIL` / `4WAY_HANDSHAKE_TIMEOUT` reason |
 
-**`server_status` guard:** `server_status` is only written to `"?"` when the configured output client is `socket_client` (TCP-over-WiFi CNC). For serial, BT, or USB CNC configurations, WiFi is the remote-access transport only; writing `server_status` here would incorrectly flap the CNC connection indicator on every WiFi event.
+**Radio CNC link guard (a14):** both `connection_status` and `server_status` are written only when `ESP3DNetwork::radioIsCncLink()` is true (the CNC output client is the WiFi socket or WebSocket client, or BT). The STA event handler goes through `wifi_sta_set_connection_status()`. For serial, UART Ext or USB CNC configurations, WiFi is the remote / debug access only; writing these values here would overwrite the CNC transport status on every WiFi event (before a14 only `server_status` was guarded, and only for `socket_client`). See [network.md](network.md).
 
 ---
 
@@ -391,21 +399,21 @@ sequenceDiagram
     participant CMD as ESP3DCommands
 
     NET->>WIFI: connect()
-    WIFI->>VAL: connection_status = '?'
+    WIFI->>VAL: connection_status = "?"
     WIFI->>WIFI: create EventGroup\nregister WIFI + IP handlers
 
     WIFI->>WIFI: esp_wifi_set_mode(STA)\nesp_wifi_set_config\nesp_wifi_start()
 
     Note over EVT: WIFI_EVENT_STA_START fires
-    EVT->>VAL: connection_status = 'T'
+    EVT->>VAL: connection_status = "T"
     EVT->>WIFI: esp_wifi_connect()
 
     Note over EVT: IP_EVENT_STA_GOT_IP fires
     EVT->>WIFI: xEventGroupSetBits(WIFI_CONNECTED_BIT)
 
     WIFI->>WIFI: xEventGroupWaitBits unblocks
-    WIFI->>CMD: dispatch('Connected to SSID\n')
-    WIFI->>VAL: connection_status = 'C'
+    WIFI->>CMD: dispatch("Connected to SSID\n")
+    WIFI->>VAL: connection_status = "C"
     WIFI->>SVC: begin()
 
     Note over SVC: Starts HTTP, mDNS, SSDP,\nsocket client/server as configured
@@ -427,7 +435,7 @@ sequenceDiagram
     WIFI->>WIFI: configure IP + DHCP server
     WIFI->>WIFI: esp_wifi_set_mode(AP)\nesp_wifi_set_config\nesp_wifi_start()
     WIFI->>WIFI: set hostname
-    WIFI->>CMD: dispatch('Access Point SSID started…\n')
+    WIFI->>CMD: dispatch("Access Point SSID started…\n")
     WIFI->>SVC: begin()
 ```
 

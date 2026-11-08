@@ -17,15 +17,15 @@ The `factory_buzzer` module is a minimal, synchronous buzzer driver used exclusi
 ```mermaid
 graph TD
     FA[Factory Application]
-    FA --> FC["factory_core<br/><i>app_main · menus · update actions</i>"]
-    FA --> FG["factory_graphics<br/><i>gfx_* · snap_*</i>"]
-    FA --> FB["factory_buttons<br/><i>buttons_init · button_is_pressed</i>"]
-    FA --> FBZ["factory_buzzer<br/><i>buzzer_init · buzzer_beep_short</i>"]
-    FA --> FE["factory_encoder<br/><i>encoder_init · encoder_read</i>"]
-    FA --> FT["factory_touch<br/><i>touch_init · touch_read</i>"]
-    FA --> FL["factory_lcd_drivers<br/><i>st7796_* · st7262_* · ili9341_*</i>"]
-    FA --> FS["factory_sdcard<br/><i>sdcard_mount · sdcard_unmount</i>"]
-    FA --> FBT["custom_bootloader<br/><i>pibot only · pre-app beeps</i>"]
+    FA --> FC[factory_core<br/><i>app_main · menus · update actions</i>]
+    FA --> FG[factory_graphics<br/><i>gfx_* · snap_*</i>]
+    FA --> FB[factory_buttons<br/><i>buttons_init · button_is_pressed</i>]
+    FA --> FBZ[factory_buzzer<br/><i>buzzer_init · buzzer_beep_short</i>]
+    FA --> FE[factory_encoder<br/><i>encoder_init · encoder_read</i>]
+    FA --> FT[factory_touch<br/><i>touch_init · touch_read</i>]
+    FA --> FL[factory_lcd_drivers<br/><i>st7796_* · st7262_* · ili9341_*</i>]
+    FA --> FS[factory_sdcard<br/><i>sdcard_mount · sdcard_unmount</i>]
+    FA --> FBT[custom_bootloader<br/><i>pibot only · pre-app beeps</i>]
 
     style FBZ fill:#f0a040,stroke:#c07010,color:#000
 ```
@@ -207,7 +207,7 @@ The implementation uses `gpio_ll_set_level()` (direct register access) rather th
 
 ```mermaid
 flowchart TD
-    BAI[bootloader_after_init] --> GI["Init GPIO:\nbuzzer → output\nBTN3 → input + pull-up"]
+    BAI[bootloader_after_init] --> GI[Init GPIO:\nbuzzer → output\nBTN3 → input + pull-up]
     GI --> W[Wait 100 ms - pull-up stabilise]
     W --> BP{BTN3 pressed?}
     BP -- No  --> NB[Normal boot - no beep]
@@ -215,7 +215,7 @@ flowchart TD
     BS --> WR{Wait for BTN3 release\nmax 5 s}
     WR -- Timeout --> NB
     WR -- Released --> BOE[backup_and_erase_otadata]
-    BOE --> BC["beep_confirm\n2700 Hz + 3200 Hz\nsuccess"]
+    BOE --> BC[beep_confirm\n2700 Hz + 3200 Hz\nsuccess]
     BC --> RST[Software reset\nfactory partition boots]
 ```
 
@@ -228,15 +228,15 @@ flowchart TD
 ```mermaid
 graph LR
     FBZ[factory_buzzer]
-    HW["hw_config.h<br/><i>BUZZER_PIN</i>"]
-    GPIO["driver/gpio.h<br/><i>gpio_config · gpio_set_level</i>"]
-    ROM["esp_rom_sys.h<br/><i>esp_rom_delay_us</i>"]
+    HW[hw_config.h<br/><i>BUZZER_PIN</i>]
+    GPIO[driver/gpio.h<br/><i>gpio_config · gpio_set_level</i>]
+    ROM[esp_rom_sys.h<br/><i>esp_rom_delay_us</i>]
 
     FBZ --> HW
     FBZ --> GPIO
     FBZ --> ROM
 
-    BSP["bsp_buzzer<br/><i>main app - not used by factory</i>"]
+    BSP[bsp_buzzer<br/><i>main app - not used by factory</i>]
     style BSP fill:#cccccc,stroke:#999,color:#333,stroke-dasharray: 5 5
 ```
 

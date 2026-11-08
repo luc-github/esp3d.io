@@ -107,8 +107,8 @@ The SD listing is driven by FluidNC's `$SD/List` command, whose output arrives l
 stateDiagram-v2
     [*] --> Idle
 
-    Idle --> Collecting : "start_sd_listing() at root (/)"
-    Idle --> Searching  : "start_sd_listing() in subdirectory"
+    Idle --> Collecting : start_sd_listing() at root (/)
+    Idle --> Searching  : start_sd_listing() in subdirectory
 
     Searching --> Collecting : Target DIR line matched at correct depth
     Searching --> Error     : [MSG:ERR: Failed to mount device] received
@@ -120,9 +120,9 @@ stateDiagram-v2
     Collecting --> Error   : [MSG:ERR: Failed to mount device] received
     Collecting --> Timeout : Watchdog fires after 10 s of no data
 
-    Done    --> Idle : "Next call to start_sd_listing()"
-    Error   --> Idle : "Next call to start_sd_listing()"
-    Timeout --> Idle : "Next call to start_sd_listing()"
+    Done    --> Idle : Next call to start_sd_listing()
+    Error   --> Idle : Next call to start_sd_listing()
+    Timeout --> Idle : Next call to start_sd_listing()
 ```
 
 | State | Meaning |
@@ -179,7 +179,7 @@ sequenceDiagram
     UI->>UI: start_sd_listing()
     UI->>UI: create_loading_spinner()
     UI->>UI: start_watchdog_timer() [1 s tick]
-    UI->>GCH: sendGcode('$SD/List')
+    UI->>GCH: sendGcode("$SD/List")
     GCH->>FNC: $SD/List (via transport)
 
     loop For each output line
@@ -219,13 +219,13 @@ sequenceDiagram
     Op->>UI: Click file (mode = Process_file)
     UI->>UI: handleFileUse(entry)
     UI->>UI: pending_job_filename = entry.name
-    UI->>MBX: show_confirmation('Launch <file>?')
+    UI->>MBX: show_confirmation("Launch <file>?")
     MBX-->>Op: Display dialog
 
     alt Confirmed
         Op->>MBX: Press OK
         MBX->>UI: onConfirmJobLaunch()
-        UI->>GCH: sendGcode('$SD/Run=<path>/<file>')
+        UI->>GCH: sendGcode("$SD/Run=<path>/<file>")
         UI->>SS: setInitialState(JobStatus, Control)
         UI->>UI: setRedirectTarget(ESP3DScreenType::status)
         UI-->>SS: Redirect (via create() deferred timer)
@@ -255,7 +255,7 @@ sequenceDiagram
 
     Op->>INP: Edit name and confirm
     INP->>UI: onFileRenamed(new_name)
-    UI->>GCH: sendGcode('$SD/Rename=<old_path>><new_path>')
+    UI->>GCH: sendGcode("$SD/Rename=<old_path>><new_path>")
     UI->>UI: Update file_entries_ in-place (re-sort + restore selection)
     UI->>UI: display_file_list()
 ```
@@ -493,6 +493,15 @@ graph LR
 
 ---
 
+## a14 Changes
+
+- **Sort comparator fixed.** `std::sort` requires a strict weak ordering (`compare(x, x)` must be false). The previous early `return true` for Parent / Error / Info entries broke it when two such entries were compared (undefined behaviour, possible crash). Entries are now sorted by rank first: Parent, then Error / Info, then files, then directories; Parent / Error / Info are equivalent among themselves.
+- **Error during a listing.** A firmware error status while listing (prefix tested case-insensitively: handlers publish `ERROR:<code>` or `Error:…`) shows the translated `no_sd_card` message: an error there means the card is missing or unreadable (for example FluidNC 4.x `sdmmc_card_init failed`, 3.x `Failed to mount device`). `last_error_status` is not read at that point, since the handler publishes `firmware_status` before it and it still holds the previous error. The FluidNC "no SD card" messages (`sdmmc_card_init failed`, `Failed to mount device`, `SD Card is inaccessible`) are ignored by the handler (no firmware error, no history entry, see [cnc_fluidnc.md](cnc_fluidnc.md)); the listing still recognizes `[MSG:ERR: Failed to mount device]` itself (`is_error_message()`).
+- Listing lines arrive through `firmware_file_entry`, a stream value that is never merged or skipped, set with `set_value_wait()` by the handler, so a burst of lines at 115200 baud is no longer truncated (see [values.md](values.md)).
+- The FluidNC end-of-listing marker is accepted as `[/sd/ …]` (older versions) or `[/sd …]` (recent versions).
+
+---
+
 ## Related Documentation
 
 | Topic | Documentation |
@@ -508,6 +517,6 @@ graph LR
 | ESP32 memory constraints | [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [files_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/files_screen.md)

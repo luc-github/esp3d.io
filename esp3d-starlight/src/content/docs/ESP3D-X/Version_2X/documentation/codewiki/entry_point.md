@@ -70,7 +70,7 @@ graph LR
     UI["esp3d_x_ui.h\nESP3DXUi"]
     STREAM["esp3d_x_stream.h\nESP3DXStream"]
     NET["esp3d_x_network.h\nESP3DXNetwork"]
-    BUZZER["esp3d_buzzer.h"]
+    BUZZER["esp3d_sound.h"]
     SENSOR["esp3d_sensor.h"]
     LUA["EspLuaEngine"]
     CAM["camera.h"]
@@ -176,7 +176,7 @@ graph TD
     BT["ESP3D_BT_SERIAL_FEATURE /\nESP3D_BT_BLE_FEATURE\n→ networkTask with Bluetooth\n(mutually exclusive with WiFi)"]
     SD["ESP3D_SD_CARD_FEATURE\n→ SD FS init, update detection"]
     USB["ESP3D_USB_SERIAL_FEATURE\n→ USB OTG host init/deinit"]
-    BUZZER["ESP3D_BUZZER_FEATURE\n→ buzzer.begin()"]
+    BUZZER["ESP3D_BUZZER_FEATURE\n→ sound module (esp3d_sound)"]
     SENSOR["ESP3D_SENSOR_FEATURE\n→ sensor.begin()"]
     LUA["ESP3D_LUA_INTERPRETER_FEATURE\n→ lua_interpreter.begin()"]
     CAM["ESP3D_CAMERA_FEATURE\n→ camera.begin()"]
@@ -194,6 +194,12 @@ graph TD
 ```
 
 See `cmake/features.cmake` for macro definitions and `cmake/sanity_check.cmake` for mutual-exclusion rules (e.g., WiFi + BT, socket client + WebUI).
+
+**`main/CMakeLists.txt` sources (a14):**
+
+- `TFT_UI_SERVICE` with `UI_TIER` = `SMALL` compiles only `display/small_ui` (self-contained dashboard of the 1.47" boards, nothing from the pendant UI); any other tier compiles the full pendant UI.
+- `USB_CDC_DEVICE_SERVICE` adds `modules/usb_cdc_device` (USB CDC device client, see [Communication_Transports.md](Communication_Transports.md)).
+- `ESP3D_LOG_BACKEND` = 5 adds `modules/log/usb_cdc` (see [logging_backends.md](logging_backends.md)).
 
 ---
 
@@ -238,7 +244,7 @@ When a firmware or resource update is detected on the SD card, the boot sequence
 
 ```mermaid
 flowchart TD
-    A["begin() starts"] --> B["FS + SD init"]
+    A["begin() starts"] --> B[FS + SD init]
     B --> C{SD available?}
     C -- No --> D[Skip update detection]
     C -- Yes --> E["UpdateService::detect()"]
@@ -255,7 +261,7 @@ flowchart TD
     M --> N[waitFirstFrameRendered 3000ms]
     N --> O["UpdateService::begin()\napply firmware / resources / config"]
     O --> P{Success?}
-    P -- Yes --> Q["waitUpdateCompletionRendered\n+ fixed delay"]
+    P -- Yes --> Q[waitUpdateCompletionRendered\n+ fixed delay]
     P -- No --> Q
     Q --> R[System reboot]
     R --> A

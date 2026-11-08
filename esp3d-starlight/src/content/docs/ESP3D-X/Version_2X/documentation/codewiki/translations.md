@@ -224,9 +224,9 @@ sequenceDiagram
 
     MAIN->>SVC: begin()
     SVC->>NVS: readString(esp3d_ui_language)
-    NVS-->>SVC: 'fr' (or 'default' / '')
+    NVS-->>SVC: "fr" (or "default" / "")
 
-    alt code == 'default' or empty
+    alt code == "default" or empty
         SVC-->>MAIN: _started=true, _blob=nullptr (English)
     else language requested
         loop slot 0..2
@@ -280,7 +280,9 @@ flowchart TD
 
     E -- Yes --> F["Binary search in LangBlobEntry[]\nby file_id"]
     F --> G{Found?}
-    G -- Yes --> H["Return blob + entry.offset\n(mmapped flash pointer)"]
+    G -- Yes --> CHK{"Same printf conversions\nas English? (a14)"}
+    CHK -- Yes --> H["Return blob + entry.offset\n(mmapped flash pointer)"]
+    CHK -- No --> I
     G -- No --> I["esp3d_translations_english(label)\n(firmware .rodata pointer)"]
     E -- No --> I
 
@@ -288,10 +290,16 @@ flowchart TD
     I --> J
     J -- No --> K["Return pointer directly\n(zero copy)"]
     J -- Yes --> L["vsnprintf into localBuffer[64]\nor malloc if larger"]
-    L --> M["Store in static std::string\nReturn c_str()"]
+    L --> M["Store in static std::string\n(under the formatting mutex)\nReturn c_str()"]
 ```
 
 The binary search runs on the sorted `LangBlobEntry` array in O(log n). Labels present in the blob return a direct pointer into mmapped flash. Labels absent from the blob (e.g., added to the firmware after the pack was built) transparently fall through to English.
+
+**a14 safety rules:**
+
+- **Format check.** A pack string is used only if it has exactly the same `printf` conversions, in the same order, as the English reference (`%%` skipped; a dangling `%` at the end counts as a conversion). Otherwise `translate()` would read missing or wrong varargs and could crash: the English string is used instead, with an error log naming the string id. Strings without `%` on either side take a fast path with no check. So a language pack can never alter a format; messages that need numbers use a fixed format around a label without specifiers.
+- **Formatting mutex.** `translate()` and `getEntry()` are called from the LVGL task and from the gcode host task; the shared static formatting buffers (`std::string`, `char[]`) are now written under a mutex, since concurrent unsynchronized writes were a data race (heap corruption risk). The returned pointer is still a shared buffer: callers that keep it (titles, unit labels) copy it first.
+- **Out of memory.** Storing a formatted translation, or enumerating the language packs (`getLanguagesList()`), catches `std::bad_alloc`: an error log with the free heap and largest block, and whatever was collected so far is returned, instead of resetting the board.
 
 ---
 
@@ -538,7 +546,7 @@ The translation service is designed to operate within the severe heap constraint
 
 1. **Obtain the string list** — run `tools/language_packs/build_template.py` to generate a `.lng` template containing all `l_X` keys with their English defaults.
 
-2. **Fill in translations** — edit the `[translations]` section. Supported escape sequences: `\n`, `\t`, `\r`, `\\`.
+2. **Fill in translations** — edit the `[translations]` section. Supported escape sequences: `\n`, `\t`, `\r`, `\\`. Keep every `%d` / `%s` / `%lu`… of the English text, in the same order: a string whose conversions differ is ignored and shown in English (a14).
 
 3. **Set metadata** in the `[info]` section:
    ```ini
@@ -566,11 +574,8 @@ The translation service is designed to operate within the severe heap constraint
 | [`Storage_&_Configuration`](Storage_and_Configuration.md) (via `config_file` module) | `ESP3DConfigFile` parses `.lng` INI files from SD; `esp3d_sd` provides directory iteration for the update scan |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)
-
-
-## Documents de conception (depot)
-
 - [language_packs](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/language_packs.md)
+

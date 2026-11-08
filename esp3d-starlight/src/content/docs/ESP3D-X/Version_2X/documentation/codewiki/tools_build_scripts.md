@@ -26,7 +26,7 @@ graph TD
     end
 
     subgraph UI_Resources["UI Resources Pipeline"]
-        RC["resources_config.py\nImage + Font registry"]
+        RC[resources_config.py\nImage + Font registry]
         GR[generate_resources.py\nFirmware-build resource generator]
         GUR[generate_user_resources.py\nSD-card override generator]
         GSR[generate_single_resource.py\nSingle-asset patch file]
@@ -55,7 +55,7 @@ graph TD
     GUR -->|reads| RC
     GUR -->|reads| UserOverrides[User override files]
     GUR -->|produces| SDBin[ui_resources.bin\nSD card root]
-    PUK -->|bundles| Kit["ui_resources_kit/\ndefaults/ + scripts + README"]
+    PUK -->|bundles| Kit[ui_resources_kit/\ndefaults/ + scripts + README]
     PLV -->|wraps| LVGL[LVGLImage.py]
     GR -->|wraps| LVGL
 ```
@@ -244,7 +244,7 @@ python tools/build_scripts/gen_ota_initial.py --output ota_data_initial_4MB.bin
 ```
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md)
 - [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md)

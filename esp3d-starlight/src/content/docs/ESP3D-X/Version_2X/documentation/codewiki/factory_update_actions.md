@@ -163,10 +163,10 @@ sequenceDiagram
     participant OTA as ESP-IDF OTA API
     participant V as factory_visual_feedback
 
-    User->>D: Select 'SD → app0' or 'SD → app1'
+    User->>D: Select "SD → app0" or "SD → app1"
     D->>SD: sdcard_mount()
     SD-->>D: ESP_OK
-    D->>SD: fopen('/sdcard/esp3dfw.bin', 'rb')
+    D->>SD: fopen("/sdcard/esp3dfw.bin", "rb")
     SD-->>D: FILE* fw_file
     D->>V: draw_flashing_screen()
     D->>OTA: esp_ota_begin(partition, fw_size, &handle)
@@ -177,7 +177,7 @@ sequenceDiagram
     end
     D->>OTA: esp_ota_end(handle)
     D->>OTA: esp_ota_set_boot_partition(app0/app1)
-    D->>SD: rename('esp3dfw.bin' → 'esp3dfw.ok')
+    D->>SD: rename("esp3dfw.bin" → "esp3dfw.ok")
     D->>V: draw_result(true)
     D->>OTA: esp_restart()
 ```
@@ -192,8 +192,8 @@ sequenceDiagram
     participant V as factory_visual_feedback
 
     D->>SD: sdcard_mount()
-    D->>SD: fopen('/sdcard/ui_resources.bin', 'rb')
-    D->>SD: fread(bin_hdr, 1, 16) - log 'ESP3' + variant tag
+    D->>SD: fopen("/sdcard/ui_resources.bin", "rb")
+    D->>SD: fread(bin_hdr, 1, 16) - log "ESP3" + variant tag
     D->>V: draw_flashing_screen()
     D->>P: esp_partition_erase_range(0, partition→size)
     loop 1 KB chunks until EOF
@@ -201,7 +201,7 @@ sequenceDiagram
         D->>P: esp_partition_write(offset, buf, len)
         D->>V: draw_progress(written * 100 / res_size)
     end
-    D->>SD: rename('ui_resources.bin' → 'ui_resources.ok')
+    D->>SD: rename("ui_resources.bin" → "ui_resources.ok")
     D->>V: draw_result(true)
     D->>P: esp_restart()
 ```

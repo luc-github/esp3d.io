@@ -61,6 +61,8 @@ Defined in `esp3d_screen_type.h`. Every navigable destination has an enumerator;
 | `baudrate` | always | Baud rate picker |
 | `polling` | always | Polling interval picker |
 | `status` | always | Real-time CNC status (feed, spindle, overrides) |
+| `gc_state` (a14) | always | GC state sub-screen of the status screen: parser state, WCS G54–G59, work unit G20/G21 (`gcStateScreen::create()`) |
+| `range_editor` (a14) | always | Generic bounded-value editor; in the enum but opened directly by its caller (`rangeEditorScreen::create(data)`), not through the router |
 | `jog` | always | Jogging / axis movement |
 | `files` | always | File manager (grbl-native scan) |
 | `macros` | always | Macro manager |
@@ -138,6 +140,7 @@ flowchart TD
     IN --> SPLASH["splash\n→ splashScreen::create()"]
     IN --> MAIN["main\n→ mainScreen::create()"]
     IN --> STATUS["status\n→ statusScreen::create()"]
+    IN --> GCSTATE["gc_state\n→ gcStateScreen::create()"]
     IN --> JOG["jog\n→ jogScreen::create()"]
     IN --> FILES["files\n→ filesScreen::create()"]
     IN --> MACROS["macros\n→ macrosScreen::create()"]
@@ -287,7 +290,7 @@ case ESP3DScreenType::connection_status:
 }
 ```
 
-The `ConnectionStatusScreenConfig` struct (defined in `main/display/screens/connection_status_screen.h`) currently contains only the `return_screen` field, defaulting to `ESP3DScreenType::main`.
+The `ConnectionStatusScreenConfig` struct (defined in `main/display/screens/connection_status_screen.h`) contains the `return_screen` field (default `ESP3DScreenType::main`) and, since a14, `open_server_scan_when_connected` (default `false`, set by the WiFi scan screen, see [connection_status_screen.md](connection_status_screen.md)).
 
 ---
 

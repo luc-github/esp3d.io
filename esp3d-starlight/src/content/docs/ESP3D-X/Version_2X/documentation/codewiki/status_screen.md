@@ -79,7 +79,7 @@ Controlled by potentiometer (0–100 % mapped in a repeating 50-unit cycle, 10 u
 |---|---|---|---|
 | `overrides` | 0 | 0–9 % | Feed + Spindle override buttons + reset |
 | `rapid_gcodes` | 1 | 10–19 % | Rapid override (25 / 50 / 100 %) |
-| `gc_status` | 2 | 20–29 % | WCS selector, Feed rate, Spindle speed, GC info |
+| `gc_status` | 2 | 20–29 % | G5X / G2X button (`G54` over `G21`, opens the GC state screen), Feed rate, Spindle speed |
 | `spindle_coolant` | 3 | 30–39 % | M3/M4/M5 (spindle) + M7/M8/M9 (coolant) |
 | `job_status` | 4 | 40–49 % | Job status label + job progress bar + planner buffer bar |
 | `none` | 255 | — | No view active (pre-init sentinel) |
@@ -322,11 +322,21 @@ Press/release: advance `current_buttons_mode` mod 2, call `updateButtonsArea()`.
 | `ON_CHANGE` | Encoder step while in edit mode | Send realtime G-code byte (feed/spindle override step, WCS preview update) |
 | `ON_STANDBY` | Item exited edit mode | Deactivate button, call `ShowEncoderControls(false)`, send final WCS command if changed |
 
-### WCS edit flow
+### WCS / unit: the GC state screen (a14)
 
-1. `ON_ACTIVE` (wcs_item): saves `active_wcs_command` from current parser state; clears `pending_wcs_command`.
-2. `ON_CHANGE` (wcs_item): cycles G54→G59; updates `pending_wcs_command` and the WCS label only — no G-code sent yet.
-3. `ON_STANDBY` (wcs_item): if `pending_wcs_command != active_wcs_command`, sends the G-code.
+The WCS selector moved out of the status screen. The G5X / G2X button of the `gc_status` view (two rows: active WCS over work unit, for example `G54` / `G21`, spanning the left column) opens the **GC state screen** (`gcStateScreen`, `main/display/cnc/screens/gc_state_screen.cpp/.h`, screen type `gc_state`). The button stays reachable even when the view is otherwise disabled, since the screen guards its own edits. UX flow: [gc_state_screen.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/gc_state_screen.md).
+
+GC state screen:
+
+- Shows the parser state report (`[GC:…]`, `parser_state` value), read-only.
+- **G5X button:** edited like the old status WCS item: activate → encoder / arrows cycle G54…G59 (`nextWcs()`, wraps; an extended `G59.x` or unknown value restarts from G54 / G59) → deactivate sends it, only if it changed and is still allowed. The button shows the WCS it will send (G54 active → `G55`).
+- **Unit button:** switches the work unit **and** the report unit together, no confirmation: mm = `G21` + `$13=0` (`$report_inches=false` on FluidNC), in = `G20` + `$13=1` (`$report_inches=true`); the reference is the report unit, not G20/G21. The report unit is read back afterwards. The setting persists on grbl / grblHAL (`$13` in EEPROM), only in RAM on FluidNC. The button shows the other report unit.
+- Both buttons are enabled only when the machine is Idle, connected (unless `NO_CONNECTION_LOCK`), unlocked and no job is running or paused (`canChangeModalState()`, shared with the jog screen WCS button).
+- `sendModalCommand(cmd)` sends the modal command, then asks the parser state again (`$G`) where the firmware does not push `[GC:]` itself (FluidNC does); on failure it gives an error beep and returns false. `unitCode(parser_state)` returns `G20` or `G21` (last match wins, default `G21`).
+
+### Position units (`position_unit.h`, a14)
+
+Small `mm` / `in` labels sit right after the MPos / WPos titles (`updatePositionUnitLabels()`): the unit of the positions in the status report (`report_unit`, from `$13` / `report_inches`), **not** G20/G21. `positionUnitText(rotary)` (degrees for a rotary axis) and `parserStateHasWord()` are shared by the status, jog, probe and tool change screens, which also use it for the active WCS badge.
 
 ---
 
@@ -353,9 +363,11 @@ Press/release: advance `current_buttons_mode` mod 2, call `updateButtonsArea()`.
 | Alarm unlock | `$X` | normal |
 | Feed hold (pause) | `GRBL_RT_FEED_HOLD` | high |
 | Cycle start (resume) | `GRBL_RT_CYCLE_START` | normal |
-| WCS select | `G54`…`G59` | normal |
-| Feed rate | `F<value>` | normal |
+| WCS select | `G54`…`G59` (from the GC state screen) | normal |
+| Feed rate | `F<value>`, typed and shown in the work unit; an unchanged value is not sent (a14) | normal |
 | Spindle speed | `S<value>` | normal |
+| Parser state refresh | `$G` after F / S (not on FluidNC, which pushes `[GC:]` on S / F changes) | normal |
+| STOP | stop feeding the host stream, then soft reset `0x18` (flushes the planner) | high |
 
 ---
 
@@ -437,7 +449,19 @@ flowchart TD
     Apply --> LVState["lv_obj_add/clear_state(LV_STATE_DISABLED) on action buttons"]
 ```
 
-`gc_info_btn` is always re-enabled after the batch disable because it is read-only (opens a message box; sends no G-code).
+The G5X / G2X button is always re-enabled after the batch disable: it only opens the GC state screen, whose edits are guarded there.
+
+**Contextual button rules (a14):**
+
+- OK (SET): disabled in the job status view (no editable item there); edit mode is left first so the user can always exit it.
+- STOP: only enabled while the machine moves or holds, or a job is streaming (a host-streamed job can be between status reports while the firmware still reports IDLE); it also depends on the job status.
+- PAUSE / RESUME: feed hold in RUN / JOG, cycle start in HOLD.
+- Enabling only applies to the visible view: hidden views stay disabled, otherwise the encoder would navigate to invisible items. When disabling drops the panel focus, it is given back to the first enabled item of the visible view.
+- View → item id tables are reset per instance (stale ids could alias the next instance's panel items).
+
+**Feed and spindle display (a14):** F is typed and shown in the work unit (G20/G21), like the jog feedrates; the `[GC:]` F is converted for display when the firmware reports it in another unit (FluidNC always reports mm/min: `F254` for `F10` in G20). Validating an unchanged (possibly rounded) value sends nothing, so the programmed feed is never altered. `r` = real (status report `FS:`), `s` = set (parser state).
+
+**View and focus restore (a14):** leaving for an input or message box remembers the current view and the focused item (item ids change on recreate); both are restored at the end of `create()`.
 
 ---
 
@@ -572,7 +596,7 @@ Following the project-wide LVGL constraints (single-threaded on Core 1):
 
 | Component | Role | Reference |
 |---|---|---|
-| `GenericScreen` | Base screen container + virtual buttons | [screen_base_infrastructure.md](architecture/screen_base_infrastructure.md) |
+| `GenericScreen` | Base screen container + virtual buttons | [screen_base_infrastructure.md](screen_base_infrastructure.md) |
 | `PanelComponent` | Focusable item navigation + encoder dispatching | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
 | `FirmwareStatusComponent` | Top-left state overlay | [firmware_status.md](firmware_status.md) |
 | `ConnectionStatusComponent` | Top-right connection overlay | [grbl_module_connection_status.md](grbl_module_connection_status.md) |
@@ -585,7 +609,7 @@ Following the project-wide LVGL constraints (single-threaded on Core 1):
 | `ESP3DTranslationService` | Label translation | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [status_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/status_screen.md)
 - [status_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/status_screen.md)

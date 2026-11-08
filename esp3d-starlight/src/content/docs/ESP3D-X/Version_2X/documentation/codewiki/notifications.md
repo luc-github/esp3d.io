@@ -274,6 +274,11 @@ flowchart TD
 
 Unlike HTTP-based providers, `EmailNotificationProvider` implements a full SMTP conversation over mbedTLS directly, bypassing `esp_http_client`.
 
+**TLS fixes (a14):**
+
+- **Certificate bundle actually used.** `mbedtls_ssl_config_defaults()` is now called **before** `esp_crt_bundle_attach()` (canonical ESP-IDF order). `esp_crt_bundle_attach()` installs its CA verify callback into the config, and the later `mbedtls_ssl_config_defaults()` call used to reset the config and silently wipe the bundle. The unused empty `cacert` chain was removed.
+- **Verification failure is fatal.** With `VERIFY_REQUIRED`, a non-zero verification result means the server could not be authenticated: the session is aborted (`MBEDTLS_ERR_X509_CERT_VERIFY_FAILED`, error log with the verification info) instead of continuing with a warning, which would silently expose the SMTP credentials to a man-in-the-middle.
+
 ```mermaid
 sequenceDiagram
     participant APP as EmailNotificationProvider
@@ -282,14 +287,14 @@ sequenceDiagram
 
     APP->>MBEDTLS: mbedtls_net_connect(server, port)
 
-    alt method == 'SSL' (implicit TLS, e.g. port 465)
+    alt method == "SSL" (implicit TLS, e.g. port 465)
         APP->>MBEDTLS: performTlsHandshake()
         MBEDTLS-->>SMTP: TLS ClientHello
         SMTP-->>MBEDTLS: TLS ServerHello + Certificate
         MBEDTLS-->>APP: handshake OK
         APP->>SMTP: EHLO [hostname]
         SMTP-->>APP: 250 capabilities
-    else method == 'TLS' (STARTTLS, e.g. port 587)
+    else method == "TLS" (STARTTLS, e.g. port 587)
         APP->>SMTP: EHLO [hostname]
         SMTP-->>APP: 250 capabilities
         APP->>SMTP: STARTTLS
@@ -471,6 +476,6 @@ The `%ESP_NAME%` and `%ESP_IP%` placeholders (and any others supported by `esp3d
 - [values.md](values.md) — `ESP3DValues` observable that receives the `status_bar_label` update on every `sendMSG()`
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [notifications_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md)

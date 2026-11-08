@@ -51,7 +51,7 @@ graph TD
     end
 
     subgraph Device["ESP32-S3 Device"]
-        FLASH["(SPI Flash)"]
+        FLASH[(SPI Flash)]
         UART[UART / USB-UART bridge]
     end
 
@@ -214,14 +214,14 @@ ASCII printable range **0x20 (space) through 0x7E (tilde)** — 95 characters to
 
 ```mermaid
 flowchart TD
-    A([start: WxH + font.ttf]) --> B["find_best_font_size\niterate pt size 6 to H+10\nfit glyph within W x H cell"]
+    A([start: WxH + font.ttf]) --> B[find_best_font_size\niterate pt size 6 to H+10\nfit glyph within W x H cell]
     B --> C[render_font\nPillow ImageDraw per char]
     C --> D[measure global ascent and descent\nacross all 95 chars]
     D --> E[y-center full glyph set\nwithin target cell height]
     E --> F[x-center each individual glyph\nwithin target cell width]
     F --> G[threshold: pixel greater than 127\nyields 1-bit per pixel]
     G --> H[pack bits MSB-first\nbytes_per_row = ceil of W divided by 8]
-    H --> I["generate_c_files\nfontWxH.h + fontWxH.c"]
+    H --> I[generate_c_files\nfontWxH.h + fontWxH.c]
     I --> J([done])
 ```
 
@@ -384,7 +384,7 @@ flowchart TD
     CSV --> FA
     CSV --> FF
 
-    FA -- "esptool via UART" --> Device["(ESP32-S3\nSPI Flash)"]
+    FA -- "esptool via UART" --> Device[(ESP32-S3\nSPI Flash)]
     FF -- "esptool via UART" --> Device
 
     GF -- generates --> FNT

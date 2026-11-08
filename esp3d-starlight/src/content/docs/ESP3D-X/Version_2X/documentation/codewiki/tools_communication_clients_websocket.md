@@ -152,6 +152,7 @@ The first byte of most ACK payloads is a status indicator:
 | `A` (0x41) | ABORT | Transfer was aborted |
 | `U` (0x55) | UPLOAD | Server currently in an upload transfer |
 | `D` (0x44) | DLOAD | Server currently in a download transfer |
+| `L` (0x4C) | LOGIN | Login required: authentication enabled and the socket is not authenticated (a14, `S_LOGIN`) |
 
 ### Packet Size
 
@@ -170,9 +171,15 @@ sequenceDiagram
 
     Tool->>ESP: WebSocket upgrade (HTTP GET /wsdata, Sec-WebSocket-Protocol: esp3d-v1)
     ESP-->>Tool: 101 Switching Protocols
-    ESP-->>Tool: TEXT 'Welcome to ESP3D...' (welcome frame)
+    ESP-->>Tool: TEXT "Welcome to ESP3D..." (welcome frame)
+    opt --pwd PASSWORD (a14)
+        Tool->>ESP: TEXT "[ESP500] json=yes pwd=<password>"
+        ESP-->>Tool: JSON {"status":"ok","data":"user" or "admin"}
+    end
     Note over Tool: Handshake complete - connection ready
 ```
+
+**Authentication (a14):** with authentication enabled on the ESP every `/wsdata` socket starts as guest. `open_session()` reads the welcome and, when `--pwd` is given (user or admin password), sends `[ESP500] json=yes pwd=<password>` (any ESP command with a valid `pwd=` authenticates the socket; `[ESP500]` is used because it answers the resulting level). A wrong password stops the tool with `ERROR: Login failed`. Without `--pwd`, `SR` is answered by `RS` `L`: `status` reports **LOGIN REQUIRED** (a refusal, not missing V1 support), and upload / download / roundtrip stop with an explicit error. Examples: `python ws_transfer_test.py --host 192.168.1.100 --port 80 --pwd admin status`.
 
 ### (2) Binary Capability Probe (SR → RS)
 
@@ -294,9 +301,9 @@ sequenceDiagram
     Note over Tool: No binary SR/RS probe - text-only path
 
     alt SD path (starts with /sd)
-        Tool->>ESP: TEXT '[ESP740]/sd/gcodes json=yes\n'
+        Tool->>ESP: TEXT "[ESP740]/sd/gcodes json=yes\n"
     else Flash path
-        Tool->>ESP: TEXT '[ESP720]/ json=yes\n'
+        Tool->>ESP: TEXT "[ESP720]/ json=yes\n"
     end
 
     ESP-->>Tool: TEXT (one or more frames containing JSON)
@@ -304,10 +311,10 @@ sequenceDiagram
     Note over Tool: print_listing_from_json renders output
 
     alt --text flag (legacy mode)
-        Tool->>ESP: TEXT '[ESP720]/ \n'
+        Tool->>ESP: TEXT "[ESP720]/ \n"
         ESP-->>Tool: TEXT lines (D:/dir  F:/file size)
-        ESP-->>Tool: TEXT 'Total:... Available:...'
-        ESP-->>Tool: TEXT 'ok'
+        ESP-->>Tool: TEXT "Total:... Available:..."
+        ESP-->>Tool: TEXT "ok"
     end
 ```
 

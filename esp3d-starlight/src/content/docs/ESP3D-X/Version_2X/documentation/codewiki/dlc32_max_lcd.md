@@ -4,7 +4,7 @@ title: "DLC32 MAX LCD — Board Support Package"
 
 # DLC32 MAX LCD — Board Support Package
 
-The **DLC32 MAX LCD** BSP targets a compact ESP32-based CNC pendant that pairs an 8 MB ESP32-WROOM-32U-N8 with a 3.5″ 480 × 320 capacitive-touch SPI display (ST7796 controller). It is a display-and-touch-only board: there is no SD card, no rotary encoder, no potentiometer, and no buzzer enabled by default. All user input is touch-screen-driven.
+The **DLC32 MAX LCD** BSP targets a compact ESP32-based CNC pendant that pairs an 8 MB ESP32-WROOM-32U-N8 with a 3.5″ 320 × 480 (portrait) capacitive-touch SPI display (ST7796 controller). The board is the MKS ESP-TFT35 V4.1 with a TS35 panel; display settings were confirmed on hardware on 2026-09-30. It is a display-and-touch-only board: there is no SD card, no rotary encoder, no potentiometer, and no buzzer enabled by default. All user input is touch-screen-driven.
 
 The BSP lives under `boards/dlc32_max_lcd/` and is one sibling in the family of boards documented alongside the [pibot\_pendant\_v1\_0 BSP](pibot_pendant_v1_0.md) and the [esp32s3 display boards](esp32s3_8048s043c.md). It integrates with the shared [Hardware Peripheral Drivers](Hardware_Peripheral_Drivers.md), the [Core Platform](Core_Platform_and_Infrastructure.md), and the [UI Framework](UI_Framework_and_Screens.md).
 
@@ -85,9 +85,9 @@ The BSP is the only layer that is board-specific. Everything above it (UIManager
 |---|---|
 | **SoC** | ESP32-WROOM-32U-N8 (Xtensa LX6 dual-core, 240 MHz) |
 | **Flash** | 8 MB (no PSRAM) |
-| **Display** | 3.5″ 480 × 320 SPI TFT — ST7796 (or compatible ILI9488) |
+| **Display** | 3.5″ 320 × 480 SPI TFT, used in fixed portrait — ST7796 |
 | **Touch** | FT6336U capacitive controller, I2C |
-| **Backlight** | GPIO-controlled, active-low (inverted) |
+| **Backlight** | GPIO 5, active-low (inverted), PWM dimming |
 | **CNC serial** | UART2 (hardware) |
 | **Physical inputs** | 1 physical button (GPIO 35); 3 virtual buttons via touch UI |
 | **SD card** | None (disabled in board config) |
@@ -105,7 +105,7 @@ The BSP is the only layer that is board-specific. Everything above it (UIManager
 | LCD CS | 25 | |
 | LCD DC/RS | 33 | |
 | LCD RST | 27 | |
-| Backlight | 5 | Active-low (inverted) |
+| Backlight | 5 | Active-low (inverted), LEDC PWM 5 kHz |
 | Touch SDA | 0 | I2C0 |
 | Touch SCL | 4 | I2C0 |
 | Touch INT | 21 | |
@@ -133,7 +133,7 @@ boards/dlc32_max_lcd/
 ├── build_scripts/
 │   ├── build_one.py            # Build a single named variant
 │   ├── common.py               # Build helpers (build_variant, check_variant, ...)
-│   └── variants.py             # All 11 variant definitions (VARIANTS dict)
+│   └── variants.py             # All 12 variant definitions (VARIANTS dict)
 └── components/
     └── bsp/
         ├── board_config.h          # All pin/timing constants
@@ -180,14 +180,16 @@ sequenceDiagram
         end
 
         BI->>ST: st7796_spi_configure()
-        Note over ST: SPI3 @ 40 MHz, 480x320
+        Note over ST: SPI3 @ 20 MHz, 320x480 portrait
+        BI->>ST: esp_lcd_panel_mirror(panel, true, false)
+        Note over ST: mirror-X only (board-specific)
 
         alt ESP3D_TOUCH_FEATURE
             BI->>FT: bus_i2c_init() then touch_ft6336u_configure()
             Note over FT: I2C0 @ 400 kHz, addr 0x38
         end
 
-        BI->>LV: lv_init() then lv_display_create(480,320)
+        BI->>LV: lv_init() then lv_display_create(320,480)
         LV-->>BI: lvgl_display
         BI->>LV: allocate DMA draw buffer (single, 8 lines)
         BI->>LV: lv_display_set_flush_cb(lvgl_flush_cb)
@@ -218,25 +220,30 @@ Each step returns `ESP_OK` or logs an error and returns immediately. If any step
 |---|---|
 | Controller | ST7796 (SPI mode) |
 | SPI host | SPI3_HOST |
-| Clock speed | 40 MHz |
-| Resolution | 480 × 320 px |
+| Clock speed | 20 MHz (40 MHz gives a uniform black screen with the backlight on and no error in the logs; 10 MHz also works) |
+| Resolution | 320 × 480 px (portrait) |
 | Colour depth | 16-bit RGB565 |
 | Byte swap | Enabled (`DISPLAY_SWAP_COLOR_FLAG = 1`) |
-| Orientation | Landscape (`DISPLAY_ORIENTATION = 1`) |
-| Colour inversion | Off |
-| Backlight control | GPIO 5, active-low |
+| Orientation | Portrait (`DISPLAY_ORIENTATION = 0`), fixed: `DYNAMIC_ROTATION_FEATURE` OFF, `DEFAULT_ORIENTATION` `PORTRAIT`, `FIXED_UI` OFF |
+| Mirror | Mirror-X only, applied in `board_init()` with `esp_lcd_panel_mirror(st7796_spi_get_panel_handle(), true, false)` |
+| Colour inversion | On (`DISPLAY_INVERT_FLAG = 1`) |
+| Backlight control | GPIO 5, active-low, PWM (`BACKLIGHT_PWM_ENABLED_FLAG = 1`, 5 kHz, 8 bits, LEDC timer 0 / channel 0) |
+
+The shared ST7796 driver's orientation enum has four combinations and cannot express mirror-X alone, so `DISPLAY_ORIENTATION` stays at plain portrait and the board applies the mirror itself, like `esp32_3248s035c`. The UI uses the `res_480_320` resource set, whose layout is drawn for portrait (see [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)).
+
+> **Black screen on a new SPI board:** with the backlight on and no error, try a low SPI clock (10 MHz) first; on this board the symptom looked like a wrong controller or wrong wiring, and was the SPI frequency.
 
 ### LVGL Buffer Strategy
 
 ```mermaid
 graph LR
-    LVGL["LVGL\n(Core 1)"] -->|"partial render\n(8 lines x 480 px = 7680 B)"| BUF["DMA buffer\n(MALLOC_CAP_DMA)"]
+    LVGL["LVGL\n(Core 1)"] -->|"partial render\n(8 lines x 320 px = 5120 B)"| BUF["DMA buffer\n(MALLOC_CAP_DMA)"]
     BUF -->|SPI DMA| ST7796["ST7796\npanel"]
     ST7796 -->|"on_color_trans_done\nISR"| READY["notify_lvgl_flush_ready()\n→ lv_display_flush_ready()"]
     READY --> LVGL
 ```
 
-The board uses a **single** partial-render buffer (8 scan lines, 7 680 bytes). Double buffering is explicitly disabled (`DISPLAY_USE_DOUBLE_BUFFER_FLAG = 0`) to conserve heap on the no-PSRAM ESP32. The `notify_lvgl_flush_ready` callback fires from the SPI DMA completion ISR and releases LVGL to start the next render cycle.
+The board uses a **single** partial-render buffer (8 scan lines of 320 px, 5 120 bytes). Double buffering is explicitly disabled (`DISPLAY_USE_DOUBLE_BUFFER_FLAG = 0`) to conserve heap on the no-PSRAM ESP32. The `notify_lvgl_flush_ready` callback fires from the SPI DMA completion ISR and releases LVGL to start the next render cycle.
 
 ### Snapshot Integration
 
@@ -269,8 +276,8 @@ The `touch_read_cb` implements a **touch-consumed-for-wakeup** pattern to preven
 stateDiagram-v2
     [*] --> IDLE: screen idle / touch released
     IDLE --> FIRST_PRESS: touch pressed
-    FIRST_PRESS --> WAKEUP_CONSUMED: "activity_process_event() returns false\n(display was sleeping)"
-    FIRST_PRESS --> NORMAL_PRESS: "activity_process_event() returns true\n(display already active)"
+    FIRST_PRESS --> WAKEUP_CONSUMED: activity_process_event() returns false\n(display was sleeping)
+    FIRST_PRESS --> NORMAL_PRESS: activity_process_event() returns true\n(display already active)
     WAKEUP_CONSUMED --> IDLE: touch released (ignored)
     NORMAL_PRESS --> IDLE: touch released\n(activity_process_event notified)
     NORMAL_PRESS --> NORMAL_PRESS: touch held
@@ -389,7 +396,7 @@ flowchart TD
     BOM["build_one.py\nmain()"] -->|"validates variant name\nfrom VARIANTS dict"| BV["common.py\nbuild_variant()"]
     BV -->|"--clean flag"| CLEAN["clean_build_dir()\nclean installer_dir()"]
     BV -->|normal build| PREP["prepare_build_dir()\n(IDF_TARGET marker check)"]
-    PREP --> GEN["generate_resources()\ngenerate_resources.py\n--variant  --resolution res_480_320\n--partition-csv partitions_8mb.csv"]
+    PREP --> GEN["generate_resources()\ngenerate_resources.py\n--variant  --resolution res_480_320\n--partition-csv partitions_8mb.csv\n--build-name"]
     GEN -->|"variant binary + offsets header"| BUILD["run_cmake_build()\nidf.py -B build_dir ...cmake_args... build"]
     BUILD --> SIZE["_show_size_report()\nidf.py size"]
     SIZE --> COPY["_copy_ui_resources_bin()\ninstaller/<variant>/"]
@@ -405,9 +412,10 @@ flowchart TD
 | `check_variant(config)` | CMake `reconfigure` only — validates flags without compiling |
 | `generate_resources(cmake_args, build_dir)` | Derives `--variant` string from cmake flags and calls `generate_resources.py` |
 | `resource_variant_string(cmake_args)` | Maps cmake flags → `{mem}mb_{transport}_{fw}` string (e.g. `8mb_wifi_fluidnc`) |
-| `build_config_name(cmake_args)` | Derives human-readable config name for the installer directory |
+| `build_config_name(cmake_args)` | Derives the config name (no log suffix); also passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs |
+| `installer_config_name(cmake_args, build_dir)` | Installer directory name as computed by CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`), read from `<build_dir>/build_config_name.txt`; falls back to `build_config_name()` before any configure |
 | `prepare_build_dir(build_dir)` | Writes `.idf_target` marker; clears build dir if target changed |
-| `installer_dir_for(config)` | Returns `installer/<config_name>/` path when `cwd == REPO_ROOT` |
+| `installer_dir_for(config)` | Returns `installer/<installer_config_name>/` path when `cwd == REPO_ROOT` |
 
 ### Invocation
 
@@ -443,6 +451,7 @@ graph TD
     ROOT["DLC32_MAX_LCD\nMEMORY_8_MB"] --> FLUIDNC["FluidNC"]
     ROOT --> GRBLHAL["grblHAL"]
     ROOT --> GRBL["grbl"]
+    ROOT --> MARLIN["Marlin (groundwork)"]
 
     FLUIDNC --> FW["8mb_wifi_fluidnc\nWiFi + Socket client + MDNS + Lua"]
     FLUIDNC --> FB["8mb_bt_fluidnc\nBT Serial + BLE"]
@@ -457,6 +466,7 @@ graph TD
     GRBLHAL --> GS["8mb_serial_grblhal\nUART2 only"]
 
     GRBL --> GRBLSERIAL["8mb_serial_grbl\nUART2 only"]
+    MARLIN --> MS["8mb_serial_marlin\nUART2 only"]
 ```
 
 ### Variant Feature Matrix
@@ -474,6 +484,9 @@ graph TD
 | `8mb_bt_ble_grblhal` | grblHAL | BLE | ✓ | ✗ | ✗ | ✗ |
 | `8mb_serial_grblhal` | grblHAL | None | ✓ | ✗ | ✗ | ✗ |
 | `8mb_serial_grbl` | grbl | None | ✓ | ✗ | ✗ | ✗ |
+| `8mb_serial_marlin` | Marlin | None | ✓ | ✗ | ✗ | ✗ |
+
+`8mb_serial_marlin` (`TARGET_FW_MARLIN=ON`, `SERIAL_SERVICE`, `TFT_UI_SERVICE`, `TFT_TOUCH_SERVICE`, `UPDATE_SERVICE`) is the build target of the 3D printer / Marlin groundwork added in a14 (see [UI_Framework_&_Screens.md](UI_Framework_and_Screens.md) and [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md)).
 
 > **No factory variants.** `FACTORY_VARIANTS = {}` in `variants.py`. The board has no SD card, so factory-app recovery is not implemented.
 
@@ -509,20 +522,20 @@ All sdkconfigs share these key settings:
 
 | Feature | DLC32 MAX LCD | PiBot Pendant v1.0 | ESP32-3248S035C |
 |---|---|---|---|
-| SoC | ESP32 (Xtensa) | ESP32-S3 | ESP32 |
-| Flash | 8 MB (no PSRAM) | 16 MB + 8 MB PSRAM | 4 MB |
-| Display | 480×320 SPI ST7796 | 320×240 SPI ILI9341 | 480×320 SPI ST7796 |
-| Touch | FT6336U (capacitive) | XPT2046 (resistive) | GT911 (capacitive) |
-| Physical buttons | 1 | 3 | 3 |
-| Encoder | ✗ | ✓ | ✓ |
+| SoC | ESP32 (Xtensa) | ESP32 (Xtensa) | ESP32 |
+| Flash | 8 MB (no PSRAM) | 4 MB or 8 MB (no PSRAM) | 4 MB |
+| Display | 320×480 SPI ST7796, portrait | 240×320 SPI ILI9341 | 320×480 SPI ST7796, portrait |
+| Touch | FT6336U (capacitive) | FT6336U (capacitive) | GT911 (capacitive) |
+| Physical buttons | 1 | 3 | ✗ (touch only) |
+| Encoder | ✗ | ✓ | ✗ |
 | Potentiometer | ✗ | ✓ | ✗ |
 | SD card | ✗ | ✓ | ✓ |
 | Factory app | ✗ | ✓ | ✓ |
-| Buzzer | ✗ (footprint only) | ✓ | ✓ |
+| Buzzer | ✗ (footprint only) | ✓ | ✗ |
 | BT + WiFi coexist | ✗ | ✗ (no PSRAM) | ✗ |
 | WiFi fallback mode | STA only (no AP) | STA with AP fallback | STA with AP fallback |
 | Hostname | `DLC32-MAX-LCD` | `ESP3D-TFT` | board-specific |
-| LVGL buffer | Single / 8 lines | Double / configurable | Single / configurable |
+| LVGL buffer | Single / 8 lines | Single / configurable | Single / configurable |
 
 ### WiFi Fallback Behaviour
 

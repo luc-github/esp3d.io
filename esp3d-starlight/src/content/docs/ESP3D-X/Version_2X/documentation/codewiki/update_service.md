@@ -87,8 +87,9 @@ graph LR
         P3["③ resources\nui_resources.bin"]
         P4["④ theme_colors\nesp3dtheme.ini"]
         P5["⑤ language_packs\n/ui_*.lng"]
-        P6["⑥ resource_patches\n/esp3dres/*.bin|*.fnt"]
-        P1 --> P2 --> P3 --> P4 --> P5 --> P6
+        P6["⑥ sounds\nesp3dsound.ini"]
+        P7["⑦ resource_patches\n/esp3dres/*.bin|*.fnt"]
+        P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7
     end
 ```
 
@@ -101,7 +102,8 @@ Only **one** update type is executed per boot cycle. Once a higher-priority upda
 | `resources` | 3 | `/ui_resources.bin` | `ui_resources` data partition |
 | `theme_colors` | 4 | `/esp3dtheme.ini` | `ui_resources` partition (palette slots) |
 | `language_packs` | 5 | `/ui_*.lng` (any matching file) | `ui_resources` partition (language slots) |
-| `resource_patches` | 6 (lowest) | `/esp3dres/*.bin`, `/esp3dres/*.fnt` | `ui_resources` partition (individual entries) |
+| `sounds` (a14) | 6 | `/esp3dsound.ini` (partial: events it does not mention keep their sound) | `ui_resources` partition (sounds slot), via `esp3d_sound_update_from_sd()` |
+| `resource_patches` | 7 (lowest) | `/esp3dres/*.bin`, `/esp3dres/*.fnt` | `ui_resources` partition (individual entries) |
 | `none` | — | — | — |
 
 > **Note:** `firmware` updates require a valid second OTA slot (`ota_1`). Boards with a single-app-slot layout cannot self-update firmware — the service detects this via `canUpdate()` and skips the firmware check entirely, but still applies resource/config/theme/language updates.
@@ -116,14 +118,14 @@ After an update, the service renames the source file to signal the outcome. If a
 stateDiagram-v2
     [*] --> Detected: Source file found on SD
 
-    Detected --> InProgress: "begin() called"
+    Detected --> InProgress: begin() called
     InProgress --> Success: Flash write verified
     InProgress --> Failure: Error at any stage
 
     Success --> OkFile: rename → .ok\n(secrets scrambled for config)
     Failure --> BadFile: rename → .bad
 
-    OkFile --> Reboot: "esp_restart()"
+    OkFile --> Reboot: esp_restart()
     BadFile --> [*]: Returns false to caller
 ```
 
@@ -134,6 +136,7 @@ stateDiagram-v2
 | `/ui_resources.bin` | `/ui_resources.ok` | `/ui_resources.bad` |
 | `/esp3dtheme.ini` | `/esp3dtheme.ok` | `/esp3dtheme.bad` |
 | `/ui_*.lng` | `/ui_*.ok` *(renamed by translation service)* | `/ui_*.bad` |
+| `/esp3dsound.ini` | `/esp3dsound.ok` | `/esp3dsound.bad` |
 
 ---
 
@@ -180,7 +183,9 @@ flowchart TD
     J -->|Yes| K["_pendingUpdate = theme_colors"]
     J -->|No| L{"any /ui_*.lng\nin SD root?"}
     L -->|Yes| M["_pendingUpdate = language_packs"]
-    L -->|No| N{"/esp3dres/*.bin\nor *.fnt found?"}
+    L -->|No| SN{"esp3dsound.ini\nexists?"}
+    SN -->|Yes| SO["_pendingUpdate = sounds"]
+    SN -->|No| N{"/esp3dres/*.bin\nor *.fnt found?"}
     N -->|Yes| O["_pendingUpdate = resource_patches"]
     N -->|No| Z
 
@@ -189,6 +194,7 @@ flowchart TD
     I --> P
     K --> P
     M --> P
+    SO --> P
     O --> P
 ```
 
@@ -205,18 +211,18 @@ sequenceDiagram
     participant IDF as ESP-IDF OTA
 
     SVC->>SD: accessFS()
-    SVC->>SD: stat('/esp3dfw.bin')
+    SVC->>SD: stat("/esp3dfw.bin")
     SVC->>IDF: esp_ota_get_next_update_partition()
     Note over SVC: Validate fileSize > 0 && fileSize ≤ partition.size
     SVC->>IDF: esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES)
     loop Read 1 KB chunks
         SVC->>SD: fread(chunk, 1024)
         SVC->>IDF: esp_ota_write(handle, chunk, size)
-        SVC->>SVC: callback(progress%, 'Writing...')
+        SVC->>SVC: callback(progress%, "Writing...")
     end
     SVC->>IDF: esp_ota_end(handle)
     SVC->>IDF: esp_ota_set_boot_partition(partition)
-    SVC->>SD: rename('esp3dfw.bin', 'esp3dfw.ok')
+    SVC->>SD: rename("esp3dfw.bin", "esp3dfw.ok")
     SVC->>SD: releaseFS()
     SVC->>IDF: esp_restart()
 ```
@@ -236,12 +242,18 @@ sequenceDiagram
     participant PART as ui_resources partition
 
     SVC->>SD: accessFS()
-    SVC->>SD: stat('/ui_resources.bin')
-    SVC->>PART: esp_partition_find_first(..., 'ui_resources')
+    SVC->>SD: stat("/ui_resources.bin")
+    SVC->>PART: esp_partition_find_first(..., "ui_resources")
     Note over SVC: Validate size, read first 16 bytes
-    SVC->>SVC: Check magic 'ESP3' (bytes 0-3)
+    SVC->>SVC: Check magic "ESP3" (bytes 0-3)
     SVC->>SVC: Check RESOURCES_VARIANT (bytes 4-15)
     alt Header invalid or variant mismatch
+        SVC->>SD: rename → .bad
+        SVC-->>SVC: return false (no erase)
+    end
+    Note over SVC: a14: file size must equal the partition size
+    SVC->>SVC: Read the last 96 bytes: 'ESPB' + build name + fw version
+    alt No trailer, or name / version differ from RESOURCES_BUILD_NAME / ESP3D_X_VERSION
         SVC->>SD: rename → .bad
         SVC-->>SVC: return false (no erase)
     end
@@ -249,12 +261,14 @@ sequenceDiagram
     loop Read 1 KB chunks
         SVC->>SD: fread(chunk, 1024)
         SVC->>PART: esp_partition_write(offset, chunk, size)
-        SVC->>SVC: callback(progress%, 'Writing resources...')
+        SVC->>SVC: callback(progress%, "Writing resources...")
     end
-    SVC->>SD: rename('ui_resources.bin', 'ui_resources.ok')
+    SVC->>SD: rename("ui_resources.bin", "ui_resources.ok")
     SVC->>SD: releaseFS()
     SVC->>IDF: esp_restart()
 ```
+
+**Build trailer (a14):** the variant key does not tell boards, resolutions or releases apart, so the last 96 bytes of the file carry the exact build (installer variant name and firmware version). A file without trailer ("kit from an older firmware?") fails with `Resources file not built for this firmware`; a mismatch with `Resources file built for another firmware`. A kit therefore only works for one variant and one firmware version; see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md).
 
 For details on the binary format validated by this header check, see [UI Resources — Development Reference](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
@@ -310,7 +324,7 @@ Certain settings require string-to-enum translation before being written to NVS.
 | `network` | `sta_fallback` | `BT`, `WIFI-SETUP`, `OFF` |
 | `network` | `STA_IP_mode` | `DHCP`, `STATIC` |
 | `system` | `TargetFW` | `GRBL`, `GRBLHAL`, `MARLIN`, `SMOOTHIEWARE`, `REPETIER`, `HP_GL`, `FLUIDNC`, `None` |
-| `system` | `output` | `USB`, `SERIAL`, `UARTEXT` / `UART_EXT` / `EXTERNAL_MODULE` |
+| `system` | `output` | `USB-OTG` (`USB` kept as alias for INI files written before 2026-10-30), `USB-CDC` (USB CDC device builds, a14), `SERIAL`, `UARTEXT` / `UART_EXT` / `EXTERNAL_MODULE` |
 | `services` | `NOTIF_TYPE` | `None`, `PushOver`, `Email`, `Telegram`, `IFTTT` |
 
 Boolean strings (`yes`/`no`, `on`/`off`, `true`/`false`, `1`/`0`) are accepted for all `byte_t` settings. Unknown section/key pairs are logged and silently skipped — they are not treated as errors.
@@ -329,11 +343,11 @@ sequenceDiagram
     participant SCR as Update Screen (LVGL / Core 1)
 
     SVC->>CB: callback(percent, statusMsg)
-    CB->>VAL: set_value(update_progress, '42')
+    CB->>VAL: set_value(update_progress, "42")
     CB->>VAL: set_value(update_status, statusMsg)
-    VAL-->>SCR: onUpdateValueChange(update_progress, '42')
+    VAL-->>SCR: onUpdateValueChange(update_progress, "42")
     SCR->>SCR: lv_bar_set_value(progress_bar, 42)
-    SCR->>SCR: lv_label_set_text(percent_label, '42%')
+    SCR->>SCR: lv_label_set_text(percent_label, "42%")
     SCR->>SCR: checkCompletionState()
 ```
 
@@ -349,17 +363,17 @@ The `ESP3DUpdateWaitBeforeRebootFn` hook lets the update screen gate the reboot 
 stateDiagram-v2
     [*] --> idle: ESP3DUpdateService constructed
 
-    idle --> detecting: "detect() called"
+    idle --> detecting: detect() called
     detecting --> idle: No update found / type set in _pendingUpdate
 
-    idle --> in_progress: "begin() / executeXxxUpdate() called"
+    idle --> in_progress: begin() / executeXxxUpdate() called
     in_progress --> success: Flash write verified,\nfile renamed .ok
     in_progress --> failed: Any error,\nfile renamed .bad (where applicable)
 
     success --> [*]: esp_restart()
     failed --> [*]: Returns false to caller\n(auto_reboot_on_fail also triggers restart)
 
-    idle --> idle: "end() called (reset to idle)"
+    idle --> idle: end() called (reset to idle)
 ```
 
 ---
@@ -434,6 +448,7 @@ using ESP3DUpdateWaitBeforeRebootFn = std::function<void(uint16_t delay_ms)>;
 | `ESP3D_RESOURCES_FILE_BAD` | `/ui_resources.bad` |
 | `ESP3D_THEME_FILE` | `/esp3dtheme.ini` |
 | `ESP3D_THEME_FILE_OK` | `/esp3dtheme.ok` |
+| `ESP3D_SOUND_FILE` / `_OK` / `_BAD` (a14) | `/esp3dsound.ini` / `.ok` / `.bad` |
 | `ESP3D_THEME_FILE_BAD` | `/esp3dtheme.bad` |
 
 ---

@@ -4,9 +4,9 @@ title: "factory_app (hub)"
 
 # factory_app (hub)
 
-Page-hub pour la **factory application** (application d'usine) et le bootloader personnalise. La factory app est documentee par carte dans les modules ci-dessous ; les documents `factory_*` decrivent les sous-systemes communs (entrees, affichage, stockage, mises a jour OTA/sd, snapshot). Voir aussi la documentation de conception du depot : [factory_app_technical_doc](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md).
+Hub page for the **factory application** and the custom bootloader. The factory app is documented per board in the modules below; the `factory_*` documents describe the common subsystems (inputs, display, storage, OTA/SD updates, snapshot). See also the repository design document: [factory_app_technical_doc](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md).
 
-## Factory apps par carte
+## Factory apps per board
 
 - [esp32s3_8048s070c_factory_app](esp32s3_8048s070c_factory_app.md)
 - [esp32s3_bzm_tft35_gt911_factory_app](esp32s3_bzm_tft35_gt911_factory_app.md)
@@ -20,7 +20,7 @@ Page-hub pour la **factory application** (application d'usine) et le bootloader 
 - [esp32s3_8048s043c_factory](esp32s3_8048s043c_factory.md)
 - [esp32s3_8048s050c_factory](esp32s3_8048s050c_factory.md)
 
-## Sous-systemes communs (docs legacy)
+## Common subsystems (legacy docs)
 
 - [factory_app_core_factory_app_entry](factory_app_core_factory_app_entry.md)
 - [factory_app_core_factory_menu_system](factory_app_core_factory_menu_system.md)
@@ -51,7 +51,7 @@ Page-hub pour la **factory application** (application d'usine) et le bootloader 
 - [pibot_pendant_v1_0_bootloader](pibot_pendant_v1_0_bootloader.md)
 
 
-## Deep dive factory (analyse profondeur 3)
+## Factory deep dive (depth-3 analysis)
 
 - [esp32s3_bzm_tft35_gt911_factory_app_flash_tools](esp32s3_bzm_tft35_gt911_factory_app_flash_tools.md)
 - [esp32s3_bzm_tft35_gt911_factory_app_recovery](esp32s3_bzm_tft35_gt911_factory_app_recovery.md)

@@ -99,20 +99,20 @@ flowchart TD
     E -- Yes --> G[Read two OTA entries\nfrom backup @ 0xB000]
     G --> H{Both entries\nall 0xFF?}
     H -- Yes --> I[Skip write]
-    H -- No --> J["Erase otadata\n@ 0x10000 + 0x11000"]
+    H -- No --> J[Erase otadata\n@ 0x10000 + 0x11000]
     J --> K[Write entries back\nto otadata sectors]
     K --> I
     I --> L[Erase backup sector\n@ 0xB000]
 
     F --> M
-    L --> M["st7262_init\nGPIO backlight + RGB panel + PSRAM FB"]
+    L --> M[st7262_init\nGPIO backlight + RGB panel + PSRAM FB]
     M --> N{Init OK?}
     N -- No --> O[abort after 200 ms UART flush]
     N -- Yes --> P[st7262_backlight ON\ngfx_init]
     P --> Q[buttons_init\nencoder_init\ntouch_init\nbuzzer_init]
     Q --> R[Detect app1 partition]
     R --> S[Build menu_items array]
-    S --> T["probe_sd_files\ndetect esp3dfw.bin + ui_resources.bin"]
+    S --> T[probe_sd_files\ndetect esp3dfw.bin + ui_resources.bin]
     T --> U[draw_menu]
     U --> V([Main event loop])
 ```
@@ -142,7 +142,7 @@ flowchart LR
     HIT --> |vbtn| FB[draw_button_hint_pressed\nbuzzer_beep_short\n80 ms delay\ndraw_button_hints]
     FB --> DISPATCH[dispatch_button]
     DISPATCH --> |BTN_1| UP[menu_move −1\n← Up]
-    DISPATCH --> |BTN_2| DN["menu_move +1\n← Down"]
+    DISPATCH --> |BTN_2| DN[menu_move +1\n← Down]
     DISPATCH --> |BTN_3| EX[execute_selected_action]
     UP --> LOOP
     DN --> LOOP
@@ -451,7 +451,7 @@ flowchart TD
     RDR -- No --> MP[draw_menu\nshow_status if pending]
     FP --> END[gfx_snapshot_end\nclose file]
     MP --> END
-    END --> WAIT["Wait for GPIO0 release + 50 ms"]
+    END --> WAIT[Wait for GPIO0 release + 50 ms]
     WAIT --> RET
 ```
 
@@ -509,7 +509,7 @@ sequenceDiagram
     ML->>ML: touch_hint_hit_test(410, 440) → BTN_3
     ML->>GFX: draw_button_hint_pressed(BTN_3)
     GFX->>DSP: st7262_flush(pixels)
-    ML->>ML: execute_selected_action → action_sd_update('app0')
+    ML->>ML: execute_selected_action → action_sd_update("app0")
     ML->>SD: sdcard_mount()
     SD-->>ML: ESP_OK
     ML->>GFX: draw_flashing_screen()
@@ -520,8 +520,8 @@ sequenceDiagram
         GFX->>DSP: st7262_flush(progress bar pixels)
     end
     ML->>OTA: esp_ota_end()
-    ML->>OTA: esp_ota_set_boot_partition('app0')
-    ML->>GFX: draw_result(true, 'Success! Rebooting...')
+    ML->>OTA: esp_ota_set_boot_partition("app0")
+    ML->>GFX: draw_result(true, "Success! Rebooting...")
     ML->>SD: sdcard_unmount()
     ML->>ML: vTaskDelay(2000 ms) → esp_restart()
 ```

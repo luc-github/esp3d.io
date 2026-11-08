@@ -50,7 +50,7 @@ flowchart TD
     B --> E[grblHAL-Specific Screens\ncnc/grblhal/screens/]
 
     C --> C1[splash / main / settings\nlanguages / baudrate\npolling / update …]
-    D --> D1[status / jog / macros\nfirmware_status / settings_list\ninformation]
+    D --> D1[status / gc_state / jog / macros\nfirmware_status / settings_list\ninformation]
     E --> E1[change_tool\nprobe\nfiles]
 
     style B fill:#2d6a9f,color:#fff
@@ -78,9 +78,9 @@ enum class ESP3DScreenType : uint8_t {
 #if (ESP3D_BT_SERIAL_FEATURE || ESP3D_BT_BLE_FEATURE)
     scan_bt,
 #endif
-    baudrate, change_tool, probe, macros, files, jog, status,
+    baudrate, change_tool, probe, macros, files, jog, status, gc_state,
     output_selection, message_box, polling, screen_timeout,
-    input, settings_list, firmware_status, connection_status,
+    input, range_editor, settings_list, firmware_status, connection_status,
 #if ESP3D_WIFI_FEATURE
     wifi_scan,
 #endif

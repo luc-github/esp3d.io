@@ -17,15 +17,16 @@ The module is shared across all board variants (`boards/*/components/bsp/`) with
 ```mermaid
 graph TD
     subgraph HAL["Hardware_Peripheral_Drivers  (hardware/)"]
-        DISP_SPI["display_spi_drivers\nILI9341 · ST7796S\nhardware/common/drivers/"]
+        DISP_SPI["display_spi_drivers\nILI9341 · ST7796S · JD9853 · ST7789\nhardware/common/drivers/"]
         DISP_I80["display_i80_drivers\nRM68120 · ST7796-i80\nhardware/drivers_video_i80/"]
         DISP_RGB["display_rgb_drivers\nEK9716 · ILI9485 · ST7262\nhardware/drivers_video_rgb/"]
-        TOUCH["touch_drivers\nFT5x06 · FT6336U · GT911 · XPT2046\nhardware/common/drivers/"]
+        TOUCH["touch_drivers\nFT5x06 · FT6336U · GT911 · XPT2046 · AXS5106L\nhardware/common/drivers/"]
         BUS["bus_drivers\nbus_i2c · bus_sw_spi\nhardware/common/drivers/"]
         PHYS["physical_input\nphy_buttons · phy_encoder\nphy_potentiometer · phy_switch\nhardware/common/drivers/"]
         IOEXP["io_expanders\nCH422G · TCA9554\nhardware/common/drivers/"]
         SENSOR["analog_sensor\nADC oneshot\nhardware/common/drivers/"]
         BUZZER["buzzer\nLEDC PWM driver\nhardware/common/drivers/"]
+        USBDEV["usb_cdc_device\nTinyUSB dual CDC-ACM\nhardware/drivers_usb_device/"]
     end
 
     subgraph BSP["Board Support Package  (boards/)"]
@@ -88,6 +89,8 @@ graph LR
     subgraph SPI["SPI - display_spi_drivers"]
         S1["ILI9341\ndisp_ili9341/"]
         S2["ST7796S\ndisp_st7796/"]
+        S4["JD9853\ndisp_jd9853/"]
+        S5["ST7789\ndisp_st7789/"]
         S3["backlight_config_t\ndisp_backlight/"]
     end
     subgraph I80["I80 Parallel - display_i80_drivers"]
@@ -107,7 +110,7 @@ graph LR
 
 | Family | Framebuffer | Flush trigger | Boards |
 |--------|------------|---------------|--------|
-| SPI | Controller GRAM | `on_color_trans_done` ISR | `pibot_pendant_v1_0`, `esp32_2432s028r`, `esp32_3248s035*`, `esp32s3_bzm_tft35_gt911` |
+| SPI | Controller GRAM | `on_color_trans_done` ISR | `pibot_pendant_v1_0`, `esp32_2432s028r`, `esp32_3248s035*`, `esp32s3_bzm_tft35_gt911`, `ESP32_S3_TOUCH_LCD_1_47` (JD9853), `ESP32_S3_LCD_1_47B` (ST7789) |
 | I80 | Controller GRAM | `notify_flush_ready` ISR | `esp32s3_hmi43v3`, `esp32s3_zx3d50ce02s_usrc_4832` |
 | RGB | ESP32-S3 PSRAM | VSync semaphore | `esp32s3_4827s043c`, `esp32s3_8048s043c`, `esp32s3_8048s050c`, `esp32s3_8048s070c`, `esp32s3_8048_touch_lcd_7` |
 
@@ -120,6 +123,7 @@ graph TD
         FT6["touch_ft6336u\nCapacitive I²C"]
         GT9["touch_gt911\nCapacitive I²C"]
         XPT["touch_xpt2046\nResistive SPI"]
+        AXS["touch_axs5106\nCapacitive I²C"]
     end
     subgraph bus_drivers["bus_drivers"]
         I2C_DRV["bus_i2c\nshared I²C"]
@@ -129,6 +133,7 @@ graph TD
     FT6 --> I2C_DRV
     GT9 --> I2C_DRV
     XPT --> SWSPI
+    AXS --> NEWI2C["driver/i2c_master.h\n(new I²C API, BSP-owned bus)"]
     I2C_DRV --> io_expanders["io_expanders\nCH422G · TCA9554"]
 ```
 
@@ -149,20 +154,29 @@ graph TD
     BSP_CB --> LVGL_INDEV
 ```
 
-### Buzzer — Two-Layer Stack
+### Sound — Two-Layer Stack
 
 ```mermaid
 graph TD
-    subgraph APP["Application Layer (C++)"]
-        BZ_CLASS["Buzzer class\nmain/modules/buzzer/esp3d_buzzer.h\nNVS enable/disable · bip() · play()"]
+    subgraph APP["Application Layer (C++) - main/modules/buzzer/"]
+        SND["ESP3DSound (esp3d_sound)\nsemantic events · NVS enable/disable\ndefinitions: compiled defaults / ui_resources / /esp3dsound.ini"]
+        BK["ESP3DSoundBackend\ntone backend (esp3d_sound_backend_tone.cpp)"]
     end
     subgraph DRV["Hardware Driver (C)"]
-        BZ_DRV["buzzer.c\nLEDC PWM · FreeRTOS task\nhardware/common/drivers/buzzer/"]
+        BZ_DRV["buzzer.c\nLEDC PWM\nhardware/common/drivers/buzzer/"]
     end
     BSP_INIT["board_init()\nbuzzer_configure()"]
     BSP_INIT --> BZ_DRV
-    BZ_CLASS --> BZ_DRV
+    SND --> BK --> BZ_DRV
 ```
+
+The former `Buzzer` class (`esp3d_buzzer.h`) is replaced by the sound module: callers play a semantic event (`ESP3DSoundEvent::selection`, `error`, `startup`, …) and the backend interface keeps the door open for an audio decoder later. See [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md).
+
+### Native USB Device (ESP32-S2 / S3)
+
+`hardware/drivers_usb_device/usb_cdc_device/` is the sole owner of TinyUSB (`espressif/esp_tinyusb ^1`): driver installation, descriptors, two CDC-ACM interfaces and the low-level RX/TX primitives. CDC #0 (`USB_CDC_DEVICE_PORT_COMMAND`) carries the ESP3D command / monitoring client (or the CNC output with `[ESP950]USB-CDC`); CDC #1 (`USB_CDC_DEVICE_PORT_LOG`) carries the log backend. `usb_cdc_device_init()` is idempotent and the driver is never uninstalled at runtime. Once installed, TinyUSB owns the USB PHY: USB-Serial-JTAG and esptool auto-reset are gone, flashing needs BOOT + RESET. Only boards that set `BOARD_USB_CDC_DEVICE_SUPPORTED` add this component (`USB_CDC_DEVICE_SERVICE`). Study: [usb_device_cdc_client_study.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/usb_device_cdc_client_study.md). It is not the USB **host** (OTG) driver used for a USB-serial CNC link (`hardware/drivers_usb_otg/`, see [usb_serial](usb_serial.md)).
+
+**AXS5106L note** — unlike the other touch drivers (legacy I²C API through `bus_i2c`), it uses the new `driver/i2c_master.h` API: the 1.47" BSP creates the bus with `i2c_new_master_bus()` and passes the handle in `touch_axs5106_config_t.i2c_bus` (see [i2c_new_api_migration.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/i2c_new_api_migration.md)). The controller does not support an I²C repeated start: the driver writes the register address, then reads in a separate transaction (`i2c_master_transmit_receive` did not work on hardware, as in the Waveshare reference).
 
 ---
 
@@ -183,20 +197,21 @@ graph TD
 
 | Sub-Module | Documentation |
 |-----------|--------------|
-| Display — SPI (ILI9341, ST7796S, backlight) | `docs/architecture/display_drivers.md` |
+| Display — SPI (ILI9341, ST7796S, JD9853, ST7789, backlight) | `docs/architecture/display_drivers.md` |
 | Display — I80 parallel (RM68120, ST7796-i80) | `docs/architecture/display_drivers.md` |
 | Display — RGB parallel (EK9716, ILI9485, ST7262) | `docs/architecture/display_drivers.md` |
-| Touch controllers (FT5x06, FT6336U, GT911, XPT2046) | `docs/architecture/display_drivers.md`, `docs/architecture/Input_system.md` |
+| Touch controllers (FT5x06, FT6336U, GT911, XPT2046, AXS5106L) | `docs/architecture/display_drivers.md`, `docs/architecture/Input_system.md` |
 | Bus drivers (bus\_i2c, bus\_sw\_spi) | `docs/architecture/display_drivers.md` |
 | Physical inputs (buttons, encoder, potentiometer, switch) | `docs/architecture/Input_system.md` |
 | I/O expanders (CH422G, TCA9554) | `docs/architecture/shared_sd_mechanism_V2.0.md` |
 | Analog sensor (ADC oneshot) | `docs/features/features.md` |
-| Buzzer (LEDC driver + Buzzer class) | `docs/Factory/factory_app_technical_doc.md` |
+| Sound (LEDC driver + sound module) | `docs/architecture/sound_system.md`, `docs/Factory/factory_app_technical_doc.md` (factory buzzer) |
+| Native USB CDC device (TinyUSB) | `docs/ongoing_reflection/usb_device_cdc_client_study.md` |
 | Board build guidelines and porting | `docs/guides/board_build_guidelines.md` |
 | ESP32 memory constraints | `docs/guides/esp32_memory_constraints.md` |
 | UI resources (icons, fonts, partition) | `docs/ui_resources/development.md` |
 
-## Documents legacy (doublons de nommage phase-1)
+## Legacy documents (phase-1 naming duplicates)
 
 - [sensor_analog](sensor_analog.md)
 - [physical_inputs](physical_inputs.md)
@@ -206,7 +221,7 @@ graph TD
 - [touch_controllers](touch_controllers.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
 - [Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)

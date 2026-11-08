@@ -93,7 +93,7 @@ sequenceDiagram
     E->>E: gfx_init()
     E->>HW: buttons_init(), encoder_init(), touch_init()
     E->>HW: buzzer_init()
-    E->>F: esp_partition_find_first('app1') → has_app1 flag
+    E->>F: esp_partition_find_first("app1") → has_app1 flag
     E->>SD: probe_sd_files()
     E->>SD: draw_menu()
     E->>E: enter infinite event loop
@@ -130,7 +130,7 @@ flowchart TD
     B -- Yes --> D[Read entries from 0xB000 and 0xB020]
     D --> E{Both all 0xFF?}
     E -- Yes --> I
-    E -- No --> G["Erase 0x10000 + 0x11000\nWrite entries back"]
+    E -- No --> G[Erase 0x10000 + 0x11000\nWrite entries back]
     G --> I[Erase backup sector 0xB000]
     I --> J([return true])
 ```

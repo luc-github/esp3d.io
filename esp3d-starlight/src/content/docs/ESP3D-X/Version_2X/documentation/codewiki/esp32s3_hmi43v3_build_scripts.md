@@ -106,7 +106,7 @@ flowchart TD
     Start([build_one.py invoked]) --> ParseArgs[Parse sys.argv]
     ParseArgs --> MergeVariants["all_variants = FACTORY_VARIANTS ∪ VARIANTS"]
     MergeVariants --> HasName{Name argument\nprovided?}
-    HasName -- No --> PrintUsage["Print usage + variant list\nexit 1"]
+    HasName -- No --> PrintUsage[Print usage + variant list\nexit 1]
     HasName -- Yes --> KnownVariant{Name in\nall_variants?}
     KnownVariant -- No --> PrintError[Print error\nexit 1]
     KnownVariant -- Yes --> CheckFlag{--check\nin args?}
@@ -353,6 +353,15 @@ flowchart LR
 
 ---
 
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `8mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
+
+---
+
 ## Component Interaction
 
 ```mermaid
@@ -450,7 +459,7 @@ To prevent corrupted builds when switching between different `IDF_TARGET` values
 ```mermaid
 flowchart TD
     A["prepare_build_dir(build_dir)"] --> B{build_dir\nexists?}
-    B -- No --> Create["mkdir + write .idf_target = 'esp32s3'"]
+    B -- No --> Create[mkdir + write .idf_target = 'esp32s3']
     B -- Yes --> C{.idf_target\nfile present?}
     C -- No --> D[cached = None]
     C -- Yes --> E[read cached target string]

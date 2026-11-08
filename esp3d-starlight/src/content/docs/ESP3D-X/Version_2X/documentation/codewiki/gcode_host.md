@@ -27,10 +27,10 @@ The `gcode_host` module sits between all command producers (UI screens, macros, 
 ```mermaid
 graph TB
     subgraph Producers
-        UI["UI Screens<br/>jog / status / macros"]
-        CMD["ESP3DCommands<br/>ESP700 / ESP701"]
-        HTTP["HTTP / WebSocket<br/>handlers"]
-        MACRO["Macro Manager<br/>SD / Flash scripts"]
+        UI[UI Screens<br/>jog / status / macros]
+        CMD[ESP3DCommands<br/>ESP700 / ESP701]
+        HTTP[HTTP / WebSocket<br/>handlers]
+        MACRO[Macro Manager<br/>SD / Flash scripts]
     end
 
     GH["ESP3DGCodeHostService<br/>(gcode_host)"]
@@ -134,6 +134,10 @@ Each queued item — whether a single command, a multi-command batch, or a file 
 | `auth_type` | `ESP3DAuthenticationLevel` | Authentication context carried from origin |
 | `active` | `bool` | Set by stream selection; non-active streams are held without processing |
 | `dataStream` | `char*` | Heap-allocated payload string or filesystem path |
+| `realtime` | `bool` | Realtime command byte (from `ESP3DMessage::realtime`): sent bare, no `\n`, no flow credit, no ack wait (a14) |
+| `origin` | `ESP3DClientType` | Origin client of a command stream (`no_client` for files and internal scripts): lets a local buffer overflow purge only that source (a14) |
+
+`_addStream()` / `_addStreams()` take the `realtime` flag and the `origin`. An allocation failure (heap exhausted, for example under a flood of client input) drops the command with an error log; uncaught, the exception used to `abort()` the host task.
 
 ### `ESP3DPurgeCommand`
 
@@ -271,6 +275,8 @@ sequenceDiagram
     end
 ```
 
+**a14:** `handle()` first calls `consumeControllerSessionReset()` (see §11b). The tick duration per phase is logged at debug level (temporary instrumentation, 2026-11-01).
+
 > **Why RX before states?** An `ok` received in `_handle_msgs()` releases `wait_for_ack` so the chain `ready → read → send` can complete in the **same tick** — critical for GRBL single-line streaming throughput over serial/USB/BT.
 
 ---
@@ -334,6 +340,7 @@ Both `wait_for_ack` and flow-gate-closed states share the same watchdog rule, in
 
 - After **`ESP3D_WAIT_ACK_KEEPALIVE_MS`** (2 s) of silence: a realtime `?` is sent at **high priority** (no flow credit consumed) — a live controller always answers `?` even in Hold or dwell.
 - After **`ESP3D_COMMAND_TIMEOUT`** (10 s) total silence: flow reset, stream set to `error` state (`time_out`), `communication_lost` displayed on the status bar.
+- **Status reports reset the timeout (a14).** CNC `<…>` reports are typed `response`, not `status`; they are now recognised (same test as the handlers' `isStatus()`) and reset the timeout, otherwise a command holding its `ok` for more than 10 s (`$H` homing, long `G4`, feed hold) still ended in `time_out` although the keepalive `?` was answered.
 
 ---
 
@@ -414,7 +421,7 @@ sequenceDiagram
 
 ## 11. Purge API
 
-The purge functions atomically clear queued commands and optionally inject a high-priority command afterward. They gate the host task using `_emergency_stopping` + `_waitHandleIdle()` (bounded wait ≤ 200 ms) before mutating the queues:
+The purge functions atomically clear queued commands and optionally inject a high-priority command afterward. They gate the host task using `_emergency_stopping` + `_waitHandleIdle(timeout)` (50 ms for the purges, 500 ms for `resetAll()`) before mutating the queues. On timeout the purge is **refused**, never forced: the lists stay untouched and only the command after the purge is sent. See [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md), "Purges from another task":
 
 ```mermaid
 sequenceDiagram
@@ -424,7 +431,7 @@ sequenceDiagram
     participant Q      as RX / TX / _scripts queues
 
     Caller ->> Flag   : _emergency_stopping = true
-    Caller ->> Host   : _waitHandleIdle() - waits for in-progress tick to finish
+    Caller ->> Host   : _waitHandleIdle(timeout) - waits for in-progress tick to finish (false = purge refused)
     Caller ->> Q      : purgeRxByOrigin / purgeRxByRequestId
     Caller ->> Q      : purgeTxByOrigin / purgeTxByRequestId
     Caller ->> Q      : erase matching _scripts entries<br/>clear _current_stream_ptr before free (no dangling pointer)
@@ -446,6 +453,23 @@ sequenceDiagram
 
 ---
 
+### 11b. Reset, Overflow and Session API (a14)
+
+| Method | Thread | Role |
+|--------|--------|------|
+| `resetAll()` | any (UI) | Drops everything the host holds: queued commands and jobs (current one included), flow-control state, RX queue; clears the input overflow latch. Called with a controller soft reset (Restart, Recover, reset before resume): the controller discards its buffer, so no `ok` would ever come for the line in flight. Uses `_waitHandleIdle(500)`; refused on timeout (the soft reset still reaches the controller, and its banner drops the host state on the host task) |
+| `inputOverflowLatched()` | any | `esp3d_rx_input_closed()`: set by an input overflow, cleared only by `resetAll()`; the status indicators show an error while set |
+| `requestControllerSessionReset()` | target RX task | The welcome banner arrived (soft reset from any source, or controller reboot): sets an atomic flag |
+| `consumeControllerSessionReset()` | host task | Applies a pending session reset (drops the host state; local message if a job was aborted). Called at the top of `handle()` and by the handler's `sendStartupCommands()` before it queues anything, so the replayed startup sequence is never dropped |
+
+`_waitHandleIdle(timeout_ms = 50)` returns `false` when the tick is still running at timeout, and the caller must then not touch the lists or stream pointers (a forced `resetAll()` caused a `LoadProhibited` in `_handle_stream_selection()`, 2026-11-01). Called from the host task itself it returns `true` at once. It waits one real FreeRTOS tick (10 ms at `CONFIG_FREERTOS_HZ=100`): a shorter wait is a pure yield, and from LVGL (priority 15) it never let the host task (14, same core) finish its tick.
+
+**Input overflow:** when the low-memory guard refused incoming messages, the queued commands can no longer be trusted. The host drops everything, job included; during a job it also sends a feed hold (the controller still executes its buffered moves; Restart then soft resets it). It is notified once per episode (heap figures after the purge tell a flood from a leak), the status is re-published so the indicators show the error, and the critical alert opens ([firmware_status.md](firmware_status.md)). While the input is closed, lines already queued by a transport are dropped, and pendant normal commands are blocked too (the acks of the purged lines still in the controller would be credited to them); only CNC responses and realtime commands pass.
+
+**Local buffer overflow (case B):** `_purgeOrigin(origin)` purges the RX / TX messages and queued scripts of one source only, with a local notice; the rest keeps running. `_cncResponsesLost()` handles lost CNC responses or lines not sent to the CNC (`esp3d_tx_line_lost`, S21): flow reset and streams stopped with an error. An isolated input line dropped under low memory is reported at most once every 10 s. Refused-message and full-script-list logs are rate-limited (1 per second with a count). Full model: [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+
+---
+
 ## 12. Output Transport Selection (`ESP3DXStream`)
 
 `ESP3DXStream` runs as the **`tftStream` FreeRTOS task** (Core 0). It starts `gcodeHostService` and then starts exactly one output transport client based on the NVS-persisted output client setting:
@@ -461,6 +485,7 @@ flowchart TD
     BT_BLE["btBleClient.begin()"]
     SOCK["esp3dSocketClient.begin()<br/>or deferred to network services on WiFi STA"]
     WSC["esp3dWebsocketClient.begin()<br/>or deferred to network services on WiFi STA"]
+    CDC["usbCdcDeviceClient.begin()<br/>(own task, USB_CDC_DEVICE_FEATURE)"]
 
     BEGIN --> READ
     READ -->|serial| SER
@@ -469,7 +494,10 @@ flowchart TD
     READ -->|bt_ble| BT_BLE
     READ -->|socket_client| SOCK
     READ -->|websocket_client| WSC
+    READ -->|usb_cdc_device| CDC
 ```
+
+The USB CDC device client (a14) is started here as the CNC link whatever `[ESP935]` says (that setting is for the command-channel role); it runs its own task, so `handle()` does not poll it.
 
 `handle()` in `ESP3DXStream` polls all active transport clients once per tick (except `esp3dSocketClient`, which is driven entirely by its own RX task to avoid interleaved writes on the TCP wire).
 
@@ -483,12 +511,18 @@ Firmware responses are classified by `esp3dGcodeHandler.getType()` in `_parseRes
 
 | Response class | Action in host |
 |----------------|----------------|
-| `ack` (`ok`) | `gcodeHostFlowOnAck()` — release one credit; exit `wait_for_ack` when credits are free; end `single_command` when `pending_ok == 0` |
-| `status` (`<...>`) | Refresh timeout; handler updates planner/RX cache from `\|Bf:\|` |
+| `ack` (`ok`) | `gcodeHostFlowOnAck()` — release one credit; exit `wait_for_ack` when credits are free; end `single_command` when `pending_ok == 0`. Only a command already sent (`wait_for_ack`) can be ended by an ack (a14): an unexpected `ok` (for example the reply to the transport's `$I`) used to end the next single command before it was sent, which was then lost |
+| `status` (`<...>`, typed `response`) | Refresh timeout; handler updates planner/RX cache from `\|Bf:\|` |
 | `error` (`error:N`) | `gcodeHostFlowOnNack()` — release one credit; set current stream **and** main stream to `error` (`command_rejected`); no automatic resend |
 | Other | Ignored by gcode host (logged as "useless response") |
 
 An `error:` with no credits pending (out-of-query) is shown on the status bar only and does not affect stream state.
+
+---
+
+### Realtime Classification of Client Input (a14)
+
+Text received from a client (serial console, telnet, WebUI…) carries no command type; the host classifies it once, and the type is then carried by `stream->realtime`, never re-derived. A single byte is realtime when it is a known realtime command **or any byte in 0x80–0xFF**: the grbl 1.1 protocol (also grblHAL and FluidNC) reserves the extended-ASCII range for realtime commands and the controller throws away the unknown ones. Sent with a `\n`, the controller would strip the byte and answer the empty line with an `ok` the host takes for its own pending command (desync, S20; seen with a parasitic `0xFE` on the USB serial console at boot). Control characters 0x00–0x1F are not reclassified (firmware-specific meaning). A realtime command queued with normal priority (for example the socket client `?` ping) also goes out bare, with no line credit and no ack wait.
 
 ---
 

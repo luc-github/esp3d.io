@@ -645,3 +645,9 @@ Refer to:
 | ESP32S3 4827S043C BSP | [esp32s3_4827s043c_bsp](esp32s3_4827s043c_bsp.md) | Similar ESP32-S3 board with RGB parallel display and FT5x06 touch |
 | Factory documentation | [docs/Factory](docs/Factory/) | Factory app architecture and OTA bootloader |
 | Display drivers architecture | [docs/architecture/display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | SPI vs RGB panel driver patterns |
+
+---
+
+## a14: `lv_conf.h` for LVGL 9.6
+
+`components/bsp/lv_conf.h` was regenerated from the LVGL 9.6.0 template (`Configuration file for v9.6.0`), and the sdkconfig files set `CONFIG_LV_CONF_SKIP=n` so this file is actually used (see [Board_Support_Packages.md](Board_Support_Packages.md)). The project values are kept (`LV_MEM_SIZE` 48 KB, monitors positions), `LV_USE_COLOR_FILTER` is 0 (color filters are not used: pressed feedback is a darker local style, see [ui_components.md](ui_components.md)). `LV_COLOR_DEPTH` is no longer set in the file: LVGL takes `CONFIG_LV_COLOR_DEPTH`, or 16 by default.

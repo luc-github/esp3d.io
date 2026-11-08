@@ -200,14 +200,14 @@ sequenceDiagram
     participant ImgTab as images.js
     participant FntTab as fonts.js
 
-    User->>KitBar: Enter/browse kit path → 'Load'
+    User->>KitBar: Enter/browse kit path → "Load"
     KitBar->>Server: GET /api/kit/resources?path=…
     Server-->>KitBar: { variant, fw, transport, resolution, images[], fonts[] }
     KitBar->>KitBar: Update kitState.manifest
     KitBar->>ImgTab: notifyKitChange() → renderImageGrid()
     KitBar->>FntTab: notifyKitChange() → renderFontGrid()
 
-    User->>KitBar: 'Generate all'
+    User->>KitBar: "Generate all"
     KitBar->>Server: POST /api/kit/generate_all { path }
     Server->>Server: subprocess: build_ui_resources_from_manifest.py
     Server-->>KitBar: ui_resources.bin (octet-stream)
@@ -325,14 +325,14 @@ An optional second row is offered for any additional font files discovered in `d
 ```mermaid
 flowchart TD
     A([Open UI Studio]) --> B[Load theme-1.ini defaults\nfrom docs/ui_resources/]
-    B --> C["Render 26 token rows\ncolor picker + alpha + hex"]
+    B --> C[Render 26 token rows\ncolor picker + alpha + hex]
     C --> D{User action}
 
     D -- Import .ini --> E[POST /api/colors/import\nparse configparser]
     E --> F[Populate all token inputs]
     F --> C
 
-    D -- Edit token --> G["Sync color picker + alpha% + hex\npostMessage to preview iframe"]
+    D -- Edit token --> G[Sync color picker + alpha% + hex\npostMessage to preview iframe]
     G --> C
 
     D -- Export .ini --> H[POST /api/export\nnormalize to 0xRRGGBBAA]
@@ -369,11 +369,11 @@ flowchart TD
     C --> D{User action}
 
     D -- Upload .c or .fnt --> E[POST /api/kit/override\ncheck slot fit if .fnt]
-    E --> F["status: Custom + slot fit label"]
+    E --> F[status: Custom + slot fit label]
 
     D -- Convert from TTF --> G[POST /api/kit/convert_font\nsubprocess: ttf_to_fnt.py]
     G --> H[Saved as custom/stem.fnt]
-    H --> I["Return slot fit feedback + log tail"]
+    H --> I[Return slot fit feedback + log tail]
 
     D -- Generate patch --> J[POST /api/kit/generate_one\nsubprocess: generate_single_resource.py font]
     J --> K([Download name.fnt])

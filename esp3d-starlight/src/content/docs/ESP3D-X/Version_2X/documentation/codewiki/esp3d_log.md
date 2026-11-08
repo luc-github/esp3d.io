@@ -4,7 +4,7 @@ title: "esp3d_log — Logging Module"
 
 # esp3d_log — Logging Module
 
-`esp3d_log` (`components/esp3d_log/`) is the firmware's logging subsystem. It provides four severity-gated macros (`esp3d_log`, `esp3d_log_d`, `esp3d_log_w`, `esp3d_log_e`), a compile-time pluggable output backend (serial, SD card, secondary UART, Telnet, or WebSocket), and an optional runtime hook mechanism that lets other modules observe log calls without `esp3d_log` knowing anything about them.
+`esp3d_log` (`components/esp3d_log/`) is the firmware's logging subsystem. It provides four severity-gated macros (`esp3d_log`, `esp3d_log_d`, `esp3d_log_w`, `esp3d_log_e`), a compile-time pluggable output backend (serial, SD card, secondary UART, Telnet, WebSocket, or USB CDC), and an optional runtime hook mechanism that lets other modules observe log calls without `esp3d_log` knowing anything about them.
 
 ---
 
@@ -60,19 +60,21 @@ components/esp3d_log/
 ├── esp3d_log.h                         # Public API: macros, levels, hook interface
 ├── esp3d_log.c                         # Core: esp3d_log_output(), mutex, hook dispatch
 ├── esp3d_log_backend.h                 # Backend interface (esp3d_log_backend_t)
-├── CMakeLists.txt                      # Backend selection; -u linker flag for backends 1–4
+├── CMakeLists.txt                      # Backend selection; -u linker flag for backends 1–5
 └── backends/
     └── esp3d_log_serial.c              # Serial backend (built inside this component)
 
 main/modules/log/                       # App-dependent backends (added by main/CMakeLists.txt)
 ├── sd/
-│   └── esp3d_log_sd_backend.cpp        # Backend 1: SD card (best-effort, capped at 64 KB)
+│   └── esp3d_log_sd_backend.cpp        # Backend 1: SD card (async, RAM buffer + writer task, 1 MB rotation)
 ├── uart2/
 │   └── esp3d_log_uart2_backend.cpp     # Backend 2: secondary UART (board-config gated)
 ├── telnet/
 │   └── esp3d_log_telnet_backend.cpp    # Backend 3: reuses esp3dSocketServer
-└── websocket/
-    └── esp3d_log_websocket_backend.cpp # Backend 4: reuses esp3dWsServerDataService
+├── websocket/
+│   └── esp3d_log_websocket_backend.cpp # Backend 4: reuses esp3dWsServerDataService
+└── usb_cdc/
+    └── esp3d_log_usb_cdc_backend.cpp   # Backend 5: native USB CDC #1 (a14)
 ```
 
 ---
@@ -247,6 +249,7 @@ graph TD
         S2{"2 - UART2"}
         S3{"3 - Telnet"}
         S4{"4 - WebSocket"}
+        S5{"5 - USB CDC"}
     end
 
     subgraph "Backend object files"
@@ -255,19 +258,21 @@ graph TD
         F2["main/modules/log/uart2/\nesp3d_log_uart2_backend.cpp\n(in libmain.a)"]
         F3["main/modules/log/telnet/\nesp3d_log_telnet_backend.cpp\n(in libmain.a)"]
         F4["main/modules/log/websocket/\nesp3d_log_websocket_backend.cpp\n(in libmain.a)"]
+        F5["main/modules/log/usb_cdc/\nesp3d_log_usb_cdc_backend.cpp\n(in libmain.a)"]
     end
 
-    CORE2 --> S0 & S1 & S2 & S3 & S4
+    CORE2 --> S0 & S1 & S2 & S3 & S4 & S5
     S0 --> F0
     S1 --> F1
     S2 --> F2
     S3 --> F3
     S4 --> F4
+    S5 --> F5
 ```
 
-### Why Backends 1–4 Live in `main/`
+### Why Backends 1–5 Live in `main/`
 
-The `esp3d_log` component must stay dependency-free so it can be included in any build. Backends 1–4 depend on app-level services (`ESP3DSd`, network services, etc.) that the component must know nothing about. They therefore live in `main/modules/log/` and are conditionally added to the build by `main/CMakeLists.txt` — never more than one at a time, since each provides its own `esp3d_log_get_backend()` and two would collide at link time.
+The `esp3d_log` component must stay dependency-free so it can be included in any build. Backends 1–5 depend on app-level services (`ESP3DSd`, network services, etc.) that the component must know nothing about. They therefore live in `main/modules/log/` and are conditionally added to the build by `main/CMakeLists.txt` — never more than one at a time, since each provides its own `esp3d_log_get_backend()` and two would collide at link time. In `components/esp3d_log/CMakeLists.txt` a single branch (`ESP3D_LOG_BACKEND` from 1 to 5) compiles nothing in the component; any other value falls back to serial with a warning. Adding a backend = extend that range and `main/CMakeLists.txt`.
 
 ### The `-u esp3d_log_get_backend` Linker Flag
 
@@ -277,7 +282,7 @@ The `esp3d_log` component must stay dependency-free so it can be included in any
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u esp3d_log_get_backend")
 ```
 
-**This flag is mandatory.** Without it, backends 1–4 fail to link with an "undefined reference to `esp3d_log_get_backend`" error even though the backend `.cpp` compiles cleanly. Root cause: ESP-IDF links `libmain.a` exactly once and *before* this component's library. By the time `esp3d_log.c.obj`'s reference is seen, the linker has already moved past `libmain.a` and will not revisit it. The `-u` flag forces the symbol to be treated as "wanted" from the very start of the link, pulling the object out of `libmain.a` regardless of scan order — the same idiom used by ESP-IDF's own components (e.g. `components/esp_timer/CMakeLists.txt`).
+**This flag is mandatory.** Without it, backends 1–5 fail to link with an "undefined reference to `esp3d_log_get_backend`" error even though the backend `.cpp` compiles cleanly. Root cause: ESP-IDF links `libmain.a` exactly once and *before* this component's library. By the time `esp3d_log.c.obj`'s reference is seen, the linker has already moved past `libmain.a` and will not revisit it. The `-u` flag forces the symbol to be treated as "wanted" from the very start of the link, pulling the object out of `libmain.a` regardless of scan order — the same idiom used by ESP-IDF's own components (e.g. `components/esp_timer/CMakeLists.txt`).
 
 > **Always use a fresh build directory when changing `ESP3D_LOG_BACKEND`.** An existing `build/` directory may silently keep the old backend with no error or warning.
 
@@ -296,42 +301,18 @@ target_link_libraries(${COMPONENT_LIB} INTERFACE "-u esp3d_log_get_backend")
 
 #### Backend 1 — SD Card
 
-**File:** `main/modules/log/sd/esp3d_log_sd_backend.cpp`  
-**Status:** Implemented. Requires `SD_CARD_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`).  
+**File:** `main/modules/log/sd/esp3d_log_sd_backend.cpp`
+**Status:** Implemented. Requires `SD_CARD_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`).
 **Dependency:** `ESP3DSd` (`main/modules/filesystem/esp3d_sd.h`)
 
-This backend is **best-effort by design** — the SD card is a shared, arbitrated resource (see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)):
+Asynchronous since a14 (a log client is an observer, it must never disturb the observed system):
 
-- Every `write()` performs the full acquire / open / write / close / release cycle. The SD is never held open across calls.
-- If `sd.accessFS()` returns false (SD busy with a streaming job or MCU-owned), the log line is **silently dropped** — no queue, no retry, no blocking.
-- The file `/esp3dlog.txt` is capped at 64 KB: once exceeded, the next write opens in `"w"` mode (truncate and restart) instead of `"a"` (append).
-- `flush()` is a no-op — each `write()` already closes its file handle.
+- `write()` never blocks and never touches the SD: it copies the whole line into a static 4 KB stream buffer, or drops and counts it when the buffer is full.
+- A low-priority writer task (core 0) drains the buffer every 200 ms: one open / append / close per flush, bounded per flush to keep the shared SD hold short; it retries later when `accessFS()` reports the SD busy.
+- Lines logged before the SD is mounted are kept (up to the buffer size); each boot starts with a `===== boot (reset reason: …) =====` marker; dropped lines are reported in the file.
+- Rotation at 1 MB: `/esp3dlog.txt` is renamed `/esp3dlog.old.txt` (the previous one is replaced).
 
-```mermaid
-sequenceDiagram
-    participant Task
-    participant Backend as SD Backend
-    participant SD as ESP3DSd
-
-    Task->>Backend: write(line, len)
-    Backend->>SD: accessFS()
-    alt SD busy (job running / MCU-owned)
-        SD-->>Backend: false
-        Backend-->>Task: (line dropped silently)
-    else SD available
-        SD-->>Backend: true
-        Backend->>SD: stat('/esp3dlog.txt')
-        alt file > 64 KB
-            Backend->>SD: open('w') - truncate
-        else
-            Backend->>SD: open('a') - append
-        end
-        Backend->>SD: fwrite(line)
-        Backend->>SD: close()
-        Backend->>SD: releaseFS()
-        Backend-->>Task: (done)
-    end
-```
+Details and sequence diagram: [logging_backends.md](logging_backends.md#backend-1--sd-card).
 
 #### Backend 2 — Secondary UART
 
@@ -380,7 +361,17 @@ Reuses the existing WS data server the same way the Telnet backend reuses `esp3d
 - Does nothing until a WS client is attached (`isConnected()` check).
 - **Reentrancy guard** (`s_in_write`): stricter need than Telnet's — `process()` calls `esp3d_log()` unconditionally on every single invocation (not just on error). Without the guard the very first call would immediately re-enter `write()` and recurse without end.
 
+- Broadcast id (a14 fix): the message is sent with `request_id.id = 0`; the timestamp set by `newMsg()` made `process()` push to a nonexistent socket. The Telnet backend got the same fix.
+
 > No PiBot variant ships this combination by default — all WiFi variants use `SOCKET_CLIENT_SERVICE`, which is mutually exclusive with `WS_SERVER_SERVICE`. Testing this backend requires a temporary custom variant with `WS_SERVER_SERVICE=ON` (and `WEBUI_SERVER=ON` to work around an unrelated compile gap in `esp3d_http_service.cpp`).
+
+#### Backend 5 — USB CDC (a14)
+
+**File:** `main/modules/log/usb_cdc/esp3d_log_usb_cdc_backend.cpp`
+**Status:** Implemented. Requires `USB_CDC_DEVICE_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`). Constant `ESP3D_LOG_BACKEND_USB_CDC` = 5.
+**Dependency:** `usb_cdc_device` driver (CDC #1 = logs, CDC #0 = commands)
+
+Same design as the SD backend: static 4 KB stream buffer, low-priority writer task that writes to CDC #1 only while a terminal holds the port open (DTR). It never installs TinyUSB (the USB CDC command client does). Details: [logging_backends.md](logging_backends.md#backend-5--usb-cdc-1-a14).
 
 ---
 
@@ -403,6 +394,8 @@ void esp3d_log_unregister_hook(esp3d_log_hook_t hook); // no-op if not found
 - **Level filtering is the hook's responsibility** — `esp3d_log` passes every call regardless.
 - When `ESP3D_LOG == 0` (production), `register_hook` and `unregister_hook` compile as no-op stubs — no `#if ESP3D_LOG` guard is needed around registration calls.
 - A third `register_hook()` call (beyond `ESP3D_LOG_HOOKS_MAX = 2`) returns `false`.
+- **Dispatched after the log mutex is released (a14).** The message is copied into a local buffer (`msg_buf` is a shared static buffer another task may overwrite), the mutex is given back, then the hooks run. Dispatching under the mutex (which is not recursive) caused a 200 ms stall and a dropped line on every hooked log when a hook logged in turn.
+- **Reentrancy guard (`s_hook_dispatch_active`, a14).** While a dispatch is running, nested dispatches are skipped, so a hook that logs again cannot recurse; the nested line is still written to the backend.
 
 ```mermaid
 sequenceDiagram
@@ -412,12 +405,13 @@ sequenceDiagram
     participant Hook as onLogHook
     participant Hist as esp3d_system_message_history
 
-    Caller->>Core: esp3d_log_e('message')
+    Caller->>Core: esp3d_log_e("message")
     Core->>Core: format + multiline split
     Core->>Backend: write(formatted_line)
-    Core->>Hook: hook(ESP3D_LOG_LEVEL_ERROR, 'message')
+    Core->>Core: copy message, release the log mutex
+    Core->>Hook: hook(ESP3D_LOG_LEVEL_ERROR, "message") (skipped if a dispatch is already running)
     Hook->>Hook: level == ERROR?
-    Hook->>Hist: esp3d_system_message_add(error, 'message')
+    Hook->>Hist: esp3d_system_message_add(error, "message")
     Hist->>Hist: push to deque (cap 20 entries)
     Hist->>Values: esp3dXValues.set_value(local_message_history, ...)
 ```
@@ -490,10 +484,13 @@ flowchart TD
     A --> B
     B -->|"Yes"| C
     B -->|"No"| Z["(nothing - zero cost)"]
-    C --> D --> E --> F
-    F -->|"Yes"| G --> F
-    F -->|"Done"| H --> I --> J --> K --> L --> M --> N --> O
+    P["Copy msg_buf to a local buffer"]
+    C --> D --> E --> H --> I --> J --> K --> L --> M --> N --> P --> O --> F
+    F -->|"Yes, no dispatch running"| G --> F
+    F -->|"Done"| END["return"]
 ```
+
+Hooks run last, after the mutex is released (a14).
 
 ---
 

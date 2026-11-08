@@ -19,6 +19,10 @@ All screens, reusable components, and CNC-firmware UI modules in `ui_components`
 | `main/display/esp3d_resources.cpp` | Partition mmap, image/font/blob loader |
 | `main/display/esp3d_snapshot.h` | Screen-capture state (`snapshot_state_t`) |
 | `main/display/esp3d_translations_id_map.h` | Numeric file-ID ↔ `ESP3DLabel` enum lookup |
+| `main/display/esp3d_screen_transition.h` | `ESP3D_TRANSITION_START` / timer body macros (with exception guard) |
+| `main/display/esp3d_unit_sections.h` | Jog step / feedrate list split per work unit (`mm` / `in` sections) |
+
+The Small UI tier (`main/display/small_ui/`) does **not** use `ui_core`: it has its own LVGL task and no `UIManager`, theme or `ui_resources`. The 3D printer UI groundwork (`main/display/3dprinter/`) builds on `ui_core` like the CNC UI. See [UI_Framework_&_Screens](UI_Framework_and_Screens.md).
 
 ---
 
@@ -231,14 +235,16 @@ classDiagram
 flowchart TD
     A([initialize]) --> B[esp3d_system_message_hook_log_errors]
     B --> C[esp3d_resources_init]
-    C --> D[loadThemeNames from partition blobs]
+    C --> C2["esp3d_sound.reloadDefinitions\n(buzzer builds)"]
+    C2 --> D[loadThemeNames from partition blobs]
     D --> E{esp3dXValues\ninitialized?}
     E -- No --> F[esp3dXValues.initialize]
     E -- Yes --> G
     F --> G{Translation service\nstarted?}
     G -- No --> H[esp3dTranslationService.begin]
-    G -- Yes --> I
-    H --> I[loadStateFromSettings]
+    H --> H2["criticalAlert::begin\n(CNC targets)"]
+    G -- Yes --> H2
+    H2 --> I[loadStateFromSettings]
     I --> J["Read hide_lock → user_lock\nRead orientation\nRead theme → applyTheme\nRead language"]
     J --> K[Sync orientation to ESP3DValues]
     K --> L[initializeStyles]
@@ -272,6 +278,12 @@ flowchart LR
 ```
 
 Both maps use `std::mutex` (separate `screens_mutex_` and `components_mutex_`) for thread-safe access from any task. Component keys are the string `"screenType_componentType"`.
+
+`registerScreen(type, screen, destructor)` also stores the screen's own cleanup function (the static `prepareForDestruction()` it passes when it opens another screen; optional, `nullptr` = unknown). `getActiveScreenDestructor()` returns it, so that code outside the screen flow — the critical alert — can open a screen on top of whatever is displayed, exactly like the active screen would (Pattern 3 of [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)).
+
+**Global transition signal** — `beginScreenTransition()` is called when a transition is scheduled (`ESP3D_TRANSITION_START`, Pattern 3 `create()`, firmware status component); `registerScreen()` of the next screen clears it. `isScreenTransitionPending()` is the only way for code outside a screen to know that the active screen is being replaced (the per-screen flags are file-local). The signal is considered stale after 2 s (`ESP3D_SCREEN_TRANSITION_STALE_MS`, failed transition), so it can never block forever. LVGL thread only.
+
+**Exception guard** — the transition timer body (`esp3d_screen_transition.h`) wraps `create_screen_func()` in `try` / `catch`: screen and component constructors can throw (`std::runtime_error`, `std::bad_alloc`), and an uncaught exception in an LVGL timer callback calls `std::terminate` (board reset). On failure it logs and falls back to the main screen.
 
 #### 2.4 Orientation
 
@@ -388,6 +400,7 @@ flowchart TD
 | Jog / Probe | `applyAxisButtonStyle(obj, active)`, `applyPinLabelStyle(obj, inverted)`, `applyProgressBarStyle`, `applyPotentiometerBarStyle` |
 | Status screen | `applySpindleButtonStyle(obj, active)`, `applyPinIndicatorStyle(obj, active)`, `applyJobProgressBarStyle` |
 | Probe screen | `applyParamButtonStyle(obj, focused)` |
+| Range editor | `applyRangeArcStyle(obj)` (arc track, value indicator, knob) |
 | Generic / modal | `applyTitleSectionStyle`, `applyMessageListStyle`, `applyContentBoxStyle`, `applyTextareaInputStyle`, `applyTextareaCursorStyle`, `applySpinnerStyle`, `applyMessageBoxStyle` |
 
 > **Style sharing rule:** Styles are shared objects — do **not** call `lv_obj_remove_style_all()` on a styled widget. Use `lv_obj_remove_style(obj, &style, part)` to remove a specific style while leaving others intact.
@@ -403,14 +416,29 @@ For the full per-screen style inventory, visual review checklist, and design dec
 | `LV_OBJ_FLAG_USER_1` | Node uses status color (e.g. indicator) — skip text recolor |
 | `LV_OBJ_FLAG_USER_2` | Node is non-selectable — skip selected styling |
 
-#### 3.7 Sound State During Operations
+#### 3.7 UI Sounds and Sound State During Operations
 
-When `ESP3D_BUZZER_FEATURE` is enabled, `saveSoundStateAndDisable()` / `restoreSoundState()` suppress buzzer activity during silent operations. A reference counter (`sound_state_locker_count`) allows nested calls:
+`esp3d_ui.h` maps the UI sound macros to semantic events of the sound module (`main/modules/buzzer/`, see [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md)); the tones themselves are defined by the sound module (compiled defaults, overridable from `ui_resources` / `/esp3dsound.ini`), not in the UI:
+
+| Macro | Event |
+|---|---|
+| `ESP3D_SELECTION_BEEP` | `ESP3DSoundEvent::selection` |
+| `ESP3D_MOVEMENT_BACKWARD_BEEP` / `_FORWARD_BEEP` | `backward` / `forward` |
+| `ESP3D_ACTIVE_ITEM_BEEP` | `active_item` |
+| `ESP3D_RESPONSE_NO_BEEP` | `response_no` |
+| `ESP3D_ERROR_BEEP` | `error` |
+| `ESP3D_BACK_BEEP` | `back` |
+| `ESP3D_LOCK_BEEP` / `ESP3D_UNLOCK_BEEP` | `lock` / `unlock` |
+| `ESP3D_WAKEUP_SOUND` / `ESP3D_SUCCESS_SOUND` / `ESP3D_STARTING_SOUND` | `wakeup` / `success` / `startup` |
+
+Without `ESP3D_BUZZER_FEATURE` the macros are empty. `ESP3D_TICK_BEEP` no longer exists.
+
+`ESP3D_SAVE_SOUND_STATE_AND_DISABLE` / `ESP3D_RESTORE_SOUND_STATE` call `esp3d_sound.muteAndSave()` / `esp3d_sound.restoreMute()` to suppress sounds during silent operations. A counter (`mute_count`) allows nested calls; the saved enabled state is restored when it returns to 0:
 
 ```cpp
-ESP3D_SAVE_SOUND_STATE_AND_DISABLE   // → saveSoundStateAndDisable()
+ESP3D_SAVE_SOUND_STATE_AND_DISABLE   // → esp3d_sound.muteAndSave()
 // ... silent operation ...
-ESP3D_RESTORE_SOUND_STATE            // → restoreSoundState()
+ESP3D_RESTORE_SOUND_STATE            // → esp3d_sound.restoreMute()
 ```
 
 ---
@@ -605,15 +633,15 @@ sequenceDiagram
     participant SCR as Settings Screen
     participant UM  as UIManager
     participant NVS as NVS
-    participant PART as ui_resources partition
+    participant PAR_X as ui_resources partition
     participant LV  as LVGL
 
     SCR->>UM: setTheme(Theme::Theme_2)
     UM->>NVS: writeByte(esp3d_theme_color, 2)
     UM->>UM: applyTheme()
-    UM->>PART: esp3d_resources_get_blob(THEME_PALETTE_IDS(2))
+    UM->>PAR_X: esp3d_resources_get_blob(THEME_PALETTE_IDS[2])
     alt Blob present
-        PART-->>UM: ThemeTokens (104 B) + optional name
+        PAR_X-->>UM: ThemeTokens (104 B) + optional name
     else Partition absent or no blob
         UM->>UM: use THEME_PALETTES[2] compiled-in fallback
     end
@@ -676,7 +704,7 @@ flowchart LR
 | [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation guidance; why `largest_free_block` matters more than total free heap |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [Lvgl refresh optimization guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/Lvgl%20refresh%20optimization%20guide.md)
 - [ui_resources_customization](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/ui_resources_customization.md)

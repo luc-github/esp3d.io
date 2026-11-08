@@ -411,18 +411,18 @@ The `redirect_target_` mechanism allows other screens to request a post-files re
 
 ```mermaid
 flowchart TD
-    SD[("Local SD Card\n/sd/...")] -->|"globalFs readdir + stat"| STAGING["staging_entries_\n(scan task)"]
-    STAGING -->|"swap after scan_completed"| ENTRIES["file_entries_\n(LVGL task)"]
-    ENTRIES -->|"sort + optional Parent entry"| DISPLAY_LIST["display_entries (local static)"]
+    SD[("Local SD Card\n/sd/...")] -->|globalFs readdir + stat| STAGING["staging_entries_\n(scan task)"]
+    STAGING -->|swap after scan_completed| ENTRIES["file_entries_\n(LVGL task)"]
+    ENTRIES -->|sort + optional Parent entry| DISPLAY_LIST["display_entries (local static)"]
     DISPLAY_LIST -->|"updateItemList()"| LMS["ListMenuScreen → LVGL list widget"]
-    LMS -->|"displayFileItem callback"| ROWS["Rendered rows\n(icon + label)"]
+    LMS -->|displayFileItem callback| ROWS["Rendered rows\n(icon + label)"]
 
     SETTINGS["esp3dXsettings\nesp3d_files_extensions"] -->|"hasValidExtension()"| STAGING
-    SETTINGS2["esp3dXsettings\nesp3d_macros_enabled"] -->|"show macro icon?"| ROWS
+    SETTINGS2["esp3dXsettings\nesp3d_macros_enabled"] -->|show macro icon?| ROWS
     MACROS["macroManager\n(SD-backed JSON)"] -->|"isMacro()"| ROWS
     MACROS -->|"toggleMacro()\nsaveToFile()"| MACROS
 
-    ROWS -->|"file click / OK button"| HANDLER["Action handler"]
+    ROWS -->|file click / OK button| HANDLER["Action handler"]
     HANDLER -->|"addStream(path, admin)"| GHS["gcodeHostService\n→ GRBL over serial / BT / USB"]
     HANDLER -->|"rename() / remove()"| SD
 ```
@@ -448,8 +448,8 @@ After scan completion `file_entries_` is sorted by `compareFileEntries()`:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Creating : "create()"
-    Creating --> Scanning : "start_sd_listing()"
+    [*] --> Creating : create()
+    Creating --> Scanning : start_sd_listing()
     Scanning --> Displaying : scan_check_timer (success)
     Scanning --> ShowingError : scan_check_timer (SD failure)
     Scanning --> CancelPending : fast dir navigation during scan
@@ -542,6 +542,12 @@ if (!files_screen_obj_instance || !files_screen_obj_instance->isValid()) {
 
 ---
 
+## a14 Changes
+
+- **Sort comparator fixed.** `std::sort` requires a strict weak ordering (`compare(x, x)` must be false). The previous early `return true` for Parent / Error / Info entries broke it when two such entries were compared (undefined behaviour, possible crash). Entries are now sorted by rank first: Parent, then Error / Info, then files, then directories; Parent / Error / Info are equivalent among themselves.
+
+---
+
 ## Related Modules
 
 | Module | Relationship |
@@ -556,6 +562,6 @@ if (!files_screen_obj_instance || !files_screen_obj_instance->isValid()) {
 | [cnc_shared.md](cnc_shared.md) | Shared CNC screens: `statusScreen`, `macrosScreen`, `mainScreen`, `macroManager` |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [files_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/files_screen.md)

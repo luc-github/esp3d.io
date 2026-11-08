@@ -79,10 +79,10 @@ the same list. Current values used:
 | `websocket_server` | WebSocket `/wsdata` endpoint (`esp3dWsServerDataService`) |
 | `socket_server` | Telnet / raw socket server (`esp3d_socket_server.cpp`) |
 
-**`last_time`** is set to `esp3d_hal::millis()` at record creation. It is not
-refreshed on activity — expiry is calculated from creation time, not last
-access. A session therefore expires exactly `session_timeout` minutes after
-login, regardless of ongoing use.
+**`last_time`** is set to `esp3d_hal::millis()` at record creation and refreshed
+on activity, so both timeouts are **inactivity** timeouts: the HTTP service
+refreshes it on each authenticated request (and the WebUI `PING` on `/ws`),
+stream clients on every received line or frame through `touchRecord()`.
 
 **Memory cost**: ~50 bytes per record (fixed-size struct, no heap allocation
 per field). At `MAX_SESSION_RECORDS = 10` the session list consumes at most
@@ -107,7 +107,7 @@ instance-local.
 
 | Method | What it does |
 |---|---|
-| `begin()` | Reads `_admin_pwd`, `_user_pwd`, `_session_timeout` from NVS. Does **not** touch `_sessions`. |
+| `begin()` | Reads `_admin_pwd`, `_user_pwd`, `_session_timeout` and `_stream_session_timeout` (a14) from NVS. Does **not** touch `_sessions`. |
 | `handle()` | Calls `purgeExpiredSessions()`. Called every loop tick from `ESP3DNetworkServices::handle()`. |
 | `end()` | Clears passwords and calls `clearAllSessions()`. |
 
@@ -138,21 +138,12 @@ const char *create_session_id(struct sockaddr_storage source_addr,
                                int socketId);
 ```
 
-Generates a 24-character uppercase hex string (12 bytes of entropy):
-
-- 8 bytes from two `esp_random()` calls (ESP32 hardware RNG, TRNG-backed).
-- 4 bytes from `esp3d_hal::millis()` (timestamp component).
-
-```
-sessionID = sprintf("%02X%02X%02X%02X" "%02X%02X%02X%02X" "%02X%02X%02X%02X",
-            rnd1[0..3], rnd2[0..3], millis[0..3])
-```
+Generates a 24-character uppercase hex string from **12 bytes of the hardware RNG** (`esp_fill_random()`, 96 random bits). Since a14 nothing predictable goes in: no `millis()`, IP or socket (the previous ID mixed 8 random bytes with 4 bytes of `millis()`). The length stays 24, as checked by the cookie parser, `clearSession()` and the `/ws` handshake. `esp_random()` is a true RNG while WiFi or BT is on, which is always the case when a network session can be created.
 
 The result is written into a `static char[25]` buffer — **not thread-safe and
 not re-entrant**. Callers must copy the returned pointer before any other call.
 The `source_addr` and `socketId` parameters are accepted for API compatibility
-but are not used in the ID computation. Returns `"NONE"` if `sprintf` fails
-(effectively impossible given the fixed format).
+but are not used.
 
 ### Session management API
 
@@ -219,6 +210,21 @@ void clearAllSessions();
 `clearSessions(type)` is called by each service from its own `end()` to purge
 its bucket. `clearAllSessions()` is called by `ESP3DNetworkServices::end()`.
 
+#### Stream-safe checks (a14)
+
+```cpp
+bool touchRecord(const char *sessionId, ESP3DAuthenticationLevel &level,
+                 int64_t *idle_ms = nullptr);
+bool isValidSession(const char *sessionId, ESP3DClientType client_type);
+uint64_t timeoutFor(ESP3DClientType client_type);
+```
+
+- `touchRecord()`: lookup, expiry check and refresh **under one lock**, so no record pointer leaves the service. Returns `true` and the level when the session is valid (its inactivity timer restarts; `idle_ms` gives the idle time before this refresh, used for the WebUI `PING` answer). An expired record not yet purged by `handle()` is cleared and `false` is returned. Used by the WebSocket and telnet services on every line / frame.
+- `isValidSession()`: read-only check for a session of this client type; does **not** restart the timer (used by the periodic `/ws` checks: neither outgoing data nor a check may keep a session alive).
+- `timeoutFor()`: the stream timeout for `socket_server` (telnet) and `websocket_server` (`/wsdata`), which have no keepalive such as the WebUI `PING`; the HTTP timeout for the other client types.
+
+See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md) for the per-line model.
+
 #### Count
 
 ```cpp
@@ -234,17 +240,17 @@ Two independent policies bound the session list:
 
 | Policy | Trigger | Rule |
 |---|---|---|
-| **Time-based expiry** | Periodic via `handle()` → `purgeExpiredSessions()` | Remove every record where `millis() − last_time ≥ getSessionTimeout()`. Disabled when `_session_timeout == 0`. |
+| **Time-based expiry** | Periodic via `handle()` → `purgeExpiredSessions()` | Remove every record where `millis() − last_time ≥ timeoutFor(client_type)`. A timeout of `0` disables expiry for that kind of session only. |
 | **Capacity eviction** | On `createRecord()` when `size >= 10` | Evict the record with the smallest `last_time` regardless of client type. |
 
 The timeout getter converts stored minutes to milliseconds:
 
 ```cpp
-uint64_t getSessionTimeout() { return 60 * 1000 * _session_timeout; }
+uint64_t getSessionTimeout()       { return 60 * 1000 * _session_timeout; }        // HTTP / WebUI
+uint64_t getStreamSessionTimeout() { return 60 * 1000 * _stream_session_timeout; } // telnet, /wsdata
 ```
 
-A `_session_timeout` of `0` disables expiry entirely — `purgeExpiredSessions_nolock()`
-returns early in this case.
+Both are set with `[ESP510]` (`HTTP=` / `STREAM=`, minutes, 0–255). Since a14 the purge no longer returns early when the HTTP timeout is 0: each record is checked against its own timeout.
 
 ### Thread safety
 
@@ -257,7 +263,9 @@ on `_sessions`.
   within `createRecord()` which already holds the mutex.
 - `getRecord()` returns a raw pointer after releasing the mutex. This is a
   known accepted TOCTOU residual: callers use the pointer immediately within
-  the same request handler, where no concurrent clear is expected.
+  the same request handler, where no concurrent clear is expected. The stream
+  paths use `touchRecord()` / `isValidSession()` instead (no pointer leaves the
+  service).
 
 ---
 
@@ -270,7 +278,8 @@ Defined in `main/core/includes/esp3d_settings_defs.inc`:
 |---|---|---|---|
 | `esp3d_admin_password` | string | `"admin"` | Admin-level password |
 | `esp3d_user_password` | string | `"user"` | User-level password |
-| `esp3d_session_timeout` | uint8 | `0` | Session timeout in minutes; `0` = never expire |
+| `esp3d_session_timeout` | uint8 | `0` | HTTP session inactivity timeout in minutes; `0` = never expire |
+| `esp3d_stream_session_timeout` (a14) | uint8 | `0` | Stream (telnet, `/wsdata`) inactivity timeout in minutes, NVS key `auth_stream_to`, INI `[services] Stream_session_timeout`; `0` = never expire |
 
 **ESP commands that read/write these settings:**
 

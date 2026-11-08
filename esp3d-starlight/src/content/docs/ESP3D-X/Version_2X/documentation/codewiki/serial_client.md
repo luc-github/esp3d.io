@@ -261,24 +261,24 @@ Gracefully shuts down in reverse order: signals the task by clearing `_started`,
 stateDiagram-v2
     [*] --> Stopped
 
-    Stopped --> Connecting : "begin()"
-    note right of Connecting : connection_status = "T"
+    Stopped --> Connecting : begin()
+    note right of Connecting : connection_status = 'T'
 
-    Connecting --> Connected : "valid data received\nsendInitCommand() fires\nGCode handler confirms identity"
-    note right of Connected : connection_status = "C"
+    Connecting --> Connected : valid data received\nsendInitCommand() fires\nGCode handler confirms identity
+    note right of Connected : connection_status = 'C'
 
     Connected --> Connecting : inactivity timeout 30 s\n_init_command_sent reset
-    Connected --> Disconnected : "disconnect() called"
-    note right of Disconnected : connection_status = "?"
+    Connected --> Disconnected : disconnect() called
+    note right of Disconnected : connection_status = '?'
 
     Connecting --> Disconnected : 30 s timeout with no init sent\nstuck on T forced to question mark
 
-    Disconnected --> Connecting : "reconnect() called"
-    note right of Connecting : connection_status = "T"\nimmediate ping sent
+    Disconnected --> Connecting : reconnect() called
+    note right of Connecting : connection_status = 'T'\nimmediate ping sent
 
-    Connected --> Stopped : "end()"
-    Connecting --> Stopped : "end()"
-    Disconnected --> Stopped : "end()"
+    Connected --> Stopped : end()
+    Connecting --> Stopped : end()
+    Disconnected --> Stopped : end()
 ```
 
 **Status codes** used in `ESP3DValuesIndex::connection_status`:
@@ -357,11 +357,11 @@ sequenceDiagram
 
         alt age > 30 000 ms inactivity timeout
             alt _init_command_sent == true was connected
-                Task->>Values: connection_status = '?'
-                Task->>Values: server_status = '?'
+                Task->>Values: connection_status = "?"
+                Task->>Values: server_status = "?"
                 Task->>Task: _init_command_sent = false
             else init was never sent stuck on T
-                Task->>Values: connection_status = '?'
+                Task->>Values: connection_status = "?"
             end
             Task->>Task: lastActivity = now rearm for next cycle
         end
@@ -478,6 +478,20 @@ graph LR
 - `rx_buffer_size` comes from `UART_RX_BUFFER_SIZE * 2` (board config); the UART driver ring-buffer is doubled again (`rx_buffer_size * 2`) for driver headroom.
 - TX queue max is 4 KB so the full `[ESP0]` help output (~2700 bytes) fits in one pass. At 115 200 baud the UART drains ~115 bytes per 10 ms tick; a 1 KB limit causes livelock where each drain cycle frees less than the next entry adds.
 - See [`esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for heap, fragmentation, and WiFi-vs-BT RAM trade-offs that affect sizing decisions.
+
+---
+
+## a14 Changes
+
+- **Own answers sent at once.** Received messages go through `processRxMsg()`, and `process()` first calls `sendOwnAnswer()`: a long answer to a command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) is written at once instead of overflowing the TX queue. The transport write is factored into `writeTxMsg()`, shared with the `handle()` TX drain.
+- **Low-memory admission and lost lines.** Each received line first goes through `rxAdmit()` (a refused line is dropped on purpose); allocation failures call `esp3d_rx_line_lost()`, and a line not sent to the CNC calls `esp3d_tx_line_lost()` (its `ok` will never come, S21). See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+- **Two roles.** `isCncLink()` is true when serial / UART Ext is the CNC output: controller responses, no authentication. Otherwise UART0 is a **command console**: with authentication (and serial authentication not disabled) its level is kept by the client and checked on **every** line through `checkCommandChannelLine()`; a guest may only send ESP commands, gets answers to its own commands only (no machine stream) and a refusal text otherwise; `logout()` serves `[ESP500]LOGOUT`. A (re)started console starts as guest. See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md), section 2.2.
+- **UART overflow detection (input overflow S7).** Without flow control the driver loses bytes inside lines when its RX ring is full, which could reach the CNC as truncated but valid G-code. A UART event queue (`UART_EVENT_QUEUE_SIZE` = 20) is installed only to see `UART_FIFO_OVF` / `UART_BUFFER_FULL`; `readSerial()` drains it without blocking every loop, and `checkUartOverflow()` also catches a ring found full when the events were dropped. Reaction: the buffered data is flushed, the current line and the rest of the broken line up to the next end char are dropped, and the loss is reported as a local buffer overflow of this source (on the CNC link the flow is reset and the streams stop with an error). Overflow events during a pause concern purged data and are not a loss.
+- **Complete writes.** `uart_write_bytes()` may return a partial count when the TX ring is full; the remainder used to be dropped, truncating G-code mid-word (`S1000` → `S1`). The client now loops until the whole message is written, sleeping one real tick when there is no progress and giving up after about 500 ms of a stalled TX buffer.
+- **Boot ping.** As soon as the gcode host task runs, a ping is sent (like `reconnect()`), so a controller that is already running answers at once and the startup sequence, which waits for `server_status` `C`, does not wait for the first 10 s ping. The init command (`$I`) is written straight to the TX queue, not through the gcode host, because it is sent when host commands may be stuck waiting for an `ok`; its `ok` is unexpected for the host, which never lets such an ack end a command not sent yet.
+- **Robust `begin()`.** No `ESP_ERROR_CHECK` (a failure must not `abort()`); any failure after the driver install rolls back through `end()` so a later `begin()` starts clean.
+- **Rate-limited drop report.** RX messages dropped by `pushMsgToRxQueue()` are reported once per second with a count (one error log per line under a flood kept the core 0 task busy until the task watchdog fired, 2026-10-20).
+- The reported client type is `uart_ext` when it is the output client, `serial` otherwise.
 
 ---
 

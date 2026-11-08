@@ -413,8 +413,8 @@ sequenceDiagram
     UA->>UA: Set s_flash_title string
     UA->>VF: draw_flashing_screen()
     VF->>GFX: gfx_clear(BLACK)  via draw_header()
-    VF->>GFX: gfx_draw_string('Flashing…', YELLOW)
-    VF->>GFX: gfx_draw_string('Do NOT power off!', RED)
+    VF->>GFX: gfx_draw_string("Flashing…", YELLOW)
+    VF->>GFX: gfx_draw_string("Do NOT power off!", RED)
     GFX->>LCD: SPI / I80 / RGB flush
 
     loop Read 1 024-byte chunks from SD
@@ -423,12 +423,12 @@ sequenceDiagram
             UA->>VF: draw_progress(percent)
             VF->>GFX: gfx_rect(bar outline, WHITE)
             VF->>GFX: gfx_fill_rect(fill, GREEN)
-            VF->>GFX: gfx_draw_string('42%', WHITE)
+            VF->>GFX: gfx_draw_string("42%", WHITE)
             GFX->>LCD: flush
         end
     end
 
-    UA->>VF: draw_result(ok, 'Success! Rebooting...')
+    UA->>VF: draw_result(ok, "Success! Rebooting...")
     VF->>GFX: gfx_fill_rect(clear area, BLACK)
     VF->>GFX: gfx_draw_string(msg, GREEN or RED)
     GFX->>LCD: flush
@@ -522,7 +522,7 @@ sequenceDiagram
     participant VF as factory_visual_feedback
 
     BTN->>FSN: snapshot_take()
-    FSN->>GFX: gfx_snapshot_begin('/sdcard/snap.raw')
+    FSN->>GFX: gfx_snapshot_begin("/sdcard/snap.raw")
     Note over GFX: writes width + height header\npre-fills file with black pixels\nenables dual-output mode
 
     FSN->>VF: draw_flashing_screen() + draw_progress(last_percent)

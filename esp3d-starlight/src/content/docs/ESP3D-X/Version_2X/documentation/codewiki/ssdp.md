@@ -78,7 +78,7 @@ sequenceDiagram
     participant NS   as ESP3DNetworkServices
     participant MDNS as ESP3DmDNS
     participant SSDP as ESP3Dssdp
-    participant LIB  as 'SSDP_IDF (ssdp.c)'
+    participant LIB  as "SSDP_IDF (ssdp.c)"
     participant TASK as ssdp_running_task
 
     NS->>NS: begin()
@@ -250,22 +250,22 @@ endif()
 
 ```mermaid
 sequenceDiagram
-    participant Client as 'UPnP Client\n(e.g. Windows Explorer)'
-    participant MCAST  as '239.255.255.250:1900\n(multicast)'
+    participant Client as "UPnP Client\n(e.g. Windows Explorer)"
+    participant MCAST  as "239.255.255.250:1900\n(multicast)"
     participant TASK   as ssdp_running_task
     participant HTTP   as esp3dHttpService
 
-    Client->>MCAST: 'M-SEARCH * HTTP/1.1\nST: ssdp:all  MX: 3'
+    Client->>MCAST: "M-SEARCH * HTTP/1.1\nST: ssdp:all  MX: 3"
 
     TASK->>TASK: receives M-SEARCH on multicast socket
-    TASK->>TASK: 'random delay (0..MX s, max mx_max_delay)'
-    TASK-->>Client: 'HTTP/1.1 200 OK (unicast)\nUSN / ST / LOCATION: http://device-ip/description.xml'
+    TASK->>TASK: "random delay (0..MX s, max mx_max_delay)"
+    TASK-->>Client: "HTTP/1.1 200 OK (unicast)\nUSN / ST / LOCATION: http://device-ip/description.xml"
 
-    Client->>HTTP: 'GET /description.xml HTTP/1.1'
-    HTTP-->>Client: '200 OK\n(UPnP XML from get_ssdp_schema_str())'
+    Client->>HTTP: "GET /description.xml HTTP/1.1"
+    HTTP-->>Client: "200 OK\n(UPnP XML from get_ssdp_schema_str())"
 
     Note over TASK: 'Every interval (1200 s default):'
-    TASK->>MCAST: 'NOTIFY * HTTP/1.1 ssdp:alive (multicast)'
+    TASK->>MCAST: "NOTIFY * HTTP/1.1 ssdp:alive (multicast)"
 ```
 
 ---

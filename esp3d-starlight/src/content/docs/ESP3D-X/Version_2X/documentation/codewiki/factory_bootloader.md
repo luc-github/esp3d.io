@@ -254,10 +254,10 @@ sequenceDiagram
 
     FA->>User: Show recovery menu
     alt User flashes new firmware via SD card
-        User->>FA: Select 'SD → app0' / 'SD → app1'
+        User->>FA: Select "SD → app0" / "SD → app1"
         FA->>Flash: Write new firmware to OTA partition
     else User selects a partition to boot
-        User->>FA: Select 'Boot app0' / 'Boot app1'
+        User->>FA: Select "Boot app0" / "Boot app1"
     end
     FA->>OTA: esp_restart() → bootloader reads restored otadata → boots correct OTA app
 
@@ -446,11 +446,8 @@ To add factory bootloader recovery to a new board:
 - [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md) — PiBot Pendant v1.0 bootloader variant with buzzer support
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)
-
-
-## Documents de conception (depot)
-
 - [bootloader_technical_doc](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/bootloader_technical_doc.md)
+

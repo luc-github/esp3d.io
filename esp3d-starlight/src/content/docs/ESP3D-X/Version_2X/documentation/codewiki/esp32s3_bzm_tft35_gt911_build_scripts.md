@@ -39,7 +39,7 @@ graph TD
 
     C --> G[generate_resources.py\ntools/build_scripts/]
     C --> H[idf.py build\nESP-IDF v5.4.3]
-    C --> I["Factory artifacts\nbootloader + partitions"]
+    C --> I[Factory artifacts\nbootloader + partitions]
     C --> J[package_user_resources_kit.py\ntools/build_scripts/]
     C --> K[flash_mgr.py\ntools/flash_scripts/]
 
@@ -53,7 +53,7 @@ graph LR
     subgraph Board_BSP["boards/esp32s3_bzm_tft35_gt911/"]
         BS[build_scripts/\nbuild_one.py\ncommon.py\nvariants.py]
         BSP[components/bsp/\nboard_init.c]
-        FAC["Factory/\nfactory app + bootloader"]
+        FAC[Factory/\nfactory app + bootloader]
     end
 
     subgraph Tools["tools/build_scripts/"]
@@ -177,7 +177,7 @@ flowchart TD
 
     Size --> IsMain{cwd == REPO_ROOT?\nfirmware variant}
     IsMain -->|No - factory variant| Done([OK])
-    IsMain -->|Yes| CopyFac["copy_factory_artifacts\nbootloader + partitions"]
+    IsMain -->|Yes| CopyFac[copy_factory_artifacts\nbootloader + partitions]
     CopyFac --> FacFail{failed?}
     FacFail -->|Yes| Fail
     FacFail -->|No| CopyUI[_copy_ui_resources_bin\nui_resources_*.bin]
@@ -327,7 +327,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     FW[Build firmware variant\ne.g. 8mb_wifi_fluidnc] --> Check{Factory artifacts\npresent in\nFactory/installer/ESP3D-FACTORY_8MB/?}
-    Check -->|Yes - bootloader_8MB.bin found| Copy["Copy to installer/<variant>/"]
+    Check -->|Yes - bootloader_8MB.bin found| Copy[Copy to installer/<variant>/]
     Check -->|No or empty dir| AutoBuild[_build_missing_factory\nBuilds factory_8mb first]
     AutoBuild --> Check2{Build succeeded?}
     Check2 -->|Yes| Copy
@@ -350,6 +350,15 @@ flowchart LR
     CMake3["Factory variant\nno WIFI/BT/FW flags"] --> RVS3["resource_variant_string()\nNone"]
     RVS3 --> Skip["generate_resources() skipped\nno UI partition for factory"]
 ```
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `8mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
 
 ---
 

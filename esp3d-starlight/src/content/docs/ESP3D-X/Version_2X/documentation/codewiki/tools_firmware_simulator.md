@@ -105,7 +105,7 @@ where `<firmware>` is one of: `marlin`, `repetier`, `smoothieware`, `grbl`, `flu
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B{"argc >= 2?"}
+    A([Start]) --> B{argc >= 2?}
     B -- No --> USAGE[Print usage and exit]
     B -- Yes --> C[Normalize fw_name to lowercase]
     C --> D{Known firmware?}
@@ -120,7 +120,7 @@ flowchart TD
     I -- No --> K[readline-based main loop]
     K --> L{ser.in_waiting?}
     L -- No --> L
-    L -- Yes --> M["readline + decode UTF-8"]
+    L -- Yes --> M[readline + decode UTF-8]
     M --> N{Starts with bracket?}
     N -- Yes --> L
     N -- No --> O[fw.processLine line ser]
@@ -399,13 +399,13 @@ The three 3D-printer modules (Marlin, Repetier, Smoothieware) share identical te
 flowchart LR
     subgraph Physics["updateTemperatures()"]
         direction TB
-        T["current value"] --> D1{"value + 5 < target?"}
+        T["current value"] --> D1{value + 5 < target?}
         D1 -- Yes heating fast --> INC["value += heatspeed x delta_t / 1000"]
-        D1 -- No --> D2{"value - 5 > target?"}
+        D1 -- No --> D2{value - 5 > target?}
         D2 -- Yes cooling fast --> DEC["value -= coolspeed x delta_t / 1000"]
         D2 -- No --> D3{value within 2 of target?}
         D3 -- Yes at setpoint --> RAND["value = target + variation x random -0.5 to 0.5"]
-        D3 -- No --> D4{"value < target?"}
+        D3 -- No --> D4{value < target?}
         D4 -- Yes heating slow --> INC2["value += heatspeed/3 x delta_t / 1000"]
         D4 -- No cooling slow --> DEC2["value -= coolspeed/3 x delta_t / 1000"]
     end
@@ -619,6 +619,6 @@ graph LR
 > **Scope boundary:** The simulator tests the **communication and GCode parsing** path only. LVGL UI rendering, hardware-specific BSP initialisation, and FreeRTOS scheduling are not exercised by this tool. For UI-level testing see the [UI Framework & Screens](UI_Framework_and_Screens.md) documentation and the factory test applications in [Board Support Packages](bsp.md).
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md)

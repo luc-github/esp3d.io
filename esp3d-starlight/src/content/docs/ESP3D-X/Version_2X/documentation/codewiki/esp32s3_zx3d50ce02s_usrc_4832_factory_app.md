@@ -39,13 +39,13 @@ graph TD
     A --> D[gfx_init\nGraphics layer]
     A --> E[touch_init\nFT5x06 via I2C]
     A --> F[buttons_init / encoder_init / buzzer_init\nall no-op on this board]
-    A --> G["probe_sd_files\nDetect FW + RES on SD"]
+    A --> G[probe_sd_files\nDetect FW + RES on SD]
     A --> H[draw_menu\nInitial render]
     A --> I[Main Event Loop]
 
     I --> J[encoder_read - no-op]
     I --> K[button_wait_press - no-op]
-    I --> L["touch_read + touch_hint_hit_test"]
+    I --> L[touch_read + touch_hint_hit_test]
     I --> M{dispatch_button}
 
     M --> N[menu_move\nUpdate selection]
@@ -58,9 +58,9 @@ graph TD
     Q --> S[sdcard_mount]
     Q --> T[esp_ota_begin / write / end]
     R --> S
-    R --> U["esp_partition_erase + write"]
+    R --> U[esp_partition_erase + write]
 
-    P --> V["esp_ota_set_boot_partition + esp_restart"]
+    P --> V[esp_ota_set_boot_partition + esp_restart]
     Q --> V
     R --> V
 ```
@@ -300,6 +300,6 @@ Offset     Size      Contents
 - [esp32s3_zx3d50ce02s_usrc_4832_factory_app_recovery](esp32s3_zx3d50ce02s_usrc_4832_factory_app_recovery.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

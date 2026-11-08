@@ -107,6 +107,14 @@ public:
                          bool isFirst = false);
     bool dispatchAuthenticationError(ESP3DMessage *msg, uint cmdid, bool json);
 
+    // Command channels without a session record (UART0 console, USB CDC
+    // device): pwd= handling and guest refusal per line (AUTHENTICATION builds)
+    bool checkCommandChannelLine(ESP3DAuthenticationLevel &level,
+                                 const uint8_t *msg, size_t size);
+
+    // FACTORY builds: point the next boot to the factory partition
+    bool rebootToFactory();
+
     // Low-level dispatch overloads
     bool dispatch(ESP3DMessage *msg);
     bool dispatch(ESP3DMessage *msg, const char *sbuf);
@@ -224,7 +232,7 @@ if (msg->authentication_level == ESP3DAuthenticationLevel::guest) {
 #endif
 ```
 
-See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for how authentication levels are assigned per transport.
+How the level is assigned per transport: [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md), [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md). On the command channels (telnet, `/wsdata`, USB CDC device, UART0 console) the level is checked on **every line**: a guest line is refused unless it is an ESP command, a wrong password demotes to guest. Telnet and `/wsdata` sessions expire after the `STREAM=` inactivity timeout of `[ESP510]` (0 = none, the default); the USB CDC device and UART0 console have no session record and keep their own level through `checkCommandChannelLine()`. `DISABLE_SERIAL_AUTHENTICATION` (ON by default) gives `admin` to every serial-class line and turns authentication off on the USB CDC device channel too (physical access trusted). `[ESP500]LOGOUT` closes the session. See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
 
 ---
 
@@ -232,71 +240,73 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 
 Commands are grouped by functional area. Each group is compiled in or out via CMake feature flags defined in `CMakeLists.txt` and converted to C preprocessor defines by `cmake/features.cmake`. Mutual exclusions are enforced in `cmake/sanity_check.cmake`.
 
+Descriptions and guards below come from each handler's header comment (`main/core/commands/espNNN.cpp`) and from the `#if` blocks around its `case` in `ESP3DCommands::execute_internal_command()`. Feature names drop the `ESP3D_` prefix and `_FEATURE` suffix.
+
 ### System Commands
-
-| Command | Description | Min Auth |
-|---|---|---|
-| `[ESP0]` | Help — list available commands | guest |
-| `[ESP400]` | Get / set all ESP3D settings | admin |
-| `[ESP401]` | Set a single ESP3D setting by index | admin |
-| `[ESP402]` | Enable auto-update from SD on boot `[SD_CARD]` | admin |
-| `[ESP420]` | Get system status summary | user |
-| `[ESP444]` | Restart firmware | admin |
-
-### Network / WiFi `[ESP3D_WIFI_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP100]` | Get / set WiFi SSID `[WIFI+BT]` |
-| `[ESP101]` | Get / set WiFi password `[WIFI+BT]` |
-| `[ESP102]` | Get / set WiFi mode (STA / AP) |
-| `[ESP103]` | Get / set STA static IP |
-| `[ESP104]` | Get / set STA gateway |
-| `[ESP105]` | Get / set STA subnet mask |
-| `[ESP106]` | Get / set AP SSID |
-| `[ESP107]` | Get / set AP password |
-| `[ESP108]` | Get / set AP IP |
-| `[ESP110]` | Get / set radio mode (WiFi / BT / off) |
-| `[ESP111]` | Get current IP address |
-| `[ESP112]` | Get / set hostname |
-| `[ESP114]` | Get / set WiFi TX power |
-| `[ESP115]` | Get / set WiFi sleep mode |
-| `[ESP410]` | Scan available WiFi networks `[WIFI+BT]` |
-
-### HTTP & Web Services `[ESP3D_HTTP_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP120]` | Get / set HTTP service state |
-| `[ESP121]` | Get / set HTTP server port |
-| `[ESP160]` | Get / set WebSocket server state `[WS_SERVER]` |
-| `[ESP190]` | Get / set WebDAV service state `[WEBDAV]` |
-
-### CNC Transport Connection
 
 | Command | Guard | Description |
 |---|---|---|
-| `[ESP130]` | `SOCKET_SERVER` | Get / set socket server state |
-| `[ESP131]` | `SOCKET_SERVER` | Get / set socket server port |
-| `[ESP132]` | `SOCKET_CLIENT` or `WS_CLIENT` | Get / set remote server IP |
-| `[ESP133]` | `SOCKET_CLIENT` or `WS_CLIENT` | Get / set remote server port |
-| `[ESP134]` | `SOCKET_CLIENT` or `WS_CLIENT` | Get / set connection timeout |
-| `[ESP135]` | `WS_CLIENT` | Get / set WebSocket path |
+| `[ESP0]` | — | Help: list the commands, or `[ESP0]<command>` for one |
+| `[ESP290]` | `DISPLAY` | Delay / pause (ms) |
+| `[ESP400]` | — | Get all ESP3D settings (JSON, admin) |
+| `[ESP401]` | — | Set one setting: `P=<position> T=<type> V=<value>` |
+| `[ESP402]` | `SD_CARD` + `UPDATE` | Get / set "check update at boot" (ON / OFF) |
+| `[ESP420]` | — | Current status; `debug` adds diagnostics (heap, `dbg:reset_reason`, build variant…) |
+| `[ESP421]` | `DISPLAY` | LVGL internal memory pool statistics (total / used / peak / free) |
+| `[ESP444]` | — | `RESET` (settings), `RESTART`, `FACTORY` (boot to the factory app, `FACTORY` builds; otadata backup shared with the PiBot custom bootloader) |
+| `[ESP800]` | — | Firmware / target info; also receives `time=`, `version=`, `setup=` from the WebUI |
+
+### Radio and Network
+
+| Command | Guard | Description |
+|---|---|---|
+| `[ESP100]` | `WIFI` or BT | Get / set STA SSID, or BT device name (`WIFI=` / `BTSERIAL=` / `BTBLE=`) |
+| `[ESP101]` | `WIFI` or BT | Set STA password, or BT password (`WIFI=` / `BTSERIAL=` / `BTBLE=`) |
+| `[ESP102]` | `WIFI` | STA IP mode (DHCP / STATIC) |
+| `[ESP103]` | `WIFI` | STA static IP / mask / gateway / DNS |
+| `[ESP104]` | `WIFI` | STA fallback mode at boot: `BT`, `WIFI-SETUP` (was `CONFIG`), `OFF`, `STA` |
+| `[ESP105]` / `[ESP106]` | `WIFI` | AP SSID / AP password |
+| `[ESP107]` / `[ESP108]` | `WIFI` | AP IP / AP channel |
+| `[ESP109]` | `WIFI` | STA rejoin from the setup fallback (ON / OFF): the network task looks for the STA SSID every 2 minutes while no station uses the setup AP |
+| `[ESP110]` | — | Radio mode at boot: `BT`, `WIFI-SETUP` (was `CONFIG`), `STA`, `AP`, `OFF`. Saved to NVS and applied asynchronously by the network task: `ok` means accepted, check with `[ESP111]` or the connection status screen |
+| `[ESP111]` | `WIFI` | Current IP (`ALL` for details) |
+| `[ESP112]` | — | Hostname |
+| `[ESP114]` | — | Radio state at boot (ON / OFF) |
+| `[ESP115]` | — | Immediate network state (ON / OFF), applied asynchronously like `[ESP110]` |
+| `[ESP410]` | `WIFI` or BT | Scan: WiFi APs or BT devices (`WIFI` / `BTSERIAL` / `BTBLE`) |
+
+### Web Services
+
+| Command | Guard | Description |
+|---|---|---|
+| `[ESP120]` / `[ESP121]` | `HTTP` | HTTP state / port (`HTTP=` / `HTTPS=` ports) |
+| `[ESP160]` | `HTTP` + `WS_SERVER_SERVICE` | WebSocket server state: ON / OFF / CLOSE |
+| `[ESP190]` | `HTTP` + `WEBDAV_SERVICES` | WebDAV state |
+
+### CNC-over-IP Transports
+
+| Command | Guard | Description |
+|---|---|---|
+| `[ESP130]` / `[ESP131]` | `SOCKET_SERVER` | Socket (telnet) server state / port |
+| `[ESP132]` / `[ESP133]` | `SOCKET_CLIENT` or `WS_CLIENT_SERVICE` | Client target address (IP or hostname) / port |
+| `[ESP134]` | `SOCKET_CLIENT` or `WS_CLIENT_SERVICE` | CNC-over-IP client state (ON / OFF), symmetrical to `[ESP130]` |
+| `[ESP135]` | `WS_CLIENT_SERVICE` | WebSocket client subprotocol (0 none, 1 webui-v3, 2 esp3d-v1, 3 arduino) |
+| `[ESP455]` | `IP_CNC_CLIENT` + `MDNS` | Discover CNC-over-IP services via mDNS (`_telnet._tcp`, `_ws._tcp`) |
 
 See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the transport lifecycle model.
 
-### Timestamp `[ESP3D_TIMESTAMP_FEATURE]`
+### Time `[TIMESTAMP]`
 
 | Command | Description |
 |---|---|
-| `[ESP140]` | Get / set NTP server, sync time |
+| `[ESP140]` | Sync / set / get time: NTP servers `srv1..3`, time zone, `sync` |
 
-### Camera `[ESP3D_CAMERA_FEATURE]` (requires `ESP3D_HTTP_FEATURE`)
+### Camera `[HTTP + CAMERA]`
 
 | Command | Description |
 |---|---|
-| `[ESP170]` | Get / set camera parameters |
-| `[ESP171]` | Take a snapshot and save to filesystem |
+| `[ESP170]` | Set a camera parameter / list all values |
+| `[ESP171]` | Save a frame to a path / file name |
 
 #### ESP171 — Camera Snapshot
 
@@ -310,60 +320,74 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 - Delegates the actual capture to `esp3d_camera.handle_snap()`.
 - Minimum auth: `user`.
 
-### SD Card `[ESP3D_SD_CARD_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP200]` | Get SD card status |
-| `[ESP202]` | Get / set SD SPI frequency `[SD_SPI_INTERFACE]` |
-| `[ESP740]` | List SD card directory |
-| `[ESP750]` | Delete file / directory on SD |
-
-### Sensor `[ESP3D_SENSOR_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP210]` | Read sensor value |
-
-### Display / UI `[ESP3D_DISPLAY_FEATURE]`
+### SD Card `[SD_CARD]`
 
 | Command | Guard | Description |
 |---|---|---|
-| `[ESP214]` | `HAS_STATUS_BAR` | Set status bar message |
-| `[ESP216]` | `SNAPSHOT` | Capture UI screenshot |
-| `[ESP250]` | `BUZZER` | Play buzzer tone from command |
-| `[ESP270]` | `BRIGHTNESS_CONTROL` | Get / set display brightness |
-| `[ESP280]` | — | Get / set UI theme |
-| `[ESP281]` | — | Get / set UI language |
-| `[ESP290]` | — | Get display information |
-| `[ESP460]` | — | Get / set UI language (settings path) |
+| `[ESP200]` | — | SD card status; `RELEASE`, `REFRESH` |
+| `[ESP202]` | `SD_INTERFACE_TYPE == 0` (SPI) | SD speed factor (1 2 4 6 8 16 32) |
 
-### Authentication `[ESP3D_AUTHENTICATION_FEATURE]`
+### Sensor `[SENSOR]`
 
 | Command | Description |
 |---|---|
-| `[ESP500]` | Get / set authentication mode |
-| `[ESP510]` | Get / set user password |
-| `[ESP550]` | Get / set admin password |
-| `[ESP555]` | Login / refresh session token |
+| `[ESP210]` | Sensor type, interval and current value |
 
-### Notifications `[ESP3D_NOTIFICATIONS_FEATURE]`
+### Display / UI `[DISPLAY]`
+
+| Command | Guard | Description |
+|---|---|---|
+| `[ESP214]` | `HAS_STATUS_BAR` | Write a text to the screen status bar |
+| `[ESP216]` | `SNAPSHOT` | Screen snapshot |
+| `[ESP250]` | `BUZZER` | Play a sound: `F=<frequency> D=<duration>` |
+| `[ESP270]` | `BRIGHTNESS_CONTROL` | Brightness (0–100) |
+| `[ESP280]` | — | Orientation (0 / 90 / 180 / 270) |
+| `[ESP281]` | — | Theme (1..THEME_COUNT) |
+| `[ESP460]` | — | UI language; `DUMP` outputs a translation pack template (all labels) |
+
+### Lua `[LUA_INTERPRETER]`
 
 | Command | Description |
 |---|---|
-| `[ESP600]` | Send push notification |
-| `[ESP610]` | Get / set notification service settings |
+| `[ESP300]` | Run a Lua script asynchronously (admin) |
+| `[ESP301]` | Script status; `action=PAUSE` / `RESUME` / `ABORT` |
 
-### File Operations — Internal Flash
+### Discovery `[MDNS]`
 
 | Command | Description |
 |---|---|
-| `[ESP700]` | Stream / print file from flash |
-| `[ESP701]` | Create or append to flash file |
-| `[ESP702]` | Delete flash file or directory |
-| `[ESP710]` | Create flash directory |
-| `[ESP720]` | **List flash filesystem directory** |
-| `[ESP730]` | Move / rename flash file |
+| `[ESP450]` | List the ESP3D devices found on the network |
+
+### Authentication `[AUTHENTICATION]`
+
+| Command | Description |
+|---|---|
+| `[ESP500]` | Authentication status / log in (`pwd=`); `[ESP500]LOGOUT` closes the session |
+| `[ESP510]` | Session inactivity timeouts in minutes (0–255, 0 = no expiry): `HTTP=` (web session) and `STREAM=` (telnet, `/wsdata`) |
+| `[ESP550]` | Change the admin password |
+| `[ESP555]` | Change the user password |
+
+### Notifications `[NOTIFICATIONS]`
+
+| Command | Description |
+|---|---|
+| `[ESP600]` | Send a notification |
+| `[ESP610]` | Notification settings: `type=` NONE / PUSHOVER / EMAIL / IFTTT / WHATSAPP / HOMEASSISTANT, tokens, settings |
+
+### Files and Streaming
+
+| Command | Guard | Description |
+|---|---|---|
+| `[ESP700]` | — | Read / stream / process a file (gcode host stream) |
+| `[ESP701]` | — | Query and control the `[ESP700]` stream: `action=PAUSE` / `RESUME` / `ABORT` / `ABORT_ALL` |
+| `[ESP702]` | — | Scripts run when the stream is paused / stopped / resumed |
+| `[ESP710]` | — | Format the flash file system (`FORMATFS`) |
+| `[ESP720]` | — | **List the flash file system** |
+| `[ESP730]` | — | Action on the flash file system (`<Action>=<path>`) |
+| `[ESP740]` | `SD_CARD` | **List the SD file system** |
+| `[ESP750]` | `SD_CARD` | Action on the SD file system |
+| `[ESP780]` | — | **List the global file system** |
+| `[ESP790]` | — | Action on the global file system |
 
 #### ESP720 — Flash Filesystem Listing
 
@@ -379,13 +403,6 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 - Response is streamed as `head` → N × `core` → `tail` to avoid single large allocations.
 - Space values formatted by `esp3d_string::formatBytes()`.
 
-### File Operations — SD Card `[ESP3D_SD_CARD_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP740]` | **List SD card directory** |
-| `[ESP750]` | Delete SD file or directory |
-
 #### ESP740 — SD Filesystem Listing
 
 ```
@@ -395,13 +412,6 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 - Same two-pass streaming pattern as ESP720, using `sd.accessFS()` / `sd.readdir()`.
 - Space reported as `uint64_t` (SD cards can exceed 4 GB).
 - Distinct error strings: `"SD busy"` when `sd.getState() == ESP3DSdState::busy`, `"No SD"` otherwise.
-
-### File Operations — Global Virtual FS
-
-| Command | Description |
-|---|---|
-| `[ESP780]` | **List global filesystem directory** |
-| `[ESP790]` | Move / rename in global filesystem |
 
 #### ESP780 — Global Filesystem Listing
 
@@ -414,35 +424,21 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 - Same output format as ESP720/ESP740; space query passes the path for per-mount resolution.
 - Error string on failure: `"Filesystem not available"`.
 
-### Serial / UART Configuration
+### Serial, USB and Output Client
 
 | Command | Guard | Description |
 |---|---|---|
-| `[ESP800]` | — | Get firmware capabilities info |
-| `[ESP900]` | — | Get / set UART baud rate |
-| `[ESP901]` | — | Get / set UART data format |
-| `[ESP902]` | `USB_SERIAL` | Get / set USB Serial settings |
-| `[ESP950]` | `USB_SERIAL` or `BT` or `WIFI` or `UART_EXT` | Get / set active output client |
+| `[ESP900]` | `SERIAL` | Serial communication state: ENABLE / DISABLE |
+| `[ESP901]` | — | Serial baud rate (UART0; `UART0=` explicit) |
+| `[ESP902]` | `USB_SERIAL` | USB serial (OTG host) baud rate |
+| `[ESP935]` | `USB_CDC_DEVICE` | Native USB CDC device client: ENABLE / DISABLE (applies at next boot) / CLOSE (stops until boot or ENABLE) |
+| `[ESP950]` | BT, USB serial, socket… | Default output client: `SERIAL`, `USB-OTG` (was `USB`, still accepted), `USB-CDC`, `BTSERIAL`, `BTBLE`, `SOCKET`, `WSOCK`, `UARTEXT` |
 
-### Buzzer `[ESP3D_BUZZER_FEATURE]`
-
-| Command | Description |
-|---|---|
-| `[ESP910]` | Play buzzer sequence |
-
-### mDNS `[ESP3D_MDNS_FEATURE]`
-
-| Command | Guard | Description |
-|---|---|---|
-| `[ESP450]` | `MDNS` | List registered mDNS services |
-| `[ESP455]` | `IP_CNC_CLIENT` + `MDNS` | Scan for CNC server via mDNS |
-
-### Lua Interpreter `[ESP3D_LUA_INTERPRETER_FEATURE]`
+### Sound `[BUZZER]`
 
 | Command | Description |
 |---|---|
-| `[ESP300]` | Execute Lua script |
-| `[ESP301]` | Get / set stored Lua script |
+| `[ESP910]` | Sound state: ENABLE / DISABLE |
 
 ---
 
@@ -521,7 +517,7 @@ See [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blo
 | `ESP3DSD` | SD card FS operations (ESP740, ESP750) |
 | `ESP3DGlobalFileSystem` | Unified VFS (ESP780, ESP790) |
 | `esp3d_camera` | Camera snapshot (ESP171) |
-| `ESP3DBuzzer` (`buzzer.md`) | Buzzer tones (ESP250, ESP910) |
+| `ESP3DSound` (`esp3d_sound`, [buzzer.md](buzzer.md)) | Sound playback and enable state (ESP250, ESP910) |
 | `UIManager` / LVGL | Status bar, theme, language (ESP214, ESP280, ESP281) |
 | `ESP3DmDNS` | Service discovery (ESP450, ESP455) |
 | `ESP3DNotificationsService` | Push notifications (ESP600, ESP610) |
@@ -535,7 +531,7 @@ See [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blo
 
 | C Preprocessor Define | Commands Enabled |
 |---|---|
-| `ESP3D_WIFI_FEATURE` | ESP100–108, ESP111, ESP114–115, ESP410 |
+| `ESP3D_WIFI_FEATURE` | ESP100–109, ESP111, ESP410 (ESP110, ESP112, ESP114, ESP115 are always compiled) |
 | `ESP3D_BT_SERIAL_FEATURE` or `ESP3D_BT_BLE_FEATURE` | ESP100, ESP101, ESP410, ESP950 |
 | `ESP3D_HTTP_FEATURE` | ESP120, ESP121, ESP160, ESP170, ESP171, ESP190 |
 | `ESP3D_SOCKET_SERVER_FEATURE` | ESP130, ESP131 |
@@ -546,7 +542,7 @@ See [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blo
 | `ESP3D_WEBDAV_SERVICES_FEATURE` | ESP190 |
 | `ESP3D_SD_CARD_FEATURE` | ESP200, ESP202, ESP402, ESP740, ESP750 |
 | `ESP3D_SENSOR_FEATURE` | ESP210 |
-| `ESP3D_DISPLAY_FEATURE` | ESP214, ESP216, ESP250, ESP270, ESP280, ESP281, ESP290, ESP460 |
+| `ESP3D_DISPLAY_FEATURE` | ESP214, ESP216, ESP250, ESP270, ESP280, ESP281, ESP290, ESP421, ESP460 |
 | `ESP3D_HAS_STATUS_BAR` | ESP214 |
 | `ESP3D_SNAPSHOT_FEATURE` | ESP216 |
 | `ESP3D_BUZZER_FEATURE` | ESP250, ESP910 |
@@ -554,10 +550,13 @@ See [esp3d_message_priority_system.md](https://github.com/luc-github/ESP3D-X/blo
 | `ESP3D_AUTHENTICATION_FEATURE` | ESP500, ESP510, ESP550, ESP555; auth guard in all handlers |
 | `ESP3D_NOTIFICATIONS_FEATURE` | ESP600, ESP610 |
 | `ESP3D_USB_SERIAL_FEATURE` | ESP902, ESP950 |
+| `ESP3D_USB_CDC_DEVICE_FEATURE` | ESP935; `USB-CDC` value of ESP950 |
+| `ESP3D_SERIAL_FEATURE` | ESP900 |
+| `ESP3D_UPDATE_FEATURE` + `ESP3D_SD_CARD_FEATURE` | ESP402 |
 | `ESP3D_MDNS_FEATURE` | ESP450 |
 | `ESP3D_IP_CNC_CLIENT_FEATURE` + `ESP3D_MDNS_FEATURE` | ESP455 |
 | `ESP3D_LUA_INTERPRETER_FEATURE` | ESP300, ESP301 |
-| `ESP3D_FACTORY_FEATURE` | `rebootToFactory()` internal helper |
+| `ESP3D_FACTORY_FEATURE` | `FACTORY` value of ESP444 (`rebootToFactory()`) |
 | `SD_INTERFACE_TYPE == 0` | ESP202 |
 | `ESP3D_UART_EXT_FEATURE` | ESP950 |
 

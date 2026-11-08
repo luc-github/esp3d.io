@@ -8,16 +8,18 @@ Below is the list of available commands in ESP3D-X.
 
 | Command | Description |
 |---------|-------------|
+| [ESP0](/esp3d-x/version_2x/documentation/commands/esp0/) | display this help |
 | [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) | (SSID)/WIFI=(SSID) , BTSERIAL=(BTID) / BTBLE=(BLEID) - displ... |
 | [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) | =(Password)/(NOPASSWORD), WIFI=(Password)/(NOPASSWORD) , BTS... |
 | [ESP102](/esp3d-x/version_2x/documentation/commands/esp102/) | display/set STA IP mode (DHCP/STATIC) |
 | [ESP103](/esp3d-x/version_2x/documentation/commands/esp103/) | display/set STA IP/Mask/GW/DNS |
-| [ESP104](/esp3d-x/version_2x/documentation/commands/esp104/) | display/set sta fallback mode which can be CONFIG, BT, OFF |
+| [ESP104](/esp3d-x/version_2x/documentation/commands/esp104/) | display/set sta fallback mode which can be WIFI-SETUP, BT, OFF, STA |
 | [ESP105](/esp3d-x/version_2x/documentation/commands/esp105/) | display/set AP SSID |
 | [ESP106](/esp3d-x/version_2x/documentation/commands/esp106/) | set AP password |
 | [ESP107](/esp3d-x/version_2x/documentation/commands/esp107/) | display/set AP IP |
 | [ESP108](/esp3d-x/version_2x/documentation/commands/esp108/) | display/set AP chanel |
-| [ESP110](/esp3d-x/version_2x/documentation/commands/esp110/) | display/set radio state which can be STA,AP, CONFIG, BTSERIA... |
+| [ESP109](/esp3d-x/version_2x/documentation/commands/esp109/) | display/set sta rejoin from setup fallback which can be ON, OFF |
+| [ESP110](/esp3d-x/version_2x/documentation/commands/esp110/) | display/set radio state which can be STA,AP, WIFI-SETUP, BTSE... |
 | [ESP111](/esp3d-x/version_2x/documentation/commands/esp111/) | display current IP |
 | [ESP112](/esp3d-x/version_2x/documentation/commands/esp112/) | display/set Hostname |
 | [ESP114](/esp3d-x/version_2x/documentation/commands/esp114/) | display/set boot Radio state which can be ON, OFF |
@@ -45,11 +47,14 @@ Below is the list of available commands in ESP3D-X.
 | [ESP280](/esp3d-x/version_2x/documentation/commands/esp280/) | display/set display orientation (0/90/180/270) |
 | [ESP281](/esp3d-x/version_2x/documentation/commands/esp281/) | display/set display theme color (blue, red, green, yellow, o... |
 | [ESP290](/esp3d-x/version_2x/documentation/commands/esp290/) | Delay/Pause command |
+| [ESP300](/esp3d-x/version_2x/documentation/commands/esp300/) | execute Lua script |
+| [ESP301](/esp3d-x/version_2x/documentation/commands/esp301/) | query and control ESP300 execution |
 | [ESP400](/esp3d-x/version_2x/documentation/commands/esp400/) | display ESP3D settings |
 | [ESP401](/esp3d-x/version_2x/documentation/commands/esp401/) | Set specific setting |
 | [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) | display/set Check update at boot state which can be ON, OFF |
 | [ESP410](/esp3d-x/version_2x/documentation/commands/esp410/) | WIFI / BTSERIAL/BTBLE >- display available Devices list |
 | [ESP420](/esp3d-x/version_2x/documentation/commands/esp420/) | display ESP3D current status |
+| [ESP421](/esp3d-x/version_2x/documentation/commands/esp421/) | display LVGL memory pool statistics |
 | [ESP444](/esp3d-x/version_2x/documentation/commands/esp444/) | set ESP3D state (RESET/RESTART) |
 | [ESP450](/esp3d-x/version_2x/documentation/commands/esp450/) |  |
 | [ESP455](/esp3d-x/version_2x/documentation/commands/esp455/) | display CNC servers via mDNS (_ws._tcp) |
@@ -75,7 +80,8 @@ Below is the list of available commands in ESP3D-X.
 | [ESP901](/esp3d-x/version_2x/documentation/commands/esp901/) | display/set serial baud rate |
 | [ESP902](/esp3d-x/version_2x/documentation/commands/esp902/) | display/set usb-serial baud rate |
 | [ESP910](/esp3d-x/version_2x/documentation/commands/esp910/) | display/set buzzer state (ON/OFF) |
-| [ESP950](/esp3d-x/version_2x/documentation/commands/esp950/) | /USB /BTSERIAL/BTBLE /SOCKET /WSOCK /UARTEXT > - display/set... |
+| [ESP935](/esp3d-x/version_2x/documentation/commands/esp935/) | display/set native USB CDC state |
+| [ESP950](/esp3d-x/version_2x/documentation/commands/esp950/) | display/set default client output (SERIAL/USB-OTG/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT) |
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

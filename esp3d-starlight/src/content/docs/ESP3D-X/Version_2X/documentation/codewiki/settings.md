@@ -79,7 +79,7 @@ graph LR
         UIManager["UIManager\n(ui_manager)"]
         Settings["ESP3DSettings\n(esp3dXsettings)"]
         Trans["TranslationService"]
-        Buzzer["esp3d_buzzer"]
+        Buzzer["esp3d_sound"]
     end
 
     SS --> CMScreen
@@ -225,7 +225,7 @@ flowchart TD
 | `ESP3DSettings` (`esp3dXsettings`) | Both screens | Read/write all persistent configuration values |
 | `UIManager` (`ui_manager`) | Both screens | Theme, orientation, screen registration, overlay anchoring |
 | `ESP3DTranslationService` | Both screens | All labels translated at render time |
-| `esp3d_buzzer` | Settings Screen | Buzzer toggle + auditory feedback |
+| `esp3d_sound` | Settings Screen | Sound toggle + auditory feedback |
 | `ESP3DCommands` | Settings List Screen | Detect active transport type for conditional items |
 | `ConnectionStatusComponent` | Settings Screen | Live transport status overlay |
 | `FirmwareStatusComponent` | Settings Screen | Live CNC firmware status overlay |

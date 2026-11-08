@@ -176,6 +176,13 @@ Features are selected via `CMakeLists.txt` OPTION() declarations, converted to d
 | `ESP3DNotificationsService` | `main/modules/notifications/esp3d_notifications_service.h` | Push notification dispatch to external providers |
 | `TimeService` | `main/modules/time/esp3d_time_service.h` | NTP sync (STA only) and manual `settimeofday` |
 
+### a14 Changes in This Area
+
+- **Radio vs CNC link:** the WiFi, network and network-services layers write `connection_status` / `server_status` only when the radio is the CNC link (`ESP3DNetwork::radioIsCncLink()`); [ESP109] lets the setup AP fallback rejoin the STA network. See [network.md](network.md), [wifi.md](wifi.md).
+- **HTTP:** mutex-protected WebUI PSRAM cache with `invalidate()`, WebDAV protocol hardening (411, same-path COPY / MOVE refused, no `Content-Length` with chunked responses). See [http_service.md](http_service.md).
+- **WebSocket / authentication:** level checked on every line and binary frame, `/ws` bound to a valid HTTP session, broadcast data only to authorized sockets, `[ESP510]` HTTP / STREAM timeouts, `[ESP500]LOGOUT`. See [websocket_server.md](websocket_server.md), [authentication.md](authentication.md), [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
+- The native USB CDC device client (`main/modules/usb_cdc_device/`) is not a network service: it is documented with the transports in [Communication_Transports.md](Communication_Transports.md).
+
 ---
 
 ## Documentation References
@@ -187,21 +194,20 @@ Features are selected via `CMakeLists.txt` OPTION() declarations, converted to d
 - `docs/guides/esp32_memory_constraints.md` — heap fragmentation with serial CNC + WiFi remote (fragmentation playbook section)
 - `docs/features/features.md` — hardware / connectivity / services × SKU matrix; §9 backlog (HTTPS, WSS)
 
-## Modules complementaires
+## Related modules
 
 - [http_service](http_service.md)
+- [network](network.md), [wifi](wifi.md), [websocket_server](websocket_server.md), [authentication](authentication.md)
 - [notifications](notifications.md)
 - [ssdp_service](ssdp_service.md)
 - [time_service](time_service.md)
-
-
-## Modules complementaires
-
 - [embedded_webui](embedded_webui.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md)
 - [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md)
+- [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md)
 - [notifications_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md)
+

@@ -190,12 +190,12 @@ Maps directly to the 4-position hardware switch position. On touch-only hardware
 stateDiagram-v2
     [*] --> Idle : module loaded
 
-    Idle --> Collecting : "start_sd_listing()\n$F sent to controller"
-    Collecting --> Done : "[FILE_LIST_END] received\nfinalize_listing()"
+    Idle --> Collecting : start_sd_listing()\n$F sent to controller
+    Collecting --> Done : [FILE_LIST_END] received\nfinalize_listing()
     Collecting --> Error : [MSG:ERR:...] received\nor firmware error status
     Collecting --> Timeout : watchdog fires (10 s stall)\nno new entries
 
-    Done --> Collecting : "user presses Refresh\nstart_sd_listing() again"
+    Done --> Collecting : user presses Refresh\nstart_sd_listing() again
     Error --> Collecting : user presses Refresh
     Timeout --> Collecting : user presses Refresh
 
@@ -309,9 +309,9 @@ sequenceDiagram
     UI->>Screen: createScreen(files)
     Screen->>Screen: subscribe firmware_file_entry
     Screen->>Screen: subscribe firmware_status
-    Screen->>ListUI: create with 'Loading...' placeholder
+    Screen->>ListUI: create with "Loading..." placeholder
     Screen->>Screen: lv_timer (500 ms delay)
-    Screen->>Handler: sendGcode('$F')
+    Screen->>Handler: sendGcode("$F")
     Screen->>Screen: start_watchdog_timer()
     Screen->>ListUI: hide action buttons
     Screen->>ListUI: create_loading_spinner()
@@ -324,8 +324,8 @@ sequenceDiagram
         Parser->>ListUI: update_scan_status() label
     end
 
-    Handler->>Values: set firmware_file_entry = '[FILE_LIST_END]'
-    Values->>Parser: onFileEntryUpdate('[FILE_LIST_END]')
+    Handler->>Values: set firmware_file_entry = "[FILE_LIST_END]"
+    Values->>Parser: onFileEntryUpdate("[FILE_LIST_END]")
     Parser->>Screen: finalize_listing()
     Screen->>Screen: stop_watchdog_timer()
     Screen->>Screen: destroy_loading_spinner()
@@ -642,3 +642,11 @@ Both subscriptions are established in `create()` and torn down in `prepareForDes
 | Probe | [grblhal_module_probe.md](grblhal_module_probe.md) | Independent probing workflow |
 
 For the equivalent files screen implementations in other firmware targets, see [fluidnc_module_files.md](fluidnc_module_files.md) (event-driven, per-directory scan) and [grbl_module_files.md](grbl_module_files.md) (background scan task with `dirent`).
+
+---
+
+## a14 Changes
+
+- **Sort comparator fixed.** `std::sort` requires a strict weak ordering (`compare(x, x)` must be false). The previous early `return true` for Parent / Error / Info entries broke it when two such entries were compared (undefined behaviour, possible crash). Entries are now sorted by rank first: Parent, then Error / Info, then files, then directories; Parent / Error / Info are equivalent among themselves.
+- **Error during a listing.** A firmware error status while listing (prefix tested case-insensitively: handlers publish `ERROR:<code>` or `Error:…`) shows the translated `no_sd_card` message: an error there means the card is missing or unreadable (for example FluidNC 4.x `sdmmc_card_init failed`, 3.x `Failed to mount device`). `last_error_status` is not read at that point, since the handler publishes `firmware_status` before it and it still holds the previous error; the raw firmware text stays in the logs and the message history.
+- Listing lines arrive through `firmware_file_entry`, a stream value that is never merged or skipped, set with `set_value_wait()` by the handler, so a burst of lines at 115200 baud is no longer truncated (see [values.md](values.md)).

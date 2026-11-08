@@ -19,28 +19,28 @@ The server exposes a classic **telnet-style TCP interface**: plain text lines in
 ```mermaid
 graph TD
     subgraph "WiFi Stack (lwIP)"
-        LS["Listening Socket<br/>SOCK_STREAM / O_NONBLOCK"]
-        C0["Client Socket 0<br/>TCP_NODELAY"]
-        C1["Client Socket 1<br/>TCP_NODELAY"]
+        LS[Listening Socket<br/>SOCK_STREAM / O_NONBLOCK]
+        C0[Client Socket 0<br/>TCP_NODELAY]
+        C1[Client Socket 1<br/>TCP_NODELAY]
     end
 
     subgraph "esp3d_socket_rx_task  [FreeRTOS Task]"
-        GC["getClient<br/>accept loop"]
-        RS["readSockets<br/>recv loop"]
-        HL["handle<br/>drain RX / TX queues"]
+        GC[getClient<br/>accept loop]
+        RS[readSockets<br/>recv loop]
+        HL[handle<br/>drain RX / TX queues]
     end
 
     subgraph "ESP3DSocketServer : ESP3DClient"
-        RXQ["(RX Queue)"]
-        TXQ["(TX Queue)"]
+        RXQ[(RX Queue)]
+        TXQ[(TX Queue)]
         CI["_clients[2]<br/>ESP3DSocketInfos"]
     end
 
     subgraph "Core Platform"
-        CMD["esp3dCommands<br/>command dispatch"]
-        VAL["esp3dXValues<br/>socket_server_status"]
-        SET["esp3dXsettings<br/>port / on-off"]
-        AUTH["esp3dAuthenthicationService<br/>session management"]
+        CMD[esp3dCommands<br/>command dispatch]
+        VAL[esp3dXValues<br/>socket_server_status]
+        SET[esp3dXsettings<br/>port / on-off]
+        AUTH[esp3dAuthenthicationService<br/>session management]
     end
 
     LS -->|accept| GC
@@ -110,15 +110,15 @@ Extends [`ESP3DClient`](https://github.com/luc-github/ESP3D-X/blob/main/docs/arc
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idle : "constructor / end()"
-    Idle --> Starting : "begin()"
+    [*] --> Idle : constructor / end()
+    Idle --> Starting : begin()
     Starting --> Disabled : esp3d_socket_on == OFF
     Starting --> Running : task spawned, socket bound
     Starting --> Idle : allocation or bind failure (rollback)
     Running --> Running : getClient / readSockets / handle  [loop every 10 ms]
-    Running --> Stopping : "end() called"
+    Running --> Stopping : end() called
     Stopping --> Idle : mutexes destroyed, buffers freed
-    Idle --> Starting : "begin() again"
+    Idle --> Starting : begin() again
 ```
 
 ### `begin()`
@@ -158,7 +158,7 @@ Pinned to `ESP3D_SOCKET_TASK_CORE`, stack `ESP3D_SOCKET_TASK_SIZE`, priority `ES
 ```mermaid
 flowchart TD
     A[esp3d_socket_rx_task start] --> B[startSocketServer]
-    B -->|fail| Z["end + vTaskDelete"]
+    B -->|fail| Z[end + vTaskDelete]
     B -->|success| C{isRunning?}
     C -->|yes| D[getClient]
     D --> E[readSockets]
@@ -190,11 +190,11 @@ sequenceDiagram
     Server->>Server: fcntl(O_NONBLOCK)
     Server->>Server: setsockopt(TCP_NODELAY)
     Server->>Remote: WELCOME_MSG
-    Values-->>Server: set socket_server_status = 'S'
+    Values-->>Server: set socket_server_status = "S"
 
-    Remote->>Server: 'cmd pwd=admin123\n'
+    Remote->>Server: "cmd pwd=admin123\n"
     Server->>Server: recv() - line assembly buffer
-    Server->>Auth: getAuthenticatedLevel('admin123')
+    Server->>Auth: getAuthenticatedLevel("admin123")
     Auth-->>Server: ESP3DAuthenticationLevel::admin
     Server->>Auth: create_session_id + createRecord
     Server->>Server: pushMsgToRxQueue
@@ -203,7 +203,7 @@ sequenceDiagram
 
     Remote->>Server: TCP FIN
     Server->>Auth: clearSession(session_id)
-    Values-->>Server: set socket_server_status = 'X' (if last client)
+    Values-->>Server: set socket_server_status = "X" (if last client)
 ```
 
 ### Authentication (optional)
@@ -366,11 +366,11 @@ graph TD
         UI[UI callbacks / settings writes]
     end
     subgraph "Core ? - esp3d_socket_rx_task"
-        RX_TASK["getClient + readSockets + handle"]
+        RX_TASK[getClient + readSockets + handle]
     end
     subgraph "Shared resources"
-        RXQ_S["(RX queue - _rx_mutex)"]
-        TXQ_S["(TX queue - _tx_mutex)"]
+        RXQ_S[(RX queue - _rx_mutex)]
+        TXQ_S[(TX queue - _tx_mutex)]
         SESS[Auth session list - _sessions_mutex]
         VALS[esp3dXValues - internal mutex]
     end
@@ -444,6 +444,18 @@ graph TD
 | `KEEPALIVE_IDLE` | `5` | TCP keep-alive idle seconds (defined; `setsockopt` call not yet applied) |
 | `KEEPALIVE_INTERVAL` | `5` | TCP keep-alive interval seconds (reserved for future use) |
 | `KEEPALIVE_COUNT` | `1` | TCP keep-alive retry count (reserved for future use) |
+
+---
+
+## a14 Changes
+
+- **Level checked on every line** (not only the first one of the session): a valid session restarts its inactivity timeout (`[ESP510]STREAM=`); a session gone (timeout, logout, wrong password) makes the client a guest again, and a new `pwd=` opens a new session instead of every line being dropped until reconnection. A guest may only send ESP commands (each checks its own level; this is how it logs in or reads `[ESP500]`); other lines get the same refusal text as ESP3D.
+- **Outbound filtering (X7).** Broadcast data (machine stream, logs) goes only to authenticated clients that are not idle beyond the stream timeout; an answer addressed to the client always goes through. The filtering state is set before the line is processed. `revoke()` serves `[ESP500]LOGOUT`.
+- **Own answers sent at once** (`processRxMsg()` / `sendOwnAnswer()`); log lines from the telnet log backend never take that direct path, they stay queued and non-blocking.
+- **Observer drops.** When the telnet client cannot keep up, copies are dropped (the observer loses, never the system), with a rate-limited warning (one per second with a count; the timestamp is updated before logging, since with the telnet log backend the warning comes back through `process()`), no `esp3d_log_e` and no extra work for the calling CNC task.
+- `socket_server_status` (`S` client, `X` none, `F` auth failed, `.` stopped) now exists in the value definitions, so its updates no longer fail ([values.md](values.md)).
+
+See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md) and [authentication.md](authentication.md).
 
 ---
 

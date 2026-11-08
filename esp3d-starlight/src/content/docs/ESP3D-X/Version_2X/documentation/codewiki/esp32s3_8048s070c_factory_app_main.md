@@ -197,7 +197,7 @@ sequenceDiagram
 
     note over FM: [ESP444]FACTORY command received
     FM->>Flash: Write otadata backup to 0xB000
-    FM->>Flash: esp_ota_set_boot_partition('factory')
+    FM->>Flash: esp_ota_set_boot_partition("factory")
     FM->>FM: esp_restart()
 
     BL->>FA: Launch factory app
@@ -388,11 +388,11 @@ sequenceDiagram
     participant SD as sdcard.c
     participant OTA as esp_ota_ops
 
-    User->>MAIN: Tap OK (BTN_3) with 'SD to app0' selected
+    User->>MAIN: Tap OK (BTN_3) with "SD to app0" selected
     MAIN->>GFX: draw_flashing_screen()
     MAIN->>SD: sdcard_mount()
     SD-->>MAIN: ESP_OK
-    MAIN->>SD: fopen('/sdcard/esp3dfw.bin', 'rb')
+    MAIN->>SD: fopen("/sdcard/esp3dfw.bin", "rb")
     SD-->>MAIN: FILE*
     MAIN->>OTA: esp_ota_begin(app0_part, fw_size, &handle)
     OTA-->>MAIN: ESP_OK
@@ -405,7 +405,7 @@ sequenceDiagram
 
     MAIN->>OTA: esp_ota_end(handle)
     MAIN->>OTA: esp_ota_set_boot_partition(app0_part)
-    MAIN->>GFX: draw_result(true, 'Success! Rebooting...')
+    MAIN->>GFX: draw_result(true, "Success! Rebooting...")
     MAIN->>SD: rename esp3dfw.bin to esp3dfw.ok
     MAIN->>SD: sdcard_unmount()
     MAIN->>MAIN: vTaskDelay(2000 ms) + esp_restart()

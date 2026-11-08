@@ -248,7 +248,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([app_main starts]) --> B["esp_flash_read at OTADATA_BACKUP_OFFSET + 0x40"]
+    A([app_main starts]) --> B[esp_flash_read at OTADATA_BACKUP_OFFSET + 0x40]
     B --> C{magic == 0xAA55AA55?}
     C -- No --> D[Skip restore - no backup present]
     C -- Yes --> E[Read two 32-byte OTA entries from backup sector]
@@ -299,6 +299,6 @@ flowchart TD
 - [esp32s3_bzm_tft35_gt911_factory_app_recovery](esp32s3_bzm_tft35_gt911_factory_app_recovery.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

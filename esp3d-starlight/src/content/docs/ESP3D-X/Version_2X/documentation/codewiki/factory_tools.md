@@ -23,9 +23,9 @@ The factory_tools scripts operate within a three-layer factory ecosystem. Unders
 ```mermaid
 graph TD
     subgraph "Host (PC)"
-        BS["build_system<br/>build_one.py / build_mgr.py"]
-        FT["factory_tools<br/>flash_all.py / flash_factory.py"]
-        GEN["factory_tools<br/>gen_ota_initial.py"]
+        BS[build_system<br/>build_one.py / build_mgr.py]
+        FT[factory_tools<br/>flash_all.py / flash_factory.py]
+        GEN[factory_tools<br/>gen_ota_initial.py]
     end
 
     subgraph "Flash Memory Layout"
@@ -472,6 +472,6 @@ flowchart LR
 | Factory application (on-device menu, GFX, SD update) | factory_app.md |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

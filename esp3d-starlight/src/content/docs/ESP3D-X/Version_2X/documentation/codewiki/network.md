@@ -146,7 +146,7 @@ The mutex (`xNetworkSemaphore`) serialises concurrent access. Any other task tha
 
 ```mermaid
 stateDiagram-v2
-    [*] --> off : "begin() / default"
+    [*] --> off : begin() / default
     off --> wifi_sta : setMode(wifi_sta)
     off --> wifi_ap : setMode(wifi_ap)
     off --> wifi_ap_config : setMode(wifi_ap_config)
@@ -178,6 +178,10 @@ stateDiagram-v2
 | `wifi_ap_limited` | 6 | WiFi AP with limited functionality |
 | `none` | 7 | Radio initialised but idle |
 
+**Boot validation (a14):** a radio mode read from NVS that is not a valid value (for example 255, stored by `[ESP110]WIFI-STA` before the setting was validated) is replaced by the default instead of leaving the radio in an undefined state.
+
+**STA rejoin from the setup fallback (`[ESP109]`, a14):** when a `wifi_sta` start fails and the setup AP (`wifi_ap_config`) is started as fallback, `_in_sta_fallback` is set (and `"Waiting for STA network"` is sent to all clients when the setting `esp3d_sta_fallback_retry` is on). Every 2 minutes (`STA_FALLBACK_RETRY_INTERVAL_MS`) `handleStaFallbackRetry()`, on the network task, scans for the configured STA SSID (blocking, about 2 s, filtered on that SSID so no AP list is kept in RAM), in APSTA mode so the AP keeps running. When the SSID is visible it sends `"STA network found, reconnecting"` and calls `setMode(wifi_sta)`; if that attempt fails, `setMode()` falls back to the setup AP as at boot. The retry is skipped while a station uses the setup AP (a scan changes channel), while another scan runs (the WiFi Scan screen and `[ESP410]` switch to APSTA themselves), when the setting is off, or when the saved radio mode is not `wifi_sta`. Any other mode change clears `_in_sta_fallback`.
+
 > ⚠️ **Mutual exclusion:** WiFi and Bluetooth cannot run simultaneously on this hardware (no PSRAM). `cmake/sanity_check.cmake` enforces this at build time. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 #### Key Methods
@@ -188,7 +192,8 @@ stateDiagram-v2
 | `handle()` | Called every 10 ms — polls the active transport and triggers service updates |
 | `end()` | Stops all active services and the radio |
 | `setMode(mode, restart)` | Synchronous mode switch; stops current mode, starts new one |
-| `setModeAsync(mode)` | Posts a mode change for execution on the next `handle()` tick (safe from callbacks) |
+| `setModeAsync(mode)` | Posts a mode change for execution on the next `handle()` tick (safe from callbacks). `_async_radio_mode` is a `std::atomic`, consumed with `exchange(none)`, so a request posted while `handle()` consumes the previous one is never lost (a14) |
+| `radioIsCncLink()` (static, a14) | `true` when the CNC output client goes through the radio (socket / WebSocket client, BT serial / BLE). Only then may the radio layers (WiFi, network, network services) write `connection_status` / `server_status`; with a serial / UART Ext / USB output the radio is for remote or debug access and those values belong to the CNC transport. Radio-layer writes go through `setCncLinkStatus()` |
 | `getLocalIp()` | Returns `ESP3DIpInfos` (IP + DNS) for the active STA interface |
 | `getBTMac()` | Returns the Bluetooth MAC address string |
 
@@ -261,20 +266,20 @@ sequenceDiagram
 
     NW->>WC: connect()
     WC->>WC: esp_wifi_start()
-    EVT-->>VAL: connection_status = 'T'
+    EVT-->>VAL: connection_status = "T"
     EVT->>WC: esp_wifi_connect()
     alt Got IP (IP_EVENT_STA_GOT_IP)
-        EVT-->>VAL: connection_status = 'C'
+        EVT-->>VAL: connection_status = "C"
         EVT->>WC: Set WIFI_CONNECTED_BIT
         WC-->>NW: connect() returns true
         NW->>NW: esp3dNetworkServices.begin()
     else Auth failure (wrong password)
-        EVT-->>VAL: connection_status = 'A'
+        EVT-->>VAL: connection_status = "A"
         EVT->>WC: disableAutoReconnect()
         EVT->>WC: Set WIFI_FAIL_BIT
         WC-->>NW: connect() returns false
     else Disconnect / retry
-        EVT-->>VAL: connection_status = '?'
+        EVT-->>VAL: connection_status = "?"
         EVT->>WC: esp_wifi_connect() [retry loop]
     else Max retries exceeded
         EVT->>WC: Set WIFI_FAIL_BIT
@@ -284,7 +289,7 @@ sequenceDiagram
 
 ### Connection Status Values
 
-Published to [`ESP3DValues`](Core_Platform_and_Infrastructure.md) (`ESP3DValuesIndex::connection_status`) and consumed by the UI layer (see [UI Framework & Screens](UI_Framework_and_Screens.md)).
+Published to [`ESP3DValues`](Core_Platform_and_Infrastructure.md) (`ESP3DValuesIndex::connection_status`) and consumed by the UI layer (see [UI Framework & Screens](UI_Framework_and_Screens.md)). Since a14 the WiFi and network layers write it (and `server_status`) only when the radio is the CNC link (`ESP3DNetwork::radioIsCncLink()`); otherwise the CNC transport owns both values.
 
 | Value | Meaning | Trigger |
 |---|---|---|
@@ -302,8 +307,8 @@ flowchart LR
     B -->|AUTH_FAIL or\n4WAY_TIMEOUT| C[disableAutoReconnect\nstatus = A\nSet FAIL_BIT]
     B -->|other| D{autoReconnect\ndisabled?}
     D -->|yes| E[Stay disconnected\nstatus = ?]
-    D -->|no| F{"retry_num <\nMAX_RETRY?"}
-    F -->|yes| G["esp_wifi_connect\nretry_num++"]
+    D -->|no| F{retry_num <\nMAX_RETRY?}
+    F -->|yes| G[esp_wifi_connect\nretry_num++]
     F -->|no| H[Set FAIL_BIT\nstatus = ?\nretry_num = 0]
 ```
 
@@ -336,7 +341,7 @@ The client implements a four-state connection machine and shares the init-comman
 ```mermaid
 stateDiagram-v2
     [*] --> DISCONNECTED
-    DISCONNECTED --> CONNECTING : "connect()"
+    DISCONNECTED --> CONNECTING : connect()
     CONNECTING --> STABILIZING : SPP_OPEN_EVT
     STABILIZING --> CONNECTED : stabilization delay (500 ms)
     CONNECTED --> DISCONNECTED : SPP_CLOSE_EVT / error
@@ -404,7 +409,7 @@ Upload destinations: flash filesystem, SD card, OTA firmware, raw partition (`ui
 
 ### WebUI PSRAM Cache
 
-When PSRAM is available, `ESP3DWebUiPsramCache` pre-loads WebUI files from flash into PSRAM for faster HTTP serving. A `.gz` compressed variant is preferred over the plain file when both exist.
+When PSRAM is available, `ESP3DWebUiPsramCache` pre-loads WebUI files from flash into PSRAM for faster HTTP serving. A `.gz` compressed variant is preferred over the plain file when both exist. Since a14 it is mutex-protected, rebuilt before `httpd_start()`, and single entries can be dropped with `invalidate(path)`; see [http_service.md](http_service.md).
 
 ```mermaid
 flowchart LR
@@ -413,7 +418,7 @@ flowchart LR
     B -->|no| D[Stream from\nflash filesystem]
 ```
 
-The cache is rebuilt on service start and can be invalidated after an OTA update.
+The cache is rebuilt on service start and after flash writes (uploads, WebDAV); `invalidate()` drops one stale entry (WebSocket upload, `preferences.json`).
 
 ---
 
@@ -509,7 +514,7 @@ Key methods:
 | `getRecord(pos)` | Returns one scan result by index |
 | `freeServiceScan()` | Releases scan result memory |
 
-For the full TXT record reference, see [`docs/features/mdns.md`](features/mdns.md).
+For the full TXT record reference, see [`docs/features/mdns.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md).
 
 ### SSDP — `ESP3Dssdp`
 
@@ -614,7 +619,7 @@ These transports are started by `ESP3DNetworkServices` when the pendant is confi
 ### TCP Socket Client — `ESP3DSocketClient`
 
 **File:** `main/modules/socket_client/esp3d_socket_client.h`  
-See [Communication Transports](Communication_Transports.md) for full details. Also see [`docs/architecture/socket_client.md`](architecture/socket_client.md).
+See [Communication Transports](Communication_Transports.md) for full details. Also see [`docs/architecture/socket_client.md`](socket_client.md).
 
 ```mermaid
 flowchart LR
@@ -815,9 +820,9 @@ See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ES
 | [`docs/architecture/websockets_protocol.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) | WebSocket V1 binary protocol reference |
 | [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Session auth detailed lifecycle |
 | [`docs/architecture/notifications_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md) | Notifications service architecture |
-| [`docs/architecture/socket_client.md`](architecture/socket_client.md) | TCP socket client implementation details |
+| [`docs/architecture/socket_client.md`](socket_client.md) | TCP socket client implementation details |
 | [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/BT/CNC usage model, net "tickets" |
-| [`docs/features/mdns.md`](features/mdns.md) | mDNS registered services and `_device-info._tcp` TXT record reference |
+| [`docs/features/mdns.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md) | mDNS registered services and `_device-info._tcp` TXT record reference |
 | [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap, fragmentation, WiFi vs BT RAM budgets |
 | [`docs/guides/https_tls_setup.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/https_tls_setup.md) | TLS certificate setup for HTTPS |
 | [`docs/guides/tools.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) | WebSocket test client, serial bridge, BT client tools |

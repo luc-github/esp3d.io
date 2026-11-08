@@ -207,14 +207,16 @@ sequenceDiagram
 
 ## Internal Task Architecture
 
+> a14: the socket retry delay is `vTaskDelay(pdMS_TO_TICKS(10))` (one tick). The former `vTaskDelay(5 / portTICK_PERIOD_MS)` was 0 ticks at `FREERTOS_HZ=100`, a pure yield, so the retry loop was busy.
+
 `ssdp_running_task` is the core of the component. It runs a **select-based socket loop** with a 2-second timeout, handling both incoming discovery packets and outgoing periodic notifications. If the socket fails (e.g. network down), the loop closes it and retries socket creation from scratch.
 
 ```mermaid
 flowchart TD
     START([ssdp_running_task starts])
     CREATE["create_multicast_ipv4_socket()\nPF_INET / SOCK_DGRAM\nbind :1900\nIP_MULTICAST_TTL\nIP_ADD_MEMBERSHIP"]
-    FAIL_CHECK{"socket < 0?"}
-    DELAY5[vTaskDelay 5 ms]
+    FAIL_CHECK{socket < 0?}
+    DELAY5[vTaskDelay 10 ms]
     SELECT["select()\n2 s timeout"]
     RECV_CHECK{data ready?}
     RECV["recvfrom()\nbuffer up to 1401 bytes"]
@@ -267,14 +269,14 @@ sequenceDiagram
     participant PARSER as onPacket() state machine
     participant SEND as ssdp_send()
 
-    CLIENT->>SOCK: M-SEARCH * HTTP/1.1\nHOST: 239.255.255.250:1900\nMAN: 'ssdp:discover'\nST: ssdp:all\nMX: 3
+    CLIENT->>SOCK: M-SEARCH * HTTP/1.1\nHOST: 239.255.255.250:1900\nMAN: "ssdp:discover"\nST: ssdp:all\nMX: 3
 
     SOCK->>PARSER: raw datagram + remote addr/port
 
-    alt ST = 'ssdp:all' or 'upnp:rootdevice'
-        PARSER->>PARSER: stmatch=true, usn_suffix='::upnp:rootdevice'
+    alt ST = "ssdp:all" or "upnp:rootdevice"
+        PARSER->>PARSER: stmatch=true, usn_suffix="::upnp:rootdevice"
     else ST matches configured device_type
-        PARSER->>PARSER: stmatch=true, usn_suffix='::<device_type>'
+        PARSER->>PARSER: stmatch=true, usn_suffix="::<device_type>"
     else no match
         PARSER->>PARSER: state=ABORT, discard packet
     end

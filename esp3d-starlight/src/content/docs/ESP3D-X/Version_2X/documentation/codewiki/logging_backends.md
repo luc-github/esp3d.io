@@ -4,7 +4,7 @@ title: "logging_backends — Log Output Backend Implementations"
 
 # logging_backends — Log Output Backend Implementations
 
-This module contains the four app-dependent log output backends for the `esp3d_log` subsystem: SD card, secondary UART, Telnet, and WebSocket. For the full system overview (macros, level gating, format, hooks, build configuration), see [esp3d_log.md](esp3d_log.md).
+This module contains the five app-dependent log output backends for the `esp3d_log` subsystem: SD card, secondary UART, Telnet, WebSocket, and USB CDC (new in a14). For the full system overview (macros, level gating, format, hooks, build configuration), see [esp3d_log.md](esp3d_log.md).
 
 ---
 
@@ -20,8 +20,10 @@ main/modules/log/
 │   └── esp3d_log_uart2_backend.cpp     # Backend 2: secondary UART
 ├── telnet/
 │   └── esp3d_log_telnet_backend.cpp    # Backend 3: reuses esp3dSocketServer
-└── websocket/
-    └── esp3d_log_websocket_backend.cpp # Backend 4: reuses esp3dWsServerDataService
+├── websocket/
+│   └── esp3d_log_websocket_backend.cpp # Backend 4: reuses esp3dWsServerDataService
+└── usb_cdc/
+    └── esp3d_log_usb_cdc_backend.cpp   # Backend 5: native USB CDC #1
 ```
 
 The dependency-free serial backend (value 0) lives inside the component at `components/esp3d_log/backends/esp3d_log_serial.c` and is always available.
@@ -48,7 +50,7 @@ The core dispatcher (`esp3d_log_output()` in `esp3d_log.c`) calls `backend->writ
 
 ### Compile Guard
 
-All four backends are gated by the same condition used by the core:
+All five backends are gated by the same condition used by the core:
 
 ```cpp
 #if ESP3D_LOG || ESP3D_X_BENCHMARK
@@ -62,60 +64,69 @@ Backends therefore participate in benchmark builds (`ESP3D_X_BENCHMARK`) even wh
 
 ## Shared Design Principles
 
-All four backends follow the same constraints:
+All five backends follow the same constraints:
 
 | Principle | Rationale |
 |---|---|
 | **Never block the calling task** | `write()` may be called from the LVGL task on Core 1. Any block there delays UI rendering. |
-| **Best-effort / drop-on-busy** | Retrying or queueing internally would turn a log call into a flow-control event that can stall real-time tasks. |
-| **No heap allocation** | Static initializers and stack-local state only; no `malloc()` inside `write()`. |
+| **Best-effort / drop-on-busy** | Retrying or waiting in `write()` would turn a log call into a flow-control event that can stall real-time tasks. The SD and USB CDC backends buffer lines in a static RAM stream buffer drained by their own low-priority task, and drop (and count) lines when it is full. |
+| **No heap allocation** | Static initializers, static buffers and tasks, stack-local state only; no `malloc()` inside `write()`. |
 | **Reentrancy guard where needed** | Some backends route through services that internally call `esp3d_log_*`, creating a re-entry path through `esp3d_log_output()`. A `volatile bool s_in_write` prevents infinite recursion. |
-| **No-op `flush()` for three backends** | SD closes the file handle inside each `write()`. UART2 and WebSocket would have to block on hardware drain. Only the serial backend flushes (`fflush(stdout)`). |
+| **No-op `flush()` except serial** | SD and USB CDC are asynchronous (their writer task flushes). UART2 and WebSocket would have to block on hardware drain. Only the serial backend flushes (`fflush(stdout)`). |
 
 ---
 
 ## Backend 1 — SD Card
 
-**File:** `main/modules/log/sd/esp3d_log_sd_backend.cpp`  
-**Requires:** `SD_CARD_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`)  
-**Dependency:** `ESP3DSd` via `filesystem/esp3d_sd.h`
+**File:** `main/modules/log/sd/esp3d_log_sd_backend.cpp`
+**Requires:** `SD_CARD_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`)
+**Dependency:** `ESP3DSd` via `filesystem/esp3d_sd.h`, FreeRTOS static stream buffer and task
+
+Rewritten in a14 around one rule from [esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md): a log client is an observer, it must never disturb the observed system.
 
 ```mermaid
 sequenceDiagram
-    participant Task
-    participant Backend as sd_log_write()
+    participant Task as Logging task
+    participant W as sd_log_write()
+    participant BUF as stream buffer (4 KB, static)
+    participant WT as sd_log task (core 0, idle+1)
     participant SD as ESP3DSd
 
-    Task->>Backend: write(line, len)
-    Backend->>SD: accessFS()
-    alt SD busy (job running / MCU-owned)
-        SD-->>Backend: false
-        Backend-->>Task: (line silently dropped)
-    else SD available
-        SD-->>Backend: true
-        Backend->>SD: stat('/esp3dlog.txt')
-        alt st.st_size > 64 KB
-            Backend->>SD: open('w') - truncate and restart
-        else
-            Backend->>SD: open('a') - append
+    Task->>W: write(line, len) under the esp3d_log_output() mutex
+    alt not enough space for the whole line
+        W->>W: s_dropped++ (line dropped)
+    else
+        W->>BUF: xStreamBufferSend(line, 0 timeout)
+    end
+    loop every 200 ms (or when data arrives)
+        WT->>BUF: receive up to 512 B
+        alt SD not mounted or accessFS() busy
+            WT->>WT: keep the chunk, retry later
+        else SD available
+            WT->>SD: open("/esp3dlog.txt", "a")
+            WT->>SD: boot marker (first flush) or "log continued" (after a rotation)
+            WT->>SD: write the chunk + up to 8 more chunks
+            WT->>SD: "[log] N line(s) dropped" if any, at a line end
+            WT->>SD: close, rotate if > 1 MB, releaseFS()
         end
-        Backend->>SD: fwrite(line, len)
-        Backend->>SD: close()
-        Backend->>SD: releaseFS()
     end
 ```
 
 ### Behaviour
 
-- **Every `write()` is self-contained.** Acquires the SD (`accessFS()`), opens the file, writes, closes, then releases (`releaseFS()`). The SD is never held open between calls.
-- **SD-busy → silent drop.** If `accessFS()` returns false (another task is streaming a job, or the shared-SD MCU owns the bus), the line is discarded. A logger must never stall the calling task waiting for a shared resource.
-- **File capped at 64 KB.** Once `/esp3dlog.txt` exceeds `SD_LOG_MAX_SIZE`, the next `write()` opens in `"w"` mode (truncate and restart). This prevents unbounded growth without a separate rotation task.
-- **`flush()` is a no-op** — the file handle is already closed at the end of every `write()`.
-- **`init()` is a no-op** — nothing to pre-open; the per-call open/close pattern is the design.
+- **`write()` never blocks and never touches the SD.** It copies the whole line into a static 4 KB RAM stream buffer (`SD_LOG_BUF_SIZE`), or drops it and counts it when the buffer is full (whole line or nothing: a partial line would corrupt the file). The observer loses, never the system.
+- **A dedicated writer task drains the buffer** (`sd_log`, 4 KB static stack, priority `tskIDLE_PRIORITY + 1`, pinned to core 0, off the LVGL core). It wakes every 200 ms (`SD_LOG_FLUSH_MS`) and writes in chunks of 512 bytes: one open / append / close per flush, not per line, bounded to 8 extra chunks (`SD_LOG_MAX_CHUNKS_PER_FLUSH`) to keep the SD hold short for the other SD users. The tasks that log (serial RX, gcode host, LVGL) never wait on SD I/O.
+- **Boot lines are kept.** Lines logged before the SD is mounted stay in the buffer (up to its size) and are written as soon as the SD is available.
+- **Boot marker.** The file accumulates boots (append mode): the first flush writes `===== boot (reset reason: <reason>) =====` (`esp3d_hal::resetReason()`). After a rotation, the new file starts with `===== log continued (boot reset reason: <reason>) =====`.
+- **Dropped lines are reported** as `[log] N line(s) dropped (log buffer full)`, only when the data written so far ends a line, so the notice never lands in the middle of a line.
+- **Rotation instead of truncation.** Past `SD_LOG_MAX_SIZE` (1 MB), `/esp3dlog.txt` is renamed `/esp3dlog.old.txt` (the previous old file is replaced) and a new file starts.
+- **Shared SD.** The writer takes the SD only for the few ms of a flush, and simply retries later when `accessFS()` reports it busy (job running, shared-SD MCU).
+- **`flush()` is a no-op** (asynchronous by design). `init()` creates the stream buffer and the task, everything statically allocated (debug-only backend). If the buffer cannot be created, every `write()` is dropped.
+- **Single writer / single reader**, as FreeRTOS stream buffers require: `write()` is always called under the `esp3d_log_output()` mutex, and the writer task is the only reader.
 
 ### Consequence
 
-During an active job (or any period when the SD is owned elsewhere), SD logging goes silent for that duration. This is by design. See [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the SD arbitration model.
+During an active job or while the SD is owned elsewhere, lines wait in the buffer instead of being lost, as long as they fit in 4 KB. See [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the SD arbitration model.
 
 ---
 
@@ -188,7 +199,8 @@ sequenceDiagram
 ### Behaviour
 
 - **Reuses `esp3dSocketServer`** rather than opening a second TCP server. One log line becomes one `ESP3DMessage` routed via `ESP3DClientType::socket_server`, the same path any other socket-bound text takes.
-- **`process()` only enqueues.** The actual socket write happens later on the socket server's own task. `write()` is therefore safe to call from any task, including LVGL.
+- **`process()` only enqueues.** The actual socket write happens later on the socket server's own task (its direct-send path is reserved to command answers, never these system-origin lines). `write()` is therefore safe to call from any task, including LVGL.
+- **Broadcast id (a14 fix).** `ESP3DClient::newMsg()` stamps `request_id` with a timestamp, and the socket server only sends a message whose id is 0 or matches a client socket, so the log lines were dropped. The backend now sets `msg->request_id.id = 0` (broadcast to every attached client).
 - **No early-boot dependency.** The `isConnected()` guard returns false until a telnet client actually connects. The backend does nothing before that.
 - **Reentrancy guard (`s_in_write`).** `ESP3DSocketServer::process()` calls `esp3d_log_e()` when its send queue is full. Without the guard that error log would re-enter `telnet_log_write()` through `esp3d_log_output()`, recursing indefinitely on a persistently full queue.
 
@@ -209,11 +221,30 @@ sequenceDiagram
 - **Reuses `esp3dWsServerDataService`** the same way the Telnet backend reuses `esp3dSocketServer`. One log line becomes one `ESP3DMessage` routed via `ESP3DClientType::websocket_server`.
 - **Call path: `process()` → `BroadcastTxt()` → `pushMsgTxt()` → `httpd_ws_send_frame_async()`.** The final call is the ESP-IDF `httpd` API designed to be invoked safely from any task — it queues the frame on the httpd server's own worker. `write()` is safe from any task, including LVGL.
 - **No early-boot dependency.** The `isConnected()` guard returns false until a WS client is attached.
+- **Broadcast id (a14 fix).** As for Telnet, `msg->request_id.id = 0`: a non-zero id made `process()` push to that (nonexistent) socket. With authentication, broadcast data only goes to authorized `/wsdata` sockets (see [websocket_server.md](websocket_server.md)); `process()` never calls the authentication service, so the logging task cannot deadlock on it.
 - **Reentrancy guard (`s_in_write`), stricter than Telnet's.** `process()` calls `esp3d_log()` unconditionally on *every* single invocation (not just on failure). Without the guard, the very first backend call would immediately re-enter `ws_log_write()` through `esp3d_log_output()` and recurse without end.
 
 ### Build Constraint
 
 No PiBot variant ships `WS_SERVER_SERVICE=ON` by default — all WiFi variants use `SOCKET_CLIENT_SERVICE`, which is mutually exclusive with `WS_SERVER_SERVICE`. Testing this backend requires a temporary custom variant. When building one, also enable `WEBUI_SERVER=ON` to avoid an unrelated compile gap in `esp3d_http_service.cpp` that occurs with `WS_SERVER_SERVICE=ON` + `WEBUI_SERVER=OFF`.
+
+---
+
+## Backend 5 — USB CDC #1 (a14)
+
+**File:** `main/modules/log/usb_cdc/esp3d_log_usb_cdc_backend.cpp`
+**Requires:** `USB_CDC_DEVICE_SERVICE=ON` (enforced by `cmake/sanity_check.cmake`; ESP32-S2 / S3 board with native USB)
+**Dependency:** `usb_cdc_device` driver (`usb_cdc_device_connected()`, `USB_CDC_DEVICE_PORT_LOG`), FreeRTOS static stream buffer and task
+
+The native USB device exposes two CDC ports: CDC #0 carries commands (the USB CDC command client), CDC #1 carries the logs. Their sessions are independent. Same design as the SD backend:
+
+- **`write()` never blocks and never touches USB.** It copies the line into a static 4 KB stream buffer, or drops and counts it when the buffer is full.
+- **A low-priority writer task** (`usb_log`, 3 KB static stack, `tskIDLE_PRIORITY + 1`, core 0) drains the buffer to CDC #1 in 256-byte chunks, waking every 50 ms, **only while a terminal holds that port open (DTR)**. A host that does not read is waited for at most 100 ms per write.
+- **Boot lines are kept.** Lines logged before the port is opened (boot, TinyUSB not installed yet) stay in the buffer up to its size; newer lines are dropped and counted until a terminal reads them. When a terminal opens the port it gets a `===== log (reset reason: <reason>) =====` marker; dropped lines are reported as `[log] N line(s) dropped (log buffer full)`.
+- **This backend never installs TinyUSB.** The global driver is installed by the USB CDC command client, which is why `USB_CDC_DEVICE_SERVICE` is required. ROM / bootloader output and panic messages are out of reach.
+- **No recursion:** neither `write()` nor the USB write path calls `esp3d_log`, so there is no reentrancy guard.
+
+See [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md), "Native USB Device".
 
 ---
 
@@ -226,6 +257,7 @@ No PiBot variant ships `WS_SERVER_SERVICE=ON` by default — all WiFi variants u
 | Secondary UART (2) | No | `uart_write_bytes()` does not call back into `esp3d_log` |
 | Telnet (3) | Yes (`s_in_write`) | `esp3dSocketServer::process()` calls `esp3d_log_e()` on a full queue |
 | WebSocket (4) | Yes (`s_in_write`) | `esp3dWsServerDataService::process()` calls `esp3d_log()` on every invocation |
+| USB CDC (5) | No | Neither `write()` nor the USB write path calls `esp3d_log` |
 
 ---
 
@@ -237,7 +269,7 @@ No PiBot variant ships `WS_SERVER_SERVICE=ON` by default — all WiFi variants u
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u esp3d_log_get_backend")
 ```
 
-whenever `ESP3D_LOG_BACKEND != 0`. **Do not remove this.** Without it, backends 1–4 fail to link with an "undefined reference" error even though the backend `.cpp` compiles cleanly. Root cause: ESP-IDF scans `libmain.a` (where these backends reside) before this component's library, so by the time the reference in `esp3d_log.c.obj` is seen, the linker has already passed `libmain.a` and will not revisit it. The `-u` flag forces the symbol to be treated as "wanted" from the start of the link, pulling the backend object out of `libmain.a` regardless of scan order — the same idiom used by ESP-IDF's own components.
+whenever `ESP3D_LOG_BACKEND != 0`. **Do not remove this.** Without it, backends 1–5 fail to link with an "undefined reference" error even though the backend `.cpp` compiles cleanly. Root cause: ESP-IDF scans `libmain.a` (where these backends reside) before this component's library, so by the time the reference in `esp3d_log.c.obj` is seen, the linker has already passed `libmain.a` and will not revisit it. The `-u` flag forces the symbol to be treated as "wanted" from the start of the link, pulling the backend object out of `libmain.a` regardless of scan order — the same idiom used by ESP-IDF's own components.
 
 > **Always use a fresh build directory when switching `ESP3D_LOG_BACKEND`.** An incremental build may silently retain the previously compiled backend and report success with no error.
 
@@ -283,7 +315,7 @@ extern "C" const esp3d_log_backend_t *esp3d_log_get_backend(void) {
 #endif
 ```
 
-3. **Assign a numeric value** (e.g., `5`) and add a prerequisite check to `cmake/sanity_check.cmake` for any required CMake service flags.
+3. **Assign a numeric value** (e.g., `6`) and add a prerequisite check to `cmake/sanity_check.cmake` for any required CMake service flags.
 
 4. **Register it in `main/CMakeLists.txt`** under the `ESP3D_LOG_BACKEND` conditional block so exactly one backend subdirectory is ever added to the build.
 
@@ -302,5 +334,6 @@ extern "C" const esp3d_log_backend_t *esp3d_log_get_backend(void) {
 | [socket_server.md](socket_server.md) | Telnet backend (3) depends on `esp3dSocketServer` |
 | [websocket_server.md](websocket_server.md) | WebSocket backend (4) depends on `esp3dWsServerDataService` |
 | `cmake/dev_tools.cmake` | Sets `ESP3D_LOG_BACKEND` (default: `0`); comment enumerates all valid values |
-| `cmake/sanity_check.cmake` | Enforces service prerequisites for backends 1, 3, and 4 |
+| `cmake/sanity_check.cmake` | Enforces service prerequisites for backends 1, 3, 4, and 5 |
+| `usb_cdc_device` driver | USB CDC backend (5) writes to CDC #1; see [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md) |
 | `main/CMakeLists.txt` | Adds exactly one backend subdirectory based on `ESP3D_LOG_BACKEND` |

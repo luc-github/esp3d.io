@@ -251,7 +251,7 @@ flowchart TD
     E --> F
     F --> G[esp_lcd_new_panel_ili9341\ncreates panel_handle\nmaps vtable]
     G --> H[esp_lcd_panel_reset\nhardware or software reset]
-    H --> I["esp_lcd_panel_init\npower/timing/gamma cmds\nMADCTL + COLMOD + SLPOUT"]
+    H --> I[esp_lcd_panel_init\npower/timing/gamma cmds\nMADCTL + COLMOD + SLPOUT]
     I --> J[esp_lcd_panel_swap_xy\nper orientation]
     J --> K[esp_lcd_panel_mirror\nper orientation]
     K --> L{invert_colors?}
@@ -367,7 +367,7 @@ flowchart TD
     A[esp_lcd_new_panel_st7796] --> B[Allocate lcd_panel_t\nconfigure GPIO for RST pin]
     B --> C[Populate vtable:\ndel / reset / init / draw_bitmap\nmirror / swap_xy / set_gap\ninvert_color / disp_on_off]
     C --> D[esp_lcd_panel_reset\nHW or SW reset]
-    D --> E["esp_lcd_panel_init\nSLPOUT + MADCTL + COLMOD\nGamma + DISPON"]
+    D --> E[esp_lcd_panel_init\nSLPOUT + MADCTL + COLMOD\nGamma + DISPON]
     E --> F{orientation?}
     F -- landscape or\nlandscape_invert --> G[esp_lcd_panel_swap_xy true]
     F -- portrait or\nportrait_invert --> H[skip swap_xy]

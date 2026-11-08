@@ -499,3 +499,9 @@ See [Hardware_Peripheral_Drivers](Hardware_Peripheral_Drivers.md) for complete d
 | [esp32s3_hmi43v3_bsp](esp32s3_hmi43v3_bsp.md) | Closest architectural sibling — also uses ST7796 over i80 with the same `i80_flush_ready_cb` ISR pattern |
 | [esp32s3_zx3d50ce02s_usrc_4832_factory_app](esp32s3_zx3d50ce02s_usrc_4832_factory_app.md) | Companion standalone factory application for this board |
 | [esp32s3_zx3d50ce02s_usrc_4832_build_scripts](esp32s3_zx3d50ce02s_usrc_4832_build_scripts.md) | Build automation for all firmware variants of this board |
+
+---
+
+## a14: `lv_conf.h` for LVGL 9.6
+
+`components/bsp/lv_conf.h` was regenerated from the LVGL 9.6.0 template (`Configuration file for v9.6.0`), and the sdkconfig files set `CONFIG_LV_CONF_SKIP=n` so this file is actually used (see [Board_Support_Packages.md](Board_Support_Packages.md)). The project values are kept (`LV_MEM_SIZE` 48 KB, monitors positions), `LV_USE_COLOR_FILTER` is 0 (color filters are not used: pressed feedback is a darker local style, see [ui_components.md](ui_components.md)). `LV_COLOR_DEPTH` is no longer set in the file: LVGL takes `CONFIG_LV_COLOR_DEPTH`, or 16 by default.

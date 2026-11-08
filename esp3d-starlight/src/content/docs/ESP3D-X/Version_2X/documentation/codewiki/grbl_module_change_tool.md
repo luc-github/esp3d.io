@@ -21,13 +21,13 @@ The screen is LVGL-driven, runs on Core 1, and follows the same safe timer-based
 
 ```mermaid
 graph TD
-    A["grbl_module_screen_router<br/>esp3d_screen_type.cpp"] -->|"createScreen()"| B["grbl_module_change_tool<br/>change_tool_screen.cpp"]
-    B -->|navigate to| C["grbl_module_probe<br/>probe_screen.cpp"]
+    A[grbl_module_screen_router<br/>esp3d_screen_type.cpp] -->|"createScreen()"| B[grbl_module_change_tool<br/>change_tool_screen.cpp]
+    B -->|navigate to| C[grbl_module_probe<br/>probe_screen.cpp]
     C -->|setReturnScreen / result| B
     B -->|navigate back| D[main_screen]
-    B -.->|optional overlay| E["grbl_module_connection_status<br/>ConnectionStatusComponent"]
-    B -.->|optional overlay| F["cnc_shared / firmware_status<br/>FirmwareStatusComponent"]
-    B -->|GCode commands| G["CNC_Firmware_Integration<br/>esp3d_gcode_host_service"]
+    B -.->|optional overlay| E[grbl_module_connection_status<br/>ConnectionStatusComponent]
+    B -.->|optional overlay| F[cnc_shared / firmware_status<br/>FirmwareStatusComponent]
+    B -->|GCode commands| G[CNC_Firmware_Integration<br/>esp3d_gcode_host_service]
     H[Core_Platform / ESP3DValues] -->|subscriptions| B
 ```
 
@@ -43,8 +43,8 @@ graph LR
         CT[changeToolScreen namespace]
         ST[ToolChangeState enum]
         TM[ToolChangeMode enum]
-        PC["PanelComponent<br/>tool selector header"]
-        PD["Position Display<br/>WPos / MPos"]
+        PC[PanelComponent<br/>tool selector header]
+        PD[Position Display<br/>WPos / MPos]
         SB[Status Bar]
         FS[FirmwareStatusComponent overlay]
         CS[ConnectionStatusComponent overlay]
@@ -77,7 +77,7 @@ The tool change lifecycle is modelled as an explicit state machine. The current 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> IDLE : "create() - firmware IDLE"
+    [*] --> IDLE : create() - firmware IDLE
 
     IDLE --> MOVING_TO_CHANGE : Button1 CHANGE mode\nM6 T target sent
     IDLE --> SUCCESS : Button1 SET mode\nM61 Q target sent
@@ -164,7 +164,7 @@ The screen uses three hardware/virtual buttons mapped to `GenericScreen`:
 ```mermaid
 graph LR
     V[ESP3DValues\nobservable] -->|parser_state| PSU[on_parser_state_update\nextracts current tool T number]
-    V -->|firmware_status| FSU["on_firmware_status_update\ndrives state transitions + alarm/recovery"]
+    V -->|firmware_status| FSU[on_firmware_status_update\ndrives state transitions + alarm/recovery]
     V -->|position_wx/wy/wz\nposition_mx/my/mz| PU[on_positions_update\nbuffered via position_flush_timer]
     V -->|server_status| CSU[on_connection_status_update\nlogged and delegated to overlay]
 
@@ -261,7 +261,7 @@ sequenceDiagram
 
     CTS->>MSG: showProbePrompt(true)
     MSG-->>CTS: onIgnoreButtonClick
-    CTS->>CTS: SUCCESS state - 'current tool set to TX'
+    CTS->>CTS: SUCCESS state - "current tool set to TX"
 
     MSG-->>CTS: onProbeButtonClick
     CTS->>PRB: probeScreen::setReturnScreen(change_tool)
@@ -304,11 +304,11 @@ sequenceDiagram
     CTS->>GCH: send feed-hold + reset
     GCH->>FW: realtime command
     alt firmware already IDLE
-        CTS->>CTS: setToolChangeState(FAILED, 'timeout')
+        CTS->>CTS: setToolChangeState(FAILED, "timeout")
     else firmware still busy
         CTS->>CTS: pending_timeout_revert = true
-        FW-->>CTS: on_firmware_status_update('IDLE')
-        CTS->>CTS: setToolChangeState(FAILED, 'timeout')
+        FW-->>CTS: on_firmware_status_update("IDLE")
+        CTS->>CTS: setToolChangeState(FAILED, "timeout")
     end
 ```
 
@@ -371,6 +371,17 @@ All three implement identical state machines and UX flows. The grbl variant uses
 - Static state variables (`current_tool`, `target_tool`, `saved_target_tool`, `returning_from_probe`, etc.) are module-scoped statics. They persist across screen re-creation within the same firmware session so that navigating away to the probe screen and returning does not lose the user's tool selection or operation context.
 
 
-## Documents de conception (depot)
+## a14 Changes
+
+- **Cancel while moving.** Cancel during `MOVING_TO_CHANGE` / `PROBING` sends a feed hold and `requestResetBeforeResume()`: the next resume becomes a soft reset, so the cancelled sequence can never restart (same as probe STOP).
+- **No timeout while the user works.** No timeout runs while the screen waits for the user to swap the tool (`WAITING_USER`); a fresh `TOOL_CHANGE_TIMEOUT_MS` (60 s) starts when the sequence goes on. A pending timeout ends on IDLE only: any other change (for example HOLD → RUN after a late Resume) is not the end of the sequence; an ALARM ends it through the alarm handling.
+- **Error display.** Errors get a warning icon under the message (error color); the message has a fixed width and scrolls instead of going edge to edge. Error values are matched case-insensitively (`ERROR:<code>` / `Error:…`).
+- **Probe from the tool change.** "User stopped the probe" and "backed out without probing" are reported like "Ignore": M61Q already succeeded, nothing was cancelled. The probe screen opened from here measures Z and shows a hint instead of `Idle`.
+- **Sound mute guard.** `SoundMuteGuard` (RAII) restores the saved mute state on every exit path of `create()` (normal return, early return, exception), so the buzzer can never stay muted until reboot.
+- Small `mm` / `in` unit after the MPos / WPos titles (unit of the reported positions).
+
+---
+
+## Design documents (repository)
 
 - [change_tool_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md)

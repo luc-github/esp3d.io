@@ -410,11 +410,8 @@ graph LR
 - [grblhal_module_probe.md](grblhal_module_probe.md) — G38.2 multi-step probe sequence
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [grblhal](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/)
-
-
-## Documents de conception (depot)
-
 - [grblHAL_pendant_connection_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md)
+

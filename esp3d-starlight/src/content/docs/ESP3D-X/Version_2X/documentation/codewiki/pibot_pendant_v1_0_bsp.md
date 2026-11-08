@@ -60,7 +60,7 @@ Within the family of supported boards this is the most input-rich BSP: it is the
 | Rotary encoder | Quadrature encoder via `phy_encoder` (PCNT) | `ESP3D_HARDWARE_ENCODER_FEATURE` |
 | 4-position switch | 4 GPIO inputs via `phy_switch` | `ESP3D_HARDWARE_SWITCH_FEATURE` |
 | Potentiometer | ADC via `phy_potentiometer` | `ESP3D_HARDWARE_POTENTIOMETER_FEATURE` |
-| Buzzer | PWM/GPIO via `buzzer` | `ESP3D_BUZZER_FEATURE` |
+| Buzzer | LEDC PWM via `buzzer` (volume = duty cycle, `BUZZER_PWM_DUTY_PERCENT`) | `ESP3D_BUZZER_FEATURE` |
 
 The ILI9341 display uses an SPI bus (`disp_ili9341_spi` driver). The FT6336U capacitive touch controller shares an I2C bus (`bus_i2c`) initialised with the pin pair defined by `TOUCH_SDA_PIN` / `TOUCH_SCL_PIN` in `board_config.h`.
 
@@ -262,7 +262,7 @@ flowchart TD
         L1[lv_init] --> L2[lv_display_create]
         L2 --> L3["heap_caps_malloc buf1\n+/- buf2 with MALLOC_CAP_DMA"]
         L3 --> L4["lv_display_set_buffers\nLV_DISPLAY_RENDER_MODE_PARTIAL"]
-        L4 --> L5["lv_display_set_flush_cb --> lvgl_flush_cb"]
+        L4 --> L5[lv_display_set_flush_cb --> lvgl_flush_cb]
         L5 --> L6["esp_timer_create\nincrease_lvgl_tick at LVGL_TICK_PERIOD_MS"]
         L6 --> L7["esp_lcd_panel_io_register_event_callbacks\n-> notify_lvgl_flush_ready"]
         L7 --> L8["lv_indev_create x5\ntouch / button / encoder / switch / potentiometer"]
@@ -299,14 +299,14 @@ The callback implements edge-detection to avoid flooding LVGL with repeated pres
 stateDiagram-v2
     [*] --> Released
 
-    Released --> WakeUp : "pressed AND activity_process_event() == false"
-    Released --> Pressed : "pressed AND activity_process_event() == true"
+    Released --> WakeUp : pressed AND activity_process_event() == false
+    Released --> Pressed : pressed AND activity_process_event() == true
 
     WakeUp --> ConsumedHold : still pressed (report RELEASED to LVGL)
     ConsumedHold --> Released : released - ignore release
 
     Pressed --> Pressed : still pressed (report position each poll)
-    Pressed --> Released : "released - activity_process_event()"
+    Pressed --> Released : released - activity_process_event()
 ```
 
 - **Wake-up cycle**: the very first touch after screen timeout is consumed (reported as `RELEASED` to LVGL) so it only wakes the display and is never forwarded to the application as a UI action.
@@ -507,6 +507,19 @@ Primary consumers of these events: [`cnc_shared_screens`](cnc_shared.md) (`jog_s
 
 ---
 
+## 9b. a14 Board Changes
+
+| File | Change |
+|---|---|
+| `board_config.h` | `BUZZER_PWM_DUTY_PERCENT` = 15 (tone duty cycle = volume, 1–50 %, 50 = loudest). Lowered from 50: the SC8002B amplifier's current peaks on fast repeated key beeps are suspected of causing BROWNOUT resets (2026-11-01, not confirmed on hardware). |
+| `buzzer_def.h` | `.duty_percent = BUZZER_PWM_DUTY_PERCENT` passed to `buzzer_configure()` (see [bsp_buzzer.md](bsp_buzzer.md)). |
+| `tasks_def.h` | `STREAM_TASK_PRIORITY` 0 → **13**. At priority 0 the TX drain (last hop of every jog and command) only ran in the time left by LVGL (15) and the gcode host (14) on core 1: 10–40 ms of scheduling latency per jog were measured, and up to 500 ms more when the UART retry loop kicked in. 13 keeps it below the host and LVGL but schedulable right after them; the task still sleeps 10 ms per loop, so it cannot starve anyone (latency audit 2026-10-17, risk B2). |
+| `lv_conf.h` | Regenerated for LVGL 9.6 (with `CONFIG_LV_CONF_SKIP=n` in the sdkconfig files, see [Board_Support_Packages.md](Board_Support_Packages.md)). |
+
+The PiBot 8 MB partition layout (3 MB app slots, `ui_resources` at 0x620000, factory at 0x780000) is described in [Board_Support_Packages.md](Board_Support_Packages.md).
+
+---
+
 ## 10. Feature Flags
 
 All optional hardware is controlled by compile-time flags defined in `board_config.h` (or `sdkconfig`). The BSP compiles cleanly with any combination:
@@ -579,6 +592,6 @@ graph LR
 | [`activity_monitoring`](activity_monitoring.md) | UI-side activity monitoring that complements the BSP-side `activity_manager` integration |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md)

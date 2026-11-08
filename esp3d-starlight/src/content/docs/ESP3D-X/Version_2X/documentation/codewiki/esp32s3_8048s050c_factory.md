@@ -473,7 +473,7 @@ sequenceDiagram
     CHECK->>CHECK: 50 ms debounce
     CHECK->>SNAP: call snapshot_take()
     SNAP->>SD: sdcard_mount()
-    SNAP->>GFX: gfx_snapshot_begin('/sdcard/snap###.raw')
+    SNAP->>GFX: gfx_snapshot_begin("/sdcard/snap###.raw")
     Note over GFX: File opened, 8-byte header written, zeros pre-filled
     SNAP->>GFX: Full redraw (draw_menu or draw_flashing_screen + draw_progress)
     GFX->>DISP: st7262_flush() per region

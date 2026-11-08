@@ -140,9 +140,9 @@ flowchart TD
 | Partition table | `0xC000` | `installer/partitions.bin` |
 | OTA data | `0x10000` | _(not directly flashed by this tool)_ |
 | app0 (main firmware) | `0x20000` | user-supplied `fw.bin` |
-| Factory app | auto-detected | `installer/factory.bin` (typically `0x7A0000` for 8 MB layout) |
+| Factory app | auto-detected | `installer/factory.bin` (typically `0x780000` for the 8 MB layout since a14) |
 
-> The factory partition offset is **not hardcoded**. `find_factory_offset()` reads the first matching `partitions*.csv` in the project tree and extracts the offset from the row where the subtype column equals `factory`. The default fallback is `0x7A0000` (8 MB layout).
+> The factory partition offset is **not hardcoded**. `find_factory_offset()` reads the first matching `partitions*.csv` in the project tree and extracts the offset from the row where the subtype column equals `factory`. The default fallback is `0x780000` (8 MB layout; the scripts said `0x7A0000` before a14). The reference comments in `flash_all.py` give `FLASHFS_OFFSET` 0x660000 (8 MB) / 0x2E0000 (4 MB) and `FACTORY_OFFSET` 0x780000 (8 MB).
 
 ### Port Auto-Detection Logic
 

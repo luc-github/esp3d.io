@@ -494,6 +494,15 @@ graph TD
 
 ---
 
+## a14 Changes (`main/modules/usb_serial/`)
+
+- **Own answers sent at once.** Received messages go through `processRxMsg()`, and `process()` first calls `sendOwnAnswer()`: a long answer to a command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) is written at once instead of overflowing the TX queue. The transport write is factored into `writeTxMsg()`, shared with the `handle()` TX drain.
+- **Low-memory admission and lost lines.** Each received line first goes through `rxAdmit()` (a refused line is dropped on purpose); allocation failures call `esp3d_rx_line_lost()`, and a line not sent to the CNC calls `esp3d_tx_line_lost()` (its `ok` will never come, S21). See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+- Messages larger than the transfer buffer (`ESP3D_USB_SERIAL_TX_BUFFER_SIZE`) are sent in chunks; the write runs on the task that owns the TX path (`handle()` or the direct answer path).
+- Host (this OTG client) and device (the new USB CDC device client) share one OTG controller and are exclusive at build time; see [Communication_Transports.md](Communication_Transports.md).
+
+---
+
 ## Design Notes
 
 ### Exception Handling in `usb_lib_task`
@@ -533,6 +542,6 @@ The USB serial driver is conditionally compiled via the feature flag system (see
 - [logging.md](esp3d_log.md) — `esp3d_log` / `esp3d_log_e` macro conventions used throughout this module
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)

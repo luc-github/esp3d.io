@@ -182,14 +182,14 @@ sequenceDiagram
     participant LVGL as LVGL (Core 1)
     participant User as User
 
-    FW->>EV: set_value(connection_status, 'T')
-    EV->>CSC: static_on_status_update(connection_status, 'T')
+    FW->>EV: set_value(connection_status, "T")
+    EV->>CSC: static_on_status_update(connection_status, "T")
     CSC->>CSC: on_status_update() → _transport_status_='T'
     CSC->>CSC: compute_display_state()
     CSC->>LVGL: update_connection_status(state)\n→ show spinner_, hide img_
 
-    FW->>EV: set_value(server_status, 'C')
-    EV->>CSC: static_on_status_update(server_status, 'C')
+    FW->>EV: set_value(server_status, "C")
+    EV->>CSC: static_on_status_update(server_status, "C")
     CSC->>CSC: on_status_update() → _server_status_='C'
     CSC->>CSC: compute_display_state()
     CSC->>LVGL: update_connection_status(state)\n→ show img_ (connected icon), hide spinner_
@@ -349,6 +349,14 @@ flowchart LR
 ## Orientation Awareness
 
 The component adapts its position for all four display rotations. The three static helpers (`get_alignment`, `get_x_position`, `get_y_position`) query `ui_manager.getOrientationAngle()` internally when `use_orientation = true` (default), so callers can use them directly in screen creation without storing the angle separately. Passing `false` returns the canonical un-rotated value (useful for resetting to defaults).
+
+---
+
+## a14 Changes
+
+- **No exceptions from the constructor.** Callers use `new (std::nothrow)` and check `isValid()`; an exception would reach `std::terminate`. On a failure the constructor returns early and rolls back what it already did (component registration in `ui_manager`, value subscriptions), and `is_valid_` is only set once construction fully succeeded. The destructor then skips `prepareForDestruction()` for a partially constructed component.
+- **`updateThemeColor()`** re-applies every theme-dependent color: press circle border (`ESP3D_ACCENT_SELECT_COLOR`), spinner arc (`ESP3D_ACCENT_ACTIVE_COLOR`) and the state recolor, recomputed from the cached transport / server characters (`compute_display_state()`). The settings screen calls it on a live theme preview and when a theme is applied.
+- The radio layers write `connection_status` / `server_status` only when the radio is the CNC link (`ESP3DNetwork::radioIsCncLink()`, see [network.md](network.md)), so with a serial CNC link and WiFi for remote access the icon follows the CNC transport only.
 
 ---
 

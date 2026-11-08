@@ -178,7 +178,10 @@ A Tkinter GUI terminal that connects to a grblHAL controller over a raw TCP sock
 **Quick start:**
 ```bash
 python tools/telnet_client/grblhal_telnet.py 192.168.1.100 23
+python tools/telnet_client/grblhal_telnet.py 192.168.1.100 23 admin   # ESP3D-X with authentication
 ```
+
+**ESP3D-X telnet server (a14):** with authentication enabled every connection starts as guest. Fill **Password** (user or admin, or give it as third argument) to send `[ESP500] pwd=<password>` right after connecting (shown as `pwd=***` in the log), or use the **Login** button; **Logout** sends `[ESP500]LOGOUT` (the connection stays open, back to guest).
 
 ---
 

@@ -331,7 +331,7 @@ flowchart TD
     F --> G{File exists?}
     G -- No --> ERR3["show_status: No esp3dfw.bin on SD!"]
     G -- Yes --> H["fseek SEEK_END → fw_size, validate"]
-    H --> I{"0 < size ≤ part.size?"}
+    H --> I{0 < size ≤ part.size?}
     I -- No --> ERR4["show_status: Invalid firmware size!"]
     I -- Yes --> J["draw_flashing_screen()<br/>s_flash_title = 'Flashing firmware...'"]
     J --> K["esp_ota_begin(update_part, fw_size, &handle)"]

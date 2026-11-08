@@ -4,11 +4,17 @@ title: "User Guide"
 
 # ESP3D-X Firmware for PiBot Pendant - User Documentation
 
-This document provides a comprehensive guide to all screens available in the ESP3D-X Firmware for PIBot Pendant for FluidNC/GRBL CNC machines.
+This document provides a comprehensive guide to all screens available in the ESP3D-X Firmware for PIBot Pendant for FluidNC, GRBL and grblHAL CNC machines.
 
-> **Version 2.0.0a13+ — May 2026**
+> **Version 2.0.0a14 — November 2026**
 
-<img src="/img/esp3d-x/images/wofty2.png"  width="50%" />
+
+<div align="center">
+
+<img src="/img/esp3d-x/images/wofty2.png" width="50%"/>
+
+</div>
+
 
 ---
 
@@ -75,11 +81,9 @@ This document provides a comprehensive guide to all screens available in the ESP
 
 ---
 
-
 ## Overview
 
-The ESP3D-X Pendant provides a touchscreen interface for controlling CNC machines running FluidNC or GRBL firmware. It combines multiple input methods to offer a versatile and efficient control experience, whether you prefer touch interaction or physical controls.
-
+The ESP3D-X Pendant provides a touchscreen interface for controlling CNC machines running FluidNC, GRBL or grblHAL firmware. It combines multiple input methods to offer a versatile and efficient control experience, whether you prefer touch interaction or physical controls.
 
 
 <div align="center">
@@ -91,6 +95,7 @@ The ESP3D-X Pendant provides a touchscreen interface for controlling CNC machine
 **Pendant Overview**
 
 </div>
+
 
 </div>
 
@@ -109,17 +114,25 @@ The ESP3D-X Pendant provides a touchscreen interface for controlling CNC machine
 ### Screen Layout
 
 The pendant display is divided into two main areas:
-| <img alt="Screen Layout" src="/img/esp3d-x/images/hardware/screen.png"/> | \| Zone \| Size \| Description \|
-\|:-----\|:-----\|:------------\|
-\| **Main Area** (1) \| 240 × 240 px \| Primary content area displaying screens, menus, and controls \|
-\| **Button Area** (2) \| 80 × 240 px \| Virtual buttons mirroring the physical buttons below the screen \| |
-|---|---|
 
+
+<div align="center">
+
+<img alt="Screen Layout" src="/img/esp3d-x/images/hardware/screen.png"/>
+
+</div>
+
+
+| Zone | Size | Description |
+|:-----|:-----|:------------|
+| **Main Area** (1) | 240 × 240 px | Primary content area displaying screens, menus, and controls |
+| **Button Area** (2) | 80 × 240 px | Virtual buttons mirroring the physical buttons below the screen |
 
 
 **Screen Rotation:**
 
 The entire display (both zones) can be rotated by 90°, 180°, or 270° in the Settings to accommodate different mounting orientations. The rotation applies to the complete 320 × 240 display area.
+
 
 | <img alt="Rotation 0°" src="/img/esp3d-x/images/screens/screen_0.png"/> Rotation 0° | <img alt="Rotation 90°" src="/img/esp3d-x/images/screens/screen_90.png"/> Rotation 90° | <img alt="Rotation 180°" src="/img/esp3d-x/images/screens/screen_180.png"/> Rotation 180° | <img alt="Rotation 270°" src="/img/esp3d-x/images/screens/screen_270.png"/> Rotation 270° |
 |---|---|---|---|
@@ -129,6 +142,7 @@ The entire display (both zones) can be rotated by 90°, 180°, or 270° in the S
 
 The button area displays 0 to 3 virtual buttons depending on the current context. These buttons mirror the physical buttons and provide visual feedback when pressed.
 Common ones are:
+
 | <img alt="Ok button" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> Ok / Set button, to validate action or activate active control | <img alt="back/cancel button" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> Cancel / Back button, to cancel current action or move to previous screen |
 |---|---|
 
@@ -143,6 +157,7 @@ When the middle button displaying:
 
 </div>
 
+
 User when pressing it, to change the side buttons, allowing more actions than the number of physical available buttons .
 These additional actions can be assigned depending on screen and context. 
 The buttons can also be disabled according context / firmware state.
@@ -152,15 +167,22 @@ The buttons can also be disabled according context / firmware state.
 ### Input Methods
 
 The pendant offers five input methods that work together to provide efficient control:
-| <img alt="device description" src="/img/esp3d-x/images/hardware/device.png"/> | \| # \| Control \| Location \| Description \|
-\|:-:\|:--------\|:---------\|:------------\|
-\| 1 \| **Touchscreen** \| Display surface \| Direct interaction with UI elements. Tap buttons, scroll lists, and select items \|
-\| 2 \| **Physical Buttons** \| Between screen and encoder \| 3 buttons for navigation, selection, and quick actions. Mirrored on screen as virtual buttons \|
-\| 3 \| **Rotary Encoder** \| Below the buttons \| Rotate for navigation in lists, value adjustment, or sending successive commands. Press for selection \|
-\| 4 \| **4-State Switch** \| Right side, below power button \| Rotary switch for context-sensitive selection: view modes, active axis, or operation modes \|
-\| 5 \| **Potentiometer** \| Top right, near USB and RJ11 ports \| Analog control that enables different action modes based on its position \| |
-|---|---|
 
+
+<div align="center">
+
+<img alt="device description" src="/img/esp3d-x/images/hardware/device.png"/>
+
+</div>
+
+
+| # | Control | Location | Description |
+|:-:|:--------|:---------|:------------|
+| 1 | **Touchscreen** | Display surface | Direct interaction with UI elements. Tap buttons, scroll lists, and select items |
+| 2 | **Physical Buttons** | Between screen and encoder | 3 buttons for navigation, selection, and quick actions. Mirrored on screen as virtual buttons |
+| 3 | **Rotary Encoder** | Below the buttons | Rotate for navigation in lists, value adjustment, or sending successive commands. Press for selection |
+| 4 | **4-State Switch** | Right side, below power button | Rotary switch for context-sensitive selection: view modes, active axis, or operation modes |
+| 5 | **Potentiometer** | Top right, near USB and RJ11 ports | Analog control that enables different action modes based on its position |
 
 
 **Control Usage by Context:**
@@ -173,6 +195,23 @@ The pendant offers five input methods that work together to provide efficient co
 | Switch | - | Select axis | Select position display | Select mode |
 | Potentiometer | - | - | Select detail view | - |
 
+### Touch-only operation (emulated controls)
+
+Some pendant variants are not fitted with the rotary encoder, the 4-state switch and/or the
+potentiometer. On these variants the touchscreen provides an **on-screen equivalent** for each
+missing control, so every function remains available by touch. When the physical control *is*
+fitted, these on-screen helpers are not shown and the physical control is used as usual.
+
+| Missing control | On-screen equivalent | How to use |
+|:----------------|:---------------------|:-----------|
+| **4-state switch** | The **mode label/icon** becomes a button | Tap the position-mode title (Status) or the action-mode icon at the bottom of file/macro lists to cycle to the next mode. A border indicates it is tappable. |
+| **Potentiometer** | A **view selector bar** (one segment per view) | On the Status screen, tap a segment to jump straight to that detail view. The active view is highlighted. |
+| **Rotary encoder** (value editing) | The 3 buttons become **OK / ▲ / ▼** | When editing a value (e.g. a setting), the center button increases (rotate one step), the right button decreases, and the left **OK** button confirms. |
+| **Active axis** (Jog / Probe) | The **axis label** becomes a button | Tap the axis name to cycle to the next axis (X → Y → Z → …). |
+
+> **Note:** Locking the UI is always done with the dedicated **Lock** control on the main screen —
+> it is intentionally not part of the touch mode-cycling.
+
 ---
 
 ### Audio Feedback
@@ -183,8 +222,11 @@ The pendant provides audio feedback for user interactions:
 - **Selection** - Distinct tone for selections
 - **Errors/Warnings** - Alert sounds for important notifications
 - **Navigation** - Subtle feedback when scrolling
+- **Lock / Unlock** - Distinct sounds when the UI is locked or unlocked
 
-Audio feedback can be enabled or disabled in the [Settings Screen](#settings-screen). Each sound can also be changed or muted individually — see [Customization → Sounds](/esp3d-x/version_2x/documentation/customization/#sounds).
+Audio feedback can be enabled or disabled in the [Settings Screen](#settings-screen). The
+sounds themselves can be customized with an `esp3dsound.ini` file on the SD card (see the
+*UI Resources Customization* document, `ui_resources_customization.md`).
 
 ---
 
@@ -223,22 +265,21 @@ The pendant can communicate with CNC firmware through several methods:
 
 ---
 
-
 ### SD Card Updates
 
-The SD card can be used to update the pendant firmware, restore user settings, or customize the pendant:
+The SD card can be used to update the pendant firmware or restore user settings:
 
 | File | Purpose |
 |:-----|:--------|
 | `esp3dfw.bin` | Firmware update file |
 | `esp3dcnf.ini` | Settings configuration file |
-| `ui_resources.bin` | Icons, logo and fonts (built with the customization kit) |
-| `esp3dres/` folder | Single icon or font patches |
+| `ui_resources.bin` | Complete set of icons, fonts, colors, languages and sounds, built with the customization kit shipped with **your** firmware (variant and version must match, otherwise the file is refused and renamed `ui_resources.bad`) |
 | `esp3dtheme.ini` | Theme colors |
-| `esp3dsound.ini` | Sounds |
-| `ui_<code>.lng` | Display language pack (e.g. `ui_de.lng`) |
+| `esp3dsound.ini` | UI sounds (only the listed events change) |
+| `ui_*.lng` | Language packs |
+| `esp3dres/` folder | Single icon or font replacements |
 
-See [Customization](/esp3d-x/version_2x/documentation/customization/) for the format of the customization files.
+Only one kind of update is applied per start, in this order: firmware, settings, `ui_resources.bin`, theme colors, language packs, sounds, single replacements. The customization files are described in the *UI Resources Customization* and *Language Packs* documents (`ui_resources_customization.md`, `language_packs.md`).
 
 **Update Process:**
 
@@ -284,6 +325,7 @@ flowchart TD
         MACROS[Macros Screen]
         PROBE[Probe Screen]
         TOOL[Change Tool Screen]
+        GCSTATUS[GC Status Screen]
     end
 
     subgraph Settings Submenu
@@ -334,6 +376,7 @@ flowchart TD
     SETLIST --> POLLING
     SETLIST --> TIMEOUT
     SETLIST --> INPUT
+    SETLIST --> RANGE[Range Editor]
 
     OUTPUT --> MSGBOX
 
@@ -341,6 +384,8 @@ flowchart TD
     WIFISCAN --> INPUT
     WIFISCAN --> CONNSTATUS
     SERVERSCAN --> CONNSTATUS
+    CONNSTATUS -->|No server / not reached| SERVERSCAN
+    STATUS --> GCSTATUS
 
     STATUS -.->|Tap Status Icon| FWSTATUS
     JOG -.->|Tap Status Icon| FWSTATUS
@@ -375,12 +420,14 @@ The Update screen appears automatically when firmware update files are detected 
 
 - `esp3dfw.bin` - Firmware update
 - `esp3dcnf.ini` - Settings configuration
+- `ui_resources.bin`, `esp3dtheme.ini`, `esp3dsound.ini`, `ui_*.lng`, `esp3dres/` - Customization (see [SD Card Updates](#sd-card-updates))
 
 **Behavior:**
 
 - On success: File renamed to `.ok` extension, automatic restart
 - On failure: File renamed to `.bad` extension, user confirmation required before restart
 - When both files are present: Firmware update applies first, then settings update after restart
+
 
 | <img alt="Update Screen - Firmware" src="/img/esp3d-x/images/screens/update_screen.png"/> | <img alt="Update Screen - Settings" src="/img/esp3d-x/images/screens/update_screen_settings.png"/> | <img alt="Update Screen - Failed" src="/img/esp3d-x/images/screens/update_screen_failed.png"/> |
 |---|---|---|
@@ -394,6 +441,7 @@ The Update screen appears automatically when firmware update files are detected 
 A brief information screen displaying firmware details. Automatically transitions to the Main screen after a few seconds while core features initialize in the background.
 
 **Hardware Controls:** None (automatic transition)
+
 
 | <img alt="Splash Screen" src="/img/esp3d-x/images/screens/splash_fluidnc.png"/> Splash Screen | <img alt="Splash Screen" src="/img/esp3d-x/images/screens/splash_grblhal.png"/> Splash Screen |
 |---|---|
@@ -409,7 +457,9 @@ The central hub of the pendant featuring a circular menu for task selection.
 
 **Features:**
 
-- Circular navigation menu for screen selection
+- Circular navigation menu for screen selection. The selected section is highlighted and
+  framed; tapping its icon, tapping the **center disk** or pressing OK opens it (the
+  highlight darkens while pressed)
 
 <div align="center">
 
@@ -462,6 +512,7 @@ The connection status icon is displayed on the Main screen and other screens. Ta
 
 **Status icons:**
 
+
 | <img alt="Not Connected" src="/img/esp3d-x/images/icons/status/no_connection.png"/> Not Connected | <img alt="Connecting" src="/img/esp3d-x/images/icons/status/connecting.png"/> Connecting | <img alt="Connected" src="/img/esp3d-x/images/icons/status/connected.png"/> Connected |
 |---|---|---|
 
@@ -480,9 +531,11 @@ The Connection Status screen shows a color-coded title bar and detailed transpor
 | Red | Not Connected | Transport disconnected |
 | Grey | Radio Off | Radio disabled |
 
-The screen always shows:
+The screen is about the **CNC link** only. It always shows:
 - **Transport protocol** (Serial, Socket-TCP, Bluetooth, External Module)
-- **Network layer** (WiFi: SSID) — WiFi mode only, orange when WiFi is down
+- **Network layer** (WiFi: SSID) — only when WiFi carries the CNC link, orange when WiFi is down.
+  With a Serial or External Module link, a WiFi used for another purpose (remote access or
+  debug) is not shown here and does not change the connection icon
 - **Device info** (CNC host:port, BT device name + MAC, or serial baud rate)
 - **Animated spinner** — visible only while connecting
 
@@ -503,34 +556,40 @@ Depends on transport type and current state:
 | Transport | State | Icon | Action |
 |:----------|:------|:----:|:-------|
 | WiFi | WiFi down| (disabled) |
-| WiFi | Not connected / disconnected | <img src="/img/esp3d-x/images/icons/buttons/wifi_s.png" alt="WiFi connect" /> | Reconnect WiFi |
-| WiFi | Connected | <img src="/img/esp3d-x/images/icons/buttons/no_wifi_s.png" alt="WiFi disconnect" /> | Disconnect WiFi |
-| WiFi | Auth failed | <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> | Open password input to correct credentials |
-| Serial | Not connected | <img src="/img/esp3d-x/images/icons/buttons/serial_m.png" alt="Serial connect" /> | Reconnect serial |
-| Serial | Connected | <img src="/img/esp3d-x/images/icons/buttons/disconnect_serial_m.png" alt="Serial disconnect" /> | Disconnect serial |
-| Ext. Module | Not connected | <img src="/img/esp3d-x/images/icons/buttons/ext_module_m.png" alt="Ext connect" /> | Reconnect external module |
-| Ext. Module | Connected | <img src="/img/esp3d-x/images/icons/buttons/connect_bt.png" alt="BT connect" /> | Disconnect external module |
-| Bluetooth | Not connected |<img src="/img/esp3d-x/images/icons/buttons/disconnect_bt.png" alt="BT disconnect" /> | Connect Bluetooth |
-| Bluetooth | Connected | <img src="/img/esp3d-x/images/icons/buttons/disconnect_ext_module_m.png" alt="Ext disconnect" /> | Disconnect Bluetooth |
-| Bluetooth | Auth failed | <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> | Open PIN input to correct Bluetooth PIN/passkey |
+| WiFi | Not connected / disconnected | <img alt="WiFi connect" src="/img/esp3d-x/images/icons/buttons/wifi_s.png"/> | Reconnect WiFi |
+| WiFi | Connected | <img alt="WiFi disconnect" src="/img/esp3d-x/images/icons/buttons/no_wifi_s.png"/> | Disconnect WiFi |
+| WiFi | Auth failed | <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | Open password input to correct credentials |
+| Serial | Not connected | <img alt="Serial connect" src="/img/esp3d-x/images/icons/buttons/serial_m.png"/> | Reconnect serial |
+| Serial | Connected | <img alt="Serial disconnect" src="/img/esp3d-x/images/icons/buttons/disconnect_serial_m.png"/> | Disconnect serial |
+| Ext. Module | Not connected | <img alt="Ext connect" src="/img/esp3d-x/images/icons/buttons/ext_module_m.png"/> | Reconnect external module |
+| Ext. Module | Connected | <img alt="BT connect" src="/img/esp3d-x/images/icons/buttons/connect_bt.png"/> | Disconnect external module |
+| Bluetooth | Not connected |<img alt="BT disconnect" src="/img/esp3d-x/images/icons/buttons/disconnect_bt.png"/> | Connect Bluetooth |
+| Bluetooth | Connected | <img alt="Ext disconnect" src="/img/esp3d-x/images/icons/buttons/disconnect_ext_module_m.png"/> | Disconnect Bluetooth |
+| Bluetooth | Auth failed | <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | Open PIN input to correct Bluetooth PIN/passkey |
 
 **Button 1 (CENTER) — IP CNC action** *(WiFi + Socket TCP builds only):*
 
 | State | Icon | Action |
 |:------|:----:|:-------|
-| Not connected | <img src="/img/esp3d-x/images/icons/buttons/connect_telnet_b.png" alt="Telnet connect" /> | Connect to CNC socket server |
-| Connected / Connecting | <img src="/img/esp3d-x/images/icons/buttons/disconnect_telnet_b.png" alt="Telnet disconnect" /> | Disconnect from CNC server |
-| Auth failed | <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> | Correct server credentials |
+| Not connected | <img alt="Telnet connect" src="/img/esp3d-x/images/icons/buttons/connect_telnet_b.png"/> | Connect to CNC socket server |
+| Connected / Connecting | <img alt="Telnet disconnect" src="/img/esp3d-x/images/icons/buttons/disconnect_telnet_b.png"/> | Disconnect from CNC server |
+| Auth failed | <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | Correct server credentials |
 | WiFi down | *(disabled)* | — |
 
-> For Serial and External Module outputs, Button 1 shows a Refresh icon (<img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" />) when connected — tapping it resends initialisation commands to the CNC.
+If no CNC server is saved yet, Button 1 opens the [Server Scan Screen](#wifi-scan-server)
+instead. While the pendant tries to reach its saved server, the screen opens the Server Scan
+Screen after about 20 s without success, so you can confirm or change the server (the pendant
+keeps retrying). A connection stopped with Button 1 is shown as not connected, not as
+connecting.
+
+> For Serial and External Module outputs, Button 1 shows a Refresh icon (<img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/>) when connected — tapping it resends initialisation commands to the CNC.
 
 **Button 2 (RIGHT) — Back:** Returns to calling screen.
 
 **WiFi auth-fail unlock flow:**
 
 When the WiFi status is **Auth Failed** (wrong password):
-1. The title bar turns orange and Button 0 shows the <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> icon
+1. The title bar turns orange and Button 0 shows the <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> icon
 2. Tap Button 0 → a password input screen opens, pre-filled with the saved password
 3. Edit the password and press OK → new password is saved, connection is retried
 4. Press Cancel → return to the WiFi scan screen without retrying
@@ -538,7 +597,7 @@ When the WiFi status is **Auth Failed** (wrong password):
 **Bluetooth auth-fail / PIN change:**
 
 When Bluetooth connection shows **Auth Failed**:
-1. Button 0 shows the <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> icon
+1. Button 0 shows the <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> icon
 2. Tap Button 0 → a PIN input screen opens (4 digits for BT Classic, 6 for BLE)
 3. Enter the correct PIN → bonded devices are cleared and connection is retried
 
@@ -564,18 +623,18 @@ When WiFi fails after 10 retries or when the SSID is not found, the state change
 
 | Status | Icon | Description |
 |:-------|:----:|:------------|
-| Unknown| <img src="/img/esp3d-x/images/icons/status/connecting.png" alt="Unknown" /> | Waiting for system report |
-| IDLE | <img src="/img/esp3d-x/images/icons/status/idle.png" alt="Idle" /> | Machine ready |
-| RUN | <img src="/img/esp3d-x/images/icons/status/run.png" alt="Run" /> | Program executing |
-| ALARM | <img src="/img/esp3d-x/images/icons/status/alarm.png" alt="Alarm" /> | Alarm condition active |
-| CHECK | <img src="/img/esp3d-x/images/icons/status/check.png" alt="Check" /> | Check mode |
-| DOOR | <img src="/img/esp3d-x/images/icons/status/door.png" alt="Door" /> | Door open |
-| HOLD | <img src="/img/esp3d-x/images/icons/status/hold.png" alt="Hold" /> | Feed hold active |
-| HOME | <img src="/img/esp3d-x/images/icons/status/home.png" alt="Home" /> | Homing in progress |
-| SLEEP | <img src="/img/esp3d-x/images/icons/status/sleep.png" alt="Sleep" /> | Sleep mode |
-| JOG | <img src="/img/esp3d-x/images/icons/status/jog.png" alt="Jog" /> | Jogging in progress |
-| TOOL | <img src="/img/esp3d-x/images/icons/status/tools.png" alt="Tool" /> | Tool change in progress |
-| ERROR | <img src="/img/esp3d-x/images/icons/status/error.png" alt="Error" /> | Error condition |
+| Unknown| <img alt="Unknown" src="/img/esp3d-x/images/icons/status/connecting.png"/> | Waiting for system report |
+| IDLE | <img alt="Idle" src="/img/esp3d-x/images/icons/status/idle.png"/> | Machine ready |
+| RUN | <img alt="Run" src="/img/esp3d-x/images/icons/status/run.png"/> | Program executing |
+| ALARM | <img alt="Alarm" src="/img/esp3d-x/images/icons/status/alarm.png"/> | Alarm condition active |
+| CHECK | <img alt="Check" src="/img/esp3d-x/images/icons/status/check.png"/> | Check mode |
+| DOOR | <img alt="Door" src="/img/esp3d-x/images/icons/status/door.png"/> | Door open |
+| HOLD | <img alt="Hold" src="/img/esp3d-x/images/icons/status/hold.png"/> | Feed hold active |
+| HOME | <img alt="Home" src="/img/esp3d-x/images/icons/status/home.png"/> | Homing in progress |
+| SLEEP | <img alt="Sleep" src="/img/esp3d-x/images/icons/status/sleep.png"/> | Sleep mode |
+| JOG | <img alt="Jog" src="/img/esp3d-x/images/icons/status/jog.png"/> | Jogging in progress |
+| TOOL | <img alt="Tool" src="/img/esp3d-x/images/icons/status/tools.png"/> | Tool change in progress |
+| ERROR | <img alt="Error" src="/img/esp3d-x/images/icons/status/error.png"/> | Error condition |
 
 Real-time firmware state monitoring and control, accessible by tapping the status indicator on compatible screens.
 
@@ -586,6 +645,7 @@ Real-time firmware state monitoring and control, accessible by tapping the statu
 - Current firmware state
 - Scrollable list of the last 20 messages
 - Message color coding: Red = Error, Blue = Info
+- A bar above the list shows which messages are listed: the CNC firmware name (messages received from the CNC) or the board name (the pendant's own messages). Tap it to switch between the two lists.
 
 
 <div align="center">
@@ -601,14 +661,25 @@ Real-time firmware state monitoring and control, accessible by tapping the statu
 
 | State | Primary Action | Icon | Secondary Action | Icon |
 |:------|:---------------|:----:|:-----------------|:----:|
-| **ALARM** | Unlock (`$X` + `?`) | <img src="/img/esp3d-x/images/icons/buttons/alarm_off.png" alt="Unlock" /> | Soft Reset (`0x18` + `?`) | <img src="/img/esp3d-x/images/icons/buttons/soft_reset.png" alt="Reset" /> |
-| **HOLD** | Resume (`~`) | <img src="/img/esp3d-x/images/icons/buttons/play.png" alt="Resume" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
-| **RUN** | Feed Hold (`!`) | <img src="/img/esp3d-x/images/icons/buttons/hold_feed.png" alt="Hold" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
-| **JOG** | Stop Jog (`0x85`) | <img src="/img/esp3d-x/images/icons/buttons/stop_jog.png" alt="Stop" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
-| **IDLE** | Soft Reset (`0x18` + `?`) | <img src="/img/esp3d-x/images/icons/buttons/soft_reset.png" alt="Reset" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
-| **ERROR** | Soft Reset (`0x18` + `?`) | <img src="/img/esp3d-x/images/icons/buttons/soft_reset.png" alt="Reset" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
-| **Others** | Soft Reset (`0x18` + `?`) | <img src="/img/esp3d-x/images/icons/buttons/soft_reset.png" alt="Reset" /> | Refresh (`?`) | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> |
+| **ALARM** | Unlock (`$X` + `?`) | <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/alarm_off.png"/> | Soft Reset (`0x18` + `?`) | <img alt="Reset" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> |
+| **HOLD** | Resume (`~`) | <img alt="Resume" src="/img/esp3d-x/images/icons/buttons/play.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **RUN** | Feed Hold (`!`) | <img alt="Hold" src="/img/esp3d-x/images/icons/buttons/hold_feed.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **JOG** | Stop Jog (`0x85`) | <img alt="Stop" src="/img/esp3d-x/images/icons/buttons/stop_jog.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **IDLE** | Soft Reset (`0x18` + `?`) | <img alt="Reset" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **ERROR** | Soft Reset (`0x18` + `?`) | <img alt="Reset" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **Others** | Soft Reset (`0x18` + `?`) | <img alt="Reset" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Status query (`?`) | <img alt="Status query" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
 
+The **Status query** button (circular arrows with a `?`) asks the CNC for its current state (`?`): it only reads the state, it does not change anything on the machine.
+
+**Soft Reset** also empties the pendant's own command queues first: the controller discards its buffer on reset, so the pendant must not keep waiting for an answer to a command that was lost.
+
+**Input overflow:** if the pendant receives more data than it can store (for example a flood of commands from a computer while the memory is low), some commands are lost. To prevent a damaged job, the pendant then:
+
+- stops and empties every command queue (a running job is stopped with a feed hold, the machine keeps its position);
+- shows the **ERROR** state on the firmware status icon and screen, whatever the CNC reports, until you press **Soft Reset** here;
+- opens an **Input overflow** message on top of the current screen ("Commands were lost, all queues purged. Recover resets the controller and the pendant."). **Recover** soft resets the controller and clears the error.
+
+Other notices may appear in the pendant's own messages (board name list) when data is lost: *Low memory: command dropped*, *Controller restarted: job aborted* (the controller reset or rebooted during a job), *buffer full, lines lost*, *CNC responses lost: stream stopped*, *Lines to CNC not sent: stream stopped*. After such a notice, check the machine state before continuing.
 
 
 ---
@@ -634,12 +705,14 @@ Displays firmware and system details.
 | Field | Description |
 |:------|:------------|
 | Version | ESP3D-X firmware version |
-| Target Firmware | CNC firmware name and version (FluidNC / grblHAL) |
+| Target Firmware | CNC firmware name and version (FluidNC / grblHAL / grbl) |
 | Communication | Active output (Serial, WiFi Socket-TCP, Bluetooth, External Module…) |
 | Board / Machine | Target board name |
 | UI Language | Active language pack |
 | Lock State | Locked / Unlocked |
 | Axis Count | Number of configured CNC axes |
+
+A line too long for the screen ends with `...` instead of overflowing.
 
 
 <div align="center">
@@ -696,7 +769,7 @@ Provides a global overview of the CNC machine state.
 
 <div align="center">
 
-<img alt="Status Screen MPos &amp; WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos_wpos.png"/>
+<img alt="Status Screen MPos & WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos_wpos.png"/>
 
 **Status Screen MPos & WPos Mode**
 
@@ -726,6 +799,7 @@ Provides a global overview of the CNC machine state.
 
 </div>
 
+
 - Rapid override controls
 
 <div align="center">
@@ -735,6 +809,7 @@ Provides a global overview of the CNC machine state.
 **Rapid override view**
 
 </div>
+
 
 - Control Spindle state / Coolant Actions
 
@@ -746,10 +821,28 @@ Provides a global overview of the CNC machine state.
 
 </div>
 
-- Workspace selector, G-code status, feed/spindle controls
 
-| <img alt="Status Screen Workspace view" src="/img/esp3d-x/images/screens/status_screen_workspace.png"/> Workspace view | <img alt="Status Screen GC status view" src="/img/esp3d-x/images/screens/status_screen_gc_status.png"/> GC Status |
-|---|---|
+- G-code status: coordinate system / unit button (opens the GC Status screen), feed and spindle controls
+
+<div align="center">
+
+<img alt="Status Screen GC status view" src="/img/esp3d-x/images/screens/status_screen_gc_status.png"/>
+
+**GC Status view**
+
+</div>
+
+
+In the GC Status view, the left button shows the active work coordinate system and work
+unit (for example `G54` over `G21`). Pressing it opens the **GC Status screen**: it shows
+the full G-code parser state and two buttons to change the work coordinate system
+(G54…G59, selected with the encoder or the arrows) and the unit. Each button shows what it
+will select: the next coordinate system, and the other unit (`in` or `mm`). The unit button
+switches both the work unit (G20 / G21) and the unit of the reported positions, so jog
+values and positions are in the same unit. Both buttons are only available when the
+machine is idle and no job is running. If a program changes G20 / G21 only, positions keep
+the unit reported by the firmware, shown next to MPos / WPos (see also the *Commands in position
+unit* setting).
 
 
 - SD card job progress
@@ -767,6 +860,11 @@ Provides a global overview of the CNC machine state.
 
 To have better control on job progression, the buttons mode can be switched to stop/pause  or stop/resume according firmware state context anytime by using the middle button.
 
+**Stop** stops sending the job, then soft resets the controller to empty its motion buffer. It is only available while the machine moves or holds, or while a job is running. **Pause** (feed hold) is available while the machine runs or jogs, **Resume** (cycle start) while it holds. In the job view the OK button has nothing to edit and is grayed.
+
+The feed rate (F) of the GC Status view is typed and shown in the work unit (mm/min in G21, in/min in G20), like the jog feed rates. Validating the shown value without changing it sends nothing.
+
+
 | <img alt="Stop button" src="/img/esp3d-x/images/icons/buttons/stop.png"/> Stop button | <img alt="Pause button" src="/img/esp3d-x/images/icons/buttons/pause_b.png"/> Pause button | <img alt="Resume button" src="/img/esp3d-x/images/icons/buttons/play.png"/> Resume button |
 |---|---|---|
 
@@ -779,8 +877,8 @@ To have better control on job progression, the buttons mode can be switched to s
 
 ---
 
-
 ### Jog Screen
+
 
 | <img alt="Jog  Screen" src="/img/esp3d-x/images/screens/jog_screen.png"/> Jog Screen | <img alt="Jog Screen Locked" src="/img/esp3d-x/images/screens/jog_screen_locked.png"/> Jog Screen Locked |
 |---|---|
@@ -818,13 +916,58 @@ Manual machine movement control with multiple input options.
 </div>
 
 
+**Custom step / feed rate (manual value):**
+
+After the last value of the step list (and of the feed rate list) comes a **Custom** slot. When
+the step or feed rate button is on it, a small edit symbol (✎) appears above the button: press
+**OK** or tap the symbol to type a value with the numeric keyboard. Until a value is typed, the
+first value of the list is used. Limits and precision:
+
+| Value | Range | Decimals |
+|:------|:------|:---------|
+| Step | 0.001 to 1000 (0.0001 in inch) | 3 (4 in inch) |
+| Feed rate | 1 to 20000 | 0 (1 in in/min) |
+
+The typed value is kept while the pendant is on (it is not saved: after a restart, or when the
+unit or the number of axes changes, the Custom
+slot starts again from the first value of the list). To change the lists themselves, see
+[Edit Axis Steps List used for Jog](#edit-axis-steps-list-used-for-jog).
+
+**Handwheel (encoder) jog:**
+
+When the jog control is active, rotating the encoder moves the selected axis. Every detent
+is counted, even when turning fast. The behavior depends on the **Wheel Sensitivity**
+setting (see [Jog Wheel Sensitivity](#jog-wheel-sensitivity)):
+
+- **0 (Classic, default):** 1 detent = 1 step at the selected feed rate. Every detent is
+  executed, even if the machine cannot follow as fast as the wheel turns.
+- **1 to 100:** the speed follows the wheel (up to the selected feed rate), and turning
+  fast uses the next step of the list. If the wheel turns faster than the machine can
+  move, the extra detents are ignored, so the axis stops shortly after the wheel stops.
+
+Reversing the rotation direction always stops the current jog moves before moving in the
+opposite direction.
+
 **Features:**
 
-- Configurable step sizes and feed rates
+- Configurable step sizes and feed rates, with one list per unit: the mm list is used in
+  G21 and the inch list in G20 (see [Edit Axis Steps List used for Jog](#edit-axis-steps-list-used-for-jog));
+  rotary axes (A, B, C) always use degrees
 - Endstop state display (when enabled)
-- Zero axis function
+- **Zero** button: sets the current position of the axis as zero of the active work
+  coordinate system (`G10 L20 P0`), so the zero is stored by the controller and kept after a
+  power off
+- **WCS** button: each press activates the next work coordinate system (G54 → G55 → … → G59 →
+  G54). The button shows the coordinate system the next press will select; the active one is
+  shown at the bottom right of the position area. Available only when the machine is idle,
+  connected, unlocked and no job is running
 - Home per axis or all axes (depending on firmware configuration)
-- Real-time position display
+- **Stop Jog** button: while the machine is jogging, the Home / Home All / WCS / Zero buttons
+  are replaced by a Stop Jog button that cancels all pending jog moves. While the machine is
+  homing, the same button stops the homing (soft reset: the machine then ends in alarm, like
+  the Status screen Stop)
+- Real-time position display, with the unit of the positions (`mm` / `in`) at the top right of
+  the position area
 
 **Additional Features:**
 
@@ -833,7 +976,6 @@ Manual machine movement control with multiple input options.
 - Clickable connection indicator (open Connection Status detailed informations)
 
 ---
-
 
 ### SD Screen
 
@@ -854,19 +996,29 @@ File browser for the CNC firmware's SD card.
 **Operation Modes** (selected via 4-state switch):
 
 
-
 **Features:**
 
 - Manual refresh of file list
 - File extension filtering (configurable in settings)
+- Long listings are received completely, even at 115200 baud
+- If the CNC reports an error while listing, the list shows **No SD Card**: the card is
+  missing or cannot be read
+- A missing SD card is not a machine error: the FluidNC messages about it (`sdmmc_card_init
+  failed`, `Failed to mount device`, `SD Card is inaccessible`) no longer put the firmware status
+  in ERROR and are not added to the [Firmware Status](#firmware-status-iconscreen) messages
 
 | Mode | Icon | Description | 
 |:-----|:----:|:------------|
-| **Process** | <img src="/img/esp3d-x/images/icons/modes/mode_run.png" alt="Run Mode" /> | Process selected file as a job |
-| **Informations / Add Macro** (if macros enabled in settings) | <img src="/img/esp3d-x/images/icons/modes/mode_add_macro.png" alt="Add Macro Mode" /> | Display file informations and Assign/Remove file as a macro for quick access |
-| **Informations** (if macros not enabled in settings) | <img src="/img/esp3d-x/images/icons/modes/mode_information.png" alt="information" /> |  Display file informations |
-| **Rename** | <img src="/img/esp3d-x/images/icons/modes/mode_rename.png" alt="Rename Mode" /> | Rename the selected file |
-| **Delete** | <img src="/img/esp3d-x/images/icons/modes/mode_remove.png" alt="Delete Mode" /> | Remove file from SD card |
+| **Process** | <img alt="Run Mode" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | Process selected file as a job |
+| **Informations / Add Macro** (if macros enabled in settings) | <img alt="Add Macro Mode" src="/img/esp3d-x/images/icons/modes/mode_add_macro.png"/> | Display file informations and Assign/Remove file as a macro for quick access |
+| **Informations** (if macros not enabled in settings) | <img alt="information" src="/img/esp3d-x/images/icons/modes/mode_information.png"/> |  Display file informations |
+| **Rename** *(FluidNC only)* | <img alt="Rename Mode" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | Rename the selected file |
+| **Delete** | <img alt="Delete Mode" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | Remove file from SD card |
+
+> **Firmware note — grblHAL:** grblHAL's SD card commands do not include a rename
+> operation, so there is **no Rename mode** on grblHAL. The 4-state switch maps to
+> **Process / Informations(or Add Macro) / Delete / Process** (the fourth position
+> repeats Process). On FluidNC the fourth mode is **Rename** as listed above.
 
 **Process mode**
 
@@ -890,7 +1042,6 @@ Using set button start processing file if user confirm action
 </div>
 
 
-
 **Informations / Add Macro Mode** (if macros enabled in settings)
 
 <div align="center">
@@ -903,6 +1054,7 @@ Using set button start processing file if user confirm action
 
 
 Using set button display informations screen where user can assign/remove file as a macro 
+
 
 | <img alt="SD Screen" src="/img/esp3d-x/images/screens/files_screen_add_macro.png"/> Add File to macros list | <img alt="SD Screen" src="/img/esp3d-x/images/screens/files_screen_remove_macro.png"/> Remove File from macros list |
 |---|---|
@@ -931,13 +1083,13 @@ Using set button display file informations screen
 </div>
 
 
-**Rename Mode**
+**Rename Mode** *(FluidNC only — not available on grblHAL)*
 
 <div align="center">
 
 <img alt="SD Screen" src="/img/esp3d-x/images/screens/files_screen_rename.png"/>
 
-**Rename Mode**
+**Rename Mode (FluidNC only)**
 
 </div>
 
@@ -997,12 +1149,13 @@ Quick access to assigned macro files for frequently used operations.
 
 | Mode | Icon | Description |
 |:-----|:----:|:------------|
-| **Process** | <img src="/img/esp3d-x/images/icons/modes/mode_run.png" alt="Process Mode" /> | Execute the macro |
-| **Rename** | <img src="/img/esp3d-x/images/icons/modes/mode_rename.png" alt="Rename Mode" /> | Change macro display name (does not affect actual file name) |
-| **Reorder** | <img src="/img/esp3d-x/images/icons/modes/mode_reorder.png" alt="Reorder Mode" /> | Change macro position in list |
-| **Remove** | <img src="/img/esp3d-x/images/icons/modes/mode_remove.png" alt="Remove Mode" /> | Remove from macro list (includes clear all option) |
+| **Process** | <img alt="Process Mode" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | Execute the macro |
+| **Rename** | <img alt="Rename Mode" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | Change macro display name (does not affect actual file name) |
+| **Reorder** | <img alt="Reorder Mode" src="/img/esp3d-x/images/icons/modes/mode_reorder.png"/> | Change macro position in list |
+| **Remove** | <img alt="Remove Mode" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | Remove from macro list (includes clear all option) |
 
 **Process Mode**
+
 | <img alt="Macros Screen" src="/img/esp3d-x/images/screens/macros_screen_no_description.png"/> Macros Screen no description edited | <img alt="Macros Screen" src="/img/esp3d-x/images/screens/macros_screen_renamed.png"/> Macros Screen with descriptions |
 |---|---|
 
@@ -1104,9 +1257,12 @@ Axis probing interface for tool measurement and workpiece setup.
 
 **Features:**
 
-- Per-axis probe configuration
-- Automatic saving of probe settings per axis
-- Integration with Change Tool workflow
+- Per-axis probe configuration: **offset** (work position set at the contact point),
+  **max travel** (negative = towards the machine origin), **retract** distance and **feed rate**
+- Automatic saving of probe settings per axis, with one set of values per unit: the mm
+  values are used in G21 and the inch values in G20 (no conversion). Rotary axes use degrees
+- Values with up to 4 decimals (for example a 15.05 mm touch plate)
+- Integration with Change Tool workflow (opened from the tool change, the probe uses Z)
 - Clickable firmware status indicator (opens Firmware Status screen)
 - Clickable connection indicator (open Connection Status detailed informations)
 
@@ -1115,9 +1271,24 @@ Axis probing interface for tool measurement and workpiece setup.
 - 3-axis machines: X, Y, Z, + Lock mode
 - 4-6 axis machines: X, Y, Z, + Button axis selector
 
+
 | <img alt="Probe Screen" src="/img/esp3d-x/images/screens/probe_screen.png"/> Probe Screen | <img alt="Probe Screen" src="/img/esp3d-x/images/screens/probe_screen_lock.png"/> Locked State |
 |---|---|
 
+
+**How the probe runs:** Play first checks the machine state. An idle machine starts at
+once; a machine that is moving or homing is waited for; a machine held, in alarm, door open
+or in error is refused (fix it first). The sequence then probes fast, retracts at the
+selected feed rate, probes again at half speed and sets the work offset with `G10 L20 P0`
+in the active work coordinate system. The active coordinate system and the unit are shown
+in the position area. A safety timeout covers the whole sequence (up to 5 minutes).
+
+With **Commands in position unit** on (Settings List), the probe values and moves use the
+unit of the reported positions instead of G20 / G21; after a successful probe the work
+unit and the distance mode of the machine are restored.
+
+**Stop:** stops the machine with a feed hold and keeps it held. The cancelled probe move
+can never restart: the next Resume (`~`) becomes a soft reset of the controller.
 
 #### Probe Operation Flow
 
@@ -1167,6 +1338,16 @@ Guided tool change procedure compatible with FluidNC and grblHAL settings.
 - Current tool display and selection
 - Manual tool change guidance
 - Optional integrated probe workflow
+- No time limit while you change the tool: the 60 s timeout only starts again when the
+  sequence goes on
+- Cancel while the machine moves: the machine is stopped with a feed hold and the next
+  Resume becomes a soft reset, so the cancelled sequence never restarts (FluidNC and grbl)
+- Errors are shown with a warning icon under the message
+- **FluidNC:** the pendant reads the controller configuration (`$CD`) once per connection
+  to know whether a tool changer is configured (`atc:` or `m6_macro:` on the spindle). While
+  this is read, Start stays disabled in M6T mode; without a tool changer, M6T cannot start
+  and a message explains why (use M61Q to set the tool number). If FluidNC only updates the
+  tool number without moving, the change is reported done after 1 s idle
 - Clickable firmware status indicator (open Firmware Status screen)
 - Clickable connection indicator (open Connection Status detailed informations)
 
@@ -1314,7 +1495,6 @@ This will reset all setting to their default state, a restart is mandatory to be
 </div>
 
 
-
 <div align="center">
 
 <img alt="Restart confirmation" src="/img/esp3d-x/images/screens/restart.png"/>
@@ -1322,7 +1502,6 @@ This will reset all setting to their default state, a restart is mandatory to be
 **Apply Reset Confirmation**
 
 </div>
-
 
 
 ---
@@ -1389,8 +1568,6 @@ This allow to change the color scheme of the UI.
 
 Setting is saved automaticaly when you press menu or set button, if you press cancel button instead of set button, operation is canceled.
 
-> **Tip:** the colors of each of the 4 themes can be customized — see [Customization → Theme colors](/esp3d-x/version_2x/documentation/customization/#theme-colors).
-
 ---
 
 ### Languages Screen
@@ -1419,14 +1596,12 @@ Language pack selection for the UI.
 </div>
 
 
-
 **Features:**
 
-- Lists English (built in) and the languages installed on the pendant (up to 3; French, Spanish and Italian by default)
-- Immediate language switching, no restart needed
-- **Refresh** button to re-read the installed languages
+- Lists all available language packs from SD card
+- Immediate language switching
 
-> **Note:** Language packs are stored on the pendant. To install or replace one, copy a `ui_<code>.lng` file to the SD card root and power on — see [Customization → Display languages](/esp3d-x/version_2x/documentation/customization/#display-languages).
+> **Note:** The language pack file must be present on the SD card at startup to be loaded.
 
 
 <div align="center">
@@ -1508,6 +1683,7 @@ Change the screen orientation by 0, 90 , 180 and 270 angular degres.
 
 
 Once menu activated, the orientation can be changed using encoder.
+
 | <img alt="orientation setting" src="/img/esp3d-x/images/screens/setting_orientation_enabled.png"/> 0 degrees | <img alt="orientation setting" src="/img/esp3d-x/images/screens/setting_orientation_90.png"/> 90 degrees |
 |---|---|
 
@@ -1518,15 +1694,15 @@ Setting is saved automaticaly when you press menu or set button, if you press ca
 
 ### Sound control
 
+
 | <img alt="Sound Icon" src="/img/esp3d-x/images/icons/settings/sound.png"/> Sound Icon | <img alt="Mute Icon" src="/img/esp3d-x/images/icons/settings/no_sound.png"/> No Sound Icon |
 |---|---|
 
 
 Enable or Mute Sound by toggle, the displayed icon represent the current state.
 
-> **Tip:** each sound can also be changed or muted individually — see [Customization → Sounds](/esp3d-x/version_2x/documentation/customization/#sounds).
-
 **Hardware Controls:** Touch, Buttons
+
 
 | <img alt="Sound menu" src="/img/esp3d-x/images/screens/setting_sound.png"/> Mute Menu | <img alt="Sound menu" src="/img/esp3d-x/images/screens/setting_no_sound.png"/> Enable Menu |
 |---|---|
@@ -1535,8 +1711,8 @@ Enable or Mute Sound by toggle, the displayed icon represent the current state.
 Setting is saved automaticaly when you press menu or set button.
 
 ---
-
 ### Lock button display
+
 
 | <img alt="Lock UI Icon" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> Lock Icon | <img alt="Mute Icon" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> Unlock Icon |
 |---|---|
@@ -1545,6 +1721,7 @@ Setting is saved automaticaly when you press menu or set button.
 Allow to show / hide the lock control, the icon displayed represent the current state
 
 **Hardware Controls:** Touch, Buttons
+
 
 | <img alt="Sound menu" src="/img/esp3d-x/images/screens/settings_screen.png"/> Hide Lock UI Control | <img alt="Sound menu" src="/img/esp3d-x/images/screens/show_lock.png"/> Show Lock UI Control |
 |---|---|
@@ -1556,6 +1733,7 @@ Setting is saved automaticaly when you press menu or set button.
 
 
 ### Output Selector Screen
+
 
 | <img alt="Serial Icon" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> Serial | <img alt="BT Serial Icon" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> BTSerial | <img alt="BT Ble Icon" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> BTBLE | <img alt="WiFi Icon" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> WiFi | <img alt="Ext Module Icon" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> ExternalModule |
 |---|---|---|---|---|
@@ -1580,11 +1758,22 @@ Communication method selection. The menu icon shows the currently active mode.
 |---|---|
 | <img alt="WiFi selected" src="/img/esp3d-x/images/screens/setting_wifi.png"/> WiFi selected | <img alt="Ext Module selected" src="/img/esp3d-x/images/screens/setting_ext_module.png"/> Ext Module selected |
 
-| <img alt="Output Selection Screen" src="/img/esp3d-x/images/screens/output_selection_screen.png"/> Output Selection Screen(BT Firmware) | <img alt="Output Selection Screen WiFi" src="/img/esp3d-x/images/screens/output_selection_screen_wifi.png"/> Output Selection Screen(WiFi Firmware) |
+
+| <img alt="Output Selection Screen" src="/img/esp3d-x/images/screens/output_selection_screen.png"/> Output Selection Screen (BT Firmware) | <img alt="Output Selection Screen WiFi" src="/img/esp3d-x/images/screens/output_selection_screen_wifi.png"/> Output Selection Screen (WiFi Firmware) |
 |---|---|
 
 
-> **Note:** A restart is required after changing the output method. A confirmation message will be displayed.
+> **Note:** A restart is required after changing the output method, whatever the method: the new choice is saved, then a confirmation message offers to restart. If you refuse, the pendant keeps working with the current method until the next restart.
+
+**Row indicators:**
+
+| Indicator | Meaning |
+|:---------:|:--------|
+| ✓ (green) | Method in use and saved |
+| `->` (green) | Method in use, but another method is saved for the next restart |
+| ⚠ (orange) | Method saved for the next restart, not in use yet |
+
+Selecting the row with ⚠ again offers the restart again. The Settings screen (output configuration entry: baud rate, WiFi or Bluetooth scan) always follows the method **in use**, not the one saved for the next restart.
 
 
 <div align="center">
@@ -1598,18 +1787,17 @@ Communication method selection. The menu icon shows the currently active mode.
 
 ---
 
-
 ### Output mode configuration
 
 The configuration icon in the Settings screen adapts to the active output mode:
 
 | Active Output | Configuration Icon | Opens |
 |:-------------|:-----------------:|:------|
-| Serial | <img src="/img/esp3d-x/images/icons/settings/baudrate.png" alt="Baudrate" /> | [Baudrate Screen](#baudrate-screen) |
-| BT Serial / BT BLE | <img src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png" alt="Scan BT" /> | [Scan Bluetooth Screen](#scan-bluetooth-screen) |
-| WiFi (WiFi Part 1)  | <img src="/img/esp3d-x/images/icons/settings/scan_wifi.png" alt="Scan WiFi" />| [WiFi Scan Screen](#wifi-scan-screen) |
-| Socket TCP (WiFi Part 2)| <img src="/img/esp3d-x/images/icons/settings/scan_server.png" alt="Scan Server" />| [Scan Server](#wifi-scan-server) |
-| External Module | <img src="/img/esp3d-x/images/icons/settings/baudrate.png" alt="Baudrate" /> | [Baudrate Screen](#baudrate-screen) (Ext module baud) |
+| Serial | <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [Baudrate Screen](#baudrate-screen) |
+| BT Serial / BT BLE | <img alt="Scan BT" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | [Scan Bluetooth Screen](#scan-bluetooth-screen) |
+| WiFi (WiFi Part 1)  | <img alt="Scan WiFi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| [WiFi Scan Screen](#wifi-scan-screen) |
+| Socket TCP (WiFi Part 2)| <img alt="Scan Server" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| [Scan Server](#wifi-scan-server) |
+| External Module | <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [Baudrate Screen](#baudrate-screen) (Ext module baud) |
 
 > **WiFi — Two-step connection model:**
 >
@@ -1623,6 +1811,7 @@ The configuration icon in the Settings screen adapts to the active output mode:
 > WiFi is only the **remote communication layer** — it replaces the cable. The actual CNC link is the TCP socket connection in step 2. Both steps must succeed for the pendant to communicate with the CNC.
 
 **Hardware Controls:** Touch, Buttons, Encoder
+
 
 | <img alt="Baudrate Menu" src="/img/esp3d-x/images/screens/baudrate.png"/> Baudrate (Serial) | <img alt="Scan BT Menu" src="/img/esp3d-x/images/screens/scan_bt_serial_bt.png"/> Scan BT (BT BLE) |
 |---|---|
@@ -1703,7 +1892,7 @@ Bluetooth device discovery and pairing.
 
 **Bluetooth PIN / Passkey:**
 
-If the CNC controller requires a PIN (BT Classic) or passkey (BLE), you will be prompted on the [Connection Status Screen](#connection-status-iconscreen) when connection fails with **Auth Failed**. Tap the <img src="/img/esp3d-x/images/icons/buttons/unlock_b.png" alt="Unlock" /> button to enter or correct the PIN.
+If the CNC controller requires a PIN (BT Classic) or passkey (BLE), you will be prompted on the [Connection Status Screen](#connection-status-iconscreen) when connection fails with **Auth Failed**. Tap the <img alt="Unlock" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> button to enter or correct the PIN.
 
 - BT Classic: 4-digit PIN
 - BLE: 6-digit passkey
@@ -1726,7 +1915,7 @@ WiFi access point discovery and credential configuration.
 - Asynchronous scan (UI stays responsive during scan)
 - APs sorted by signal strength (strongest first)
 - Signal percentage displayed for each AP
-- Lock icon <img src="/img/esp3d-x/images/icons/buttons/lock.png" alt="lock" /> for password-protected networks
+- Lock icon <img alt="lock" src="/img/esp3d-x/images/icons/buttons/lock.png"/> for password-protected networks
 - Checkmark for currently configured SSID
 - Scan results reused when returning from password input (no re-scan needed)
 
@@ -1734,9 +1923,10 @@ WiFi access point discovery and credential configuration.
 
 | Button | Icon | Action |
 |:-------|:----:|:-------|
-| Select / OK | <img src="/img/esp3d-x/images/icons/buttons/ok_b.png" alt="OK" /> | Connect to selected AP |
-| Refresh | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> | Restart scan |
-| Back | <img src="/img/esp3d-x/images/icons/buttons/back_b.png" alt="Back" /> | Return to Settings |
+| Select / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | Connect to selected AP |
+| Refresh | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | Restart scan |
+| Back | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | Return to Settings |
+
 
 | <img alt="WiFi Scan - Results" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> Scan results | <img alt="AP List" src="/img/esp3d-x/images/screens/ap_list.png"/> AP List | <img alt="WiFi Scan - Password entry" src="/img/esp3d-x/images/screens/wifi_scan_password.png"/> Password entry |
 |---|---|---|
@@ -1749,6 +1939,8 @@ WiFi access point discovery and credential configuration.
 3. **Protected network:** Password input opens (pre-filled with saved password)
    - Press OK → saves password, starts connection → navigates to Connection Status
    - Press Cancel → returns to scan results (no reconnect attempt)
+4. Once the WiFi is connected, if no CNC server is saved yet, the [Server Scan Screen](#wifi-scan-server)
+   opens by itself, so you can go on with step 2.
 
 ---
 
@@ -1766,28 +1958,35 @@ TCP server discovery and selection.
 
 - Asynchronous scan (UI stays responsive during scan)
 - Search using mDNS telnet service availability
-- Checkmark for currently selectected server
+- Checkmark for currently selected server
+- The saved server stays in the list even when it does not answer the scan: it is shown
+  first, dimmed, with its IP address as name and a ⚠ icon, so you can confirm it or pick
+  another one
 
 
 **Buttons:**
 
 | Button | Icon | Action |
 |:-------|:----:|:-------|
-| Select / OK | <img src="/img/esp3d-x/images/icons/buttons/ok_b.png" alt="OK" /> | Connect to selected AP |
-| Refresh | <img src="/img/esp3d-x/images/icons/buttons/refresh.png" alt="Refresh" /> | Restart scan |
-| Back | <img src="/img/esp3d-x/images/icons/buttons/back_b.png" alt="Back" /> | Return to Settings |
+| Select / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | Connect to selected server |
+| Refresh | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | Restart scan |
+| Back | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | Return to Settings |
 
-| <img alt="Scan Server" src="/img/esp3d-x/images/screens/scan_server.png"/> Scan Server | <img alt="Servers List" src="/img/esp3d-x/images/screens/server_list.png"/> Servers List |
+
+| <img alt="Scan Server" src="/img/esp3d-x/images/screens/scan_server.png"/> Scan Server | <img src="/img/esp3d-x/images/screens/server_list.png"/> Servers List |
 |---|---|
 
 
 **Selection flow:**
 
-1. Select an AP from the list and press OK (or tap the item)
-2. **Open network:** SSID saved, connection starts immediately → navigates to Connection Status
-3. **Protected network:** Password input opens (pre-filled with saved password)
-   - Press OK → saves password, starts connection → navigates to Connection Status
-   - Press Cancel → returns to scan results (no reconnect attempt)
+1. Select a server from the list and press OK (or tap the item)
+2. Its address and port are saved, and the pendant connects to it (nothing is restarted if it
+   is already connected to that server)
+3. The screen returns to Settings
+
+If the saved server cannot be reached within about 20 s, the
+[Connection Status Screen](#connection-status-iconscreen) opens this screen again so you can
+confirm the server or choose another one; the pendant keeps trying in the background.
 
 ---
 
@@ -1816,6 +2015,9 @@ Additional UI and hardware configuration options menu.
 - Show/Hide Probe menu
 - Show/Hide Change Tool menu
 - Enable/Disable the bypass of safety focus
+- Wheel sensitivity of the handwheel jog (boards with an encoder, see [Jog Wheel Sensitivity](#jog-wheel-sensitivity))
+- Show all axes: list the jog settings of the 6 axes (on) or only of the detected axes (off, default)
+- Commands in position unit: jog and probe in the unit of the displayed positions instead of G20 / G21
 - X~C axis list of usable steps for jog
 - X~C axis list of usable feedrate for jog
 - Enable/Disable the Rx/Tx swap
@@ -1830,8 +2032,6 @@ Additional UI and hardware configuration options menu.
 </div>
 
 
-
-
 <div align="center">
 
 <img alt="Settings Editor List" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
@@ -1841,11 +2041,7 @@ Additional UI and hardware configuration options menu.
 </div>
 
 
-
-
-
 ---
-
 ### Polling Screen
 
 
@@ -2101,7 +2297,6 @@ Toggle the display of macros menu.
 **Hardware Controls:** Touch, Buttons
 
 ---
-
 ### Show / Hide Probe menu
 
 
@@ -2158,6 +2353,37 @@ If enabled the working control got auto focus and is activated when entering scr
 **Hardware Controls:** Touch, Buttons
 
 ---
+### Jog Wheel Sensitivity
+
+*Only on pendants with a hardware encoder.*
+
+Sets how the encoder (handwheel) jogs the axis in the Jog screen.
+
+| Value | Behavior |
+|:------|:---------|
+| **0** (default) | **Classic:** 1 detent = 1 step at the selected feed rate, every detent is executed |
+| **1 - 33** | **Low:** the speed follows the wheel; the next step of the list is used only on a strong spin |
+| **34 - 66** | **Medium:** the next step is used on a quick spin |
+| **67 - 100** | **High:** the next step is used early |
+
+With a value above 0 the jog speed never exceeds the selected feed rate, and the detents
+the machine cannot follow are ignored. The new value is used the next time the Jog screen
+is opened.
+
+**Value editor:**
+
+The value is edited on an arc showing its position between 0 and 100, with a description
+of the current value in the center.
+
+- **Encoder:** turn to decrease / increase the value
+- **Left / right buttons:** `-` / `+`
+- **Middle button:** switches the left / right buttons between `-` / `+` and `Set` / `Back`
+  (`Set` saves the value, `Back` leaves without saving)
+- **Touch:** drag the arc
+
+**Hardware Controls:** Touch, Buttons, Encoder
+
+---
 
 ### Edit Axis Steps List used for Jog
 
@@ -2186,6 +2412,14 @@ Edit the steps list used by jog screen. Each axis has its own list.
 
 
 the values are separated by `;`
+
+For the X, Y and Z axes, the list can hold one set of values per work unit: the keyboard
+has a **mm / in** key (next to backspace) that switches the set being edited, and the unit
+is shown in the title. The jog screen uses the set matching the machine's current unit
+(G21 = mm, G20 = inch), or the unit of the positions with the *Commands in position unit*
+setting. If only one set (or a list without unit) is defined, it is used as
+is for both units — check the unit displayed next to the values. Rotary axes (A, B, C) are
+in degrees and have a single list.
 
 
 ---
@@ -2218,6 +2452,14 @@ Edit the steps list used by jog screen. Each axis has its own list.
 
 the values are separated by `;`
 
+For the X, Y and Z axes, the list can hold one set of values per work unit: the keyboard
+has a **mm / in** key (next to backspace) that switches the set being edited, and the unit
+is shown in the title. The jog screen uses the set matching the machine's current unit
+(G21 = mm, G20 = inch), or the unit of the positions with the *Commands in position unit*
+setting. If only one set (or a list without unit) is defined, it is used as
+is for both units — check the unit displayed next to the values. Rotary axes (A, B, C) are
+in degrees and have a single list.
+
 ---
 
 ### Enable / Disable the Rx / Tx pins
@@ -2237,7 +2479,6 @@ Toggle the pins definitions used for Rx and TX in serial communications.
 **Hardware Controls:** Touch, Buttons
 
 ---
-
 ## Settings Reference
 
 Complete list of available settings:
@@ -2246,69 +2487,76 @@ Complete list of available settings:
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/screens/languages.png" alt="Language" /> | Language Pack Selection | UI language |
-| <img src="/img/esp3d-x/images/icons/settings/theme.png" alt="Theme" /> | Theme Selection | Visual theme |
-| <img src="/img/esp3d-x/images/icons/settings/orientation.png" alt="Orientation" /> | Screen Orientation | Display rotation (0°, 90°, 180°, 270°) |
-| <img src="/img/esp3d-x/images/icons/settings/backlight.png" alt="Backlight" /> | Backlight % | Screen brightness |
-| <img src="/img/esp3d-x/images/icons/settings/settings_list.png" alt="Timeout" /> | Screen Time Out | Auto-off delay |
+| <img alt="Language" src="/img/esp3d-x/images/icons/screens/languages.png"/> | Language Pack Selection | UI language |
+| <img alt="Theme" src="/img/esp3d-x/images/icons/settings/theme.png"/> | Theme Selection | Visual theme |
+| <img alt="Orientation" src="/img/esp3d-x/images/icons/settings/orientation.png"/> | Screen Orientation | Display rotation (0°, 90°, 180°, 270°) |
+| <img alt="Backlight" src="/img/esp3d-x/images/icons/settings/backlight.png"/> | Backlight % | Screen brightness |
+| <img alt="Timeout" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Screen Time Out | Auto-off delay |
 
 ### Audio
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/sound.png" alt="Sound" /> | Sound On/Off | Enable/disable audio feedback |
+| <img alt="Sound" src="/img/esp3d-x/images/icons/settings/sound.png"/> | Sound On/Off | Enable/disable audio feedback |
 
 ### Communication
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/output_serial.png" alt="Output" /> <img src="/img/esp3d-x/images/icons/settings/output_bt_serial.png" alt="Output" /> <img src="/img/esp3d-x/images/icons/settings/output_bt_ble.png" alt="Output" /> <img src="/img/esp3d-x/images/icons/settings/output_wifi.png" alt="Output" /> <img src="/img/esp3d-x/images/icons/settings/output_ext_module.png" alt="Output" /> | Output Selector | Serial / BT Serial / BT BLE / WiFi Socket TCP / External Module |
-| <img src="/img/esp3d-x/images/icons/settings/baudrate.png" alt="Baudrate" /> | Baudrate Configuration | Serial or External Module communication speed |
-| <img src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png" alt="Bluetooth" /> | Scan Bluetooth Devices | BT device discovery and pairing |
-| <img src="/img/esp3d-x/images/icons/settings/scan_wifi.png" alt="wifi" />| WiFi Scan | WiFi AP discovery and credential setup |
-| <img src="/img/esp3d-x/images/icons/settings/scan_server.png" alt="wifi" />| Server Scan | TCP Socket Server discovery  using mDNS (telnet) |
+| <img alt="Output" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> <img alt="Output" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> <img alt="Output" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> <img alt="Output" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> <img alt="Output" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> | Output Selector | Serial / BT Serial / BT BLE / WiFi Socket TCP / External Module |
+| <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | Baudrate Configuration | Serial or External Module communication speed |
+| <img alt="Bluetooth" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | Scan Bluetooth Devices | BT device discovery and pairing |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| WiFi Scan | WiFi AP discovery and credential setup |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| Server Scan | TCP Socket Server discovery  using mDNS (telnet) |
 | — | WiFi SSID | Stored WiFi network name (set via WiFi scan) |
 | — | WiFi Password | Stored WiFi password (set via WiFi scan or unlock flow) |
 | — | Hostname | Device network name (used for WiFi, mDNS) |
-| <img src="/img/esp3d-x/images/icons/settings/enabled.png" alt="Macros" /> <img src="/img/esp3d-x/images/icons/settings/disabled.png" alt="Macros" /> | Swap Rx/Tx Pins | Hardware pin configuration |
-| <img src="/img/esp3d-x/images/icons/settings/settings_list.png" alt="Polling" /> | Polling Interval | Status update frequency |
+| <img alt="Macros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Macros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Swap Rx/Tx Pins | Hardware pin configuration |
+| <img alt="Polling" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Polling Interval | Status update frequency |
 
 ### Features Visibility
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/lock_screen.png" alt="Lock" /> <img src="/img/esp3d-x/images/icons/settings/lock_disabled.png" alt="Lock" /> | Show/Hide Lock Screen Control | UI lock feature |
-| <img src="/img/esp3d-x/images/icons/settings/enabled.png" alt="Macros" /> <img src="/img/esp3d-x/images/icons/settings/disabled.png" alt="Macros" /> | Show/Hide Macros Feature | Macros screen access |
-| <img src="/img/esp3d-x/images/icons/settings/enabled.png" alt="Macros" /> <img src="/img/esp3d-x/images/icons/settings/disabled.png" alt="Macros" /> | Show/Hide Probe Feature | Probe screen access |
-| <img src="/img/esp3d-x/images/icons/settings/enabled.png" alt="Macros" /> <img src="/img/esp3d-x/images/icons/settings/disabled.png" alt="Macros" /> | Show/Hide Change Tool Feature | Tool change screen access |
-
+| <img alt="Lock" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> <img alt="Lock" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> | Show/Hide Lock Screen Control | UI lock feature |
+| <img alt="Macros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Macros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Macros Feature | Macros screen access |
+| <img alt="Macros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Macros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Probe Feature | Probe screen access |
+| <img alt="Macros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Macros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Change Tool Feature | Tool change screen access |
 
 ### File Management
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/settings_list.png" alt="Extensions" /> | Files Extensions Filter | Visible file types in SD browser |
+| <img alt="Extensions" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Files Extensions Filter | Visible file types in SD browser |
 
 ### Safety
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/enabled.png" alt="Macros" /> <img src="/img/esp3d-x/images/icons/settings/disabled.png" alt="Macros" /> | Bypass Safety Focus | Skip safety confirmations |
+| <img alt="Macros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Macros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Bypass Safety Focus | Skip safety confirmations |
 
-### Axis Configuration
-
-Each axis (X, Y, Z, A, B, C) has:
+### Jog
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/settings_list.png" alt="Steps" /> | Steps Supported List | Available step increments |
-| <img src="/img/esp3d-x/images/icons/settings/settings_list.png" alt="Feedrate" /> | Feedrate Supported List | Available feed rates |
+| <img alt="Wheel Sensitivity" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Jog Wheel Sensitivity | Handwheel jog behavior: 0 = classic, 1-100 = speed follows the wheel (hardware encoder only) |
+| <img alt="Show all axes" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Show all axes" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show All Axes | Off (default): axis settings below only for the detected axes (X, Y, Z when not connected yet). On: settings of the 6 axes, e.g. to prepare A / B / C before connecting the machine |
+| <img alt="Commands in position unit" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Commands in position unit" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Commands in Position Unit | Off (default): jog steps / feedrates and probe parameters follow the machine work unit (G21 mm / G20 inch). On: they follow the unit of the displayed positions, whatever G20/G21, so you always jog and probe in the unit you read; the machine work unit is restored after a probe |
+
+### Axis Configuration
+
+Each axis (X, Y, Z, A, B, C) has (only the detected axes unless **Show All Axes** is on):
+
+| Icon | Setting | Description |
+|:----:|:--------|:------------|
+| <img alt="Steps" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Steps Supported List | Available step increments |
+| <img alt="Feedrate" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Feedrate Supported List | Available feed rates |
 
 ### System
 
 | Icon | Setting | Description |
 |:----:|:--------|:------------|
-| <img src="/img/esp3d-x/images/icons/settings/reset_settings.png" alt="Reset" /> | Reset Settings | Restore default configuration |
+| <img alt="Reset" src="/img/esp3d-x/images/icons/settings/reset_settings.png"/> | Reset Settings | Restore default configuration |
 
 
 ---
@@ -2364,28 +2612,31 @@ Each axis (X, Y, Z, A, B, C) has:
 | Main | Splash | Settings, Information, Status, Jog, SD, Macros, Probe, Change Tool, Message Box, Firmware Status, Connection Status |
 | Settings | Main | Message Box, Languages, Settings List, Scan Bluetooth, WiFi Scan, Server Scan, Baudrate, Output Selector, Connection Status |
 | Information | Main | - |
-| Status | Main | Message Box, Input Screen, Firmware Status, Connection Status |
+| GC Status | Status | - |
+| Status | Main | GC Status, Message Box, Input Screen, Firmware Status, Connection Status |
 | Jog | Main | Message Box, Input Screen, Firmware Status, Connection Status |
 | SD | Main | Message Box, Input Screen |
 | Macros | Main | Message Box, Input Screen |
 | Probe | Main, Change Tool | Message Box, Input Screen, Firmware Status, Connection Status |
 | Change Tool | Main | Probe, Message Box, Input Screen, Firmware Status, Connection Status |
 | Firmware Status | Main, Probe, Status, Change Tool, Jog | - |
-| Connection Status | Multiple (tap icon) | Input Screen (WiFi pwd), WiFi Scan (auth-fail) |
+| Connection Status | Multiple (tap icon) | Input Screen (WiFi pwd), WiFi Scan (auth-fail), Server Scan (no server saved, or server not reached) |
 | Message Box | Multiple | - |
 | Input Screen | Multiple | - |
 | Languages | Settings | - |
 | WiFi Scan | Settings, Connection Status | Input Screen (password), Connection Status |
-| Server Scan | Settings | Connection Status |
+| Server Scan | Settings, Connection Status | Connection Status |
 | Scan Bluetooth | Settings | - |
 | Baudrate | Settings | - |
 | Output Selector | Settings | Message Box |
-| Settings List | Settings | Polling, Time Out, Input Screen |
+| Settings List | Settings | Polling, Time Out, Input Screen, Range Editor (wheel sensitivity) |
 | Polling | Settings List | - |
 | Time Out | Settings List | - |
+| Range Editor | Settings List | - |
+
+The **Input overflow** alert (see [Firmware Status](#firmware-status-iconscreen)) can open on top of any screen.
 
 ---
-
 
 ### Configuration File Reference
 
@@ -2424,7 +2675,7 @@ Baud_rate = 115200
 ; Target firmware: None, GRBL, GRBLHAL, MARLIN, SMOOTHIEWARE, REPETIER, HP_GL, FLUIDNC
 TargetFW = FLUIDNC
 
-; Output client: SERIAL or USB
+; Output client: SERIAL or USB-OTG (USB still accepted)
 output = SERIAL
 
 ; USB serial baud rate (if USB_SERIAL feature enabled)
@@ -2446,6 +2697,7 @@ radio_mode = BT
 
 ; WiFi Station settings (if WIFI feature enabled)
 ; sta_fallback = WIFI-SETUP
+; sta_fallback_retry = no
 ; STA_SSID = MyNetwork
 ; STA_Password = MyPassword
 ; STA_IP_mode = DHCP
@@ -2490,6 +2742,9 @@ CHECK_FOR_UPDATE = yes
 ; WebSocket (if WEBSOCKET feature enabled)
 ; WebSocket_active = yes
 
+; Native USB CDC command client (if USB CDC device feature enabled)
+; USB_CDC_active = yes
+
 ; WebDAV (if WEBDAV feature enabled)
 ; WebDav_active = yes
 
@@ -2497,6 +2752,7 @@ CHECK_FOR_UPDATE = yes
 ; ADMIN_PASSWORD = admin
 ; USER_PASSWORD = user
 ; Session_timeout = 3
+; Stream_session_timeout = 0
 
 ; Notifications (if NOTIFICATIONS feature enabled)
 ; NOTIF_TYPE = None
@@ -2578,21 +2834,45 @@ Tool_change_enabled = yes
 ; Bypass safety focus check (advanced users only)
 Bypass_safety_focus = no
 
-; Jog step values (semicolon-separated, in mm or degrees for rotary)
-X_jog_steps = 0.01;0.1;1;10;50;100
-Y_jog_steps = 0.01;0.1;1;10;50;100
-Z_jog_steps = 0.01;0.1;1;10;50
+; Settings list: show the jog settings of all 6 axes (yes), or only of the
+; detected axes (no, 3 axes when not connected yet)
+Show_all_axes = no
+
+; "Commands in position unit": jog and probe in the unit of the positions
+; ($13 / report_inches) instead of the machine work unit G20/G21 (yes),
+; or classic jog in the modal G20/G21 unit (no)
+Jog_in_position_unit = no
+
+; Jog step values (semicolon-separated). X / Y / Z: one list per unit,
+; "mm;<mm values>;in;<inch values>" (a list without unit is used for both).
+; Rotary axes: degrees, a single list
+X_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Y_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Z_jog_steps = mm;0.01;0.1;1;10;50;in;0.001;0.01;0.1;0.5;1
 A_jog_steps = 0.1;1;5;15;45;90
 B_jog_steps = 0.1;1;5;15;45;90
 C_jog_steps = 0.1;1;5;15;45;90
 
-; Jog feedrate values (semicolon-separated, mm/min or deg/min for rotary)
-X_jog_feedrates = 100;500;1000;2000;5000
-Y_jog_feedrates = 100;500;1000;2000;5000
-Z_jog_feedrates = 100;500;1000;2000;5000
+; Jog feedrate values (semicolon-separated, mm/min and in/min, deg/min for rotary)
+X_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Y_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Z_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
 A_jog_feedrates = 60;180;360;720;1440
 B_jog_feedrates = 60;180;360;720;1440
 C_jog_feedrates = 60;180;360;720;1440
+
+; Probe parameters per axis: offset;max_travel;retract;feed_rate
+; (X / Y / Z: one set per unit, rotary axes in degrees). Edited from the probe screen.
+X_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Y_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Z_probe_params = mm;10;-50;3;200;in;0.4;-2;0.12;8
+A_probe_params = 0;360;10;100
+B_probe_params = 0;360;10;100
+C_probe_params = 0;360;10;100
+
+; Handwheel jog sensitivity, 0-100 (boards with an encoder only):
+; 0 = classic (1 detent = 1 step), 1-100 = speed follows the wheel
+Jog_wheel_sensitivity = 0
 ```
 
 > **Note:** Settings marked with comments (`;`) are optional or depend on features enabled in your firmware build. Uncomment and modify only the settings you need.

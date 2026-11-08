@@ -31,23 +31,23 @@ Every supported board provides its own `sdcard.c`, but all implementations are *
 ```mermaid
 graph TD
     subgraph "Factory Application"
-        FM["factory_core / main.c<br/>app_main"]
-        FUA["factory_update_actions<br/>action_sd_update<br/>action_sd_update_res<br/>probe_sd_files"]
-        FSD["factory_sdcard<br/>sdcard_mount / sdcard_unmount"]
-        FGX["factory_graphics<br/>gfx_*"]
+        FM[factory_core / main.c<br/>app_main]
+        FUA[factory_update_actions<br/>action_sd_update<br/>action_sd_update_res<br/>probe_sd_files]
+        FSD[factory_sdcard<br/>sdcard_mount / sdcard_unmount]
+        FGX[factory_graphics<br/>gfx_*]
     end
 
     subgraph "ESP-IDF Stack"
-        SDSPI["driver/sdspi_host<br/>SDSPI_HOST_DEFAULT"]
-        SPIBUS["driver/spi_common<br/>spi_bus_initialize"]
-        VFSFAT["esp_vfs_fat<br/>esp_vfs_fat_sdspi_mount<br/>esp_vfs_fat_sdcard_unmount"]
-        SDMMC["sdmmc_cmd<br/>sdmmc_card_t"]
+        SDSPI[driver/sdspi_host<br/>SDSPI_HOST_DEFAULT]
+        SPIBUS[driver/spi_common<br/>spi_bus_initialize]
+        VFSFAT[esp_vfs_fat<br/>esp_vfs_fat_sdspi_mount<br/>esp_vfs_fat_sdcard_unmount]
+        SDMMC[sdmmc_cmd<br/>sdmmc_card_t]
     end
 
     subgraph "Hardware"
-        SPI_HW["SPI Bus<br/>MOSI / MISO / CLK"]
+        SPI_HW[SPI Bus<br/>MOSI / MISO / CLK]
         CS[CS Pin]
-        SD_CARD["SD Card<br/>FAT Filesystem"]
+        SD_CARD[SD Card<br/>FAT Filesystem]
     end
 
     FM --> FUA
@@ -169,14 +169,14 @@ static bool spi_bus_inited = false;  // true once spi_bus_initialize() succeeds
 stateDiagram-v2
     [*] --> Unmounted : power-on
 
-    Unmounted --> BusInit : "sdcard_mount()\n[spi_bus_inited == false]"
-    BusInit --> Mounted : "esp_vfs_fat_sdspi_mount() OK"
-    BusInit --> Unmounted : "spi_bus_initialize() FAIL"
+    Unmounted --> BusInit : sdcard_mount()\n[spi_bus_inited == false]
+    BusInit --> Mounted : esp_vfs_fat_sdspi_mount() OK
+    BusInit --> Unmounted : spi_bus_initialize() FAIL
 
-    Unmounted --> Mounted : "sdcard_mount()\n[spi_bus_inited == true]"
-    Mounted --> Mounted : "sdcard_mount()\n[card != NULL - no-op]"
-    Mounted --> Unmounted : "sdcard_unmount()"
-    Unmounted --> Unmounted : "sdcard_unmount()\n[card == NULL - no-op]"
+    Unmounted --> Mounted : sdcard_mount()\n[spi_bus_inited == true]
+    Mounted --> Mounted : sdcard_mount()\n[card != NULL - no-op]
+    Mounted --> Unmounted : sdcard_unmount()
+    Unmounted --> Unmounted : sdcard_unmount()\n[card == NULL - no-op]
 
     note right of Mounted
         spi_bus_inited stays true

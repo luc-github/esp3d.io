@@ -182,8 +182,11 @@ flowchart TD
     B -- Yes --> C{PSRAM_FEATURE?\nAllocate _chunk in SPIRAM}
     C --> D[Read HTTP port from NVS settings]
     D --> E[Count URI handlers\nper feature flags]
-    E --> F{HTTPS_FEATURE?}
-    F -- Yes --> G["_loadCerts from\n/fs/cert/server.crt + .key"]
+    E --> RB{PSRAM_FEATURE?}
+    RB -- Yes --> R[webUiPsramCache.rebuild\nbefore httpd_start]
+    RB -- No --> F{HTTPS_FEATURE?}
+    R --> F
+    F -- Yes --> G[_loadCerts from\n/fs/cert/server.crt + .key]
     G --> H{Certs loaded?}
     H -- Yes --> I[httpd_ssl_start\nHTTPS on configured port]
     H -- No --> J[httpd_start\nHTTP fallback - allows cert upload]
@@ -196,12 +199,11 @@ flowchart TD
     M -- No --> O{WS_SERVER\nfeature?}
     N --> O
     O -- Yes --> P[esp3dWsServerDataService.begin]
-    O -- No --> Q{PSRAM_FEATURE?}
-    P --> Q
-    Q -- Yes --> R[webUiPsramCache.rebuild]
-    Q -- No --> S([_started = true, return true])
-    R --> S
+    O -- No --> S([_started = true, return true])
+    P --> S
 ```
+
+The PSRAM cache is rebuilt **before** `httpd_start()` and handler registration: no request can be served yet, so `tryServe()` cannot walk the entry list while `rebuild()` changes it. The rebuild only needs the flash filesystem; it is done even if the server then fails to start (the cache is simply ready for the next `begin()`).
 
 ### Shutdown (`end()`)
 
@@ -255,7 +257,7 @@ Three levels are defined in `esp3d_authentication_types.h`:
 
 ```mermaid
 flowchart TD
-    A([getAuthenticationLevel called]) --> B{"POST args present?\nSUBMIT + USER + PASSWORD"}
+    A([getAuthenticationLevel called]) --> B{POST args present?\nSUBMIT + USER + PASSWORD}
     B -- Found and SUBMIT=YES --> C{USER == admin?}
     C -- Yes and password OK --> ADMIN([admin])
     C -- No: user and password OK --> USER([user])
@@ -328,7 +330,7 @@ flowchart TD
 | `wrong_size` | Uploaded size mismatch |
 | `update_failed` | OTA `esp_ota_end` or validation failed |
 
-Errors are broadcast as `ERROR:<code>:<message>\n` over the WebUI WebSocket via `pushError()`, which calls `esp3dWsWebUiService.BroadcastTxt()`.
+Errors are sent as `ERROR:<code>:<message>\n` over the WebUI WebSocket via `pushError()`, which calls `esp3dWsWebUiService.pushText()`: like the stream output, each recipient's session is checked before it receives the text (see [websocket_server.md](websocket_server.md)).
 
 ### Static Upload Contexts
 
@@ -362,7 +364,7 @@ flowchart TD
     EXISTS -- .gz exists --> GZ[Open .gz file\nContent-Encoding: gzip]
     EXISTS -- plain only --> PLAIN[Open plain file]
     BR & GZ & PLAIN --> MIME[Set Content-Type\nfrom file extension]
-    MIME --> STREAM["fread loop in STREAM_CHUNK_SIZE pieces\nhttpd_resp_send_chunk\n+ taskYIELD between chunks"]
+    MIME --> STREAM[fread loop in STREAM_CHUNK_SIZE pieces\nhttpd_resp_send_chunk\n+ taskYIELD between chunks]
     STREAM --> DONE([Send terminating null chunk])
     GUARD -->|destructor| REL[globalFs.releaseFS]
 ```
@@ -419,14 +421,34 @@ sequenceDiagram
     HS->>CACHE: tryServe(path, req)
     CACHE->>CACHE: Search _entries (.gz preferred over plain)
     alt Cache hit
-        CACHE->>HS: sendBufferChunked from SPIRAM
+        CACHE->>HS: httpd_resp_send from SPIRAM
         CACHE-->>HS: return true
     else Cache miss
         CACHE-->>HS: return false - caller falls back to flash
     end
 ```
 
-`rebuild()` is called once after a successful `begin()` and should be called again after any flash write that modifies cached content (e.g., a WebUI OTA update).
+A cache hit is sent in one shot with `httpd_resp_send()`, which sets `Content-Length` from the buffer size. It does not use `sendBufferChunked()`: chunk framing and a `Content-Length` header in the same response are illegal (RFC 9112).
+
+### Thread Safety
+
+The cache is shared by the httpd task and the tasks that write to the flash filesystem, so its entry list is protected by a `pthread_mutex_t` (initialized in the constructor, at static-init time, before `app_main()`):
+
+- `tryServe()` looks the entry up under the lock, increments its `in_use` counter and copies the data pointer and size, then **releases the lock before the network send**. After the send it takes the lock again, finds the entry by its data pointer and decrements `in_use`.
+- `rebuild()`, `_clear()` and `invalidate()` free a buffer only when `in_use == 0`. An entry that is being sent is only detached (`removed = true`, path cleared); `tryServe()` frees the buffer when its send ends. `_purgeDetached()` then erases entries whose buffer was released.
+- `entryCount()` / `totalBytes()` read without the lock (telemetry only).
+
+### Keeping the Cache Fresh
+
+| Trigger | Call |
+|---------|------|
+| `begin()` | `rebuild()` (before `httpd_start()`) |
+| Upload to flash (`/files` POST, `upload_end`) | `rebuild()` |
+| WebDAV PUT, DELETE, MKCOL, MOVE, COPY on flash (success) | `rebuild()` |
+| WebSocket file upload end (`esp3d_ws_data_service.cpp`) | `invalidate(full_path)` |
+| `preferences.json` written or created by `ESP3DJsonSettings` | `invalidate("<mount>/preferences.json")` |
+
+`invalidate(path)` drops one entry, using the same path convention as `tryServe()` (for example `/fs/preferences.json`). It is a safe no-op when the path is not cached or the cache is empty (feature off, no PSRAM), and can be called from any task.
 
 ---
 
@@ -487,6 +509,19 @@ Implemented across `handlers/webdav/`. Guarded by `ESP3D_WEBDAV_SERVICES_FEATURE
 | `LOCK` | `webdav_lock_handler` | Advisory lock (stub for clients that require it) |
 | `UNLOCK` | `webdav_unlock_handler` | Release an advisory lock |
 
+### Protocol Hardening (a14)
+
+| Handler | Behavior |
+|---------|----------|
+| `GET` | No manual `Content-Length`: the file is streamed with `httpd_resp_send_chunk()`, so the httpd frames the response as `Transfer-Encoding: chunked`. Both headers together are illegal (RFC 9112) and strict WebDAV clients truncate or reject the file. |
+| `HEAD` | Success: `httpd_resp_send(req, NULL, file_size)`, so the httpd emits `Content-Length` with an empty body (RFC 9110). Errors are sent with an empty message, since a HEAD response must not carry a body. |
+| `PUT` | `Content-Length` is parsed with `strtoull()` and fully validated (not `atoi()`, which accepts garbage and overflows above `INT_MAX`). A missing or invalid value is answered with **411 Length Required** instead of silently creating an empty file. The body is not drained; the WebDAV headers carry `Connection: close`, so the socket closes after the response. |
+| `COPY` | Refused with **403** when source and destination are the same path (with `Overwrite: T` the destination opened `w` would truncate the source being read). Free space is checked on the **destination** volume, which can be the other filesystem (flash vs SD). |
+| `MOVE` | Refused with **403** when source and destination are the same path (the overwrite step would delete the source before the rename). |
+| `PROPFIND` | The request path goes through the shared `esp3d_webdav_vfs_path_from_req_uri()` helper, like the other handlers: it decodes the URI and rejects path traversal (`..`, backslash) by returning an empty path, answered with 400. |
+
+Same-path checks use `strcasecmp()`, because FAT is case-insensitive. `http_send_response()` now knows status 411.
+
 ### PROPFIND Depth Handling
 
 `Depth: 1` on a directory emits one `<D:response>` XML element per direct child, obtained via `globalFs.readdir()`. Infinity depth or any value other than `0` / `1` is capped to `1`. Each element carries `getlastmodified`, `creationdate`, `resourcetype`, `getcontentlength` (files only), and `displayname`.
@@ -506,14 +541,14 @@ sequenceDiagram
     HS->>HS: webdavActive() check
     HS->>HS: getAuthenticationLevel check
     HS->>HS: _clearPayload (discard PROPFIND XML body)
-    HS->>HS: Parse Depth header, cap infinity to 1
-    HS->>GFS: accessFS('/themes/')
+    HS->>HS: Parse Depth header, cap infinity → 1
+    HS->>GFS: accessFS("/themes/")
     GFS-->>HS: true
-    HS->>GFS: stat('/themes/')
+    HS->>GFS: stat("/themes/")
     GFS-->>HS: entry_stat (directory)
     HS->>Client: 207 Multi-Status + XML header
     HS->>Client: response element for /themes/ itself
-    HS->>GFS: opendir('/themes/')
+    HS->>GFS: opendir("/themes/")
     loop Each directory entry
         HS->>GFS: stat(entry)
         GFS-->>HS: entry_stat
@@ -636,10 +671,10 @@ sequenceDiagram
     HS->>HS: Parse query string (path, action, filename)
     HS->>FS: accessFS()
     FS-->>HS: true
-    HS->>FS: remove('/old.gcode')
+    HS->>FS: remove("/old.gcode")
     FS-->>HS: true
     HS->>FS: getSpaceInfo() → total, used
-    HS->>FS: opendir('/')
+    HS->>FS: opendir("/")
     loop Each directory entry
         HS->>FS: stat(entry)
         HS->>httpd: sendStringChunk(JSON fragment)
@@ -720,7 +755,7 @@ Both constraints are enforced at compile time with `#error` directives.
 | [settings.md](settings.md) | NVS-backed port numbers, enable flags, and runtime toggles (WebDAV, WS) |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [webdav](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/webdav.md)
 - [compression-support](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/compression-support.md)

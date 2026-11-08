@@ -120,6 +120,7 @@ graph TD
 | `4mb_serial_fluidnc` | 4 MB | Serial | FluidNC | — | — | — |
 | `4mb_serial_grbl` | 4 MB | Serial | GRBL | — | — | — |
 | `4mb_wifi_grblhal` | 4 MB | WiFi + Serial | grblHAL | ✓ | ✓ | — |
+| `4mb_serial_marlin` | 4 MB | Serial | Marlin (a14 groundwork, SD + Factory) | — | — | — |
 | `factory_4mb` *(special)* | 4 MB | — | Factory App | — | — | — |
 
 > **Note:** `SOCKET_CLIENT_SERVICE=ON` dedicates the WiFi radio to the CNC TCP link. `WEBUI_SERVER` and `WS_SERVER_SERVICE` are intentionally OFF — `cmake/sanity_check.cmake` enforces this when `SOCKET_CLIENT_SERVICE` is ON.
@@ -165,6 +166,13 @@ The final list is appended to the `idf.py` command line so later `-D` entries ov
 ---
 
 ## 4. Build Pipeline
+
+**a14 build changes:**
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure. `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `4mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+
 
 ### 4.1 `build_variant()` — Full Build
 
@@ -356,6 +364,7 @@ Generates the cmake argument list for a variant. Starts from `DEFAULT_OFF_CMAKE_
 | `4mb_serial_fluidnc` | `REPO_ROOT` | `build/esp32_3248s035r_4mb_serial_fluidnc` |
 | `4mb_serial_grbl` | `REPO_ROOT` | `build/esp32_3248s035r_4mb_serial_grbl` |
 | `4mb_wifi_grblhal` | `REPO_ROOT` | `build/esp32_3248s035r_4mb_wifi_grblhal` |
+| `4mb_serial_marlin` | `REPO_ROOT` | `build/esp32_3248s035r_4mb_serial_marlin` |
 
 All regular variants share: `ESP32_3248S035R=ON`, `MEMORY_4_MB=ON`, `TFT_UI_SERVICE=ON`, `TFT_TOUCH_SERVICE=ON`, `SD_CARD_SERVICE=ON`, `UPDATE_SERVICE=ON`, `FACTORY_SERVICE=ON`.
 

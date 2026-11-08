@@ -68,7 +68,7 @@ create()
   ├── reset transition state  (ESP3D_TRANSITION_RESET)
   ├── build item list
   ├── new ListMenuScreen(...)  [std::nothrow + try/catch]
-  ├── ui_manager.registerScreen(...)
+  ├── ui_manager.registerScreen(type, screen, prepareForDestruction)
   ├── lv_obj_add_event_cb(..., LV_EVENT_DELETE, onScreenDestroy)
   └── move_to_index(initial_selection)
 
@@ -95,7 +95,7 @@ transition_timer_cb()
 
 | Function | Role |
 |---|---|
-| `create()` | Builds item list, creates `ListMenuScreen`, registers with `UIManager`, attaches `LV_EVENT_DELETE` callback |
+| `create()` | Builds item list, creates `ListMenuScreen`, registers with `UIManager` (with its `prepareForDestruction`, so a global overlay such as the critical alert can tear the screen down, see [ui_core.md](ui_core.md)), attaches `LV_EVENT_DELETE` callback |
 | `onScreenDestroy()` | LVGL delete callback: triggers `prepareForDestruction()` if not yet done, then unregisters and frees the `ListMenuScreen` |
 | `prepareForDestruction()` | Idempotent (via `ESP3D_PREPARE_DESTRUCTION_GUARD`): calls `screen->prepareForDestruction()` to cancel pending LVGL timers and callbacks |
 | `cleanup_timer_cb()` | Fires after button release; calls `prepareForDestruction()`, then schedules `transition_timer_cb` |
@@ -236,7 +236,7 @@ onTimeoutItemClick(item)
 
 **Compile guard:** `(ESP3D_BT_SERIAL_FEATURE || ESP3D_BT_BLE_FEATURE) || ESP3D_WIFI_FEATURE || ESP3D_UART_EXT_FEATURE`
 
-**Purpose:** Lets the user select the active CNC communication output client. Depending on which clients are involved, the change either applies live or requires a board restart.
+**Purpose:** Lets the user select the CNC communication output client. Since a14 **every** change is saved to NVS and applied by a board restart, on every build.
 
 #### Available Clients (by Feature Flag)
 
@@ -249,27 +249,34 @@ onTimeoutItemClick(item)
 | `websocket_client` | `ESP3D_WS_CLIENT_SERVICE_FEATURE` | `ESP3DLabel::wifi_websocket` |
 | `uart_ext` | `ESP3D_UART_EXT_FEATURE` | `ESP3DLabel::external_module` |
 
+#### Row Indicators
+
+The running client (`esp3dCommands.getOutputClient()`) and the saved one (`esp3d_output_client` in NVS) can differ until the next boot, so each row shows one of three states:
+
+| Indicator | Meaning |
+|---|---|
+| `LV_SYMBOL_OK` (success color) | Running and saved: active and persistent |
+| `->` (success color) | Running, but another client is saved for the next boot |
+| `LV_SYMBOL_WARNING` (warning color) | Saved for the next boot, not running yet |
+
+Before a14 the saved client showed a check mark at once, which suggested the switch had already happened (field report 2026-10-14).
+
 #### Decision Flow on Selection
 
 ```
 onOutputItemClick(item)
-  ├── [same as current?] → beep, return
+  ├── [item == running client?]      → beep, return
+  ├── [item == client saved in NVS?] → beep, showRestartConfirmation(), return
   ├── writeByte(esp3d_output_client, new_client)
   ├── writeByte(esp3d_radio_mode, derived_radio_mode)
-  └── [involves BT or UART_EXT?]
-        ├── YES → show_confirmation() via message_box_screen
-        │           ├── [confirmed] → show_information("Board will restart...")
-        │           │                  → esp_restart() after 2 s
-        │           └── [cancelled] → return to settings
-        └── NO  → apply live:
-                    ├── setOutputClient(new_client)
-                    ├── [IP client?] → writeByte(esp3d_socket_client_on, 1)
-                    │                  setModeAsync(wifi_sta)
-                    └── [serial?]   → disconnect active IP client
-                                      writeByte(esp3d_socket_client_on, 0)
-                                      setModeAsync(off)
-                    └── navigate back to settings
+  ├── refresh the visible rows
+  └── showRestartConfirmation()
+        ├── [confirmed] → show_information("Board will restart...")
+        │                  → esp_restart() after 2 s
+        └── [cancelled] → stay; the row shows the warning icon
 ```
+
+Clicking a row that is already saved for the next boot offers the restart again, so the user can still trigger it after cancelling.
 
 #### NVS Fields Written
 
@@ -277,13 +284,12 @@ onOutputItemClick(item)
 |---|---|---|
 | `esp3d_output_client` | `uint8_t` | The selected `ESP3DClientType` |
 | `esp3d_radio_mode` | `uint8_t` | Derived from client type: `off`, `wifi_sta`, `bluetooth_serial`, `bluetooth_ble` |
-| `esp3d_socket_client_on` | `uint8_t` | `1` when switching to an IP client, `0` otherwise |
 
 #### Behaviour Notes
 
 - Both `esp3d_output_client` and `esp3d_radio_mode` are written atomically so they remain consistent across reboots.
-- BT changes require a hardware restart because the radio stack cannot be switched at runtime.
-- UART Ext changes also require a restart because the active client is chosen at boot time.
+- Every change needs a restart. The former live switch between serial and WiFi was removed: `setOutputClient()` changed the routing at once while `setModeAsync()` took seconds to connect, and bytes in flight on the old channel were cut in the middle of a G-code line (field report 2026-10-14). BT and UART Ext always needed a restart (radio stack, boot-time client selection). The old live-apply branch is still in the source but unreachable (`constexpr bool needs_restart = true`).
+- `esp3d_radio_mode` is derived from the client: `bluetooth_serial` / `bluetooth_ble` for BT, `wifi_sta` for socket and WebSocket clients, `off` otherwise. In debug builds that log over the network (`ESP3D_LOG_BACKEND` 3 = telnet or 4 = WebSocket) the current radio mode is kept for serial / UART Ext, so the logs stay reachable.
 - The `prepareForDestruction` function pointer is passed to `message_box_screen` so the current screen is properly torn down before the dialog appears.
 - **Navigation:** Back → `ESP3DScreenType::settings`
 
@@ -340,6 +346,42 @@ onRefreshButtonRelease()
 
 ---
 
+### `range_editor_screen`
+
+**Files:** `main/display/screens/range_editor_screen.cpp`, `main/display/screens/range_editor_screen.h` (new in a14)
+
+**Purpose:** Generic editor for a bounded integer value (for example 0–100). An arc shows the value in its range, with the title above and, in the center, an optional description of the current value and the value itself. It is not a `ListMenuScreen`.
+
+#### Controls
+
+| Input | Action |
+|---|---|
+| Encoder rotation | Value − / + one `step` per detent |
+| Buttons 0 / 2 (left / right) | `-` / `+`, or `Set` / `Back` |
+| Button 1 (middle) | Switches buttons 0 / 2 between the two modes (opens in `-` / `+` mode) |
+| Touch | The arc can be dragged |
+
+#### `RangeEditorScreenData`
+
+| Field | Role |
+|---|---|
+| `title`, `unit` | Shown above the arc / appended to the value (for example `%`). The title is copied into `rangeEditorScreen::shared_title`, because `translate()` returns a shared buffer |
+| `min_value`, `max_value`, `step`, `value` | Range, change per detent or press, initial value (clamped) |
+| `describe(value, user_data)` | Optional text for the current value |
+| `on_change(value, user_data)` | Optional live preview on each change (for example brightness) |
+| `on_set(value, user_data)` | Called on Set with the final value: save it here |
+| `on_back(initial_value, user_data)` | Optional, called on Back (for example revert a preview) |
+| `return_screen` | Screen opened after Set or Back |
+| `prepare_current_screen_destruction` | Caller cleanup, run in a 0 ms timer before the editor is created |
+
+#### Lifecycle
+
+Same pattern as `inputScreen` / `messageBoxScreen` ([screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md), Pattern 3): the caller calls `rangeEditorScreen::create(data)` directly from its click handler (no `ESP3D_TRANSITION_START`). The caller cleanup runs in a 0 ms timer, then the editor is created in a deferred timer. Set and Back return to `return_screen` with the standard `ESP3D_TRANSITION_START` flow. The arc uses `applyRangeArcStyle()` ([ui_core.md](ui_core.md)).
+
+Current caller: `settings_list_screen` → `onWheelSensitivityClick()` (`ESP3D_HARDWARE_ENCODER_FEATURE`), which edits `esp3d_jog_wheel_sensitivity` (0 = classic jog, 1–100 = proportional, see [handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)).
+
+---
+
 ## Caller Reference
 
 The table below summarises where each screen is opened from and which function triggers the transition.
@@ -351,8 +393,9 @@ The table below summarises where each screen is opened from and which function t
 | `languages_screen` | `settings_screen` | Language menu entry callback |
 | `polling_screen` | `settings_list_screen` | `onPollingClick()` |
 | `screen_timeout_screen` | `settings_list_screen` | `onScreenTimeoutClick()` |
+| `range_editor_screen` | `settings_list_screen` | `onWheelSensitivityClick()` (direct `create()`, see above) |
 
-All callers use the `ESP3D_TRANSITION_START` macro, which saves the current scroll position (`last_selected_index`), prepares the calling screen for destruction, and schedules the target screen creation via `transition_timer_cb`.
+All callers of the list screens use the `ESP3D_TRANSITION_START` macro, which saves the current scroll position (`last_selected_index`), prepares the calling screen for destruction, and schedules the target screen creation via `transition_timer_cb`.
 
 ---
 

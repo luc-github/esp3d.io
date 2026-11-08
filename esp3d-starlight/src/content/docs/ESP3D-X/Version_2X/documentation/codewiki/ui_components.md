@@ -286,7 +286,7 @@ typedef struct {
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idle: "showMenu()"
+    [*] --> Idle: showMenu()
     Idle --> Pressed: on_press callback
     Pressed --> Released: on_release callback
     Released --> Idle
@@ -302,6 +302,12 @@ stateDiagram-v2
 |---|---|
 | `ESP3D_MENU_SELECTION (0)` | Encoder rotates the selection between sections |
 | Other index | Encoder sends value-edit events via `on_encoder_event` callback |
+
+**Center disk = OK (a14):** the center disk (`data_.center_disk`) is clickable. A tap presses and releases the currently selected section, exactly like the OK button (`onCenterDiskEvent()` → `simulate_click()` / `releaseSection()`). The release always goes to the section that was pressed, even if the selection changed meanwhile. A tap is ignored, and the disk's pressed state removed, when no section is selected or the action is not allowed. Only the disk is clickable, not the center ring, so the touch-only drag handle's band stays free.
+
+**Pressed feedback (a14):** while a section is pressed (touch on its icon, on the center disk, or the OK button), `setPressedFeedback()` darkens the selection sector (`inner_arc`) and the center disk by 30 % towards black (`CIRCULAR_MENU_PRESSED_DARKEN`). The darker color is computed at press time from the current fill and set as an `LV_STATE_PRESSED` local style, so it works with every theme and with per-section colors. LVGL color filters cannot be used: `LV_USE_COLOR_FILTER` is 0 in every board's `lv_conf.h` (see [ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md)).
+
+**Selection geometry (a14):** the selected-section fill leaves the same gap on both sides (outer border, center ring), equal to the ring / center disk gap, so the three gaps are identical by construction (this replaces the per-resolution `ESP3D_CIRCULAR_MENU_ARC_WIDTH_TRIM` tuning). A second glow arc (`data_.inner_glow`) is drawn over the center ring and mirrors the outer glow (angles, opacity, color) through `syncInnerGlow()`, so the selected section is framed on both edges.
 
 **Touch-only drag handle (no hardware encoder):** When `ESP3D_HARDWARE_ENCODER_FEATURE` is not defined, a drag handle is rendered near the centre of the ring. In selection mode the handle tracks the absolute finger angle and directly selects whichever section's arc slice contains that angle (`getSectionAtAngle()`). In value-edit submode it falls back to relative delta stepping via `processEncoderStep()`.
 
@@ -388,18 +394,25 @@ typedef void (*panel_callback_t)(
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Unfocused: "addItem()"
-    Unfocused --> Focused: "navigateToNextItem()\nor setFocusedItem()"
+    [*] --> Unfocused: addItem()
+    Unfocused --> Focused: navigateToNextItem()\nor setFocusedItem()
     note right of Focused: ON_FOCUS callback fired
-    Focused --> Active: "enableEncoderFor(EDITING_MODE)\nor activateItem()"
+    Focused --> Active: enableEncoderFor(EDITING_MODE)\nor activateItem()
     note right of Active: ON_ACTIVE callback fired
-    Active --> Active: "processEncoderStep() cycles value"
+    Active --> Active: processEncoderStep() cycles value
     note right of Active: ON_CHANGE callback per step
     Active --> Focused: enableEncoderFor(NAVIGATION_MODE)
     note right of Focused: ON_STANDBY callback fired
     Focused --> Disabled: disableItem(true)
     Disabled --> Unfocused: disableItem(false)
 ```
+
+**a14 changes:**
+
+- `setFocusedItem(item_id, silent = false)`: `silent = true` skips the focus-change beep. Screens use it when they restore the focus at creation, after `addItem()` auto-focused the first item (jog screen, probe screens).
+- The last rendered focus and mode (`last_rendered_focus_id_`, `last_rendered_mode_`) are per-instance members. They used to be function-level `static` values shared by every panel; since item ids restart at 0 in each panel, the first focus render of a new panel could be skipped.
+- Re-enabling an item re-applies its current style (default, focused or active). Disabling had forced the label to the disabled color, and nothing restored it until the focus changed.
+- If the focus is lost (for example every item was disabled at once), navigation falls back to the first enabled item, so the encoder recovers instead of going dead.
 
 ---
 
@@ -485,6 +498,8 @@ struct KeyboardConfig {
 | `NumericFloatNeg` | 4 | 0–9, `.`, `-`, backspace, cursor arrows |
 | `NumericListFloat` | 4 | 0–9, `.`, `;` list separator, backspace, cursor arrows |
 | `NumericListInt` | 4 | 0–9, `;` list separator, backspace, cursor arrows |
+
+**mm/in toggle key (a14):** `enable_unit_toggle(keyboard, inch, cb, user_data)` switches a list keyboard (`NumericListFloat` or `NumericListInt` only) to a layout with a `mm` / `in` key next to backspace. The key label is the unit to switch to (the edited unit is in the title). Pressing it swaps the label, then calls `cb(inch, user_data)`, which swaps the textarea content; the key never inserts text. The key is a system button. After `lv_buttonmatrix_set_ctrl_map()` the system buttons are marked again, because the call resets the per-button flags. Used by `input_screen` for the jog step / feedrate lists per unit ([jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md)).
 | `AlphanumericABC` | 5 | A–Z uppercase + `[abc]` + `[1#]` toggles |
 | `Alphanumericabc` | 5 | a–z lowercase + `[ABC]` + `[1#]` toggles |
 | `AlphanumericNum` | 5 | 0–9 + symbols + return-to-letter toggle (remembers last letter mode) |
@@ -514,7 +529,7 @@ stateDiagram-v2
 | Class | Background | Text colour | When applied |
 |---|---|---|---|
 | Normal character | `ESP3D_SCREEN_BACKGROUND_COLOR` (dark) | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (light) | Default state |
-| System button | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (light) | `ESP3D_SCREEN_BACKGROUND_COLOR` (dark) | Backspace, arrows, `ABC`, `abc`, `1#`, space, `;` |
+| System button | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (light) | `ESP3D_SCREEN_BACKGROUND_COLOR` (dark) | Backspace, arrows, `ABC`, `abc`, `1#`, space, `;`, `mm`, `in` |
 | Pressed (any) | `ESP3D_ACCENT_SELECT_COLOR` | Light | `LV_STATE_PRESSED` |
 
 **Numeric input validation (`validate_numeric_input`) — rules applied in order after each keystroke:**

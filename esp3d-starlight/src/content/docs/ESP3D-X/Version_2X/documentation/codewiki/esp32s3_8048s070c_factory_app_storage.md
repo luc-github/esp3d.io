@@ -172,14 +172,14 @@ sequenceDiagram
     else first mount
         SD->>SPIDRV: spi_bus_initialize(SPI2_HOST, bus_cfg)
         SPIDRV-->>SD: ESP_OK
-        SD->>VFS: esp_vfs_fat_sdspi_mount('/sdcard', ...)
+        SD->>VFS: esp_vfs_fat_sdspi_mount("/sdcard", ...)
         VFS->>CARD: SPI init + CMD0/CMD8/ACMD41 sequence
         CARD-->>VFS: Card ready
         VFS-->>SD: ESP_OK + sdmmc_card_t*
         SD-->>MAIN: ESP_OK
     end
 
-    MAIN->>VFS: fopen('/sdcard/esp3dfw.bin', 'rb')
+    MAIN->>VFS: fopen("/sdcard/esp3dfw.bin", "rb")
     VFS-->>MAIN: FILE*
 
     loop Read 1 KB chunks
@@ -193,7 +193,7 @@ sequenceDiagram
 
     MAIN->>VFS: fclose(fw_file)
     MAIN->>SD: sdcard_unmount()
-    SD->>VFS: esp_vfs_fat_sdcard_unmount('/sdcard', card)
+    SD->>VFS: esp_vfs_fat_sdcard_unmount("/sdcard", card)
     VFS-->>SD: done
     SD->>SD: card = NULL
     Note over SD: SPI bus kept alive (spi_bus_inited=true)
@@ -208,14 +208,14 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Uninitialized : Power on / reset
 
-    Uninitialized --> BusReady : "spi_bus_initialize() OK\n(spi_bus_inited = true)"
-    Uninitialized --> Uninitialized : "spi_bus_initialize() FAIL\n(returns error to caller)"
+    Uninitialized --> BusReady : spi_bus_initialize() OK\n(spi_bus_inited = true)
+    Uninitialized --> Uninitialized : spi_bus_initialize() FAIL\n(returns error to caller)
 
-    BusReady --> Mounted : "esp_vfs_fat_sdspi_mount() OK\n(card != NULL)"
+    BusReady --> Mounted : esp_vfs_fat_sdspi_mount() OK\n(card != NULL)
     BusReady --> BusReady : mount FAIL\n(card stays NULL, returns error)
 
-    Mounted --> Mounted : "sdcard_mount() called again\n(idempotent, returns ESP_OK)"
-    Mounted --> BusReady : "sdcard_unmount()\n(card = NULL, bus stays alive)"
+    Mounted --> Mounted : sdcard_mount() called again\n(idempotent, returns ESP_OK)
+    Mounted --> BusReady : sdcard_unmount()\n(card = NULL, bus stays alive)
 
     note right of BusReady
         SPI bus initialized but

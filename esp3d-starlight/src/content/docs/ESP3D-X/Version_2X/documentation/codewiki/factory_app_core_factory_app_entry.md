@@ -288,9 +288,9 @@ flowchart TD
     SNAP -- No --> ENC
     SC --> ENC
 
-    ENC["encoder_read()\nnon-blocking"] --> ENC_UP{"enc > 0?"}
+    ENC["encoder_read()\nnon-blocking"] --> ENC_UP{enc > 0?}
     ENC_UP -- Yes --> MU["menu_move(-1)  scroll up"]
-    ENC_UP -- No --> ENC_DN{"enc < 0?"}
+    ENC_UP -- No --> ENC_DN{enc < 0?}
     ENC_DN -- Yes --> MD["menu_move(+1)  scroll down"]
     ENC_DN -- No --> BTN
     MU --> BTN

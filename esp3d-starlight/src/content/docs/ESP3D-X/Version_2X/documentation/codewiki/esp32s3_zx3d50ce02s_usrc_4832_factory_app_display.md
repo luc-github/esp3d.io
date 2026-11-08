@@ -404,7 +404,7 @@ sequenceDiagram
     participant FILE as Snapshot file (SD card)
     participant HW   as ST7796 display
 
-    MAIN->>GFX: gfx_snapshot_begin('/sdcard/snap_001.raw')
+    MAIN->>GFX: gfx_snapshot_begin("/sdcard/snap_001.raw")
     GFX->>FILE: fopen(), write 8-byte header
     GFX->>FILE: zero-fill 307 200 bytes
     Note over GFX: s_snap_file != NULL

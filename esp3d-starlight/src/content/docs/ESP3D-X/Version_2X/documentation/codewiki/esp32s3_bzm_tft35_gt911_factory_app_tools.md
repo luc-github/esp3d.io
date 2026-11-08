@@ -77,7 +77,7 @@ graph TD
 
     DISP -- "saves snap*.raw\nto SD card" --> STORE
     STORE -- "snap*.raw files\ncopied to PC" --> S2P
-    S2P -- "outputs PNG" --> HOST_PNG["(PNG images)"]
+    S2P -- "outputs PNG" --> HOST_PNG[(PNG images)]
 ```
 
 ### Component relationships

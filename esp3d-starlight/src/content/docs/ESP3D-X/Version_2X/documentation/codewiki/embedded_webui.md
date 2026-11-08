@@ -133,6 +133,6 @@ Development: `npm run dev` runs webpack-dev-server plus the express mock backend
 - [docs/embedded README](https://github.com/luc-github/ESP3D-X/blob/main/docs/embedded/README.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [compression-support](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/compression-support.md)

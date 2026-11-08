@@ -344,26 +344,24 @@ cd tools/ui_studio && python app.py
 
 | Module | Content |
 |---|---|
-| [Board_Support_Packages](Board_Support_Packages.md) | The 16 supported boards: BSP, factory apps, bootloaders, build scripts |
+| [Board_Support_Packages](Board_Support_Packages.md) | The 18 supported boards: BSP, factory apps, bootloaders, build scripts |
 | [Hardware_Peripheral_Drivers](Hardware_Peripheral_Drivers.md) | Display drivers (SPI/I80/RGB), touch, physical inputs, buses, buzzer |
-| [Core_Platform_&_Infrastructure](Core_Platform_and_Infrastructure.md) | Entry point, esp3d_core, [ESPxxx] commands, observable values, logging, translations |
+| [Core_Platform_&_Infrastructure](Core_Platform_and_Infrastructure.md) | Entry point, esp3d_core, [ESPxxx] commands, observable values, logs, translations |
 | [UI_Framework_&_Screens](UI_Framework_and_Screens.md) | LVGL framework, reusable components, generic and CNC screens (FluidNC/grbl/grblHAL) |
 | [CNC_Firmware_Integration](CNC_Firmware_Integration.md) | G-code host, streaming, FluidNC / grbl / grblHAL protocol parsers |
 | [Communication_Transports](Communication_Transports.md) | UART, Bluetooth SPP/BLE, USB OTG, TCP sockets, WebSocket client |
 | [Network_&_Web_Services](Network_and_Web_Services.md) | WiFi, HTTP/WebUI server, WebSocket server, mDNS, SSDP, authentication |
-| [Storage_&_Configuration](Storage_and_Configuration.md) | File systems (flash/SD), update service, INI configuration file |
+| [Storage_&_Configuration](Storage_and_Configuration.md) | File systems (flash/SD), update service, INI config file |
 | [Build_&_Development_Tools](Build_and_Development_Tools.md) | Build scripts, firmware simulator, UI Studio, communication clients |
 | [embedded_webui](embedded_webui.md) | Minimal embedded web page (terminal, files, update) served from flash |
-| [logging_backends](logging_backends.md) | Logging backends (serial monitor, SD, network) |
+| [logging_backends](logging_backends.md) | Backends de journalisation (seriemoniteur, SD, reseau) |
 
 ---
 
-## Additional modules
+## Related modules
 
 - [logging_backends](logging_backends.md)
 
-
----
 
 ## Developer Guides (tutorials)
 
@@ -371,12 +369,12 @@ Practical guides to **extend** the firmware (extracted from the DeepWiki analysi
 
 - [guide_development](guide_development.md) — overview of the guides
 - [guide_build_system](guide_build_system.md) — build system and feature flags
-- [guide_adding_screens](guide_adding_screens.md) — adding a screen
-- [guide_adding_settings](guide_adding_settings.md) — adding a persistent setting
-- [guide_adding_realtime_values](guide_adding_realtime_values.md) — adding a real-time value
-- [guide_extending_gcode](guide_extending_gcode.md) — extending G-code support
-- [guide_translations](guide_translations.md) — working with translations
-- [guide_custom_ui_components](guide_custom_ui_components.md) — creating a UI component
+- [guide_adding_screens](guide_adding_screens.md) — add a screen
+- [guide_adding_settings](guide_adding_settings.md) — add a persistent setting
+- [guide_adding_realtime_values](guide_adding_realtime_values.md) — add a real-time value
+- [guide_extending_gcode](guide_extending_gcode.md) — extend G-code support
+- [guide_translations](guide_translations.md) — work with translations
+- [guide_custom_ui_components](guide_custom_ui_components.md) — create a UI component
 - [guide_debugging](guide_debugging.md) — debugging and testing
 
 Additional references:
@@ -390,8 +388,5 @@ Additional references:
 - [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md)
 - [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)
 - [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
-
-
-## User documentation (repository)
-
 - [user_documentation](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/user_doc/user_documentation.md)
+

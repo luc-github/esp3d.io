@@ -138,7 +138,7 @@ sequenceDiagram
     participant APP as app_main
 
     FW->>FW: Backup otadata → 0xB000
-    FW->>BL: esp_ota_set_boot_partition('factory')
+    FW->>BL: esp_ota_set_boot_partition("factory")
     FW->>FW: esp_restart()
     BL->>APP: Boot factory partition
 
@@ -348,7 +348,7 @@ sequenceDiagram
     snap->>snap: 50ms debounce
     snap->>SD: sdcard_mount()
     snap->>snap: snap_find_next_number()
-    snap->>gfx: gfx_snapshot_begin('/sdcard/snap001.raw')
+    snap->>gfx: gfx_snapshot_begin("/sdcard/snap001.raw")
     gfx->>SD: Write header: [width:u32][height:u32]
     gfx->>SD: Pre-fill SCREEN_W×SCREEN_H×2 bytes with 0x00
     snap->>draw: draw_menu() OR draw_flashing_screen()+draw_progress()

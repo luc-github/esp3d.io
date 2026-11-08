@@ -4,9 +4,9 @@ title: "pibot_pendant_v1_0 (hub)"
 
 # pibot_pendant_v1_0 (hub)
 
-Page-hub de la carte **pibot_pendant_v1_0** : BSP, factory app et scripts de build.
+Hub page of the **pibot_pendant_v1_0** board: BSP, factory app and build scripts.
 
-## Documents du module
+## Module documents
 
 - [pibot_pendant_v1_0_bootloader](pibot_pendant_v1_0_bootloader.md)
 - [pibot_pendant_v1_0_bsp](pibot_pendant_v1_0_bsp.md)
@@ -19,7 +19,7 @@ Page-hub de la carte **pibot_pendant_v1_0** : BSP, factory app et scripts de bui
 - [pibot_pendant_v1_0_factory_app_tools](pibot_pendant_v1_0_factory_app_tools.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [pibot-cnc-pendant-hardware-documentation.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/hardware/pibot-cnc-pendant-hardware-documentation.md)
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

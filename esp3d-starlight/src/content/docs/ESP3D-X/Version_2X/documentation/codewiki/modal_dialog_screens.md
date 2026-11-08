@@ -193,27 +193,45 @@ void show_pin_input(ESP3DScreenType return_to,
 ```
 
 **`InputScreenData` defaults** — `min_value = 0.0f`, `max_value = FLT_MAX`, `decimal_places = 0`,
-`max_length = 32`, `allow_leading_zeros = false`, `allow_empty = false`.
+`max_length = 32`, `allow_leading_zeros = false`, `allow_empty = false`, `unit_sections = false`.
+
+### Unit Sections (a14)
+
+For list keyboards (`NumericListFloat`, `NumericListInt`) a stored value can hold one list per unit, `"mm;…;in;…"` ([jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md), parsing in `esp3d_unit_sections.h`):
+
+| Field | Role |
+|---|---|
+| `unit_sections` | Enables the mode; `default_value` may hold `mm;…;in;…`; `unit` is then ignored |
+| `unit_inch` | Section shown first (`true` = in) |
+| `unit_mm` / `unit_in` | Unit shown in the title while editing each section (default `mm` / `in`) |
+
+- At creation `parseUnitSections()` splits the value; a legacy untagged list applies to both units and is edited in the section shown first.
+- The keyboard gets the mm/in toggle key (`customKeyboard::enable_unit_toggle()`, see [ui_components.md](ui_components.md)). `on_unit_toggle()` keeps the edited text in its section, shows the other one and updates the title `"<title> (<unit>)"` (`apply_title_text()`).
+- On OK, `finalize_unit_sections()` validates each non-empty section as a numeric list, recomposes the list with `composeUnitSections()`, then checks emptiness and `max_length`; `on_ok` receives the full `mm;…;in;…` string. String operations are protected by `try` / `catch`.
 
 ### Validation Logic
 
 ```mermaid
 flowchart TD
-    A([OK button released]) --> B{Numeric type?}
+    A([OK button released]) --> US{unit_sections?}
+    US -- Yes --> USF[finalize_unit_sections\nvalidate each section, recompose]
+    USF -- valid --> OK
+    USF -- invalid --> ERR
+    US -- No --> B{Numeric type?}
     B -- Yes --> C[finalize_numeric_input\nnormalise edge cases]
     B -- No --> D
     C --> D[update_input_buffer from textarea]
     D --> E{PIN mode?\nallow_leading_zeros}
     E -- Yes --> F{length == 0?}
     F -- allow_empty=true --> OK([Call on_ok callback])
-    F -- No --> G{"length > max_length?"}
+    F -- No --> G{length > max_length?}
     G -- No --> OK
     G -- Yes --> ERR([Error beep\nno transition])
     E -- No --> H{length == 0?}
     H -- allow_empty=true --> OK
     H -- No --> I{KeyboardType?}
-    I -- NumericListFloat --> J["validate semicolon list\nfloat values > 0"]
-    I -- NumericListInt --> K["validate semicolon list\nint values > 0"]
+    I -- NumericListFloat --> J[validate semicolon list\nfloat values > 0]
+    I -- NumericListInt --> K[validate semicolon list\nint values > 0]
     I -- Numeric --> L[strtof parse\nrange check\ndecimal places check]
     I -- Alphanumeric --> M[length check only]
     J & K & L & M --> N{custom_validator?}
@@ -310,6 +328,8 @@ void show_error(ESP3DScreenType return_to, const char* title, const char* conten
 Both screens implement an identical timer-based lifecycle to ensure safe LVGL object management.
 LVGL's single-threaded constraint means that no LVGL object may be destroyed from inside an event
 callback; all transitions must be deferred via timers.
+
+Both `inputScreen::create()` and `messageBoxScreen::create()` call `ui_manager.beginScreenTransition()` (a14): the caller screen is replaced through deferred timers, and the global signal tells code outside the screen flow (the critical alert) to wait. The message box registers with `registerScreen(message_box, screen, prepareForDestruction)`. The critical alert itself opens a message box on top of any screen, using the destructor the active screen registered ([firmware_status.md](firmware_status.md#critical-alert-criticalalert)).
 
 ### Creation Timer Chain (with caller cleanup)
 

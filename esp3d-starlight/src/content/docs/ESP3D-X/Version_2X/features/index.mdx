@@ -49,6 +49,7 @@ Available with FluidNC, grblHAL or grbl targets:
 ## Network & Web Services
 
 * **WiFi** — Station and Access Point modes, static IP or DHCP (on-screen scan 🖥️)
+* **WiFi setup fallback** — if the station connection fails at boot, a setup access point starts ([ESP104](/esp3d-x/version_2x/documentation/commands/esp104/)); optionally the device reconnects by itself once the router is back ([ESP109](/esp3d-x/version_2x/documentation/commands/esp109/))
 * **Embedded WebUI** — monolithic gzipped web interface served from flash, works offline on LAN
 * **HTTP server** — REST-style endpoints for commands, files, config and update
 * **WebSocket server** — `/ws` terminal endpoint (WebUI) and `/wsdata` binary endpoint (V1 protocol for tools)
@@ -98,6 +99,7 @@ Available with FluidNC, grblHAL or grbl targets:
 * **Lua 5.4 interpreter** — run scripts on-device with machine messaging and GPIO access
 * **Autostart script** — launch a Lua script automatically at boot
 * **[ESPxxx] commands** — full command set over any transport (serial, BT, USB, TCP, WebSocket, HTTP)
+* **Native USB command port** — on ESP32-S2/S3 boards without a USB-UART chip, a computer sends commands and G-code over the native USB port (USB CDC, [ESP935](/esp3d-x/version_2x/documentation/commands/esp935/)) 🚧
 
 ## Notifications
 

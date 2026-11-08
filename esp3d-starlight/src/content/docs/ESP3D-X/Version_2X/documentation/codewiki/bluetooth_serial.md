@@ -200,14 +200,14 @@ The client tracks the link through four states. Transitions are driven by SPP an
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DISCONNECTED : "begin() / end()"
+    [*] --> DISCONNECTED : begin() / end()
 
-    DISCONNECTED --> CONNECTING : "connect() called\naddress valid in NVS"
+    DISCONNECTED --> CONNECTING : connect() called\naddress valid in NVS
 
     CONNECTING --> STABILIZING : ESP_SPP_OPEN_EVT success\nhandle = valid
     CONNECTING --> DISCONNECTED : ESP_SPP_OPEN_EVT failure\nor ESP_SPP_CLOSE_EVT while CONNECTING\n(stale bond cleared)
 
-    STABILIZING --> CONNECTED : "CONNECTION_STABILIZATION_DELAY_MS elapsed (500 ms)\ncanSendData() triggers sendInitCommand()"
+    STABILIZING --> CONNECTED : CONNECTION_STABILIZATION_DELAY_MS elapsed (500 ms)\ncanSendData() triggers sendInitCommand()
     STABILIZING --> DISCONNECTED : ESP_SPP_CLOSE_EVT
 
     CONNECTED --> DISCONNECTED : ESP_SPP_CLOSE_EVT\nor ESP_SPP_WRITE_EVT failure (no connection)\nor Auth failure (ESP_BT_GAP_AUTH_CMPL_EVT)
@@ -293,6 +293,16 @@ sequenceDiagram
 
 ---
 
+### a14 Transport Changes (shared with the other clients)
+
+- **Own answers sent at once.** A command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) runs in the task that also drains this client's TX queue, so its long answer, queued line after line, overflowed the TX size limit and was cut. Received messages now go through `processRxMsg()` (instead of `esp3dCommands.process()`), and `process()` first calls `sendOwnAnswer()`: an answer produced in that context is written at once (after the queued messages, order kept). Logs and messages from other tasks keep the queued path. The transport write is factored into `writeTxMsg()`, shared by the `handle()` TX drain and this direct path.
+- **Low-memory admission.** Each received line first goes through `rxAdmit()`; a refused line is dropped on purpose (reported as handled, no error log). Allocation failures in the RX path call `esp3d_rx_line_lost()`.
+- **Lost TX lines.** A write error (or a full TX queue) calls `esp3d_tx_line_lost()`: on the CNC link the `ok` of that line will never come (S21), so the gcode host resets its flow and stops the streams.
+
+See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets", and [esp3d_core.md](esp3d_core.md) (low-memory admission guard).
+
+---
+
 ## Initialization Sequence
 
 ```mermaid
@@ -352,15 +362,15 @@ flowchart TD
     F -- No --> Z
     F -- Yes --> G{_reconnect_active?}
 
-    G -- No --> H["Init: attempts=0<br/>delay=5000 ms<br/>record timestamp"]
-    H --> I{"attempts less than 5<br/>AND delay elapsed?"}
+    G -- No --> H[Init: attempts=0<br/>delay=5000 ms<br/>record timestamp]
+    H --> I{attempts less than 5<br/>AND delay elapsed?}
     G -- Yes --> I
 
     I -- No --> Z
     I -- Yes --> J["connect()<br/>attempts++<br/>delay times 2"]
-    J --> K{"attempts >= 5?"}
+    J --> K{attempts >= 5?}
     K -- No --> Z
-    K -- Yes --> L["Reset counters<br/>autoconnect = false<br/>connection_status = '?'"]
+    K -- Yes --> L[Reset counters<br/>autoconnect = false<br/>connection_status = '?']
     L --> Z
 ```
 
@@ -430,7 +440,7 @@ sequenceDiagram
     GAP->>NVS: readString(esp3d_btserial_pin)
     alt PIN empty or unset
         NVS-->>GAP: empty string
-        GAP->>GAP: default to '1234'
+        GAP->>GAP: default to "1234"
     else PIN configured
         NVS-->>GAP: configured PIN string
     end
@@ -440,7 +450,7 @@ sequenceDiagram
     alt success
         GAP->>GAP: log authentication success
     else failure
-        GAP->>GAP: _auth_failed_ = true<br/>_autoconnect = false<br/>connection_status = 'A'
+        GAP->>GAP: _auth_failed_ = true<br/>_autoconnect = false<br/>connection_status = "A"
         GAP->>GAP: setConnectionState(DISCONNECTED)
     end
 ```

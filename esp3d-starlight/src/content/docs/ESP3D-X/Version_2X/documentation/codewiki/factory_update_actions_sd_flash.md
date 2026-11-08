@@ -142,12 +142,12 @@ sequenceDiagram
     participant DISP as Display (visual_feedback)
     participant SNAP as Snapshot (ENABLE_SNAPSHOT)
 
-    M->>U: action_sd_update('app0')
+    M->>U: action_sd_update("app0")
     U->>OTA: esp_partition_find_first(APP, label)
     OTA-->>U: update_part
     U->>SD: sdcard_mount()
     SD-->>U: ESP_OK
-    U->>SD: fopen('/sdcard/esp3dfw.bin')
+    U->>SD: fopen("/sdcard/esp3dfw.bin")
     SD-->>U: fw_file
     U->>SD: fseek/ftell - get fw_size
     U->>DISP: draw_flashing_screen()
@@ -166,7 +166,7 @@ sequenceDiagram
     U->>SD: fclose(fw_file)
     U->>OTA: esp_ota_end(ota_handle)
     U->>OTA: esp_ota_set_boot_partition(update_part)
-    U->>DISP: draw_result(true, 'Success! Rebooting...')
+    U->>DISP: draw_result(true, "Success! Rebooting...")
     U->>SNAP: snapshot_check()
     U->>SD: rename esp3dfw.bin → esp3dfw.ok
     U->>SD: sdcard_unmount()
@@ -183,7 +183,7 @@ flowchart TD
     C -- No --> ERR2[show_status\nNo SD card!]
     C -- Yes --> D{fopen esp3dfw.bin OK?}
     D -- No --> ERR3[show_status\nNo esp3dfw.bin on SD!]
-    D -- Yes --> E{"0 < fw_size ≤ part size?"}
+    D -- Yes --> E{0 < fw_size ≤ part size?}
     E -- No --> ERR4[show_status\nInvalid firmware size!]
     E -- Yes --> F{esp_ota_begin OK?}
     F -- No --> ERR5[show_status\nOTA begin failed!]
@@ -226,11 +226,11 @@ sequenceDiagram
     participant SNAP as Snapshot (ENABLE_SNAPSHOT)
 
     M->>U: action_sd_update_res()
-    U->>PART: esp_partition_find_first(DATA, 'ui_resources')
+    U->>PART: esp_partition_find_first(DATA, "ui_resources")
     PART-->>U: res_part
     U->>SD: sdcard_mount()
     SD-->>U: ESP_OK
-    U->>SD: fopen('/sdcard/ui_resources.bin')
+    U->>SD: fopen("/sdcard/ui_resources.bin")
     SD-->>U: res_file
     U->>SD: fread(bin_hdr, 16) - read build header
     Note over U: Validate 'ESP3' magic + log variant string<br/>(warning only, does not abort on mismatch)
@@ -248,7 +248,7 @@ sequenceDiagram
     end
 
     U->>SD: fclose(res_file)
-    U->>DISP: draw_result(ok, 'Done! Rebooting...')
+    U->>DISP: draw_result(ok, "Done! Rebooting...")
     U->>SNAP: snapshot_check()
     U->>SD: rename ui_resources.bin → ui_resources.ok
     U->>SD: sdcard_unmount()

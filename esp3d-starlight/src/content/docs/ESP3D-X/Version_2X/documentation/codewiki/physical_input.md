@@ -128,7 +128,7 @@ typedef struct {
 
 **Files:** `phy_encoder_config.h`, `phy_encoder.h`, `phy_encoder.c`
 
-Implements hardware-accelerated quadrature decoding using the ESP-IDF **PCNT (Pulse Counter)** peripheral. Two PCNT channels decode both edges of both phase signals (**4× resolution**). Watch points fire ISR callbacks when the counter reaches configured limits, ensuring fast rotation is never silently dropped.
+Implements hardware-accelerated quadrature decoding using the ESP-IDF **PCNT (Pulse Counter)** peripheral. Two PCNT channels decode both edges of both phase signals (**4× resolution**). Since a14 the counter is read as an absolute position by a 10 ms sampling timer (see below), so fast rotation is never dropped.
 
 #### Configuration Structure
 
@@ -150,30 +150,30 @@ typedef struct {
 |---|---|
 | `pin_a` / `pin_b` | Phase A and B GPIO connections (quadrature signal pair) |
 | `steps_per_rev` | Used by higher layers to convert raw clicks → revolutions |
-| `pcnt_high_limit` / `pcnt_low_limit` | ISR watch points; PCNT counter auto-clears at these limits to prevent wrapping |
+| `pcnt_high_limit` / `pcnt_low_limit` | Hardware counter limits; at a wrap the driver accumulator (`accum_count`) adds the limit, so the reported position stays absolute |
 | `pcnt_glitch_ns` | Hardware debounce; default 500 ns balances noise rejection vs. sensitivity |
+
+#### Sampling Model (a14)
+
+The driver was rewritten for the handwheel jog ([handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)):
+
+- **Absolute position, never cleared.** The PCNT unit is created with `accum_count`: the driver adds the high / low limit to an internal accumulator when the hardware counter wraps, so `pcnt_unit_get_count()` returns an absolute position and the counter never has to be cleared (clearing lost the pulses arriving in between). The watch points at the limits are only there so `accum_count` sees the wraps; the former ISR + FreeRTOS queue is gone.
+- **Sampled every 10 ms by an `esp_timer`** (`SAMPLE_PERIOD_US`), independently of the LVGL loop, which can be 100–300 ms late while a screen redraws. The timer converts pulses to detents (`PULSES_PER_DETENT` = 4, 4× decoding) with a floor division rounded to the nearest detent, so a ±1 pulse jitter at rest never flips the count.
+- **Speed** = detent count over a sliding window of 10 samples (100 ms), in detents per second.
+- Values written by the timer are 32-bit aligned (atomic on Xtensa) and read by the other tasks without a lock.
 
 #### API
 
 | Function | Description |
 |---|---|
-| `phy_encoder_configure(const phy_encoder_config_t *)` | Initialize PCNT unit, both channels, watch points, ISR queue |
-| `phy_encoder_read(int32_t *steps)` | Return delta clicks since last read; clears internal PCNT counter |
-| `phy_encoder_get_total_steps(int32_t *total_steps)` | Return total accumulated steps since initialization |
-| `phy_encoder_reset_steps(void)` | Zero the total step accumulator |
+| `phy_encoder_configure(const phy_encoder_config_t *)` | Initialize the PCNT unit (both channels, `accum_count`, limit watch points), reset positions and speed window, start the sampling timer |
+| `phy_encoder_read(int32_t *steps)` | Detents since the previous call (current absolute position − position returned by the previous call): nothing is lost between calls. Used by the LVGL input device |
+| `phy_encoder_get_total_steps(int32_t *total_steps)` | Absolute detent position since initialization (never cleared) |
+| `phy_encoder_get_read_position(int32_t *position)` | Absolute position as of the last `phy_encoder_read()` call (a14) |
+| `phy_encoder_get_speed(uint32_t *speed)` | Rotation speed in detents/s over the 100 ms window (a14) |
+| `phy_encoder_reset_steps(void)` | Discard the detents not yet returned by `phy_encoder_read()`; the absolute position is kept (other consumers track it) |
 | `phy_encoder_get_config(phy_encoder_config_t *)` | Copy current configuration out |
-| `phy_encoder_deinit(void)` | Stop, disable, and delete PCNT unit; free FreeRTOS queue |
-
-#### Internal PCNT ISR Callback
-
-```c
-// ISR context — sends the watch-point value to the FreeRTOS queue
-static bool encoder_pcnt_on_reach(pcnt_unit_handle_t unit,
-                                  const pcnt_watch_event_data_t *edata,
-                                  void *user_ctx);
-```
-
-Runs in **ISR context**. Pushes the watch-point value to `encoder_queue` via `xQueueSendFromISR`. The main `phy_encoder_read()` drains the queue: if a limit event is found, it resets the PCNT counter and clears `accumulated_pulses`.
+| `phy_encoder_deinit(void)` | Stop the sampling timer first, then stop, disable and delete the PCNT unit |
 
 #### 4× Quadrature Decoding — Channel Configuration
 
@@ -189,14 +189,14 @@ graph LR
         B2["Falling edge → −1\nwhen pin_a = HIGH"]
         B3["INVERSE action\nwhen pin_a = LOW"]
     end
-    formula["4 PCNT counts = 1 logical click\nclicks = accumulated_pulses / 4"]
+    formula["4 PCNT counts = 1 logical click\ndetents = pulses_to_detents(absolute count)"]
 ```
 
-Every edge on either channel contributes to the count. `phy_encoder_read()` converts raw PCNT units to logical clicks:
+Every edge on either channel contributes to the count. The 10 ms sampling timer converts the absolute PCNT count to detents (`pulses_to_detents()`: 4 pulses per detent, rounded to the nearest detent), and `phy_encoder_read()` returns the difference with the position it returned last time:
 
 ```c
-int32_t new_clicks = accumulated_pulses / 4;
-int32_t clicks     = new_clicks - encoder_steps; // delta since last read
+*steps        = position - read_position;  // detents since the last read
+read_position = position;
 ```
 
 ---
@@ -414,7 +414,7 @@ flowchart TD
     F -->|Yes| G["phy_buttons_configure()"]
     F -->|No| H
     G --> H{"ESP3D_HARDWARE_ENCODER_FEATURE?"}
-    H -->|Yes| I["phy_encoder_configure()\nPCNT unit + ISR queue"]
+    H -->|Yes| I["phy_encoder_configure()\nPCNT unit + 10 ms sampling timer"]
     H -->|No| J
     I --> J{"ESP3D_HARDWARE_SWITCH_FEATURE?"}
     J -->|Yes| K["phy_switch_configure()"]

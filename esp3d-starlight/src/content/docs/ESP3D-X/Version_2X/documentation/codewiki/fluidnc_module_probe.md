@@ -51,10 +51,10 @@ graph TD
     subgraph "GCode Output (ESP3DGCodeHandler)"
         G1["? (realtime)"]
         G2["G91 G38.2 axis travel F feed"]
-        G3["G91 G1 axis retract F200"]
+        G3["G91 G1 axis retract F feed"]
         G4["G91 G38.2 axis travel F feed_half"]
-        G5["G10 L20 P0 axis offset"]
-        G6["! Feed Hold (realtime)"]
+        G5["G10 L20 P0 axis offset\n+ restore work unit / distance mode"]
+        G6["! Feed Hold (realtime)\n+ requestResetBeforeResume()"]
     end
 
     CREATE --> GS
@@ -127,14 +127,16 @@ graph LR
 
 ### `ProbeAxisValues`
 
-Holds the four user-configurable probe parameters **per axis**. Values are stored in a `std::map<uint32_t, ProbeAxisValues>` keyed by real axis index (0=X … 5=C) and are **preserved across axis selections** — user edits survive switching axes within the screen session.
+Holds the four user-configurable probe parameters **per axis**. Since a14 they are **stored in NVS** (settings `esp3d_<axis>_probe_params`, edited from this screen only) as `"offset;max_travel;retract;feed_rate"`. Linear axes hold one section per work unit (`mm;…;in;…`, selected by G20/G21 without conversion, see [inch_mm_units_reference.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/inch_mm_units_reference.md)); rotary axes (degrees) a plain list. `probe_axis_values_map` (keyed by real axis index 0=X … 5=C) caches the values of the unit they were loaded for, with a per-axis loaded unit (-1 = not loaded, 0 = mm, 1 = inch); they are reloaded when the probe unit changes. An edit is written into the section of the active unit, the other section is kept. A malformed stored list falls back to the setting default.
 
-| Field | Type | Default (X/Y) | Default (Z) | Default (A/B/C) | Description |
-|---|---|---|---|---|---|
-| `offset` | `float` (mm) | 0.0 | 10.0 | 0.0 | Work-coordinate offset applied via `G10 L20` after probing |
-| `max_travel` | `float` (mm) | 30.0 | −50.0 | 360.0 | Maximum probe travel; negative = probe toward machine origin |
-| `retract` | `float` (mm) | 5.0 | 3.0 | 10.0 | Retract distance after first contact (always positive) |
-| `feed_rate` | `float` (mm/min) | 300.0 | 200.0 | 100.0 | Fast-seek feed rate; precise-feed uses half this value |
+| Field | Default X/Y (mm / in) | Default Z (mm / in) | Default A/B/C (°) | Description |
+|---|---|---|---|---|
+| `offset` | 0 / 0 | 10 / 0.4 | 0 | Work-coordinate offset applied via `G10 L20` after probing |
+| `max_travel` | 30 / 1.2 | −50 / −2 | 360 | Maximum probe travel; negative = probe toward machine origin |
+| `retract` | 5 / 0.2 | 3 / 0.12 | 10 | Retract distance after first contact (always positive) |
+| `feed_rate` | 300 / 12 | 200 / 8 | 100 | Seek and retract feed rate; the precise feed uses half this value |
+
+**Probe unit (a14):** the unit of a linear axis is the work unit G20/G21, or the report unit (`$13` / `report_inches`) when `esp3d_jog_position_unit` ("Commands in position unit") is on, read at each screen creation; rotary axes are never in inches. Values are shown and sent with up to 4 decimals (trailing zeros removed): one decimal used to round them (a 15.05 mm plate became `Z15.1`, 0.59 in became `Z0.6`). The feed rate is an integer in mm/min and has 1 decimal in in/min.
 
 ### `ProbeResult` (public)
 
@@ -156,14 +158,14 @@ Internal state machine enum controlling which GCode commands are sent and which 
 | State | Description |
 |---|---|
 | `IDLE` | Ready, awaiting user action |
-| `PRE_CHECK` | Status query sent (`?`), waiting for machine Idle confirmation |
+| `PRE_CHECK` | Machine already Idle: start at once (the value is read directly, since ESP3DValues only notifies on change); otherwise `?` is sent and the screen waits for Idle. A stable non-Idle state that never becomes Idle on its own (Hold, Alarm, Door, error) refuses the start and reports it; transient states (Run, Jog, Home) wait |
 | `SEEK` | Fast G38.2 probe in progress, waiting for `[PRB:...]` |
 | `RETRACT` | Retract `G1` in progress, waiting for Idle |
 | `FEED` | Slow precise G38.2 in progress, waiting for `[PRB:...]` |
 | `APPLY_OFFSET` | `G10 L20` in progress, waiting for Idle |
 | `SUCCESS` | Sequence complete, offset applied |
 | `FAILED` | Any step produced an error, alarm, or no contact |
-| `CANCELLED` | User pressed STOP, feed-hold sent |
+| `CANCELLED` | User pressed STOP: feed hold sent and the next resume armed as a soft reset |
 
 ---
 
@@ -176,10 +178,10 @@ stateDiagram-v2
     IDLE --> PRE_CHECK : User presses PLAY
 
     PRE_CHECK --> SEEK : firmware_status IDLE\nsend G91 G38.2 F_feed
-    PRE_CHECK --> FAILED : firmware_status ALARM or error
+    PRE_CHECK --> FAILED : firmware_status ALARM or error\nor stable Hold / Door at start
     PRE_CHECK --> PRE_CHECK : firmware_status RUN\nwaiting
 
-    SEEK --> RETRACT : probe_status contact 1\nsend G91 G1 F200
+    SEEK --> RETRACT : probe_status contact 1\nsend G91 G1 F feed_rate
     SEEK --> FAILED : probe_status contact 0\nno contact detected
     SEEK --> FAILED : firmware_status ALARM or error
 
@@ -190,7 +192,7 @@ stateDiagram-v2
     FEED --> FAILED : probe_status contact 0
     FEED --> FAILED : firmware_status ALARM or error
 
-    APPLY_OFFSET --> SUCCESS : firmware_status IDLE\noffset applied
+    APPLY_OFFSET --> SUCCESS : firmware_status IDLE\noffset applied, modes restored
     APPLY_OFFSET --> FAILED : firmware_status ALARM or error
 
     SUCCESS --> IDLE : User presses PLAY again
@@ -203,7 +205,9 @@ stateDiagram-v2
     APPLY_OFFSET --> CANCELLED : User presses STOP\nsend feed-hold
 ```
 
-> **Timeout safety**: A one-shot LVGL timer is started at `startProbeSequence()`. Its duration is: `clamp((|max_travel| / feed_rate) × 60 × 1.5 + 5, 10, 120) seconds`. On expiry, feed-hold (`!`) is sent and the state transitions to `FAILED`.
+> **Timeout safety**: A one-shot LVGL timer is started at `startProbeSequence()` and covers the **whole** sequence: SEEK = `|max_travel|` at `feed_rate`, RETRACT = `retract` at `feed_rate`, FEED = `|max_travel|` at `feed_rate / 2`. Its duration is `clamp(sum of step times (min) × 60 × 1.5 + 5, 10, 300) seconds` (the limit was 120 s, too short with the half-speed pass on long travels). On expiry, feed-hold (`!`) is sent and the state transitions to `FAILED`.
+
+> **STOP (a14):** the feed hold is followed by `esp3dGcodeHandler.requestResetBeforeResume()`: resuming would restart the cancelled probe move, so the next `~` becomes a host purge + soft reset (see [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14)). The hold keeps the machine, and the CANCELLED / FAILED report, in place until the user acts. Pressing STOP again in CANCELLED sends nothing (no second `!`). Error values are matched case-insensitively (`ERROR:<code>`, `ERROR:<msg>` or a raw `Error:` line).
 
 ---
 
@@ -211,12 +215,14 @@ stateDiagram-v2
 
 | Probe Step | GCode Sent | Notes |
 |---|---|---|
-| `PRE_CHECK` | `?` (realtime) | Confirms machine is Idle before starting |
-| `SEEK` | `G91 G38.2 {Axis}{max_travel} F{feed_rate}` | Fast probe pass; `max_travel` may be negative (e.g., Z down) |
-| `RETRACT` | `G91 G1 {Axis}{±retract} F200` | Retract in opposite direction of `max_travel` sign |
+| `PRE_CHECK` | `?` (realtime), only if not already Idle | Confirms machine is Idle before starting |
+| `SEEK` | `G91 [unit] G38.2 {Axis}{max_travel} F{feed_rate}` | Fast probe pass; `max_travel` may be negative (e.g., Z down) |
+| `RETRACT` | `G91 [unit] G1 {Axis}{±retract} F{feed_rate}` | Retract in opposite direction of `max_travel` sign, at the user feed rate (a fixed `F200` meant 200 in/min in G20) |
 | `FEED` | `G91 G38.2 {Axis}{max_travel} F{feed_rate/2}` | Slow precise probe |
-| `APPLY_OFFSET` | `G10 L20 P0 {Axis}{offset}` | Set work-coordinate zero at probed position + offset |
+| `APPLY_OFFSET` | `G10 L20 P0 {Axis}{offset}`, then the restore line | Set work-coordinate zero at probed position + offset; then restore the work unit and distance mode read from `[GC:]` at start |
 | STOP / Timeout | `!` (realtime Feed Hold) | Sent on user cancel or safety timeout |
+
+**Modal words (`prepareProbeModalState()`, a14):** every probe line is G91 and carries a unit word (`G20` / `G21`) when the probe unit is not the work unit (report unit with `esp3d_jog_position_unit`, or a rotary axis in G20). Both are modal, so the last line of a successful sequence restores the distance mode and the work unit read from `[GC:]`. Nothing is restored after a failure (alarm) or a STOP (hold, then reset on resume): the reset restores the controller's default modes, and a queued line would be refused in alarm. With an unknown parser state (no `[GC:]` yet) nothing is restored.
 
 The axis letter is resolved from `ESP3DValuesIndex::axis_names` to correctly honor grblHAL `$376` UVW naming (e.g., `U`, `V`, `W` instead of `A`, `B`, `C`). FluidNC falls back to `XYZABC` when the field is absent.
 
@@ -388,9 +394,12 @@ sequenceDiagram
 - **Axis letter resolution at call time**: `getAxisLetter()` reads `ESP3DValuesIndex::axis_names` on each call (not cached) to correctly reflect grblHAL `$376` UVW naming throughout the session without requiring a re-render on setting changes.
 - **Focus persistence through InputEditor round-trip**: `saved_focus_item_id` stores the item being edited before navigating to `input_screen`. On screen re-creation (return from InputEditor), `panel_component->setFocusedItem(saved_focus_item_id)` restores the visual highlight immediately.
 - **Dual-callback state machine**: `firmware_status` drives phase transitions (detecting Idle between steps), while `probe_status` confirms or denies physical contact within SEEK and FEED phases. Both callbacks are required; neither alone is sufficient to advance the sequence correctly.
+- **Positions on axis change (a14)**: ESP3DValues only notifies on change, so a machine at rest never refreshes them; the screen reads the current values of the new axis instead of keeping the previous axis or `0000.000`.
+- **Position button badges (a14)**: the unit of the reported positions (`mm` / `in`, `position_unit.h`) top right, and the active WCS (the one `G10 L20 P0` overwrites) bottom right, refreshed on each opening (on grbl / grblHAL the parser state is only queried at connection; `$G` is re-sent unless not connected).
+- **Opened from the tool change screen (a14)**: the probe is set to Z and the status line tells the user what to do instead of `Idle` (nothing moves until Play).
 - **Lock visual feedback**: when `UIManager::getLockState()` is `true`, all interactive elements (parameter buttons, position labels, panel items) receive `LV_OPA_30` and `LV_STATE_DISABLED`. The `VirtualButtonsComponent` re-renders with lock-aware styles. Locking is triggered by either the hardware switch position 3 (≤ 3-axis mode) or a non-connected transport (`server_status != "C"`).
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [probe_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/probe_screen.md)

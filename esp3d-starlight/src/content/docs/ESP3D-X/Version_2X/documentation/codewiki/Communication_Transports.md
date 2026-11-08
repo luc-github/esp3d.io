@@ -8,7 +8,7 @@ title: "Communication Transports Module"
 
 The `Communication_Transports` module (`main/modules/`) provides all CNC controller link implementations for the pendant firmware. It abstracts the physical and network medium through a common `ESP3DClient` base class, presenting a uniform priority-aware message queue interface to the GCode host and command dispatcher regardless of which transport is active.
 
-Each transport is **independent and mutually exclusive** at build time: exactly one CNC-link transport is compiled in per firmware image. The module covers six transport options:
+Each transport is **independent and mutually exclusive** at build time: exactly one CNC-link transport is compiled in per firmware image. The module covers these transport options:
 
 | Transport | Sub-path | Physical medium | Build flag |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Each transport is **independent and mutually exclusive** at build time: exactly 
 | Bluetooth SPP | `bt_serial/` | Classic Bluetooth | `ESP3D_BT_SERIAL_FEATURE` |
 | Bluetooth BLE | `bt_ble/` | BLE GATT | `ESP3D_BT_BLE_FEATURE` |
 | USB Serial (OTG) | `usb_serial/` | USB Host (VCP) | `ESP3D_USB_SERIAL_FEATURE` |
+| USB CDC device (a14) | `usb_cdc_device/` | Native USB device (TinyUSB, CDC #0) | `ESP3D_USB_CDC_DEVICE_FEATURE` |
 | Socket Client (TCP) | `socket_client/` | WiFi TCP | `SOCKET_CLIENT_SERVICE` |
 | Socket Server (TCP) | `socket_server/` | WiFi TCP | `SOCKET_SERVER_SERVICE` |
 | WebSocket Client | `websocket_client/` | WiFi WS/WSS | `ESP3D_WS_CLIENT_SERVICE_FEATURE` |
@@ -163,7 +164,7 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> U : not started
-    U --> T : "begin() / connect() called"
+    U --> T : begin() / connect() called
     T --> C : firmware identified\n(init command response received)
     T --> QM : connection failed / timeout
     C --> QM : link lost / inactivity timeout
@@ -172,10 +173,10 @@ stateDiagram-v2
     QM --> [*] : end() called
     C --> [*] : end() called
 
-    note right of T : connection_status = "T"
-    note right of C : connection_status = "C"
-    note right of QM : connection_status = "?"
-    note right of A : connection_status = "A"
+    note right of T : connection_status = 'T'
+    note right of C : connection_status = 'C'
+    note right of QM : connection_status = '?'
+    note right of A : connection_status = 'A'
 ```
 
 ### Build-Time Mutual Exclusions
@@ -186,6 +187,7 @@ graph LR
     BTS["BT Serial SPP"]
     BLE["BT BLE GATT"]
     USB["USB Serial"]
+    CDC["USB CDC device"]
     SOCLIENT["Socket Client\n(WiFi CNC)"]
     SOSERVER["Socket Server\n(WiFi listen)"]
     WSC["WebSocket Client\n(WiFi WS CNC)"]
@@ -196,6 +198,7 @@ graph LR
     SOCLIENT -- "same CNC-over-WiFi role" --- SOSERVER
     SOCLIENT -- "same CNC-over-WiFi role" --- WSC
     SOSERVER -- "same WiFi CNC role" --- WSC
+    USB -- "one OTG controller\n(host vs device)" --- CDC
 ```
 
 > Exclusions are enforced at build time by `cmake/sanity_check.cmake`. See `docs/features/feature_resource_matrix.md` for the full compatibility matrix.
@@ -240,6 +243,22 @@ Key files:
 - `hardware/drivers_usb_otg/usb_serial/usb_serial.cpp` — PHY init, task, VCP registration
 - `main/modules/usb_serial/esp3d_usb_serial_client.h` — `ESP3DUsbSerialClient` class
 - `main/modules/usb_serial/esp3d_usb_serial_client.cpp` — connection task + callbacks
+
+### `ESP3DUsbCdcDeviceClient` — `main/modules/usb_cdc_device/` + `hardware/drivers_usb_device/usb_cdc_device/` (a14)
+
+Client on CDC #0 of the TinyUSB dual CDC driver (CDC #1 carries the logs, see [logging_backends.md](logging_backends.md)). The board is the USB **device** here; with USB Serial it is the host. Two roles, depending on the selected output client:
+
+| Role | When | Behaviour |
+|---|---|---|
+| Command channel (default) | Output client is not `usb_cdc_device` | A PC terminal sends ESP3D commands and G-code, gets the direct answers and a monitoring copy of the `all_clients` broadcasts while it holds the port open (DTR). Same model as the telnet `socket_server` client. Enabled with `[ESP935]` (ENABLE / DISABLE at next boot, CLOSE until boot or ENABLE) |
+| CNC link | `[ESP950]USB-CDC` (output client `usb_cdc_device`) | The USB host is the machine side; same contract as the `usb_serial` client: init command (`$I…`) once per connection, ping / inactivity cycle, connection status, every G-code line queued (no observer drop). Started by `ESP3DXStream` whatever `[ESP935]` says. The host must assert DTR |
+
+- `isConnected()`: enumerated, not suspended and DTR asserted; `canSendData()` = started and connected.
+- Own FreeRTOS task (`readData()`: session tracking, waits up to 10 ms for data); static line assembly buffer (`ESP3D_USB_CDC_DEVICE_RX_BUFFER_SIZE`, 512 on the 1.47" boards), no allocation in the RX path; driver overruns are reported.
+- Authentication (when serial authentication is not disabled): `pwd=` handling per line through `esp3dCommands.checkCommandChannelLine()`; `logout()` for `[ESP500]LOGOUT`.
+- Build rules (`cmake/sanity_check.cmake`): ESP32-S2 / S3 only; the board must opt in (`BOARD_USB_CDC_DEVICE_SUPPORTED`, USB connector on native GPIO19/20 with those pins free); exclusive with `USB_SERIAL_SERVICE` (host and device share one OTG controller). Today only the two 1.47" boards opt in (`sdkconfig.usb_cdc_device`).
+
+Driver: see [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md), "Native USB Device".
 
 ### `ESP3DSocketClient` — `main/modules/socket_client/`
 
@@ -299,11 +318,11 @@ Key files:
 | `main/modules/values/esp3d_values.h` | `ESP3DValues` — `connection_status` / `server_status` observables |
 | `cmake/sanity_check.cmake` | Build-time mutual exclusion enforcement |
 
-## Modules complementaires
+## Related modules
 
 - [rendering](rendering.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)

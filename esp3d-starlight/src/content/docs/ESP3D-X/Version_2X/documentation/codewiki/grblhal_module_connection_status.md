@@ -206,12 +206,12 @@ stateDiagram-v2
     Valid --> Updating : ESP3DValues callback fires
     Updating --> Valid : icon / spinner refreshed
 
-    Valid --> PendingDestroy : "host screen calls prepareForDestruction()"
+    Valid --> PendingDestroy : host screen calls prepareForDestruction()
     PendingDestroy --> PendingDestroy : incoming callbacks silently dropped\nis_prepared_for_destruction_ = true
 
-    Valid --> Destroyed : "~ConnectionStatusComponent()"
-    PendingDestroy --> Destroyed : "~ConnectionStatusComponent()"
-    Invalid --> Destroyed : "~ConnectionStatusComponent()"
+    Valid --> Destroyed : ~ConnectionStatusComponent()
+    PendingDestroy --> Destroyed : ~ConnectionStatusComponent()
+    Invalid --> Destroyed : ~ConnectionStatusComponent()
     Destroyed --> [*]
 ```
 
@@ -338,6 +338,14 @@ static void onScreenDestroy(lv_event_t *e) {
 ```
 
 > **Memory note:** Use `new (std::nothrow)` and always check `isValid()`. The embedded heap can be very small (< 1 KB largest free block under load). Never throw inside an LVGL event or screen callback — an uncaught exception resets the board. See [`esp32_memory_constraints`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
+
+---
+
+## a14 Changes
+
+- **No exceptions from the constructor.** Callers use `new (std::nothrow)` and check `isValid()`; an exception would reach `std::terminate`. On a failure the constructor returns early and rolls back what it already did (component registration in `ui_manager`, value subscriptions), and `is_valid_` is only set once construction fully succeeded. The destructor then skips `prepareForDestruction()` for a partially constructed component.
+- **`updateThemeColor()`** re-applies every theme-dependent color: press circle border (`ESP3D_ACCENT_SELECT_COLOR`), spinner arc (`ESP3D_ACCENT_ACTIVE_COLOR`) and the state recolor, recomputed from the cached transport / server characters (`compute_display_state()`). The settings screen calls it on a live theme preview and when a theme is applied.
+- The radio layers write `connection_status` / `server_status` only when the radio is the CNC link (`ESP3DNetwork::radioIsCncLink()`, see [network.md](network.md)), so with a serial CNC link and WiFi for remote access the icon follows the CNC transport only.
 
 ---
 

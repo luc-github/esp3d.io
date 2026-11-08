@@ -100,7 +100,7 @@ sequenceDiagram
 
     MainFW->>ESP444: [ESP444]FACTORY command
     ESP444->>ESP444: Write otadata backup to 0xB000
-    ESP444->>Boot: esp_ota_set_boot_partition('factory')
+    ESP444->>Boot: esp_ota_set_boot_partition("factory")
     ESP444->>Boot: esp_restart()
     Boot->>Recovery: Boot factory partition
     Recovery->>Recovery: factory_log_silence_sd_stack()
@@ -166,7 +166,7 @@ The recovery app restores this backup **at startup**, before any user interactio
 
 ```mermaid
 flowchart TD
-    A([Start restore_otadata_from_backup]) --> B{"Read magic word\nat 0xB000 + 0x40"}
+    A([Start restore_otadata_from_backup]) --> B{Read magic word\nat 0xB000 + 0x40}
     B -- "≠ 0xAA55AA55\nor read error" --> C[Return false\nno backup present]
     B -- "== 0xAA55AA55" --> D[Read 2 × 32-byte OTA\nentries from 0xB000]
     D --> E{Both entries\nall 0xFF?}
@@ -206,24 +206,24 @@ typedef struct {
 
 ```mermaid
 stateDiagram-v2
-    [*] --> MenuIdle : "draw_menu()"
+    [*] --> MenuIdle : draw_menu()
 
     MenuIdle --> MenuIdle : BTN_1 / encoder CW\nmenu_move(-1)
     MenuIdle --> MenuIdle : BTN_2 / encoder CCW\nmenu_move(+1)
-    MenuIdle --> ActionRunning : "BTN_3 / touch OK\nexecute_selected_action()"
+    MenuIdle --> ActionRunning : BTN_3 / touch OK\nexecute_selected_action()
 
     ActionRunning --> BootAction : BOOT_APP0 / BOOT_APP1
     ActionRunning --> SDUpdate : SD_UPDATE_APP0 / SD_UPDATE_APP1
     ActionRunning --> ResUpdate : SD_UPDATE_RES
 
     BootAction --> [*] : esp_restart()
-    BootAction --> MenuIdle : "partition not found\ndraw_menu() + show_status()"
+    BootAction --> MenuIdle : partition not found\ndraw_menu() + show_status()
 
     SDUpdate --> [*] : Flash OK → esp_restart()
-    SDUpdate --> MenuIdle : "Flash failed → draw_menu()"
+    SDUpdate --> MenuIdle : Flash failed → draw_menu()
 
     ResUpdate --> [*] : Flash OK → esp_restart()
-    ResUpdate --> MenuIdle : "Flash failed → draw_menu()"
+    ResUpdate --> MenuIdle : Flash failed → draw_menu()
 ```
 
 ### Navigation Functions
@@ -385,7 +385,7 @@ flowchart TD
     E -- valid --> F[draw_flashing_screen]
     F --> G[esp_ota_begin]
     G -- fail --> ERR5[show_status: OTA begin failed!]
-    G -- ok --> H["Read + write loop\n1 KB chunks\ndraw_progress per %"]
+    G -- ok --> H[Read + write loop\n1 KB chunks\ndraw_progress per %]
     H --> I{All written OK?}
     I -- no --> J[esp_ota_abort\ndraw_result false]
     I -- yes --> K[esp_ota_end]
@@ -428,7 +428,7 @@ sequenceDiagram
     SC->>ST: snapshot_take()
     ST->>SD: sdcard_mount()
     ST->>ST: snap_find_next_number() → N
-    ST->>GFX: gfx_snapshot_begin('/sdcard/snapNNN.raw')
+    ST->>GFX: gfx_snapshot_begin("/sdcard/snapNNN.raw")
     GFX->>SD: Write 8-byte header (width, height)
     GFX->>SD: Pre-fill with zeros (full frame)
     ST->>GFX: Full redraw (draw_menu or draw_flashing_screen + draw_progress)

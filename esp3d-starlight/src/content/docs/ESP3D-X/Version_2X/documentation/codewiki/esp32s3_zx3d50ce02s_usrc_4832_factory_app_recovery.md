@@ -262,8 +262,8 @@ flowchart TD
     LOOP([Main loop iteration])
     SNAP_CHK["snapshot_check()\n#ifdef ENABLE_SNAPSHOT"]
     ENC["encoder_read()"]
-    ENC_UP{"enc > 0?"}
-    ENC_DN{"enc < 0?"}
+    ENC_UP{enc > 0?}
+    ENC_DN{enc < 0?}
     BTN["button_wait_press(100ms)"]
     TCH["touch_read()"]
     TCH_PRESS{pressed &&\nnot prev pressed?}
@@ -332,10 +332,10 @@ sequenceDiagram
     participant OTA as ESP-IDF OTA API
     participant FLASH as SPI Flash
 
-    U->>M: execute_selected_action() -> action_sd_update('app0')
-    M->>M: esp_partition_find_first(TYPE_APP, ANY, 'app0')
+    U->>M: execute_selected_action() -> action_sd_update("app0")
+    M->>M: esp_partition_find_first(TYPE_APP, ANY, "app0")
     M->>SD: sdcard_mount()
-    M->>M: fopen('/sdcard/esp3dfw.bin', 'rb')
+    M->>M: fopen("/sdcard/esp3dfw.bin", "rb")
     M->>M: Validate size: > 0 and <= partition size
     M->>M: draw_flashing_screen()
     M->>OTA: esp_ota_begin(update_part, fw_size, &handle)
@@ -349,10 +349,10 @@ sequenceDiagram
     M->>M: rename esp3dfw.bin to esp3dfw.ok  (or .bad on failure)
     M->>SD: sdcard_unmount()
     alt Success
-        M->>M: draw_result(true, 'Success! Rebooting...')
+        M->>M: draw_result(true, "Success! Rebooting...")
         M->>FLASH: esp_restart()
     else Failure
-        M->>M: draw_result(false, 'FAILED! Power cycle.')
+        M->>M: draw_result(false, "FAILED! Power cycle.")
         M->>M: probe_sd_files() + draw_menu()
     end
 ```
@@ -380,9 +380,9 @@ sequenceDiagram
     participant SD as sdcard.c
     participant PART as ESP-IDF Partition API
 
-    M->>PART: esp_partition_find_first(TYPE_DATA, ANY, 'ui_resources')
+    M->>PART: esp_partition_find_first(TYPE_DATA, ANY, "ui_resources")
     M->>SD: sdcard_mount()
-    M->>M: fopen('/sdcard/ui_resources.bin', 'rb')
+    M->>M: fopen("/sdcard/ui_resources.bin", "rb")
     M->>M: Read 16-byte build header
     Note over M: Bytes 0-3: 'ESP3' magic<br/>Bytes 4-15: 12-char variant string<br/>Log variant or warn if no header
     M->>M: Validate file size: > 0 and <= partition size
@@ -396,10 +396,10 @@ sequenceDiagram
     M->>M: rename ui_resources.bin to .ok or .bad
     M->>SD: sdcard_unmount()
     alt Success
-        M->>M: draw_result(true, 'Done! Rebooting...')
+        M->>M: draw_result(true, "Done! Rebooting...")
         M->>M: esp_restart()
     else Failure
-        M->>M: draw_result(false, 'FAILED! Power cycle.')
+        M->>M: draw_result(false, "FAILED! Power cycle.")
         M->>M: probe_sd_files() + draw_menu()
     end
 ```

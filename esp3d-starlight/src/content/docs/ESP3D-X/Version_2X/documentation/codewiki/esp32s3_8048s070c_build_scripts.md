@@ -157,25 +157,25 @@ All build logic that is not variant-specific lives here. The two public function
 ```mermaid
 flowchart TD
     A([build_variant called]) --> B{--clean flag?}
-    B -- Yes --> C["clean_build_dir<br/>build_dir + installer_dir"]
+    B -- Yes --> C[clean_build_dir<br/>build_dir + installer_dir]
     C --> Z([return 0])
-    B -- No --> D["prepare_build_dir<br/>create + tag for esp32s3"]
-    D --> E["generate_resources<br/>ui_resources binary + headers"]
+    B -- No --> D[prepare_build_dir<br/>create + tag for esp32s3]
+    D --> E[generate_resources<br/>ui_resources binary + headers]
     E --> F{resources OK?}
     F -- No --> FAIL1([FAILED: ui_resources])
     F -- Yes --> G["idf.py build<br/>-B build_dir -D flags"]
     G --> H{build OK?}
     H -- No --> FAIL2([FAILED: cmake/ninja])
     H -- Yes --> I[idf.py size report]
-    I --> J{"cwd == REPO_ROOT?<br/>i.e. firmware variant"}
+    I --> J{cwd == REPO_ROOT?<br/>i.e. firmware variant}
     J -- No --> OK([OK: factory build done])
-    J -- Yes --> K["copy_factory_artifacts<br/>bootloader + partitions from Factory/installer/"]
+    J -- Yes --> K[copy_factory_artifacts<br/>bootloader + partitions from Factory/installer/]
     K --> L{artifacts complete?}
     L -- No --> FAIL3([FAILED: factory artifacts])
-    L -- Yes --> M["_copy_ui_resources_bin<br/>ui_resources_*.bin to installer/"]
-    M --> N["_package_user_resources_kit<br/>manifest to installer/ui_resources_kit/"]
-    N --> O["_log_firmware_artifacts<br/>installer_history.log"]
-    O --> P["generate_flash_map<br/>flash_map.json"]
+    L -- Yes --> M[_copy_ui_resources_bin<br/>ui_resources_*.bin to installer/]
+    M --> N[_package_user_resources_kit<br/>manifest to installer/ui_resources_kit/]
+    N --> O[_log_firmware_artifacts<br/>installer_history.log]
+    O --> P[generate_flash_map<br/>flash_map.json]
     P --> OK2([OK: firmware build done])
 ```
 
@@ -252,6 +252,15 @@ flowchart LR
     CP --> LOG
     IDF2 --> LOG
 ```
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `16mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
 
 ---
 

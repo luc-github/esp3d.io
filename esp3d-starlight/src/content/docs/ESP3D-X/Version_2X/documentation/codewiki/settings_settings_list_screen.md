@@ -190,6 +190,7 @@ graph LR
         SA["Server Address<br/>IP_CNC_CLIENT"]
         SP["Server Port<br/>IP_CNC_CLIENT"]
         WS["WS Path<br/>WS_CLIENT_SERVICE"]
+        WHEEL["Wheel sensitivity<br/>HARDWARE_ENCODER"]
     end
 
     POLL --> POLLING_SCR[polling_screen]
@@ -203,7 +204,10 @@ graph LR
     SA   --> INPUT_SCR
     SP   --> INPUT_SCR
     WS   --> INPUT_SCR
+    WHEEL --> RANGE_SCR["range_editor_screen - 0..100"]
 ```
+
+**Wheel sensitivity (a14, `ESP3D_HARDWARE_ENCODER_FEATURE`):** `onWheelSensitivityClick()` opens the [range editor](settings_selection_screens.md) on `esp3d_jog_wheel_sensitivity` (0–100, step 1), returning to `settings_list`. The description under the arc is Off (0), Low (1–33), Medium (34–66) or High (67–100); `on_set` writes the byte to NVS. The jog screen reads it at entry: 0 = classic handwheel jog, 1–100 = feed follows the wheel speed and the next step is used above a speed threshold (see [handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)).
 
 ### 2 — Toggle Settings (in-place boolean flip)
 
@@ -213,6 +217,8 @@ graph LR
 | Probe | `esp3d_probe_enabled` | Always shown |
 | Tool Change | `esp3d_change_tool_enabled` | Hidden on GRBL |
 | Bypass Safety Focus | `esp3d_bypass_safety_focus` | Always shown |
+| Show All Axes | `esp3d_jog_show_all_axes` | Always shown, above the jog axis rows |
+| Commands in position unit | `esp3d_jog_position_unit` | Toggle, always shown, right after Show All Axes |
 | MPG Mode | `esp3d_mpg_enabled` | grblHAL only; hidden over Telnet/WebSocket transport |
 | Swap RX/TX | `esp3d_swap_rx_tx` / `esp3d_uart_ext_swap_rxtx` | Serial or UART ext transport only |
 
@@ -230,15 +236,18 @@ Side effects per toggle:
 | **Macros disabled** | `macroManager::clearAllMacros()` + `markClean()` |
 | **MPG mode** | Shows "Restart required" information dialog |
 | **Swap RX/TX** | Calls `serialClient.swap_rx_tx()` or `uartExtClient.swap_rx_tx()` hot |
+| **Show All Axes** | Rebuilds the list (`initializeSettingItems()` + `updateItemList()`) in a 0 ms one-shot timer — rows are never deleted inside their own event callback — keeping the view: same first visible row, same selected row (`move_to_index()` on the former last visible row, then on the selection) |
 
 ### 3 — Jog Settings (per-axis navigation to input)
 
-Six axes × two parameters = up to 12 jog entries. Each opens an `input_screen` with a specialised keyboard type:
+Six axes × two parameters = up to 12 jog entries. **Show All Axes** off (default): only the rows of the detected axes are kept (`axis_count`, "3" before connection, clamped to 3..6); on: the 6 axes. Each opens an `input_screen` with a specialised keyboard type:
 
 | Entry | Keyboard Type | NVS Key |
 |---|---|---|
 | `<Axis>` Steps | `NumericListFloat` | `esp3d_<axis>_jog_steps` |
 | `<Axis>` Feedrates | `NumericListInt` | `esp3d_<axis>_jog_feedrates` |
+
+**Unit sections (a14):** for the linear axes (X, Y, Z) the lists hold one section per unit (`mm;…;in;…`). The editor is opened with `unit_sections = true` and a mm/in toggle key on the keyboard; it opens on the section of the current jog unit (`isMachineInInches()`: the report unit when `esp3d_jog_position_unit` is on, otherwise the G20/G21 work unit). The unit labels are `mm` / `in` for steps and `mm/min` / `in/min` for feedrates. The title and labels are copied into local buffers, because `translate()` returns a shared buffer. Rotary axes (A, B, C) are in degrees, with no sections. See [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md).
 
 ```mermaid
 graph TD
@@ -267,7 +276,7 @@ sequenceDiagram
     SLS->>SLS: initializeSettingItems() - builds vector of SettingItem
     SLS->>LMS: new ListMenuScreen(type, title, items, display_cb, click_cb, buttons)
     LMS->>LVGL: lv_obj_create, lv_list_create, etc.
-    SLS->>UM: registerScreen(settings_list, screen_obj)
+    SLS->>UM: registerScreen(settings_list, screen_obj, prepareForDestruction)
     SLS->>LVGL: lv_obj_add_event_cb(screen, onScreenDestroy, LV_EVENT_DELETE)
     SLS->>LMS: rotateContainer(orientation_angle)
     SLS->>LMS: move_to_index(last_selected_index)
@@ -310,7 +319,7 @@ flowchart TD
     INVERT --> WRITE[writeByte to NVS]
     WRITE --> SPECIAL{Special side\neffect needed?}
     SPECIAL -->|Macros enabled| LOAD[macroManager::loadFromFile]
-    SPECIAL -->|Macros disabled| CLEAR["macroManager::clearAllMacros + markClean"]
+    SPECIAL -->|Macros disabled| CLEAR[macroManager::clearAllMacros + markClean]
     SPECIAL -->|MPG mode on grblHAL| INFO[show_information - Restart required]
     SPECIAL -->|Swap RX/TX| SWAP["serialClient / uartExtClient .swap_rx_tx()"]
     SPECIAL -->|None| REFRESH[refresh_visible_items]
@@ -459,7 +468,7 @@ For the general LVGL threading model and safety rules see [CLAUDE.md — LVGL Co
 | [screens_architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | General screen lifecycle, safe transition patterns, and two-stage timer model |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [settings_list_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/settings_list_screen.md)
 - [settings_list_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/settings_list_screen.md)

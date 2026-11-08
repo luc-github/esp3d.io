@@ -123,7 +123,7 @@ sequenceDiagram
     participant Factory as Factory app_main
 
     Main->>Main: Backup otadata → 0xB000 + magic stamp
-    Main->>Boot: esp_ota_set_boot_partition('factory')
+    Main->>Boot: esp_ota_set_boot_partition("factory")
     Main->>Boot: esp_restart()
     Boot->>Factory: Start factory partition
     Factory->>Factory: restore_otadata_from_backup()
@@ -238,7 +238,7 @@ flowchart TD
     SNAP -- no --> ENC_RD
     SC --> ENC_RD[encoder_read - no-op on this board]
     ENC_RD -->|clicks > 0| MU[menu_move -1 UP]
-    ENC_RD -->|clicks < 0| MD["menu_move +1 DOWN"]
+    ENC_RD -->|clicks < 0| MD[menu_move +1 DOWN]
     ENC_RD -->|0| BTN_RD[button_wait_press 100ms - no-op]
     MU --> BTN_RD
     MD --> BTN_RD
@@ -250,7 +250,7 @@ flowchart TD
     HIT -->|BTN_1/2/3| FB[draw_button_hint_pressed\nbuzzer_beep_short\n80ms delay\ndraw_button_hints]
     FB --> DISP
     DISP -->|BTN_1| MU2[menu_move -1]
-    DISP -->|BTN_2| MD2["menu_move +1"]
+    DISP -->|BTN_2| MD2[menu_move +1]
     DISP -->|BTN_3| ESA[execute_selected_action]
     MU2 --> LOOP
     MD2 --> LOOP
@@ -270,7 +270,7 @@ sequenceDiagram
     participant UI as Menu UI
     participant OTA as ESP-IDF OTA
 
-    UI->>UI: show_status('Booting <label>...', CYAN)
+    UI->>UI: show_status("Booting <label>...", CYAN)
     UI->>UI: vTaskDelay 500ms
     UI->>OTA: esp_partition_find_first(label)
     OTA-->>UI: partition handle or NULL
@@ -278,7 +278,7 @@ sequenceDiagram
         UI->>OTA: esp_ota_set_boot_partition(part)
         UI->>UI: esp_restart()
     else not found
-        UI->>UI: show_status('<label> not found!', RED)
+        UI->>UI: show_status("<label> not found!", RED)
         UI->>UI: redraw menu
     end
 ```
@@ -292,7 +292,7 @@ sequenceDiagram
     participant OTA as ESP-IDF OTA API
 
     UI->>SD: sdcard_mount()
-    UI->>SD: fopen('/sdcard/esp3dfw.bin')
+    UI->>SD: fopen("/sdcard/esp3dfw.bin")
     UI->>UI: fseek → get file size
     UI->>UI: validate size ≤ partition size
     UI->>UI: draw_flashing_screen()
@@ -306,7 +306,7 @@ sequenceDiagram
     UI->>OTA: esp_ota_set_boot_partition(target_part)
     UI->>SD: rename esp3dfw.bin → esp3dfw.ok
     UI->>SD: sdcard_unmount()
-    UI->>UI: draw_result(success, 'Success! Rebooting...')
+    UI->>UI: draw_result(success, "Success! Rebooting...")
     alt success
         UI->>UI: esp_restart()
     else failure

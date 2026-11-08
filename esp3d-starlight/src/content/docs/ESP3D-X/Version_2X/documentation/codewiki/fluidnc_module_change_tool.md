@@ -433,6 +433,21 @@ This module follows the project's embedded memory safety rules (see `docs/guides
 | [ui_core.md](ui_core.md) | `UIManager` (`ui_manager`) — screen registration, style helpers, orientation angle |
 
 
-## Documents de conception (depot)
+## a14 Changes
+
+- **Tool changer detection (`$CD`).** The screen calls `esp3dGcodeHandler.requestToolChangerScan()` once per controller session (at creation, or when the controller connects after the screen opened). While the answer is pending (`fw_tool_changer` = `s`) Start stays disabled in M6T mode with an explanation; with `0` (no `atc:` / `m6_macro:`) M6T cannot start and the no-ATC message says why (cleared when going back to M61Q); `?` (unknown) keeps M6T allowed. See [cnc_fluidnc.md](cnc_fluidnc.md#tool-changer-scan--cd-a14).
+- **M6T without a tool changer.** FluidNC then only updates the tool number: no motion, no HOLD, it stays Idle and pushes `[GC:…T<n>]`. "Parser T == target while Idle" is treated as done once the machine stayed Idle for `TOOL_CHANGE_NO_ATC_SETTLE_MS` (1 s, about 5 auto-reports at 200 ms); any other status in between (an ATC starting to move or holding) cancels that decision. Nothing is reverted and the next tool is auto-suggested, like a completed change.
+- **Cancel while moving.** Cancel during `MOVING_TO_CHANGE` / `PROBING` sends a feed hold and `requestResetBeforeResume()`: the next resume becomes a soft reset, so the cancelled sequence can never restart (same as probe STOP).
+- **No timeout while the user works.** No timeout runs while the screen waits for the user to swap the tool (`WAITING_USER`); a fresh `TOOL_CHANGE_TIMEOUT_MS` (60 s) starts when the sequence goes on. A pending timeout ends on IDLE only: any other change (for example HOLD → RUN after a late Resume) is not the end of the sequence; an ALARM ends it through the alarm handling.
+- **Error display.** Errors get a warning icon under the message (error color, orange for a warning); the message has a fixed width and scrolls instead of going edge to edge. Error values are matched case-insensitively (`ERROR:<code>` / `Error:…`).
+- **Probe from the tool change.** "User stopped the probe" and "backed out without probing" are reported like "Ignore": M61Q already succeeded, nothing was cancelled. The probe screen opened from here measures Z and shows a hint instead of `Idle`.
+- **Sound mute guard.** `SoundMuteGuard` (RAII) restores the saved mute state on every exit path of `create()` (normal return, early return, exception), so the buzzer can never stay muted until reboot.
+- Small `mm` / `in` unit after the MPos / WPos titles (unit of the reported positions).
+
+UX flow: [change_tool_screen.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md).
+
+---
+
+## Design documents (repository)
 
 - [change_tool_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md)

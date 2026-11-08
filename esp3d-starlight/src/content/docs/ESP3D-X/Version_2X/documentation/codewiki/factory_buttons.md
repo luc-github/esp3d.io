@@ -167,11 +167,11 @@ Blocking poll that scans all buttons in order (`BTN_1` → `BTN_3`) at a 20 ms i
 
 ```mermaid
 flowchart TD
-    START([button_wait_press called]) --> TIMEOUT_CHECK{"timeout_ms == 0\nor elapsed < timeout?"}
+    START([button_wait_press called]) --> TIMEOUT_CHECK{timeout_ms == 0\nor elapsed < timeout?}
     TIMEOUT_CHECK -- No --> RETURN_NONE([return BTN_NONE])
     TIMEOUT_CHECK -- Yes --> SCAN[Scan BTN_1 to BTN_3]
     SCAN --> PRESSED{button_is_pressed?}
-    PRESSED -- No --> DELAY1["vTaskDelay 20 ms\nelapsed += 20"]
+    PRESSED -- No --> DELAY1[vTaskDelay 20 ms\nelapsed += 20]
     DELAY1 --> TIMEOUT_CHECK
     PRESSED -- Yes --> DEBOUNCE1[vTaskDelay 50 ms\ndebounce]
     DEBOUNCE1 --> RECHECK{button_is_pressed\nagain?}

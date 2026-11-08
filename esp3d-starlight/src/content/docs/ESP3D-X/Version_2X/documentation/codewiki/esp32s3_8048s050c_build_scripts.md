@@ -172,10 +172,10 @@ The main build entry point. Returns `0` on success, non-zero on failure.
 ```mermaid
 flowchart TD
     A([build_variant called]) --> B{--clean flag?}
-    B -->|Yes| C["clean_build_dir\nbuild_dir + installer_dir"]
+    B -->|Yes| C[clean_build_dir\nbuild_dir + installer_dir]
     C --> Z([return 0])
     B -->|No| D[prepare_build_dir\ntag .idf_target marker]
-    D --> E["generate_resources\nui_resources .bin + offsets header"]
+    D --> E[generate_resources\nui_resources .bin + offsets header]
     E --> F{resources OK?}
     F -->|No| FAIL1([return non-zero])
     F -->|Yes| G[run_cmake_build\nidf.py build]
@@ -184,7 +184,7 @@ flowchart TD
     H -->|Yes| I[_show_size_report]
     I --> J{cwd == REPO_ROOT?}
     J -->|No factory step| OK([return 0])
-    J -->|Yes| K["copy_factory_artifacts\nbootloader + partitions + factory.bin"]
+    J -->|Yes| K[copy_factory_artifacts\nbootloader + partitions + factory.bin]
     K --> L{artifacts OK?}
     L -->|No| FAIL3([return 1])
     L -->|Yes| M[verify bootloader in installer]
@@ -311,6 +311,15 @@ sequenceDiagram
     CM-->>BO: return 0
     BO-->>Dev: exit 0
 ```
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `16mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
 
 ---
 

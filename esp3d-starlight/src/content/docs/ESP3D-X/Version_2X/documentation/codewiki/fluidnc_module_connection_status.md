@@ -178,7 +178,7 @@ sequenceDiagram
     participant Instance as on_status_update() [instance]
     participant LVGL as LVGL UI Thread (Core 1)
 
-    Transport->>Values: set_value(transport_status_index, 'T')
+    Transport->>Values: set_value(transport_status_index, "T")
     Values->>Static: invoke subscribed callback
     Static->>Instance: delegates to current instance
     Instance->>Instance: update _transport_status_\nor _server_status_
@@ -308,6 +308,14 @@ During screen teardown:
 cs_component->prepareForDestruction();
 // Destructor runs when the object goes out of scope or is deleted.
 ```
+
+---
+
+## a14 Changes
+
+- **No exceptions from the constructor.** Callers use `new (std::nothrow)` and check `isValid()`; an exception would reach `std::terminate`. On a failure the constructor returns early and rolls back what it already did (component registration in `ui_manager`, value subscriptions), and `is_valid_` is only set once construction fully succeeded. The destructor then skips `prepareForDestruction()` for a partially constructed component.
+- **`updateThemeColor()`** re-applies every theme-dependent color: press circle border (`ESP3D_ACCENT_SELECT_COLOR`), spinner arc (`ESP3D_ACCENT_ACTIVE_COLOR`) and the state recolor, recomputed from the cached transport / server characters (`compute_display_state()`). The settings screen calls it on a live theme preview and when a theme is applied.
+- The radio layers write `connection_status` / `server_status` only when the radio is the CNC link (`ESP3DNetwork::radioIsCncLink()`, see [network.md](network.md)), so with a serial CNC link and WiFi for remote access the icon follows the CNC transport only.
 
 ---
 

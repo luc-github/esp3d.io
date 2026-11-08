@@ -41,7 +41,7 @@ graph TD
     O --> P[esp3d_sensor_cb_t callback\nfired synchronously]
     O --> Q[getDataString\ne.g. 24.5C 65.2%]
     P --> R[Caller-defined action\ne.g. push to esp3d_values\nor WebSocket]
-    Q --> T["ESP210 Command Handler\ntype + interval + reading"]
+    Q --> T[ESP210 Command Handler\ntype + interval + reading]
 ```
 
 ---
@@ -141,10 +141,10 @@ The central management class. A single global instance `esp3d_sensor` is declare
 ```mermaid
 stateDiagram-v2
     [*] --> Uninitialized
-    Uninitialized --> Started : "begin()\nread interval from NVS\ndriver pre-configured by board_init"
-    Started --> Started : "handle()\nperiodic doRead + callback if interval elapsed"
-    Started --> Started : "readNow()\nimmediate read bypassing interval timer"
-    Started --> Uninitialized : "end()"
+    Uninitialized --> Started : begin()\nread interval from NVS\ndriver pre-configured by board_init
+    Started --> Started : handle()\nperiodic doRead + callback if interval elapsed
+    Started --> Started : readNow()\nimmediate read bypassing interval timer
+    Started --> Uninitialized : end()
 ```
 
 #### Method Reference
@@ -183,7 +183,7 @@ Invoked **synchronously** from the same execution context as `handle()` or `read
 graph LR
     OPT[SENSOR_TYPE\nCMake option] --> D1[SENSOR_DHT\nDHT11 / DHT22\none-wire]
     OPT --> D2[SENSOR_BMP280\nBMP280 / BME280\nI²C]
-    OPT --> D3["SENSOR_ANALOG\nADC oneshot\n+ user converter"]
+    OPT --> D3[SENSOR_ANALOG\nADC oneshot\n+ user converter]
     D3 --> C1[sensor_analog_configure\nhardware/common/drivers/sensor_analog]
     D3 --> C2[sensor_analog_deinit]
     D3 --> C3[sensor_analog_converter_fn_t\ncustomizations/sensor_analog]
@@ -247,7 +247,7 @@ flowchart TD
     E --> F[getData\nconst reference to cached struct]
     E --> G[getDataString\n128-byte static buffer\ne.g. 24.5C 65.2% or 1.23V]
     E --> H[esp3d_sensor_cb_t callback\nfired synchronously on each read]
-    G --> I["ESP210 Command Handler\ntype + interval + reading\nplain text or JSON"]
+    G --> I[ESP210 Command Handler\ntype + interval + reading\nplain text or JSON]
     I --> J[Active Transport\nSerial / BT / USB / WiFi]
     H --> K[Caller-defined action\ne.g. esp3d_values.set_value\nor WebSocket push]
 ```
@@ -375,6 +375,6 @@ The sensor module follows the project's memory constraint rules:
 | [bsp_board_initialization.md](bsp_board_initialization.md) | BSP `board_init()` — sensor driver pre-configuration per board |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [sensors](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/sensors.md)

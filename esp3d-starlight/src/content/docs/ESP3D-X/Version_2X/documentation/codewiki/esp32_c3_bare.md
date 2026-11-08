@@ -284,8 +284,9 @@ This board has **no factory variants** (`FACTORY_VARIANTS = {}`). There is no cu
 | `4mb_wifi_grblhal` | grblHAL | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `build/c3_4mb_wifi_grblhal` |
 | `4mb_wifi_grbl` | Grbl | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `build/c3_4mb_wifi_grbl` |
 | `4mb_wifi_fluidnc` | FluidNC | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `build/c3_4mb_wifi_fluidnc` |
+| `4mb_wifi_marlin` | Marlin (a14 groundwork) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `build/c3_4mb_wifi_marlin` |
 
-All three variants share an identical feature set — the only difference is the `TARGET_FW_*` flag, which determines which CNC response parser and GCode flow-control logic is compiled in. Refer to [cnc_grbl.md](cnc_grbl.md), [cnc_grblhal.md](cnc_grblhal.md), and [cnc_fluidnc.md](cnc_fluidnc.md) for the parser-level differences.
+All four variants share an identical feature set — the only difference is the `TARGET_FW_*` flag, which determines which CNC response parser and GCode flow-control logic is compiled in. Refer to [cnc_grbl.md](cnc_grbl.md), [cnc_grblhal.md](cnc_grblhal.md), and [cnc_fluidnc.md](cnc_fluidnc.md) for the parser-level differences.
 
 ### 6.2 Enabled Feature Set (All Variants)
 
@@ -311,6 +312,8 @@ graph LR
 ```
 
 ---
+
+**a14:** the installer directory name comes from CMake (`installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt`, which carries the `_LOG_<LEVEL>` suffix; falls back to `build_config_name()`). This board has no screen, so no `ui_resources` and no `--build-name`.
 
 ## 7. Flash Layout
 

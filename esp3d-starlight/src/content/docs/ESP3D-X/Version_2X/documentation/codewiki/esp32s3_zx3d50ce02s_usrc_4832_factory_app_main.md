@@ -373,8 +373,8 @@ flowchart LR
         MoveUp["menu_move(-1)\ndirection = -1"]
         MoveDown["menu_move(+1)\ndirection = +1"]
         CalcTarget["target = selected + direction"]
-        WrapTop{"target < 0?"}
-        WrapBot{"target >= count?"}
+        WrapTop{target < 0?}
+        WrapBot{target >= count?}
         SetBottom["target = count - 1"]
         SetTop["target = 0"]
         MenuSelect["menu_select(target)"]
@@ -416,7 +416,7 @@ sequenceDiagram
     Main->>SD: sdcard_mount()
     SD-->>Main: ESP_OK or → show_status error
 
-    Main->>File: fopen('/sdcard/esp3dfw.bin', 'rb')
+    Main->>File: fopen("/sdcard/esp3dfw.bin", "rb")
     File-->>Main: fw_file or NULL → show_status error
 
     Main->>Main: Validate fw_size (>0, ≤partition size)
@@ -448,15 +448,15 @@ Flashes `ui_resources.bin` from the SD card to the `ui_resources` partition usin
 ```mermaid
 sequenceDiagram
     participant Main as action_sd_update_res()
-    participant Part as esp_partition_find_first(DATA, ANY, 'ui_resources')
+    participant Part as esp_partition_find_first(DATA, ANY, "ui_resources")
     participant SD as sdcard_mount()
     participant File as fopen(RES_FILENAME)
     participant Flash as esp_partition_erase_range + write
     participant Display as draw_flashing_screen() + draw_progress()
 
-    Main->>Part: Find 'ui_resources' data partition
+    Main->>Part: Find "ui_resources" data partition
     Main->>SD: sdcard_mount()
-    Main->>File: fopen('/sdcard/ui_resources.bin', 'rb')
+    Main->>File: fopen("/sdcard/ui_resources.bin", "rb")
 
     Note over File: Reads first 16 bytes to check build header:<br/>'ESP3' magic + 12-char variant string.<br/>Logs variant for mismatch detection.
 
@@ -566,12 +566,12 @@ The hit test uses **column midpoints between button centres**, not screen thirds
 ```mermaid
 flowchart TD
     Touch["touch_hint_hit_test(x, y)"]
-    CheckY{"y < BTN_HINT_BASE_Y?"}
+    CheckY{y < BTN_HINT_BASE_Y?}
     ReturnNone["return BTN_NONE"]
     Boundary12["boundary_1_2 = (CX1 + CX2) / 2\n= (140 + 240) / 2 = 190"]
     Boundary23["boundary_2_3 = (CX2 + CX3) / 2\n= (240 + 340) / 2 = 290"]
-    CheckX1{"x < 190?"}
-    CheckX2{"x < 290?"}
+    CheckX1{x < 190?}
+    CheckX2{x < 290?}
     RetBtn1["return BTN_1 (up)"]
     RetBtn2["return BTN_2 (down)"]
     RetBtn3["return BTN_3 (OK)"]
@@ -663,7 +663,7 @@ sequenceDiagram
 
     Snap->>SD: sdcard_mount()
     Snap->>Snap: snap_find_next_number() on first call\n(scans /sdcard/snap000.raw .. snap999.raw)
-    Snap->>GFX: gfx_snapshot_begin('/sdcard/snap###.raw')
+    Snap->>GFX: gfx_snapshot_begin("/sdcard/snap###.raw")
     Note over GFX: All subsequent gfx_* calls<br/>write pixels to both display and file
     Snap->>Draw: draw_menu() - or - draw_flashing_screen() + draw_progress()
     Snap->>GFX: gfx_snapshot_end()
@@ -768,8 +768,8 @@ flowchart TD
 
     Snap["snapshot_check()\nif ENABLE_SNAPSHOT"]
     Enc["encoder_read()"]
-    EncUp{"enc > 0?"}
-    EncDown{"enc < 0?"}
+    EncUp{enc > 0?}
+    EncDown{enc < 0?}
     MoveUp["menu_move(-1)\nCW = up"]
     MoveDown["menu_move(+1)\nCCW = down"]
 

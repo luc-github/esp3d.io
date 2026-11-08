@@ -30,20 +30,20 @@ graph TD
         SC_POLL -->|No| SC_RET[return immediately]
         SC_POLL -->|Yes - debounce 50 ms| ST[snapshot_take]
         ST --> SN[snap_find_next_number\n1st call only]
-        SN -->|probe snap000..999.raw| SD1["(SD card)"]
-        ST --> GB["gfx_snapshot_begin\nopen file + write header"]
+        SN -->|probe snap000..999.raw| SD1[(SD card)]
+        ST --> GB[gfx_snapshot_begin\nopen file + write header]
         GB --> RD{s_snap_in_flash?}
         RD -->|No| DM[draw_menu]
-        RD -->|Yes| DF["draw_flashing_screen\n+ draw_progress"]
+        RD -->|Yes| DF[draw_flashing_screen\n+ draw_progress]
         DM & DF --> GE[gfx_snapshot_end\nclose file]
-        GE --> INC["s_snapshot_count++"]
+        GE --> INC[s_snapshot_count++]
         ST -->|wait for release| SC_RET
     end
 
     subgraph gfx_layer["factory_graphics - gfx.c"]
-        GB --> GFX_FILE["(snap_file\nFILE*)"]
+        GB --> GFX_FILE[(snap_file\nFILE*)]
         GE --> GFX_FILE
-        DRAW_PRIM[gfx_hline / gfx_fill_rect\ngfx_draw_string ...] --> SNAP_WRITE["snap_write\nseek + write RGB565\nper span"]
+        DRAW_PRIM[gfx_hline / gfx_fill_rect\ngfx_draw_string ...] --> SNAP_WRITE[snap_write\nseek + write RGB565\nper span]
         SNAP_WRITE --> GFX_FILE
     end
 
@@ -175,7 +175,7 @@ sequenceDiagram
     participant LCD as LCD Driver
     participant SD as SD Card
 
-    MT->>GFX: gfx_snapshot_begin('/sdcard/snap002.raw')
+    MT->>GFX: gfx_snapshot_begin("/sdcard/snap002.raw")
     GFX->>SD: fopen, write header 8B, zero-fill body
     Note over GFX: s_snap_file != NULL
 
@@ -428,6 +428,6 @@ This struct is **not used** by the factory snapshot module. The factory module u
 - **Maximum 1000 snapshots** per SD card population (`snap000.raw` … `snap999.raw`). When `snap_find_next_number` reaches 999 it stops scanning and returns 999, which will overwrite `snap999.raw` on subsequent captures.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [Snapshot system](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/Snapshot%20system.md)

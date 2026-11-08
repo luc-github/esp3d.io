@@ -137,12 +137,12 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
     [*] --> Disabled : constructed
-    Disabled --> Active : "enable()\nregisters slot\n_isActive = (timeout > 0)"
-    Active --> Sleeping : "handle() detects\nelapsed >= timeout\nonSleep() fired"
-    Sleeping --> Active : "onNotify() called by broadcaster\nonWakeUp() fired\nreturns true (wake-up)"
-    Active --> Active : "onNotify() called\nreturns false (normal activity)\n_lastActivityMs updated"
-    Active --> Disabled : "disable() or destructor"
-    Sleeping --> Disabled : "disable() or destructor"
+    Disabled --> Active : enable()\nregisters slot\n_isActive = (timeout > 0)
+    Active --> Sleeping : handle() detects\nelapsed >= timeout\nonSleep() fired
+    Sleeping --> Active : onNotify() called by broadcaster\nonWakeUp() fired\nreturns true (wake-up)
+    Active --> Active : onNotify() called\nreturns false (normal activity)\n_lastActivityMs updated
+    Active --> Disabled : disable() or destructor
+    Sleeping --> Disabled : disable() or destructor
 ```
 
 ### Key Methods

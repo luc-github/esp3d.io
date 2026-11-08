@@ -409,17 +409,17 @@ sequenceDiagram
     SCRIPT->>FS: parse(sdkconfig.8mb.bt)
     FS-->>SCRIPT: lines[], keys{}
 
-    SCRIPT->>SCRIPT: transform(..., 'bt_serial', ...)
+    SCRIPT->>SCRIPT: transform(..., "bt_serial", ...)
     note right of SCRIPT: Disable BLE, set BR/EDR only,<br/>remove BLE_ONLY_KEYS
     SCRIPT->>FS: write sdkconfig.8mb.bt_serial
 
-    SCRIPT->>SCRIPT: transform(..., 'bt_ble', ...)
+    SCRIPT->>SCRIPT: transform(..., "bt_ble", ...)
     note right of SCRIPT: Disable Classic BT, set BLE only,<br/>remove CLASSIC_ONLY_KEYS
     SCRIPT->>FS: write sdkconfig.8mb.bt_ble
 
     SCRIPT->>FS: parse(sdkconfig.8mb.wifi)
     FS-->>SCRIPT: lines[], keys{}
-    SCRIPT->>SCRIPT: transform(..., 'serial', ...)
+    SCRIPT->>SCRIPT: transform(..., "serial", ...)
     note right of SCRIPT: Disable BT + WiFi,<br/>disable coexistence stack
     SCRIPT->>FS: write sdkconfig.8mb.serial
 ```
@@ -428,7 +428,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    START([gen_ota_initial.py --output path]) --> HAS_TPL{"--template<br/>provided?"}
+    START([gen_ota_initial.py --output path]) --> HAS_TPL{--template<br/>provided?}
     HAS_TPL -->|yes, file exists| COPY["shutil.copyfile(template, output)"]
     HAS_TPL -->|no / file missing| GEN["generate_ota_initial(output)"]
     GEN --> S1["Allocate 4096-byte sector1 (0xFF)"]

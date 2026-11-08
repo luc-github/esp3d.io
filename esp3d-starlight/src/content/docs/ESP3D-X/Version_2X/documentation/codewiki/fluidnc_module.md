@@ -172,8 +172,8 @@ An SD card file browser built on `ListMenuScreen` that uses FluidNC's `$SD/List`
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
-    Idle --> Searching : "start_sd_listing() for sub-directory"
-    Idle --> Collecting : "start_sd_listing() for root"
+    Idle --> Searching : start_sd_listing() for sub-directory
+    Idle --> Collecting : start_sd_listing() for root
     Searching --> Collecting : target DIR depth found
     Collecting --> Done : end marker received
     Collecting --> Error : mount failure detected
@@ -306,11 +306,8 @@ This is critical for LVGL responsiveness — unthrottled updates would trigger 6
 - [fluidnc_module_probe.md](fluidnc_module_probe.md) — Probe screen detail
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [fluidnc](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/)
-
-
-## Documents de conception (depot)
-
 - [pibot_fluidnc_connection_comparison](https://github.com/luc-github/ESP3D-X/blob/main/docs/pibot_fluidnc_connection_comparison.md)
+

@@ -27,18 +27,18 @@ The factory recovery application is a standalone ESP-IDF app that lives in the `
 graph TD
     subgraph Factory Application
         APP[app_main]
-        DISP["factory_input_dispatch<br/>dispatch_button · touch_hint_hit_test"]
-        MENU["factory_menu_system<br/>menu_move · menu_select"]
-        ACTIONS["factory_update_actions<br/>execute_selected_action"]
-        GFX["factory_graphics<br/>gfx_* · draw_*"]
-        VFB["factory_visual_feedback<br/>draw_button_hint_pressed<br/>draw_button_hints"]
+        DISP[factory_input_dispatch<br/>dispatch_button · touch_hint_hit_test]
+        MENU[factory_menu_system<br/>menu_move · menu_select]
+        ACTIONS[factory_update_actions<br/>execute_selected_action]
+        GFX[factory_graphics<br/>gfx_* · draw_*]
+        VFB[factory_visual_feedback<br/>draw_button_hint_pressed<br/>draw_button_hints]
     end
 
     subgraph Hardware Drivers
-        BTN["factory_buttons<br/>button_wait_press"]
-        ENC["factory_encoder<br/>encoder_read"]
-        TCH["factory_touch<br/>touch_read"]
-        BUZ["factory_buzzer<br/>buzzer_beep_short"]
+        BTN[factory_buttons<br/>button_wait_press]
+        ENC[factory_encoder<br/>encoder_read]
+        TCH[factory_touch<br/>touch_read]
+        BUZ[factory_buzzer<br/>buzzer_beep_short]
     end
 
     APP -->|encoder delta| MENU
@@ -257,9 +257,9 @@ graph TD
     W -->|"≤ 320 px (portrait)"| VA["Variant A<br/>SCREEN_WIDTH / 3"]
     W -->|"> 400 px (wide/landscape)"| VB["Variant B<br/>Midpoint between icon centres"]
 
-    VA --> BA["esp32_3248s035c<br/>320 × 480"]
-    VA --> BB["esp32_3248s035r<br/>320 × 480"]
-    VA --> BC["esp32s3_4827s043c<br/>272 × 480"]
+    VA --> BA[esp32_3248s035c<br/>320 × 480]
+    VA --> BB[esp32_3248s035r<br/>320 × 480]
+    VA --> BC[esp32s3_4827s043c<br/>272 × 480]
 
     VB --> BD[esp32s3_8048s043c]
     VB --> BE[esp32s3_8048s050c]

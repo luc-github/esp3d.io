@@ -8,7 +8,7 @@ Low-level hardware driver that wraps the ESP-IDF **ADC oneshot** API for generic
 Located at: `hardware/common/drivers/sensor_analog/`
 
 > **Build status:** The `SENSOR_ANALOG` flag is compiled and link-tested but is **not enabled in any current board `CMakeLists.txt`**. It is reserved groundwork for future ESP3D-X sensor hardware.  
-> For the higher-level facade that selects between `sensor_analog`, `sensor_dht`, and `sensor_bmp280` at compile time, see [sensors.md](features/sensors.md).
+> For the higher-level facade that selects between `sensor_analog`, `sensor_dht`, and `sensor_bmp280` at compile time, see [sensors.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/sensors.md).
 
 ---
 
@@ -50,7 +50,7 @@ It is one of three sensor drivers that can be compiled into an ESP3D-X build; th
 ```mermaid
 graph TD
     subgraph "Application Layer"
-        A["ESP3DSensor facade<br/>main/modules/sensors/"]
+        A[ESP3DSensor facade<br/>main/modules/sensors/]
     end
 
     subgraph "sensor_analog Driver"
@@ -58,7 +58,7 @@ graph TD
         C["sensor_analog_read()"]
         D["sensor_analog_deinit()"]
         E["sensor_analog_get_unit()"]
-        F["Static state<br/>_config · _adc_handle · _is_initialized"]
+        F[Static state<br/>_config · _adc_handle · _is_initialized]
     end
 
     subgraph "ESP-IDF ADC Driver"
@@ -69,7 +69,7 @@ graph TD
     end
 
     subgraph "Board Init / BSP"
-        K["Board-specific config<br/>sensor_analog_config_t"]
+        K[Board-specific config<br/>sensor_analog_config_t]
         L["converter fn<br/>(user-supplied float(*)(int))"]
     end
 
@@ -319,7 +319,7 @@ graph LR
 
 ## 8. Integration: ESP3DSensor Facade
 
-`sensor_analog` is consumed exclusively through the `ESP3DSensor` C++ facade in `main/modules/sensors/`. For the complete facade architecture — polling model, `ESP3DValues` integration status, `[ESP210]`/`[ESP420]` commands, and mDNS `sensor` TXT record — see **[sensors.md](features/sensors.md)**.
+`sensor_analog` is consumed exclusively through the `ESP3DSensor` C++ facade in `main/modules/sensors/`. For the complete facade architecture — polling model, `ESP3DValues` integration status, `[ESP210]`/`[ESP420]` commands, and mDNS `sensor` TXT record — see **[sensors.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/sensors.md)**.
 
 The relevant compile-time branch inside `esp3d_sensor.cpp`:
 
@@ -514,7 +514,7 @@ void read_temperature_sensor(void) {
 
 ## 14. Related Documentation
 
-- **[sensors.md](features/sensors.md)** — `ESP3DSensor` facade, all three sensor driver types, polling model, `[ESP210]`/`[ESP420]` commands, mDNS `sensor` TXT record, and `ESP3DValues` integration status.
+- **[sensors.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/sensors.md)** — `ESP3DSensor` facade, all three sensor driver types, polling model, `[ESP210]`/`[ESP420]` commands, mDNS `sensor` TXT record, and `ESP3DValues` integration status.
 - **[esp3d_log_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp3d_log_guide.md)** — `esp3d_log` / `esp3d_log_e` macro levels and backend configuration used throughout this driver.
 - **[esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)** — Heap fragmentation constraints relevant to all ESP32 hardware drivers.
 - **[Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)** — LVGL virtual keyboard and input handling (consumer of `phy_potentiometer`, not `sensor_analog`).

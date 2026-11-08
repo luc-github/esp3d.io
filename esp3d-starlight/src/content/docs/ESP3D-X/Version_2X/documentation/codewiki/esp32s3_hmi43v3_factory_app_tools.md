@@ -383,7 +383,7 @@ snap2png.py FILE [FILE ...] [-o OUTPUT]
 flowchart TD
     START([Developer runs flash_all.py]) --> MODE{Mode?}
 
-    MODE -->|--recovery| R1["Check installer/\nbootloader + partitions + factory"]
+    MODE -->|--recovery| R1[Check installer/\nbootloader + partitions + factory]
     MODE -->|--full| F1[Check all 4 binaries]
     MODE -->|--fw FILE| FW1[Check firmware FILE only]
 
@@ -409,7 +409,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    DEV([Developer]) -->|python generate_font.py 8x16 ./main| PARSE["Parse WxH + args"]
+    DEV([Developer]) -->|python generate_font.py 8x16 ./main| PARSE[Parse WxH + args]
 
     PARSE --> FONT_Q{--font\nprovided?}
     FONT_Q -->|yes| LOAD_TTF[Load specified TTF]
@@ -421,7 +421,7 @@ flowchart LR
     SIZE --> RENDER["render_font\nPillow: render 95 glyphs\nGlobal baseline alignment\nThreshold at 127\nBit-pack MSB-first"]
 
     RENDER --> GEN_C[generate_c_files]
-    GEN_C --> H["font8x16.h\nconstants + get_glyph decl"]
+    GEN_C --> H[font8x16.h\nconstants + get_glyph decl]
     GEN_C --> C[font8x16.c\nstatic 2D uint8_t array\nget_glyph accessor]
 
     H --> BUILD[idf.py build factory firmware]
@@ -443,7 +443,7 @@ sequenceDiagram
     participant snap2png as snap2png.py
 
     Developer->>FactoryApp: Navigate to snapshot menu item
-    FactoryApp->>FactoryApp: snap_find_next_number() → 'snap003'
+    FactoryApp->>FactoryApp: snap_find_next_number() → "snap003"
     FactoryApp->>FactoryApp: gfx_snapshot_begin()
     Note over FactoryApp: gfx_snapshot_is_capturing() == true<br/>Each gfx_flush() call invokes snap_write()
     FactoryApp->>SD: Write snap003.raw<br/>[4B width][4B height][RGB565 pixels]

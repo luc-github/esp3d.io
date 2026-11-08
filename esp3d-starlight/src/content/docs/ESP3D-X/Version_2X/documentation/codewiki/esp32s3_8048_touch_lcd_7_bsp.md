@@ -679,3 +679,9 @@ Registers the three custom LVGL event IDs. Called automatically by `board_init()
 - **Display driver architecture** (RGB parallel, orientation, FS patch rationale): [`docs/architecture/display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
 - **LVGL constraints and UI task model**: [`docs/architecture/screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)
 - **Memory constraints** (SPIRAM usage, DRAM budget): [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
+
+---
+
+## a14: `lv_conf.h` for LVGL 9.6
+
+`components/bsp/lv_conf.h` was regenerated from the LVGL 9.6.0 template (`Configuration file for v9.6.0`), and the sdkconfig files set `CONFIG_LV_CONF_SKIP=n` so this file is actually used (see [Board_Support_Packages.md](Board_Support_Packages.md)). The project values are kept (`LV_MEM_SIZE` 48 KB, monitors positions), `LV_USE_COLOR_FILTER` is 0 (color filters are not used: pressed feedback is a darker local style, see [ui_components.md](ui_components.md)). `LV_COLOR_DEPTH` is no longer set in the file: LVGL takes `CONFIG_LV_COLOR_DEPTH`, or 16 by default.

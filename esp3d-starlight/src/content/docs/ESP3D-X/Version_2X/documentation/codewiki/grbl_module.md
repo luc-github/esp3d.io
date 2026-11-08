@@ -203,7 +203,7 @@ All GRBL screens showing MPos/WPos apply a shared throttle pattern (250 ms minim
 
 ```mermaid
 flowchart TD
-    A["on_positions_update callback\n(ESP3DValues subscription)"] --> B{"Elapsed < 250 ms?"}
+    A["on_positions_update callback\n(ESP3DValues subscription)"] --> B{Elapsed < 250 ms?}
     B -- yes --> C["Set pending flag\n(wpos_pending / mpos_pending)\nStore latest value"]
     B -- no --> D["Update label(s) immediately\nReset pending flag\nRecord timestamp"]
     C --> E["position_flush_timer_cb\nfires every 300 ms"]
@@ -270,6 +270,6 @@ sequenceDiagram
 | Probe Screen | 4-step CNC probe sequence with per-axis parameters and pin indicators | [grbl_module_probe.md](grbl_module_probe.md) |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [fluidnc](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/)

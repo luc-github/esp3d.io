@@ -152,8 +152,8 @@ stateDiagram-v2
     [*] --> Connecting : transport_char_ == 'T'
     [*] --> AuthFailed : transport_char_ == 'A'
 
-    Disconnected --> Connecting : "press → connect()"
-    Connected --> Disconnected : "press → disconnect()"
+    Disconnected --> Connecting : press → connect()
+    Connected --> Disconnected : press → disconnect()
     AuthFailed --> InputScreen : press → open password or PIN input
     Connecting --> Connecting : button disabled - no abort
 ```
@@ -186,14 +186,30 @@ stateDiagram-v2
     WiFi_Up --> CNC_Connected : server_char_ == 'C' or 'R' or 'T'
     WiFi_Up --> CNC_AuthFailed : server_char_ == 'A'
 
-    CNC_Disconnected --> CNC_Connected : "press → socketClient.connect()"
-    CNC_Connected --> CNC_Disconnected : "press → socketClient.disconnect()"
+    CNC_Disconnected --> CNC_Connected : press → socketClient.connect()
+    CNC_Connected --> CNC_Disconnected : press → socketClient.disconnect()
     CNC_AuthFailed --> InputScreen : press → enter credentials
 ```
+
+**a14 changes (IP CNC client builds):**
+
+- **No server saved:** pressing the server button (or WiFi connecting during the WiFi setup flow, `open_server_scan_when_connected`) opens the [server scan screen](network_scan_screens.md) instead of trying to connect to nothing.
+- **Client running vs stopped:** `server_status` alone cannot tell "retrying" from "stopped by the user" (both report `?` until the TCP link is up), so the screen also checks whether the IP CNC client task is alive. Running covers connected, read-only and retrying; a client stopped by the user is shown as not connected, not as connecting. After a press the button state is refreshed from the client state, since `server_status` may not change.
+- **Fallback to the server scan:** while the screen shows the client trying to reach its server, a one-shot timer (`SERVER_AUTO_CONNECT_TIMEOUT_MS` = 20 s: one TCP attempt can take 10 s + 5 s retry delay) is armed; it is disarmed as soon as the server is connected or the client stopped. On expiry the server scan opens so the user can confirm or pick another server (the client keeps retrying in the background).
+- **WiFi setup flow:** when WiFi connects after an SSID change (which blocked the CNC auto-reconnect), the screen opens the server scan if no server is saved, otherwise connects to the saved one with the same fallback.
 
 ### Button 2 — Back (Right)
 
 Always present and always enabled. Triggers the standard `cleanup_timer → transition_timer` chain that safely destroys this screen and navigates to `config.return_screen` (typically `ESP3DScreenType::main`).
+
+### What the Screen Shows (a14)
+
+The screen is about the **CNC link** only:
+
+- The WiFi row is shown and driven only when WiFi carries the CNC link (socket / WebSocket client output), whatever the radio mode (in the `wifi_ap_config` fallback the user still needs to see the WiFi state to fix it). With a serial / UART Ext output the WiFi (remote / debug telnet) stays invisible.
+- The socket (telnet) server status label is shown only in WiFi STA with a WiFi CNC client output.
+- UART Ext uses the serial baud rate setting when `UART_EXT_SAME_AS_SERIAL` is set.
+- Opening the BT scan screen is wrapped in `try` / `catch`; the screen registers with `registerScreen(type, screen, prepareForDestruction)`.
 
 ---
 
@@ -206,14 +222,14 @@ sequenceDiagram
     participant LVGL as LVGL Task (Core 1)
     participant Screen as connectionStatusScreen
 
-    Transport->>Values: set_value(connection_status, 'C')
+    Transport->>Values: set_value(connection_status, "C")
     Values->>Values: enqueue update
     LVGL->>Values: handle() - called each LVGL tick
-    Values->>Screen: onConnectionStatusUpdate(connection_status, 'C')
+    Values->>Screen: onConnectionStatusUpdate(connection_status, "C")
     Screen->>Screen: transport_char_ = 'C'
     Screen->>Screen: updateDisplayForStatus()
     Screen->>Screen: updateButtonsForStatus()
-    Screen->>LVGL: lv_label_set_text(title_label_, 'Connected')
+    Screen->>LVGL: lv_label_set_text(title_label_, "Connected")
     Screen->>LVGL: lv_obj_set_style_bg_color(title_section_, green)
     Screen->>LVGL: lv_obj_add_flag(spinner_, LV_OBJ_FLAG_HIDDEN)
     Screen->>LVGL: vb->update_button(0, &no_wifi_s, true)

@@ -222,10 +222,12 @@ On first connection (or reconnect), `sendStartupCommands()` runs a sequential 4-
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Phase0 : "begin() called"
+    [*] --> Wait : begin() called
+    Wait : Wait for the controller\nserver_status == C
+    Wait --> Phase0 : status report, banner or $I reply
 
-    Phase0 : Phase 0 - Report mask\n$10=3\nenables MPos + Bf in every status
-    Phase1 : Phase 1 - Settings dump\n$$\nparses $22 homing enable
+    Phase0 : Phase 0 - Report mask\n$10=2\nWPos + Bf in every status
+    Phase1 : Phase 1 - Settings dump\n$$\nparses $22 homing enable, $13 report unit
     Phase2 : Phase 2 - Parser state\n$G\nresolves unit G20/G21, WCS, M-codes
     Phase3 : Phase 3 - First status\n?\npopulates positions + firmware state
     Done : startup_sent = true\nPolling active
@@ -235,8 +237,15 @@ stateDiagram-v2
     Phase2 --> Phase3 : ok received
     Phase3 --> Done : status parsed
 
-    Done --> Phase0 : "resetStartupCommandsSent()\ntransport reconnect"
+    Done --> Wait : resetStartupCommandsSent()\ntransport reconnect or Grbl banner
 ```
+
+**a14 changes:**
+
+- `handle()` first applies a pending controller session reset (`gcodeHostService.consumeControllerSessionReset()`) **before** any startup command of the tick is queued, so the purge can never drop the replayed startup sequence. The sequence then starts only once `server_status` is `C` (status report, welcome banner or `$I` reply), as in [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md): nothing is sent blind to a silent line, where the commands would wait forever for their `ok`.
+- **`$10=2`** (was `$10=3`): WPos plus buffer. Every reported value is rounded to 3 decimals, so a position computed from two rounded values (MPos − WCO) can be off by 0.001, for example right after `G92 X0` on a half-micron position. The work position is the one zeroed and worked with, so it is reported exactly; MPos is computed (WPos + WCO).
+- **`$13`** in the `$$` dump gives the unit of the positions in status reports (`report_unit`), independent of G20/G21. Outgoing G-code is not parsed: the UI re-sends `$G` after its own modal commands and when the jog screen opens.
+- **Grbl banner = new session:** the controller restarted (power-up or soft reset) and discarded its buffer. The handler calls `gcodeHostService.requestControllerSessionReset()` (the host drops its in-flight state and any running job; applied on the host task, purge first), then `resetStartupCommandsSent()`.
 
 #### Thread-Safe Reset (Generation Counter Pattern)
 
@@ -251,7 +260,7 @@ sequenceDiagram
     AnyTask->>Handler: resetStartupCommandsSent()\n_startup_reset_generation++
     HostTask->>Handler: sendStartupCommands() next tick
     Handler->>Handler: gen != _startup_reset_applied\napplyStartupReset()\nphase=0, sent=false
-    Handler->>Handler: Send Phase 0 $10=3
+    Handler->>Handler: Send Phase 0 $10=2
 ```
 
 ---
@@ -299,7 +308,7 @@ flowchart TD
     STAT -->|yes| PS[processStatus]
 
     STAT -->|no| BANNER{Starts with Grbl space?}
-    BANNER -->|yes| CONN[Set connection_status=C\nSet server_status=C\nExtract fw_version]
+    BANNER -->|yes| CONN[Set connection_status=C\nSet server_status=C\nExtract fw_version\nrequestControllerSessionReset\nresetStartupCommandsSent]
 
     BANNER -->|no| ERR{Starts with error colon?}
     ERR -->|yes| ERRTBL[Lookup grbl_error_text N\nSet firmware_status=ERROR:N\nSet last_error_status=text\naddMessageToHistory ERR]
@@ -353,7 +362,7 @@ flowchart TD
     WCO -->|yes| PWC[Parse WCO into wco_data]
     WCO -->|no| LOAD[Load stored WCO from ESP3DValues]
 
-    PM & PW & PWC & LOAD --> DERIVE["Derive missing positions\nWPos = MPos - WCO\nMPos = WPos + WCO"]
+    PM & PW & PWC & LOAD --> DERIVE[Derive missing positions\nWPos = MPos - WCO\nMPos = WPos + WCO]
 
     DERIVE --> DISPATCH_POS[Dispatch MPos to position_mx/my/mz/ma/mb/mc\nDispatch WPos to position_wx/wy/wz/wa/wb/wc\nDispatch WCO to wco_x/y/z/a/b/c if present in message]
 
@@ -370,6 +379,7 @@ flowchart TD
 
     SR --> PN{Pipe Pn colon present?}
     PN -->|yes| PINS[Set pin_states]
+    PN -->|no| NOPINS[Clear pin_states once]
 
     SR --> AC{Pipe A colon present?}
     AC -->|yes| ACC[Set accessory_states]
@@ -390,16 +400,16 @@ GRBL has no firmware-side handshake beyond `ok`. The pendant implements a 3-gate
 flowchart LR
     SEND[Attempt to send line\nlength N bytes]
 
-    SEND --> INFLIGHT{"Pending oks\n>= max_in_flight 4?"}
+    SEND --> INFLIGHT{Pending oks\n>= max_in_flight 4?}
     INFLIGHT -->|yes| BLOCK1[Block - in-flight cap]
 
-    INFLIGHT -->|no| PLANNER{"Planner blocks free\n<= threshold 1?"}
+    INFLIGHT -->|no| PLANNER{Planner blocks free\n<= threshold 1?}
     PLANNER -->|yes| BLOCK2[Block - planner full]
 
-    PLANNER -->|no| RXWINDOW{"inflight_bytes + N+1\n> rx_buffer_size 128?"}
+    PLANNER -->|no| RXWINDOW{inflight_bytes + N+1\n> rx_buffer_size 128?}
     RXWINDOW -->|yes| BLOCK3[Block - RX hard cap]
 
-    RXWINDOW -->|no| RXFREE{"N+1 > rx_bytes_free\nfrom Bf field?"}
+    RXWINDOW -->|no| RXFREE{N+1 > rx_bytes_free\nfrom Bf field?}
     RXFREE -->|yes| BLOCK4[Block - RX bytes]
 
     RXFREE -->|no| SEND_OK[Send line\ngcodeHostFlowOnLineSent]
@@ -417,6 +427,15 @@ flowchart LR
 | `getStreamRxBufferSize()` | 128 | `[OPT:flags,blocks,rx]` | Once at startup via `$I` |
 
 The `[OPT:]` response from `$I` (sent via `getInitCommand()`) refines the RX buffer size from the board's actual compile-time value. The flow-control gates use this as a hard ceiling regardless of what `|Bf:|` reports.
+
+---
+
+## Reset Before Resume and Position Precision (a14)
+
+- `requestResetBeforeResume()` arms a state machine shared with the FluidNC and grblHAL targets: while armed, a cycle start `~` sent through `sendGcode()` becomes `gcodeHostService.resetAll()` + soft reset `0x18`, so a cancelled sequence held with `!` (probe or tool change STOP) can never resume. See [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14) for the states.
+- `sendGcode()` sets `msg->realtime` from the command type it knows, so the gcode host does not re-derive it.
+- Positions (and WCO) keep the firmware report precision: 3 decimals in mm, 4 in inch (`report_unit` = `1`).
+- Target settings added in `esp3d_target_settings_defs.inc`: `esp3d_jog_show_all_axes`, `esp3d_jog_position_unit`, per-axis probe parameters `esp3d_<axis>_probe_params`, jog lists with `mm;…;in;…` sections, and `esp3d_jog_wheel_sensitivity` (encoder builds). Same keys and defaults as FluidNC: see [cnc_fluidnc.md](cnc_fluidnc.md#target-settings-a14).
 
 ---
 
@@ -530,6 +549,7 @@ flowchart LR
 - **Capacity**: 30 messages (oldest evicted when full)
 - **Thread safety**: `pthread_mutex_t` protects the deque. `set_value()` is called **outside** the mutex because it acquires the `ESP3DValues` mutex internally — holding both simultaneously would risk deadlock.
 - **Consumer API**: `getMessageHistory()` returns a `std::vector` snapshot (copied under lock) so callers never iterate a live deque.
+- **Out of memory (a14)**: building the string and the deque push are wrapped in `try` / `catch (std::bad_alloc)`. On OOM in the RX task the message is dropped and the previous history kept (error log with free heap and largest block), instead of `abort()` resetting the board.
 
 ---
 
@@ -578,9 +598,9 @@ sequenceDiagram
     participant Handler as esp3dGcodeHandler
     participant GcodeHost as gcodeHostService
 
-    Screen->>Handler: runMacroFile('/macros/mymacro.nc')
-    Handler->>Handler: Prepend '/sd' to path
-    Handler->>GcodeHost: addStream('/sd/macros/mymacro.nc', admin, executeAsMacro=true)
+    Screen->>Handler: runMacroFile("/macros/mymacro.nc")
+    Handler->>Handler: Prepend "/sd" to path
+    Handler->>GcodeHost: addStream("/sd/macros/mymacro.nc", admin, executeAsMacro=true)
     GcodeHost-->>Screen: streaming begins at front of script queue
 ```
 
@@ -646,8 +666,9 @@ This module writes to `ESP3DValues` on every status parse cycle. See [values.md]
 | ESP3DValuesIndex | Set by | Trigger |
 |---|---|---|
 | `firmware_status` | `processStatus`, `processCommand` | State from status report, error, alarm |
-| `server_status` | `processStatus`, banner | Valid status or `Grbl ` banner |
-| `connection_status` | `processStatus`, banner | Serial/USB transport confirmed |
+| `server_status` | `processStatus`, banner, `$I` reply | Valid status, `Grbl ` banner or `$I` reply |
+| `connection_status` | `processStatus`, banner, `$I` reply | Serial / UART Ext transport confirmed |
+| `report_unit` | `processCommand` | `$13=` in the `$$` dump (`0` mm, `1` inch) |
 | `position_mx/my/mz/ma/mb/mc` | `processStatus` | `\|MPos:` in status |
 | `position_wx/wy/wz/wa/wb/wc` | `processStatus` | `\|WPos:` or derived |
 | `wco_x/y/z/a/b/c` | `processStatus` | `\|WCO:` when present in message |
@@ -659,7 +680,7 @@ This module writes to `ESP3DValues` on every status parse cycle. See [values.md]
 | `spindle_override` | `processStatus` | `\|Ov:` field 2 |
 | `buffer_blocks` | `processStatus` | `\|Bf:` field 0 |
 | `buffer_bytes` | `processStatus` | `\|Bf:` field 1 |
-| `pin_states` | `processStatus` | `\|Pn:` |
+| `pin_states` | `processStatus` | `\|Pn:`; cleared once when the field is absent (all pins released) |
 | `accessory_states` | `processStatus` | `\|A:` |
 | `job_current_line` | `processStatus` | `\|Ln:` |
 | `fw_version` | `processCommand` | `[VER:]` or `Grbl ` banner |

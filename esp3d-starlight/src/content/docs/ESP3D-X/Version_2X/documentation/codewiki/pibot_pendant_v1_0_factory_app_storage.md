@@ -263,19 +263,19 @@ the constraint less severe but the conservative design is retained for portabili
 stateDiagram-v2
     [*] --> Uninitialized : power-on\nspi_bus_inited = false\ncard = NULL
 
-    Uninitialized --> BusReady : "sdcard_mount()\nspi_bus_initialize() OK\nspi_bus_inited = true"
+    Uninitialized --> BusReady : sdcard_mount()\nspi_bus_initialize() OK\nspi_bus_inited = true
 
-    Uninitialized --> Uninitialized : "sdcard_mount()\nspi_bus_initialize() FAILS\n(state unchanged)"
+    Uninitialized --> Uninitialized : sdcard_mount()\nspi_bus_initialize() FAILS\n(state unchanged)
 
-    BusReady --> Mounted : "sdcard_mount()\nesp_vfs_fat_sdspi_mount() OK\ncard != NULL"
+    BusReady --> Mounted : sdcard_mount()\nesp_vfs_fat_sdspi_mount() OK\ncard != NULL
 
-    BusReady --> BusReady : "sdcard_mount()\nmount FAILS (no card / bad card)\ncard stays NULL"
+    BusReady --> BusReady : sdcard_mount()\nmount FAILS (no card / bad card)\ncard stays NULL
 
-    Mounted --> Mounted : "sdcard_mount() called again\ncard != NULL → return ESP_OK\n(no-op)"
+    Mounted --> Mounted : sdcard_mount() called again\ncard != NULL → return ESP_OK\n(no-op)
 
-    Mounted --> BusReady : "sdcard_unmount()\nesp_vfs_fat_sdcard_unmount()\ncard = NULL\nSPI3 bus stays alive"
+    Mounted --> BusReady : sdcard_unmount()\nesp_vfs_fat_sdcard_unmount()\ncard = NULL\nSPI3 bus stays alive
 
-    BusReady --> Mounted : "sdcard_mount()\nesp_vfs_fat_sdspi_mount() OK\n(skips spi_bus_initialize)"
+    BusReady --> Mounted : sdcard_mount()\nesp_vfs_fat_sdspi_mount() OK\n(skips spi_bus_initialize)
 ```
 
 **Key invariant:** `spi_bus_inited` is never reset to `false`. Once the SPI bus is up it
@@ -299,9 +299,9 @@ sequenceDiagram
         Note over MENU,VFS: probe_sd_files() - called at startup and after failed updates
         MENU->>STORE: sdcard_mount()
         STORE-->>MENU: ESP_OK
-        MENU->>VFS: fopen('/sdcard/esp3dfw.bin')
+        MENU->>VFS: fopen("/sdcard/esp3dfw.bin")
         VFS-->>MENU: FILE* or NULL → sets sd_has_fw
-        MENU->>VFS: fopen('/sdcard/ui_resources.bin')
+        MENU->>VFS: fopen("/sdcard/ui_resources.bin")
         VFS-->>MENU: FILE* or NULL → sets sd_has_res
         MENU->>STORE: sdcard_unmount()
     end
@@ -310,7 +310,7 @@ sequenceDiagram
         Note over MENU,FLASH: action_sd_update() - 'Flash firmware' menu action
         MENU->>STORE: sdcard_mount()
         STORE-->>MENU: ESP_OK (bus already up)
-        MENU->>VFS: fopen('/sdcard/esp3dfw.bin', 'rb')
+        MENU->>VFS: fopen("/sdcard/esp3dfw.bin", "rb")
         MENU->>FLASH: esp_ota_begin(update_part, fw_size)
         loop 1 KiB chunks until EOF
             MENU->>VFS: fread(buf, 1, 1024, file)
@@ -328,7 +328,7 @@ sequenceDiagram
         Note over MENU,FLASH: action_sd_update_res() - 'Flash UI resources' menu action
         MENU->>STORE: sdcard_mount()
         STORE-->>MENU: ESP_OK
-        MENU->>VFS: fopen('/sdcard/ui_resources.bin', 'rb')
+        MENU->>VFS: fopen("/sdcard/ui_resources.bin", "rb")
         MENU->>FLASH: esp_partition_erase_range(ui_resources, 0, size)
         loop 1 KiB chunks until EOF
             MENU->>VFS: fread(buf, 1, 1024, file)

@@ -320,7 +320,7 @@ sequenceDiagram
     FA->>FA: Parse arguments & validate mode
     FA->>FA: Auto-detect serial port
     FA->>CSV: find_factory_offset()
-    CSV-->>FA: offset (e.g. '0x7A0000')
+    CSV-->>FA: offset (e.g. "0x7A0000")
 
     FA->>FS: check_file(bootloader.bin)
     FA->>FS: check_file(partitions.bin)
@@ -333,7 +333,7 @@ sequenceDiagram
     EST->>HW: USB-UART @ 460800 baud
     HW-->>EST: Flash ACK
     EST-->>FA: subprocess exit 0
-    FA-->>Dev: 'Flash successful!'
+    FA-->>Dev: "Flash successful!"
 ```
 
 ### 7.2 Factory-Only Sequence (`flash_factory.py`)
@@ -358,7 +358,7 @@ sequenceDiagram
     EST->>HW: USB-UART @ 460800 baud
     HW-->>EST: Flash ACK
     EST-->>FF: subprocess exit 0
-    FF-->>Op: 'Factory partition flashed successfully!'
+    FF-->>Op: "Factory partition flashed successfully!"
 ```
 
 ---

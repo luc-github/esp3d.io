@@ -173,7 +173,7 @@ flowchart TD
     F -->|auto-detect| H[find_esp32_port]
     H -->|found| G
     H -->|not found| X
-    G --> I["esptool write_flash\noffset + binary"]
+    G --> I[esptool write_flash\noffset + binary]
     I -->|success| Z([Done])
     I -->|error| X
 ```

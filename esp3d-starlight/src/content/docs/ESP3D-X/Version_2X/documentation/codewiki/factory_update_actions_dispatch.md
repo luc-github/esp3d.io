@@ -210,10 +210,10 @@ sequenceDiagram
     participant Visual as factory_visual_feedback<br/>(show_status / draw_menu)
 
     Input->>Dispatch: execute_selected_action()
-    Dispatch->>Action: action_boot_partition('app0' | 'app1')
-    Action->>Visual: show_status('Booting ...', CYAN)
+    Dispatch->>Action: action_boot_partition("app0" | "app1")
+    Action->>Visual: show_status("Booting ...", CYAN)
     Action->>Action: vTaskDelay(500 ms)
-    Action->>Prim: boot_partition('app0' | 'app1')
+    Action->>Prim: boot_partition("app0" | "app1")
     Prim->>OTA: esp_partition_find_first()
     alt Partition found
         Prim->>OTA: esp_ota_set_boot_partition()
@@ -222,7 +222,7 @@ sequenceDiagram
     else Partition not found or OTA error
         Prim-->>Action: return (failure)
         Action->>Visual: draw_menu()
-        Action->>Visual: show_status('... not found!', RED)
+        Action->>Visual: show_status("... not found!", RED)
     end
 ```
 
@@ -235,7 +235,7 @@ sequenceDiagram
     participant SdFlash as factory_update_actions_sd_flash<br/>(action_sd_update / action_sd_update_res)
 
     Input->>Dispatch: execute_selected_action()
-    Dispatch->>SdFlash: action_sd_update('app0' | 'app1')<br/>OR action_sd_update_res()
+    Dispatch->>SdFlash: action_sd_update("app0" | "app1")<br/>OR action_sd_update_res()
     Note over SdFlash: Full SD flash pipeline<br/>See factory_update_actions_sd_flash.md
 ```
 
@@ -254,7 +254,7 @@ flowchart TD
 
     G -->|encoder / button / touch event| H{dispatch_button}
     H -->|BTN_1 Up| I[menu_move -1]
-    H -->|BTN_2 Down| J["menu_move +1"]
+    H -->|BTN_2 Down| J[menu_move +1]
     H -->|BTN_3 OK| K["execute_selected_action()"]
     I --> G
     J --> G

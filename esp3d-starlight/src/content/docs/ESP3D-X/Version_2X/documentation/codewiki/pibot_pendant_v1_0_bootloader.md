@@ -428,11 +428,8 @@ For the hardware pin map and schematics, see `docs/hardware/pibot-cnc-pendant-ha
 For the factory app technical constraints (dangerous-write, sdkconfig), see `docs/Factory/factory_app_technical_doc.md`.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)
-
-
-## Documents de conception (depot)
-
 - [bootloader_technical_doc](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/bootloader_technical_doc.md)
+

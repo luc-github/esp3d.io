@@ -158,15 +158,15 @@ The TCP connection lifecycle is governed by the `ESP3DSocketClientState` enum. T
 
 ```mermaid
 stateDiagram-v2
-    [*] --> disconnected : "begin() / task spawned"
+    [*] --> disconnected : begin() / task spawned
 
-    disconnected --> connecting : "connectToServer() called\n(WiFi STA ready + IP present)"
+    disconnected --> connecting : connectToServer() called\n(WiFi STA ready + IP present)
     disconnected --> disconnected : WiFi STA not ready\nor no IP yet\n(5 s retry wait)
 
-    connecting --> connected : "TCP handshake OK\n(select() writable + SO_ERROR == 0)"
+    connecting --> connected : TCP handshake OK\n(select() writable + SO_ERROR == 0)
     connecting --> disconnected : TCP handshake failed\nor timed out (10 s)\nor _isRunning = false
 
-    connected --> disconnected : "recv() = 0 (graceful FIN)\nor ECONNRESET / ENOTCONN / EPIPE\nor inactivity timeout (30 s)\nor end() called"
+    connected --> disconnected : recv() = 0 (graceful FIN)\nor ECONNRESET / ENOTCONN / EPIPE\nor inactivity timeout (30 s)\nor end() called
 
     disconnected --> [*] : end() / _isRunning = false
     connected --> [*] : end() / _isRunning = false
@@ -260,7 +260,7 @@ flowchart TD
     CONNECT_OK -- No --> WAIT["Wait 5 s\n10 ms slices, checks _isRunning"]
     WAIT --> CHECK_RUNNING
 
-    CHECK_CONNECTED -- Yes --> READ["readSocket\nrecv + line assembly\nping + inactivity check"]
+    CHECK_CONNECTED -- Yes --> READ[readSocket\nrecv + line assembly\nping + inactivity check]
     READ --> HANDLE[handle\ndrain RX → cmds\ndrain TX → socket]
     HANDLE --> SLEEP[wait 10 ms]
     SLEEP --> CHECK_RUNNING
@@ -413,7 +413,7 @@ flowchart LR
     A[pushMsgToRxQueue] --> B{addRxData success?}
     B -- Yes --> OK([done])
     B -- No - queue full --> C[Compute bytes needed]
-    C --> D{"getRxMsgsCount > 0\nand freed < needed?"}
+    C --> D{getRxMsgsCount > 0\nand freed < needed?}
     D -- Yes --> E[popRx oldest message]
     E --> F[esp3dCommands.process\nevicted message]
     F --> D
@@ -505,6 +505,17 @@ The socket client writes to `ESP3DValuesIndex::server_status` to drive the conne
 | `"?"` | `begin()` / `end()` / error paths | **Unknown / disconnected** — no active connection, or waiting for configuration |
 
 See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full status lifecycle across all transports.
+
+---
+
+## a14 Changes
+
+- **Own answers sent at once.** Received messages go through `processRxMsg()`, and `process()` first calls `sendOwnAnswer()`: a long answer to a command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) is written at once instead of overflowing the TX queue. The transport write is factored into `writeTxMsg()`, shared with the `handle()` TX drain.
+- **Low-memory admission and lost lines.** Each received line first goes through `rxAdmit()` (a refused line is dropped on purpose); allocation failures call `esp3d_rx_line_lost()`, and a line not sent to the CNC calls `esp3d_tx_line_lost()` (its `ok` will never come, S21). See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+- **Bare realtime ping.** The `?` keepalive is sent as a single byte without `\n`: with a newline the controller strips the `?` and answers the leftover empty line with an `ok` / `error:1` that the gcode host took for the reply to its own pending command (S20, flow desync).
+- A write error no longer sets `_isRunning = false` directly: `readSocket()` detects the broken connection on the next `recv()`.
+- Debug logs show a printable copy of the bytes sent to the CNC (non-printable bytes as `\xNN`) and their origin.
+- `server_status` / `connection_status` from the network layers follow `ESP3DNetwork::radioIsCncLink()` ([network.md](network.md)); the connection status screen can fall back to the server scan when the saved server is not reached within 20 s ([connection_status_screen.md](connection_status_screen.md)).
 
 ---
 

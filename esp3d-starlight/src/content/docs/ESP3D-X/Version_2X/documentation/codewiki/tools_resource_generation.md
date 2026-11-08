@@ -339,6 +339,8 @@ For the runtime architecture see `ESP3DTranslationService` in
 > template (de-duplicating identical entries, erroring on conflicting ones)
 > so a single `.lng` file can serve any firmware build.
 
+**a14 labels:** `template.lng` and `migration_map.txt` were regenerated with the new labels, for example `factory_reboot` / `confirm_factory_reboot` (l_109–110), the wheel sensitivity labels (`jog_wheel_sensitivity`, `wheel_sens_off/low/medium/high`, l_111–115), the input overflow and lost-line notices (`input_overflow_title`, `input_overflow_msg`, `low_memory_cmd_dropped`, `controller_restarted`, `buffer_full_lines_lost`, `cnc_responses_lost`, `cnc_lines_not_sent`, l_116–122), the unit labels (`unit_per_min`, `unit`, l_561–562), `probe_tool_change_hint`, `show_all_axes`, `jog_position_unit` (l_563–565) and the FluidNC tool changer messages (`tool_change_no_atc`, `tool_change_no_atc_m6_off`, `tool_change_reading_config`, l_1007–1009).
+
 #### `build_template.py` — Generate `template.lng`
 
 ```bash

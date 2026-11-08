@@ -180,7 +180,7 @@ sequenceDiagram
     participant I as ili9341.c
     participant SD as SD Card File
 
-    M->>G: gfx_snapshot_begin('/sdcard/snap_001.raw')
+    M->>G: gfx_snapshot_begin("/sdcard/snap_001.raw")
     G->>SD: fopen() → write 8-byte header → pre-fill zeros (black)
     G-->>M: true
 

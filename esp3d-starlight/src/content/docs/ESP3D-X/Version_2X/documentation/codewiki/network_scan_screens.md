@@ -99,18 +99,18 @@ All three screens follow the same lifecycle governed by LVGL timers and FreeRTOS
 ```mermaid
 sequenceDiagram
     participant Caller as Caller (e.g. settings_list_screen)
-    participant CRT as create
+    participant create_X as create()
     participant LVGL as LVGL / UIManager
     participant Task as FreeRTOS Scan Task
     participant Timer as scan_check_timer (250 ms)
     participant User as User
 
-    Caller->>CRT: create()
-    CRT->>CRT: validate radio mode
-    CRT->>LVGL: new ListMenuScreen(initial 'loading' item)
-    CRT->>LVGL: registerScreen() + onScreenDestroy callback
-    CRT->>CRT: onScreenCreated()
-    CRT->>LVGL: lv_timer 500 ms → start_xxx_scan()
+    Caller->>create_X: create()
+    create_X->>create_X: validate radio mode
+    create_X->>LVGL: new ListMenuScreen(initial "loading" item)
+    create_X->>LVGL: registerScreen(type, screen, prepareForDestruction) + onScreenDestroy callback
+    create_X->>create_X: onScreenCreated()
+    create_X->>LVGL: lv_timer 500 ms → start_xxx_scan()
 
     note over LVGL: Screen visible, spinner shown, buttons hidden
 
@@ -158,7 +158,7 @@ stateDiagram-v2
     Scanning --> Error : "scan_result_valid=false - messageBoxScreen.show_error()"
     Error --> Destroying : user acknowledges
 
-    Destroying --> [*] : onScreenDestroy (LV_EVENT_DELETE) - delete ListMenuScreen
+    Destroying --> [*] : "onScreenDestroy (LV_EVENT_DELETE) - delete ListMenuScreen"
 ```
 
 Key lifecycle guards:
@@ -245,8 +245,11 @@ classDiagram
         +string ip_addr
         +string port_str
         +uint32_t port_num
+        +bool found
     }
 ```
+
+`ServerInfo::found` (a14) is `false` for the saved server added to the list although it did not answer the mDNS scan.
 
 ---
 
@@ -354,11 +357,13 @@ flowchart TD
     B -->|No| C[Write SSID to NVS\nClear password in NVS]
     B -->|Yes| D[Save list selection index\nRead current password from NVS]
     D --> E["inputScreen::show_text_input\n(Cancel returns to wifi_scan)"]
-    E -->|onPasswordOK| F["Write SSID + password to NVS"]
+    E -->|onPasswordOK| F[Write SSID + password to NVS]
     C --> G["Write esp3d_radio_mode = wifi_sta\nsetModeAsync(wifi_sta)"]
     F --> G
-    G --> H["Navigate to connectionStatusScreen\n(return_screen = settings)"]
+    G --> H["Navigate to connectionStatusScreen\n(return_screen = settings,\nopen_server_scan_when_connected = true)"]
 ```
+
+`open_server_scan_when_connected` (a14): once WiFi connects, the connection status screen jumps to the server scan screen when the output is a WiFi IP CNC client and no server address is saved yet, so the WiFi setup continues with the server choice.
 
 > `setModeAsync()` is used instead of the synchronous `setMode()` to avoid blocking the LVGL task for the duration of WiFi reconnection (`xEventGroupWaitBits(portMAX_DELAY)`, up to 10 retries).
 
@@ -393,6 +398,8 @@ flowchart LR
 ### Purpose
 
 Scans for nearby Bluetooth Classic (SPP) or BLE (GATT) devices and lets the user select one as the CNC host. BT Classic requires a PIN confirmation (empty = `SEC_NONE`); BLE connects directly using the stack's own pairing mechanism.
+
+Returning to the settings screen from the BT scan is wrapped in `try` / `catch` (a14): an exception in `createScreen()` is logged instead of terminating. Each item logs its `signal_strength`.
 
 ### Countdown Timer
 
@@ -473,6 +480,7 @@ The user selects a discovered server; its resolved IPv4 address and port are sav
 ```
 
 - **Active server**: `LV_SYMBOL_OK` when both IP and port match `esp3d_socket_client_address` / `esp3d_socket_client_port`
+- **Saved server not answering (a14)**: when a server is saved but not in the scan results, it is still added first in the list, with its IP as name, so the user sees what is configured and can confirm or replace it. Its row shows `LV_SYMBOL_WARNING` (warning color) instead of the check, and its label is dimmed with `LV_OPA_50` (opacity rather than color, since the list selection style overrides child text colors, not opacity)
 - Port is right-aligned; hostname is truncated with `LV_LABEL_LONG_DOT` when needed
 
 ### Selection Flow

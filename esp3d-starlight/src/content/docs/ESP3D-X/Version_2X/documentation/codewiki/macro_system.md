@@ -243,7 +243,7 @@ sequenceDiagram
     Note over macroManager: is_dirty_ = true
 
     macrosScreen->>macroManager: saveToFile()
-    macroManager->>LittleFS: fopen /fs/macros.ini 'w' + fwrite sections
+    macroManager->>LittleFS: fopen /fs/macros.ini "w" + fwrite sections
     Note over macroManager: is_dirty_ = false
 ```
 
@@ -307,6 +307,8 @@ See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ES
 
 ## Integration Points
 
+> a14: `macros_screen` registers with `ui_manager.registerScreen(macros, screen, prepareForDestruction)`, so a global overlay (critical alert) can tear it down; see [ui_core.md](ui_core.md).
+
 | Module | How it connects |
 |---|---|
 | **filesScreen** (FluidNC / grbl / grblHAL) | Calls `macroManager::toggleMacro()` from the file context menu to add/remove macro bookmarks; see [fluidnc_module_files.md](fluidnc_module_files.md), [grbl_module_files.md](grbl_module_files.md), [grblhal_module_files.md](grblhal_module_files.md) |
@@ -332,6 +334,6 @@ The macro system runs entirely on **Core 1** inside the LVGL task. All calls to 
 See [UI_Framework_&_Screens.md](UI_Framework_and_Screens.md) for the broader LVGL threading model and the Core 0 / Core 1 separation.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [macros_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/macros_screen.md)

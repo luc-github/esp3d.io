@@ -202,7 +202,7 @@ sequenceDiagram
     participant ST as st7796.c
     participant SD as SD Card File
 
-    M->>G: gfx_snapshot_begin('/sdcard/snap000.raw')
+    M->>G: gfx_snapshot_begin("/sdcard/snap000.raw")
     G->>SD: fopen() → write 8-byte header (width=320, height=480 LE) → pre-fill 307,200 zero bytes
     G-->>M: true
 

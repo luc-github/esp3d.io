@@ -144,10 +144,10 @@ Provides debounced polling for up to three physical push-buttons (BTN_1, BTN_2, 
 
 ```mermaid
 flowchart TD
-    A([button_wait_press called]) --> B{"timeout_ms == 0\nor elapsed < timeout?"}
+    A([button_wait_press called]) --> B{timeout_ms == 0\nor elapsed < timeout?}
     B -- No --> Z([return BTN_NONE])
     B -- Yes --> C{any button LOW?}
-    C -- No --> D["wait 20 ms\nelapsed += 20"]
+    C -- No --> D[wait 20 ms\nelapsed += 20]
     D --> B
     C -- Yes --> E[wait 50 ms debounce]
     E --> F{still LOW?}

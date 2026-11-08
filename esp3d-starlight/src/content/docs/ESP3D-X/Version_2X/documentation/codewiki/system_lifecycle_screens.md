@@ -190,6 +190,7 @@ The update screen handles the visual feedback for all SD-card-triggered update t
 | UI resources partition | `resources` | `ESP3DLabel::resources_update` |
 | Resource patches | `resource_patches` | `ESP3DLabel::resources_update` |
 | Theme colours | `theme_colors` | `ESP3DLabel::resources_update` |
+| UI sounds (`/esp3dsound.ini`, a14) | `sounds` | `ESP3DLabel::resources_update` |
 | Configuration INI | *(all other)* | `ESP3DLabel::settings_update` |
 
 Protected by the compile-time feature flag `ESP3D_UPDATE_FEATURE`.
@@ -221,12 +222,12 @@ All font references in this screen are forced to `lv_font_montserrat_14` — a f
 stateDiagram-v2
     [*] --> Created : "updateScreen.create()"
 
-    Created --> InProgress : updateCallbackWithDisplay(pct, status)
+    Created --> InProgress : "updateCallbackWithDisplay(pct, status)"
 
     InProgress --> InProgress : "progress callback\nonUpdateValueChange()\nrefresh bar + percent label"
 
-    InProgress --> Success : ESP3DUpdateStatus.success\ncompletion_handled = true
-    InProgress --> Failed : ESP3DUpdateStatus.failed\ncompletion_handled = true
+    InProgress --> Success : "ESP3DUpdateStatus.success\ncompletion_handled = true"
+    InProgress --> Failed : "ESP3DUpdateStatus.failed\ncompletion_handled = true"
 
     Success --> Rebooting : "showSuccess()\nESP3D_SUCCESS_SOUND\nservice calls esp_restart()"
     Rebooting --> [*]
@@ -247,14 +248,14 @@ sequenceDiagram
     participant LVGL as LVGL task (Core 1)
     participant Bar as progress_bar / percent_label / status_label
 
-    Svc->>CB: updateCallbackWithDisplay(42, 'writing...')
-    CB->>Val: set_value(update_progress, '42')
-    CB->>Val: set_value(update_status, 'writing...')
+    Svc->>CB: updateCallbackWithDisplay(42, "writing...")
+    CB->>Val: set_value(update_progress, "42")
+    CB->>Val: set_value(update_status, "writing...")
     Note over Val: Updates queued safely
     LVGL->>Val: esp3dXValues.handle() inside UI loop
-    Val-->>LVGL: onUpdateValueChange(update_progress, '42')
+    Val-->>LVGL: onUpdateValueChange(update_progress, "42")
     LVGL->>Bar: lv_bar_set_value(42, LV_ANIM_ON)
-    LVGL->>Bar: lv_label_set_text('42%')
+    LVGL->>Bar: lv_label_set_text("42%")
     LVGL->>LVGL: checkCompletionState()
     Note over LVGL: completion_handled guards\nagainst duplicate calls
 ```
@@ -327,6 +328,6 @@ The update executes on Core 0 (the boot task), while all LVGL object mutations m
 `checkCompletionState()` is called from every `onUpdateValueChange` invocation. Without the `completion_handled` guard, a rapid burst of progress callbacks near 100 % (followed by a trailing status update) could invoke `showSuccess()` or `showError()` multiple times, corrupting widget state or triggering a double `esp_restart()`.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)

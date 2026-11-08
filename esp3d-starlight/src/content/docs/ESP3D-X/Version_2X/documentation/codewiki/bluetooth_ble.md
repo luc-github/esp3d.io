@@ -167,7 +167,7 @@ sequenceDiagram
     BLE->>BLE: clearBondedDevices()
     BLE->>BLE: connect()
     BLE->>STACK: esp_ble_gattc_open(_gattc_if, addr, PUBLIC, true)
-    BLE->>VALUES: set_value(connection_status, 'T')
+    BLE->>VALUES: set_value(connection_status, "T")
     STACK->>CNC: BLE connection request
     CNC-->>STACK: BLE connection response
     STACK-->>BLE: ESP_GATTC_OPEN_EVT (status OK)
@@ -183,7 +183,7 @@ sequenceDiagram
     BLE->>STACK: esp_ble_gattc_write_char_descr(CCCD, notify_en=1)
     STACK-->>BLE: ESP_GATTC_WRITE_DESCR_EVT (OK)
     BLE->>BLE: _uart_ready = true
-    BLE->>VALUES: set_value(connection_status, 'C')
+    BLE->>VALUES: set_value(connection_status, "C")
     BLE->>BLE: sendInitCommand()
 ```
 
@@ -219,7 +219,7 @@ All transports share the same five-state connection model. See [connection_manag
 ```mermaid
 stateDiagram-v2
     [*] --> U : module not started
-    U --> T : "connect() called, address valid"
+    U --> T : connect() called, address valid
     T --> C : GATT setup complete\n(OPEN + MTU + discovery + CCCD write)
     T --> QM : OPEN_EVT failed
     C --> QM : DISCONNECT_EVT or CLOSE_EVT\n(link lost)
@@ -311,7 +311,7 @@ flowchart LR
     RXQUEUE["RX Queue\nESP3DMessage*"]
     HANDLE["btBleClient.handle()\nnetwork task"]
     FLUSH["RX Flush Timer\n1500 ms inactivity"]
-    CMDS["esp3dCommands.process(msg)"]
+    CMDS["processRxMsg(msg)"]
 
     CNC -->|"BLE Notification packet"| NOTIFY
     NOTIFY -->|"lock _rxbuf_mutex"| ACCUM
@@ -323,6 +323,16 @@ flowchart LR
 ```
 
 **Buffer overflow policy:** If the 1024-byte accumulation buffer fills before a line terminator arrives, the buffer is flushed immediately (same policy as the serial client). If the RX message queue is full, the oldest enqueued message is evicted to make room. Eviction runs on the BTC task, so it only drops the old message — calling `esp3dCommands.process()` from the BTC task could re-enter the non-reentrant BT API or stall the stack.
+
+---
+
+### a14 Transport Changes (shared with the other clients)
+
+- **Own answers sent at once.** A command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) runs in the task that also drains this client's TX queue, so its long answer, queued line after line, overflowed the TX size limit and was cut. Received messages now go through `processRxMsg()` (instead of `esp3dCommands.process()`), and `process()` first calls `sendOwnAnswer()`: an answer produced in that context is written at once (after the queued messages, order kept). Logs and messages from other tasks keep the queued path. The transport write is factored into `writeTxMsg()`, shared by the `handle()` TX drain and this direct path.
+- **Low-memory admission.** Each received line first goes through `rxAdmit()`; a refused line is dropped on purpose (reported as handled, no error log). Allocation failures in the RX path call `esp3d_rx_line_lost()`.
+- **Lost TX lines.** A write error (or a full TX queue) calls `esp3d_tx_line_lost()`: on the CNC link the `ok` of that line will never come (S21), so the gcode host resets its flow and stops the streams.
+
+See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets", and [esp3d_core.md](esp3d_core.md) (low-memory admission guard).
 
 ---
 
@@ -350,7 +360,7 @@ sequenceDiagram
         Note over PENDANT: GATT sequence continues normally
     else Auth failure
         CNC-->>PENDANT: Auth complete FAILED
-        PENDANT->>PENDANT: connection_status = 'A'
+        PENDANT->>PENDANT: connection_status = "A"
         PENDANT->>PENDANT: _autoconnect = false
         PENDANT->>PENDANT: _conn_id = 0xFFFF
         PENDANT->>PENDANT: esp_ble_gattc_close()
@@ -384,7 +394,7 @@ flowchart TD
     ATTEMPT["connect()"]
     SUCCESS["Connected\nstatus C"]
     INC["attempts++\ndelay x= 2"]
-    MAX{"attempts >= 5?"}
+    MAX{attempts >= 5?}
     STOP["Stop reconnecting:\nautoconnect = false\nstatus = ?"]
 
     DISC --> CHK

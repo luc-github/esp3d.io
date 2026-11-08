@@ -23,9 +23,9 @@ graph TD
         CT_SCREEN[change_tool_screen.cpp]
         CT_SM[ToolChangeState Machine]
         CT_MODE[ToolChangeMode - CHANGE / SET]
-        CT_PANEL["PanelComponent\nMode toggle + Target tool"]
+        CT_PANEL[PanelComponent\nMode toggle + Target tool]
         CT_POS[Position Display\nMPos / WPos X·Y·Z]
-        CT_STATUS["Status Bar + Spinner"]
+        CT_STATUS[Status Bar + Spinner]
         CT_PROBE_PROMPT[Probe Prompt Buttons]
     end
 
@@ -116,17 +116,17 @@ The screen owns a single-threaded state machine (`ToolChangeState`) driven exclu
 
 ```mermaid
 stateDiagram-v2
-    [*] --> IDLE : "create()"
+    [*] --> IDLE : create()
 
-    IDLE --> MOVING_TO_CHANGE : "Button1 (CHANGE mode)\nstartToolChange() - T&lt;n&gt; M6 sent"
-    IDLE --> SUCCESS : "Button1 (SET mode)\nexecuteSetCurrentTool() - M61Q sent"
+    IDLE --> MOVING_TO_CHANGE : Button1 (CHANGE mode)\nstartToolChange() - T&lt;n&gt; M6 sent
+    IDLE --> SUCCESS : Button1 (SET mode)\nexecuteSetCurrentTool() - M61Q sent
 
     MOVING_TO_CHANGE --> WAITING_ACK : FW status contains "TOOL"\ntimeout timer cancelled
-    MOVING_TO_CHANGE --> CANCELLED : "Button1 Cancel\nstopToolChange() - soft reset"
+    MOVING_TO_CHANGE --> CANCELLED : Button1 Cancel\nstopToolChange() - soft reset
 
-    WAITING_ACK --> WAITING_USER : "Button1 ACK\nsendToolAck() - 0xA3 sent"
+    WAITING_ACK --> WAITING_USER : Button1 ACK\nsendToolAck() - 0xA3 sent
 
-    WAITING_USER --> PROBING : "Button0 Probe\nsendToolProbe() - $TPW sent"
+    WAITING_USER --> PROBING : Button0 Probe\nsendToolProbe() - $TPW sent
     WAITING_USER --> COMPLETING : Button1 Finish\ncycle start ~ sent
 
     PROBING --> WAITING_USER : FW returns to "TOOL"\nafter motion was observed
@@ -290,7 +290,7 @@ sequenceDiagram
     CT->>CT: executeSetCurrentTool() - M61Q sent
     CT->>CT: showProbePrompt(true)
 
-    User->>CT: 'Probe Tool' button in prompt
+    User->>CT: "Probe Tool" button in prompt
     CT->>PR: setReturnScreen(change_tool)\nclearResult()\ncreate()
     PR-->>CT: handleProbeScreenReturn()
     CT->>CT: getResult() mapped to\nSUCCESS / FAILED / SUCCESS(cancelled)
@@ -448,6 +448,18 @@ The tool-change screen exists in all three CNC firmware targets. The grblHAL var
 | **FluidNC** | [`fluidnc_module_change_tool`](fluidnc_module_change_tool.md) | `M6T<n>` syntax; different state detection logic |
 
 
-## Documents de conception (depot)
+## a14 Changes
+
+- **No timeout while the user works.** No timeout runs while the screen waits for the user to swap the tool (`WAITING_USER` / `WAITING_ACK`); a fresh `TOOL_CHANGE_TIMEOUT_MS` (60 s) starts when the sequence goes on. A pending timeout ends on IDLE only: any other change (for example HOLD → RUN after a late Resume) is not the end of the sequence; an ALARM ends it through the alarm handling.
+- **Error display.** Errors get a warning icon under the message (error color); the message has a fixed width and scrolls instead of going edge to edge. Error values are matched case-insensitively (`ERROR:<code>` / `Error:…`).
+- **Probe from the tool change.** "User stopped the probe" and "backed out without probing" are reported like "Ignore": M61Q already succeeded, nothing was cancelled. The probe screen opened from here measures Z and shows a hint instead of `Idle`.
+- **Sound mute guard.** `SoundMuteGuard` (RAII) restores the saved mute state on every exit path of `create()` (normal return, early return, exception), so the buzzer can never stay muted until reboot.
+- Small `mm` / `in` unit after the MPos / WPos titles (unit of the reported positions).
+
+UX flow: [change_tool_screen.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/change_tool_screen.md).
+
+---
+
+## Design documents (repository)
 
 - [change_tool_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/change_tool_screen.md)

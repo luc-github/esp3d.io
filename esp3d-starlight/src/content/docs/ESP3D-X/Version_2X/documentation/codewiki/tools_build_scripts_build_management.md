@@ -291,6 +291,8 @@ flowchart TD
 
 Preferences are stored at `tools/build_scripts/.build_mgr_prefs.json`. The file is created automatically on first interactive run and is gitignored.
 
+**Wizard (a14):** the prompts are now steps of `_run_wizard()`, like `flash_mgr.py`: every step after the first has a `B) Back` entry, and a summary is always shown last (Enter starts, a number changes that step only, `B` goes back to the last step, `Q` quits). Changing a step re-asks the later steps it made invalid (for example the variant after a board change). For a build, a **Clean first** step (yes / no, saved as `clean_first`) cleans before building, i.e. builds without cache.
+
 ---
 
 ## CLI Reference
@@ -322,6 +324,7 @@ python tools/build_scripts/build_mgr.py [MODE FLAG] [MODIFIERS]
 | `--dev` | Dev mode: keeps dev tools enabled (logging, snapshot). Default: `PROD_BUILD=ON` disables all dev tools |
 | `--stop_on_error` | Exit immediately after first build failure |
 | `--jobs N` | Pass `-j N` to `idf.py`/ninja. Reduce if GCC internal-compiler-error crashes occur under memory pressure |
+| `--clean_first` (a14) | With `--build_*`: clean all selected variants (build + installer dirs) **before** the first build, then build them (no cache). Everything is cleaned first: cleaning a variant after the factory build would wipe installer artifacts the factory build already copied |
 
 ### Usage Examples
 

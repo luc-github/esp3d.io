@@ -236,21 +236,21 @@ Both variables are file-static, making the module a singleton — appropriate fo
 stateDiagram-v2
     [*] --> UNINITIALIZED : power-on\ncard=NULL, spi_bus_inited=false
 
-    UNINITIALIZED --> BUS_INIT_FAILED : "spi_bus_initialize() != ESP_OK"
-    BUS_INIT_FAILED --> UNINITIALIZED : "caller retries sdcard_mount()"
+    UNINITIALIZED --> BUS_INIT_FAILED : spi_bus_initialize() != ESP_OK
+    BUS_INIT_FAILED --> UNINITIALIZED : caller retries sdcard_mount()
 
-    UNINITIALIZED --> BUS_READY : "spi_bus_initialize() == ESP_OK\nspi_bus_inited = true"
+    UNINITIALIZED --> BUS_READY : spi_bus_initialize() == ESP_OK\nspi_bus_inited = true
 
-    BUS_READY --> MOUNT_FAILED : "esp_vfs_fat_sdspi_mount() != ESP_OK"
-    MOUNT_FAILED --> BUS_READY : "caller retries sdcard_mount()"
+    BUS_READY --> MOUNT_FAILED : esp_vfs_fat_sdspi_mount() != ESP_OK
+    MOUNT_FAILED --> BUS_READY : caller retries sdcard_mount()
 
-    BUS_READY --> MOUNTED : "esp_vfs_fat_sdspi_mount() == ESP_OK\ncard != NULL"
+    BUS_READY --> MOUNTED : esp_vfs_fat_sdspi_mount() == ESP_OK\ncard != NULL
 
-    MOUNTED --> MOUNTED : "sdcard_mount() called again\n(returns ESP_OK immediately)"
+    MOUNTED --> MOUNTED : sdcard_mount() called again\n(returns ESP_OK immediately)
 
-    MOUNTED --> BUS_READY : "sdcard_unmount()\ncard = NULL\nspi_bus_inited stays true"
+    MOUNTED --> BUS_READY : sdcard_unmount()\ncard = NULL\nspi_bus_inited stays true
 
-    BUS_READY --> MOUNTED : "sdcard_mount() retried\n(skips spi_bus_initialize)"
+    BUS_READY --> MOUNTED : sdcard_mount() retried\n(skips spi_bus_initialize)
 ```
 
 | State | `card` | `spi_bus_inited` |

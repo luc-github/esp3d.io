@@ -491,8 +491,8 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DrawMenu : "app_main() complete"
-    DrawMenu --> Idle : "draw_menu() - full screen render"
+    [*] --> DrawMenu : app_main() complete
+    DrawMenu --> Idle : draw_menu() - full screen render
 
     state Idle {
         [*] --> WaitInput
@@ -569,7 +569,7 @@ sequenceDiagram
 
     APP->>SD:  sdcard_mount()
     SD-->>APP: ESP_OK
-    APP->>SD:  fopen('/sdcard/esp3dfw.bin')
+    APP->>SD:  fopen("/sdcard/esp3dfw.bin")
     APP->>GFX: draw_flashing_screen()
     APP->>OTA: esp_ota_begin(update_part, fw_size, &handle)
     loop read 1 KB chunks until EOF
@@ -579,9 +579,9 @@ sequenceDiagram
     end
     APP->>OTA: esp_ota_end(handle)
     APP->>OTA: esp_ota_set_boot_partition(update_part)
-    APP->>SD:  rename('esp3dfw.bin' → 'esp3dfw.ok')
+    APP->>SD:  rename("esp3dfw.bin" → "esp3dfw.ok")
     APP->>SD:  sdcard_unmount()
-    APP->>GFX: draw_result(true, 'Success! Rebooting...')
+    APP->>GFX: draw_result(true, "Success! Rebooting...")
     APP->>APP: vTaskDelay(2 s) → esp_restart()
 ```
 

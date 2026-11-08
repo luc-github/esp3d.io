@@ -95,7 +95,7 @@ When the menu is first displayed, `activateFirstAllowedSection()` selects the fi
 
 **OK button behavior:** `onOKButtonPress` calls `simulate_click()` on the current section if the action is allowed; `onOKButtonRelease` calls `releaseSection()` to complete the tap gesture.
 
-**Lock button behavior:** `onLockButtonPress` immediately toggles `userSetLockState()`, updates the button icon, re-runs `activateFirstAllowedSection()`, and plays `ESP3D_LOCK_BEEP` or `ESP3D_SELECTION_BEEP`. The lock state is persisted via `UIManager`.
+**Lock button behavior:** `onLockButtonPress` immediately toggles `userSetLockState()`, updates the button icon, re-runs `activateFirstAllowedSection()`, and plays `ESP3D_LOCK_BEEP` or `ESP3D_UNLOCK_BEEP` (a14: unlock has its own sound event, it used the selection beep). The lock state is persisted via `UIManager`.
 
 ---
 
@@ -294,6 +294,8 @@ const int line_height = ESP3D_MENU_LINE_HEIGHT - 1;
 
 The 1 px reduction prevents the last line (axis count) from being clipped by the container bottom edge.
 
+**Line placement (a14):** each label is placed by `placeInfoLine()`: full container width (resolved at layout time, so it follows the container rotation), the former left offset (`ESP3D_BUTTON_VERTICAL_OFFSET`) as left and right padding, a maximum height of one line, and `LV_LABEL_LONG_DOT`, so a long text ends with `...` instead of overflowing the screen (the long mode needs a bounded height, otherwise the label wraps).
+
 | Line | Label key | Data source | Fallback |
 |:---:|---|---|---|
 | 0 | `version` | `ESP3D_X_VERSION` (compile-time constant) | — |
@@ -416,6 +418,6 @@ Key macros:
 - [esp3d_commands.md](esp3d_commands.md) — `getOutputClient()` used on information screen
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)

@@ -186,7 +186,7 @@ sequenceDiagram
         E->>P: esp_lcd_panel_draw_bitmap(x0,y0, x1+1,y1+1, scratch)
     end
 
-    M->>G: gfx_draw_string(x, y, 'Update?', WHITE, BLACK)
+    M->>G: gfx_draw_string(x, y, "Update?", WHITE, BLACK)
     loop for each character c
         G->>G: font12x24_get_glyph(c) → 48-byte bitmap
         G->>G: expand glyph into char_buf[288 pixels]
@@ -196,7 +196,7 @@ sequenceDiagram
     end
 
     Note over M,S: Snapshot capture (ENABLE_SNAPSHOT)
-    M->>G: gfx_snapshot_begin('/sdcard/snap000.raw')
+    M->>G: gfx_snapshot_begin("/sdcard/snap000.raw")
     G->>S: fopen → write 8-byte header → pre-fill 768000 bytes of zeros
     M->>G: gfx_fill_rect(...) [full redraw]
     G->>E: gfx_flush(...)
@@ -262,8 +262,8 @@ Total             768 008 bytes per snapshot
 stateDiagram-v2
     [*] --> Idle : s_snap_file == NULL
     Idle --> Capturing : gfx_snapshot_begin(filepath)\nfopen → write 8-byte header\n→ pre-fill 768 000 zero bytes
-    Capturing --> Capturing : "Every gfx_flush() call invokes snap_write()\n(pixels written at computed file offset per row)"
-    Capturing --> Idle : "gfx_snapshot_end() → fclose"
+    Capturing --> Capturing : Every gfx_flush() call invokes snap_write()\n(pixels written at computed file offset per row)
+    Capturing --> Idle : gfx_snapshot_end() → fclose
     Idle --> [*]
 ```
 

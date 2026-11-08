@@ -14,7 +14,7 @@ reboot).
 
 **Source file:** `main/display/cnc/screens/settings_screen.cpp`
 
-The screen is built on [`CircularMenuScreen`](architecture/screen_base_infrastructure.md) and
+The screen is built on [`CircularMenuScreen`](screen_base_infrastructure.md) and
 therefore inherits the standard radial navigation, two-phase tear-down, and encoder/touch-drag
 infrastructure. It also hosts two overlay components — `ConnectionStatusComponent` and
 `FirmwareStatusComponent` — consistent with other CNC working screens.
@@ -78,7 +78,7 @@ from 0; the total count is `ESP3D_TOTAL_SECTIONS`.
 | Section enum | Default ID | Compile guard | Label key | Behavior |
 |---|---|---|---|---|
 | `ESP3D_SECTION_LOCK_UI` | 0 | always | `show_lock_ui` / `hide_lock_ui` | Toggle UI lock visibility (persisted to NVS, icon updated in-place) |
-| `ESP3D_SECTION_SOUND` | 1 | `ESP3D_BUZZER_FEATURE` | `enable_sound` / `disable_sound` | Toggle buzzer on/off (persisted) |
+| `ESP3D_SECTION_SOUND` | 1 | `ESP3D_BUZZER_FEATURE` | `enable_sound` / `disable_sound` | Toggle sound on/off (persisted, `esp3d_sound.enable()`, see [buzzer.md](buzzer.md)) |
 | `ESP3D_SECTION_ROTATION` | 2 | `ESP3D_DYNAMIC_ROTATION_FEATURE` | `orientation` | Enter rotation edit mode; encoder cycles 0→90→180→270 degrees |
 | `ESP3D_SECTION_BACKLIGHT` | 3 | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | raw `"N%"` | Enter backlight edit mode; encoder steps ±5% (0–100%) |
 | `ESP3D_SECTION_LANGUAGE` | +0 | always | `ui_language` | Navigate to `languages_screen` |
@@ -87,13 +87,17 @@ from 0; the total count is `ESP3D_TOTAL_SECTIONS`.
 | `ESP3D_SECTION_FACTORY_REBOOT` | +3 | `ESP3D_FACTORY_FEATURE && ESP3D_SHOW_MENU_FACTORY` | `factory_reboot` | Confirmation dialog then `esp3dCommands.rebootToFactory()` + `esp_restart()` |
 | `ESP3D_SECTION_SETTINGS_EDITOR` | +n | always | `settings_editor` | Navigate to `settings_list_screen` |
 | `ESP3D_SECTION_OUTPUT_SELECTION` | +n+1 | `ESP3D_BT_SERIAL_FEATURE or ESP3D_BT_BLE_FEATURE or ESP3D_WIFI_FEATURE or ESP3D_UART_EXT_FEATURE` | dynamic | Navigate to `output_selection_screen` |
-| `ESP3D_SECTION_OUTPUT_CONFIGURATION` | +n+2 | always | dynamic per client type | Navigate to `baudrate_screen`, `wifi_scan_screen`, or `scan_bt_screen` depending on `esp3d_output_client` |
+| `ESP3D_SECTION_OUTPUT_CONFIGURATION` | +n+2 | always | dynamic per client type | Navigate to `baudrate_screen`, `wifi_scan_screen`, or `scan_bt_screen` depending on the **running** output client |
 | `ESP3D_SECTION_SERVER_SCAN` | +n+3 | `ESP3D_IP_CNC_CLIENT_FEATURE` | `server_scan` | Navigate to `server_scan_screen`; hidden unless `socket_client` or `websocket_client` is active output |
 
 ### Output Configuration Dynamic Routing
 
-The `ESP3D_SECTION_OUTPUT_CONFIGURATION` section navigation target is resolved at runtime by
-reading `esp3d_output_client` from NVS:
+The `ESP3D_SECTION_OUTPUT_CONFIGURATION` section navigation target is resolved at runtime from the
+**running** output client (`esp3dCommands.getOutputClient()`), and so is the section shown in
+`create()` (a14). The NVS value (`esp3d_output_client`) is the mode for the next boot: after
+"select WiFi + refuse reboot" the device is still on serial, and showing WiFi (scan buttons…)
+offered actions that could only fail with "invalid mode" until the reboot happened. See
+[settings_selection_screens.md](settings_selection_screens.md) for the output selection screen.
 
 | `ESP3DClientType` | Target screen |
 |---|---|
@@ -125,7 +129,7 @@ cancels and restores the prior cached value. Section arc and icon colors change 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> SelectionMode : "create()"
+    [*] --> SelectionMode : create()
     SelectionMode --> RotationEdit : tap Rotation section (1st)
     SelectionMode --> BacklightEdit : tap Backlight section (1st)
     SelectionMode --> ThemeEdit : tap Theme section (1st)
@@ -199,16 +203,16 @@ The primary action dispatcher. Handles all section-specific logic on release.
 | Section | Action taken |
 |---|---|
 | `LOCK_UI` | Toggles `ui_manager.getHideLock()` and updates section icon + label in-place |
-| `SOUND` | Toggles `esp3d_buzzer.enable()` and updates section icon + label in-place |
+| `SOUND` | Toggles `esp3d_sound.enable(!esp3d_sound.enabled(), true)` (saved to settings) and updates section icon + label in-place |
 | `ROTATION` | Toggles `ESP3D_ENCODER_ROTATION` mode; on exit applies pending orientation via `ui_manager.setOrientationFromAngle()` |
 | `BACKLIGHT` | Toggles `ESP3D_ENCODER_BACKLIGHT` mode; on exit writes `esp3d_brightness_level` to NVS if changed |
 | `LANGUAGE` | `navigateTo(ESP3DScreenType::languages)` |
-| `THEME` | Toggles `ESP3D_ENCODER_THEME` mode; on exit calls `ui_manager.setTheme()` if changed |
+| `THEME` | Toggles `ESP3D_ENCODER_THEME` mode; on exit calls `ui_manager.setTheme()` if changed. On a live preview and when a theme is applied, the connection status and firmware status components get `updateThemeColor()` (a14), as the virtual buttons and circular menu do |
 | `RESET_SETTINGS` | Opens confirmation `message_box_screen`; on confirm: `esp3dXsettings.reset()` then information box then 2 s timer then `esp_restart()` |
 | `FACTORY_REBOOT` | Opens confirmation `message_box_screen`; on confirm: `esp3dCommands.rebootToFactory()` then information box then 2 s timer then `esp_restart()` |
 | `SETTINGS_EDITOR` | `navigateTo(ESP3DScreenType::settings_list)` |
 | `OUTPUT_SELECTION` | `navigateTo(ESP3DScreenType::output_selection)` |
-| `OUTPUT_CONFIGURATION` | Reads `esp3d_output_client` from NVS; routes to `baudrate`, `wifi_scan`, or `scan_bt` |
+| `OUTPUT_CONFIGURATION` | Uses the running output client (`getOutputClient()`); routes to `baudrate`, `wifi_scan`, or `scan_bt` |
 | `SERVER_SCAN` | `navigateTo(ESP3DScreenType::server_scan)` |
 
 After every release, `ShowEncoderControls` is called to sync button visibility with the new
@@ -328,7 +332,7 @@ sequenceDiagram
     User->>SS: rotate encoder CW
     SS->>SS: pending_backlight_level_ += 5
     SS->>HW: backlight_set(pending_)
-    SS->>CM: updateSectionRawText('75%')
+    SS->>CM: updateSectionRawText("75%")
 
     User->>SS: tap Backlight section (2nd tap - confirm)
     SS->>CM: enableEncoderFor(ESP3D_MENU_SELECTION)
@@ -338,7 +342,7 @@ sequenceDiagram
     alt User presses Back instead of confirming
         User->>SS: Back button release (HW encoder)
         SS->>HW: backlight_set(cached_backlight_level_)
-        SS->>CM: updateSectionRawText('50%')
+        SS->>CM: updateSectionRawText("50%")
         SS->>CM: enableEncoderFor(ESP3D_MENU_SELECTION)
     end
 ```
@@ -374,7 +378,7 @@ cannot be encoded in the static `settings_menu_sections[]` array:
 | Section | Initialization |
 |---|---|
 | `LOCK_UI` | Icon and label set to match `ui_manager.getHideLock()` |
-| `SOUND` | Icon and label set to match `esp3d_buzzer.enabled()` |
+| `SOUND` | Icon and label set to match `esp3d_sound.enabled()` |
 | `BACKLIGHT` | Raw text label set to `"N%"` from `backlight_get_current()` |
 | `THEME` | Arc color set to `ESP3D_ACCENT_SELECT_COLOR`; label updated to current theme name via `getCurrentThemeName()` |
 | `OUTPUT_SELECTION` | Icon and label set to match current `esp3d_output_client` |
@@ -471,13 +475,13 @@ flowchart LR
 
 | Dependency | Role |
 |---|---|
-| [`CircularMenuScreen`](architecture/screen_base_infrastructure.md) | Base class — radial menu, orientation, virtual buttons, two-phase teardown |
+| [`CircularMenuScreen`](screen_base_infrastructure.md) | Base class — radial menu, orientation, virtual buttons, two-phase teardown |
 | [`ConnectionStatusComponent`](grbl_module_connection_status.md) | Live connection-state overlay; same component as jog/status/probe screens |
 | `FirmwareStatusComponent` (`cnc/components/firmware_status.h`) | Live firmware-state overlay |
 | [`messageBoxScreen`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | Confirmation and information dialogs for Reset Settings and Factory Reboot |
 | `UIManager` (`esp3d_ui.h`) | Theme management (`getTheme`, `setTheme`, `nextTheme`, `previousTheme`, `getCurrentThemeName`), orientation (`setOrientationFromAngle`, `getOrientationAngle`), hide-lock state |
 | `ESP3DSettings` / `esp3dXsettings` | NVS read/write for `esp3d_output_client`, `esp3d_brightness_level` |
-| `esp3d_buzzer` | Buzzer on/off toggle and enabled-state query |
+| `esp3d_sound` | Sound on/off toggle and enabled-state query |
 | `backlight_set` / `backlight_get_current` | Hardware backlight control (requires `ESP3D_BRIGHTNESS_CONTROL_FEATURE`) |
 | `esp3dCommands.rebootToFactory()` | OTA partition switch for factory reboot (requires `ESP3D_FACTORY_FEATURE`) |
 | `ESP3DTranslationService` | Run-time label translation for confirmation and information message text |
@@ -487,7 +491,7 @@ flowchart LR
 
 ## Related Documentation
 
-- [`screen_base_infrastructure.md`](architecture/screen_base_infrastructure.md) — `GenericScreen`, `CircularMenuScreen`, two-phase teardown pattern
+- [`screen_base_infrastructure.md`](screen_base_infrastructure.md) — `GenericScreen`, `CircularMenuScreen`, two-phase teardown pattern
 - [`screens_architecture.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) — full screen connection map and hardware matrix
 - [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) — timer-based transition protocol detail
 - [`settings_settings_list_screen.md`](settings_settings_list_screen.md) — child screen for advanced pendant settings (jog steps/feedrates, network parameters, polling, etc.)

@@ -506,7 +506,7 @@ flowchart LR
     WRITE --> CHECK{bytes_written\n== total_bytes?}
     CHECK -->|Error or ferror| ERR[Set error flag\nClear ongoing flag]
     CHECK -->|OK| COUNT[Increment captured_pixels]
-    COUNT --> COMPLETE{"captured_pixels\n>= expected_pixels?"}
+    COUNT --> COMPLETE{captured_pixels\n>= expected_pixels?}
     COMPLETE -->|Yes| DONE[Clear ongoing flag\nsnapshot complete]
     COMPLETE -->|No| REL[xSemaphoreGive\ncontinue capturing]
     DONE --> REL

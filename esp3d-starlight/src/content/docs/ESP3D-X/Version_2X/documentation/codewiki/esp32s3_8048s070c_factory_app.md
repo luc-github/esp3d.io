@@ -546,6 +546,6 @@ python flash_factory.py --bin custom_factory.bin          # custom binary
 | `FW_BAD_FILENAME` | `/sdcard/esp3dfw.bad` | Firmware binary renamed to on failed flash |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

@@ -387,7 +387,7 @@ stateDiagram-v2
 
     PowerOn --> BootloaderInit : ROM loads custom bootloader
 
-    BootloaderInit --> CheckButton : "bootloader_after_init()\nGPIO0 configured, 100 ms settle"
+    BootloaderInit --> CheckButton : bootloader_after_init()\nGPIO0 configured, 100 ms settle
 
     CheckButton --> NormalBoot : GPIO0 HIGH (not pressed)
     CheckButton --> WaitRelease : GPIO0 LOW (pressed)
@@ -414,7 +414,7 @@ stateDiagram-v2
     Reboot10s --> MainFirmware : Returns to last valid OTA slot
     RebootApp --> MainFirmware : Boots newly flashed firmware
 
-    MainFirmware --> Running : "board_init() → camera + USB serial"
+    MainFirmware --> Running : board_init() → camera + USB serial
     Running --> [*]
 ```
 
@@ -457,6 +457,13 @@ All variants share the following base configuration:
 - **No Bluetooth:** BT is unconditionally excluded by `cmake/sanity_check.cmake`.
 - **WebUI available:** `WEBUI_SERVER=ON` enables the embedded web interface over WiFi. SSDP is OFF for this board.
 - **CNC link is USB serial:** `USB_SERIAL_SERVICE=ON`. Socket client/server are both OFF. See the WiFi role/CNC transport model in the [architecture overview](Core_Platform_and_Infrastructure.md).
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- New `16mb_wifi_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`, USB serial CNC link, WiFi + WebUI, camera, SD).
 
 ---
 
@@ -567,6 +574,6 @@ USB OTG and the standard UART can both log simultaneously.
 - [docs/features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) — Feature compatibility matrix
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [camera](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/camera.md)

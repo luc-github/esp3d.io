@@ -29,7 +29,7 @@ This module is one of many identical-pattern board build-script modules in the r
 graph TD
     subgraph esp32s3_8048_touch_lcd_7_build_scripts
         V[variants.py\nmake_variant_args\nVARIANTS / FACTORY_VARIANTS]
-        C["common.py\nbuild_variant\ncheck_variant\n+ helpers"]
+        C[common.py\nbuild_variant\ncheck_variant\n+ helpers]
         BO[build_one.py\nmain]
     end
 
@@ -62,7 +62,7 @@ graph TD
     C -->|reads| BRESOURCES
 
     subgraph Outputs
-        BUILDDIR["build/esp32s3_8048_touch_lcd_7_variant/\nfirmware.bin + .elf"]
+        BUILDDIR[build/esp32s3_8048_touch_lcd_7_variant/\nfirmware.bin + .elf]
         INSTALLER[installer/CONFIG_NAME/\n  bootloader_8MB.bin\n  partitions_8MB.bin\n  firmware.bin\n  ui_resources_8MB_x.bin\n  flash_map.json\n  installer_history.log\n  ui_resources_kit/]
     end
 
@@ -78,7 +78,7 @@ flowchart TD
     CLEAN -->|yes| WIPE[rm build_dir\nrm installer_dir]
     WIPE --> EXIT0([return 0])
 
-    CLEAN -->|no| PREP["prepare_build_dir\ncreate + write .idf_target marker"]
+    CLEAN -->|no| PREP[prepare_build_dir\ncreate + write .idf_target marker]
     PREP --> GENRES[generate_resources\nui_resources_8MB_x.bin\nesp3d_ui_offsets.h\nesp3d_theme_palettes.h]
     GENRES -->|failure| FAILRES([FAILED])
     GENRES -->|success| BUILD[run_cmake_build\nidf.py -B build_dir build]
@@ -88,7 +88,7 @@ flowchart TD
     SIZE --> FACTCHECK{cwd == REPO_ROOT?\nfirmware variant?}
     FACTCHECK -->|no - factory build| DONE([OK])
 
-    FACTCHECK -->|yes - firmware build| COPYF["copy_factory_artifacts\nbootloader + partitions\nfrom Factory/installer/"]
+    FACTCHECK -->|yes - firmware build| COPYF[copy_factory_artifacts\nbootloader + partitions\nfrom Factory/installer/]
     COPYF -->|missing - auto-rebuild| AUTOBUILD[_build_missing_factory\nbuild factory_8mb first]
     AUTOBUILD --> COPYF
     COPYF -->|failure| FAILFACT([FAILED])
@@ -272,6 +272,15 @@ No positional argument: prints all available variant names and exits.
 ```
 
 `build_one.py` merges both `FACTORY_VARIANTS` and `VARIANTS` into one namespace so any variant key can be addressed by name regardless of type.
+
+---
+
+## a14 Build Changes
+
+- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
+- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
+- New `8mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
 
 ---
 

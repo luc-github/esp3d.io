@@ -224,7 +224,7 @@ sequenceDiagram
         HOST->>FLOW: gcodeHostFlowAtInFlightCap()
         FLOW-->>HOST: enter wait_for_ack?
 
-        CNC-->>HOST: 'ok' or 'error:N'
+        CNC-->>HOST: "ok" or "error:N"
         alt ok
             HOST->>FLOW: gcodeHostFlowOnAck()
             FLOW->>FLOW: s_pending_ok--\ninflight_pop()
@@ -265,7 +265,7 @@ stateDiagram-v2
     ready_to_read_cursor --> read_cursor
     read_cursor --> send_gcode_command : G-code line read
 
-    send_gcode_command --> wait_for_ack : "AtInFlightCap() == true\nor single_command always waits"
+    send_gcode_command --> wait_for_ack : AtInFlightCap() == true\nor single_command always waits
     send_gcode_command --> ready_to_read_cursor : gate open, credits available
 
     state send_gcode_command {
@@ -276,8 +276,8 @@ stateDiagram-v2
         yield_pending --> [*] : save _flow_pending_line\nreturn to ready_to_read_cursor
     }
 
-    wait_for_ack --> ready_to_read_cursor : "OnAck() / OnNack()"
-    wait_for_ack --> error : "timeout → OnError() → Reset()"
+    wait_for_ack --> ready_to_read_cursor : OnAck() / OnNack()
+    wait_for_ack --> error : timeout → OnError() → Reset()
 ```
 
 The `yield_pending` branch is the livelock-prevention mechanism. Without it, the non-interruptible `send_gcode_command` state would block forever when the planner is full — the `?` status polling script that would refresh `|Bf:|` can never run while the state machine is stuck there.

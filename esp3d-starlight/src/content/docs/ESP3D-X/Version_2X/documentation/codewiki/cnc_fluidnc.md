@@ -12,7 +12,7 @@ Its responsibilities are:
 
 - Classifying and routing incoming firmware bytes (status, `ok`, error, alarm, messages, file entries, configuration values).
 - Parsing `<State|MPos:|WPos:|WCO:|FS:|Ov:|Pn:|Bf:|SD:…>` status reports and pushing decoded values into [ESP3DValues](values.md).
-- Managing a 6-phase startup sequence (polling interval, planner block size, report mask, SD card probe, parser state, initial status query).
+- Managing a 6-phase startup sequence (polling interval, planner block size, report mask, SD card probe, report unit and parser state, initial status query), started only once the controller is confirmed.
 - Scheduling per-axis homing-capability queries (`$/axes/x/homing/cycle`, `$/axes/x/homing/allow_single_axis`) one command per UI tick to avoid flooding the transport.
 - Maintaining a thread-safe message history ring buffer for `[MSG:ERR:]` and `[MSG:INFO:]` firmware messages consumed by the [firmware_status_screen](firmware_status.md).
 - Providing flow-control parameters (`planner_blocks_free`, `rx_bytes_free`, `max_in_flight`) consumed by [cnc_gcode_host_flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) on every TX gate check.
@@ -177,6 +177,8 @@ classDiagram
         +sendStartupCommands() bool
         +sendPingCommand() bool
         +resetStartupCommandsSent() void
+        +requestResetBeforeResume() void
+        +requestToolChangerScan() void
         +sendHomingQueries(axis_count) bool
         +getStreamMaxInFlight() uint8_t
         +getStreamPlannerBlocksFree() uint8_t
@@ -205,6 +207,11 @@ classDiagram
         -_ignore_invalid_statement_count uint8_t
         -_message_history deque~FirmwareMessage~
         -_message_history_mutex pthread_mutex_t
+        -_reset_before_resume atomic~ResetBeforeResume~
+        -_tool_changer_scan atomic~ToolChangerScan~
+        -_tool_changer_found bool
+        -scanToolChangerLine(data) bool
+        -resetToolChangerScan() void
         -tickHomingQueries() void
         -applyStartupReset() void
         -isStatus(data) bool
@@ -251,16 +258,26 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     START(["begin() called\n_started = true"])
+    WAIT{"server_status == C?\n(status report, banner or $I reply)"}
     P0["Phase 0\n$Report/Interval=N\n(skip if polling disabled)"]
     P1["Phase 1\n$planner_blocks"]
-    P2["Phase 2\n$10=3\n(full WCO report mask)"]
+    P2["Phase 2\n$10=2\n(WPos + buffer report mask)"]
     P3["Phase 3\n$SDCARD\n(SD card probe)"]
-    P4["Phase 4\n$G\n(parser state - G20/G21, WCS)"]
+    P4["Phase 4\n$report_inches + $G\n(report unit, parser state - G20/G21, WCS)"]
     P5["Phase 5\n? (realtime status)\n_startup_commands_sent = true"]
     DONE(["Startup complete\nHeap milestone logged"])
 
-    START --> P0 --> P1 --> P2 --> P3 --> P4 --> P5 --> DONE
+    START --> WAIT -->|yes| P0 --> P1 --> P2 --> P3 --> P4 --> P5 --> DONE
+    WAIT -->|no| START
 ```
+
+**Wait for the controller (a14):** `handle()` first applies a pending controller session reset (`gcodeHostService.consumeControllerSessionReset()`), **before** any startup command of the tick is queued, so the purge can never drop the replayed startup sequence. The sequence then starts only once `server_status` is `C` (a status report, the welcome banner or the `$I` reply confirmed the controller), as described in [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md). Nothing is sent blind to a silent line, where the commands would wait forever for their `ok`.
+
+**`$10=2` (a14, was `$10=3`):** WPos plus buffer state (`|Bf:` is needed by the flow control). The report rounds every value to 3 decimals, so a position computed from two rounded values (MPos − WCO) can be off by 0.001 (for example after `G92 X0` on a half-micron position). The work position is the one zeroed and worked with, so it is the one reported exactly; MPos is computed (WPos + WCO) and may show the ±0.001 instead.
+
+**`$report_inches` (a14):** queries the unit of the positions in status reports (`$/report_inches=true|false`, stored in `report_unit`), which is independent of the G20/G21 work unit. See [inch_mm_units_reference.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/inch_mm_units_reference.md).
+
+**Welcome banner = new session (a14):** the `Grbl …[FluidNC` banner means FluidNC restarted its session (soft reset or reboot): session settings such as `$Report/Interval` are lost. The handler calls `gcodeHostService.requestControllerSessionReset()` (the controller discarded its buffer, so the host drops its in-flight state and any running job; applied on the host task, purge first), then `resetStartupCommandsSent()` to replay the startup sequence and homing queries, and `resetToolChangerScan()`. See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
 
 **Reset handshake (§2.14):** any task (transport RX, LVGL reconnect) calls `resetStartupCommandsSent()`, which atomically increments `_startup_reset_generation`. The host task consumes the counter in `sendStartupCommands()` between two phases, so the phase machine never observes a half-reset state. The actual reset is applied by `applyStartupReset()` on the host task only.
 
@@ -268,7 +285,7 @@ flowchart TD
 
 ## Homing Queries
 
-Once the first status report arrives and the axis count is known, `sendHomingQueries()` schedules per-axis homing-capability queries. `tickHomingQueries()` drains them **one command per `handle()` tick** to avoid saturating the transport.
+Once the startup sequence is done (its last phase sends `?`, so the status report that follows schedules them) and the axis count is known, `sendHomingQueries()` schedules per-axis homing-capability queries. `tickHomingQueries()` drains them **one command per `handle()` tick** to avoid saturating the transport.
 
 ```mermaid
 flowchart TD
@@ -287,6 +304,8 @@ flowchart TD
 
 FluidNC builds that do not have per-axis homing settings respond with `error:3` / `[MSG:ERR: Invalid $ statement]`. The `_ignore_invalid_statement_count` window absorbs exactly `axis_count * 2` such responses (one per command, two commands per axis) without forwarding them to the UI as real errors.
 
+The `[MSG:ERR: ...]` lines sent by FluidNC when no SD card is inserted are always ignored (substring match, so any error code is covered): `sdmmc_card_init failed code 0x...`, `Failed to mount device`, `filesystem error: SD Card is inaccessible: ESP_...`. They are not firmware errors, so they neither set `firmware_status` to `ERROR:...` / `last_error_status` nor add an entry to the message history. The list is `sd_absent_errors[]` in the `[MSG:ERR:` branch of the FluidNC handler.
+
 ---
 
 ## Incoming Data Classification — `getType()`
@@ -301,7 +320,7 @@ FluidNC builds that do not have per-axis homing settings respond with `error:3` 
 | `ALARM:N` | `error` |
 | `[MSG:…]`, `[GC:…]`, `[PRB:…]`, `[VER:…]`, `Grbl …` | `response` |
 | `/SDCARD:…` | `response` |
-| `[DIR:…]`, `[FILE:…]`, `[/sd/…]` | `response` |
+| `[DIR:…]`, `[FILE:…]`, `[/sd/…]` or `[/sd …]` | `response` |
 | `G…`, `M…`, `T…` (with numeric code) | `gcode` |
 | `$…` | `esp_command` |
 | `?`, `!`, `~`, `\x18` (single char) | `gcode` |
@@ -334,7 +353,7 @@ flowchart TD
     MSGERR{"starts with '[MSG:ERR:'?"}
     MSGMACHINE{"starts with '[MSG:Machine:'?"}
     MSGINFO{"starts with '[MSG:INFO:'?"}
-    DIR{"starts with '[DIR:' or '[/sd/'?"}
+    DIR{"starts with '[DIR:', '[/sd/' or '[/sd '?"}
     FILE{"starts with '[FILE:'?"}
     PRB{"starts with '[PRB:'?"}
     VER{"starts with '[VER:'?"}
@@ -342,17 +361,20 @@ flowchart TD
     SCREEN["forwardToScreen() - M117"]
     UNKNOWN["return false"]
 
-    DATA --> OK -->|yes| DONE1["return true"]
+    CD{"$CD scan running?\nscanToolChangerLine()"}
+    DATA --> CD -->|dump line| DONE0["return true"]
+    CD -->|no| OK
+    OK -->|yes| DONE1["return true"]
     OK -->|no| STATUS
     STATUS -->|yes| PROC_STATUS["processStatus()\nupdate 20+ ESP3DValues"]
     STATUS -->|no| GRBL
-    GRBL -->|yes| CONN["set connection_status='C'\nset server_status='C'"]
+    GRBL -->|yes| CONN["set connection_status='C'\nset server_status='C'\nrequestControllerSessionReset()\nresetStartupCommandsSent()\nresetToolChangerScan()"]
     GRBL -->|no| ERROR
     ERROR -->|yes| ERR_PROC["decode error code\nset firmware_status, last_error_status\naddMessageToHistory(ERR)"]
     ERROR -->|no| ALARM
     ALARM -->|yes| ALM_PROC["decode alarm code\nset firmware_status, last_error_status\naddMessageToHistory(ERR)"]
     ALARM -->|no| CFG
-    CFG -->|yes| CFG_PROC["parse planner_blocks\nhoming/cycle, allow_single_axis"]
+    CFG -->|yes| CFG_PROC["parse planner_blocks\nhoming/cycle, allow_single_axis\nreport_inches -> report_unit"]
     CFG -->|no| GC
     GC -->|yes| GC_PROC["set parser_state\nextract G20/G21 -> current_unit"]
     GC -->|no| HOMED
@@ -364,13 +386,13 @@ flowchart TD
     MSGMACHINE -->|no| MSGINFO
     MSGINFO -->|yes| INFO_PROC["extract Machine name if present\nset board_name\naddMessageToHistory(INFO)"]
     MSGINFO -->|no| DIR
-    DIR -->|yes| DIR_PROC["set firmware_file_entry"]
+    DIR -->|yes| DIR_PROC["set_value_wait(firmware_file_entry)"]
     DIR -->|no| FILE
     FILE -->|yes| FILE_PROC["filter by allowed extensions\nset firmware_file_entry if accepted"]
     FILE -->|no| PRB
     PRB -->|yes| PRB_PROC["set probe_status"]
     PRB -->|no| VER
-    VER -->|yes| VER_PROC["extract 'FluidNC vX.Y.Z'\nset fw_version, target_fw_info"]
+    VER -->|yes| VER_PROC["extract 'FluidNC vX.Y.Z'\nset fw_version, target_fw_info\nresetToolChangerScan()\nserver_status='C' (+ connection_status on serial)"]
     VER -->|no| SDCARD
     SDCARD -->|yes| SD_PROC["set fw_has_sd='1'"]
     SDCARD -->|no| SCREEN
@@ -404,7 +426,13 @@ flowchart TD
     RAW --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13
 ```
 
-**WCO persistence:** FluidNC only includes `WCO:` in every N-th status report (controlled by `$10=3`). When absent, `processStatus()` reloads the last stored WCO values from `ESP3DValues` and uses them to derive the missing position type. This means the UI always has both MPos and WPos even when only one is present in the raw message.
+**Position precision (a14):** positions keep the firmware report precision: 3 decimals in mm, 4 in inch (`report_unit` = `1`). WCO too, since WPos is computed from it and a rounded WCO would shift WPos.
+
+**Pins (a14):** `|Pn:` is only reported while a pin is active. Without the field, `pin_states` is cleared once (not on every report), so the UI drops stale pins.
+
+**Reset before resume tracking:** see [Reset Before Resume](#reset-before-resume-a14) below.
+
+**WCO persistence:** FluidNC only includes `WCO:` in every N-th status report (the report mask is set by `$10=2`). When absent, `processStatus()` reloads the last stored WCO values from `ESP3DValues` and uses them to derive the missing position type. This means the UI always has both MPos and WPos even when only one is present in the raw message.
 
 ---
 
@@ -432,6 +460,8 @@ flowchart TD
     NEWLINE -->|no| COPY_DIRECT --> DISPATCH
 ```
 
+`sendGcode()` also sets `msg->realtime` from the command type it knows, so the gcode host does not have to re-derive it. Realtime `?` is a single byte with no newline: FluidNC sends no `ok` for it and answers at once even in Hold (the old note about `ok` stacked up during a hold no longer applies).
+
 **Priority vs command type:**
 
 | `cmdType` | `priority` | Use case |
@@ -440,6 +470,33 @@ flowchart TD
 | `realtime` | `high` | `!` feed hold, `\x85` jog cancel — bypass host queue |
 | `normal` | `normal` | Standard G-code and `$` commands (default) |
 | `normal` | `high` | Future use (bypass host, normal formatting) |
+
+---
+
+## Reset Before Resume (a14)
+
+A cancelled sequence held with `!` (for example STOP during a probe or a tool change) must never restart on `~`. The screen calls `requestResetBeforeResume()` (LVGL task), which arms an atomic state:
+
+| State | Set by | Meaning |
+|---|---|---|
+| `none` | default; a soft reset dispatched; the controller left Hold another way | Nothing pending |
+| `armed` | `requestResetBeforeResume()` | Waiting for the HOLD status (RUN is accepted: deceleration just after `!`) |
+| `hold_seen` | `processStatus()` (RX task) | The controller is held |
+
+While the state is not `none`, a cycle start `~` sent through `sendGcode()` is replaced by `gcodeHostService.resetAll()` and a soft reset `0x18` (the controller discards its buffer, so the line in flight would never be acknowledged). Any soft reset actually dispatched clears the state; on a dispatch failure it stays armed. Any status other than HOLD (or RUN before the hold) clears it, so a stale flag can never turn a later resume into a reset. Callers: probe and change tool screens of every CNC firmware.
+
+## Tool Changer Scan — `$CD` (a14)
+
+`requestToolChangerScan()` (LVGL task) sends `$CD` once per controller session to learn whether a spindle has a tool changer. The result is in the `fw_tool_changer` value:
+
+| Value | Meaning |
+|---|---|
+| `?` | Unknown (no scan yet, scan aborted, new session) |
+| `s` | Scan pending (the change tool screen keeps M6T disabled until the answer; a dump takes a few seconds) |
+| `0` | No tool changer |
+| `1` | A spindle has a non-empty `atc:` or `m6_macro:` |
+
+The scan state (`idle` → `sent` → `dump_seen` → `idle`) is atomic, written from both tasks. While it runs, `scanToolChangerLine()` sees every line first: config dump lines (`key:` / `key: value`, top level or indented) are consumed; the closing `ok` ends the scan only once the dump started (an earlier `ok` belongs to an older command); `error:` or 10 s without the end (`TOOL_CHANGER_SCAN_TIMEOUT_MS`) gives `?`, and the screen then falls back to detecting the missing tool changer after M6T. `resetToolChangerScan()` (banner, `$I` reply) sets `?` again, since the configuration may have changed. UX flow: [change_tool_screen.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/fluidnc/change_tool_screen.md).
 
 ---
 
@@ -469,15 +526,17 @@ sequenceDiagram
     participant EV as ESP3DValues
     participant UI as firmware_status_screen (LVGL task)
 
-    RX->>H: processCommand('[MSG:ERR:Homing fail]')
-    H->>H: addMessageToHistory(ERR, 'Homing fail')\n_message_history.push_back()\nring buffer: pop_front if > 30
-    H->>EV: set_value(message_history, 'Homing fail')
+    RX->>H: processCommand("[MSG:ERR:Homing fail]")
+    H->>H: addMessageToHistory(ERR, "Homing fail")\n_message_history.push_back()\nring buffer: pop_front if > 30
+    H->>EV: set_value(message_history, "Homing fail")
     EV->>UI: subscription callback (LVGL task)
     UI->>H: getMessageHistory() - returns snapshot copy under mutex
     UI->>UI: re-render message list
 ```
 
 **Thread safety:** `_message_history` is protected by `_message_history_mutex`. `addMessageToHistory()` locks the mutex for the deque mutation, then releases it before calling `set_value()` (which acquires the `ESP3DValues` mutex) to prevent lock-ordering deadlocks. `getMessageHistory()` returns a snapshot `std::vector` — callers never iterate the live deque.
+
+**Out of memory (a14):** building the message string and pushing it into the deque are wrapped in `try` / `catch (std::bad_alloc)`. On OOM in the RX task the message is dropped and the previous history kept, with an error log giving the free heap and the largest free block, instead of `abort()` resetting the board.
 
 ---
 
@@ -555,6 +614,22 @@ Called by [fluidnc_module_files](fluidnc_module_files.md) when the user confirms
 
 ---
 
+## Target Settings (a14)
+
+`main/target/cnc/fluidnc/esp3d_target_settings_defs.inc` gained these NVS settings (INI section `[pendant]`):
+
+| Setting | NVS key | Default | Role |
+|---|---|---|---|
+| `esp3d_jog_show_all_axes` | `tgt_all_axes` | `0` | Settings list shows the jog settings of all 6 axes (`1`) or only of the detected axes (`0`; 3 when not connected yet) |
+| `esp3d_jog_position_unit` | `tgt_jog_pos_u` | `0` | `1`: jog steps / feedrates and their labels follow the report unit (`$13` / `report_inches`) instead of G20/G21, and every `$J` carries that unit word (`$J=G21G91…` / `$J=G20G91…`). The probe follows the same unit (label "Commands in position unit"); its unit word is modal, so the work unit and distance mode are restored after a successful probe. `0`: classic, no unit word on linear axes. Rotary axes always get `G21` |
+| `esp3d_x/y/z_probe_params` | `tgt_prb_x/y/z` | `mm;0;30;5;300;in;0;1.2;0.2;12` (Z: `mm;10;-50;3;200;in;0.4;-2;0.12;8`) | Per-axis probe `offset;max_travel;retract;feed_rate`, one section per work unit, edited from the probe screen only |
+| `esp3d_a/b/c_probe_params` | `tgt_prb_a/b/c` | `0;360;10;100` | Rotary axes: degrees, no unit section |
+| `esp3d_jog_wheel_sensitivity` | `jog_wheel_sens` | `0` | `ESP3D_HARDWARE_ENCODER_FEATURE` only. `0` = classic handwheel jog; `1`–`100` = feed follows the wheel speed, next step above a speed threshold (see [handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)) |
+
+The jog step and feedrate lists now have one section per work unit, for example `mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4` and `mm;100;500;1000;2000;5000;in;4;20;40;80;200` (see [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md)). Full unit logic: [inch_mm_units_reference.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/inch_mm_units_reference.md).
+
+---
+
 ## `ESP3DValues` Written by This Module
 
 `processStatus()` and `processCommand()` together write the following values. All downstream UI screens subscribe to these via `esp3dXValues.subscribe()`.
@@ -562,8 +637,10 @@ Called by [fluidnc_module_files](fluidnc_module_files.md) when the user confirms
 | `ESP3DValuesIndex` | Written when | Source field |
 |---|---|---|
 | `firmware_status` | Every status report | `<State>` |
-| `connection_status` | On `<…>` or `Grbl …[FluidNC` banner | — |
-| `server_status` | On `<…>` or `Grbl …[FluidNC` banner | — |
+| `connection_status` | On `<…>`, `Grbl …[FluidNC` banner, or `$I` reply on a serial / UART Ext link | — |
+| `server_status` | On `<…>`, `Grbl …[FluidNC` banner, or `$I` reply | — |
+| `report_unit` | `$/report_inches=` reply | `0` mm, `1` inch |
+| `fw_tool_changer` | `$CD` scan | `?`, `s`, `0`, `1` |
 | `position_mx/my/mz/ma/mb/mc` | Status report | `MPos:` |
 | `position_wx/wy/wz/wa/wb/wc` | Status report | `WPos:` or computed |
 | `wco_x/y/z/a/b/c` | Status report (when `WCO:` present) | `WCO:` |
@@ -589,7 +666,7 @@ Called by [fluidnc_module_files](fluidnc_module_files.md) when the user confirms
 | `fw_has_sd` | `/SDCARD:` response | `"1"` |
 | `board_name` | `[MSG:Machine:]` / `[MSG:INFO:Machine …]` | machine name string |
 | `last_error_status` | `error:N` / `ALARM:N` / `[MSG:ERR:]` | error text |
-| `firmware_file_entry` | `[DIR:]`, `[FILE:]`, `[/sd/]` | raw firmware line |
+| `firmware_file_entry` | `[DIR:]`, `[FILE:]`, `[/sd/]` / `[/sd ]` (end marker: older FluidNC sends `[/sd/ Free:…]`, recent versions `[/sd Free:…]`) | raw firmware line, with `set_value_wait()` |
 | `planner_blocks` | `$/planner_blocks=N` response | value string |
 | `homing_cycle_x/y/z/a/b/c` | `$/axes/x/homing/cycle` response | `"0"` / `"1"` |
 | `homing_single_x/y/z/a/b/c` | `$/axes/x/homing/allow_single_axis` | `"0"` / `"1"` |
@@ -635,6 +712,6 @@ The handler interface is identical across all three CNC targets. Firmware-specif
 - **Static parser buffers are not reentrant.** `extractWCS()`, `extractValue()`, and `parseMCodes()` write into `static char` buffers. They must only be called from the LVGL task (Core 1) or a single-threaded context.
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [pibot_fluidnc_connection_comparison](https://github.com/luc-github/ESP3D-X/blob/main/docs/pibot_fluidnc_connection_comparison.md)

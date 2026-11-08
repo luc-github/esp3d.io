@@ -4,9 +4,9 @@ title: "esp32s3_hmi43v3 (hub)"
 
 # esp32s3_hmi43v3 (hub)
 
-Page-hub de la carte **esp32s3_hmi43v3** : BSP, factory app et scripts de build.
+Hub page of the **esp32s3_hmi43v3** board: BSP, factory app and build scripts.
 
-## Documents du module
+## Module documents
 
 - [esp32s3_hmi43v3_bsp](esp32s3_hmi43v3_bsp.md)
 - [esp32s3_hmi43v3_build_scripts](esp32s3_hmi43v3_build_scripts.md)
@@ -18,7 +18,7 @@ Page-hub de la carte **esp32s3_hmi43v3** : BSP, factory app et scripts de build.
 - [esp32s3_hmi43v3_factory_app_tools](esp32s3_hmi43v3_factory_app_tools.md)
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md)
 - [factory_app_technical_doc.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/Factory/factory_app_technical_doc.md)

@@ -458,6 +458,16 @@ tft_ui_task
 
 ---
 
+## a14 Changes
+
+- **Own answers sent at once.** Received messages go through `processRxMsg()`, and `process()` first calls `sendOwnAnswer()`: a long answer to a command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) is written at once instead of overflowing the TX queue. The transport write is factored into `writeTxMsg()`, shared with the `handle()` TX drain.
+- **Low-memory admission and lost lines.** Each received line first goes through `rxAdmit()` (a refused line is dropped on purpose); allocation failures call `esp3d_rx_line_lost()`, and a line not sent to the CNC calls `esp3d_tx_line_lost()` (its `ok` will never come, S21). See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets".
+- **One RX task for the line buffer (H3).** Binary frames (only meaningful for the `webui-v3` subprotocol, ignored otherwise) now go through `_chunk_queue` like text frames, so `feedIncomingByte()` and the line buffer are only touched by the RX task (`drainIncomingChunks`). Feeding binary bytes directly on the `esp_websocket` stack task raced with the drain and could corrupt the buffer. `xQueueSend(..., 0)` is non-blocking with no allocation; on a full queue the rest of the frame is dropped with a log.
+- **Bare realtime ping** (no `\n`), as for the socket client (S20).
+- On a full RX queue the oldest message is dropped, never processed from this task (same pattern as the other clients).
+
+---
+
 ## Error Handling
 
 | Condition | Response |

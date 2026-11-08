@@ -239,23 +239,23 @@ sequenceDiagram
     participant VAL as ESP3DValues
 
     Note over UI: Play pressed - startProbeSequence()
-    UI->>GH: '?' realtime status, high priority
+    UI->>GH: "?" realtime status, high priority
     FW-->>VAL: firmware_status = IDLE
     VAL-->>UI: on_firmware_status_update - PRE_CHECK to SEEK
-    UI->>GH: 'G91 G38.2 Z-50.0 F200' - SEEK fast pass
+    UI->>GH: "G91 G38.2 Z-50.0 F200" - SEEK fast pass
 
     FW-->>VAL: firmware_status = RUN
     FW-->>VAL: PRB 0.000,0.000,-12.345:1
     VAL-->>UI: on_probe_status_update - contact true - SEEK to RETRACT
-    UI->>GH: 'G91 G1 Z3.0 F200' - RETRACT
+    UI->>GH: "G91 G1 Z3 F200" - RETRACT (F = user feed rate)
 
     FW-->>VAL: firmware_status = IDLE
     VAL-->>UI: on_firmware_status_update - RETRACT to FEED
-    UI->>GH: 'G91 G38.2 Z-50.0 F100' - FEED rate divided by 2
+    UI->>GH: "G91 G38.2 Z-50.0 F100" - FEED rate divided by 2
 
     FW-->>VAL: PRB 0.000,0.000,-12.347:1
     VAL-->>UI: on_probe_status_update - contact true - FEED to APPLY_OFFSET
-    UI->>GH: 'G10 L20 P0 Z10.0' - APPLY_OFFSET
+    UI->>GH: "G10 L20 P0 Z10.0" - APPLY_OFFSET
 
     FW-->>VAL: firmware_status = IDLE
     VAL-->>UI: on_firmware_status_update - SUCCESS
@@ -268,7 +268,7 @@ sequenceDiagram
 |---|---|---|
 | PRE_CHECK | `?` (realtime) | Sent at high priority; verifies machine is Idle before probing |
 | SEEK | `G91 G38.2 {axis}{max_travel} F{feed_rate}` | Fast probe pass; incremental mode |
-| RETRACT | `G91 G1 {axis}{±retract} F200` | Direction is opposite to `max_travel` sign |
+| RETRACT | `G91 G1 {axis}{±retract} F{feed_rate}` | Direction is opposite to `max_travel` sign; user feed rate since a14 (was a fixed `F200`) |
 | FEED | `G91 G38.2 {axis}{max_travel} F{feed_rate/2}` | Slow precise pass at half the seek speed |
 | APPLY_OFFSET | `G10 L20 P0 {axis}{offset}` | Sets work-coordinate offset at probe contact point |
 | STOP | `!` (feed hold, realtime) | High priority; sent on user cancel, axis change, or timeout |
@@ -280,7 +280,7 @@ sequenceDiagram
 ```mermaid
 graph LR
     START["startProbeSequence()"]
-    CALC["Calculate timeout:\n(|max_travel| / feed_rate) x 60 x 1.5 + 5 s\nclamped to 10 s min, 120 s max"]
+    CALC["Calculate timeout:\n(seek + retract + feed times) x 60 x 1.5 + 5 s\nclamped to 10 s min, 300 s max"]
     TIMER["One-shot lv_timer\n- probeTimeoutCallback()"]
     TIMEOUT["Send Feed Hold (!)\nsetProbeUIState(FAILED, timeout)"]
     CANCEL["stopProbeSequence()\nTimer deleted"]
@@ -489,6 +489,20 @@ graph LR
 
 ---
 
+## a14 Changes (same as the FluidNC probe screen)
+
+See [fluidnc_module_probe.md](fluidnc_module_probe.md) for the details; summary:
+
+- **Parameters stored in NVS** (`esp3d_<axis>_probe_params`, `"offset;max_travel;retract;feed_rate"`, edited from this screen only). Linear axes hold one section per work unit (`mm;…;in;…`); rotary axes a plain list. `probe_axis_values_map` is now a cache of the values of the unit they were loaded for, reloaded when the probe unit changes; edits are written to the section of the active unit. Defaults: X/Y `mm;0;30;5;300;in;0;1.2;0.2;12`, Z `mm;10;-50;3;200;in;0.4;-2;0.12;8`, A/B/C `0;360;10;100`.
+- **Probe unit:** G20/G21, or the report unit (`$13`) when `esp3d_jog_position_unit` is on; rotary axes never in inches. Every line is G91 with a unit word when the probe unit is not the work unit; after a successful probe the work unit and distance mode read from `[GC:]` are restored. Values have up to 4 decimals; the feed rate has 1 decimal in in/min.
+- **Retract at the user feed rate** (`F[feed_rate]`) instead of a fixed `F200`, which meant 200 in/min in G20.
+- **Timeout covers the whole sequence** (seek + retract + half-speed feed), × 1.5 + 5 s, clamped to 10–300 s (was 120 s).
+- **Start refused** when the machine is in a stable state that never becomes Idle on its own (Hold after a STOP, Alarm, Door, grblHAL Tool, error); an already Idle machine starts at once (value read directly, ESP3DValues only notifies on change).
+- **STOP** sends a feed hold and `requestResetBeforeResume()`: the next `~` becomes a host purge + soft reset, so the cancelled move never resumes ([cnc_grbl.md](cnc_grbl.md), [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14)).
+- Position button badges: unit of the reported positions and active WCS (refreshed with `$G` at each opening, since grbl / grblHAL only report the parser state at connection).
+
+---
+
 ## Related Documentation
 
 | Document | Relationship |
@@ -508,6 +522,6 @@ graph LR
 | [values](values.md) | `ESP3DValues` observable store — all subscribed indices |
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [probe_screen](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/probe_screen.md)

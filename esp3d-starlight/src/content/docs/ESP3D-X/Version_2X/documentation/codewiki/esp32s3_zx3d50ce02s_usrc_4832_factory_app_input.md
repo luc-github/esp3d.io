@@ -626,4 +626,4 @@ The public API (`buttons_init`, `button_is_pressed`, `button_wait_press`, `encod
 | [`bus_drivers`](bus_drivers.md) | Shared `bus_i2c` component used to initialise the I2C bus for the FT5x06 |
 | [`physical_input`](physical_input.md) | Shared `phy_encoder` and `phy_buttons` driver components used by the main-firmware BSP layer |
 | [`esp32s3_zx3d50ce02s_usrc_4832_bsp`](esp32s3_zx3d50ce02s_usrc_4832_bsp.md) | BSP for the main firmware on this board; uses the same `touch_ft5x06` driver and PCNT encoder pattern |
-| [`buzzer`](buzzer.md) | Main-firmware buzzer module (`esp3d_buzzer.h`); the factory app uses this simpler standalone bit-bang implementation instead |
+| [`buzzer`](buzzer.md) | Main-firmware sound module (`esp3d_sound.h`); the factory app uses this simpler standalone bit-bang implementation instead |

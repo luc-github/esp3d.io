@@ -147,12 +147,12 @@ Both backend drivers share an identical public API surface; the difference lies 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> idle: "begin() / mount() OK"
-    idle --> busy: "accessFS()"
-    busy --> idle: "releaseFS() (nesting = 0)"
-    busy --> busy: "accessFS() nested"
+    [*] --> idle: begin() / mount() OK
+    idle --> busy: accessFS()
+    busy --> idle: releaseFS() (nesting = 0)
+    busy --> busy: accessFS() nested
     idle --> unknown: error
-    unknown --> idle: "mount() retry"
+    unknown --> idle: mount() retry
 ```
 
 | State | Meaning |
@@ -188,12 +188,12 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> not_present: "begin() - card not found"
-    [*] --> idle: "begin() + mount() OK"
-    not_present --> idle: "accessFS() + mount() success"
-    idle --> busy: "accessFS()"
-    busy --> idle: "releaseFS()"
-    idle --> not_present: "card removed / unmount()"
+    [*] --> not_present: begin() - card not found
+    [*] --> idle: begin() + mount() OK
+    not_present --> idle: accessFS() + mount() success
+    idle --> busy: accessFS()
+    busy --> idle: releaseFS()
+    idle --> not_present: card removed / unmount()
     idle --> unknown: critical error
 ```
 
@@ -384,7 +384,7 @@ sequenceDiagram
     participant SD as sd (ESP3DSd)
 
     GH->>SD: accessFS()  [mutex lock → state = busy]
-    GH->>SD: open('job.nc')
+    GH->>SD: open("job.nc")
     loop while job paused
         GH->>SD: refreshWatchdog()
     end
@@ -403,9 +403,9 @@ Some boards share the SD bus between the ESP32 and an external MCU (e.g. a CNC c
 
 ```mermaid
 stateDiagram-v2
-    MCU_OWNS --> ACQUIRING: "accessFS() requested"
+    MCU_OWNS --> ACQUIRING: accessFS() requested
     ACQUIRING --> ESP_OWNS: MCU confirmed bus released
-    ESP_OWNS --> MCU_OWNS: "releaseFS() - MCU remounted"
+    ESP_OWNS --> MCU_OWNS: releaseFS() - MCU remounted
 ```
 
 | Shared State | Description |
@@ -431,12 +431,12 @@ sequenceDiagram
     participant SD as sd (ESP3DSd)
     participant VFS as ESP-IDF VFS / FAT
 
-    GH->>GFS: accessFS('/sd/job.nc')
-    GFS->>SD: accessFS(sd, '/sd/job.nc')
+    GH->>GFS: accessFS("/sd/job.nc")
+    GFS->>SD: accessFS(sd, "/sd/job.nc")
     SD-->>GFS: OK (mutex held, state = busy)
-    GH->>GFS: open('/sd/job.nc', 'r')
-    GFS->>SD: open('/job.nc', 'r')
-    SD->>VFS: fopen('/sd/job.nc', 'r')
+    GH->>GFS: open("/sd/job.nc", "r")
+    GFS->>SD: open("/job.nc", "r")
+    SD->>VFS: fopen("/sd/job.nc", "r")
     VFS-->>SD: FILE*
     SD-->>GFS: FILE*
     GFS-->>GH: FILE*
@@ -444,9 +444,9 @@ sequenceDiagram
         GH->>SD: refreshWatchdog()
         GH->>VFS: fgets / fread
     end
-    GH->>GFS: close(fd, '/sd/job.nc')
+    GH->>GFS: close(fd, "/sd/job.nc")
     GFS->>SD: close(fd)
-    GH->>GFS: releaseFS('/sd/job.nc')
+    GH->>GFS: releaseFS("/sd/job.nc")
     GFS->>SD: releaseFS()  [state = idle]
 ```
 
@@ -461,10 +461,10 @@ sequenceDiagram
     MAIN->>FL: begin()
     FL->>FL: mount()
     alt ESP3D_FATFS_FEATURE
-        FL->>IDF: esp_vfs_fat_spiflash_mount_rw_wl()\n'flashfs' partition → /fs
+        FL->>IDF: esp_vfs_fat_spiflash_mount_rw_wl()\n"flashfs" partition → /fs
         IDF-->>FL: OK + wl_handle
     else ESP3D_LITTLEFS_FEATURE
-        FL->>IDF: esp_vfs_littlefs_register()\n'flashfs' partition → /fs
+        FL->>IDF: esp_vfs_littlefs_register()\n"flashfs" partition → /fs
         IDF-->>FL: OK
     end
     FL->>FL: getSpaceInfo() - cache initial stats
@@ -568,6 +568,6 @@ All three objects (`globalFs`, `flashFs`, `sd`) expose the same core POSIX-like 
 - [esp3d_log.md](esp3d_log.md) — SD log backend that writes through this module
 
 
-## Documents de conception (depot)
+## Design documents (repository)
 
 - [ESP32_Flash_Conflict_Management](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ESP32_Flash_Conflict_Management.md)

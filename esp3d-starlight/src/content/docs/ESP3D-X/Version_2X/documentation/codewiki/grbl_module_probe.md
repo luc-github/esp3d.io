@@ -184,7 +184,7 @@ stateDiagram-v2
 
     [*] --> IDLE : screen created
 
-    IDLE --> PRE_CHECK : "Button 1 (Play)\nstartProbeSequence()"
+    IDLE --> PRE_CHECK : Button 1 (Play)\nstartProbeSequence()
     PRE_CHECK --> SEEK : firmware_status == IDLE\nsendProbeCommand(SEEK)
     PRE_CHECK --> FAILED : firmware_status == ALARM/error
     SEEK --> RETRACT : PRB contact == 1\nsendProbeCommand(RETRACT)
@@ -198,7 +198,7 @@ stateDiagram-v2
     APPLY_OFFSET --> SUCCESS : firmware_status == IDLE
     APPLY_OFFSET --> FAILED : firmware_status == ALARM/error
 
-    SEEK --> CANCELLED : "Button 1 (Stop)\nstopProbeSequence()"
+    SEEK --> CANCELLED : Button 1 (Stop)\nstopProbeSequence()
     RETRACT --> CANCELLED : Button 1 (Stop)
     FEED --> CANCELLED : Button 1 (Stop)
     APPLY_OFFSET --> CANCELLED : Button 1 (Stop)
@@ -230,7 +230,7 @@ Transitions are driven by two independent subscription callbacks:
 |---|---|---|---|
 | `PRE_CHECK` | `?` (realtime) | `?` | High-priority realtime status query |
 | `SEEK` | `G91 G38.2 [axis][max_travel] F[feed_rate]` | `G91 G38.2 Z-50.0 F200` | Relative, stops on contact or full travel |
-| `RETRACT` | `G91 G1 [axis][±retract] F200` | `G91 G1 Z3.0 F200` | Direction is opposite to `max_travel` sign |
+| `RETRACT` | `G91 G1 [axis][±retract] F[feed_rate]` | `G91 G1 Z3 F200` | Direction is opposite to `max_travel` sign; user feed rate since a14 (was a fixed `F200`) |
 | `FEED` | `G91 G38.2 [axis][max_travel] F[feed_rate/2]` | `G91 G38.2 Z-50.0 F100` | Half speed for precision |
 | `APPLY_OFFSET` | `G10 L20 P0 [axis][offset]` | `G10 L20 P0 Z10.0` | Sets WCS zero with plate thickness offset |
 | Stop / timeout | `!` (realtime) | `!` | High-priority feed hold sent by `stopProbeSequence()` |
@@ -399,10 +399,10 @@ sequenceDiagram
 ### Timeout calculation
 
 ```
-timeout_ms = clamp(((|max_travel| / feed_rate) × 60 × 1.5) + 5 s, 10 s, 120 s) × 1000
+timeout_ms = clamp((seek + retract + feed times in min) × 60 × 1.5 + 5 s, 10 s, 300 s) × 1000   // a14
 ```
 
-Applied at `startProbeSequence()`. The 1.5× safety factor covers communication latency; the +5 s margin covers handshake delays. The 120 s ceiling prevents indefinitely long timeouts on misconfigured parameters.
+Applied at `startProbeSequence()`. The 1.5× safety factor covers communication latency; the +5 s margin covers handshake delays. The 300 s ceiling (120 s before a14, too short once the half-speed FEED pass is counted) prevents indefinitely long timeouts on misconfigured parameters.
 
 ---
 
@@ -494,6 +494,20 @@ if (result == ProbeResult::SUCCESS) {
 Button 0 (OK) toggles `PanelComponent` between `PANEL_NAVIGATION_MODE` (encoder scrolls focus) and `PANEL_EDITING_MODE` (encoder adjusts value) on hardware-encoder builds (`ESP3D_HARDWARE_ENCODER_FEATURE`). On touch-only builds, items are activated directly by tap without a mode distinction.
 
 **Focus highlight:** the focused parameter button gets a thicker border (`ESP3D_BORDER_WIDTH_THICK`) in the `border_focus` theme token color. Unfocused buttons use `ESP3D_BORDER_WIDTH_STANDARD` with `ESP3D_MENU_BORDER_COLOR`. `onPanelEvent(ON_FOCUS, item_id)` applies this to all four buttons on every focus change. `onPanelEvent(ON_ACTIVE, item_id)` opens the numeric input editor for the focused parameter.
+
+---
+
+## a14 Changes (same as the FluidNC probe screen)
+
+See [fluidnc_module_probe.md](fluidnc_module_probe.md) for the details; summary:
+
+- **Parameters stored in NVS** (`esp3d_<axis>_probe_params`, `"offset;max_travel;retract;feed_rate"`, edited from this screen only). Linear axes hold one section per work unit (`mm;…;in;…`); rotary axes a plain list. `probe_axis_values_map` is now a cache of the values of the unit they were loaded for, reloaded when the probe unit changes; edits are written to the section of the active unit. Defaults: X/Y `mm;0;30;5;300;in;0;1.2;0.2;12`, Z `mm;10;-50;3;200;in;0.4;-2;0.12;8`, A/B/C `0;360;10;100`.
+- **Probe unit:** G20/G21, or the report unit (`$13`) when `esp3d_jog_position_unit` is on; rotary axes never in inches. Every line is G91 with a unit word when the probe unit is not the work unit; after a successful probe the work unit and distance mode read from `[GC:]` are restored. Values have up to 4 decimals; the feed rate has 1 decimal in in/min.
+- **Retract at the user feed rate** (`F[feed_rate]`) instead of a fixed `F200`, which meant 200 in/min in G20.
+- **Timeout covers the whole sequence** (seek + retract + half-speed feed), × 1.5 + 5 s, clamped to 10–300 s (was 120 s).
+- **Start refused** when the machine is in a stable state that never becomes Idle on its own (Hold after a STOP, Alarm, Door, grblHAL Tool, error); an already Idle machine starts at once (value read directly, ESP3DValues only notifies on change).
+- **STOP** sends a feed hold and `requestResetBeforeResume()`: the next `~` becomes a host purge + soft reset, so the cancelled move never resumes ([cnc_grbl.md](cnc_grbl.md), [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14)).
+- Position button badges: unit of the reported positions and active WCS (refreshed with `$G` at each opening, since grbl / grblHAL only report the parser state at connection).
 
 ---
 

@@ -405,11 +405,11 @@ The potentiometer callback uses adaptive threshold to distinguish real user move
 flowchart TD
     POT_READ["phy_potentiometer_read(&adc)\nmapped = adc × 100 / 4095"]
     DELTA["delta = mapped − last_mapped_value"]
-    INACT{"time since last real\nactivity > INACTIVITY_THRESHOLD?"}
+    INACT{time since last real\nactivity > INACTIVITY_THRESHOLD?}
     TH_WAKE["threshold = POT_WAKE_THRESHOLD_MAPPED\nhigh - filters noise after idle"]
     DIR_CHG2{Direction\nchanged?}
     TH_DIR["threshold = 1\nultra-sensitive on direction reversal"]
-    DESCEND{"delta < 0?"}
+    DESCEND{delta < 0?}
     TH_DESC["threshold = 2\nmore sensitive on descent"]
     TH_NORM["threshold = 3\nnormal on ascent"]
     GATE2{"abs(delta) ≥ threshold?"}

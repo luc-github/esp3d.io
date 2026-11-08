@@ -163,7 +163,7 @@ sequenceDiagram
         Note over Entry,IO: Must run after touch_init() (I2C bus) and before SD access
     end
     Entry->>HW: buzzer_init()
-    Entry->>Flash: esp_partition_find_first(APP, 'app1')
+    Entry->>Flash: esp_partition_find_first(APP, "app1")
     Entry->>SD: probe_sd_files()
     Entry->>SD: draw_menu()
     opt ENABLE_SNAPSHOT defined
@@ -180,7 +180,7 @@ sequenceDiagram
 flowchart TD
     Start([ESP-IDF calls app_main]) --> SilenceLog[Silence SD stack logs]
     SilenceLog --> Restore[restore_otadata_from_backup]
-    Restore --> InitLCD["board_init - LCD init + backlight on"]
+    Restore --> InitLCD[board_init - LCD init + backlight on]
     InitLCD --> Abort{Init OK?}
     Abort -- No --> Die["delay 200 ms → abort()"]
     Abort -- Yes --> InitGFX[gfx_init]
