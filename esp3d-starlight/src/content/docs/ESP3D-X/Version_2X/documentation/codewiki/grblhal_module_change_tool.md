@@ -8,7 +8,7 @@ title: "grblHAL Module — Change Tool Screen"
 
 The `grblhal_module_change_tool` module implements the **Tool Change screen** for the grblHAL firmware target. It provides a complete user interface for two distinct tool-management operations:
 
-- **CHANGE mode** (`T<n> M6`): Drives the full grblHAL manual tool-change protocol — sends the motion command, waits for the firmware "TOOL" paused state, acknowledges the pause, optionally probes the new tool length with the tool setter (`$TPW`), then resumes machining with cycle start (`~`).
+- **CHANGE mode** (`T<n> M6`): Drives the full grblHAL manual tool-change protocol — reads the tool change mode (`$341`), sends the motion command, waits for the firmware "TOOL" paused state (acknowledged automatically by the grblHAL handler), optionally probes the new tool length with the tool setter (`$TPW`, `$341` modes 1-2), then resumes machining with cycle start (`~`).
 - **SET mode** (`M61Q<n>`): Instantly updates the firmware's current-tool register with no motion, then optionally prompts the user to probe the new tool on the probe screen.
 
 The screen is integrated as a child of the [`grblhal_module`](grblhal_module.md) and is reachable from the main screen via the standard screen router ([`grblhal_module_screen_router`](grblhal_module_screen_router.md)).
@@ -72,21 +72,42 @@ graph TD
 The CHANGE mode implementation faithfully follows the [grblHAL manual tool-change protocol](https://github.com/grblHAL/core/wiki/Manual-tool-change-protocol):
 
 ```
-T<n> M6
+$341 (single-setting query: tool change mode)
   │
-  └─► grblHAL enters "TOOL" paused state
-           │
-           └─► Pendant sends 0xA3 realtime ack
-                    │
-                    └─► User physically installs tool
-                             │
-                             ├─► (Optional) Pendant sends $TPW
-                             │        └─► Tool-setter probe cycles
-                             │
-                             └─► Pendant sends ~ (cycle start)
-                                      │
-                                      └─► grblHAL returns to IDLE
+  └─► T<n> M6   (refused if $341 = 4: M6 ignored)
+        │
+        └─► grblHAL enters "TOOL" paused state
+                 │
+                 └─► grblHAL handler sends 0xA3 realtime ack (automatic)
+                          │
+                          └─► User physically installs tool
+                                   │
+                                   ├─► (Optional, $341 = 1/2) Pendant sends $TPW
+                                   │        └─► Tool-setter probe cycles
+                                   │
+                                   └─► Pendant sends ~ (cycle start)
+                                            │
+                                            └─► grblHAL returns to IDLE
 ```
+
+The flow is shared with the WebUI (one identical flow on both sides): [`tool_change_webui_pendant_consensus.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/tool_change_webui_pendant_consensus.md).
+
+### Automatic ack (grblHAL handler)
+
+The ack is infrastructure, not a screen action. `ESP3DGCodeHandlerService::processStatus()` sends `0xA3` on every entry into the Tool state seen in a status report, whatever sent the M6 (this screen, the console, a macro, a job, the WebUI), even when the change tool screen is not open. One ack per stay in Tool (`_tool_ack_sent`, cleared by any other state and on reconnection). It is sent only when the pendant may send (`canSendNormalCommand()`: MPG ACTIVE, or MPG disabled); a PASSIVE pendant sends nothing. There is no ownership: opening the screen while the machine is in Tool resumes the flow in `WAITING_USER`, whoever started the change.
+
+### Tool change mode (`$341`)
+
+| `$341` | grblHAL behaviour | Screen |
+|---|---|---|
+| 0 | Normal manual change, no touch off | No `$TPW` button |
+| 1 | `$TPW` probes at the current position | `$TPW` button, guidance *jog above the tool setter* |
+| 2 | `$TPW` moves to G59.3 by itself | `$TPW` button |
+| 3 | Automatic touch off @ G59.3 on cycle start | No `$TPW` button, firmware probe during `COMPLETING` |
+| 4 | M6 ignored | CHANGE refused (*use M61Q*) |
+| unknown | No answer in 3 s, or an error | Same as 2 |
+
+`ESP3DGCodeHandlerService::requestToolChangeModeRead()` sets `fw_tool_change_mode` to `"s"`, sends `$341`; the `$341=<n>` answer sets `"0"`..`"4"`, an `error:` while pending sets `"?"`.
 
 > **Important**: grblHAL uses the standard `T<n> M6` syntax. The FluidNC-only `M6T<n>` form is **not** used here. See [`fluidnc_module_change_tool`](fluidnc_module_change_tool.md) for the FluidNC counterpart.
 
@@ -106,7 +127,7 @@ graph LR
 | Mode | GCode Sent | Motion | Protocol Steps | Probe Option |
 |---|---|---|---|---|
 | **SET** (`M61Q`) | `M61Q<n>` | None | Instant register update | Yes — navigates to [`probeScreen`](grblhal_module_probe.md) via probe prompt |
-| **CHANGE** (`T<n> M6`) | `T<n> M6` | Yes | Full 5-step protocol | Built-in `$TPW` during WAITING_USER state |
+| **CHANGE** (`T<n> M6`) | `$341`, then `T<n> M6` | Yes | Full protocol, automatic ack | Built-in `$TPW` during WAITING_USER state (`$341` 1/2) |
 
 ---
 
@@ -118,15 +139,17 @@ The screen owns a single-threaded state machine (`ToolChangeState`) driven exclu
 stateDiagram-v2
     [*] --> IDLE : create()
 
-    IDLE --> MOVING_TO_CHANGE : Button1 (CHANGE mode)\nstartToolChange() - T&lt;n&gt; M6 sent
+    IDLE --> CHECKING_MODE : Button1 (CHANGE mode)\nrequestModeThenStart() - $341 sent
     IDLE --> SUCCESS : Button1 (SET mode)\nexecuteSetCurrentTool() - M61Q sent
 
-    MOVING_TO_CHANGE --> WAITING_ACK : FW status contains "TOOL"\ntimeout timer cancelled
-    MOVING_TO_CHANGE --> CANCELLED : Button1 Cancel\nstopToolChange() - soft reset
+    CHECKING_MODE --> MOVING_TO_CHANGE : $341 = 0-3 / unknown / 3 s\nstartToolChange() - T&lt;n&gt; M6 sent
+    CHECKING_MODE --> FAILED : $341 = 4 (M6 ignored)
+    CHECKING_MODE --> CANCELLED : Button1 Cancel (nothing sent)
 
-    WAITING_ACK --> WAITING_USER : Button1 ACK\nsendToolAck() - 0xA3 sent
+    MOVING_TO_CHANGE --> WAITING_USER : FW status contains "TOOL"\n(handler acks 0xA3) timeout cancelled
+    MOVING_TO_CHANGE --> CANCELLED : Button1 Cancel\nabortToolChange() - soft reset
 
-    WAITING_USER --> PROBING : Button0 Probe\nsendToolProbe() - $TPW sent
+    WAITING_USER --> PROBING : Button0 Probe ($341 1/2)\nsendToolProbe() - $TPW sent
     WAITING_USER --> COMPLETING : Button1 Finish\ncycle start ~ sent
 
     PROBING --> WAITING_USER : FW returns to "TOOL"\nafter motion was observed
@@ -149,14 +172,14 @@ stateDiagram-v2
 | State | Description |
 |---|---|
 | `IDLE` | Ready. Panel and target tool selector are editable. Both modes available. |
+| `CHECKING_MODE` | `$341` sent. Waiting for the answer (3 s) before `T<n> M6`. Cancel available (nothing sent to the machine yet). |
 | `MOVING_TO_CHANGE` | `T<n> M6` sent. Waiting for firmware to reach "TOOL" paused state. 60 s timeout active. Cancel available. |
-| `WAITING_ACK` | Firmware paused in "TOOL" state. Only the ACK action (0xA3) is offered. No timeout — user-driven. |
-| `WAITING_USER` | Ack sent. User must physically install the new tool. `$TPW` (probe) and `~` (finish) are both available. |
+| `WAITING_USER` | Firmware in "TOOL" state, acked by the handler. User must physically install the new tool. `$TPW` (probe, `$341` 1/2 or unknown) and `~` (finish) available. Guidance text per `$341`. No timeout — user-driven. |
 | `PROBING` | `$TPW` sent. Waiting for the tool-setter probe cycle to complete. Detected when firmware re-enters "TOOL" state after having left it. 60 s timeout active. |
 | `COMPLETING` | Cycle start `~` sent. Waiting for firmware to return to "IDLE". |
 | `SUCCESS` | Operation completed. `current_tool` updated to `target_tool`. Panel re-enabled. |
 | `FAILED` | Operation failed (alarm, timeout, or same-tool error). Panel re-enabled for retry. |
-| `CANCELLED` | User aborted. Soft reset issued. Tool number reverted in firmware via `M61Q<previous_tool>`. |
+| `CANCELLED` | User aborted. Soft reset issued, then recovery (see *Alarm and Error Recovery*): `M61Q<previous_tool>` only once Idle and only if the tool number changed. |
 
 ---
 
@@ -210,6 +233,7 @@ The screen subscribes to the following [`ESP3DValues`](values.md) observables on
 | `position_wx` `position_wy` `position_wz` | `on_positions_update` | Updates WPos display (throttled per group) |
 | `position_mx` `position_my` `position_mz` | `on_positions_update` | Updates MPos display (throttled per group) |
 | `server_status` | `on_connection_status_update` | Connection monitoring (logged; overlays handled by `ConnectionStatusComponent`) |
+| `fw_tool_change_mode` | `on_tool_change_mode_update` | `$341` answer in `CHECKING_MODE` (`"s"` pending, `"0"`..`"4"`, `"?"`) |
 
 ---
 
@@ -247,12 +271,11 @@ Button labels and enabled states change dynamically based on `current_state` and
 | State | Button 0 (Left) | Button 1 (Center) | Button 2 (Right) |
 |---|---|---|---|
 | `IDLE` / `SUCCESS` / `FAILED` / `CANCELLED` | `ok_b` ✓ | `change_b` (enabled only if fw=IDLE and valid op) | `back_b` ✓ |
-| `MOVING_TO_CHANGE` / `PROBING` / `COMPLETING` | — | `stop_b` Cancel | — |
-| `WAITING_ACK` | — | `ok_b` ACK (0xA3) | — |
-| `WAITING_USER` | `zero_b` $TPW probe | `play_b` Finish (~) | — |
+| `CHECKING_MODE` / `MOVING_TO_CHANGE` / `PROBING` / `COMPLETING` | — | `stop_b` Cancel | — |
+| `WAITING_USER` | `zero_b` $TPW probe (`$341` 1/2 or unknown only) | `play_b` Finish (~) | — |
 | *Awaiting probe decision* | disabled | disabled | disabled |
 
-The center button is additionally disabled in CHANGE mode when `current_tool == target_tool` (would be a no-op change).
+The center button is additionally disabled in CHANGE mode when `current_tool == target_tool` (would be a no-op change), and while a cancel / failure recovery is pending.
 
 ---
 
@@ -262,13 +285,15 @@ All commands are routed through `esp3dGcodeHandler` (see [`cnc_grblhal`](cnc_grb
 
 | Operation | Command | `ESP3DCommandType` | Priority |
 |---|---|---|---|
+| Read tool change mode | `$341` (`requestToolChangeModeRead()`) | `normal` | default |
 | Start tool change | `T<n> M6` | `normal` | default |
-| Acknowledge pause | `0xA3` (`GRBLHAL_RT_TOOL_ACK`) | `realtime` | high |
+| Acknowledge pause (grblHAL handler, automatic) | `0xA3` (`GRBLHAL_RT_TOOL_ACK`) | `realtime` | high |
 | Tool-setter probe | `$TPW` | `normal` | default |
 | Resume machining | `~` (`GRBL_RT_CYCLE_START`) | `realtime` | high |
 | Abort / cancel | `0x18` (`GRBL_RT_SOFT_RESET`) | `realtime` | high |
 | Set tool register | `M61Q<n>` | `normal` | default |
-| Revert after cancel/timeout | `M61Q<previous_tool>` | `normal` | default |
+| Recovery: re-read the tool once Idle | `$G` | `normal` | default |
+| Revert after cancel/timeout/alarm (only if the tool changed) | `M61Q<previous_tool>` | `normal` | default |
 
 ---
 
@@ -307,28 +332,33 @@ A 60-second LVGL timer (`TOOL_CHANGE_TIMEOUT_MS = 60 000 ms`) is created when:
 - `$TPW` is sent (`PROBING` state)
 - Cycle start `~` is sent (`COMPLETING` state)
 
-On expiry:
-1. Timer is deleted.
-2. `revertToolToFirmware()` sends `M61Q<previous_tool>`.
-3. If firmware is already `IDLE` → `FAILED` state set immediately.
-4. If firmware is still busy → `pending_timeout_revert = true`; the `FAILED` state is applied on the next `on_firmware_status_update` call.
+No timeout runs in `WAITING_USER`. A separate 3 s timer (`TOOL_CHANGE_MODE_READ_TIMEOUT_MS`) bounds `CHECKING_MODE`: on expiry the mode is unknown and the change goes on.
+
+On expiry of the 60 s timer: `abortToolChange(FAILED, "Timeout", reset)` — soft reset `0x18`, `FAILED` shown at once, then the recovery below.
 
 The timeout timer is cancelled when:
-- Firmware naturally reaches `WAITING_ACK` (M6 motion phase complete — user-driven from here).
+- Firmware reaches the "TOOL" state (`MOVING_TO_CHANGE` → `WAITING_USER` — user-driven from here).
 - Firmware returns to `IDLE` (`COMPLETING` → `SUCCESS`).
 - `$TPW` probe completes (`PROBING` → `WAITING_USER`).
-- User triggers `stopToolChange()` (Cancel button).
+- User cancels, or an ALARM arrives (`abortToolChange()`).
 
 ---
 
 ## Alarm and Error Recovery
 
+Cancel, timeout and alarm share one recovery rule (consensus §2): `abortToolChange()` sends the soft reset (not after an alarm: the machine is already stopped) and sets `recovery_pending`. While the machine is in ALARM the screen shows *Alarm: unlock required ($X)* and sends **no** `M61Q` (G-code locked → error 9). Once Idle, `startRecoveryRead()` sends `$G` and `recovery_timer_cb` reads the parser state 1 s later (`TOOL_CHANGE_RECOVERY_READ_MS`; values notify on change only): `M61Q<previous_tool>` is sent only if the firmware tool number differs. A change not started on this screen (`previous_tool_valid` false: resumed from the Tool state) gets no revert. A recovery interrupted by leaving the screen resumes when it is opened again with the machine Idle.
+
 ```mermaid
 flowchart TD
     ALARM["FW status contains 'ALARM'"] --> ACTIVE{"Current state is\nan active operation?"}
-    ACTIVE -->|Yes| REVERT["revertToolToFirmware()\nM61Q&lt;previous_tool&gt;"]
-    REVERT --> FAIL["setToolChangeState(FAILED)"]
+    ACTIVE -->|Yes| ABORT["abortToolChange(FAILED, no reset)\nrecovery_pending = true"]
+    ABORT --> UNLOCK["'Alarm: unlock required ($X)'\nno M61Q while in Alarm"]
     ACTIVE -->|No - already editable| IGNORE["No state change"]
+    UNLOCK --> IDLE_R["FW back to IDLE ($X)"]
+    IDLE_R --> GQ["$G sent, parser state read 1 s later"]
+    GQ --> CHG{"Tool number !=\nprevious_tool?"}
+    CHG -->|Yes| M61["M61Q&lt;previous_tool&gt;"]
+    CHG -->|No| NOP["No command"]
 
     HOLD_TO_IDLE["Previous state: HOLD / TOOL / error\nNew state: IDLE"] --> CANCELLED_FAILED{"State is CANCELLED\nor FAILED?"}
     CANCELLED_FAILED -->|Yes| SAME{"CHANGE mode and\ncurrent == target?"}
@@ -377,7 +407,7 @@ On `create()`, the initial `ToolChangeState` is determined as follows:
 
 | Firmware Status | Condition | Initial State | Message |
 |---|---|---|---|
-| Contains `"TOOL"` | Any | `WAITING_ACK` | Re-entered with pending grblHAL tool change |
+| Contains `"TOOL"` | Any | `WAITING_USER` | Pending grblHAL tool change (already acked by the handler), resumed whoever started it; `$341` = last value read |
 | Not `"IDLE"` or unavailable | Any | `FAILED` | Firmware busy or disconnected |
 | `"IDLE"` | CHANGE mode and `current_tool == target_tool` | `FAILED` | Same-tool error |
 | `"IDLE"` | Otherwise | `IDLE` | Ready |
@@ -402,7 +432,8 @@ The screen uses static-local variables to preserve context when navigating away 
 |---|---|---|
 | `saved_target_tool` | Yes — set in `prepareForDestruction()` | Successful completion, or normal IDLE restore |
 | `current_tool` | Yes — static | Updated live by `on_parser_state_update` |
-| `previous_tool` | Yes — static | Overwritten at each `startToolChange()` call |
+| `previous_tool` | Yes — static | Overwritten at each `startToolChange()` call (`previous_tool_valid` = true until success / recovery end) |
+| `recovery_pending` | Yes — static | Set by `abortToolChange()`, consumed once Idle (`startRecoveryRead()`) |
 | `returning_from_probe` | Yes — static | Cleared in `handleProbeScreenReturn()` |
 | `current_mode` | Yes — static | Never cleared; persists across sessions |
 | `last_firmware_state` | Yes — static | Updated on each `on_firmware_status_update` call |
@@ -439,18 +470,19 @@ The screen uses static-local variables to preserve context when navigating away 
 
 ## Parallel Implementations
 
-The tool-change screen exists in all three CNC firmware targets. The grblHAL variant is differentiated by the grblHAL-specific `0xA3` realtime acknowledge command and the `$TPW` tool-setter probe integration:
+The tool-change screen exists in all three CNC firmware targets. The grblHAL variant is differentiated by the grblHAL-specific `0xA3` realtime acknowledge command (sent by the handler), the `$341` mode read and the `$TPW` tool-setter probe integration:
 
 | Target | Module | Key Differentiator |
 |---|---|---|
-| **grblHAL** | `grblhal_module_change_tool` *(this document)* | `T<n> M6` + 0xA3 ack + optional `$TPW` + `~` resume |
+| **grblHAL** | `grblhal_module_change_tool` *(this document)* | `$341` + `T<n> M6` + automatic 0xA3 ack + optional `$TPW` + `~` resume |
 | **grbl** | [`grbl_module_change_tool`](grbl_module_change_tool.md) | Same structure; different realtime constants |
 | **FluidNC** | [`fluidnc_module_change_tool`](fluidnc_module_change_tool.md) | `M6T<n>` syntax; different state detection logic |
 
 
 ## a14 Changes
 
-- **No timeout while the user works.** No timeout runs while the screen waits for the user to swap the tool (`WAITING_USER` / `WAITING_ACK`); a fresh `TOOL_CHANGE_TIMEOUT_MS` (60 s) starts when the sequence goes on. A pending timeout ends on IDLE only: any other change (for example HOLD → RUN after a late Resume) is not the end of the sequence; an ALARM ends it through the alarm handling.
+- **Flow aligned with the WebUI (2026-11-14, fix).** Automatic `0xA3` ack in the grblHAL handler (manual Ack step and `WAITING_ACK` removed), `$341` read at each Start (`CHECKING_MODE`: mode 4 refused, `$TPW` hidden in modes 0/3, guidance per mode), cancel / timeout / alarm recovery (soft reset, Alarm reported, `$G` re-read, conditional `M61Q`), no ownership (a change in Tool is resumed whoever started it). Not hardware-tested: `tests/grblhal_test_plan.md` §4.
+- **No timeout while the user works.** No timeout runs while the screen waits for the user to swap the tool (`WAITING_USER`); a fresh `TOOL_CHANGE_TIMEOUT_MS` (60 s) starts when the sequence goes on.
 - **Error display.** Errors get a warning icon under the message (error color); the message has a fixed width and scrolls instead of going edge to edge. Error values are matched case-insensitively (`ERROR:<code>` / `Error:…`).
 - **Probe from the tool change.** "User stopped the probe" and "backed out without probing" are reported like "Ignore": M61Q already succeeded, nothing was cancelled. The probe screen opened from here measures Z and shows a hint instead of `Idle`.
 - **Sound mute guard.** `SoundMuteGuard` (RAII) restores the saved mute state on every exit path of `create()` (normal return, early return, exception), so the buzzer can never stay muted until reboot.

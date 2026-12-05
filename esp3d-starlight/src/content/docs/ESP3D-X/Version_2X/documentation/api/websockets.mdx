@@ -44,6 +44,12 @@ Format: `<label>:<message>`
 
 **Client → ESP:** inbound binary is not interpreted; send commands as TEXT with `\n` line ending.
 
+### Realtime commands (both endpoints)
+
+A realtime command (`?`, `!`, `~`, `0x18`, and the extended commands `0x80`–`0xA4`: overrides, tool change ack, …) is sent **alone**, at the start of a line, without `\n`; it goes to the controller at once. A text frame is UTF-8, so a browser sends a byte `0x80`–`0xA4` as the pair `C2 xx`: the pair is a realtime command only when `xx` is the **last byte of its frame**; followed by anything else it is text (`¡Hola`, `£5`). Over HTTP, the `cmd=` parameter of `/command` must hold exactly the realtime command.
+
+Full protocol (shared with ESP3D): [WebSocket protocol V1](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md).
+
 ---
 
 ## 2. Data WebSocket — `/wsdata`, subprotocol `esp3d-v1`

@@ -4,3 +4,6 @@ src/__pycache__
 .DS_Store
 src/site
 src/upload.bat
+
+# private inter-project notes (junction to esp3d-coordination/notes)
+discussions-consensus/

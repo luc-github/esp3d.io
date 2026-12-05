@@ -62,14 +62,25 @@ The **PiBot CNC Pendant V1** is the reference board for ESP3D-X development. It 
 
 The PiBot V1 supports multiple build variants combining memory size, connectivity, and target firmware:
 
-| Variant | Flash | Connectivity | Target |
+| Variant | Flash | CNC connection | Target firmware |
 |---|---|---|---|
-| `4mb_wifi_fluidnc` | 4 MB | WiFi | FluidNC |
-| `4mb_bt_fluidnc` | 4 MB | Bluetooth | FluidNC |
-| `8mb_wifi_fluidnc` | 8 MB | WiFi | FluidNC |
-| `8mb_wifi_grblhal` | 8 MB | WiFi | grblHAL |
-| `8mb_bt_fluidnc` | 8 MB | Bluetooth | FluidNC |
-| `8mb_bt_grblhal` | 8 MB | Bluetooth | grblHAL |
+| `4mb_bt_ble_fluidnc` | 4 MB | Bluetooth BLE | FluidNC |
+| `4mb_bt_serial_fluidnc` | 4 MB | Bluetooth Serial | FluidNC |
+| `4mb_serial_fluidnc` | 4 MB | Serial | FluidNC |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi (TCP socket to the CNC) | FluidNC |
+| `8mb_bt_ble_fluidnc` | 8 MB | Bluetooth BLE | FluidNC |
+| `8mb_bt_ble_grbl` | 8 MB | Bluetooth BLE | grbl |
+| `8mb_bt_ble_grblhal` | 8 MB | Bluetooth BLE | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | Bluetooth Serial | FluidNC |
+| `8mb_bt_serial_grbl` | 8 MB | Bluetooth Serial | grbl |
+| `8mb_bt_serial_grblhal` | 8 MB | Bluetooth Serial | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | Serial | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Serial | grbl |
+| `8mb_serial_grblhal` | 8 MB | Serial | grblHAL |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (TCP socket to the CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (TCP socket to the CNC) | grblHAL |
+
+The Factory recovery app is built with the `factory_4mb` / `factory_8mb` variants. PiBot variants are also published, ready to flash, on the [web installer](/esp3d-x/version_2x/installation/#web-installer).
 
 ## Resources
 

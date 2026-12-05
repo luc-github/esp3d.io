@@ -130,7 +130,7 @@ Enable in `CMakeLists.txt`:
 option(WS_CLIENT_SERVICE "WebSocket client to CNC" OFF)
 ```
 
-`cmake/features.cmake` converts this to the `ESP3D_WS_CLIENT_SERVICE_FEATURE` preprocessor define.
+`cmake/features.cmake` converts this to the `ESP3D_WS_CLIENT_SERVICE_FEATURE` preprocessor define. It also sets `ESP3D_IP_CNC_CLIENT_FEATURE` when **either** the TCP socket client **or** the WebSocket client is enabled; that define gates the shared UI (server scan, settings, output selection).
 
 `cmake/sanity_check.cmake` forbids combining:
 - `WS_CLIENT_SERVICE` + `SOCKET_CLIENT_SERVICE` — two competing CNC-over-WiFi transports.
@@ -319,7 +319,7 @@ Configured via `ESP3DSettingIndex::esp3d_ws_client_subprotocol`; affects the HTT
 | `esp3d_v1` (2) | `esp3d-v1` | Ignored (text frames only) |
 | `arduino` (3) | `arduino` | Ignored (text frames only) |
 
-The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) for the full binary framing specification (V1 opcodes, message layout).
+The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) for the full binary framing specification (V1 opcodes, message layout).
 
 ---
 
@@ -333,7 +333,7 @@ The host field in settings accepts an optional scheme prefix:
 | `ws://192.168.1.100` | Plain `ws://` (prefix stripped) | — |
 | `wss://192.168.1.100` | Encrypted `wss://` | Skipped (`skip_cert_common_name_check = true`) |
 
-Certificate validation is intentionally skipped — CNC controllers on a LAN typically use self-signed certificates. Full CA verification is on the roadmap (`docs/roadmap/ws_client_and_auth_roadmap.md`).
+Certificate validation is intentionally skipped — CNC controllers on a LAN typically use self-signed certificates. Full CA verification is in the backlog ([features.md §9](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md#9-implementation-backlog)).
 
 ---
 
@@ -367,6 +367,13 @@ For the overall heap fragmentation budget see [esp32_memory_constraints.md](http
 | `esp3d_socket_client_port` | CNC port (uint32) |
 | `esp3d_ws_client_path` | WS path string (default `/`) |
 | `esp3d_ws_client_subprotocol` | `ESP3DWebSocketSubprotocol` byte |
+
+### Client Type, Discovery and Start
+
+- Output client type: `ESP3DClientType::websocket_client` (value `15`, `esp3d_client_types.h`). `[ESP950]` tag: `WSOCK`.
+- mDNS discovery (Server scan screen / `[ESP455]`): scans **`_ws._tcp`** (short service name; `_websocket._tcp` is not used). The controller must advertise `_ws._tcp` (port = its WebSocket listener) to be found. The TCP socket client build scans `_telnet._tcp` instead.
+- Deferred start: same delay as the TCP client, `ESP3D_NETSERVICE_SOCKET_CLIENT_DEFER_MS` (`tasks_def.h`), applied in `esp3d_network_services.cpp`.
+- The CNC peer must expose a **text** WebSocket endpoint carrying the same line-oriented G-code stream as raw TCP (FluidNC / controller dependent).
 
 ### Observable Value Updated
 

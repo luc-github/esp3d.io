@@ -311,5 +311,5 @@ tools/
 - [Communication_Transports](Communication_Transports.md) — firmware implementations exercised by these tools
 - [Network_&_Web_Services](Network_and_Web_Services.md) — WebSocket server, HTTP, and mDNS services
 - [tools.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/tools.md) — general `tools/` directory guide (from `docs/guides/tools.md`)
-- [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) — WebSocket V1 binary protocol reference
+- [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) — WebSocket V1 binary protocol reference
 - [tools_build_scripts](tools_build_scripts.md) — build automation scripts (sibling module)

@@ -258,7 +258,7 @@ Client on CDC #0 of the TinyUSB dual CDC driver (CDC #1 carries the logs, see [l
 - Authentication (when serial authentication is not disabled): `pwd=` handling per line through `esp3dCommands.checkCommandChannelLine()`; `logout()` for `[ESP500]LOGOUT`.
 - Build rules (`cmake/sanity_check.cmake`): ESP32-S2 / S3 only; the board must opt in (`BOARD_USB_CDC_DEVICE_SUPPORTED`, USB connector on native GPIO19/20 with those pins free); exclusive with `USB_SERIAL_SERVICE` (host and device share one OTG controller). Today only the two 1.47" boards opt in (`sdkconfig.usb_cdc_device`).
 
-Driver: see [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md), "Native USB Device".
+Full description: [usb_cdc_device.md](usb_cdc_device.md). Driver: see also [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md), "Native USB Device".
 
 ### `ESP3DSocketClient` — `main/modules/socket_client/`
 
@@ -321,6 +321,7 @@ Key files:
 ## Related modules
 
 - [rendering](rendering.md)
+- [usb_cdc_device](usb_cdc_device.md)
 
 
 ## Design documents (repository)

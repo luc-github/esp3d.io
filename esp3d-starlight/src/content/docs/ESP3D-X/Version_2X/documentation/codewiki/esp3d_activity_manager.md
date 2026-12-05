@@ -100,6 +100,15 @@ static subscriber_entry_t subscribers[ACTIVITY_MANAGER_MAX_SUBSCRIBERS];
 | `activity_manager_unregister(id)` | Clears the slot. Returns `ESP_ERR_INVALID_ARG` or `ESP_ERR_NOT_FOUND` on misuse. |
 | `activity_process_event()` | Calls every non-null callback. Returns **`true`** if the event should be forwarded to LVGL, **`false`** if a UI-linked subscriber just woke up and the event must be consumed. |
 | `activity_manager_get_subscriber_count()` | Returns the number of active (non-null) slots. |
+| `activity_process_system_event()` | Same as `activity_process_event()`, for an event that is **not a user input** (connection status change). During its broadcast, `activity_event_is_user_input()` returns `false`. |
+| `activity_event_is_user_input()` | For a subscriber callback: `true` when the event comes from a user input (touch, button, encoder, switch, potentiometer), `false` inside `activity_process_system_event()`. A user event broadcast at the same moment from another task is then seen as a system event (harmless). |
+
+### Subscribers
+
+| Subscriber | UI-linked | Role |
+|---|---|---|
+| `ActivityMonitoring::g_screenSubscriber` | Yes | Screen timeout: sleep (fade) and wake (brightness restored); the wake-up touch is consumed |
+| grblHAL MPG (`ESP3DGCodeHandlerService::_onActivityEvent`, registered in `begin()`) | No | User input only: takes back an MPG token given back, or restarts the idle release delay while it is held (see `docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md` §4.5). Never consumes the input. |
 
 ### Event Processing Logic
 
@@ -226,13 +235,13 @@ static bool onServerStatusActivity(ESP3DValuesIndex idx,
                                     ESP3DValuesCbAction action)
 {
     if (idx == ESP3DValuesIndex::server_status) {
-        activity_process_event();   // keeps screen awake on connection events
+        activity_process_system_event();   // keeps screen awake on connection events
     }
     return true;   // remain subscribed
 }
 ```
 
-This prevents the screen from going dark during CNC connection-state changes (connecting, connected, disconnecting).
+This prevents the screen from going dark during CNC connection-state changes (connecting, connected, disconnecting). It is a **system** event, not a user input: the MPG subscriber ignores it (giving the MPG token back changes the status; as a user input it would take the token again at once).
 
 ### Timeout configuration
 

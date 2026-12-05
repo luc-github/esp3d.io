@@ -4,6 +4,7 @@
 // - Copies new or changed files only (preserves mtime on unchanged files)
 // - Deletes files from reference/ that no longer exist in dist/
 // - Protects files listed in sync-reference.json from deletion
+//   (an entry naming a directory, e.g. "donate/", protects its whole content)
 
 import { createHash } from "node:crypto";
 import {
@@ -44,6 +45,18 @@ if (existsSync(CONFIG)) {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+// Directory entries ("donate/" or "donate") protect everything below them.
+const protectedDirs = [...protectedFiles]
+  .map((p) => p.replace(/^\/+/, "").replace(/\/+$/, ""))
+  .filter(Boolean)
+  .map((p) => p + "/");
+
+/** True if a reference/ path is protected, either listed itself or inside a protected directory */
+function isProtected(rel) {
+  if (protectedFiles.has(rel) || protectedFiles.has("/" + rel)) return true;
+  return protectedDirs.some((dir) => rel.startsWith(dir));
+}
 
 /** Compute MD5 hash of a file */
 function md5(filePath) {
@@ -118,7 +131,7 @@ for (const rel of distFiles) {
 // --- Step 2: Delete files no longer in dist/ (unless protected) ---
 for (const rel of refFiles) {
   if (!distFiles.has(rel)) {
-    if (protectedFiles.has(rel)) {
+    if (isProtected(rel)) {
       console.log(`  \x1b[36mPROTECTED\x1b[0m ${rel}`);
       countProtected++;
     } else {

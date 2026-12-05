@@ -194,25 +194,25 @@ The change tool screen implements grblHAL's **manual tool change protocol** (`T<
 | Mode | Command | Description |
 |---|---|---|
 | **SET** (default) | `M61Q<n>` | Sets current tool number without movement (instant) |
-| **CHANGE** | `T<n> M6` | Full grblHAL manual tool change: machine moves to change position, user installs tool, then resumes |
+| **CHANGE** | `$341` then `T<n> M6` | Full grblHAL manual tool change: `$341` mode read, machine moves to change position, Tool state acked automatically by the handler, user installs tool (+ `$TPW` in `$341` modes 1-2), then resumes |
 
 ### grblHAL Tool Change Protocol State Machine
 
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
-    IDLE --> MOVING_TO_CHANGE : T&#60;n&#62; M6 sent\n(CHANGE mode)
+    IDLE --> CHECKING_MODE : $341 sent\n(CHANGE mode)
     IDLE --> SUCCESS : M61Q&#60;n&#62; sent\n(SET mode)
-    MOVING_TO_CHANGE --> WAITING_ACK : firmware enters\n"TOOL" state
-    WAITING_ACK --> WAITING_USER : user sends 0xA3 ack
-    WAITING_USER --> PROBING : user requests $TPW\n(tool setter probe)
+    CHECKING_MODE --> MOVING_TO_CHANGE : $341 0-3 / unknown\nT&#60;n&#62; M6 sent
+    CHECKING_MODE --> FAILED : $341 = 4 (M6 ignored)
+    MOVING_TO_CHANGE --> WAITING_USER : firmware enters "TOOL" state\n(handler acks 0xA3)
+    WAITING_USER --> PROBING : user requests $TPW\n(tool setter probe, $341 1/2)
     WAITING_USER --> COMPLETING : user sends ~ (cycle start)
     PROBING --> WAITING_USER : $TPW probe done\n(TOOL state re-entered)
     COMPLETING --> SUCCESS : firmware returns to IDLE
 
     MOVING_TO_CHANGE --> FAILED : timeout / ALARM
-    WAITING_ACK --> FAILED : timeout
-    WAITING_USER --> CANCELLED : user cancels
+    MOVING_TO_CHANGE --> CANCELLED : user cancels
     PROBING --> FAILED : ALARM / timeout
     COMPLETING --> FAILED : timeout / ALARM
     SUCCESS --> IDLE : new cycle
@@ -225,13 +225,14 @@ stateDiagram-v2
 | State | Button 0 (Left) | Button 1 (Center) | Button 2 (Right) |
 |---|---|---|---|
 | IDLE / SUCCESS / FAILED | OK (encoder nav) | START (if valid) | BACK |
-| MOVING_TO_CHANGE | — | CANCEL | — |
-| WAITING_ACK | — | ACK (0xA3) | — |
-| WAITING_USER | $TPW (probe) | FINISH (~) | — |
+| CHECKING_MODE / MOVING_TO_CHANGE | — | CANCEL | — |
+| WAITING_USER | $TPW (probe, `$341` 1/2 or unknown) | FINISH (~) | — |
 | PROBING | — | CANCEL | — |
 | COMPLETING | — | CANCEL | — |
 
-After a successful `M61Q`, a **probe prompt** appears asking the user whether to run the tool-setter probe (`$TPW`) or skip it. Navigating to the probe screen sets `probeScreen::setReturnScreen(change_tool)` and the result is consumed on re-entry via `handleProbeScreenReturn()`.
+Cancel / timeout / alarm: soft reset (not after an alarm), Alarm reported without `M61Q`, then once Idle `$G` is re-read and `M61Q<previous>` is sent only if the tool number changed. See [grblhal_module_change_tool](grblhal_module_change_tool.md).
+
+After a successful `M61Q`, a **probe prompt** appears asking the user whether to open the probe screen (`G38.2` work Z touch-off with the machine Idle — not `$TPW`, which is only valid during the Tool state) or skip it. Navigating to the probe screen sets `probeScreen::setReturnScreen(change_tool)` and the result is consumed on re-entry via `handleProbeScreenReturn()`.
 
 ---
 
@@ -389,7 +390,7 @@ graph LR
 
 | Feature | grblHAL | grbl | FluidNC |
 |---|---|---|---|
-| Tool change protocol | `T<n> M6` + `0xA3` ack + `$TPW` | — | `M6T<n>` (single command) |
+| Tool change protocol | `$341` + `T<n> M6` + automatic `0xA3` ack + `$TPW` | — | `M6T<n>` (single command) |
 | Set current tool | `M61Q<n>` | — | — |
 | File listing | `$F` flat (all files, full paths) | `$F` per-directory | Per-directory via firmware entries |
 | File delete | `$FD=<path>` | `$FD=<path>` | Firmware command |

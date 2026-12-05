@@ -135,8 +135,8 @@ graph LR
     end
 
     subgraph MEM8F["8 MB Flash - FluidNC"]
-        F8W["8mb_wifi_fluidnc\n+ Lua interpreter"]
-        F8S["8mb_serial_fluidnc\n+ Lua interpreter"]
+        F8W["8mb_wifi_fluidnc\nWiFi + MDNS + SocketClient"]
+        F8S["8mb_serial_fluidnc\nSerial only"]
         F8BS["8mb_bt_serial_fluidnc"]
         F8BB["8mb_bt_ble_fluidnc"]
     end
@@ -178,11 +178,9 @@ graph LR
 | `BT_SERVICE` | — | — | ✓ | ✓ | — | — | ✓ |
 | `BT_SERIAL_SERVICE` | — | — | ✓ | — | — | — | ✓² |
 | `BT_BLE_SERVICE` | — | — | — | ✓ | — | — | ✓² |
-| `LUA_INTERPRETER_SERVICE` | — | — | — | — | ✓³ | ✓³ | — |
 
 > ¹ WiFi variants use `SOCKET_CLIENT_SERVICE` (CNC over TCP) + `MDNS_SERVICE`. This matches the WiFi-as-CNC-transport model described in [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).  
-> ² `BT_SERIAL_SERVICE` and `BT_BLE_SERVICE` are mutually exclusive — never both `ON`.  
-> ³ Lua is available only in 8 MB WiFi/serial FluidNC builds. BT variants and all 4 MB builds cannot accommodate it within the ESP32 RAM budget.
+> ² `BT_SERIAL_SERVICE` and `BT_BLE_SERVICE` are mutually exclusive — never both `ON`.
 
 ### 3.4 Variant Naming Convention
 
@@ -620,4 +618,4 @@ graph TB
 | `factory_tools` | [factory_tools.md](factory_tools.md) | `flash_all.py` and `flash_factory.py` in `Factory/tools/` — low-level flash scripts for direct chip programming, bypassing `flash_mgr` |
 | UI resources | [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) | `ui_resources` partition generated pre-build; board-specific overrides in `boards/pibot_pendant_v1_0/resources/` (PiBot boot logo per firmware target) |
 | Feature matrix | [features/feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Documents WiFi-as-CNC-transport vs WiFi-as-remote; pibot WiFi variants use `SOCKET_CLIENT_SERVICE=ON` (CNC over TCP) |
-| Memory constraints | [guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 without PSRAM; drives the 4 MB FluidNC-only restriction and Lua exclusion from all BT variants |
+| Memory constraints | [guides/esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | ESP32 without PSRAM; drives the 4 MB FluidNC-only restriction |

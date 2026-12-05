@@ -548,7 +548,7 @@ All constants are overridable per-board in `bsp/tasks_def.h`:
 |----------|---------|--------|
 | `ESP3D_GCODE_HOST_TASK_TICK_MS` | 10 ms | Delay between `handle()` calls. **Do not lower below the FreeRTOS tick period** (`CONFIG_FREERTOS_HZ=100` → 10 ms minimum; lower values round to `vTaskDelay(0)`, turning the priority-14 host task into a busy loop that starves LVGL on Core 1) |
 | `ESP3D_GCODE_HOST_MAX_STATE_STEPS_PER_HANDLE` | 4 | State machine steps per tick. **Preferred throughput lever** — 4 ≈ 100 lines/s; 8 ≈ 200 lines/s at no extra wakeup cost |
-| `ESP3D_COMMAND_TIMEOUT` | 10 000 ms | No-response timeout → stream `error` + `communication_lost` |
+| `ESP3D_COMMAND_TIMEOUT` | 10 000 ms | No-response timeout → stream `error` + `communication_lost`. grblHAL only: the homing timeout setting (`esp3d_homing_timeout`, seconds, default 120, read through `esp3dGcodeHandler.getHomingTimeoutMs()`) instead while `firmware_status` is `HOME` (grblHAL is silent during a homing cycle and answers `$H` only at the end), see `ack_timeout_ms()` → `linkSilenceTimeoutMs()` (public, also used by the serial / USB serial / USB CDC inactivity timeout) |
 | `ESP3D_WAIT_ACK_KEEPALIVE_MS` | 2 000 ms | Silence before sending keepalive `?` (both in `wait_for_ack` and flow-gate-closed) |
 | `ESP3D_MAX_STREAM_SIZE` | 50 | Maximum entries per queue (`_scripts` and `_streams` independently) |
 | `STREAM_CHUNK_SIZE` | Board-specific | File read buffer size — PSRAM (`heap_caps_malloc(MALLOC_CAP_SPIRAM)`) when `ESP3D_PSRAM_FEATURE` is set, otherwise DRAM |

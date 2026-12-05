@@ -8,7 +8,9 @@ Send notifications through IFTTT Webhooks.
 
 ## Configuration
 
-Use [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) with `type=IFTTT` and your webhook key.
+Use [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) with `type=IFTTT`, the webhook **event name** as `T1` and your webhook **key** as `T2`. The title and the message are sent as `value1` and `value2`:
+
+`[ESP610]type=IFTTT T1=<event name> T2=<webhook key>`
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

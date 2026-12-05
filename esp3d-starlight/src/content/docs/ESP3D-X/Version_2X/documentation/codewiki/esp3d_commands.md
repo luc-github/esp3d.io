@@ -251,7 +251,7 @@ Descriptions and guards below come from each handler's header comment (`main/cor
 | `[ESP400]` | — | Get all ESP3D settings (JSON, admin) |
 | `[ESP401]` | — | Set one setting: `P=<position> T=<type> V=<value>` |
 | `[ESP402]` | `SD_CARD` + `UPDATE` | Get / set "check update at boot" (ON / OFF) |
-| `[ESP420]` | — | Current status; `debug` adds diagnostics (heap, `dbg:reset_reason`, build variant…) |
+| `[ESP420]` | — | Current status, incl. "NVS usage" (`used / total entries (free, namespaces)`, default NVS partition; full when free reaches about one page, 126 entries); `debug` adds diagnostics (heap, `dbg:reset_reason`, build variant…) |
 | `[ESP421]` | `DISPLAY` | LVGL internal memory pool statistics (total / used / peak / free) |
 | `[ESP444]` | — | `RESET` (settings), `RESTART`, `FACTORY` (boot to the factory app, `FACTORY` builds; otadata backup shared with the PiBot custom bootloader) |
 | `[ESP800]` | — | Firmware / target info; also receives `time=`, `version=`, `setup=` from the WebUI |
@@ -338,7 +338,7 @@ See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/d
 | Command | Guard | Description |
 |---|---|---|
 | `[ESP214]` | `HAS_STATUS_BAR` | Write a text to the screen status bar |
-| `[ESP216]` | `SNAPSHOT` | Screen snapshot |
+| `[ESP216]` | `SNAPSHOT` | Screen snapshot: `SNAP [name=<file>]` (`/screenshots/<file>.raw`, else `/snapshot<millis>.raw`) |
 | `[ESP250]` | `BUZZER` | Play a sound: `F=<frequency> D=<duration>` |
 | `[ESP270]` | `BRIGHTNESS_CONTROL` | Brightness (0–100) |
 | `[ESP280]` | — | Orientation (0 / 90 / 180 / 270) |
@@ -574,5 +574,5 @@ Build constraint rules are enforced in `cmake/sanity_check.cmake` — for exampl
 | [gcode_host_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | How non-ESP messages (GCode) are forwarded by the command processor |
 | [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | State machine for GCode streaming that runs alongside command dispatch |
 | [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD access locking used by ESP740/ESP750 |
-| [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) | WebSocket command framing and the JSON protocol this module emits |
+| [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) | WebSocket command framing and the JSON protocol this module emits |
 | [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Full authentication service lifecycle |

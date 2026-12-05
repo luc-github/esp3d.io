@@ -4,9 +4,9 @@ title: "ESP420"
 
 # [ESP420]
 
-**Syntax:** `[ESP420]`
+**Syntax:** `[ESP420]json=<no> [debug]`
 
-**Description:** display ESP3D current status
+**Description:** display ESP3D current status (version, build variant, memory, network, clients, …). The "NVS usage" line gives `used / total entries (free, namespaces)` of the settings partition: the partition is full when "free" reaches about one page (126 entries). `debug` (development builds) adds diagnostic lines (`dbg:…`: heap details, reset reason, …).
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

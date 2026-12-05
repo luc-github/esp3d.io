@@ -112,6 +112,7 @@ sequenceDiagram
 Notes on the current order:
 
 - The **reset reason** is logged at error level on purpose (visible at any log level).
+- With a display, an **unexpected** reset reason is also added to the screen system message history as an error, `Unexpected reboot: <reason>` (`UIManager::initialize()`), so it can be read in production builds where `esp3d_log` is compiled out. Normal starts are not reported: power-on, reset pin, `esp_restart()`, deep sleep wake-up, USB / JTAG reset (flashing or debug tools). Typical case: `BROWNOUT` = supply voltage drop (weak USB hub/cable, low battery), not a firmware bug.
 - A pending update (firmware, config, resources, resource patches) is only **detected** before the UI starts; with a display, the update screen runs it after the first frame is rendered (`waitFirstFrameRendered()`); without a display, it runs log-only. The Small UI tier has no update screen: it shows the progress through the `update_progress` / `update_status` values.
 - **USB CDC device** (`ESP3D_USB_CDC_DEVICE_FEATURE`): when it is not the CNC output, the PC command client on CDC #0 starts after the stream; a failure does not fail the boot. `[ESP935]DISABLE` keeps the client stopped but the driver stays installed (the log port on CDC #1 keeps working). When it is the CNC output (`[ESP950]USB-CDC`), the stream already started it.
 - `esp3d_heap_milestone()` records the heap after each stage (`after_nvs_board`, `after_fs`, `after_lvgl_ui`, `after_gcode_stream`, `before_network_task`, `boot_complete`).

@@ -226,7 +226,10 @@ The secondary button uses the `status_query_b` icon (refresh arrows with a `?`),
 
 **Files:** `main/display/cnc/components/critical_alert.h/.cpp` (new in a14). `criticalAlert::begin()` is called once from `UIManager::initialize()` (LVGL task).
 
-The critical alert opens an error message box **on top of whatever screen is active** when a condition raised outside the UI needs the user. Today the only one is the input overflow purge.
+The critical alert opens an error message box **on top of whatever screen is active** when a condition raised outside the UI needs the user. Kinds (value `<kind>[:<details>]`):
+
+- `overflow` — input overflow purge: Error box, OK = Recover (sequence below).
+- `mpg_required` (grblHAL only, 2026-12-03) — `error:78` on the MPG port with the pendant MPG mode setting off (see [grblHAL_pendant_connection_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md) §4.5): InformationWithAction box "Enable MPG mode in the pendant settings.", action button `take_token_b` = write `esp3d_mpg_enabled` = 1 + `requestMpgModeReload()`, OK = close; returns to the active screen. Not a blocking alert (`shown_` not set): raised again on every refused attempt (the handler clears the value then sets it, as ESP3DValues only notifies on change), dropped while a message box is displayed, replaced by an `overflow` alert while still pending.
 
 ```mermaid
 sequenceDiagram

@@ -8,7 +8,21 @@ ESP3D-X supports firmware and WebUI updates via SD card or OTA.
 
 ## SD Card Update
 
-Place the firmware binary on the SD card and use the on-screen update menu.
+Copy the file to the **root** of the SD card and restart the device: the update runs at boot. Only one update is applied per boot, in this order:
+
+| Priority | File | What it updates |
+|---|---|---|
+| 1 | `esp3dfw.bin` | Firmware (needs a second app partition, see below) |
+| 2 | `esp3dcnf.ini` | All settings |
+| 3 | `ui_resources.bin` | Whole UI resources partition (icons, fonts, colors, languages, sounds) |
+| 4 | `esp3dtheme.ini` | Theme colors |
+| 5 | `ui_*.lng` | Language packs |
+| 6 | `esp3dsound.ini` | UI sounds (events not listed keep their sound) |
+| 7 | `esp3dres/*.bin`, `esp3dres/*.fnt` | Single icons or fonts |
+
+After the update the file is renamed `.ok` (success; the passwords of `esp3dcnf.ok` are scrambled) or `.bad` (failure). An older `.ok` / `.bad` is kept as `.ok1`, `.ok2`, …
+
+**Boards with a single app partition** cannot flash `esp3dfw.bin` themselves: use the **Factory recovery app** (`[ESP444]FACTORY` or the TFT menu), which flashes the firmware from the SD card. The other files still update from the main firmware.
 
 ## OTA Update
 

@@ -6,17 +6,123 @@ title: "Compilation"
 
 ## Prerequisites
 
-- [ESP-IDF 5.4.x](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32/get-started/index.html)
+- [ESP-IDF 5.4.3](https://docs.espressif.com/projects/esp-idf/en/v5.4.3/esp32/get-started/index.html), exported in the terminal you build from (on Windows: the ESP-IDF PowerShell, not Git Bash)
 - Python 3.8+
 
 ## Build
 
+All builds go through `tools/build_scripts/build_mgr.py`, interactive when run without arguments:
+
 ```bash
-python build_all.py --list
-python build_all.py 8mb_wifi_fluidnc
+python tools/build_scripts/build_mgr.py
+python tools/build_scripts/build_mgr.py --list
+python tools/build_scripts/build_mgr.py --build_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
 ```
 
-See [Installation](/esp3d-x/version_2x/installation/) for more details.
+The full usage (interactive prompts, command-line options, output folders, flashing with `flash_mgr.py`) is in [Installation → Build from source](/esp3d-x/version_2x/installation/#build-from-source).
+
+## How a variant is defined
+
+A variant is one entry of `VARIANTS` in `boards/<board>/build_scripts/variants.py`: a list of CMake options turned on (board, flash size, target firmware, transports, services). Every other option is forced off.
+
+- **Feature options** are declared with `OPTION()` in the root `CMakeLists.txt`.
+- `cmake/features.cmake` turns them into `ESP3D_*_FEATURE` compile-time defines.
+- `cmake/sanity_check.cmake` rejects invalid combinations (exactly one board and one target firmware, WiFi and Bluetooth mutually exclusive, socket client vs WebUI / SSDP / WebSocket, …).
+- **Hardware capabilities** (display, touch, SD, buzzer, encoder, …) are not options: each board forces them in its `boards/<board>/board_config.cmake`.
+
+## Build options
+
+Options declared with `OPTION()` in the root `CMakeLists.txt`. A variant turns on the ones it needs, `sanity_check.cmake` validates the combination.
+
+:::caution[Not every option fits every board]
+What a board can run depends on its flash, RAM and PSRAM. An ESP32 without PSRAM (PiBot, 2432S028R, 3248S035R/C, DLC32) cannot run WiFi and Bluetooth together, nor HTTPS or the camera, and a 4 MB flash leaves less room for the firmware and its resources. The variants listed by `build_mgr.py` are the combinations validated for each board: start from one of them rather than adding options freely. The build system gives a lot of flexibility: whoever changes a variant is responsible for checking the impact on flash, RAM and PSRAM, and for testing the result on the hardware.
+:::
+
+### Board, memory and target firmware
+
+| Option | Description |
+|---|---|
+| `ESP32_PIBOT_CNC_PENDANT_V1`, `ESP32_2432S028R`, `ESP32S3_8048S043C`, … | Board selection: exactly one. The list of boards is in [Hardware](/esp3d-x/version_2x/hardware/) |
+| `MEMORY_4_MB` / `MEMORY_8_MB` / `MEMORY_16_MB` | Flash size |
+| `PSRAM_NONE` / `PSRAM_2_MB` / `PSRAM_4_MB` / `PSRAM_8_MB` | PSRAM size the application sizes its buffers for (must match the board's sdkconfig, which enables PSRAM) |
+| `TARGET_FW_FLUIDNC` / `TARGET_FW_GRBLHAL` / `TARGET_FW_GRBL` | CNC target firmware (CNC UI) |
+| `TARGET_FW_MARLIN` / `TARGET_FW_REPETIER` / `TARGET_FW_SMOOTHIEWARE` | 3D printer target firmware |
+| `TARGET_FW_NONE` | No target firmware (standalone WiFi + SD bridge) |
+
+### CNC link and transports
+
+| Option | Description |
+|---|---|
+| `SERIAL_SERVICE` | Serial (UART) link to the CNC |
+| `UART_EXT_SERVICE` | External UART module (exclusive with `SERIAL_SERVICE`) |
+| `USB_SERIAL_SERVICE` | USB serial link to the CNC (USB host, ESP32-S3 boards with USB-OTG) |
+| `USB_CDC_DEVICE_SERVICE` | Native USB CDC device: command client for a PC (not a CNC link), board opt-in, exclusive with `USB_SERIAL_SERVICE` |
+| `BT_SERVICE` + `BT_SERIAL_SERVICE` / `BT_BLE_SERVICE` | Bluetooth link to the CNC (SPP Classic or BLE) |
+| `WIFI_SERVICE` | WiFi (exclusive with Bluetooth) |
+| `SOCKET_CLIENT_SERVICE` | WiFi is the CNC link: outgoing TCP to the CNC. Forbids SSDP, WebUI and WebSocket servers/client |
+| `SOCKET_SERVER_SERVICE` | Incoming TCP socket server: the CNC connects to the pendant (exclusive with `SOCKET_CLIENT_SERVICE`) |
+
+WiFi is used either as the CNC link (`SOCKET_CLIENT_SERVICE`) or as a remote access (WebUI, discovery) while the CNC is on serial / USB / Bluetooth, not both.
+
+### Services
+
+| Option | Description |
+|---|---|
+| `MDNS_SERVICE`, `SSDP_SERVICE` | Network discovery |
+| `TIME_SERVICE` | Time / NTP (no RTC) |
+| `WEB_SERVICES` | HTTP server (base for the options below) |
+| `WEBUI_SERVER` | WebUI (file serving + WebUI WebSocket) |
+| `WEBDAV_SERVICES` | [WebDAV](/esp3d-x/version_2x/documentation/webdavservice/) |
+| `WS_SERVER_SERVICE` / `WS_CLIENT_SERVICE` | WebSocket data server (incoming) / client (outgoing to the CNC) |
+| `HTTPS_SERVICE` | HTTPS / WSS when a certificate is on LittleFS (needs PSRAM) |
+| `CAMERA_SERVICE` | [Camera](/esp3d-x/version_2x/documentation/camera/) (needs camera hardware and PSRAM) |
+| `NOTIFICATIONS_SERVICE` | [Notifications](/esp3d-x/version_2x/documentation/notifications/) |
+| `ESP3D_AUTHENTICATION`, `DISABLE_SERIAL_AUTHENTICATION` | [Authentication](/esp3d-x/version_2x/documentation/authentication/) on clients, optionally not on serial |
+| `LUA_INTERPRETER_SERVICE` | [Lua scripting](/esp3d-x/version_2x/documentation/lua-scripting/) |
+| `UPDATE_SERVICE` | Firmware [update](/esp3d-x/version_2x/documentation/update/) from SD card or OTA via WebUI |
+| `USE_FAT_INSTEAD_OF_LITTLEFS` | FAT instead of LittleFS for the flash filesystem |
+| `PROD_BUILD` | Production build: dev tools (logs, snapshot) removed. Set by `build_mgr.py` (dev mode prompt / `--dev`) |
+
+### Board capabilities
+
+Hardware capabilities are not chosen by the variant: the board's `board_config.cmake` forces them.
+
+| Capability | Description |
+|---|---|
+| `TFT_UI_SERVICE` | Display with the LVGL UI |
+| `TFT_TOUCH_SERVICE` | Touch panel |
+| `UI_TIER "SMALL"` | Small read-only dashboard instead of the full pendant UI (1.47" boards) |
+| `SD_CARD_SERVICE` | SD card |
+| `SD_SHARED_SERVICE` | SD card shared with the machine MCU through a multiplexer (FYSETC WiFi Pro) |
+| `BUZZER_SERVICE` | Buzzer |
+| `HARDWARE_BUTTONS` / `HARDWARE_ENCODER` / `HARDWARE_SWITCH` / `HARDWARE_POTENTIOMETER` | Physical inputs (PiBot). When one is missing, it is emulated on the touch screen |
+| `FACTORY_SERVICE` | Factory recovery partition (`[ESP444]FACTORY` and the Settings menu entry) |
+
+### Display and UI settings
+
+Also set by the board in `board_config.cmake`, not by the variant.
+
+| Setting | Description |
+|---|---|
+| `RESOLUTION_SCREEN` | UI layout set used by the board (for example `res_320_240`, `res_480_320`, `res_480_272`, `res_800_480`) |
+| `DYNAMIC_ROTATION_FEATURE` | ON: the Settings screen offers a *Rotation* entry to rotate the UI at runtime. OFF: the UI is fixed to `DEFAULT_ORIENTATION` at compile time and the entry is hidden |
+| `DEFAULT_ORIENTATION` | Native orientation of the board: `PORTRAIT`, `LANDSCAPE`, `PORTRAIT_INVERTED` or `LANDSCAPE_INVERTED`. Required when `DYNAMIC_ROTATION_FEATURE` is OFF |
+| `FIXED_UI` | Only with a fixed orientation, required. ON: positions are absolute, aligned with real physical buttons (PiBot). OFF: positions are computed from the screen shape (touch-only boards) |
+| `TFT_BRIGHTNESS_CONTROL` | Backlight brightness can be set (PWM backlight) |
+| `SHOW_MENU_FACTORY` | Shows the *Factory Reboot* entry in the Settings screen (default ON). OFF on boards with another way into the Factory app (PiBot: `[ESP444]FACTORY`) |
+| `BOARD_DISPLAY_TEST` | Bring-up test of the LCD and touch, without LVGL, for a new board (1.47" boards only). Not for normal use |
+
+:::caution[Dynamic UI rotation is not always possible]
+Rotating the UI at runtime costs memory and CPU: LVGL allocates a transform layer for each rotated object (RAM, and a fragmented heap can make it fail), and on RGB panels the driver rotates every pixel in software, which can cause drift or tearing. That is why every board currently ships with `DYNAMIC_ROTATION_FEATURE` OFF and one fixed orientation. Enable it only on a board with enough RAM / PSRAM, and test it on hardware.
+:::
+
+After changing a `variants.py` or adding an option, check the consistency with:
+
+```bash
+python tools/build_scripts/validate_build_scripts.py
+```
+
+To add a board or a variant, see [Porting](/esp3d-x/version_2x/documentation/porting/).
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

@@ -1,0 +1,33 @@
+---
+title: "Home Assistant"
+---
+
+# Home Assistant
+
+Call a [Home Assistant](https://www.home-assistant.io/) REST API service from ESP3D-X, for example to switch a light or run an automation when a job ends.
+
+## Configuration
+
+1. In Home Assistant, create a **long-lived access token** (your profile → Security).
+2. Set the notification type, the token and the Home Assistant address (`server:port`, plain HTTP on the local network):
+
+`[ESP610]type=HOMEASSISTANT T1=<long-lived token> TS=192.168.1.10:8123`
+
+| Parameter | Meaning |
+|---|---|
+| `T1` | Long-lived access token (sent as `Authorization: Bearer <token>`) |
+| `T2` | Not used |
+| `TS` | `server:port` of Home Assistant |
+
+## Message format
+
+The message is `<api path>#<json body>`: ESP3D-X sends a `POST http://<server>:<port><api path>` with the JSON body. Example:
+
+`[ESP600]/api/services/light/turn_on#{"entity_id":"light.workshop"}`
+
+A message without `#` is refused.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha documentation</h4>
+  <p>Details may change as ESP3D-X is still in active development.</p>
+</aside>

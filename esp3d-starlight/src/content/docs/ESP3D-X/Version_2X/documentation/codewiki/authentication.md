@@ -321,7 +321,7 @@ back to the correct endpoint rather than the wrong broadcast pool. Each
 instance calls `clearSessions(authClientType())` from its own `end()`.
 
 See [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) §"Client types
-sharing the session list" and [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md)
+sharing the session list" and [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md)
 for the full routing story.
 
 ### Socket server / Telnet (`ESP3DSocketServer`)
@@ -345,10 +345,10 @@ NVS via `ESP550`; a full network restart applies it.
 - [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) — service
   orchestration, `begin()`/`end()` sequencing, per-service defensive purge,
   and the client-type routing fix.
-- [websockets_protocol.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol.md) — WebSocket endpoint
+- [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) — WebSocket endpoint
   routing and how `authClientType()` connects auth to message dispatch.
-- [ws_client_and_auth_roadmap.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/ws_client_and_auth_roadmap.md) — planned
-  auth improvements for the WebSocket client path.
+- [websockets_protocol_V2_0_draft.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/websockets_protocol_V2_0_draft.md) — planned
+  WebSocket auth improvements (`esp3d-v2` draft).
 - [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) — broader network
   service lifecycle that drives `ESP3DNetworkServices::begin()`/`end()`.
 - [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) — heap budget

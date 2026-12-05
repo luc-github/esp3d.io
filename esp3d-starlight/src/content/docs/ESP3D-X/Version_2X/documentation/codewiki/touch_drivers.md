@@ -6,10 +6,11 @@ title: "Touch Controllers"
 
 The `touch_controllers` module provides a unified set of low-level hardware drivers for all touchscreen controllers used across the supported board SKUs. Each driver is self-contained, statically allocated, and exposes a consistent C API so that the board-level BSP can call it the same way regardless of the underlying chip.
 
-Four controllers are supported:
+Five controllers are supported:
 
 | Driver | Technology | Bus | Boards |
 |---|---|---|---|
+| **AXS5106L** (a14) | Capacitive (I²C) | I²C, new `driver/i2c_master.h` API | [`ESP32_S3_TOUCH_LCD_1_47`](esp32_s3_touch_lcd_1_47.md) |
 | **FT5x06** | Capacitive (I²C) | I²C | `esp32s3_hmi43v3`, `esp32s3_zx3d50ce02s_usrc_4832` |
 | **FT6336U** | Capacitive (I²C) | I²C | `pibot_pendant_v1_0` |
 | **GT911** | Capacitive (I²C) | I²C | `esp32_3248s035c`, `esp32s3_4827s043c`, `esp32s3_8048s043c`, `esp32s3_8048s050c`, `esp32s3_8048s070c`, `esp32s3_bzm_tft35_gt911`, `esp32s3_8048_touch_lcd_7` |
@@ -70,6 +71,10 @@ The drivers sit between the raw bus layer and LVGL. The BSP owns the bus (I²C o
 
 ```
 hardware/common/drivers/
+├── touch_axs5106/               # a14, new I2C master API (see "AXS5106L" below)
+│   ├── touch_axs5106.c
+│   ├── touch_axs5106.h
+│   └── touch_axs5106_config.h  # touch_axs5106_config_t / touch_axs5106_data_t
 ├── touch_ft5x06/
 │   ├── touch_ft5x06.c          # Driver implementation
 │   ├── touch_ft5x06.h          # Public header
@@ -96,7 +101,7 @@ boards/<board>/components/bsp/
 
 ## Unified API
 
-All four drivers implement the same conceptual API. Types are driver-prefixed but structurally identical.
+All drivers implement the same conceptual API. Types are driver-prefixed but structurally identical (AXS5106L: the config carries an `i2c_master_bus_handle_t` created by the BSP instead of a port number, see below).
 
 ### Configuration
 
@@ -364,9 +369,38 @@ sequenceDiagram
 
 ---
 
+### AXS5106L (Capacitive, I²C, new I²C master API) — a14
+
+Used by the [ESP32-S3-Touch-LCD-1.47](esp32_s3_touch_lcd_1_47.md). Register usage comes from the Waveshare 1.47" demo (`esp_lcd_touch_axs5106`): no init sequence and no firmware upload, only a reset pulse, then block reads.
+
+**Different from the other I²C drivers:**
+
+- It uses the **new** `driver/i2c_master.h` API (component requires `esp_driver_i2c`), not the legacy API through `bus_i2c`. The BSP creates the bus with `i2c_new_master_bus()` and passes the handle in `touch_axs5106_config_t.i2c_bus`; the driver only adds its device (`i2c_master_bus_add_device()`, 7-bit address, `i2c_clk_speed`). Legacy and new APIs cannot be linked in the same firmware (IDF aborts at boot), see [i2c_new_api_migration.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/i2c_new_api_migration.md).
+- **No repeated start**: a register read is a write of the register address, a STOP, then a separate read (`i2c_master_transmit()` + `i2c_master_receive()`). `i2c_master_transmit_receive()` did not work on hardware, as in the Waveshare reference.
+- **No interrupt**: the INT pin is not used; every `touch_axs5106_read()` reads the controller (I²C timeout 50 ms to keep LVGL polling short).
+
+`touch_axs5106_configure()`:
+
+1. Already initialized → `ESP_OK`. `config == NULL` or no `i2c_bus` → `ESP_ERR_INVALID_ARG`.
+2. Reset **before any I²C access** (the device only answers once out of reset): RST low 10 ms, high, then 50 ms (the reference waits 10 ms; 50 ms is a margin before the probe).
+3. `i2c_master_probe()` at the configured address (default `TOUCH_AXS5106_I2C_ADDR_DEFAULT` = `0x63`), 100 ms.
+4. Add the device on the bus.
+
+`touch_axs5106_read()` reads 14 bytes from register `0x01` (length kept from the reference, 2 points; only point 1 is used):
+
+| Byte | Content |
+|---|---|
+| `buf[1]` low nibble | number of touch points (1–2 = pressed) |
+| `buf[2]` low nibble, `buf[3]` | point 1 X (12 bits) |
+| `buf[4]` low nibble, `buf[5]` | point 1 Y (12 bits) |
+
+Then the common transform chain (swap, `x = x_max - x`, `y = y_max - y`). A read error returns `{is_pressed = false, x = -1, y = -1}`. `touch_axs5106_deinit()` removes the device from the bus (the bus belongs to the BSP).
+
+---
+
 ## Coordinate Transform Pipeline
 
-All four drivers apply the same optional transform chain internally, in this order:
+All drivers apply the same optional transform chain internally, in this order:
 
 ```mermaid
 flowchart LR
@@ -482,6 +516,8 @@ flowchart TB
 
 The **XPT2046** has no ISR: the IRQ pin is polled synchronously with `gpio_get_level()` inside `read()` because resistive controllers do not latch a state register — the raw ADC must always be read while the finger is still pressing.
 
+The **AXS5106L** has no ISR either: its INT pin is not wired in the driver, each `read()` performs the I²C block read.
+
 ---
 
 ## Memory Footprint
@@ -499,6 +535,7 @@ Only one driver is compiled into any given firmware image (the BSP for each boar
 
 | Board | Driver | Bus | I²C Address(es) |
 |---|---|---|---|
+| `ESP32_S3_TOUCH_LCD_1_47` | AXS5106L | I²C (new master API) | `0x63` (fixed, probed) |
 | `esp32_2432s028r` | XPT2046 | Software SPI | — |
 | `esp32_3248s035c` | GT911 | I²C | `0x5D`, `0x14` (probed) |
 | `esp32_3248s035r` | XPT2046 | Hardware SPI | — |

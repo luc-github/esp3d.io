@@ -10,7 +10,7 @@ title: "ESP500"
 
 **Description:** get authentication status, authenticate or log out a stream client (Telnet, WebSocket data `/wsdata`, USB CDC)
 
-* `pwd=<user or admin password>` - authenticates the client; any ESPXXX command with `pwd=` does the same, `[ESP500]` is the recommended one because it answers the resulting level. With a wrong password, the command answers `Wrong password` and the client is back to `guest`.
+* `pwd=<user or admin password>` - authenticates the client; any ESPXXX command with `pwd=` does the same, `[ESP500]` is the recommended one because it answers the resulting level. With a wrong password, the command answers `Wrong password` and the client keeps its current level.
 * `LOGOUT` - clears the session of this client only: the connection stays open and the client is `guest` again (it must send `pwd=` before its next protected command). A file transfer it owns on `/wsdata` is aborted.
 
 **Output:**

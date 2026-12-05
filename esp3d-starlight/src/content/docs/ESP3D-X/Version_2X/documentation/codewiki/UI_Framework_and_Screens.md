@@ -260,7 +260,7 @@ classDiagram
 | FluidNC / grblHAL screen-by-screen UX flows | [`docs/ux_flows/`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ux_flows/) |
 | UI sounds (semantic `ESP3DSoundEvent` API, `ESP3D_SELECTION_BEEP` …) | [`docs/architecture/sound_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) |
 | Encoder jog, wheel sensitivity setting | [`docs/architecture/handwheel_jog.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md) |
-| Small UI tier study (1.47" dashboard) | [`docs/ongoing_reflection/small_display_dashboard_and_ui_tiers_study.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/small_display_dashboard_and_ui_tiers_study.md) |
+| UI tiers strategy (SMALL / MEDIUM / BIG; 1.47" dashboard) | [`docs/ongoing_reflection/display_dashboard_and_ui_tiers_strategy.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/display_dashboard_and_ui_tiers_strategy.md) |
 | Memory constraints (heap, fragmentation, WiFi vs BT) | [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) |
 
 ---

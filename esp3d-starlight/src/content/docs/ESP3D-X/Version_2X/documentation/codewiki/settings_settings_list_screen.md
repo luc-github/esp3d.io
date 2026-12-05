@@ -234,7 +234,7 @@ Side effects per toggle:
 |---|---|
 | **Macros enabled** | `macroManager::loadFromFile()` |
 | **Macros disabled** | `macroManager::clearAllMacros()` + `markClean()` |
-| **MPG mode** | Shows "Restart required" information dialog |
+| **MPG mode** (grblHAL) | `esp3dGcodeHandler.requestMpgModeReload()`: applied at once by the host task, no restart (since 2026-12-03) |
 | **Swap RX/TX** | Calls `serialClient.swap_rx_tx()` or `uartExtClient.swap_rx_tx()` hot |
 | **Show All Axes** | Rebuilds the list (`initializeSettingItems()` + `updateItemList()`) in a 0 ms one-shot timer — rows are never deleted inside their own event callback — keeping the view: same first visible row, same selected row (`move_to_index()` on the former last visible row, then on the selection) |
 
@@ -320,7 +320,7 @@ flowchart TD
     WRITE --> SPECIAL{Special side\neffect needed?}
     SPECIAL -->|Macros enabled| LOAD[macroManager::loadFromFile]
     SPECIAL -->|Macros disabled| CLEAR[macroManager::clearAllMacros + markClean]
-    SPECIAL -->|MPG mode on grblHAL| INFO[show_information - Restart required]
+    SPECIAL -->|MPG mode on grblHAL| INFO[requestMpgModeReload - no restart]
     SPECIAL -->|Swap RX/TX| SWAP["serialClient / uartExtClient .swap_rx_tx()"]
     SPECIAL -->|None| REFRESH[refresh_visible_items]
     LOAD --> REFRESH

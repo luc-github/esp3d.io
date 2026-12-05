@@ -6,7 +6,7 @@ title: "Display Drivers — SPI (`display_drivers_spi`)"
 
 ## Introduction
 
-The `display_drivers_spi` module is the SPI panel-controller driver layer of the Hardware Abstraction Layer (HAL). It provides two custom ESP-IDF-compatible LCD panel drivers — one for the **ILI9341** and one for the **ST7796S** controller — along with a shared backlight configuration type. Both drivers implement the standard `esp_lcd_panel_t` virtual-function interface, allowing all higher-level code (BSP, LVGL) to drive either display controller through the same uniform API.
+The `display_drivers_spi` module is the SPI panel-controller driver layer of the Hardware Abstraction Layer (HAL). It provides two custom ESP-IDF-compatible LCD panel drivers — one for the **ILI9341** and one for the **ST7796S** controller — along with a shared backlight configuration type. Since a14 it also holds the two drivers of the 1.47" boards: **JD9853** (own panel driver + wrapper) and **ST7789** (wrapper around the ESP-IDF panel driver), see [JD9853 and ST7789](#jd9853-and-st7789--single-call-wrappers-a14). Both drivers implement the standard `esp_lcd_panel_t` virtual-function interface, allowing all higher-level code (BSP, LVGL) to drive either display controller through the same uniform API.
 
 **What this module is responsible for:**
 
@@ -68,6 +68,13 @@ hardware/common/drivers/
 │   ├── disp_st7796_config.h     spi_st7796_config_t, spi_st7796_orientation_t (modern API)
 │   ├── st7796.h                 esp_spi_st7796_config_t, esp_spi_bus_st7796_config_t
 │   └── st7796.c                 ST7796S panel driver + esp_lcd_new_panel_st7796()
+├── disp_jd9853/                 (a14, 1.47" boards)
+│   ├── disp_jd9853_config.h     spi_jd9853_config_t, spi_jd9853_orientation_t
+│   ├── disp_jd9853_spi.c/.h     jd9853_spi_configure() wrapper + handle getters
+│   └── jd9853.c/.h              JD9853 panel driver + esp_lcd_new_panel_jd9853()
+├── disp_st7789/                 (a14, 1.47" boards)
+│   ├── disp_st7789_config.h     spi_st7789_config_t, spi_st7789_orientation_t
+│   └── disp_st7789_spi.c/.h     st7789_spi_configure() wrapper around ESP-IDF esp_lcd_new_panel_st7789()
 └── disp_backlight/
     └── disp_backlight_config.h  backlight_config_t (GPIO or LEDC PWM)
 ```
@@ -117,6 +124,8 @@ Both `ili9341_panel_t` and `lcd_panel_t` (the ST7796 internal struct) are privat
 |---|---|---|
 | **ILI9341** | 240 × 320 | `pibot_pendant_v1_0`, `esp32_2432s028r` |
 | **ST7796S** | 320 × 480 | `esp32_3248s035c`, `esp32_3248s035r`, `esp32s3_bzm_tft35_gt911` |
+| **JD9853** (a14) | 172 × 320 | [`ESP32_S3_TOUCH_LCD_1_47`](esp32_s3_touch_lcd_1_47.md) |
+| **ST7789** (a14) | 172 × 320 | [`ESP32_S3_LCD_1_47B`](esp32_s3_lcd_1_47b.md) |
 
 Key board notes:
 
@@ -124,6 +133,7 @@ Key board notes:
 - **`esp32_2432s028r`** — ILI9341 shares the SPI bus with the XPT2046 touch controller (`spi_bus.is_master = false`).
 - **`esp32_3248s035r` / `esp32_3248s035c`** — ST7796S with a MADCTL quirk (`0x88`) that bypasses the orientation enum. Documented in [`display_drivers.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
 - **`esp32s3_bzm_tft35_gt911`** — ST7796S with GT911 touch (I²C); orientation not yet hardware-verified.
+- **`ESP32_S3_TOUCH_LCD_1_47` / `ESP32_S3_LCD_1_47B`** — 1.47" IPS glass, 172 visible columns centered in the 240-column controller RAM (`col_offset = 34`), color inversion ON, portrait only validated on hardware. Small UI tier (LVGL partial buffers, RGB565 byte-swapped in the BSP flush callback).
 
 ---
 
@@ -174,6 +184,28 @@ flowchart TD
     MIR -- no --> RET
     MIRXY --> RET["return ESP_OK\nhandle via *disp_panel"]
 ```
+
+### JD9853 and ST7789 — single-call wrappers (a14)
+
+Both follow the ILI9341 pattern: one `*_spi_configure(&config)` call owns backlight GPIO (off first), SPI bus (`is_master`), panel IO (SPI mode 0, queue depth 10), panel creation, orientation, column offset, inversion and backlight on. The handles are read back with `jd9853_spi_get_panel_handle()` / `jd9853_spi_get_io_handle()` (resp. `st7789_spi_*`); the BSP registers its own `on_color_trans_done` callback on the IO handle. The config structs are identical apart from the prefix; the extra field is `display.col_offset` (visible area offset along the short side, 34 for 172 × 320).
+
+| | JD9853 (`disp_jd9853`) | ST7789 (`disp_st7789`) |
+|---|---|---|
+| Panel driver | own `jd9853.c` (`esp_lcd_new_panel_jd9853()`), Espressif template modified | ESP-IDF `esp_lcd_new_panel_st7789()`, the component only wraps it |
+| Reset / init | inside `esp_lcd_new_panel_jd9853()`: HW reset pulse (or SWRESET), SLPOUT, MADCTL, COLMOD, then the Waveshare vendor sequence (unchanged, ends with DISPON) | wrapper calls `esp_lcd_panel_reset()`, `esp_lcd_panel_init()`, then `esp_lcd_panel_disp_on_off(true)` at the end |
+| Pixel format | RGB565 only (`bits_per_pixel` must be 16: the vendor sequence forces COLMOD `0x05`) | RGB565 (16 bpp) |
+| Inversion | `esp_lcd_panel_invert_color()` when `invert_colors` (failure only logged) | always applied with the configured value |
+
+Orientation table (same for both; from the Waveshare reference — not the 4-combo table of the ST7796 driver). The column offset moves to the other axis when X/Y are swapped:
+
+| Enum | swap_xy | mirror_x | mirror_y | gap (x, y) |
+|---|---|---|---|---|
+| `PORTRAIT` | ✗ | ✗ | ✗ | (`col_offset`, 0) |
+| `LANDSCAPE` | ✓ | ✓ | ✗ | (0, `col_offset`) |
+| `PORTRAIT_INVERTED` | ✗ | ✓ | ✓ | (`col_offset`, 0) |
+| `LANDSCAPE_INVERTED` | ✓ | ✗ | ✓ | (0, `col_offset`) |
+
+Only `PORTRAIT` is validated on hardware (both boards). The JD9853 `draw_bitmap` adds the gap to the window and sends CASET / RASET / RAMWR like the other drivers.
 
 ---
 

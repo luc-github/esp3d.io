@@ -4,9 +4,9 @@ title: "ESP950"
 
 # [ESP950]
 
-**Syntax:** `[ESP950]<SERIAL/USB-OTG/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT> json=<no> pwd=<admin password>`
+**Syntax:** `[ESP950]<SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT> json=<no> pwd=<admin/user password>`
 
-**Description:** display/set default client output (CNC link). Only the clients built into the firmware are accepted. `USB-OTG` is the USB host port connected to the controller USB port (named `USB` until 2026-10-30)
+**Description:** display (user level) / set (admin level) the default client output (CNC link). Only the clients built into the firmware are accepted. `USB-OTG` is the USB host port connected to the controller USB port (named `USB` until 2026-10-30). `USB-CDC` is the native USB device port of ESP32-S2/S3 boards, connected to a computer that plays the controller (the host must assert DTR). A change of output is applied by a restart.
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

@@ -182,7 +182,8 @@ graph LR
 
 `GenericScreen` owns the three fundamental LVGL objects that every screen needs:
 
-- **`screen_`** — the root LVGL screen object, loaded by `lv_screen_load_anim`.
+- **`screen_`** — the root LVGL screen object, loaded by `lv_screen_load` (no animation) in the
+  constructor, which then deletes the previous screen synchronously.
 - **`container_`** — a full-screen child container that holds the screen's actual content and is
   the object that gets rotated when orientation changes.
 - **`virtual_buttons_`** — a `VirtualButtonsComponent` that renders the hardware-button row (or
@@ -232,26 +233,30 @@ the object in an invalid state.
 | `getHostScreen()` (static) | Returns the `ESP3DScreenType` of the currently loaded screen. |
 
 The `transition_in_progress_` static flag is declared `protected` and is accessed by both
-concrete screens and the two subclasses to guard against events arriving during an LVGL load
-animation.
+concrete screens and the two subclasses. It is set at the start of the `GenericScreen`
+constructor and cleared at its end (screen load + old screen deletion).
 
 ### Lifecycle and Transition Safety
 
 Screens must **never be destroyed synchronously from within an LVGL event callback**. The safe
 pattern used throughout the project is:
 
-1. Inside the callback, call `prepareForDestruction()`. This sets the internal guard flags on
-   both the screen object and the `VirtualButtonsComponent`, causing all subsequent hardware and
-   touch events to be discarded immediately.
-2. Create a one-shot `lv_timer` (`cleanup_timer_cb`) that fires after the current render tick.
-3. Inside `cleanup_timer_cb`, call `lv_screen_load_anim` to transition to the target screen,
-   then create a second one-shot timer (`transition_timer_cb`) that fires after the animation
-   completes to delete the old screen.
+1. Inside the callback, mark the virtual buttons and create a one-shot `lv_timer`
+   (`cleanup_timer_cb`, 0 ms) to leave the callback context (`ESP3D_TRANSITION_START`).
+2. Inside `cleanup_timer_cb`, call `prepareForDestruction()` (guard flags on the screen and the
+   `VirtualButtonsComponent`, unsubscriptions, timers deleted, pointers reset), then create a
+   second one-shot timer (`transition_timer_cb`, 50 ms, non-blocking).
+3. `transition_timer_cb` calls `createScreen(target)`. The new screen's `GenericScreen`
+   constructor loads it with `lv_screen_load` (no animation) and then deletes the old screen
+   **synchronously** (`lv_obj_del`), which runs the old screen's `onScreenDestroy()`.
 
 This two-timer pattern ensures:
 - No LVGL callbacks execute on objects that are being deleted.
 - No objects are destroyed mid-render-cycle.
-- `transition_in_progress_` is set for the duration to suppress reentrant transitions.
+- `transition_in_progress_` is set while the constructor runs to suppress reentrant transitions.
+
+Details and the status of the former 50 ms `vTaskDelay` in the constructor:
+[screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) § *Old screen deletion*.
 
 `GenericScreen::prepareForDestruction()` calls
 `virtual_buttons_->prepareForDestruction()` and sets `is_prepared_for_destruction_ = true`.
@@ -438,7 +443,7 @@ flowchart TD
     H --> I
     I -->|false| J["esp3d_log_e - abort"]
     I -->|true| K["Apply styles · register value subscriptions\nload initial data"]
-    K --> L["lv_screen_load_anim\nscreen becomes active"]
+    F --> L["lv_screen_load (no animation)\nthen lv_obj_del(old screen) - synchronous"]
 ```
 
 ### Input Routing
@@ -480,21 +485,19 @@ sequenceDiagram
     participant Timer2 as transition_timer_cb
     participant LVGL
 
-    CB->>Screen: prepareForDestruction()
+    CB->>Timer1: lv_timer_create(cleanup_timer_cb, 0 ms)
+
+    Timer1->>Screen: prepareForDestruction()
     Screen->>CMC_LMC: prepareForDestruction()
     CMC_LMC-->>Screen: (encoder + touch events now blocked)
     Screen->>VBC: prepareForDestruction()
     VBC-->>Screen: (button events now blocked)
     Screen-->>Screen: is_prepared_for_destruction_ = true
+    Timer1->>Timer2: lv_timer_create(transition_timer_cb, 50 ms)
 
-    CB->>Timer1: lv_timer_create(cleanup_timer_cb, 1 tick)
-
-    Timer1->>LVGL: lv_screen_load_anim(new_screen, FADE, 300ms)
-    Timer1->>Timer2: lv_timer_create(transition_timer_cb, 300ms)
-
-    Timer2->>Screen: delete old_screen_instance
-    Screen->>LVGL: lv_obj_del(screen_)
-    Timer2-->>Timer2: transition_in_progress_ = false
+    Timer2->>LVGL: createScreen(target) → new GenericScreen
+    Note over LVGL: constructor: lv_screen_load(new) (no animation),<br/>then lv_obj_del(old screen) synchronously
+    LVGL->>Screen: LV_EVENT_DELETE → onScreenDestroy() → delete instance
 ```
 
 > **Critical rule:** Never call `lv_obj_del()` on a screen from inside an LVGL event callback.
@@ -534,16 +537,16 @@ All screens follow this pattern; never delete a screen synchronously from a call
 
 ```
 [user action callback]
-  → prepareForDestruction()          // blocks all further events
-  → lv_timer_create(cleanup_timer_cb, 1 tick)
+  → lv_timer_create(cleanup_timer_cb, 0 ms)   // leave the callback context
 
 [cleanup_timer_cb]
-  → lv_screen_load_anim(new_screen, ...) // start LVGL transition
-  → lv_timer_create(transition_timer_cb, animation_duration)
+  → prepareForDestruction()          // blocks all further events
+  → lv_timer_create(transition_timer_cb, 50 ms)
 
 [transition_timer_cb]
-  → delete old_screen_object         // now safe to free
-  → transition_in_progress_ = false
+  → createScreen(target)
+      → new GenericScreen: lv_screen_load(new)   // no animation
+                           lv_obj_del(old)        // synchronous → old onScreenDestroy()
 ```
 
 ### `is_prepared_for_destruction_`
@@ -557,7 +560,8 @@ that were already queued in the LVGL event pipeline when teardown started.
 
 Declared `protected` in `GenericScreen` and shared by all concrete screens. Any code that would
 trigger a new screen transition first checks this flag and bails out if it is set. This prevents
-re-entrant transitions during LVGL's load animation.
+re-entrant transitions while the `GenericScreen` constructor loads the new screen and deletes the
+old one.
 
 ### Registering with UIManager
 

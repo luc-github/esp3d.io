@@ -16,6 +16,23 @@ ESP3D-X supports optional authentication to protect access to the device.
 
 - [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) — Set admin password
 - [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) — Set user password
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) — Display the level, authenticate, or log out (`[ESP500]LOGOUT`)
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) — HTTP and stream inactivity timeouts (`[ESP510]HTTP=<minutes> STREAM=<minutes>`)
+
+## Web interface (HTTP, `/ws`)
+
+The WebUI logs in once and keeps a session; the session expires after the HTTP timeout (default 3 minutes), kept alive while the page is open.
+
+## Streams (telnet, WebSocket `/wsdata`, USB CDC, serial console)
+
+- The level is checked on **every line**. A guest can only send ESP commands: it authenticates with `[ESP500] pwd=<password>` (or `pwd=` on any ESP command).
+- A **wrong password** answers `Wrong password`: the command is not run and the client **keeps its level**.
+- `[ESP500]LOGOUT` clears the session of this client only; the connection stays open and the client is a guest again.
+- **Inactivity timeout** (`[ESP510]STREAM=<minutes>`, default 0 = no expiry): every line received restarts it. Once expired, the client receives `session expired` at its next line or frame and must authenticate again. Broadcast data is only sent to authenticated, non-expired clients.
+- **One telnet client and one `/wsdata` client** at a time: a second one gets `error: another client is already connected` and is closed.
+- The serial console and the USB CDC console follow the same rules when serial authentication is enabled at build time.
+
+Design reference: [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
 
 ## Recommendations
 

@@ -365,6 +365,8 @@ flowchart TD
 
 `open_server_scan_when_connected` (a14): once WiFi connects, the connection status screen jumps to the server scan screen when the output is a WiFi IP CNC client and no server address is saved yet, so the WiFi setup continues with the server choice.
 
+**Enter manually (a14).** The first row of the list is always an "Enter manually" entry (`APInfo::is_manual`), for a hidden SSID or an access point the scan does not see. OK opens a text input prefilled with the saved SSID; `onManualSsidOK()` saves the SSID as a list selection does, then `scheduleManualPasswordInput()` opens the password input from a short timer once the screen is back (an empty password is accepted: the security of a typed SSID is unknown). The end of the flow is the same as for a listed AP. Cancel at any step returns to the scan results without saving.
+
 > `setModeAsync()` is used instead of the synchronous `setMode()` to avoid blocking the LVGL task for the duration of WiFi reconnection (`xEventGroupWaitBits(portMAX_DELAY)`, up to 10 retries).
 
 ### Scan Result Caching
@@ -436,6 +438,10 @@ flowchart TD
 
 BLE selection saves the address immediately and calls `btBleClient.connect()`. No sub-screen is shown. `refresh_visible_items()` updates the active-device marker in-place on the existing list.
 
+### Enter manually (a14)
+
+Right after "None", the list has an "Enter manually" entry (address sentinel `MANUAL_ENTRY_ADDRESS = "manual"`, never a valid BT address), for a host the scan does not find. `openManualAddressInput()` opens a text input prefilled with the saved host; `validateBTAddress` accepts `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` or `AABBCCDDEEFF` (any case) and refuses anything else (error beep). `onManualAddressOK()` keeps the saved name when the address is the saved one (`manualHostName()`), then: **BLE** saves the address and connects, as for a listed device; **BT Serial** sets `manual_pin_pending_` and opens the PIN input, then saves address + PIN and connects. Cancel at any step returns to the scan without saving. The saved host address is also editable from the settings list ("BT Host Address").
+
 ### NVS Keys Written
 
 | Mode | Setting index | Value |
@@ -495,6 +501,8 @@ flowchart TD
     E --> G["ESP3D_TRANSITION_START\nnavigate to settings"]
     F --> G
 ```
+
+**Enter manually (a14).** The first row is always an "Enter manually" entry (`is_manual`), for a server without mDNS (e.g. a plain Telnet server). It opens the address input (prefilled with the saved address), then — `manual_port_pending_`, address kept in `manual_address_` — the port input (1–65535, prefilled with the saved port). Both are saved and the pendant connects as for a listed server, then the screen returns to Settings. Cancel at any step returns to the scan results without saving.
 
 > The already-connected guard prevents a known crash: calling `connect()` on an active socket triggers `closeSocket()` while lwIP may be delivering packets. This corrupts TLSF free-block pointers and causes a `StoreProhibited` exception a few seconds later.
 

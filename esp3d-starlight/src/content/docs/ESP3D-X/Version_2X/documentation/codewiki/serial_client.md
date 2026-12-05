@@ -376,7 +376,7 @@ sequenceDiagram
 | Constant | Value | Purpose |
 |---|---|---|
 | `ESP3D_PING_INTERVAL` | 10 000 ms | Period between automatic pings when idle |
-| `ESP3D_INACTIVITY_TIMEOUT` | 30 000 ms | Declare disconnection after this many ms with no valid data |
+| `ESP3D_INACTIVITY_TIMEOUT` | 30 000 ms | Declare disconnection after this many ms with no valid data. Through `gcodeHostService.linkSilenceTimeoutMs()`: grblHAL homing cycle (`firmware_status` `HOME`) → homing timeout setting if longer (grblHAL is silent while homing) |
 
 BT module `SCANNING` lines do not update `lastActivity`, so the ping/timeout cycle operates correctly even when a Bluetooth bridge module is attached and producing periodic output.
 

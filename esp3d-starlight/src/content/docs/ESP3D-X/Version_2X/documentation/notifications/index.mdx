@@ -13,6 +13,20 @@ ESP3D-X can send push notifications when events occur (e.g., print finished, ala
 - [Telegram](/esp3d-x/version_2x/documentation/notifications/telegram/)
 - [IFTTT](/esp3d-x/version_2x/documentation/notifications/ifttt/)
 - [WhatsApp](/esp3d-x/version_2x/documentation/notifications/whatsapp/)
+- [Home Assistant](/esp3d-x/version_2x/documentation/notifications/homeassistant/)
+
+One service at a time. Notifications need an internet (or, for Home Assistant, a local network) connection: WiFi builds only.
+
+| Type | `T1` | `T2` | `TS` |
+|---|---|---|---|
+| `PUSHOVER` | User key | API token | — |
+| `TELEGRAM` | Bot token | Chat ID | — |
+| `IFTTT` | Webhook event name | Webhook key | — |
+| `WHATSAPP` | Phone number with country code | CallMeBot API key | — |
+| `EMAIL` | SMTP login | SMTP password | `recipient#server:port[:method]` (method `SSL`, default, or `TLS` = STARTTLS) |
+| `HOMEASSISTANT` | Long-lived access token | — | `server:port` |
+
+`AUTO=YES` ([ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)) sends a notification automatically when the device is online.
 
 ## Commands
 

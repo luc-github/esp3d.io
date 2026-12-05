@@ -67,10 +67,10 @@ flowchart TD
 
 | Board | Display | Touch | UI |
 |---|---|---|---|
-| `ESP32_S3_TOUCH_LCD_1_47` (Waveshare ESP32-S3-Touch-LCD-1.47) | JD9853 1.47" 172×320, SPI | AXS5106L | Basic read-only dashboard (`UI_TIER=SMALL`, see [UI_Framework_&_Screens](UI_Framework_and_Screens.md)) |
-| `ESP32_S3_LCD_1_47B` (Waveshare ESP32-S3-LCD-1.47B) | ST7789 1.47" 172×320, SPI | none (BOOT key = page button) | Same basic dashboard |
+| [ESP32_S3_TOUCH_LCD_1_47](esp32_s3_touch_lcd_1_47.md) (Waveshare ESP32-S3-Touch-LCD-1.47) | JD9853 1.47" 172×320, SPI | AXS5106L | Basic read-only dashboard (`UI_TIER=SMALL`, see [UI_Framework_&_Screens](UI_Framework_and_Screens.md)) |
+| [ESP32_S3_LCD_1_47B](esp32_s3_lcd_1_47b.md) (Waveshare ESP32-S3-LCD-1.47B) | ST7789 1.47" 172×320, SPI | none (BOOT key = page button) | Same basic dashboard |
 
-Both boards: SD card over SDIO 4-bit, native USB with optional USB CDC device client (`sdkconfig.usb_cdc_device`), one build variant (`16mb_wifi_fluidnc`), no factory app. A `BOARD_DISPLAY_TEST` option runs a hardware bring-up test of the LCD (and touch) from `board_init()` instead of the UI. No codewiki page per board yet (added after the generation).
+Both boards: SD card over SDIO 4-bit, native USB with the USB CDC device client ([usb_cdc_device](usb_cdc_device.md), `sdkconfig.usb_cdc_device`), one build variant (`16mb_wifi_fluidnc`), no factory app. A `BOARD_DISPLAY_TEST` option runs a hardware bring-up test of the LCD (and touch) from `board_init()` instead of the UI.
 
 **Headless bridges (no display, no LVGL)**
 
@@ -113,7 +113,7 @@ Every board carries a `build_scripts/` package (`build_one.py`, `common.py`, `va
 
 ## Module Map
 
-- **Small status displays:** `ESP32_S3_TOUCH_LCD_1_47` · `ESP32_S3_LCD_1_47B` (no page yet)
+- **Small status displays:** [esp32_s3_touch_lcd_1_47](esp32_s3_touch_lcd_1_47.md) · [esp32_s3_lcd_1_47b](esp32_s3_lcd_1_47b.md)
 - **Headless bridges:** [esp32_c3_bare](esp32_c3_bare.md) · [esp32_s3_wroom_cam](esp32_s3_wroom_cam.md) · [fysetc_wifi_pro_bsp](fysetc_wifi_pro_bsp.md) · [fysetc_wifi_pro_build_scripts](fysetc_wifi_pro_build_scripts.md)
 - **ESP32 display boards:** [dlc32_max_lcd](dlc32_max_lcd.md) · [esp32_2432s028r](esp32_2432s028r.md) · [esp32_3248s035c](esp32_3248s035c.md) · [esp32_3248s035r](esp32_3248s035r.md)
 - **ESP32-S3 display boards:** [esp32s3_4827s043c](esp32s3_4827s043c.md) · [esp32s3_8048s043c](esp32s3_8048s043c.md) · [esp32s3_8048s050c](esp32s3_8048s050c.md) · [esp32s3_8048_touch_lcd_7](esp32s3_8048_touch_lcd_7.md) · [esp32s3_8048s070c_bsp](esp32s3_8048s070c_bsp.md) · [esp32s3_bzm_tft35_gt911_bsp](esp32s3_bzm_tft35_gt911_bsp.md) · [esp32s3_hmi43v3_bsp](esp32s3_hmi43v3_bsp.md) · [esp32s3_zx3d50ce02s_usrc_4832_bsp](esp32s3_zx3d50ce02s_usrc_4832_bsp.md)

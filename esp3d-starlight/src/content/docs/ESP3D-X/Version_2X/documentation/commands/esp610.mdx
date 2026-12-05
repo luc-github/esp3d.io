@@ -4,9 +4,9 @@ title: "ESP610"
 
 # [ESP610]
 
-**Syntax:** `[ESP610](type=NONE/PUSHOVER/EMAIL/WHATSAPP/IFTTT) (AUTO=YES/NO) (T1=token1)`
+**Syntax:** `[ESP610]type=<NONE/PUSHOVER/EMAIL/WHATSAPP/TELEGRAM/IFTTT/HOMEASSISTANT> AUTO=<YES/NO> T1=<token1> T2=<token2> TS=<settings> json=<no> pwd=<admin password>`
 
-**Description:** (T2=token2) (TS=Settings)
+**Description:** display/set the notification settings. Without parameter: the current type, `AUTO`, `T1`, `T2` (hidden) and `TS`. `AUTO=YES` sends a notification automatically on events. The meaning of `T1` / `T2` / `TS` depends on the type: see [Notifications](/esp3d-x/version_2x/documentation/notifications/).
 
 <aside class="warning-panel" data-icon="alert">
   <h4>Pre-alpha documentation</h4>

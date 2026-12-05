@@ -125,14 +125,17 @@ sequenceDiagram
     participant T2 as transition_timer_cb
     participant LVGL
 
-    CB->>Screen: prepareForDestruction()
-    Note over Screen: Guards set - events blocked
     CB->>T1: lv_timer_create(0 ms)
-    T1->>LVGL: lv_screen_load_anim(next, FADE, 300ms)
-    T1->>T2: lv_timer_create(300 ms)
-    T2->>LVGL: delete old screen instance
-    T2-->>T2: transition_in_progress_ = false
+    T1->>Screen: prepareForDestruction()
+    Note over Screen: Guards set - events blocked
+    T1->>T2: lv_timer_create(50 ms)
+    T2->>LVGL: createScreen(next) → new GenericScreen
+    Note over LVGL: lv_screen_load(next) (no animation),<br/>then lv_obj_del(old) synchronously
+    LVGL->>Screen: LV_EVENT_DELETE → onScreenDestroy()
 ```
+
+There is no load animation (removed) and no delayed deletion: see
+`docs/architecture/screen_transitions_flow.md` § *Old screen deletion*.
 
 Key guard variables shared across all screens:
 

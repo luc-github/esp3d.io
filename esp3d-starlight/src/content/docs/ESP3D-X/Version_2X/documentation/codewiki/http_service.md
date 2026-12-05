@@ -240,6 +240,8 @@ Called from `ESP3DNetworkServices::handle()` on a timer tick. Delegates to `esp3
 | `/webdav/?*` | GET, PUT, DELETE, MKCOL, PROPFIND, OPTIONS, HEAD, MOVE, COPY, LOCK, UNLOCK, PROPPATCH | `ESP3D_WEBDAV_SERVICES_FEATURE` | `webdav_*_handler` | Yes |
 | *(catch-all)* | any | always | `file_not_found_handler` (404) | No |
 
+> **`/command` realtime commands (a14).** The realtime decision is made at reception, in `command_handler` (`handlers/esp3d_command.cpp`). The browser encodes the parameter in UTF-8, so a realtime byte `0x80`–`0xA4` arrives as `%C2%xx`: when the whole command is exactly that pair (`esp3d_rx_is_utf8_realtime_pair()`), the `0xC2` is removed. A command of exactly one byte for which `esp3d_rx_is_line_start_realtime()` is true is sent as a realtime, high-priority message, bare (no `\n`), bypassing the gcode host queue. Anything longer is a normal line. Same rule as the WebSocket path ([websocket_server.md](websocket_server.md), "Text frame accumulation").
+
 > WebDAV uses `httpd_uri_match_wildcard` URI matching. When `ESP3D_WEBDAV_SERVICES_FEATURE` is disabled, exact-match mode is used to avoid interference with WebSocket route selection on some IDF builds.
 
 ---

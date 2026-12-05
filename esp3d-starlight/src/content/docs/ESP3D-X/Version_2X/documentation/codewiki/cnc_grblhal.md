@@ -158,7 +158,7 @@ All single-byte realtime commands are defined as string constants in the header.
 | `GRBLHAL_RT_STATUS_REPORT_ALL` | `0x87` | Full status report including `\|MPG:` and `\|AR:` |
 | `GRBLHAL_RT_MPG_MODE_TOGGLE` | `0x8B` | Toggle MPG token (**toggle — not a query**) |
 | `GRBLHAL_RT_AUTO_REPORTING_TOGGLE` | `0x8C` | Toggle auto-reporting (**toggle — not a query**) |
-| `GRBLHAL_RT_TOOL_ACK` | `0xA3` | Acknowledge tool change (M6 flow) |
+| `GRBLHAL_RT_TOOL_ACK` | `0xA3` | Acknowledge tool change (M6 flow) — sent automatically by `processStatus()` on every entry into the Tool state, only when the pendant may send (MPG ACTIVE or MPG disabled) |
 
 > ⚠️ **Toggle semantics**: `0x8B` and `0x8C` are toggles, not set/clear commands. The module reads the current state via `0x87` before sending either, to avoid accidentally inverting the controller's configured state.
 
@@ -200,7 +200,7 @@ stateDiagram-v2
 
 #### Token Acquisition (PASSIVE state)
 
-While in `PASSIVE`, `_tickMpgStateMachine()` sends `0x8B` every **300 ms** until `|MPG:1` is observed in an incoming status report. The watchdog resets to `UNKNOWN` if no response is received for `max(300 ms, 3 × reporting interval)` (a14: a fixed 300 ms fired between two `<…>` reports when the reporting interval was 500 ms or more, and re-ran the startup sequence in a loop, resending `$I` every cycle; `esp3d_polling_interval_ms` is kept current by `updateReportingInterval()`).
+While in `PASSIVE`, `_tickMpgStateMachine()` sends `0x8B` every **300 ms** until `|MPG:1` is observed in an incoming status report. The watchdog resets to `UNKNOWN` if no response is received for `max(300 ms, 3 × reporting interval)` (a14: a fixed 300 ms fired between two `<…>` reports when the reporting interval was 500 ms or more, and re-ran the startup sequence in a loop, resending `$I` every cycle; `esp3d_polling_interval_ms` is kept current by `updateReportingInterval()`). Every line received counts as a response: `processCommand()` refreshes `_mpg_last_response` for any line, not only `<…>` reports (2026-12-02: the reports queued behind the ~20-line `$I` reply made the watchdog fire on every connection, re-running the startup sequence in a loop — status stuck on "connecting"). In `ACTIVE`, when no line has been received for half the watchdog delay, `_tickMpgStateMachine()` sends a keep-alive `?` (`sendPingCommand()`, throttled by `_mpg_ping_ts`), so the watchdog only fires if the controller does not answer a direct query either — needed when auto-reporting is off (`$481=0`) or during homing.
 
 ```mermaid
 sequenceDiagram
@@ -230,6 +230,10 @@ bool canSendNormalCommand() const {
 ```
 
 Safety commands (`?`, `0x18`, `!`, `~`, `0x85`) always bypass the gate regardless of MPG state.
+
+**MPG status notification:** while `ACTIVE` with the token held (last `|MPG:` = `1`), `_tickMpgStateMachine()` sends `0x87` every `GRBLHAL_MPG_NOTIFY_INTERVAL_MS` (5 s), except during homing. grblHAL broadcasts status reports to every connection, so the main stream clients (ESP3D, WebUI), which cannot query while `MPG:1`, see `|MPG:1`. See `docs/ux_flows/grblhal/grblHAL_pendant_connection_flow.md` §4.5.
+
+**Take on user input:** the handler is a non-UI subscriber of the activity manager (`_onActivityEvent()`, registered in `begin()`). A user input (not a connection status change) sets `_user_activity`; `_tickMpgStateMachine()` then takes back a token given back (`takeMpgToken()`), or restarts the idle release delay while the token is held. `releaseMpgToken()` drops a pending input (the give button press itself). While the token is not held, the status text is "Read-only, stop OK" (label 96): realtime commands still work.
 
 ---
 
@@ -320,7 +324,9 @@ sequenceDiagram
 
 > If the polling interval NVS setting is `0`, the module does not touch `$481` or `0x8C` — the controller's own NVS configuration is authoritative.
 
-When `|Bf:` is missing from the reports, the module sends `$10=2` once (was `$10=3`; one-shot, allowed again after a controller reset): WPos plus buffer. Reported values are rounded to 3 decimals, so WPos computed as MPos − WCO can be off by 0.001 (for example right after `G92 X0`); the work position is reported exactly and MPos is computed (WPos + WCO).
+When `|Bf:` is missing from the reports, the module sends `$10=2` once (was `$10=3`; one-shot, allowed again after a controller reset): WPos plus buffer. Reported values are rounded to 3 decimals, so WPos computed as MPos − WCO can be off by 0.001 (for example right after `G92 X0`); the work position is reported exactly and MPos is computed (WPos + WCO). The value actually sent is `$10=4098` = 2 + bit 12 (4096, "report when homing").
+
+Report when homing: the homing query sequence ends with a `$10` query; if the reply has bit 12 (`GRBLHAL_REPORT_WHEN_HOMING_BIT`) clear, the module writes `$10=V|4096` (other bits kept). Without it grblHAL sends one forced report on entering `Home`, then answers neither `?` nor auto-report until the cycle ends. The homing timeout setting (`esp3d_homing_timeout`) remains needed: `$H` itself is acked only at the end of the cycle, and it is the fallback if the `$10` write is refused.
 
 ---
 
@@ -614,7 +620,7 @@ The following `ESP3DValuesIndex` entries are written by this module and consumed
 | `position_wx/wy/wz/wa/wb/wc` | `processStatus` | Work positions (up to 6 axes) |
 | `wco_x/y/z/a/b/c` | `processStatus` | Work coordinate offsets |
 | `axis_count` | `processStatus`, `[AXS:]` | Number of axes detected |
-| `axis_names` | `$376` response | `"XYZABC"` or `"XYZUVW"` |
+| `axis_names` | `[AXS:N:names]` of `$I` (at most 6 letters) | e.g. `"XYZABC"`, `"XYZU"`. `$376` is the rotary axes bitfield, kept in the handler (`isRotaryAxis()`), not an observable |
 | `feed_rate` | `processStatus` `\|FS:` / `\|F:` | Current feed rate |
 | `spindle_speed` | `processStatus` `\|FS:` / `\|S:` | Current spindle speed |
 | `feed_override` | `processStatus` `\|Ov:` | Feed override % |

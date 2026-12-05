@@ -20,14 +20,18 @@ Feature groups marked 🖥️ require a display; everything else also works head
 
 ## Machine Control — CNC
 
-Available with FluidNC, grblHAL or grbl targets:
+Available with FluidNC, grblHAL and grbl targets:
 
-* **Jogging** — continuous, step and rapid modes, up to 4 axes, configurable jog steps and feedrates
+* **Jogging** — continuous, step and rapid modes, up to 4 axes, configurable jog steps and feedrates (one list per unit), manual (Custom) step and feed rate, Stop Jog / Stop Home
+* **Handwheel jog** — the encoder drives the jog, with an adjustable sensitivity (0 = classic step jog, 1–100 = feed proportional to the wheel speed)
+* **Inch / mm** — work unit (G20/G21) and report unit (`$13` / `report_inches`) handled everywhere; unit shown next to positions; rotary axes in degrees
+* **GC State screen** — work coordinate system (G54–G59) and unit change; Zero in the active WCS (`G10 L20 P0`)
+* **grblHAL MPG mode** — the pendant takes and gives back control automatically
 * **Real-time status** — position (WPos/MPos), feed rate, spindle, overrides, pin states, job progress
 * **Homing control**
 * **Probe workflow** — guided probing with offset, max travel, retract and feedrate parameters
 * **Tool change workflow** — assisted manual tool change with optional probe
-* **Macros** — store, organize and stream G-code macros from the local filesystem
+* **Macros** — store, organize and stream G-code macros from the local SD card filesystem
 * **G-code streaming** — host-initiated streaming with flow control, pause / resume / abort
 * **SD job launch** — run jobs from the controller's SD card (`$SD/Run` on FluidNC/grblHAL)
 
@@ -61,9 +65,12 @@ Available with FluidNC, grblHAL or grbl targets:
 
 ## Display & UI 🖥️
 
-* **LVGL 9.2.x touchscreen UI** — purpose-built screens: splash, main menu, jog, status, files, macros, probe, settings
-* **Themes** — 9 color themes (Blue, Green, Red, Orange, Yellow, Purple, Pink, Gray, White)
-* **Multi-language** — translation packs loadable from SD card
+* **LVGL 9.6 touchscreen UI** — purpose-built screens: splash, main menu, jog, status, GC state, files, macros, probe, tool change, settings
+* **Themes** — 4 themes, each fully customizable (26 color tokens, SD card `esp3dtheme.ini`)
+* **Customizable UI resources** — icons, fonts, theme colors, language packs and UI sounds live in a `ui_resources` partition and can be replaced from the SD card, with the customization kit shipped with each firmware or with UI Studio ([Customization](/esp3d-x/version_2x/documentation/customization/))
+* **Multi-language** — built-in language packs, replaceable or added from the SD card (`ui_*.lng`)
+* **Enter manually** — in the WiFi, server and Bluetooth scans: hidden SSID, server without mDNS, Bluetooth host address
+* **Small dashboard UI** — a read-only status display for very small screens (1.47" boards)
 * **Screen rotation** — 0°, 90°, 180°, 270°
 * **Brightness control & screen timeout**
 * **Screen lock** — with optional hidden-lock mode
@@ -91,6 +98,7 @@ Available with FluidNC, grblHAL or grbl targets:
 * **OTA update** — firmware upload over HTTP (WebUI or API)
 * **SD card update** — firmware flashed from SD at boot
 * **Factory partition mode** — SD updates without dual APP partitions, saving flash on constrained boards
+* **Factory recovery app** 🖥️ — a small recovery firmware on most display boards (`[ESP444]FACTORY` or the TFT menu): flash from SD, switch partitions
 * **WebUI update** — the embedded web interface can be updated independently
 * **Update check at boot** — optional
 
@@ -99,7 +107,7 @@ Available with FluidNC, grblHAL or grbl targets:
 * **Lua 5.4 interpreter** — run scripts on-device with machine messaging and GPIO access
 * **Autostart script** — launch a Lua script automatically at boot
 * **[ESPxxx] commands** — full command set over any transport (serial, BT, USB, TCP, WebSocket, HTTP)
-* **Native USB command port** — on ESP32-S2/S3 boards without a USB-UART chip, a computer sends commands and G-code over the native USB port (USB CDC, [ESP935](/esp3d-x/version_2x/documentation/commands/esp935/)) 🚧
+* **Native USB CDC** — on ESP32-S2/S3 boards, the native USB port is a command console for a computer ([ESP935](/esp3d-x/version_2x/documentation/commands/esp935/)) or the CNC link (`[ESP950]USB-CDC`) 🚧
 
 ## Notifications
 
@@ -110,10 +118,13 @@ Available with FluidNC, grblHAL or grbl targets:
 ## Security
 
 * **Authentication** — admin / user / guest levels
-* **Session timeout** — configurable
-* **Password-protected** WiFi AP and Bluetooth pairing
+* **Stream authentication** — level checked on every line for telnet, WebSocket and console; `[ESP500]LOGOUT`; separate HTTP and stream inactivity timeouts ([ESP510](/esp3d-x/version_2x/documentation/commands/esp510/)); see [Authentication](/esp3d-x/version_2x/documentation/authentication/)
+* **Password-protected** WiFi AP
+* **Bluetooth PIN** — optional PIN for Bluetooth Serial and BLE pairing
 
 ## Sensors (optional)
+
+One sensor type per build.
 
 * **DHT11 / DHT22** — temperature & humidity
 * **BMP280 / BME280** — pressure & temperature

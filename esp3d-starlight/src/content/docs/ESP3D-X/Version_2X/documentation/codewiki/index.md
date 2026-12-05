@@ -291,7 +291,7 @@ graph LR
 | **Core Platform & Infrastructure** | `main/core/`, `components/esp3d_log/` | `docs/guides/esp32_memory_constraints.md`, `docs/guides/esp3d_log_guide.md` |
 | **UI Framework & Screens** | `main/display/` | `docs/architecture/screens_architecture.md`, `docs/architecture/screen_transitions_flow.md`, `docs/ui_resources/theme_palette.md`, `docs/ui_resources/ui_style_guide.md` |
 | **CNC Firmware Integration** | `main/modules/gcode_host/`, `main/target/` | `docs/architecture/gcode_host_architecture.md`, `docs/architecture/gcode_host_streaming_flow.md` |
-| **Communication Transports** | `main/modules/serial/`, `bt_serial/`, `bt_ble/`, `usb_serial/`, `socket_client/`, `websocket_client/` | `docs/architecture/connection_management.md`, `docs/architecture/websockets_protocol.md` |
+| **Communication Transports** | `main/modules/serial/`, `bt_serial/`, `bt_ble/`, `usb_serial/`, `usb_cdc_device/`, `socket_client/`, `websocket_client/` | `docs/architecture/connection_management.md`, `docs/architecture/websockets_protocol_V1_0.md` |
 | **Network & Web Services** | `main/modules/network/`, `wifi/`, `http/`, `websocket_server/`, `mdns/`, `ssdp/` | `docs/features/feature_resource_matrix.md`, `docs/features/mdns.md` |
 | **Storage & Configuration** | `main/modules/filesystem/`, `update/`, `config_file/` | `docs/architecture/shared_sd_mechanism_V2.0.md`, `docs/ui_resources/development.md` |
 | **Build & Development Tools** | `tools/` | `docs/guides/tools.md`, `docs/guides/board_build_guidelines.md` |
