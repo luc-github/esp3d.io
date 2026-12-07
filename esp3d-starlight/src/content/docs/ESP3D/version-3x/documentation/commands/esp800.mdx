@@ -65,6 +65,7 @@ content of response:
     name of targeted  Firmware
     * FWTargetID
     numerical ID of targeted FW as same name can have several Ids
+    values: `unknown` 0, `grbl` 10, `marlin` 20 (30 for Marlin with ESP3DLib), `smoothieware` 40, `repetier` 50, `grblhal` 80
     * Setup
     Should be `Enabled` or `Disabled` according flag in EEPROM/Preferences, this allows to WedUI to start wizard automaticaly (or not)
 

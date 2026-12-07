@@ -39,7 +39,19 @@ In the web interface, an authenticated session stays open until the browser is c
 
 When user authentication is enabled, the ESPXXX commands will ask for a password. If the authentication is successful, the command will be executed. If the authentication fails, the command will be rejected.
 
-The session for ESPXXX commands is sticky. This means that once authenticated, the session remains authenticated until ESP3D is restarted or the session is closed (e.g., Telnet / WebSocket).
+The session for ESPXXX commands is sticky: once authenticated, a client stays authenticated until ESP3D is restarted, the client disconnects, it sends `[ESP500]LOGOUT`, or its session times out.
+
+### Stream clients (Telnet, WebSocket, Bluetooth, USB CDC, serial bridge)
+
+With authentication enabled, a stream client must log in before it can send anything to the printer:
+
+- Until it logs in, it can only send ESP commands. Any other line is refused with `error: authentication required, use [ESP500] pwd=<password>`.
+- To log in, send any ESP command with `pwd=`, for example `[ESP500] pwd=<password>`. The client then has the level of this password (user or admin). A wrong password answers `Wrong password`.
+- The session times out after the stream session timeout, in minutes without anything received from the client (default 0 = no timeout). Set it with `[ESP510]STREAM=<minutes>` or setting 1259. When it expires, the client gets `session expired` and must log in again.
+- `[ESP500]LOGOUT` ends the session at once. A running WebSocket data transfer is stopped when the session ends.
+
+This changed in ESP3D 3.2.0 (security fix GHSA-fr7r-qv3v-233q): before, a stream client could send G-code without logging in. A tool that connects by telnet or WebSocket must now send `[ESP500] pwd=<password>` first.
+
 ## Limitations
 
 The current authentication system lacks many features, such as:

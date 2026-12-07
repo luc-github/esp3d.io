@@ -26,6 +26,16 @@ By default output is plain text. To get JSON-formatted output add `json` or `jso
   Use `[ESP0]` to get the full command list, or `[ESP0](number)` for a specific command.
 </Aside>
 
+## Realtime commands (Grbl / grblHAL)
+
+When the target firmware is `grbl` or `grblhal` (see [`[ESP400]`](/esp3d/version-3x/documentation/commands/esp400/) targetfw), some characters are realtime commands: ESP3D sends them to the controller at once, without waiting for an end of line: `?`, `!`, `~`, `0x18` (Ctrl-X) and the bytes `0x80` to `0xA4`.
+
+- From a stream client (telnet, WebSocket, Bluetooth, USB CDC, serial bridge), a realtime character is taken as such only at the start of a line. Inside a line (an ESP command, a password, some text) it is ordinary data.
+- A browser sends a byte `0x80`-`0xA4` in UTF-8, as `0xC2` followed by the byte. ESP3D accepts this pair as a realtime command only when it is sent alone.
+- With HTTP `/command?cmd=...`, the command is realtime only if `cmd` is exactly one realtime character, or `0xC2` followed by one byte `0x80`-`0xA4`. Any other value gets an end of line and is sent as a normal command.
+
+With other targets, these characters are not treated specially.
+
 ---
 
 ## WiFi & Network

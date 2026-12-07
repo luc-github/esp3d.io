@@ -1,20 +1,23 @@
 ---
 
 title : "[ESP500]"
-description : "Get authentication status"
+description : "Get authentication status / login / logout"
 ---
-Get authentication status
+Get authentication status, log in, or log out
 
 ## Input
-`[ESP500] json=(no) pwd=(admin password)`
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
 
 * json=no
 the output format
 can be in JSON or plain text
 
-* `pwd=(admin password)`
-the admin password if authentication is enabled
+* `pwd=(user/admin password)`
+log in: the client gets the level of this password (user or admin) and keeps it for its session. A wrong password answers `Wrong password` and the level does not change. From a stream client (telnet, WebSocket, Bluetooth, USB CDC, serial bridge), this is how to authenticate, see [Authentication](../../authentication/)
 
+* LOGOUT
+the client goes back to guest. From the web interface, it also closes the web session and the terminal WebSocket. An unsecured serial link stays admin
 
 ## Output
 
@@ -30,10 +33,10 @@ the admin password if authentication is enabled
 
 * `cmd` Id of requested command, should be `500`
 * `status` status of command, should be `ok`
-* `data` content of response, here the current user authenticated
+* `data` the current level of this client: `admin`, `user`, `guest` or `Not authenticated`
 
  - plain text format
 
-```Text  
+```Text
 admin
 ```

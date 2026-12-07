@@ -114,11 +114,14 @@ Passwords are not displayed and replaced by `********`
 {"F":"service/notification","P":"332","T":"S","R":"1","V":"********","S":"63","H":"t1","M":"0"},
 {"F":"service/notification","P":"396","T":"S","R":"1","V":"********","S":"63","H":"t2","M":"0"},
 {"F":"service/notification","P":"856","T":"S","R":"1","V":" ","S":"128","H":"ts","M":"0"},
-{"F":"system/system","P":"461","T":"B","V":"0","H":"targetfw","O":[{"repetier":"50"},
-{"marlin":"20"},
-{"smoothieware":"40"},
-{"grbl":"10"},
-{"unknown":"0"}]},
+{"F":"security/security","P":"1040","T":"B","V":"3","H":"session timeout","R":"1","S":"255","M":"0"},
+{"F":"security/security","P":"1259","T":"B","V":"0","H":"stream session timeout","R":"1","S":"254","M":"0"},
+{"F":"system/system","P":"648","T":"B","V":"0","H":"targetfw","R":"1","O":[{"Unknown":"0"},
+{"Grbl":"10"},
+{"Marlin":"20"},
+{"Smoothieware":"40"},
+{"Repetier":"50"},
+{"grblHAL":"80"}]},
 {"F":"system/system","P":"112","T":"I","V":"115200","H":"baud","O":[{"9600":"9600"},
 {"19200":"19200"},
 {"38400":"38400"},
@@ -207,6 +210,8 @@ service/notification/notification: 0
 service/notification/t1: 
 service/notification/t2:
 service/notification/ts: 
+security/security/session timeout: 3
+security/security/stream session timeout: 0
 system/system/targetfw: 0
 system/system/baud: 115200
 system/boot/bootdelay: 10000

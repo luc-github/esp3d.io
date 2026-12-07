@@ -7,18 +7,21 @@ Set/display session time out
 
 ## Input
 `[ESP510](timeout) json=(no) pwd=(admin password)`
+`[ESP510]HTTP=(timeout) STREAM=(timeout) json=(no) pwd=(admin password)`
 
 * json=no
 the output format
 can be in JSON or plain text
 
-* timeout
-  * if timeout is empty, it will display current timeout (0~255 minutes), 0 means disable timeout
-  * if timeout is not empty, it will set the timeout
+* timeout, in minutes (0~255), 0 means no timeout
+  * no parameter: display both timeouts
+  * `HTTP=(timeout)`: session timeout of the web interface
+  * `STREAM=(timeout)`: session timeout of the stream clients (telnet, WebSocket, Bluetooth, USB CDC, serial bridge), see [Authentication](../../authentication/)
+  * `(timeout)` alone: same as `HTTP=(timeout)` (old syntax, kept for compatibility)
+  * both values are checked before anything is saved: if one is invalid, nothing is changed
 
 * `pwd=(admin password)`
 the admin password if authentication is enabled
-
 
 ## Output
 
@@ -28,16 +31,16 @@ the admin password if authentication is enabled
 {
    "cmd":"510",
    "status":"ok",
-   "data":"10"
+   "data":{"HTTP":"3","STREAM":"0"}
 }
 ```
 
 * `cmd` Id of requested command, should be `510`
 * `status` status of command, should be `ok`
-* `data` content of response, here the current timeout
+* `data` content of response, here the current timeouts (when setting: `ok`)
 
  - plain text format
 
 ```Text
-10
+HTTP=3 STREAM=0
 ```

@@ -16,7 +16,7 @@ can be in JSON or plain text
 the admin password if authentication is enabled
 
   * RELEASESD
-      * if RELEASESD is present, it will release SD card
+      * if RELEASESD is present, it will release the SD card (shared SD). A running SD stream is aborted and all open SD files are closed first, so nothing keeps reading the released card. A file transfer to or from the SD at that moment fails
 
   * REFRESH
       * if REFRESH is present, it will refresh SD card
