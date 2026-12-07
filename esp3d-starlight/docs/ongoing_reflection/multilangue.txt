@@ -1,0 +1,202 @@
+Guide de multilangue — esp3d.io
+Stack : Astro 6.0.1 · Starlight 0.38.3 · Thème Galaxy 0.8.0
+Objectif : site multilingue (FR, JA, ZH, ES…), une langue affichée à la fois, avec détection automatique au premier arrival et mémorisation du choix manuel.
+
+1. Prérequis (à faire AVANT de coder)
+ Lancer la version anglaise à jour : figer le contenu src/content/docs/ actuel comme référence de traduction.
+ Vérifier la version de Starlight et inspecter le <head> d'une page : confirmer si les balises hreflang sont générées nativement ou non (déterminera l'étape 6).
+ Vérifier le sitemap généré (/sitemap-index.xml) : lister les URLs de toutes les langues une fois configuré.
+ Décider du code des langues et le noter quelque part (il sera utilisé partout, sans variation) :
+Langue	Code	Dossier contenu
+Anglais (défaut)	en	(racine, pas de dossier)
+Français	fr	docs/fr/
+Japonais	ja	docs/ja/
+Chinois simplifié	zh-cn	docs/zh-cn/
+Espagnol	es	docs/es/
+ Vérifier le cas zh : un navigateur peut renvoyer zh-TW/zh-HK alors que le contenu est zh-cn (voir piège n°8).
+ Confirmer le mode de déploiement (statique type GitHub Pages ?) : détermine si la détection de langue se fait côté client (recommandé en statique) ou via middleware (SSR uniquement).
+⚠️ Aucune dépendance n'est obligatoire. L'i18n est intégrée à Astro/Starlight. La seule dépendance optionnelle est un outil CLI d'aide à la gestion des clés de traduction (étape 4).
+
+2. Où modifier le code — vue d'ensemble
+Fichier / dossier	Rôle	Quand
+astro.config.mjs	Déclarer les locales (i18n)	Étape 3
+src/translations/ui.<locale>.json	Traductions de l'interface Starlight	Étape 4
+src/content/docs/<locale>/…	Contenu traduit (pages de doc)	Étape 5
+Layout / override thème Galaxy	Script de détection auto + hreflang	Étapes 6 et 7
+middleware.ts (racine)	Détection Accept-Language côté serveur	Seulement si SSR — sinon ignorer
+3. Configurer les langues (astro.config.mjs)
+js
+import {defineConfig} from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+	i18n: {
+		defaultLocale: 'en',
+		locales: {
+			'en': {label: 'English'},
+			'fr': {label: 'Français'},
+			'ja': {label: '日本語'},
+			'zh-cn': {label: '简体中文'},
+			'es': {label: 'Español'},
+		},
+	},
+	integrations: [
+		starlight({
+			title: 'ESP3D',
+			// … reste de la config existante
+		}),
+	],
+});
+Résultat : URLs / (EN), /fr/…, /ja/…, /zh-cn/…, /es/…. Starlight ajoute automatiquement un sélecteur de langue dans l'en-tête (liens <a> classiques, crawlables par Google).
+
+Stratégie recommandée : ajouter UNE langue à la fois (commencer par fr). Chaque langue suit le même cycle : config → traductions UI → contenu → test.
+
+4. Traduire l'interface (fichiers JSON)
+Emplacement
+text
+src/translations/
+├── ui.en.json      (optionnel — sert de modèle)
+├── ui.fr.json
+├── ui.ja.json
+├── ui.zh-cn.json
+└── ui.es.json
+Format : JSON plat avec clés pointées
+json
+// src/translations/ui.fr.json
+{
+	"page.title": "Page",
+	"page.editLink": "Modifier cette page",
+	"page.lastUpdated": "Dernière mise à jour :",
+	"page.previousLink": "Précédent",
+	"page.nextLink": "Suivant",
+	"404.title": "Page non trouvée",
+	"404.text": "Cette page n'existe pas ou a été déplacée.",
+	"sidebar.ariaLabel": "Navigation principale",
+	"sidebarToggle": "Basculer la barre latérale",
+	"skipLink": "Aller au contenu",
+	"search.label": "Rechercher",
+	"search.ctrlKInstructions": "Appuyez sur Ctrl+K",
+	"socialIcons.ariaLabel": "Liens sociaux",
+	"darkModeSwitch.label": "Basculer le thème",
+	"mobileViewToggle.buttonLabelText": "Voir en mode",
+	"mobileViewToggle.ariaLabel": "Basculer le mode mobile/bureau",
+	"linkNext": "Suivant",
+	"linkPrevious": "Précédent"
+}
+Clés manquantes = retour à l'anglais. Inutile de tout traduire d'un coup.
+Ne jamais renommer ni inventer de clés : ce sont celles de Starlight.
+Outil CLI pour générer les fichiers complets (optionnel)
+bash
+npm install -D starlight-i18n
+npx starlight-i18n sync     # extrait toutes les clés et génère/met à jour les ui.*.json
+Quand l'utiliser : une fois au démarrage, puis après chaque mise à jour de Starlight (les clés peuvent changer).
+
+5. Traduire le contenu (pages de doc)
+Dupliquer l'arborescence de src/content/docs/ dans un dossier par locale, puis traduire les fichiers Markdown.
+
+text
+src/content/docs/
+├── index.md                 → /            (anglais — racine)
+├── guide/
+│   ├── index.md
+│   └── wifi.md
+├── fr/
+│   ├── index.md
+│   └── guide/
+│       ├── index.md
+│       └── wifi.md
+├── ja/
+│   └── guide/…
+├── zh-cn/
+│   └── guide/…
+└── es/
+    └── guide/…
+Règles :
+
+Le nom du dossier = code de locale exact (zh-cn, pas zh ni ZH).
+Traduire le title du frontmatter de chaque fichier → c'est lui qui alimente la sidebar.
+Traduire le corps, mais pas : les codes de code, les noms de fichiers/images référencés (sauf si traduits aussi), les chemins d'assets partagés.
+Ne pas dupliquer les assets lourds si possible : référencer les mêmes images depuis les deux arborescences (../../../images/…) ou un dossier public/.
+6. SEO : hreflang (à vérifier/ajouter)
+Chaque page traduite doit pointer vers toutes les versions via hreflang, avec canonical vers elle-même :
+
+html
+<link rel="alternate" hreflang="en" href="https://esp3d.io/guide/wifi" />
+<link rel="alternate" hreflang="fr" href="https://esp3d.io/fr/guide/wifi" />
+<link rel="alternate" hreflang="ja" href="https://esp3d.io/ja/guide/wifi" />
+<link rel="alternate" hreflang="zh-cn" href="https://esp3d.io/zh-cn/guide/wifi" />
+<link rel="alternate" hreflang="es" href="https://esp3d.io/es/guide/wifi" />
+<link rel="alternate" hreflang="x-default" href="https://esp3d.io/guide/wifi" />
+Si Starlight 0.38 les génère déjà : rien à faire, juste vérifier.
+Sinon : les injecter via le slot head d'un layout custom ou un override de thème Galaxy.
+Les hreflang doivent être symétriques : la page FR liste aussi l'EN, et vice versa.
+x-default → version par défaut (EN).
+7. Détection automatique du langue (client-side, site statique)
+Script à placer dans le layout global (ou override du thème Galaxy) :
+
+html
+<script is:inline>
+(() => {
+	// 1. Si l'utilisateur a déjà choisi une langue → on ne touche à rien
+	if (localStorage.getItem('esp3d-lang')) return;
+
+	// 2. Rediriger UNIQUEMENT depuis la racine (jamais une page profonde)
+	if (location.pathname !== '/') return;
+
+	const nav = (navigator.language || 'en').toLowerCase();
+	// zh-tw / zh-hk → ne pas rediriger vers zh-cn
+	if (nav.startsWith('zh') && /-(tw|hk|hant)/.test(nav)) return;
+
+	const match = ['fr', 'ja', 'zh', 'es'].find(l => nav.startsWith(l));
+	if (match) location.href = '/' + (match === 'zh' ? 'zh-cn' : match) + '/';
+})();
+</script>
+Et mémoriser le choix manuel de l'utilisateur (clic sur le sélecteur de langue) :
+
+html
+<script is:inline>
+document.addEventListener('click', (e) => {
+	const link = e.target.closest('a[href^="/"]');
+	if (!link) return;
+	const m = link.getAttribute('href').match(/^\/(fr|ja|zh-cn|es)(\/|$)/);
+	if (m) localStorage.setItem('esp3d-lang', m[1]);
+}, true);
+</script>
+Comportement obtenu :
+
+Situation	Résultat
+1ʳᵉ visite, navigateur FR, sur /	Redirect auto vers /fr/
+L'utilisateur force l'EN ensuite	Mémorisé, plus jamais de redirect
+Visite sur /fr/guide/wifi	Jamais de redirect (page profonde protégée)
+Googlebot	Voit toujours l'anglais (pas de navigator.language meaningful)
+Si le site passe un jour en SSR, la détection peut être faite côté serveur via un middleware lisant Accept-Language — avec un redirect 302 (jamais 301).
+
+8. Pièges à éviter
+#	Piège	Conséquence	Parade
+1	Redirect auto sur des pages profondes	Duplication de contenu, signaux contradictoires pour Google	Limiter la détection à / uniquement
+2	Pas de hreflang	Google sous-indexe les traductions (contenu dupliqué)	Étape 6
+3	noindex sur les pages traduites	Perte totale du marché FR/JP/ZH/ES sur Google	Garder les traductions pleinement indexables
+4	Canonical d'une page traduite vers la version EN	La traduction disparaît de l'index	Canonical = self sur chaque page
+5	Redirect 301 pour la détection de langue	Google « apprend » que / est définitivement /fr/	Utiliser 302 (si serveur) ou du JS client
+6	Code de locale incohérent entre config, dossiers et fichiers JSON	Page vide ou 404 silencieuse	Un seul tableau de codes (section 1), copié-collé partout
+7	zh vs zh-cn vs navigateur zh-TW	Utilisateur taïwanais envoyé vers du contenu simplifié non adapté	Test explicite zh-tw/zh-hk dans le script
+8	Renommer les clés de traduction ou éditer les fichiers générés par le CLI	Perte des clés au prochain sync	Ne traduire que les valeurs, jamais les clés
+9	Oublier le sitemap après ajout d'une langue	Traductions peu découvrables	Vérifier /sitemap-index.xml après chaque langue
+10	Dupliquer les assets images par langue	Explosion du poids du site	Assets partagés dans public/ ou dossier commun
+11	Laisser le sélecteur de langue non-crawlable (JS onclick)	Google ne découvre pas les traductions	Le sélecteur natif Starlight utilise des <a href> — ne pas le remplacer
+12	Traduire le nom des fichiers images/ancres référencées dans le texte	Liens cassés entre langues	Ne traduire que les titres et le corps
+9. Checklist de recette (par langue)
+Avant de pousser une nouvelle langue :
+
+ Entrée ajoutée dans i18n.locales
+ src/translations/ui.<locale>.json présent et valide (JSON plat)
+ Dossier src/content/docs/<locale>/ complet
+ npm run build sans erreur
+ URLs testées : /, /<locale>/, une page profonde
+ Sélecteur de langue visible et fonctionnel
+ hreflang présents et symétriques (inspecter le <head>)
+ Canonical = self
+ Sitemap inclut les nouvelles URLs
+ Script de détection : test avec navigateur en fr, en zh-TW, et choix manuel mémorisé
+ Lighthouse / rendu : pas de CLS ni de redirect visible sur les pages profondes
+Document à mettre à jour après chaque upgrade de Starlight (clés de traduction, génération hreflang, sitemap).

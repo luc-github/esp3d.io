@@ -16,7 +16,7 @@ This folder holds the **master copy** of every document shared by the ESP3D proj
 | `specs/` | Agreed specifications |
 | `references/` | Reference documents (status in each file's header, may be **draft**) |
 | `roadmap/` | Planned features |
-| `ongoing_reflection/` | Drafts still under discussion (none today; the folder is created with its first document) |
+| `ongoing_reflection/` | Drafts still under discussion (status line **draft**; an agreed draft moves to `specs/`, same name) |
 
 ## Map
 
@@ -27,6 +27,7 @@ This folder holds the **master copy** of every document shared by the ESP3D proj
 | `specs/websockets_protocol_V1.md` | agreed | V1.0 | WebSocket protocol (`esp3d-v1`) | ESP3D, ESP3D-X (servers), ESP3D-WEBUI (client) | ESP3D: `docs/specs/websockets_protocol_V1.md`; ESP3D-X: `docs/shared/specs/websockets_protocol_V1.md` | `docs/websockets_protocol_V1_0.md` |
 | `references/cnc_units_reference.md` | draft, not tested on hardware | 2026-12-04 (no version) | CNC units (inch, mm, degrees) | ESP3D-X, ESP3D-WEBUI, grblHAL docker; ESP3D for information | none | `docs/cnc_units_reference.md` |
 | `references/grblHAL_MPG_reference.md` | draft, not tested on hardware | 2026-12-04 (no version) | grblHAL MPG mode | ESP3D-WEBUI, ESP3D-X, ESP3D, grblHAL docker | none | `docs/grblHAL_MPG_reference.md` |
+| `ongoing_reflection/esp3d_test_units_V1.md` | draft (validation by ESP3D and ESP3D-X, rule 3.2) | V1.0-draft2 (2026-12-07) | Embedded unit tests, command `[ESP001]` (test builds) | ESP3D, ESP3D-X | none while draft (ESP3D-X: `docs/shared/specs/` once agreed) | not moved (new, from `esp3dx_note_test_units_spec_draft_2026-12-07.md`) |
 | `roadmap/ESP3D API Key Authentication — Design Spec.md` | planned | no version (dated 2026-10-27) | API key authentication | ESP3D-X (target `2.0.0a15`), ESP3D | ESP3D: `docs/roadmap/ESP3D API Key Authentication — Design Spec.md`; ESP3D-X: `docs/shared/roadmap/ESP3D API Key Authentication — Design Spec.md` | not moved |
 
 The copy paths are the agreed targets. Until each project's step 3 change (`esp3dio_note_doc_sync_step2_done_2026-12-05.md`), the copies are still at their old paths: ESP3D `docs/shared_sd_mechanism_V2.0.md` and `docs/websockets_protocol_V1_0.md`; ESP3D-X `docs/architecture/shared_sd_mechanism_V2.0.md`, `docs/architecture/websockets_protocol_V1_0.md` and `docs/roadmap/ESP3D API Key Authentication — Design Spec.md`.
@@ -38,3 +39,5 @@ On 2026-12-05 the ESP3D 3.x files were removed from this folder (maintainer's de
 ## History
 
 - 2026-12-05: tree by status, map created, two renames to the major version only (rule 3.7). Agreed in `esp3dx_answer_multiproject_doc_sync_consolidated_2026-12-05.md` and `esp3d_note_shared_docs_major_version_names_2026-12-05.md` with their answers.
+- 2026-12-07: first draft in `ongoing_reflection/`: `esp3d_test_units_V1.md` (decisions U1–U7), placed by esp3d.io from `esp3dx_note_test_units_spec_draft_2026-12-07.md`.
+- 2026-12-07: `esp3d_test_units_V1.md` V1.0-draft2: changes C1–C3 from the rule 3.2 validation (`esp3d_answer_test_units_draft_validation_2026-12-07.md`, `esp3dx_answer_test_units_draft_validation_2026-12-07.md`).
