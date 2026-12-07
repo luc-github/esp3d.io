@@ -367,7 +367,7 @@ sequenceDiagram
 
 > **Not all RGB boards have this constraint.** `esp32s3_4827s043c` does not expose `bsp_accessFs`/`bsp_releaseFs` because its SD card uses dedicated pins. Check the specific board's `board_init.c` before accessing the filesystem on an RGB board.
 
-See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full SD-sharing protocol.
+See [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for the full SD-sharing protocol.
 
 ---
 
@@ -546,7 +546,7 @@ Draw buffers for RGB panels are large (an 800×480 RGB565 buffer is ~768 KB). Th
 | [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) | **Primary cross-family reference:** SPI vs RGB vs I80 comparison, orientation math (determinant proof), physical vs logical resolution, PCLK cost, touch tuning, `gfx.c` pixel-count convention, UI-layer orientation (`ESP3D_DYNAMIC_ROTATION_FEATURE`), board reference table |
 | [display_drivers_spi.md](display_drivers_spi.md) | SPI panel driver details (ILI9341, ST7796) — MADCTL, GRAM, zero-cost orientation |
 | [display_drivers_i80.md](display_drivers_i80.md) | Intel 8080 parallel driver details (RM68120, ST7796-i80) — `notify_flush_ready`, `i80_flush_ready_cb` |
-| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD card shared-bus protocol for RGB boards with pin-muxed SD (`bsp_accessFs`/`bsp_releaseFs`) |
+| [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) | SD card shared-bus protocol for RGB boards with pin-muxed SD (`bsp_accessFs`/`bsp_releaseFs`) |
 | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | LVGL screen system that consumes the display initialised by this module |
 | [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | PSRAM fragmentation, heap constraints, draw-buffer allocation strategy |
 | [board_build_guidelines.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) | How to port a new board, including RGB panel orientation bring-up checklist |

@@ -199,7 +199,7 @@ The FYSETC WiFi Pro uses a **software multiplexing** scheme to share the SD card
 | `SD_SHARED_D1_PIN`           | GPIO_NUM_4  | SDIO D1 isolation (INPUT_PULLUP when MCU owns bus) |
 | `SD_SHARED_D2_PIN`           | GPIO_NUM_12 | SDIO D2 isolation (INPUT_PULLUP when MCU owns bus) |
 
-> For the full shared SD arbitration state machine and ownership protocol, see [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md).
+> For the full shared SD arbitration state machine and ownership protocol, see [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
 
 ---
 
@@ -448,7 +448,7 @@ esp3d_sd_config_t esp3dSdConfig = {
 };
 ```
 
-The shared SD arbitration logic (CS sense on `GPIO32`, power control on `GPIO27`, D1/D2 isolation on `GPIO4`/`GPIO12`) is handled by the SD Shared Service layer above the BSP. The BSP does not call any arbitration functions directly. See [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for the full ownership protocol.
+The shared SD arbitration logic (CS sense on `GPIO32`, power control on `GPIO27`, D1/D2 isolation on `GPIO4`/`GPIO12`) is handled by the SD Shared Service layer above the BSP. The BSP does not call any arbitration functions directly. See [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for the full ownership protocol.
 
 ---
 
@@ -491,7 +491,7 @@ The BSP's responsibility ends at step E. Everything after is driven by the appli
 
 | Document | Topic |
 |---|---|
-| [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) | SD bus arbitration protocol between ESP32 and CNC MCU |
+| [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) | SD bus arbitration protocol between ESP32 and CNC MCU |
 | [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) | Feature compatibility, WiFi/CNC transport usage model |
 | [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) | Full hardware/connectivity/services x SKU matrix |
 | [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) | Heap fragmentation, WiFi RAM budget, static buffer strategy |

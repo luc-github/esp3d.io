@@ -190,7 +190,7 @@ Features are selected via `CMakeLists.txt` OPTION() declarations, converted to d
 - `docs/architecture/connection_management.md` — connection lifecycle, status codes (`U`, `T`, `C`, `?`, `A`)
 - `docs/features/feature_resource_matrix.md` — WiFi/CNC transport exclusivity table, resource budgets (§2–§4)
 - `docs/features/mdns.md` — mDNS registered services and `_device-info._tcp` TXT record reference
-- `docs/architecture/websockets_protocol_V1_0.md` — WebSocket endpoints, V1 binary protocol, server guide
+- `esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md` — WebSocket endpoints, V1 binary protocol, server guide
 - `docs/guides/esp32_memory_constraints.md` — heap fragmentation with serial CNC + WiFi remote (fragmentation playbook section)
 - `docs/features/features.md` — hardware / connectivity / services × SKU matrix; §9 backlog (HTTPS, WSS)
 
@@ -206,7 +206,7 @@ Features are selected via `CMakeLists.txt` OPTION() declarations, converted to d
 
 ## Design documents (repository)
 
-- [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md)
+- [websockets_protocol_V1.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md)
 - [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md)
 - [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md)
 - [notifications_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md)

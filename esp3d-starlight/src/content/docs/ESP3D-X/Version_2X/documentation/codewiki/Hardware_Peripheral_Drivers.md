@@ -203,7 +203,7 @@ The former `Buzzer` class (`esp3d_buzzer.h`) is replaced by the sound module: ca
 | Touch controllers (FT5x06, FT6336U, GT911, XPT2046, AXS5106L) | `docs/architecture/display_drivers.md`, `docs/architecture/Input_system.md` |
 | Bus drivers (bus\_i2c, bus\_sw\_spi) | `docs/architecture/display_drivers.md` |
 | Physical inputs (buttons, encoder, potentiometer, switch) | `docs/architecture/Input_system.md` |
-| I/O expanders (CH422G, TCA9554) | `docs/architecture/shared_sd_mechanism_V2.0.md` |
+| I/O expanders (CH422G, TCA9554) | `esp3d.io/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md` |
 | Analog sensor (ADC oneshot) | `docs/features/features.md` |
 | Sound (LEDC driver + sound module) | `docs/architecture/sound_system.md`, `docs/Factory/factory_app_technical_doc.md` (factory buzzer) |
 | Native USB CDC device (TinyUSB) | `docs/ongoing_reflection/usb_device_cdc_client_study.md` |

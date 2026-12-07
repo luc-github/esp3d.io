@@ -319,7 +319,7 @@ Configured via `ESP3DSettingIndex::esp3d_ws_client_subprotocol`; affects the HTT
 | `esp3d_v1` (2) | `esp3d-v1` | Ignored (text frames only) |
 | `arduino` (3) | `arduino` | Ignored (text frames only) |
 
-The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) for the full binary framing specification (V1 opcodes, message layout).
+The `webui_v3` path enables compatibility with FluidNC's WebUI v3 binary machine stream. See [websockets_protocol_V1.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md) for the full binary framing specification (V1 opcodes, message layout).
 
 ---
 

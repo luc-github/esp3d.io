@@ -476,7 +476,7 @@ struct ESP3DWebSocketInfos {
 };
 ```
 
-For the full binary protocol specification, see [`docs/architecture/websockets_protocol_V1_0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md).
+For the full binary protocol specification, see [`esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md).
 
 ---
 
@@ -817,7 +817,7 @@ See [`docs/guides/esp32_memory_constraints.md`](https://github.com/luc-github/ES
 | [Core Platform & Infrastructure](Core_Platform_and_Infrastructure.md) | ESP3DValues, ESP3DSettings, ESP3DCommands |
 | [UI Framework & Screens](UI_Framework_and_Screens.md) | UIManager, screen transitions, WiFi/BT/server scan screens |
 | [`docs/architecture/connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | Connection lifecycle and shared init sequence across transports |
-| [`docs/architecture/websockets_protocol_V1_0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) | WebSocket V1 binary protocol reference |
+| [`esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md) | WebSocket V1 binary protocol reference |
 | [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Session auth detailed lifecycle |
 | [`docs/architecture/notifications_system.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/notifications_system.md) | Notifications service architecture |
 | [`docs/architecture/socket_client.md`](socket_client.md) | TCP socket client implementation details |

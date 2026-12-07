@@ -224,7 +224,7 @@ A flat array of `ESP3DWebSocketInfos` with socket ids initialised to `-1` (free)
 
 `processTextFrame()` copies bytes into the per-client buffer one at a time, under the clients mutex. On `\n`, `\r`, or when the buffer is full, it flushes the accumulated content to `pushMsgToRxQueue()` and resets the position. This allows commands to span multiple WebSocket frames as long as each line is terminated. `ESP3DWebUiService::onMessage()` now uses the same function instead of its own copy of the loop.
 
-**Realtime commands (a14).** The realtime decision is made here, at reception, and never re-derived by the gcode host. At the start of a line (empty buffer), a byte for which `esp3d_rx_is_line_start_realtime()` is true (`?`, `!`, `~`, `0x18`, and on CNC targets the extended range `0x80`–`0xFF` except the UTF-8 lead bytes `0xC2`–`0xF4`) is pushed alone at once with `realtime = true`, without waiting for an end char; inside a line it stays data. A text frame is UTF-8, so a browser sends a realtime byte `0x80`–`0xA4` as the pair `C2 xx`: when the buffer holds only `0xC2` and `xx` is the **last byte of its frame** (`esp3d_rx_is_utf8_realtime_pair()`, same frame or the next one), the `0xC2` is dropped and `xx` is pushed as realtime. Followed by anything else in the frame, the pair is text (`¡Hola`, `£5`). Rule shared with ESP3D: WebSocket spec V1, "Realtime commands" ([websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md)).
+**Realtime commands (a14).** The realtime decision is made here, at reception, and never re-derived by the gcode host. At the start of a line (empty buffer), a byte for which `esp3d_rx_is_line_start_realtime()` is true (`?`, `!`, `~`, `0x18`, and on CNC targets the extended range `0x80`–`0xFF` except the UTF-8 lead bytes `0xC2`–`0xF4`) is pushed alone at once with `realtime = true`, without waiting for an end char; inside a line it stays data. A text frame is UTF-8, so a browser sends a realtime byte `0x80`–`0xA4` as the pair `C2 xx`: when the buffer holds only `0xC2` and `xx` is the **last byte of its frame** (`esp3d_rx_is_utf8_realtime_pair()`, same frame or the next one), the `0xC2` is dropped and `xx` is pushed as realtime. Followed by anything else in the frame, the pair is text (`¡Hola`, `£5`). Rule shared with ESP3D: WebSocket spec V1, "Realtime commands" ([websockets_protocol_V1.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md)).
 
 #### Send helpers
 
@@ -300,7 +300,7 @@ Extends the base class for the browser-facing endpoint.
 | `pushNotification(msg)` | Wraps `msg` as a `NOTIFICATION:<msg>` TEXT frame and sends it with `pushText()`. Called by the `[ESP600]` command handler. |
 | `handle()` | Base `handle()`, then (authentication) once a second closes every socket whose HTTP session is gone: WebUI logout, `[ESP510]HTTP=` timeout reached. `hasValidSession()` is read-only: neither outgoing data nor this check keeps a session alive. |
 
-For the full `/ws` text-frame vocabulary (`currentID`, `activeID`, `PING`/`PONG`, `NOTIFICATION`, `ERROR`, `SENSOR`) see `docs/architecture/websockets_protocol_V1_0.md` §1.
+For the full `/ws` text-frame vocabulary (`currentID`, `activeID`, `PING`/`PONG`, `NOTIFICATION`, `ERROR`, `SENSOR`) see `esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md` §1.
 
 ---
 
@@ -413,7 +413,7 @@ Only one transfer is active at a time. A second client attempting to start while
 
 At the end of an upload, `webUiPsramCache.invalidate(full_path)` drops a stale cached copy when the file is served from the WebUI PSRAM cache (no-op otherwise, see [http_service.md](http_service.md)).
 
-For the complete frame-by-frame sequence, RS payload layouts, capability probe handshake, and testing instructions see `docs/architecture/websockets_protocol_V1_0.md` §2.
+For the complete frame-by-frame sequence, RS payload layouts, capability probe handshake, and testing instructions see `esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md` §2.
 
 ---
 
@@ -520,9 +520,9 @@ Practical consequences:
 | [socket_server.md](socket_server.md) | Raw TCP socket server — alternative to WebSocket for tool connectivity without HTTP overhead |
 | [esp3d_core.md](esp3d_core.md) | `ESP3DClient` / `ESP3DMessage` types used throughout the inbound routing path |
 | [esp3d_commands.md](esp3d_commands.md) | `esp3dCommands.process()` — the command dispatcher called from `pushMsgToRxQueue()` |
-| `docs/architecture/websockets_protocol_V1_0.md` | **Authoritative** frame-by-frame V1 binary protocol reference, `/ws` text vocabulary, capability probe sequence, and testing instructions — read before implementing a client |
+| `esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md` | **Authoritative** frame-by-frame V1 binary protocol reference, `/ws` text vocabulary, capability probe sequence, and testing instructions — read before implementing a client |
 
 
 ## Design documents (repository)
 
-- [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md)
+- [websockets_protocol_V1.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md)

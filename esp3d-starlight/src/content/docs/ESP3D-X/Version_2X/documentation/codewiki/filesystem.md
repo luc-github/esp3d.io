@@ -416,7 +416,7 @@ stateDiagram-v2
 
 The BSP registers three callbacks via `setMCUBusyCallback()`, `setMCUReleaseCallback()`, and `setMCURemountCallback()` so the driver can poll the MCU and coordinate the handoff before accessing the bus.
 
-For the full protocol specification see the `shared_sd_mechanism` document referenced in [docs/architecture/shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md).
+For the full protocol specification see the `shared_sd_mechanism` document referenced in [esp3d.io/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
 
 ---
 

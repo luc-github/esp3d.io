@@ -232,7 +232,7 @@ flowchart LR
 - **Tools directory guide:** `docs/guides/tools.md`
 - **Board build guidelines:** `docs/guides/board_build_guidelines.md`
 - **Feature resource matrix (transport constraints):** `docs/features/feature_resource_matrix.md`
-- **WebSocket V1 binary protocol:** `docs/architecture/websockets_protocol_V1_0.md`
+- **WebSocket V1 binary protocol:** `esp3d.io/esp3d-starlight/docs/specs/websockets_protocol_V1.md`
 - **Logging guide:** `docs/guides/esp3d_log_guide.md`
 
 ### Runtime consumers of generated artefacts

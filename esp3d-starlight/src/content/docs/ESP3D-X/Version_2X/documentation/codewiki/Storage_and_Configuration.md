@@ -167,7 +167,7 @@ graph TD
 
 ## Related Documentation
 
-- `docs/architecture/shared_sd_mechanism_V2.0.md` — Shared SD bus protocol (ESP32 ↔ MCU ownership handoff)
+- `esp3d.io/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md` — Shared SD bus protocol (ESP32 ↔ MCU ownership handoff)
 - `docs/guides/esp32_memory_constraints.md` — Heap budget; SD/flash allocation rules
 - `docs/guides/ui_resources_guide.md` — UI resource partition format validated by the update service
 - `docs/ui_resources/development.md` — Binary format, partition structure, and patch mechanism
@@ -181,5 +181,5 @@ graph TD
 
 ## Design documents (repository)
 
-- [shared_sd_mechanism_V2.0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md)
+- [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md)
 - [update_ota.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/update_ota.md)

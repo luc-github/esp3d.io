@@ -241,7 +241,7 @@ sequenceDiagram
     Note over LCD,SPI: LCD still functional - bus intact
 ```
 
-> **Note**: This design is specific to the factory app context. The main pendant firmware manages SD card sharing through a different arbitration mechanism — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md).
+> **Note**: This design is specific to the factory app context. The main pendant firmware manages SD card sharing through a different arbitration mechanism — see [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
 
 ---
 
@@ -331,4 +331,4 @@ graph LR
 | [`factory_lcd_drivers`](factory_app.md) | Shares the SPI bus on many boards — the reason `spi_bus_free()` is never called on unmount |
 | [`factory_core`](factory_app.md) | Top-level factory app entry; drives the overall mount → flash → unmount lifecycle |
 | [`bsp_bus_drivers`](Hardware_Peripheral_Drivers.md) | Main firmware SPI/I2C bus abstraction — **not used** by the factory app; factory manages SPI directly |
-| [`filesystem` (main firmware)](Core_Platform_and_Infrastructure.md) | Main firmware SD abstraction (`esp3d_sd.h`, `esp_sd_spi.cpp`) — different code path and lifecycle; see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) for coexistence details |
+| [`filesystem` (main firmware)](Core_Platform_and_Infrastructure.md) | Main firmware SD abstraction (`esp3d_sd.h`, `esp_sd_spi.cpp`) — different code path and lifecycle; see [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for coexistence details |

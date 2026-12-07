@@ -402,7 +402,7 @@ graph TD
 | [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) | Streaming flow that produces TX messages directed at specific socket fds |
 | [authentication_lifecycle.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md) | Session creation, lookup, and teardown per connected client |
 | [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | `connection_status_screen` subscribes to `socket_server_status`; `settings_list_screen` edits port/enable settings |
-| [websockets_protocol_V1_0.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/websockets_protocol_V1_0.md) | Alternative WebSocket-based transport; cannot coexist with socket server in the same build |
+| [websockets_protocol_V1.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md) | Alternative WebSocket-based transport; cannot coexist with socket server in the same build |
 | `docs/features/feature_resource_matrix.md` | Full WiFi / CNC transport compatibility matrix and resource ticket accounting |
 | `docs/guides/esp32_memory_constraints.md` | Heap fragmentation guidance relevant to the multi-buffer allocation strategy |
 

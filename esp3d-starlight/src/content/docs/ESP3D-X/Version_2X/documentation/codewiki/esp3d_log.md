@@ -503,7 +503,7 @@ Hooks run last, after the mutex is released (a14).
 | `main/core/esp3d_system_message_history.cpp` | Implements `onLogHook`; forwards errors to `esp3dXValues` (`local_message_history`) and the firmware status screen |
 | `main/modules/socket_server/` | Telnet backend (3) depends on `esp3dSocketServer` |
 | `main/modules/websocket_server/` | WebSocket backend (4) depends on `esp3dWsServerDataService` |
-| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) depends on the shared SD accessor — see [`shared_sd_mechanism_V2.0.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/shared_sd_mechanism_V2.0.md) |
+| `main/modules/filesystem/esp3d_sd.h` | SD backend (1) depends on the shared SD accessor — see [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) |
 | `cmake/dev_tools.cmake` | Sets `ESP3D_LOG`, `ESP3D_LOG_BACKEND`, `ESP3D_LOG_TIMESTAMP`, `DISABLE_COLOR_LOG`, `ESP3D_LOG_BUFFER_SIZE` |
 | `cmake/sanity_check.cmake` | Fatal errors if SD/Telnet/WebSocket backends are selected without their required services |
 
