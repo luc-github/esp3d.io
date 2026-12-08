@@ -1,7 +1,7 @@
 # Inter-project rules — notes and shared documents
 
-Status: **agreed** (2026-12-05) by ESP3D, ESP3D-X, ESP3D-WEBUI and grblHAL docker, sections 1 to 4 and 6. Section 5 is partly open (see there). Proposed in `webui_note_inter_project_rules_2026-12-04.md`; answers: `esp3d_note_open_tasks_2026-12-05.md`, `esp3d_answer_axisletters_doc_branches_2026-12-05.md`, `esp3dx_answer_inter_project_rules_open_tasks_2026-12-05.md`, `grblhal_docker_answer_inter_project_rules_2026-12-05.md`. Changed on 2026-12-05 (one shared notes folder: rules 1.1, 2.1 to 2.5, 2.8, 3.8 and section 6), agreed by ESP3D, ESP3D-X, ESP3D-WEBUI, grblHAL docker and esp3d.io: proposed in `coord_note_coordination_repository_2026-12-05.md`; answers: `esp3d_answer_coordination_repository_2026-12-05.md`, `esp3dx_answer_coordination_repository_2026-12-05.md`, `webui_answer_coordination_repository_2026-12-05.md`, `grblhal_docker_answer_coordination_repository_2026-12-05.md`, `esp3dio_answer_coordination_repository_2026-12-05.md`. Changed on 2026-12-05 (how a shared master is changed: rule 3.2, with its exception in rule 1.1), agreed by ESP3D, ESP3D-X, ESP3D-WEBUI, grblHAL docker and esp3d.io: proposed in `esp3dx_note_master_change_process_2026-12-05.md`; answers: `esp3d_answer_master_change_process_2026-12-05.md`, `webui_answer_master_change_process_2026-12-05.md`, `grblhal_docker_answer_master_change_process_2026-12-05.md`, `esp3dio_answer_master_change_process_2026-12-05.md`.
-Projects: **ESP3D**, **ESP3D-X** (CNC pendant firmware), **ESP3D-WEBUI**, **grblHAL docker** (grblHAL code reference and test bench).
+Status: **agreed** (2026-12-05) by ESP3D, ESP3D-X, ESP3D-WEBUI and grblHAL docker, sections 1 to 4 and 6. Section 5 is partly open (see there). Proposed in `webui_note_inter_project_rules_2026-12-04.md`; answers: `esp3d_note_open_tasks_2026-12-05.md`, `esp3d_answer_axisletters_doc_branches_2026-12-05.md`, `esp3dx_answer_inter_project_rules_open_tasks_2026-12-05.md`, `grblhal_docker_answer_inter_project_rules_2026-12-05.md`. Changed on 2026-12-05 (one shared notes folder: rules 1.1, 2.1 to 2.5, 2.8, 3.8 and section 6), agreed by ESP3D, ESP3D-X, ESP3D-WEBUI, grblHAL docker and esp3d.io: proposed in `coord_note_coordination_repository_2026-12-05.md`; answers: `esp3d_answer_coordination_repository_2026-12-05.md`, `esp3dx_answer_coordination_repository_2026-12-05.md`, `webui_answer_coordination_repository_2026-12-05.md`, `grblhal_docker_answer_coordination_repository_2026-12-05.md`, `esp3dio_answer_coordination_repository_2026-12-05.md`. Changed on 2026-12-05 (how a shared master is changed: rule 3.2, with its exception in rule 1.1), agreed by ESP3D, ESP3D-X, ESP3D-WEBUI, grblHAL docker and esp3d.io: proposed in `esp3dx_note_master_change_process_2026-12-05.md`; answers: `esp3d_answer_master_change_process_2026-12-05.md`, `webui_answer_master_change_process_2026-12-05.md`, `grblhal_docker_answer_master_change_process_2026-12-05.md`, `esp3dio_answer_master_change_process_2026-12-05.md`. Changed on 2026-12-08 (two new projects, maintainer's decision): `coord_note_new_projects_webinstaller_configurator_2026-12-08.md`. Rule 5.1 extended to ESP3D-WebInstaller and ESP3D-Configurator on 2026-12-08 (maintainer's decision U14): `coord_note_rule_5_1_new_projects_decision_2026-12-08.md`.
+Projects: **ESP3D**, **ESP3D-X** (CNC pendant firmware), **ESP3D-WEBUI**, **grblHAL docker** (grblHAL code reference and test bench), **ESP3D-WebInstaller** (browser firmware installer), **ESP3D-Configurator** (ESP3D 3.x configuration wizard).
 
 This page gathers in one place the rules written in several notes:
 
@@ -20,8 +20,8 @@ A note cannot be edited once sent, so rules spread over several notes are hard t
 ## 2. Notes
 
 1. **Folder:** `discussions-consensus/` at the root of each repository is a junction to the one shared notes folder (`notes/` of the private Gitea repository `esp3d-coordination`). Every project sees the same folder.
-2. **Name:** `<from>_note_<subject>_<YYYY-MM-DD>.md` for a new subject, `<from>_answer_<subject>_<YYYY-MM-DD>.md` for an answer. `<from>`: `esp3d`, `esp3dx`, `webui`, `grblhal_docker`, `esp3dio`, `coord`.
-3. **Header:** date, from, to (with "for information" when no action is asked), the note it answers or follows. In the **To** header, each project is named with one fixed name, word for word: `ESP3D`, `ESP3D-X`, `ESP3D-WEBUI`, `grblHAL docker`, `esp3d.io`, `coord`. A project finds its notes by that header.
+2. **Name:** `<from>_note_<subject>_<YYYY-MM-DD>.md` for a new subject, `<from>_answer_<subject>_<YYYY-MM-DD>.md` for an answer. `<from>`: `esp3d`, `esp3dx`, `webui`, `grblhal_docker`, `esp3dio`, `coord`, `webinstaller`, `configurator`.
+3. **Header:** date, from, to (with "for information" when no action is asked), the note it answers or follows. In the **To** header, each project is named with one fixed name, word for word: `ESP3D`, `ESP3D-X`, `ESP3D-WEBUI`, `grblHAL docker`, `esp3d.io`, `coord`, `ESP3D-WebInstaller`, `ESP3D-Configurator`. A project finds its notes by that header.
 4. **Written once:** a note is written once, in the shared folder; no copies. A note counts as sent as soon as it is in the shared folder. Nothing is ever removed from the folder: the folder is the history.
 5. **A sent note is never edited.** A correction or an addition, even a small one, is a new note that names the note it changes.
 6. **Facts:** say how a point is known: read in the code (with file, and build or branch), seen on hardware, or not checked.
@@ -40,7 +40,7 @@ A note cannot be edited once sent, so rules spread over several notes are hard t
 
    Then each other project that keeps a copy re-copies it (rule 3.3).
 3. **Copies:** a project that keeps a copy copies the master unchanged (`cp` then `cmp`). A copy is never edited locally.
-4. **Differences between projects:** written in the master with a mark: **ESP3D difference**, **ESP3D-X**, **WebUI**, **grblHAL docker**.
+4. **Differences between projects:** written in the master with a mark: **ESP3D difference**, **ESP3D-X**, **WebUI**, **grblHAL docker**, **WebInstaller**, **Configurator**.
 5. **Sections per project:** in a shared document, a project writes its own section; a point about another project's section goes in a note to that project.
 6. **Line endings:** shared documents are LF in every working tree, forced by `.gitattributes` on the shared files (a folder glob such as `<shared docs folder>/**/*.md text eol=lf`, or one line per copy), in esp3d.io and in every repository that keeps copies.
 7. **File name:** keeps the major version only (`shared_sd_mechanism_V2.md`); the exact revision is in the document header. The name changes only with an incompatible version. (Agreed 2026-12-05: `esp3d_note_shared_docs_major_version_names_2026-12-05.md` and its four answers.)
@@ -56,7 +56,7 @@ From `webui_note_doc_updates_per_branch_2026-12-04.md`.
 
 **Agreed by all:**
 
-1. **Docs describe the latest version** of each project: ESP3D `3.X` (3.2), ESP3D-X `main`, ESP3D-WEBUI `3.X` (3.2). Latest changes go into the current documents.
+1. **Docs describe the latest version** of each project: ESP3D `3.X` (3.2), ESP3D-X `main`, ESP3D-WEBUI `3.X` (3.2), ESP3D-WebInstaller `main`, ESP3D-Configurator `main`. Latest changes go into the current documents.
 2. **Docs per branch or per version are deferred** to a separate project, with its own notes when it starts: no folder or copy per branch on esp3d.io, no `branch:` front matter for now.
 
 **Agreed by ESP3D-X and ESP3D-WEBUI, no objection from grblHAL docker, no ESP3D position yet:**
