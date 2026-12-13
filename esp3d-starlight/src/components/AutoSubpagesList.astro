@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { slug as githubSlug } from 'github-slugger';
 import SubpagesTree from './SubpagesTree.astro';
 import type { SubpageNode } from '~/types/subpages';
+import { isLocaleEntryId, stripLocaleFromId } from '~/utils/i18n.mjs';
 
 const { directory, maxDepth = Infinity, showRoot = false, centered = true } = Astro.props;
 
@@ -42,6 +43,19 @@ const directoryRoot = toCollectionSlug(directory);
 /** Collection metadata only: an eager glob of the MDX files compiled every page (OOM) and imported this component circularly. */
 const entries = await getCollection('docs');
 
+/**
+ * i18n: current locale (`undefined` = root). Root entries are the canonical set —
+ * every root page has a route in every locale (Starlight fallback routes) — so the
+ * list is built from them; a translated entry only overrides title/description.
+ */
+const locale = Astro.locals.starlightRoute.locale;
+const rootEntries = entries.filter((entry) => !isLocaleEntryId(entry.id));
+const localeEntries = new Map(
+	entries
+		.filter((entry) => isLocaleEntryId(entry.id))
+		.map((entry) => [stripLocaleFromId(entry.id), entry]),
+);
+
 /** Pages without `weight` sort after all weighted siblings (same depth). */
 function parseListWeight(value: unknown): number | null {
 	if (value === undefined || value === null) return null;
@@ -49,12 +63,16 @@ function parseListWeight(value: unknown): number | null {
 	return Number.isFinite(n) ? n : null;
 }
 
-const pages = entries
+const pages = rootEntries
 	.map((entry) => {
 		const slug = entry.id;
-		const title = entry.data.title ?? slug.split('/').pop() ?? 'Untitled';
-		const description = entry.data.description?.trim() ?? '';
-		const href = slugToPathname(slug);
+		/** Translated entry for the current locale, when it exists. */
+		const localized = locale ? localeEntries.get(slug) : undefined;
+		const title = localized?.data.title ?? entry.data.title ?? slug.split('/').pop() ?? 'Untitled';
+		const description = (localized?.data.description ?? entry.data.description)?.trim() ?? '';
+		/** Route id in the current locale: the fallback route exists even without a translated page. */
+		const routeId = locale ? `${locale}/${slug}` : slug;
+		const href = slugToPathname(routeId);
 		const relativePath = slug === directoryRoot ? '' : slug.replace(`${directoryRoot}/`, '');
 		const depth = relativePath === '' ? 0 : relativePath.split('/').length;
 		const weight = parseListWeight(entry.data.weight);

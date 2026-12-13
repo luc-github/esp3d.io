@@ -1200,3 +1200,16 @@ main .content-panel + .content-panel::before {
 :root[data-theme='dark'] .sponsors-page .note {
   color: var(--sl-color-gray-3, #94a3b8);
 }
+
+/* ============================================================
+   Language selector (i18n) — widen so the full language name fits.
+   Starlight hardcodes width="7em" via an inline --sl-select-width on
+   the <label> (components/LanguageSelect.astro); with the translate
+   icon and caret padding that leaves ~56px of text, which truncates
+   "Français" (text-overflow: ellipsis). The value is an inline style,
+   so the override needs !important. 9em also fits the longer labels of
+   later locale batches ("Português", "Nederlands").
+   ============================================================ */
+starlight-lang-select label {
+  --sl-select-width: 9em !important;
+}

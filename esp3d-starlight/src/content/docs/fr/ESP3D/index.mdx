@@ -1,0 +1,59 @@
+---
+title: Qu'est-ce que ESP3D ?
+description: Introduction au firmware ESP3D et aperçu de la migration
+---
+
+ESP3D est un firmware pour les cartes ESP8266 et ESP32 d'Espressif. Ce firmware permet non seulement de réaliser un pont peu coûteux entre WiFi et série, mais aussi de disposer d'une interface web pour configurer le WiFi, surveiller une imprimante 3D/CNC et la contrôler. L'interface est entièrement personnalisable sans reflasher le firmware.
+
+Le support du firmware dépend de la carte cible et de la version.
+
+<aside class="warning-panel">
+  <strong>Avertissement :</strong> ceci concerne uniquement les cartes ESP8266, ESP8285 et ESP32 utilisées comme cartes filles connectées à votre carte principale.
+
+  Pour une carte ESP32 servant de carte principale à votre imprimante 3D, veuillez utiliser [ESP3DLib](/ESP3DLib/).
+</aside>
+
+<div class="badges">
+  [![GitHub ESP3D](https://img.shields.io/badge/Github-ESP3D-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D)
+[![GitHub stars](https://img.shields.io/github/stars/luc-github/ESP3D?style=flat-square)](https://github.com/luc-github/ESP3D/stargazers)
+[![GitHub contributors](https://img.shields.io/github/contributors/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D)
+[![GitHub release](https://img.shields.io/github/v/release/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Prerelease release date](https://img.shields.io/github/release-date-pre/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![GitHub release badge](https://img.shields.io/github/v/release/luc-github/esp3d?include_prereleases&sort=date&style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![Discord ESP3D](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="info-panel">
+  <h4>Cybersécurité</h4>
+
+  <p>Si vous prévoyez d'accéder à votre ESP depuis l'extérieur de votre réseau privé, vous devez appliquer quelques règles de sécurité élémentaires pour éviter que quiconque puisse accéder à votre ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Clause de non-responsabilité</h4>
+
+  <p>Ceci est fourni à titre indicatif — vous êtes responsable de votre carte et de votre réseau internet ; nous ne sommes pas responsables des dommages éventuels causés à vos équipements réseau.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Recommandations</h4>
+
+  <p>Les étapes suivantes doivent être effectuées avant que votre ESP ne soit visible depuis internet public :</p>
+  <ul>
+    <li>Activer l'authentification dans le fichier de configuration avant le flashage</li>
+    <li>Changer l'utilisateur et le mot de passe par défaut (cela peut se faire avec des commandes ou l'interface web)</li>
+  </ul>
+
+  <p>Il est également fortement recommandé de :</p>
+  <ul>
+    <li>Utiliser des mots de passe forts</li>
+    <li>Utiliser des mots de passe uniques, différents de ceux de vos autres comptes</li>
+    <li>Changer le mot de passe régulièrement</li>
+    <li>Configurer votre box pour rediriger un port différent de 80 vers le port 80 de l'ESP</li>
+    <li>Utiliser la fonction DMZ de votre box</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>Conseils supplémentaires</h4>
+
+  <p>Rappelez-vous que le serveur web n'utilise pas HTTPS, ce qui signifie qu'il ne sera jamais totalement sécurisé. En particulier, évitez de vous connecter à votre imprimante depuis un réseau public qui ne vous appartient pas. Restez sur votre réseau 4G ou dans d'autres endroits sûrs afin d'éviter une attaque de type MITM.</p>
+</aside>

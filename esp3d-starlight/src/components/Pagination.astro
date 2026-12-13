@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { isLocaleEntryId, stripLocaleFromId } from '~/utils/i18n.mjs';
 
 type LocalPaginationLink = { href: string; label: string };
 
@@ -17,7 +18,28 @@ function parseEspCommandPath(path: string | undefined): { base: string; code: nu
 }
 
 const route = Astro.locals.starlightRoute;
-const currentPath = normalizeDocPath(Astro.url.pathname);
+const locale = route.locale; // `undefined` = root
+const localePrefix = locale ? `/${locale}` : '';
+
+/**
+ * Starlight uses frontmatter `prev`/`next` links as-is — no locale prefix.
+ * On a locale page, rewrite an absolute root href to its locale equivalent:
+ * every root page has a route in every locale (fallback), so the target exists.
+ * Already-localized and non-absolute hrefs are left untouched.
+ */
+function localizePaginationLink(
+	link: { href: string; label: string } | undefined,
+): { href: string; label: string } | undefined {
+	if (!link || !locale) return link;
+	const { href } = link;
+	if (!href.startsWith('/') || href === `/${locale}` || href.startsWith(`/${locale}/`)) return link;
+	return { ...link, href: `/${locale}${href}` };
+}
+
+/** Root-relative path of the current page (the URL carries the locale prefix). */
+const urlPath = normalizeDocPath(Astro.url.pathname);
+const currentPath =
+	locale && urlPath.startsWith(`${locale}/`) ? urlPath.slice(locale.length + 1) : urlPath;
 const commandInfo = parseEspCommandPath(currentPath);
 const isRtl = route.dir === 'rtl';
 
@@ -26,12 +48,20 @@ let fallbackNext: LocalPaginationLink | undefined;
 
 if ((!route.pagination?.prev || !route.pagination?.next) && commandInfo) {
 	const allDocs = await getCollection('docs');
-	const siblings = allDocs
+	/** Root entries are the canonical set; a translated sibling only overrides the title. */
+	const rootDocs = allDocs.filter((entry) => !isLocaleEntryId(entry.id));
+	const localeDocs = new Map(
+		allDocs
+			.filter((entry) => isLocaleEntryId(entry.id))
+			.map((entry) => [stripLocaleFromId(entry.id), entry]),
+	);
+	const siblings = rootDocs
 		.map((entry) => {
-			const path = normalizeDocPath(entry.slug ?? entry.id);
+			const path = normalizeDocPath(entry.id);
 			const info = parseEspCommandPath(path);
 			if (!info || info.base.toLowerCase() !== commandInfo.base.toLowerCase()) return null;
-			return { path, code: info.code, title: entry.data.title };
+			const localized = locale ? localeDocs.get(path) : undefined;
+			return { path, code: info.code, title: localized?.data.title ?? entry.data.title };
 		})
 		.filter((entry): entry is { path: string; code: number; title: string } => Boolean(entry))
 		.sort((a, b) => a.code - b.code);
@@ -40,13 +70,13 @@ if ((!route.pagination?.prev || !route.pagination?.next) && commandInfo) {
 	if (currentIndex !== -1) {
 		const prev = siblings[currentIndex - 1];
 		const next = siblings[currentIndex + 1];
-		fallbackPrev = prev ? { href: `/${prev.path}/`, label: prev.title } : undefined;
-		fallbackNext = next ? { href: `/${next.path}/`, label: next.title } : undefined;
+		fallbackPrev = prev ? { href: `${localePrefix}/${prev.path}/`, label: prev.title } : undefined;
+		fallbackNext = next ? { href: `${localePrefix}/${next.path}/`, label: next.title } : undefined;
 	}
 }
 
-const prev = route.pagination?.prev ?? fallbackPrev;
-const next = route.pagination?.next ?? fallbackNext;
+const prev = localizePaginationLink(route.pagination?.prev) ?? fallbackPrev;
+const next = localizePaginationLink(route.pagination?.next) ?? fallbackNext;
 ---
 
 <div class="pagination-links print:hidden" dir={route.dir}>
