@@ -29,7 +29,8 @@ This folder holds the **master copy** of every document shared by the ESP3D proj
 | `references/grblHAL_MPG_reference.md` | draft, not tested on hardware | 2026-12-04 (no version) | grblHAL MPG mode | ESP3D-WEBUI, ESP3D-X, ESP3D, grblHAL docker | none | `docs/grblHAL_MPG_reference.md` |
 | `ongoing_reflection/esp3d_test_units_V1.md` | draft (validation by ESP3D and ESP3D-X, rule 3.2) | V1.0-draft2 (2026-12-07) | Embedded unit tests, command `[ESP001]` (test builds) | ESP3D, ESP3D-X | none while draft (ESP3D-X: `docs/shared/specs/` once agreed) | not moved (new, from `esp3dx_note_test_units_spec_draft_2026-12-07.md`) |
 | `roadmap/ESP3D API Key Authentication — Design Spec.md` | planned | no version (dated 2026-10-27) | API key authentication | ESP3D-X (target `2.0.0a15`), ESP3D | ESP3D: `docs/roadmap/ESP3D API Key Authentication — Design Spec.md`; ESP3D-X: `docs/shared/roadmap/ESP3D API Key Authentication — Design Spec.md` | not moved |
-| `roadmap/multilingual_i18n_plan.md` | in progress (step 2 validated 2026-12-13) | no version (dated 2026-12-12) | Site i18n: 12 additional locales (Starlight i18n) | esp3d.io | none | not moved (new) |
+| `roadmap/multilingual_i18n_plan.md` | in progress (step 3 started 2026-12-13: 8 `fr` pages; tracking file `roadmap/i18n_translation_fr.md`) | no version (dated 2026-12-12) | Site i18n: 12 additional locales (Starlight i18n) | esp3d.io | none | not moved (new) |
+| `roadmap/i18n_translation_fr.md` | in progress (8 / 919 pages) | revision 1 (2026-12-13) | French translation tracking (i18n plan step 3.1) | esp3d.io | none | not moved (new) |
 
 The copy paths are the agreed targets. Until each project's step 3 change (`esp3dio_note_doc_sync_step2_done_2026-12-05.md`), the copies are still at their old paths: ESP3D `docs/shared_sd_mechanism_V2.0.md` and `docs/websockets_protocol_V1_0.md`; ESP3D-X `docs/architecture/shared_sd_mechanism_V2.0.md`, `docs/architecture/websockets_protocol_V1_0.md` and `docs/roadmap/ESP3D API Key Authentication — Design Spec.md`.
 
@@ -43,3 +44,4 @@ On 2026-12-05 the ESP3D 3.x files were removed from this folder (maintainer's de
 - 2026-12-07: first draft in `ongoing_reflection/`: `esp3d_test_units_V1.md` (decisions U1–U7), placed by esp3d.io from `esp3dx_note_test_units_spec_draft_2026-12-07.md`.
 - 2026-12-07: `esp3d_test_units_V1.md` V1.0-draft2: changes C1–C3 from the rule 3.2 validation (`esp3d_answer_test_units_draft_validation_2026-12-07.md`, `esp3dx_answer_test_units_draft_validation_2026-12-07.md`).
 - 2026-12-12: first draft in `roadmap/`: `multilingual_i18n_plan.md` (site multilingual migration plan, 12 locales), placed by esp3d.io; site-internal, no copies.
+- 2026-12-13: new in `roadmap/`: `i18n_translation_fr.md` (French translation tracking, plan step 3.1), by esp3d.io; site-internal, no copies.

@@ -137,7 +137,7 @@ export default defineConfig({
                     { label: 'Configuration', link: '/esp3d/version-21x/installation/configuration/' },
                   ],
                 },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3d/version-21x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3d/version-21x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -251,7 +251,7 @@ export default defineConfig({
                     { label: 'Configuration', link: '/esp3d/version-3x/installation/configuration/' },
                   ],
                 },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3d/version-3x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3d/version-3x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -329,7 +329,7 @@ export default defineConfig({
                   ],
                 },
                 { label: 'Installation', link: '/esp3dlib/version_1x/installation/' },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3dlib/version_1x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3dlib/version_1x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -360,7 +360,7 @@ export default defineConfig({
                   ],
                 },
                 { label: 'Installation', link: '/esp3dlib/version_3x/installation/' },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3dlib/version_3x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3dlib/version_3x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -415,7 +415,7 @@ export default defineConfig({
                   ],
                 },
                 { label: 'Installation', link: '/esp3d-tft/version_1x/installation/' },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3d-tft/version_1x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3d-tft/version_1x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -482,7 +482,7 @@ export default defineConfig({
                 },
                 { label: 'Installation', link: '/esp3d-x/version_2x/installation/' },
                 { label: 'User Guide', translations: { fr: 'Guide utilisateur' }, link: '/esp3d-x/version_2x/user-guide/' },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3d-x/version_2x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3d-x/version_2x/showcase/' },
                 {
                   label: 'Documentation',
                   collapsed: true,
@@ -537,7 +537,7 @@ export default defineConfig({
                 { label: 'Features', translations: { fr: 'Fonctionnalités' }, link: '/esp3d-webui/version_2x/features/' },
                 { label: 'Installation', link: '/esp3d-webui/version_2x/installation/' },
                 { label: 'Documentation', link: '/esp3d-webui/version_2x/documentation/' },
-                { label: 'Showcase', translations: { fr: 'Vitrine' }, link: '/esp3d-webui/version_2x/showcase/' },
+                { label: 'Showcase', translations: { fr: 'Galerie' }, link: '/esp3d-webui/version_2x/showcase/' },
               ],
             },
             {
@@ -579,7 +579,7 @@ export default defineConfig({
                   ],
                 },
                 {
-                  label: 'Showcase', translations: { fr: 'Vitrine' },
+                  label: 'Showcase', translations: { fr: 'Galerie' },
                   collapsed: true,
                   items: [
                     { label: 'Overview', translations: { fr: 'Aperçu' }, link: '/esp3d-webui/version_3x/showcase/' },
