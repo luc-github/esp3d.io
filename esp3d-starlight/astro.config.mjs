@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeGalaxy from 'starlight-theme-galaxy';
 import astroRehypeMermaid from './integrations/astro-rehype-mermaid.js';
+import remarkRelativeMdLinks from './integrations/remark-relative-md-links.js';
 import { locales } from './src/utils/i18n.mjs';
 import icon from 'astro-icon';
 
@@ -31,6 +32,10 @@ export default defineConfig({
       type: 'shiki',
       excludeLangs: ['mermaid'],
     },
+    /** Relative `*.md` links of copied pages (ESP3D-X codewiki) → site URLs. */
+    remarkPlugins: [
+      [remarkRelativeMdLinks, { docsDir: path.resolve(__dirname, 'src/content/docs') }],
+    ],
   },
 
   integrations: [
