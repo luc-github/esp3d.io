@@ -1,0 +1,60 @@
+---
+title: Écosystème ESP3D
+description: Documentation officielle d'ESP3D, ESP3DLib, ESP3D-TFT, ESP3D-X et ESP3D-WebUI
+---
+
+import Mermaid from '~/components/Mermaid.astro';
+
+<Mermaid />
+
+# Qu'est-ce que l'écosystème ESP3D ?
+
+L'écosystème ESP3D est un ensemble de projets basés sur des cartes Espressif telles que l'ESP8266 et l'ESP32. Son objectif est de fournir des fonctionnalités WiFi aux utilisateurs d'imprimantes 3D, de machines CNC, de tables à sable et de traceurs.
+
+Selon la configuration et le matériel, la solution peut varier, mais le but est de fournir un ensemble de fonctionnalités qui fonctionnent sur différents appareils.
+
+Consultez le menu pour découvrir les projets actuels : chacun propose une implémentation différente dans le même but.
+
+## Quel projet dois-je utiliser ?
+
+### Selon le matériel
+
+```mermaid
+graph LR
+  A{<strong>Matériel ?</strong>} -->|ESP8266| B[ESP3D]
+  A -->|ESP32| C{<strong>Carte principale ?</strong>}
+  C -->|Non| D{<strong>Écran tactile ?</strong>}
+  C -->|Oui| E[ESP3DLib]
+  D -->|Oui| F[ESP3D-TFT]
+  D -->|Non| G[ESP3D]
+```
+
+### Selon la connexion
+
+```mermaid
+graph LR
+  A{<strong>Connexion ?</strong>} -->|Série| B{<strong>Écran tactile ?</strong>}
+  B -->|Non| H[ESP3D]
+  B -->|Oui| I[ESP3D-TFT]
+  A -->|USB| C{<strong>ESP32-S3 ?</strong>}
+  C -->|Non| D[Désolé, pas de support pour ce cas]
+  C -->|Oui| E{<strong>Écran tactile ?</strong>}
+  E -->|Oui| F[ESP3D-TFT]
+  E -->|Non| G[Bientôt disponible dans ESP3D]
+```
+
+### Selon la fonctionnalité
+
+```mermaid
+graph LR
+  A{<strong>Carte principale ?</strong>} -->|Oui| B{<strong>Matériel ?</strong>}
+  B -->|ESP8266| C[Désolé, pas de support pour ce cas]
+  B -->|ESP32| D[ESP3DLib]
+  A -->|Non| E{<strong>Matériel ?</strong>}
+  E -->|ESP8266| F[ESP3D]
+  E -->|ESP32| G{<strong>Écran tactile ?</strong>}
+  G -->|Oui| H{<strong>Boîtier de commande CNC ?</strong>}
+  H -->|Oui| J[ESP3D-X]
+  H -->|Non| K[ESP3D-TFT]
+  G -->|Non| I[ESP3D]
+```

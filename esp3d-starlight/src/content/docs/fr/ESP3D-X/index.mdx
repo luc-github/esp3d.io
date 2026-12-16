@@ -1,0 +1,56 @@
+---
+title: "ESP3D-X"
+---
+
+### Qu'est-ce qu'ESP3D-X ?
+
+ESP3D-X est le firmware de nouvelle génération pour les boîtiers de commande à écran TFT basés sur ESP32, conçu comme le successeur de **ESP3D-TFT**.
+
+Il fournit une interface de contrôle complète, tactile et physique, pour les **machines CNC** fonctionnant avec FluidNC ou grblHAL, et est architecturé pour prendre également en charge les imprimantes 3D à terme.
+
+ESP3D-X est construit sur le framework **ESP-IDF 5.4.x** et utilise **LVGL 9.2.x** pour l'interface utilisateur, offrant une expérience moderne, réactive et hautement configurable.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Statut pré-alpha</h4>
+  <p>ESP3D-X est actuellement au stade <strong>pré-alpha</strong>. Les fonctionnalités, les API et la prise en charge matérielle peuvent évoluer de manière importante. Les retours et les contributions sont les bienvenus.</p>
+</aside>
+
+### État actuel
+
+- **Version :** 2.0 (pré-alpha)
+- **Carte principale prise en charge :** [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+- **Firmwares de machine pris en charge :** FluidNC, grblHAL (en cours), Marlin (à faire), Repetier (à faire), Smoothieware (à faire),
+- **Cartes supplémentaires :** la prise en charge d'autres cartes sera ajoutée progressivement
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_X-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-X?style=flat-square)](https://github.com/luc-github/ESP3D-X/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-x?style=flat-square)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+### Préoccupations en matière de cybersécurité
+
+<aside class="info-panel">
+  <h4>Cybersécurité</h4>
+  <p>Si vous prévoyez d'accéder à votre ESP depuis l'extérieur de votre réseau privé, vous devez appliquer quelques règles de sécurité élémentaires pour éviter que quiconque puisse accéder à votre ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Avertissement</h4>
+  <p>Ceci est donné à titre de référence — vous êtes responsable de votre carte et de votre réseau Internet ; nous ne sommes pas responsables des dommages causés à l'un de vos appareils réseau.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Recommandations</h4>
+  <p>Les étapes suivantes doivent être effectuées avant que votre ESP ne soit visible depuis Internet public :</p>
+  <ul>
+    <li>Activer l'authentification dans le fichier de configuration avant le flashage</li>
+    <li>Changer l'utilisateur et le mot de passe par défaut (cela peut se faire avec des commandes ou l'interface web)</li>
+  </ul>
+  <p>Il est également fortement recommandé de :</p>
+  <ul>
+    <li>Utiliser des mots de passe forts</li>
+    <li>Utiliser des mots de passe uniques, différents de ceux de vos autres comptes</li>
+    <li>Changer régulièrement le mot de passe</li>
+    <li>Configurer votre box pour rediriger un port différent de 80 vers le port 80 de l'ESP</li>
+  </ul>
+</aside>

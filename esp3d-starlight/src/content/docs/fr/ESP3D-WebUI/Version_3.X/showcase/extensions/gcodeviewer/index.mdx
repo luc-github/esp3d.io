@@ -1,0 +1,63 @@
+---
+title: "GCode Viewer pour les fichiers d'imprimante 3D"
+description: " Une extension simple qui permet d'afficher le fichier G-code dans une page web"
+---
+
+Cette extension ESP3D-WebUI est un visualiseur de G-code basé sur WebGL, conçu pour offrir une visualisation interactive et performante des fichiers G-code directement dans le navigateur web.   
+Elle offre les fonctionnalités suivantes :  
+
+* Rendu 3D en temps réel des trajectoires d'impression 3D.   
+* Chargement et traitement efficaces des fichiers G-code volumineux.  
+* Interface utilisateur intuitive avec des commandes de visualisation.  
+* Filtrage dynamique des couches d'impression.  
+* Options de visualisation personnalisables (auto-rotation, inversion des axes, etc.).  
+* Optimisations de performance pour une expérience fluide même avec des modèles complexes.  
+
+#### Où trouver l'extension ?
+
+L'extension est disponible sur le [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/gcodeViewer).
+
+Le paquet prêt à l'emploi est disponible dans le répertoire dist [ici](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/gcodeViewer/dist/esp3dext-gcodeViewer.html)
+
+#### Comment installer l'extension ?
+
+Suivez simplement les instructions d'installation standard des extensions disponibles [ici](../../../documentation/extensions/#install-an-extension-in-web-ui)
+
+<aside class="info-panel">
+  <strong>Remarque :</strong>
+
+  Le paquet prêt à l'emploi inclut un manifeste intégré et est nommé `esp3dext-gcodeViewer.html`. Téléversez-le tel quel dans le système de fichiers ESP3D-WebUI (par exemple dans `/extensions/`).
+
+</aside>
+#### Configuration
+
+Accédez aux paramètres à l'aide du menu :
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/menu.png)
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/settings.png)
+
+Vous définissez les préférences suivantes :
+* Afficher/Masquer les trajets de déplacement
+* Inverser les axes X/Y 
+* Inverser la vue avant/arrière
+* Activer/Désactiver le contrôle de la vue
+* Activer/Désactiver le zoom intelligent de la caméra
+* Inverser la direction de la molette de la souris
+
+#### Comment utiliser l'extension ?
+
+Interface principale :   
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/mainui.png)
+
+Vous devez charger le fichier gcode à l'aide du menu
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/view.gif)
+
+Vous pouvez déplacer la position de la caméra avec la souris ou l'écran tactile, et passer d'une vue à l'autre grâce à la barre de vues située en bas.
+Vous pouvez également définir la couche de départ et la couche de fin à l'aide de la barre de couches située en bas.
+
+<aside class="info-panel">
+  <strong>Remarque :</strong>
+
+  Cette extension est réservée aux imprimantes 3D, elle ne fonctionne pas avec les machines CNC ; une version mise à jour est prévue à l'avenir.
+</aside>

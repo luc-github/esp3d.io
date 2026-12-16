@@ -10,20 +10,20 @@ Generated from the English tree on 2026-12-13 (919 pages); re-list it when the E
 
 ## Overview pages
 
-- [ ] `ESP3D-TFT/index.mdx`
-- [ ] `ESP3D-WebUI/index.mdx`
-- [ ] `ESP3D-X/index.mdx`
+- [x] `ESP3D-TFT/index.mdx`
+- [x] `ESP3D-WebUI/index.mdx`
+- [x] `ESP3D-X/index.mdx`
 - [x] `ESP3D/index.mdx`
-- [ ] `ESP3DLib/index.mdx`
-- [ ] `index.mdx`
-- [ ] `sponsoring/index.mdx`
-- [ ] `tools/index.mdx`
+- [x] `ESP3DLib/index.mdx`
+- [x] `index.mdx`
+- [x] `sponsoring/index.mdx`
+- [x] `tools/index.mdx`
 
 ## ESP3D-TFT/Version_1.X
 
 ### credits
 
-- [ ] `ESP3D-TFT/Version_1.X/credits/index.mdx`
+- [x] `ESP3D-TFT/Version_1.X/credits/index.mdx`
 
 ### documentation
 
@@ -208,14 +208,14 @@ Generated from the English tree on 2026-12-13 (919 pages); re-list it when the E
 
 ### showcase
 
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/extensions/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/extensions/wifisdpro/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/themes/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/themes/orca/index.mdx`
-- [ ] `ESP3D-WebUI/Version_3.X/showcase/ui/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/extensions/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/extensions/wifisdpro/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/themes/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/themes/orca/index.mdx`
+- [x] `ESP3D-WebUI/Version_3.X/showcase/ui/index.mdx`
 
 ## ESP3D-X/Version_2X
 

@@ -1,0 +1,62 @@
+---
+title: "Click to go"
+description: " Une extension simple qui vous permet de déplacer la buse de votre imprimante ou votre outil CNC vers une position spécifique lorsque vous cliquez sur une page web"
+---
+
+Cette extension ESP3D-WebUI vous permet de visualiser et d'interagir avec une représentation de l'espace de travail de votre machine. Elle offre les fonctionnalités suivantes :  
+
+* Affichage de l'espace de travail avec les axes X et Y, ainsi que des graduations personnalisables.
+* Prise en charge des interactions à la souris et au tactile, pour un contrôle intuitif.
+* Affichage en temps réel des coordonnées machine du curseur ou du point tactile.
+* Styles de l'interface web personnalisables à l'aide de variables CSS.
+* Commande de déplacement personnalisable à envoyer à la machine.
+* Précision des coordonnées personnalisable.
+
+#### Où trouver l'extension ?
+
+L'extension est disponible sur le [GitHub ESP3D](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/click2go).
+
+Le paquet prêt à l'emploi est disponible dans le répertoire dist [ici](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/click2go/dist/esp3dext-click2go.html)
+
+#### Comment installer l'extension ?
+
+Suivez simplement les instructions d'installation standard des extensions disponibles [ici](../../../documentation/extensions/#install-an-extension-in-web-ui)
+
+<aside class="info-panel">
+  <strong>Note :</strong>
+
+  Le paquet prêt à l'emploi inclut un manifeste intégré et est nommé `esp3dext-click2go.html`. Téléversez-le tel quel dans le système de fichiers d'ESP3D-WebUI (par exemple dans `/extensions/`).
+
+</aside>
+#### Configuration
+
+Rendez-vous dans les paramètres
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/settings.png)
+
+Définissez les paramètres suivants :
+
+* définir la taille de l'espace de travail
+* définir la précision des coordonnées
+* définir les pas que vous souhaitez afficher sur l'espace de travail
+* définir la vitesse de la commande de déplacement
+* définir la commande de déplacement à envoyer à la machine
+
+<aside class="info-panel">
+  <strong>Note :</strong>
+
+  Par défaut, la commande de déplacement utilise les coordonnées absolues G1 ; sur les machines CNC, vous voudrez peut-être la remplacer par la commande de jog `$J=G1 X\{X\} Y\{Y\} F\{f\}`
+
+</aside>
+#### Comment utiliser l'extension ?
+
+Interface web principale :   
+
+Les coordonnées en rouge correspondent à la position du curseur
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/mainui.png)
+
+Cliquez sur l'espace de travail pour déplacer la machine vers la position cliquée, c'est tout !   
+
+Les coordonnées en bleu correspondent à la dernière position cliquée.
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/click.png)

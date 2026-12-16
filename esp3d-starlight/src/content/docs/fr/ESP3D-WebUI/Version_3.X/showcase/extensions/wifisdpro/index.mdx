@@ -1,0 +1,35 @@
+---
+title: "SD WIFI PRO"
+description: " Extension pour l'interface web ESP3D v3.x permettant d'interagir avec le firmware personnalisé SD WIFI PRO"
+---
+
+Extension pour l'interface web ESP3D v3.x permettant d'interagir avec le firmware personnalisé SD WIFI PRO de [@levak](https://github.com/Levak)
+
+<aside class="warning-panel">
+  <strong>Remarque :</strong>
+
+  Pour WebUI 3.1+, les extensions doivent inclure un <a href="/esp3d-webui/version_3x/documentation/extensions/#extension-manifest">manifeste</a> valide pour être reconnues par la fonction d'analyse. Si cette extension tierce n'en fournit pas encore, vous pouvez ajouter un fichier sidecar <code>sdwifi.json</code> ou l'entourer d'un manifeste intégré.
+
+</aside>
+
+#### Où trouver l'extension ?
+
+L'extension est disponible sur [le github de Levak](https://github.com/Levak/esp3d-sdwifipro-extension).
+
+Le paquet prêt à l'emploi est [sdwifi.html](https://raw.githubusercontent.com/Levak/esp3d-sdwifipro-extension/refs/heads/main/sdwifi.html)
+
+#### Comment installer l'extension ?
+
+Suivez simplement les instructions d'installation standard des extensions [ici](../../../documentation/extensions/#install-an-extension-in-web-ui)
+
+<aside class="info-panel">
+  <strong>Remarque :</strong>
+
+  Le paquet prêt à l'emploi `sdwifi.html` n'est pas compressé avec gzip ; pour gagner de la place, vous pouvez le compresser, puis le téléverser en tant que `sdwifi.html.gz` dans ESP3D-WebUI et définir le nom de fichier sur `sdwifi.html` lors de sa configuration, sans ajouter l'extension `.gz` au nom même s'il est compressé.
+
+</aside>
+#### Comment utiliser l'extension ?
+
+Interface principale :
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/wifisdpro/screenshot.png)
