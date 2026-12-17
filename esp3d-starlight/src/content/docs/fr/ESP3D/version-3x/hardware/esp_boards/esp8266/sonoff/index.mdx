@@ -1,0 +1,16 @@
+---
+title : "SOnOff"
+description : "SOnOff"
+---
+
+## Spécifications
+* ESP8266 avec 4 Mo de mémoire flash, antenne céramique
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-1.png)
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.jpeg)
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-2.png)
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.png)
+Le relais est connecté sur GPIO12, il peut être piloté à l'aide de la commande ESP201 :
+
+Ainsi `[ESP201]P=12 V=0` devrait éteindre et `[ESP201]P=12 V=1` devrait allumer

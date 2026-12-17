@@ -1,0 +1,48 @@
+---
+title: " Notification Telegram"
+---
+
+[Telegram](https://telegram.org/) est un service gratuit
+
+Supposons que vous avez un compte Telegram et que vous avez déjà installé Telegram sur votre téléphone/PC :   
+
+Vous avez besoin d'un jeton de bot et d'un identifiant de canal :  
+1 - Créez un bot avec [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot)
+
+* Ouvrez l'application telegram et ouvrez une discussion avec Botfather.  
+* Saisissez ou sélectionnez `/newbot`  
+  ![image]/img/notifications/telegram/newbot.jpg)
+* Saisissez le nom du bot (2) et son nom d'utilisateur (3)  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* En le faisant, vous obtiendrez le jeton de votre bot (4) nécessaire pour `T1=<bot token>`
+
+2 - Créez un canal public
+
+* Dans telegram, sélectionnez un nouveau canal  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* Saisissez le nom du canal (1) et la description (2)  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* Rendez le canal public et créez votre channelid/chatid
+![image](/img/notifications/telegram/create_channel_2.png)  
+* Vous avez maintenant votre chatid sans le `@`
+3 - Désignez votre bot comme administrateur de votre canal afin qu'il puisse l'utiliser
+* Appuyez sur le titre de votre canal, la bannière du haut va se dérouler  
+![image](/img/notifications/telegram/channel.jpg)  
+* Sélectionnez gérer le canal
+![image](/img/notifications/telegram/create_channel_3.png)  
+* Appuyez sur Administrateurs  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* Cherchez votre bot dans la recherche et ajoutez-le  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* Validez que le bot peut avoir accès au canal
+![image](/img/notifications/telegram/create_channel_5.png)  
+* Validez que le bot peut administrer le canal
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - Enregistrez le jeton généré et le chatID dans ESP3D, et définissez Telegram comme fournisseur de notifications  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>`
+
+5 - Saisissez `[ESP610]` pour vérifier (T1/T2 ne seront pas affichés)  
+
+6 - Essayez d'envoyer un message :  
+`[ESP600]Hi there, test from ESP3D`

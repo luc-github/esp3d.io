@@ -1,0 +1,129 @@
+---
+title: "Variables"
+---
+
+# Variables et paramètres
+
+ESP3D-X expose ses paramètres internes au moyen de la commande `[ESP400]` (lecture de tous les paramètres) et de la commande `[ESP401]` (écriture d'un paramètre). Chaque paramètre possède une **position** (`P`), un **type** (`T`) et une **valeur** (`V`).
+
+## Structure des paramètres
+
+Les paramètres sont renvoyés sous forme de tableau JSON par `[ESP400]json=yes`. Chaque entrée contient :
+- `P` — Position (index)
+- `T` — Type (`B`=octet, `S`=chaîne, `A`=adresse IP, `I`=entier)
+- `V` — Valeur actuelle
+- `H` — Libellé lisible par un humain
+- `O` — Liste d'options (pour les valeurs énumérées)
+- `M` — Valeur minimale
+- `X` — Valeur maximale
+- `MS` — Longueur minimale de la chaîne
+- `MX` — Longueur maximale de la chaîne
+
+## Liste des paramètres
+
+### Système
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| output | Client de sortie | B | port série (1), port USB (2) |
+| baud | Vitesse en bauds | B | 9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000 |
+| usb-serial baud | Vitesse série USB | B | Identique à baud |
+| targetfw | Firmware cible | B | Unknown(0), Grbl(10), Marlin(20), Smoothieware(40), Repetier(50), grblHAL(80), HP_GL(90), FluidNC(100) |
+| language | Langue de l'interface | B | Dépend des packs de langues intégrés |
+
+### Réseau
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| radio mode | Mode radio | B | none(0), sta(1), ap(2), setup(3), bt_serial(4), bt_ble(5) |
+| radio_boot | Mode radio au démarrage | B | no(0), yes(1) |
+| hostname | Nom d'hôte | S | 1–32 caractères |
+| SSID | SSID STA | S | 1–32 caractères |
+| pwd | Mot de passe STA | S | 0–64 caractères |
+| ip mode | Mode IP STA | B | dhcp(0), static(1) |
+| sta fallback mode | Secours STA | B | none(0), setup(3) |
+| ip | IP statique STA | A | Adresse IP |
+| msk | Masque statique STA | A | Masque IP |
+| gw | Passerelle statique STA | A | Passerelle IP |
+| DNS | DNS statique STA | A | DNS IP |
+| SSID | SSID AP | S | 1–32 caractères |
+| pwd | Mot de passe AP | S | 8–64 caractères |
+| ip | IP statique AP | A | Adresse IP |
+| channel | Canal AP | B | 1–14 |
+
+### Sécurité
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| session timeout | Délai d'expiration de la session | B | 0–255 min |
+| admin pwd | Mot de passe administrateur | S | 0–16 caractères |
+| user pwd | Mot de passe utilisateur | S | 0–16 caractères |
+
+### Services
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| enable | Service HTTP | B | no(0), yes(1) |
+| port | Port HTTP | I | 1–65535 |
+| port | Port HTTPS | I | 1–65535 |
+| enable | WebDAV | B | no(0), yes(1) |
+| enable | Telnet/Socket | B | no(0), yes(1) |
+| port | Port Telnet/Socket | I | 1–65535 |
+| enable | Serveur WebSocket | B | no(0), yes(1) |
+| notification | Type de notification | B | none(0), pushover(1), email(2), telegram(3), ifttt(4), whatsapp(5), homeassistant(6) |
+| auto notif | Notification automatique | B | no(0), yes(1) |
+| t1 | Jeton de notification 1 | S | 0–63 caractères |
+| t2 | Jeton de notification 2 | S | 0–63 caractères |
+| ts | Réglage du jeton de notification | S | 0–63 caractères |
+
+### Hôte G-code
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| pause_script | Script de pause | S | 0–255 caractères |
+| resume_script | Script de reprise | S | 0–255 caractères |
+| stop_script | Script d'arrêt | S | 0–255 caractères |
+
+### Périphérique
+
+| Position | Libellé | Type | Valeurs / Plage |
+|----------|---------|------|-----------------|
+| speedx | Diviseur SPI (SD) | B | 1, 2, 4, 6, 8, 16, 32 |
+| SD updater | Vérifier la mise à jour SD | B | no(0), yes(1) |
+| theme | Thème d'affichage | B | Blue(0), Green(1), Red(2), Orange(3), Yellow(4), Purple(5), Pink(6), Gray(7), White(8) |
+| orientation | Orientation de l'affichage | B | portrait(0), landscape(1), portrait_inverted(2), landscape_inverted(3) |
+| lockUI | Verrouiller l'interface | B | no(0), yes(1) |
+| HidelockUI | Masquer le verrouillage de l'interface | B | no(0), yes(1) |
+| brightness | Luminosité | I | 0–100 |
+| buzzer | Buzzer | B | no(0), yes(1) |
+| interval | Intervalle du capteur | I | 0–3600000 ms |
+| i-time | Heure Internet | B | no(0), yes(1) |
+| tzone | Fuseau horaire | S | Selon la liste prise en charge |
+| t-server | Serveur de temps 1–3 | S | 0–255 caractères |
+
+## Lire les paramètres
+
+```
+[ESP400]json=yes
+```
+
+## Écrire un paramètre
+
+```
+[ESP401]P=<position> T=<type> V=<value>
+```
+
+Exemple :
+```
+[ESP401]P=baud T=B V=115200
+```
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les positions et la disponibilité des paramètres dépendent de la configuration de compilation (fonctionnalités CMake). Certains paramètres ne sont présents que lorsque le service correspondant est compilé.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — architecture, flux de données, références du code source — consultez l'analyse approfondie du CodeWiki : [Module de paramètres](/esp3d-x/version_2x/documentation/codewiki/settings/).
+:::

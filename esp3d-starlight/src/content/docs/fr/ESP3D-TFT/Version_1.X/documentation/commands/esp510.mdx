@@ -1,0 +1,42 @@
+---
+title: "[ESP510]"
+description: "Définir/Obtenir le délai de session"
+---
+
+Définir/afficher le délai de session
+
+## Entrée
+`[ESP510]<timeout> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie
+peut être au format JSON ou en texte brut
+
+* timeout
+  * si timeout est vide, la commande affiche le délai actuel (0~255 minutes), 0 signifie que le délai est désactivé
+  * si timeout n'est pas vide, la commande définit le délai
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":"10"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `510`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le délai actuel
+
+ - format texte brut
+
+```Text
+10
+```

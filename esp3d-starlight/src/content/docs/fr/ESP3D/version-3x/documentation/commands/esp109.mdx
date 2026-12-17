@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "Définir / Afficher la reconnexion de la station depuis le repli de configuration"
+---
+Définir / Afficher la reconnexion de la station depuis le repli de configuration, qui peut être ON ou OFF
+
+Lorsque la connexion de la station échoue et que le mode de repli de la station est `WIFI-SETUP` (voir [[ESP104]](../esp104/)), ESP3D démarre le point d'accès de configuration.
+Si ce réglage est `ON`, ESP3D recherche alors le réseau de la station toutes les 2 minutes, mais uniquement tant qu'aucun client n'est connecté au point d'accès de configuration, afin qu'un utilisateur qui configure la carte ne soit pas déconnecté.
+Lorsque le SSID configuré est de nouveau visible, ESP3D redémarre le réseau et s'y reconnecte. Si cette tentative échoue, il revient au mode configuration comme précédemment.
+
+Ces messages sont envoyés à tous les clients, y compris la liaison série :
+* `Waiting for STA network` lorsque le repli de configuration démarre avec ce réglage `ON`
+* `STA network found, reconnecting` lorsque le réseau de la station est de nouveau visible
+
+La valeur par défaut est `OFF`.
+
+## Entrée
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* state
+  * si state est vide, il affiche l'état actuel
+  * si state n'est pas vide, il définit l'état : `ON` ou `OFF`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `109`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'état

@@ -1,0 +1,46 @@
+---
+title: "Envoi de fichier"
+description: "Paramètres d'envoi de fichier"
+weight: 2
+---
+
+L'envoi de fichier s'effectue à l'aide d'une requête POST multipart form data.
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+Tous les paramètres sont envoyés avant les données du fichier lui-même.
+
+Pour chaque fichier :
+
+#### Le paramètre path (obligatoire)
+Le paramètre path est le chemin dans lequel le fichier sera envoyé. Il s'agit d'un chemin absolu à partir de la racine du système de fichiers et il ne contient pas le nom du fichier.
+
+#### Le paramètre de taille de fichier (facultatif mais recommandé)
+Le paramètre de taille de fichier est la taille du fichier à envoyer. Il sert à vérifier que le fichier peut être envoyé et à vérifier que le fichier est entièrement envoyé.
+Le nom de l'argument est le chemin complet du fichier avec le nom du fichier, suivi du suffixe `S`.
+La valeur est la taille du fichier en octets.
+
+#### Le paramètre de date de fichier (facultatif)
+Le paramètre de date de fichier est la date de dernière modification du fichier à envoyer. Il est facultatif, mais il permet de définir l'heure correcte sur le fichier sur les ESP qui n'ont pas de synchronisation de l'heure.
+Le nom de l'argument est le chemin complet du fichier avec le nom du fichier, suivi du suffixe `T`.
+Le format de la valeur est ISO 8601 (`YYYY-MM-DDThh:mm:ss`) sans fuseau horaire.
+
+#### Les données binaires du fichier (obligatoire)
+Les données binaires du fichier sont les données du fichier elles-mêmes. Il s'agit du dernier paramètre de la requête POST multipart form data, et elles contiennent également le nom complet du fichier.

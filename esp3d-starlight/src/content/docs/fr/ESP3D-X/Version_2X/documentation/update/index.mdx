@@ -1,0 +1,47 @@
+---
+title: "Mise à jour"
+---
+
+# Mise à jour
+
+ESP3D-X prend en charge les mises à jour du firmware et de l'interface web via la carte SD ou en OTA.
+
+## Mise à jour par carte SD
+
+Copiez le fichier à la **racine** de la carte SD et redémarrez l'appareil : la mise à jour s'exécute au démarrage. Une seule mise à jour est appliquée par démarrage, dans cet ordre :
+
+| Priorité | Fichier | Ce qui est mis à jour |
+|---|---|---|
+| 1 | `esp3dfw.bin` | Firmware (nécessite une seconde partition d'application, voir ci-dessous) |
+| 2 | `esp3dcnf.ini` | Tous les réglages |
+| 3 | `ui_resources.bin` | Toute la partition de ressources de l'interface web (icônes, polices, couleurs, langues, sons) |
+| 4 | `esp3dtheme.ini` | Couleurs du thème |
+| 5 | `ui_*.lng` | Packs de langue |
+| 6 | `esp3dsound.ini` | Sons de l'interface web (les événements non listés conservent leur son) |
+| 7 | `esp3dres/*.bin`, `esp3dres/*.fnt` | Icônes ou polices individuelles |
+
+Après la mise à jour, le fichier est renommé `.ok` (succès ; les mots de passe de `esp3dcnf.ok` sont brouillés) ou `.bad` (échec). Un `.ok` / `.bad` plus ancien est conservé sous `.ok1`, `.ok2`, …
+
+**Cartes avec une seule partition d'application** ne peuvent pas flasher `esp3dfw.bin` elles-mêmes : utilisez l'**application de récupération d'usine** (`[ESP444]FACTORY` ou le menu TFT), qui flash le firmware depuis la carte SD. Les autres fichiers se mettent toujours à jour depuis le firmware principal.
+
+## Mise à jour OTA
+
+Lorsque le WiFi est activé, les mises à jour du firmware peuvent être effectuées sans fil (over-the-air).
+
+## Fichiers de personnalisation
+
+Le même mécanisme de carte SD applique les couleurs du thème, les sons, les packs de langue, les icônes, le logo et les polices — voir [Personnalisation](/esp3d-x/version_2x/documentation/customization/).
+
+## Commandes
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — Vérifier la mise à jour à l'état de démarrage
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les détails de la mise à jour peuvent changer car ESP3D-X est toujours en développement actif.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — architecture, flux de données, références de code source — voir l'analyse approfondie du CodeWiki : [Service de mise à jour](/esp3d-x/version_2x/documentation/codewiki/update_service/).
+:::

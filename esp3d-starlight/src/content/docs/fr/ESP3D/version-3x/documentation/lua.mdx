@@ -1,0 +1,89 @@
+---
+description : "Interpréteur Lua"
+title : "À propos de l'interpréteur Lua"
+weight : 11
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## À propos de l'interpréteur Lua
+
+L'ESP3D possède un interpréteur Lua qui peut être utilisé pour exécuter des scripts Lua. 
+
+Lua est un langage de programmation léger, de haut niveau et multi-paradigme, conçu pour un usage embarqué. Veuillez vous reporter à [Lua](https://www.lua.org/) pour plus d'informations.
+
+En plus des commandes standard de l'interpréteur Lua, l'ESP3D fournit quelques fonctions supplémentaires qui peuvent être utilisées pour interagir avec l'ESP3D.
+
+## Fonctions ESP3D
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead >
+    <tr>
+      <th>Nom</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>Définir le mode d'une broche</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>Définir la valeur d'une broche</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>Lire la valeur d'une broche</td>
+    </tr>
+    <tr>
+      <td><code>analogRead(pin)</code></td>
+      <td>Lire la valeur d'une broche analogique</td>
+    </tr>
+    <tr>
+      <td><code>analogWrite(pin, value)</code></td>
+      <td>Définir la valeur d'une broche analogique</td>
+    </tr>
+    <tr>
+      <td><code>print(text)</code></td>
+      <td>Afficher du texte sur la sortie de l'ESP3D, n'oubliez pas d'ajouter <code>\n</code> à la fin du texte</td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>Retourner le nombre de millisecondes écoulées depuis le démarrage de l'ESP3D</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>Pause pendant un nombre de millisecondes</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>Céder l'exécution du script à l'ESP3D</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>Retourner le nombre de commandes disponibles sur une entrée de l'ESP3D</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>Lire une commande depuis une entrée de l'ESP3D</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+<Aside type="caution">
+  L'interpréteur Lua n'est pas disponible dans les firmwares ESP8266/ESP8285
+</Aside>
+
+<Aside type="note">
+  Comme le script est exécuté dans une tâche indépendante de l'ESP3D, n'oubliez pas d'utiliser les fonctions `delay(ms)` ou `yield()` pour éviter de déclencher le watchdog de l'ESP32 lors d'un script long / d'une boucle longue.
+</Aside>

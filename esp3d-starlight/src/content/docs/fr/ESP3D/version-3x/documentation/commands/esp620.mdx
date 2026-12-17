@@ -1,0 +1,33 @@
+---
+title : "[ESP620]"
+description : "Envoyer une notification à l'aide d'une URL encodée"
+---
+Envoyer une notification à l'aide d'une URL encodée
+
+## Entrée
+`[ESP620](url) json=(no) pwd=(admin password)`
+* json=no
+le format de sortie peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* url
+  l'url à envoyer, limitée à 128 caractères, doit être encodée
+
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"620",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `620`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok` lorsque la notification est envoyée

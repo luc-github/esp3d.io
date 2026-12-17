@@ -1,0 +1,50 @@
+---
+title: "[ESP201]"
+description: "Obtenir/Définir la valeur d'une broche"
+---
+
+Obtenir/Définir la valeur d'une broche
+
+## Input
+`[ESP201]P=(pin) V=(value) (json=YES/NO) (PULLUP=YES) (RAW=YES) (ANALOG=NO) (ANALOG_RANGE=255)  pwd=(admin password) Range can be 255 / 1024 / 2047 / 4095 / 8191`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+  * P
+      * si P n'est pas vide, la valeur de la broche sera utilisée
+
+  * V
+      * si V est vide, la valeur actuelle de la broche sera affichée
+      * si V n'est pas vide, la valeur de la broche sera définie
+ * RAW
+      * si RAW est présent, le mode de la broche sera défini
+
+  * PULLUP
+      * si PULLUP est présent, le mode broche avec pull-up sera défini
+
+  * ANALOG
+      * si ANALOG est présent, le mode ANALOG de la broche sera défini
+
+  * ANALOG_RANGE
+      * si ANALOG_RANGE n'est pas vide, ANALOG_RANGE sera défini
+  
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"201",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `201`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici la valeur de la broche est 1 ou High

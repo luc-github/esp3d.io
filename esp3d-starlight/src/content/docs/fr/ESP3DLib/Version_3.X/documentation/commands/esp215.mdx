@@ -1,0 +1,34 @@
+---
+title: "[ESP215]"
+description: "Lancer une calibration tactile"
+---
+
+Lancer une calibration tactile
+
+## Input
+`[ESP215](CALIBRATE) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* CALIBRATE
+  * si CALIBRATE est présent, cela lancera la calibration
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"215",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `215`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`

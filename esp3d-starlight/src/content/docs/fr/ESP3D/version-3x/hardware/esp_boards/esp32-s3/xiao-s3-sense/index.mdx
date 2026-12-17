@@ -1,0 +1,68 @@
+---
+title : "Seeed Studio XIAO ESP32S3 Sense"
+description :  "Seeed Studio XIAO ESP32S3 Sense"
+---
+[Documentation](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html)
+
+## Spécifications
+* ESP32-S3 avec 8MB de mémoire flash, 8MB de PSRAM (opi), antenne avec connecteur ipex, caméra oV2640, microphone numérique, lecteur de carte SD
+
+
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/back.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/pinout.png)
+
+
+SD (SPI) :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Fonction</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CS</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>MISO</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Caméra : CAMERA_MODEL_XIAO_ESP32S3
+
+<aside class="info-panel">
+  <p><strong>Note :</strong></p>
+
+    La carte n'a pas de puce USB-UART, le port USB est l'USB natif de l'ESP32-S3. Il peut être utilisé de deux façons :
+
+    * Comme port série pour un ordinateur (client USB CDC) : compilez avec `USB_CDC_CLIENT_FEATURE` et `ARDUINO_USB_CDC_ON_BOOT=1`, l'imprimante / la CNC est alors connectée aux broches série (UART0 est `Serial0`), voir [USB](../../../../documentation/usb/#usb-cdc) et [[ESP935]](../../../../documentation/commands/esp935/).
+    * Comme USB série OTG : compilez avec `USB_SERIAL_FEATURE`, la carte est connectée au port USB de l'imprimante/de la CNC s'il est pris en charge, voir [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel" data-icon="tip">
+  <p><strong>Note 2 :</strong></p>
+
+    Le port USB de l'imprimante / de la CNC ne fournit généralement aucune alimentation, vous devrez peut-être alimenter la carte pour qu'elle fonctionne.
+    </aside>

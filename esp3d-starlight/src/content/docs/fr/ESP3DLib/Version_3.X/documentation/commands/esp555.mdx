@@ -1,0 +1,35 @@
+---
+title: "[ESP555]"
+description: "Définir/changer le mot de passe utilisateur"
+---
+
+Définir/changer le mot de passe utilisateur, seul un administrateur/utilisateur authentifié peut changer le mot de passe
+
+## Entrée
+`[ESP555](password) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* password
+  pour l'utilisateur, limité à 20 caractères
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"555",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `555`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok` lorsque le mot de passe est changé

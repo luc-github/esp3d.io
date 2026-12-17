@@ -1,0 +1,161 @@
+---
+title: "Gestionnaires web"
+description: "Description et paramètres des gestionnaires web"
+---
+
+### / (GET)
+La racine est le gestionnaire par défaut qui sert tous les fichiers. Si aucun fichier n'est défini, il recherche index.html ou index.html.gz (compressé).
+Si vous appelez un fichier spécifique, il recherche filename et filename.gz (compressé).
+Si aucun fichier n'est défini et qu'il n'y a pas de index.html(.gz), il affiche la page intégrée.
+Une autre façon d'afficher la page intégrée est /?forcefallback=yes.
+
+### /sd/ (GET)
+Il sert n'importe quel fichier de la carte SD si elle est présente. Ce n'est qu'une enveloppe pour la lecture de la carte SD ; aucun téléversement.
+
+### /files (GET/POST)
+Ce gestionnaire traite toutes les commandes du système de fichiers (FS), y compris les téléversements.   
+    Les options/arguments possibles sont :   
+- `quiet=yes` peut être utilisé lorsque vous ne voulez pas lister les fichiers mais seulement les téléverser    
+- `path=...` définit le chemin du fichier    
+- `action=...` définit l'action à exécuter, qui peut être :  
+        - delete   
+            supprime le fichier défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+        - deletedir  
+            supprime le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+        - createdir
+             crée le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+- `createPath=yes` lors d'un téléversement, si le chemin n'existe pas, il est créé (POST uniquement)
+- `(filename)S=...` indique la taille du fichier téléversé avec le nom (filename), doit être défini avant le téléversement du fichier, POST uniquement   
+
+La sortie est un objet JSON :  
+
+    ```json
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /sdfiles (GET/POST) )
+Ce gestionnaire traite toutes les commandes de la SD, y compris les téléversements vers la SD (SD partagée et SD directe uniquement).     
+    Les options/arguments possibles sont :   
+- `quiet=yes` peut être utilisé lorsque vous ne voulez pas lister les fichiers mais seulement les téléverser    
+- `path=...` définit le chemin du fichier    
+- `action=...` définit l'action à exécuter, qui peut être :  
+        - list
+            Actualise les statistiques des fichiers
+        - delete   
+            supprime le fichier défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+        - deletedir  
+            supprime le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+        - createdir
+             crée le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+- `createPath=yes` lors d'un téléversement, si le chemin n'existe pas, il est créé (POST uniquement)
+- `(filename)S=...` indique la taille du fichier téléversé avec le nom (filename), doit être défini avant le téléversement du fichier, POST uniquement   
+
+La sortie est un objet JSON :   
+
+    ```json
+    {
+        "files":[ //the file list
+            {
+                "name":"3Oc-pika2.gco",//the name of the file
+                "shortname":"3Oc-pika2.gco", //the 8.3 short name if available; otherwise the file name
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (SD_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (SD_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /upload (POST)
+Ce gestionnaire est destiné aux cartes MKS (lorsque le protocole MKS est activé). Il gère uniquement les téléversements vers la SD.    
+
+### /command (GET)
+Ce gestionnaire est destiné à toutes les commandes. Le paramètre est `cmd=...`
+s'il s'agit d'une commande `[ESPXXX]`, la réponse est la réponse `[ESPXXX]`
+s'il ne s'agit pas d'une commande `[ESPXXX]`, la réponse est `ESP3D says: command forwarded` et peut être ignorée
+
+### /login (GET/POST)
+Ce gestionnaire gère l'authentification lorsqu'elle est activée.
+    Les options/arguments possibles sont :  
+        - `DISCONNECT=YES`
+            il efface la session en cours, supprime le cookie d'authentification, définit le statut sur `disconnected` et le code de réponse à 401
+        - `SUBMIT=YES`
+            pour se connecter, il faut aussi `PASSWORD=...` et `USER=...`, la réponse sera 200 en cas de succès et 401 en cas d'échec
+            si l'utilisateur est déjà authentifié, il peut utiliser `NEWPASSWORD=...` à la place de `PASSWORD=...` pour changer son mot de passe ; en cas de succès, la réponse est retournée avec le code 200, sinon le code sera 500 si le changement a échoué ou si le format du mot de passe est invalide
+
+Sortie :
+
+- si authentifié et sans soumission :   
+    `\{"status":"Identified","authentication_lvl":"admin"\}` et code 200
+- si non authentifié et sans soumission :  
+    `\{"status":"Wrong authentication!","authentication_lvl":"guest"\}` et code 401
+
+### /config (GET)
+ce gestionnaire est un raccourci vers la commande [ESP420] en mode texte, pour obtenir une sortie en json ajoutez `json=yes`
+
+### /updatefw (GET/POST)
+Ce gestionnaire est destiné au téléversement et à la mise à jour du firmware.
+La sortie de la réponse est :
+`\{"status":"..."\}` si le téléversement réussit, l'ESP redémarrera
+
+### /snap (GET)
+Ce gestionnaire est destiné à l'ESP32-CAM avec caméra activée pour capturer une image.
+Il répond en envoyant une image JPG. 
+
+### /description.xml (GET)
+Ce gestionnaire est destiné au SSDP (s'il est activé) pour présenter les informations de l'appareil.  
+
+```json
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Gestionnaires de contournement du portail captif
+Pour éviter la redirection vers index.html (et donc le rechargement de la page), certains gestionnaires classiques ont été ajoutés ; ils pointent tous vers /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/

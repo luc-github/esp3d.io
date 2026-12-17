@@ -1,0 +1,245 @@
+---
+title: "API WebDAV"
+description: "Utilisation et API de WebDav"
+---
+
+Le serveur WebDAV sert la flash et la sd en même temps.
+
+## Introduction
+Le protocole est basé sur HTTP et est conçu pour permettre aux clients d'effectuer des opérations d'édition de contenu Web à distance.   
+Le protocole WebDav fournit des moyens de copier, déplacer, supprimer des ressources, d'interroger et de définir des propriétés sur des ressources.   
+Ce protocole possède plusieurs fonctionnalités, dont beaucoup sont inutiles pour les besoins de ce projet, le protocole sera donc respecté en n'utilisant que les fonctionnalités nécessaires.   
+
+L'authentification n'est pas encore implémentée.   
+
+Aucun espace de noms n'est censé être nécessaire pour les balises xml, car aucun conflit n'est possible dans les requêtes/réponses webdav ; Windows semble les demander, elles ont donc été ajoutées.  
+
+Comme il s'agit d'un système embarqué sur un réseau local, l'en-tête `Date` n'est pas pris en charge ; en effet, il n'a aucun sens de renvoyer une date basée sur l'année 1970 si la date du système n'est pas initialisée.
+
+## Version de WebDav
+La version de WebDav qui sera utilisée est la 1, car nous n'avons pas besoin des méthodes PROPATCH, LOCK et UNLOCK.
+L'en-tête DAV sera défini à 1.
+L'en-tête allow sera défini à GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, MKCOL, COPY, MOVE.
+
+## Format de date
+Le format de date pour WebDav, comme la date de dernière modification et la date de création, est le format d'heure GMT avec le nom du jour et du mois en anglais : `Thu, 01 Jan 1970 00:04:34 GMT`, car même si la rfc indique qu'elle peut être dans ce format : `1997-12-01T17:42:21-08:00`, celui-ci semble inutilisable sur Filezilla Pro comme sur Windows, la date en anglais est donc obligatoire.
+
+## Méthode GET
+La méthode GET sert à récupérer des informations sur la ressource identifiée par le Request-URI. Le contenu de la ressource est renvoyé comme corps de la réponse.
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (si la ressource est un fichier)
+- Content-Type (si la ressource est un fichier)
+
+Le contenu de la réponse est :
+ - le fichier si la ressource est un fichier
+ - vide si la ressource est un répertoire
+
+Le code de réponse est :
+- 200 si la ressource est un fichier ou un répertoire et que la requête a réussi
+- 404 si la ressource n'existe pas
+- 500 s'il y a une erreur lors du streaming du fichier
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+
+## Méthode HEAD
+La méthode HEAD sert à récupérer des informations sur la ressource identifiée par le Request-URI. 
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (si la ressource est un fichier)
+- Content-Type (si la ressource est un fichier)
+
+Contrairement à la méthode GET, la méthode HEAD ne renvoie pas le contenu de la ressource.
+
+Le code de réponse est :
+- 200 si la ressource est un fichier ou un répertoire et que la requête a réussi
+- 404 si la ressource n'existe pas
+- 500 s'il y a une erreur lors du streaming du fichier
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+
+## Méthode OPTIONS
+La méthode OPTIONS sert à récupérer les options de communication pour WebDav.
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+Pas de contenu
+Le code de réponse est toujours 200.
+
+## Méthode DELETE
+La méthode DELETE sert à supprimer la ressource identifiée par le Request-URI.
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+Pas de contenu
+Le code de réponse est :
+- 204 si succès
+- 404 si la ressource n'existe pas
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+- 500 s'il y a une erreur lors de la suppression du fichier/du répertoire
+- 400 si la ressource est / ou /sd ou /fs
+
+## Méthode MKCOL
+La méthode MKCOL sert à créer une nouvelle ressource de type collection à l'emplacement spécifié par le Request-URI.
+La requête a les en-têtes suivants :   
+- Destination est le chemin de la ressource à créer, à utiliser à la place du Request-URI s'il est présent.
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+Pas de contenu
+Le code de réponse est :
+- 201 si succès
+- 409 si la ressource existe déjà
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+- 500 s'il y a une erreur lors de la création du répertoire
+- 400 si la ressource est / ou /sd ou /fs
+
+## Méthode PUT
+La méthode PUT sert à créer une nouvelle ressource qui n'est pas une collection à l'emplacement spécifié par le Request-URI.
+La requête a les en-têtes suivants :   
+- Content-Length est la taille du fichier.
+- Content-Type est le type du fichier.
+
+Pas d'en-tête Overwrite, car le fichier est toujours écrasé.
+
+Le contenu de la requête est le contenu de la ressource à créer.
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+- Last-Modified
+Pas de contenu
+Le code de réponse est :
+- 201 si succès et que le fichier est créé
+- 204 si succès et que le fichier est écrasé
+- 412 si la ressource est un répertoire
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+- 500 s'il y a une erreur lors de la création du fichier
+- 507 si le fichier est trop volumineux pour le système de fichiers ciblé
+
+## Méthode PROPFIND  
+La méthode PROPFIND récupère les propriétés définies sur la ressource identifiée par le Request-URI ; si le Request-URI est une collection, elle renvoie les propriétés de la collection et les propriétés des membres de la collection.
+La requête a les en-têtes suivants :
+- Depth peut valoir 0 ou 1 ou infinity, mais nous ne prenons pas en charge infinity, nous utilisons donc 1 à la place, qui sera renvoyé comme profondeur dans la réponse PROPFIND
+- Content-Type est le type du corps de la requête. Il peut être text/xml ou application/xml ou application/x-www-form-urlencoded ou multipart/form-data, mais nous ne prenons en charge que text/xml.
+ce contenu peut être ignoré, car nous renverrons toujours le même type de contenu.
+- Content-Length est la taille du corps de la requête.
+
+Le corps de la requête peut être ignoré, car nous renverrons toujours le même contenu
+
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+- Content-Type est text/xml
+- Connection: close
+- Content-Length est la taille du corps de la réponse, mais comme il n'est pas possible de connaître la taille du corps de la réponse avant de la générer, car nous ne connaissons pas le nombre de ressources dans le répertoire, nous utiliserons un chunked transfer encoding. cet en-tête ne sera donc pas présent dans la réponse.
+ - depth=1 ne sera ajouté que dans le cas d'une requête de depth=infinity
+
+Le corps de la réponse est un document xml contenant les propriétés de la ressource.
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>/</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/fs</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 31 Dec 1969 23:59:59 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>fs</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/sd</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>sd</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+</D:multistatus>
+
+```
+
+Le code de réponse est :
+- 207 si succès
+- 404 si la ressource n'existe pas
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+
+## Méthode COPY
+La méthode COPY sert à copier la ressource identifiée par le Request-URI vers l'URI de destination.
+La copie n'est autorisée que pour un fichier, pas pour un répertoire.
+Déplacement uniquement de /fs vers /fs et de /sd vers /sd
+
+La requête a les en-têtes suivants :
+- Destination est le chemin de la ressource à créer, à utiliser à la place du Request-URI s'il est présent.
+- Overwrite est un booléen qui indique si la ressource de destination doit être écrasée si elle existe déjà. Si l'en-tête n'est pas présent, la valeur par défaut est false.
+- Depth peut valoir 0 ou 1 ou infinity, mais nous ne prenons pas en charge la copie de collection, cet en-tête est donc ignoré 
+
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+
+Pas de contenu
+
+Le code de réponse est :
+- 201 si succès et que le fichier est créé
+- 204 si succès et que le fichier est écrasé
+- 404 si la ressource n'existe pas
+- 413 si la ressource est un répertoire
+- 412 si la ressource de destination existe déjà et que overwrite est false
+- 409 si overwrite est true et que la destination et la source sont de types différents (fichier ou répertoire)
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+- 500 s'il y a une erreur lors de la création du fichier
+- 507 si le fichier est trop volumineux pour le système de fichiers ciblé
+- 400 si la source ou la destination est / ou /sd ou /fs, ou s'il s'agit de passer de /sd à /fs ou de /fs à /sd
+
+## Méthode MOVE
+La méthode MOVE sert à déplacer la ressource identifiée par le Request-URI vers l'URI de destination.
+Il n'y a pas de fusion entre la ressource de destination et la ressource source, mais la ressource de destination est écrasée/remplacée si elle existe déjà.
+Déplacement uniquement de /fs vers /fs et de /sd vers /sd
+
+La requête a les en-têtes suivants :
+- Destination est le chemin de la ressource à créer, à utiliser à la place du Request-URI s'il est présent.
+- Overwrite est un booléen qui indique si la ressource de destination doit être écrasée si elle existe déjà. Si l'en-tête n'est pas présent, la valeur par défaut est false.
+
+Les en-têtes nécessaires dans la réponse sont :
+- DAV
+- Allow
+
+Pas de contenu
+
+Le code de réponse est :
+- 201 si succès et que le fichier est créé
+- 204 si succès et que le fichier est écrasé
+- 404 si la ressource n'existe pas
+- 412 si la ressource de destination existe déjà et que overwrite est false
+- 409 si overwrite est true et que la destination et la source sont de types différents (fichier ou répertoire)
+- 503 s'il y a une erreur d'accès au système de fichiers local (par ex. accès refusé)
+- 500 s'il y a une erreur lors de la création du fichier
+- 400 si la source ou la destination est / ou /sd ou /fs, ou s'il s'agit de déplacer /sd vers /fs ou /fs vers /sd

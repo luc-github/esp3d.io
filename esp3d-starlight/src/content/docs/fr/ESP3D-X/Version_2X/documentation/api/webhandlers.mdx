@@ -1,0 +1,89 @@
+---
+title: "Gestionnaires web"
+---
+
+# Gestionnaires web
+
+Le serveur HTTP intégré expose les points de terminaison suivants. Tous les chemins sont relatifs à l'adresse IP de l'appareil (par ex., `http://192.168.1.100/`).
+
+## Statique et système
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/` | Sert l'interface WebUI intégrée (`index.html.gz`) |
+| GET | `/favicon.ico` | Favicon de l'appareil |
+| GET | `/description.xml` | XML de description SSDP |
+
+## Commandes et configuration
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | Exécuter une commande ESP (par ex., `[ESP100]`) |
+| GET | `/config` | Sert le `esp3dcnf.ini` brut depuis la flash |
+
+## Système de fichiers
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | Lister le système de fichiers de la flash |
+| POST | `/files` | Téléverser un ou plusieurs fichiers vers la flash (multipart) |
+| GET | `/sdfiles?action=list&path=<path>` | Lister la carte SD |
+| POST | `/sdfiles` | Téléverser un ou plusieurs fichiers vers la carte SD (multipart) |
+
+Actions prises en charge sur `/files` et `/sdfiles` :
+- `list` — Lister le contenu du répertoire
+- `delete` — Supprimer un fichier
+- `deletedir` — Supprimer un répertoire
+- `createdir` — Créer un répertoire
+
+## Authentification
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| POST | `/login` | Connexion avec `USER` + `PASSWORD` + `SUBMIT=yes` |
+
+## Caméra
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/snap` | Capturer une image de la caméra (JPEG) |
+
+## Mise à jour du firmware
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| POST | `/updatefw` | Téléverser le binaire du firmware pour une mise à jour OTA |
+
+## WebSocket
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/ws` | WebSocket Terminal/WebUI (sous-protocole `webui-v3`) |
+| GET | `/wsdata` | WebSocket Données/outils (sous-protocole `esp3d-v1`) |
+
+## WebDAV
+
+| Méthode | Chemin | Description |
+|--------|------|-------------|
+| GET | `/webdav/?*` | Lire un fichier/répertoire |
+| PUT | `/webdav/?*` | Écrire un fichier |
+| DELETE | `/webdav/?*` | Supprimer un fichier/répertoire |
+| MKCOL | `/webdav/?*` | Créer un répertoire |
+| PROPFIND | `/webdav/?*` | Lister les propriétés |
+| OPTIONS | `/webdav/?*` | CORS/options |
+| HEAD | `/webdav/?*` | Vérifier l'existence |
+
+## Gestion des erreurs
+
+- **404** — le gestionnaire `file_not_found` renvoie une page d'erreur générique
+- **401** — le gestionnaire `not_authenticated` déclenche le processus de connexion
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>La disponibilité des gestionnaires dépend de la configuration de compilation (fonctionnalités CMake). Certains gestionnaires ne sont présents que lorsque le service correspondant est compilé.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — architecture, flux de données, références du code source — consultez l'analyse approfondie du CodeWiki : [Module de service HTTP](/esp3d-x/version_2x/documentation/codewiki/http_service/).
+:::

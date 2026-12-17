@@ -1,0 +1,59 @@
+---
+title : "ESP01 1M Generic"
+description : "ESP01 1M Generic Black"
+---
+
+## Spécifications
+* ESP8266 au format ESP01 (8 broches) avec 1MB de mémoire flash, antenne céramique 
+
+![image](/img/hardware/esp_boards/esp8266/esp01-1m-generic/front.png)
+
+<aside class="warning-panel">
+  <p><strong>Avertissement :</strong></p>
+
+    Comme la flash n'est que de 1MB, l'OTA/Web Update ne sont pas possibles
+</aside>
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>À noter :</strong></p>
+
+    Cet ESP01 ne peut pas être utilisé tel quel sur les cartes Bigtreetech, une petite modification est nécessaire pour relier la broche VCC à la broche CH_PD
+    ![bridge](/img/hardware/esp_boards/esp8266/esp01-1m-generic/bridge.png)
+</aside>
+
+### Brochage
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GND</td>
+      <td>IO02</td>
+      <td>IO0</td>
+      <td>RXD</td>
+    </tr>
+    <tr>
+      <td>TXD</td>
+      <td>CH_PD</td>
+      <td>RESET</td>
+      <td>VCC</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

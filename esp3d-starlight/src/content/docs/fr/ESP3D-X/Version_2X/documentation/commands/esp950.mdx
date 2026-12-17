@@ -1,0 +1,14 @@
+---
+title: "ESP950"
+---
+
+# [ESP950]
+
+**Syntaxe :** `[ESP950]<SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT> json=<no> pwd=<admin/user password>`
+
+**Description :** afficher (niveau utilisateur) / définir (niveau administrateur) la sortie client par défaut (lien CNC). Seuls les clients intégrés au firmware sont acceptés. `USB-OTG` est le port USB hôte connecté au port USB du contrôleur (nommé `USB` jusqu'au 2026-10-30). `USB-CDC` est le port device USB natif des cartes ESP32-S2/S3, connecté à un ordinateur qui joue le rôle du contrôleur (l'hôte doit activer DTR). Un changement de sortie est appliqué par un redémarrage.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les détails de la commande peuvent changer car ESP3D-X est toujours en développement actif.</p>
+</aside>

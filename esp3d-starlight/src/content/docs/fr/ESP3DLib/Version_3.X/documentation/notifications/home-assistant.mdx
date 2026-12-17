@@ -1,0 +1,21 @@
+---
+title: " Home Assistant"
+---
+
+[Home Assistant](https://www.home-assistant.io/) est une plateforme de domotique
+
+En supposant que Home Assistant fonctionne sur votre réseau local :
+
+1 - Allez sur [![Ouvrez votre instance Home Assistant et affichez le profil de l'utilisateur Home Assistant.](https://my.home-assistant.io/badges/profile.svg)](https://my.home-assistant.io/redirect/profile/), et créez un jeton d'accès longue durée
+
+2 - Enregistrez le jeton généré dans ESP3D, et définissez HOMEASSISTANT comme fournisseur de notifications    
+`[ESP610]type=HOMEASSISTANT T1=xxxxxxxxxxxxx TS=homeassistant.local:8123`  
+
+3 - tapez `[ESP610]` pour vérifier (T1 ne sera pas affiché)   
+
+4 - Essayez d'envoyer un message :   
+  * `[ESP600]/api/services/light/toggle#\{"entity_id":"light.wintergarten_spots"\}`
+
+5 - À la fin de votre gcode, vous pouvez ajouter ce qui suit pour que votre aspirateur annonce la fin de l'impression :
+  * `M118 P3 [ESP600]/api/services/tts/cloud_say#\{"entity_id":"media_player.vacuum_audio","message":"3d\ print\ ready"\}`
+  * Visitez https://developers.home-assistant.io/docs/api/rest/ pour découvrir comment publier également des états et des événements

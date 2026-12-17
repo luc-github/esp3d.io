@@ -1,0 +1,44 @@
+---
+title: "[ESP181]"
+description: "Obtenir/Définir les ports Ftp"
+---
+
+Obtenir/Définir les ports Ftp
+
+## Entrée
+`ESP181]ctrl=(port) active=(port) passive=(port) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* ctrl
+  * si ctrl est vide, il affichera le port ctrl actuel
+  * si ctrl n'est pas vide, il définira le port ctrl
+
+* active
+  * si active est vide, il affichera le port active actuel
+  * si active n'est pas vide, il définira le port active
+
+* passive
+  * si passive est vide, il affichera le port passive actuel
+  * si passive n'est pas vide, il définira le port passive
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

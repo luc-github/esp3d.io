@@ -1,0 +1,61 @@
+---
+title : "Notifications"
+description : "Installation et configuration"
+weight : 3
+---
+
+Vous ne pouvez utiliser qu'un seul type de notification parmi celles suivantes: 
+
+### [Pushover](https://pushover.net/)   
+Un service payant
+
+Veuillez suivre ce [lien](pushover/) pour plus d'informations sur la configuration d'un service de notification pushover
+
+### E-mail via SMTP et HTTPS
+
+Veuillez suivre ce [lien](email_and_smtp/) pour plus d'informations sur la configuration d'un service de notification par e-mail
+
+### [Webhook IFTTT](https://ifttt.com)   
+Un service gratuit jusqu'à 5 applets
+
+Veuillez suivre ce [lien](ifttt/) pour plus d'informations sur la configuration d'un service iftt de type pushover   
+
+### [Telegram](https://telegram.org/)    
+Un service gratuit
+
+Veuillez suivre ce [lien](telegram/) pour plus d'informations sur la configuration d'un service de notification telegram
+
+### [What's App via callmebot ](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+Un service gratuit
+
+Veuillez suivre ce [lien](whatsapp/) pour plus d'informations sur la configuration d'un service de notification what's app
+
+La notification sera également envoyée à l'interface web 
+
+### [Home Assistant](https://developers.home-assistant.io/docs/api/rest//)    
+Parlez directement à votre Home Assistant local
+
+Veuillez suivre ce [lien](home-assistant/) pour plus d'informations sur la configuration d'un service de notification Home Assistant
+
+### Comment envoyer un message ?  
+Ajoutez simplement la commande suivante dans le script de fin de votre trancheur, ou manuellement dans votre fichier GCODE:   
+`[ESP600]msg pwd=<admin password>`
+
+### Comment demander à l'imprimante d'envoyer une commande depuis un fichier lu depuis la SD ?
+* sur Repetier   
+`M118 [ESP600]msg`
+
+* sur Marlin   
+`M118 P0 [ESP600]msg`
+
+* sur Smoothieware   
+`echo [ESP600]msg`
+
+<aside class="info-panel">
+  <p><strong>Info :</strong></p>
+    Le message peut également contenir les variables suivantes:
+
+    * %ESP_IP% : l'adresse IP de l'ESP
+    * %ESP_NAME% : le nom de l'ESP
+    * %ESP_DATETIME% : la date et l'heure actuelles
+</aside>

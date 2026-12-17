@@ -1,0 +1,35 @@
+---
+title: "[ESP550]"
+description: "Définir/changer le mot de passe administrateur"
+---
+
+Définir/changer le mot de passe administrateur, seul un administrateur authentifié peut changer le mot de passe
+
+## Entrée
+`[ESP550](password) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* password
+  pour l'administrateur, limité à 20 caractères
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"550",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `550`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok` lorsque le mot de passe est changé

@@ -1,0 +1,54 @@
+---
+title : "[ESP902]"
+description : "Définir le débit de la liaison série USB pour la communication série principale"
+---
+ Définir le débit de la liaison série USB pour la communication série principale. Uniquement sur les cartes ESP32 S2-S3.
+
+## Entrée
+`[ESP902](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* baudrate
+  * si baudrate est vide, le débit actuel est affiché
+  * si baudrate n'est pas vide, le débit est défini
+  actuellement, seuls ces débits sont pris en charge :
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"902",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Identifiant de la commande demandée, doit être `902`
+* `status` Statut de la commande, doit être `ok`
+* `data` Contenu de la réponse, ici le débit actuel
+
+ - format texte brut
+
+```Text
+115200
+```

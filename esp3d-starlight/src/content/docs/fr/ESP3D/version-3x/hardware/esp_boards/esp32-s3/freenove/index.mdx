@@ -1,0 +1,66 @@
+---
+title : "Freenove ESP32 S3"
+description :  "Freenove ESP32 S3"
+---
+
+[Github](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board)
+
+## Spécifications
+* ESP32-S3 avec 8MB de mémoire flash, 8MB de PSRAM (opi), antenne céramique, led RGB, caméra et lecteur de carte SD (SDIO 1bit)
+
+
+![image](/img/hardware/esp_boards/esp32-s3/freenove/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s3/freenove/pinout.png)
+
+## Pinout
+
+SD :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Fonction</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>38</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>40</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Caméra : CAMERA_MODEL_ESP32S3_EYE
+
+Led RGB :  WS2812_PIN  48
+ 
+
+<aside class="warning-panel">
+  <p><strong>Avertissement :</strong></p>
+
+    Cette carte peut présenter un problème important de mise à la masse ou de CEM.    
+
+    Si vous constatez de mauvaises performances lorsque la PSRAM est activée, par exemple une interface web qui met 20 secondes à se charger dans le navigateur ou un retard de la caméra, vous pouvez essayer une solution de contournement :
+
+    Branchez la carte sur un breadboard, en veillant à ce que chaque broche ne soit connectée à aucune autre, afin d'isoler les broches externes. De plus, appuyez avec votre doigt sur le blindage ESP. Les performances devraient revenir à la normale en quelques secondes.   
+
+    Solution trouvée par [@levak](https://github.com/levak)
+
+</aside>

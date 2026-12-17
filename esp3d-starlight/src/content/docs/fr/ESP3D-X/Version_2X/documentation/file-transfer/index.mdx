@@ -1,0 +1,90 @@
+---
+title: "Transfert de fichiers"
+---
+
+# Transfert de fichiers
+
+ESP3D-X prend en charge plusieurs méthodes pour transférer des fichiers vers l'appareil et depuis celui-ci.
+
+## Téléversement multipart HTTP
+
+### Téléversement vers le système de fichiers flash
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+Champs du formulaire :
+- `path` — Chemin du répertoire cible
+- `myfiles` — Fichier(s) à téléverser
+- `<path><name>S` — Champ de taille pour chaque fichier
+
+### Téléversement vers la carte SD
+
+```http
+POST /sdfiles
+```
+
+Même format multipart que pour le téléversement vers le flash.
+
+### Mise à jour du firmware
+
+```http
+POST /updatefw
+```
+
+Téléversez un fichier firmware `.bin` pour une mise à jour OTA.
+
+## WebDAV
+
+WebDAV fournit des opérations de fichiers standard via les méthodes HTTP :
+
+| Méthode | Action |
+|--------|--------|
+| GET | Lire un fichier / lister un répertoire |
+| PUT | Écrire un fichier |
+| DELETE | Supprimer un fichier/répertoire |
+| MKCOL | Créer un répertoire |
+| PROPFIND | Lister les propriétés |
+
+URL de base : `http://<esp-ip>/webdav/`
+
+Activer avec : `[ESP190]STATE=ON`
+
+## Transfert binaire WebSocket V1
+
+Le point de terminaison `/wsdata` (sous-protocole `esp3d-v1`) prend en charge le transfert binaire de fichiers à haute vitesse grâce au protocole ESP3D WebSocket V1.
+
+### Séquence de téléversement
+
+1. **Sonde** — Envoyer `SR`, recevoir `RS` avec l'état au repos
+2. **Début** — Envoyer `SU` avec le chemin + le nom du fichier + la taille totale → recevoir `US` (acquittement)
+3. **Paquets** — Envoyer `UP` avec l'ID du paquet + les données → recevoir l'acquittement `PU`
+4. **Fin** — Envoyer `EU` → recevoir `UE`
+
+### Séquence de téléchargement
+
+1. **Sonde** — Envoyer `SR`, recevoir `RS` avec l'état au repos
+2. **Début** — Envoyer `SD` avec le chemin + le nom du fichier → recevoir `DS` (acquittement)
+3. **Paquets** — Le serveur envoie `DP` avec l'ID du paquet + les données → le client envoie l'acquittement `PD`
+4. **Fin** — Le serveur envoie `ED` → le client envoie `DE`
+
+Consultez [API WebSockets](/esp3d-x/version_2x/documentation/api/websockets/) pour le format complet des trames V1.
+
+## Outils SD
+
+Les fichiers de la carte SD peuvent aussi être gérés via des commandes ESP :
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — Lister le système de fichiers flash
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — Lister le système de fichiers SD
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — Opérations sur les fichiers SD (suppression, mkdir, etc.)
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les méthodes de transfert et les détails du protocole peuvent évoluer, ESP3D-X étant toujours en développement actif.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — niveaux de stockage, routage des chemins, pilotes backend — consultez l'analyse approfondie du CodeWiki : [Module système de fichiers](/esp3d-x/version_2x/documentation/codewiki/filesystem/).
+:::

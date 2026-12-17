@@ -1,0 +1,45 @@
+---
+title : "[ESP510]"
+description : "Définir/Obtenir le délai d'expiration de session"
+---
+Définir/afficher le délai d'expiration de session
+
+## Entrée
+`[ESP510](timeout) json=(no) pwd=(admin password)`
+`[ESP510]HTTP=(timeout) STREAM=(timeout) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* timeout, en minutes (0~255), 0 signifie aucun délai d'expiration
+  * aucun paramètre : afficher les deux délais d'expiration
+  * `HTTP=(timeout)` : délai d'expiration de session de l'interface web
+  * `STREAM=(timeout)` : délai d'expiration de session des clients de flux (telnet, WebSocket, Bluetooth, USB CDC, pont série), voir [Authentification](../../authentication/)
+  * `(timeout)` seul : identique à `HTTP=(timeout)` (ancienne syntaxe, conservée pour la compatibilité)
+  * les deux valeurs sont vérifiées avant tout enregistrement : si l'une est invalide, rien n'est modifié
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":{"HTTP":"3","STREAM":"0"}
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `510`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici les délais d'expiration actuels (lors d'un réglage : `ok`)
+
+ - format texte brut
+
+```Text
+HTTP=3 STREAM=0
+```

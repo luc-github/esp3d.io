@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: Référence de l'API ESP3D 2.1.X
+---
+
+## Gestionnaires web 
+
+### / (GET)
+La racine est le gestionnaire par défaut qui sert tous les fichiers. Si aucun fichier n'est défini, il recherche index.html ou index.html.gz (compressé).
+Si vous appelez un fichier spécifique, il recherche filename et filename.gz (compressé).
+Si aucun fichier n'est défini et qu'il n'y a pas de index.html(.gz), il affiche la page intégrée.
+Une autre façon d'afficher la page intégrée est /?forcefallback=yes.
+
+
+### /files (GET/POST)
+Ce gestionnaire traite toutes les commandes du système de fichiers (FS), y compris les téléversements.   
+    Les options/arguments possibles sont :   
+- `quiet=yes` peut être utilisé lorsque vous ne voulez pas lister les fichiers mais seulement les téléverser    
+- `path=...` définit le chemin du fichier    
+- `action=...` définit l'action à exécuter, qui peut être :  
+        - `delete`   
+            supprime le fichier défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet    
+        - `deletedir`  
+            supprime le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet    
+        - `createdir`
+             crée le répertoire défini par `filename=...` ; il utilise aussi `path=...` pour former le chemin complet  
+- `<filename>S=...` indique la taille du fichier téléversé dont le nom est `<filename>`, doit être défini avant le téléversement du fichier, POST uniquement    
+
+La sortie est un objet JSON :  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+ce gestionnaire sert à téléverser des fichiers vers la carte SD de l'imprimante avec le protocole M28/M29
+
+### /command (GET)
+Ce gestionnaire sert à toutes les commandes. Le paramètre est `commandText=...`
+s'il s'agit d'une commande `[ESPXXX]`, la réponse est la réponse `[ESPXXX]`
+s'il ne s'agit pas d'une commande `[ESPXXX]`, la réponse est `ESP3D says: command forwarded` et peut être ignorée
+
+### /login (GET/POST)
+Ce gestionnaire gère l'authentification lorsqu'elle est activée.
+    Les options/arguments possibles sont :  
+        - `DISCONNECT=YES`
+            il ferme la session en cours, supprime le cookie d'authentification, définit le statut sur `disconnected` et le code de réponse à 401
+        - `SUBMIT=YES`
+            pour se connecter, il faut aussi `PASSWORD=...` et `USER=...`, la réponse sera 200 en cas de succès et 401 en cas d'échec
+            si l'utilisateur est déjà authentifié, il peut utiliser `NEWPASSWORD=...` à la place de `PASSWORD=...` pour changer son mot de passe ; en cas de succès, la réponse est retournée avec le code 200, sinon le code sera 500 si le changement a échoué ou si le format du mot de passe est invalide
+
+### /config (GET)
+ce gestionnaire est un raccourci vers la commande [ESP420] en mode texte, pour obtenir la sortie en json ajoutez `json=yes`
+
+### /updatefw (POST)
+Ce gestionnaire sert au téléversement et à la mise à jour du firmware.
+
+### /description.xml (GET)
+Ce gestionnaire sert à SSDP (s'il est activé) à présenter les informations de l'appareil.   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Gestionnaires de contournement du portail captif
+Pour éviter la redirection vers index.html (et donc le rechargement de la page), quelques gestionnaires classiques ont été ajoutés ; ils pointent tous vers /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web Socket 
+**Uniquement pour WebUI, pas pour les données du bridge**
+
+utilisez le sous-protocole `arduino` et le port web +1 (ex. : 80+1=>81)
+
+### <u>mode texte</u>
+
+Réservé
+Messages entre WebUI / ESP
+Format : `<label>:<message>`
+
+-   de ESP à WebUI
+
+    -   `CURRENT_ID:<id>`
+        Envoyé lorsque le client se connecte, c'est le dernier ID utilisé et il devient l'ID actif
+
+    -   `ACTIVE_ID:<id>`
+        Diffuse l'ID actif actuel, lorsqu'un nouveau client se connecte, le client qui n'a pas cet `<id>` doit se fermer, le serveur WS ESP ferme toutes les connexions WS ouvertes, y compris celle-ci
+
+    -   `ERROR:<code>:<message>`
+        S'il se produit une erreur lors d'un téléversement, il informe le client qu'il doit arrêter le téléversement car il arrive que la réponse http ne soit pas possible,
+        ou que le téléversement ne puisse pas être annulé, c'est une solution de contournement car il n'existe pas d'API dans le serveur web actuel pour annuler un téléversement en cours
+
+    -   `DHT: <value>C`
+        Le capteur DHT connecté à ESP comme DHT22
+
+
+### <u>mode binaire</u>
+
+Réservé
+
+-   de ESP à WebUI
+    données de flux série de ESP à WebUI
+
+-   de WEBUI à ESP  
+    [Non utilisé]

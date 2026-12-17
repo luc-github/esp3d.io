@@ -1,0 +1,33 @@
+---
+title: "Support caméra"
+description: "Configuration de la caméra"
+weight: 4
+---
+
+Vous pouvez afficher le flux de votre caméra à l'aide d'un panneau supplémentaire ou d'une page supplémentaire.
+
+### ESPCAM32
+Si votre carte est une carte ESPCAM32 et que vous avez activé le support caméra, vous pouvez le configurer comme suit:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>Remarque :</strong>
+
+  Ne réglez pas le rafraîchissement en dessous de 200 ms car cela ne sera pas traité aussi rapidement et ne fera que plusieurs tentatives avant de réussir
+
+</aside>
+Dans Dashboard, cela s'affichera:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### Caméra IP externe
+Toute caméra dotée d'une adresse IP et d'une page de flux sera prise en charge, dans ce cas vous n'avez pas besoin d'utiliser de réglage de rafraîchissement.   
+* Si votre caméra diffuse un flux mjpg (de nombreuses trames jpeg), utilisez ces réglages, en utilisant l'adresse correspondant à votre caméra.   
+par ex. :   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* Si votre caméra possède une page web pour afficher la sortie du flux, utilisez ces réglages, en utilisant l'adresse correspondant à votre caméra.   
+par ex. :   
+   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

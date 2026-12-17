@@ -1,0 +1,782 @@
+---
+description : "Description du protocole WebSocket, messages et paramètres pour ESP3D V3"
+
+title : "Web Sockets"
+---
+
+import Mermaid from '../../../../../../../components/Mermaid.astro';
+
+<Mermaid />
+
+## Sur cette page
+
+- [Différences d'implémentation : ESP-IDF vs Arduino](#différences-dimplémentation--esp-idf-vs-arduino)
+- [1. WebSocket Terminal — `/ws`, sous-protocole `webui-v3`](#1-websocket-terminal--ws-sous-protocole-webui-v3)
+- [2. WebSocket de données — `/wsdata`, sous-protocole `esp3d-v1`](#2-websocket-de-données--wsdata-sous-protocole-esp3d-v1)
+- [Types de trames](#types-de-trames)
+- [Sonde de capacités](#sondage-des-capacités)
+- [Résumé du flux de transfert](#résumé-du-flux-de-transfert)
+- [Guide d'implémentation côté serveur](#server-implementation-guide)
+- [Tests](#testing)
+- [Implémentation de référence](#implémentation-de-référence)
+
+---
+
+Il existe **deux points de terminaison WebSocket distincts**. Ils utilisent **des chemins URI et des sous-protocoles différents** ; un client **doit** utiliser la paire correcte. Négocier le mauvais sous-protocole ou le mauvais chemin signifie que la connexion est traitée par le **mauvais** service — le transfert de fichiers ne fonctionnera **pas**.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Point de terminaison</th>
+      <th>URI typique (ESP-IDF)</th>
+      <th>Sous-protocole (<code>Sec-WebSocket-Protocol</code>)</th>
+      <th>Rôle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Terminal / WebUI</strong></td>
+      <td><strong><code>/ws</code></strong></td>
+      <td><strong><code>webui-v3</code></strong></td>
+      <td><strong>BINAIRE</strong> = octets machine/série bruts (pas d'en-tête V1). <strong>TEXTE</strong> = <code>PING</code>, <code>NOTIFICATION:</code>, <code>currentID:</code>, etc.</td>
+    </tr>
+    <tr>
+      <td><strong>Données (outils externes)</strong></td>
+      <td><strong><code>/wsdata</code></strong></td>
+      <td><strong><code>esp3d-v1</code></strong></td>
+      <td>Commandes ESP + G-code en <strong>TEXTE</strong> ; <strong>BINAIRE</strong> = statut V1 et téléversement/téléchargement de fichiers (<code>SR</code>, <code>SU</code>, …).</td>
+    </tr>
+  </tbody>  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**Erreur courante :** envoyer des opcodes binaires V1 sur `/ws`. Le serveur traite le binaire comme des données de flux, et non comme des trames de transfert de fichiers — **les transferts sont impossibles sur ce socket par conception**.
+
+---
+
+## Différences d'implémentation : ESP-IDF vs Arduino
+
+Selon le framework de serveur HTTP sous-jacent, le déploiement de ces deux points de terminaison diffère :
+
+- **ESP-IDF (`httpd_ws`)** : `/ws` et `/wsdata` fonctionnent tous les deux sur le **même port HTTP** (port 80). Le serveur achemine les connexions vers le gestionnaire correct en se basant strictement sur le chemin URI demandé.
+- **Arduino (`WebSocketsServer`)** : le serveur ne peut pas multiplexer nativement les WebSockets sur le port HTTP principal 80. Au lieu de cela, ESP3D crée **deux écouteurs TCP distincts sur des ports différents**. En général, le WebSocket Terminal utilise `HTTP_PORT + 1` (par ex. 81), et le WebSocket de données utilise le port configuré dans les paramètres (`ESP_WEBSOCKET_PORT`, généralement 82). Le chemin URI (`/ws` vs `/wsdata`) est ignoré ; le client doit se connecter directement au **port** correct.
+
+---
+
+## 1. WebSocket Terminal — `/ws`, sous-protocole `webui-v3`
+
+### Mode texte
+
+Messages réservés entre la WebUI et l'ESP.  
+Format : `<label>:<message>`
+
+**ESP → WebUI :**
+
+-   `currentID:<id>`  
+    Envoyé lorsque le client se connecte. Il s'agit du dernier ID utilisé, qui devient l'ID actif.
+
+-   `activeID:<id>`  
+    Diffusé lorsqu'un nouveau client se connecte. Les clients qui n'ont pas cet ID doivent se déconnecter.  
+    Le serveur WS de l'ESP ferme toutes les connexions WS ouvertes, sauf celle-ci.
+
+-   `PING:<time left>:<time out>`  
+    **Lorsque l'authentification est activée** : réponse à un `PING:<sessionId>` émis par le client, indiquant le temps restant avant le délai d'inactivité.
+
+-   `PONG:<server_millis>`  
+    **Lorsque l'authentification est désactivée** (ou si le client envoie un `PING` nu sans sessionId) : le firmware répond avec une valeur monotone en millisecondes. Utilisé comme réponse de keepalive.
+
+-   `ERROR:<code>:<message>`  
+    Levée pendant un téléversement lorsque la réponse HTTP ne peut pas l'annuler.  
+    Il s'agit d'une solution de contournement : il n'existe aucune API dans le webserver actuel pour annuler un téléversement actif.
+
+-   `NOTIFICATION:<message>`  
+    Transmet au système de notifications (toasts) de la WebUI le message envoyé par `[ESP600]`.
+
+-   `SENSOR: <value>[<unit>] <value2>[<unit2>] …`  
+    Données de capteur (par ex. température/humidité d'un DHT22).
+
+**WebUI → ESP :**
+
+-   `PING:<sessionId>`  
+    **Lorsque l'authentification est activée** : ping de keepalive envoyant l'ID du cookie de session actuel.
+
+-   `PING:0`  
+    Keepalive optionnel **sans authentification** ; l'ESP répond `PONG:<server_millis>`.
+
+### Keepalive / battement de cœur
+
+-   Les clients doivent lire les trames TEXTE du serveur (`PONG:…`, `currentID`, lignes de flux, etc.).
+-   Sur **ESP-IDF 5.4.x**, les gestionnaires `DATA` du WebSocket peuvent voir `req->content_len == 0` alors qu'une trame TEXTE est encore en attente ; le firmware doit utiliser `httpd_ws_recv_frame()` pour la lire, sinon le `PING` du client n'est jamais traité et les battements de cœur échouent.
+
+### Mode binaire — flux machine (pas V1)
+
+**ESP → client :** les charges utiles sont des **octets bruts** provenant du flux CNC/série transmis à la WebUI. Il n'y a **aucun** en-tête applicatif — ni la structure de 4 octets `opcode + u16 length` utilisée sur `/wsdata`.
+
+**Comment la WebUI intégrée décode le binaire** (`embedded/src/index.js`) : chaque octet est converti avec `String.fromCharCode(byte)` (style ISO-8859-1). Il est mis en mémoire tampon jusqu'à `\n` (0x0A) ou `\r` (0x0D), puis vidé sous forme de ligne vers la console.
+
+**Client → ESP :** le binaire entrant sur `/ws` n'est **pas interprété** (stub). Les commandes utilisateur et le G-code sont envoyés sous forme de trames TEXTE avec la discipline de ligne `\n`/`\r`.
+
+---
+
+## 2. WebSocket de données — `/wsdata`, sous-protocole `esp3d-v1`
+
+Ce point de terminaison transporte le **protocole WebSocket ESP3D V1** : trames binaires de transfert de fichiers et de statut, plus un canal texte pour les commandes ESP.
+
+### Périmètre
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Dans le périmètre</th>
+      <th>Hors périmètre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Trames binaires : statut, téléversement, téléchargement, abandon</td>
+      <td>WebSocket Terminal (<code>webui-v3</code>)</td>
+    </tr>
+    <tr>
+      <td>Canal texte sur le même socket (commandes ESP, listages)</td>
+      <td>Téléversement HTTP / WebDAV</td>
+    </tr>
+    <tr>
+      <td>Ordonnancement, délais d'attente, sonde de capacités</td>
+      <td>Session WebSocket / authentification par cookie (futur)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### Authentification
+
+**V1 est spécifié pour le cas sans authentification WebSocket :** après la connexion, le client lit la trame TEXTE de bienvenue, puis peut envoyer des **SR** binaires ou des commandes texte sans jetons.
+
+Les versions compilées avec `ESP3D_AUTHENTICATION_FEATURE` peuvent exposer `/wsdata` sans les mêmes vérifications que HTTP, jusqu'à ce qu'une révision future documente l'établissement de la connexion. L'interopérabilité la plus simple : **ouvrir le socket → bienvenue → SR / SU / …** sans étapes supplémentaires.
+
+### Version du protocole
+
+V1 est identifié explicitement lorsque le serveur répond à un **SR** alors qu'il est inactif : voir la [sonde de capacités](#sondage-des-capacités) ci-dessous. Les révisions futures peuvent incrémenter l'octet de version ou ajouter des opcodes ; les clients doivent ignorer les opcodes inconnus s'ils n'ont besoin que d'un sous-ensemble.
+
+### Deux vérifications côté client
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Étape</th>
+      <th>Ce qu'elle valide</th>
+      <th>Signification d'un échec</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>(1) Établissement de la connexion WebSocket</strong></td>
+      <td>TCP + mise à niveau HTTP vers <code>/wsdata</code> avec <code>esp3d-v1</code> négocié</td>
+      <td>Hôte/port erroné, 404, sous-protocole rejeté — aucun canal de données</td>
+    </tr>
+    <tr>
+      <td><strong>(2) Commande de statut SR → RS</strong></td>
+      <td>Après l'ouverture du socket, envoyer un <strong>SR</strong> binaire et recevoir le <strong>RS</strong> dans le délai imparti</td>
+      <td>Point de terminaison ouvert mais aucun gestionnaire binaire V1 — <strong>ne déduisez pas V1 du seul handshake</strong></td>
+    </tr>
+  </tbody>
+   <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+  </table>
+</div>
+
+### À la connexion
+
+Le serveur envoie d'abord **une trame TEXTE** : une ligne de bienvenue (`Welcome to ESP3D-X V…`). Les clients doivent la **lire** avant de supposer que le message suivant est une réponse à une commande.
+
+### Mode texte
+
+Utilisé pour les commandes ESP et le relais de G-code (par ex. `[ESP720]` listage de la flash, `[ESP740]` listage de la SD). Utilisez **`json=yes`** pour les listages de répertoire — un seul objet JSON, plus rapide et sans ambiguïté. Les listages en texte brut se terminent par des lignes `Total:…` / `Available:…` sans `ok` final.
+
+**Fin de ligne :** le TEXTE du client est accumulé jusqu'à `\n` ou `\r`. Une trame sans fin de ligne est reçue mais n'exécute pas la commande. Les outils doivent envoyer `[ESP720]…\n`.
+
+**Chemins de flash :** `[ESP720]` prend des chemins relatifs à la racine logique de la flash ; utilisez `/` pour la racine.
+
+### Mode binaire — format de trame V1
+
+La taille des données de paquet par défaut est de **1024 octets** (`ESP3D_WS_TRANSFER_PACKET_SIZE`).
+
+Toutes les trames partagent le même en-tête :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Octet 0</th>
+      <th>Octet 1</th>
+      <th>Octets 2–3</th>
+      <th>Octet 4+</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Opcode MSB</td>
+      <td>Opcode LSB</td>
+      <td>Longueur de la charge utile (uint16_t LE)</td>
+      <td>Charge utile</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+- **Opcode** : 2 octets ASCII identifiant le type de trame (par ex. `SR`, `UP`).
+- **Longueur de la charge utile** : nombre d'octets suivant l'en-tête, uint16_t en little-endian.
+- Tous les champs entiers multi-octets de la charge utile sont en **little-endian**.
+
+**Octet de statut Start / ACK** (premier octet de **US**, **DS**, **PU**, **UE** le cas échéant) :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Octet</th>
+      <th>Hex</th>
+      <th>Signification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>ok / inactif</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>erreur</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>occupé</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>abandon</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Types de trames
+
+### Demande de statut — `SR` / `RS`
+
+**Client → ESP** (pas de charge utile) :
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client** :
+
+Réponse au **SR**. Premier octet de la charge utile = état du transfert :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Octet</th>
+      <th>Hex</th>
+      <th>Signification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>inactif / ok</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>occupé</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>erreur</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>abandon</td>
+    </tr>
+    <tr>
+      <td><code>D</code></td>
+      <td>0x44</td>
+      <td>téléchargement en cours</td>
+    </tr>
+    <tr>
+      <td><code>U</code></td>
+      <td>0x55</td>
+      <td>téléversement en cours</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**Inactif (V1) :** charge utile = `O` (0x4F) + `1` (0x01) — octet de version du protocole.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>R</td><td>S</td><td>0x02</td><td>0x00</td><td>O</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+*Note :* les anciens serveurs peuvent n'envoyer que `O` (charge utile de 1 octet, sans version).
+
+**Erreur :**
+
+Après l'octet de statut : 1 octet de code d'erreur, 1 octet de longueur de chaîne, puis la chaîne.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`E`</td><td>ERR_CODE</td><td>STR_LEN</td><td>STR...</td></tr>
+</tbody>
+</table>
+</div>
+**Téléversement en cours :**
+
+After the status byte: path size (1 byte), path, filename size (1 byte), filename,  
+total file size (uint32_t LE), processed bytes (uint32_t LE), last packet ID (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`U`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+**Téléchargement en cours :**
+
+Même mise en page que l'envoi en cours, avec l'octet de statut `D`.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`D`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Début de l'envoi — `SU` / `US`
+
+**Client → ESP :**
+
+Charge utile : taille du chemin (1 octet), chemin, taille du nom de fichier (1 octet), nom de fichier, taille totale du fichier (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK — le transfert peut commencer) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Erreur — transfert refusé) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Paquet d'envoi — `UP` / `PU`
+
+**Client → ESP :**
+
+Charge utile : ID du paquet (uint32_t LE), puis les octets de données.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (ACK) :**
+
+Succès (5 octets) : `O` + packet_id (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+Erreur (5 octets) : `E` + packet_id (uint32_t LE). Si la charge utile **UP** était trop courte pour contenir un id, id = `0xFFFFFFFF`.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>P</td><td>U</td><td>0x05</td><td>0x00</td><td>E</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+
+*Remarque :* les clients peuvent traiter **PU** de longueur 1 avec uniquement `E` comme une réponse ancienne, sans corrélation.
+
+---
+
+### Fin de l'envoi — `EU` / `UE`
+
+Envoyé par le client après le dernier paquet d'envoi.
+
+**Client → ESP** (aucune charge utile) :
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`E`</td><td>`U`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Erreur) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Début du téléchargement — `SD` / `DS`
+
+**Client → ESP :**
+
+Charge utile : taille du chemin (1 octet), chemin, taille du nom de fichier (1 octet), nom de fichier.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK — le transfert peut commencer) :**
+
+Charge utile : statut `O`, puis taille totale du fichier (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Erreur) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Paquet de téléchargement — `DP` / `PD`
+
+**ESP → Client :**
+
+Charge utile : ID du paquet (uint32_t LE), puis les octets de données.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**Client → ESP (ACK) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Fin du téléchargement — `ED` / `DE`
+
+Envoyé par l'ESP après le dernier paquet de téléchargement.
+
+**ESP → Client** (aucune charge utile) :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr>
+<td>`E`</td><td>`D`</td><td>0x00</td><td>0x00</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+**Client → ESP (ACK) :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Commande — `CM`
+
+**Client → ESP** (charge utile d'1 octet : code de commande) :
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>CMD</td></tr>
+</tbody>
+</table>
+</div>
+Codes de commande :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Hex</th>
+      <th>Signification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>Abandonner le transfert en cours</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+**Trame d'abandon :**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+## Sondage des capacités
+
+Les clients **doivent** supposer qu'il n'y a aucun support du transfert de fichiers binaire tant que la vérification **(2)** n'a pas réussi, même si **(1)** a réussi.
+
+1.  Après l'ouverture de WebSocket, consommer la **trame TEXT de bienvenue obligatoire**.
+2.  Envoyer le binaire **SR** avec une charge utile vide (en-tête seulement : `S`, `R`, longueur `0` LE).
+3.  Attendre une réponse binaire (délai d'attente recommandé : **2–5 s**).
+4.  Interprétation :
+    -   Aucun **RS** binaire avant le délai → **aucun support binaire** (mauvais endpoint/sous-protocole ou ancien firmware).
+    -   **RS** binaire avec une charge utile non vide → canal de statut binaire présent ; premier octet de la charge utile = état du transfert.
+    -   Au repos (`O`), charge utile ≥ 2 octets : octet 1 = version du protocole ; valeur `1` = V1 telle que définie ici.
+    -   Au repos (`O`), charge utile de 1 octet : serveur ancien — les clients peuvent tout de même tenter V1, mais l'octet de version explicite est préférable.
+
+---
+
+## Résumé du flux de transfert
+
+### Envoi
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SU (path, name, size)
+    ESP-->>Client: US (O)
+
+    loop Transfert de paquets
+        Client->>ESP: UP (id=N, data)
+        ESP-->>Client: PU (O, id=N)
+    end
+
+    Client->>ESP: EU
+    ESP-->>Client: UE (O)
+```
+
+### Download
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SD (path, name)
+    ESP-->>Client: DS (O, file_size)
+
+    loop Packet transfer
+        ESP-->>Client: DP (id=N, data)
+        Client->>ESP: PD (O, id=N)
+    end
+
+    ESP-->>Client: ED
+    Client->>ESP: DE (O)
+```
+
+### Abandon (à tout moment pendant le transfert)
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: CM (A)
+```
+
+---
+
+## Server implementation guide
+
+**Connection:**
+
+-   Path: `/wsdata` (distinct from `/ws`).
+-   Subprotocol: negotiate `esp3d-v1`. Reject clients offering only `webui-v3` for this URI.
+-   Send one TEXT welcome frame immediately after accept.
+
+**Minimum V1 behavior:**
+
+1.  **SR → RS** — idle: `O` + version `1` (2-byte payload). Upload/download in progress: state byte + path + filename + sizes.
+2.  **Upload sequence** — accept **SU**, **UP**, **EU**; reply **US**, **PU** (5-byte payload), **UE**.
+3.  **Download sequence** — accept **SD**; reply **DS** with file size, then **DP** / **ED**; client sends **PD** / **DE**.
+4.  **Concurrency** — one active transfer per connection; return `B` on **US**/**DS** if busy.
+5.  **Text channel** — same socket carries TEXT frames for `[ESP720]`/`[ESP740]` and G-code.
+
+**Error handling:**
+
+-   Invalid opcode: log/drop; optional TEXT error is product-specific.
+-   Payload too short: respond with `E` on the relevant ACK if the protocol defines one for that step.
+
+---
+
+## Testing
+
+```bash
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> status
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> roundtrip <file> /fs
+```
+
+Les outils de test se trouvent dans le répertoire [`tools/websocket`](https://github.com/luc-github/ESP3D/tree/3.X/tools/websocket) du dépôt ESP3D.
+
+![interface client wsterm.html](../../../../../ESP3D/version-3x/documentation/api/wsterm_html.png)
+
+*wsterm.html , test du client websocket*
+
+---
+
+## Implémentation de référence
+
+-   Serveur : `main/modules/websocket_server/esp3d_ws_data_service.cpp` / `.h`
+-   Constantes : `WS_OP_*`, `WS_STATUS_*`, `WS_BINARY_PROTOCOL_V1`
+-   Taille de paquet : `ESP3D_WS_TRANSFER_PACKET_SIZE`
+
+### Note sur le client
+
+La version **client** WebSocket du boîtier de commande vise le streaming de texte vers la CNC ; elle n'implémente **pas** le client de transfert de fichiers binaire V1. Des serveurs tiers sur la machine peuvent implémenter ce document afin que des clients PC ou téléphone effectuent le transfert de fichiers via `ws://`.

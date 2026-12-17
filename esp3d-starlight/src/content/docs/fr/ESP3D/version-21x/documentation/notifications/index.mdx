@@ -1,0 +1,23 @@
+---
+title: Notifications
+description: Services de notification ESP3D 2.1.X
+---
+La section notifications couvre les services d'alerte et les canaux de notification d'ESP3D 2.1.X.
+Vous pouvez configurer un type de notification à la fois.
+
+### Services de notification pris en charge
+
+- [Pushover](./pushover/)
+- [WhatsApp](./whatsapp/)
+- [E-mail / SMTP](./email_and_smtp/)
+- [IFTTT](./ifttt/)
+
+### Envoyer une notification
+Ajoutez simplement la commande suivante dans le script de fin de votre trancheur ou manuellement dans un fichier GCODE :  
+`[ESP600]msg pwd=<admin password>`
+
+### Utiliser les commandes de notification depuis la SD
+
+- sur Repetier : `M118 [ESP600]msg`
+- sur Marlin : `M118 P0 [ESP600]msg`
+- sur Smoothieware : `echo [ESP600]msg`

@@ -1,0 +1,53 @@
+---
+title : "[ESP140]"
+description : "Synchroniser / Définir / Obtenir l'heure actuelle"
+---
+Synchroniser / Définir / Obtenir l'heure actuelle
+
+## Entrée
+`[ESP140](SYNC) (srv1=XXXXX) (srv2=XXXXX) (srv3=XXXXX) (tzone=+HH:SS) (ntp=YES/NO) (time=YYYY-MM-DDTHH:mm:ss) NOW json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+ * srv1 / srv2 / srv3
+    * si srv1 / srv2 / srv3 sont vides, il affichera les serveurs NTP actuels
+    * si srv1 / srv2 / srv3 ne sont pas vides, il définira les serveurs NTP
+
+* tzone
+    * si tzone est vide, il affichera le fuseau horaire actuel
+    * si tzone n'est pas vide, il définira le fuseau horaire
+
+* time
+    * si time est vide, il affichera l'heure actuelle
+    * si time n'est pas vide, il définira l'heure
+
+* ntp
+    * si ntp est vide, il affichera l'état actuel du NTP
+    * si ntp n'est pas vide, il définira l'état du NTP
+
+* SYNC
+    * si SYNC, il redémarrera le service NTP pour synchroniser l'heure
+
+* NOW
+    * si NOW, il affichera l'heure actuelle au format ISO 8601 avec le fuseau horaire
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"140",
+   "status":"ok",
+   "data":"2020-01-01T00:00:00 (+08:00)"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `140`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'heure

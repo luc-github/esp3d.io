@@ -1,0 +1,100 @@
+---
+title: "Commandes en temps réel"
+description: "Description et firmwares pris en charge"
+weight: 3
+---
+
+La plupart du temps, les commandes en temps réel ne sont pas des commandes imprimables, il peut donc être difficile de les saisir dans le terminal ou de les voir dans le terminal en écho. Pour contourner ce problème, vous pouvez utiliser et voir les variables `text equivalent`.
+
+Elles s'appliquent aux cibles CNC : GRBL, grblHAL et SandTable GRBL.
+
+## grbl
+
+-   0x18 (ctrl-x) : Soft-Reset : #SOFTRESET#
+-   ? : Demande d'un rapport en temps réel #STATUSREPORT#
+-   ~ : Démarrage / reprise du cycle #CYCLESTART#
+-   ! : Arrêt de l'avance #FEEDHOLD#
+-   0x84 : Porte de sécurité #SAFETYDOOR#
+-   0x85 : Annulation du jog #JOGCANCEL#
+
+### Corrections de l'avance
+
+-   0x90 : Régler à 100 % de la vitesse programmée. #FO100#
+-   0x91 : Augmenter de 10 % #FO+10#
+-   0x92 : Diminuer de 10 % #FO-10#
+-   0x93 : Augmenter de 1 % #FO+1#
+-   0x94 : Diminuer de 1 % #FO-1#
+
+### Corrections de vitesse rapide
+
+-   0x95 : Régler à 100 % de la vitesse rapide maximale. #RO100#
+-   0x96 : Régler à 50 % de la vitesse rapide. #RO50#
+-   0x97 : Régler à 25 % de la vitesse rapide. #RO25#
+
+### Corrections de vitesse de broche 10%->200%
+
+-   0x99 : Régler à 100 % de la vitesse de broche programmée #SSO100#
+-   0x9A : Augmenter de 10 % #SSO+10#
+-   0x9B : Diminuer de 10 % #SSO-10#
+-   0x9C : Augmenter de 1 % #SSO+1#
+-   0x9D : Diminuer de 1 % #SSO-1#
+
+### Commandes à bascule
+
+-   0x9E : Basculer l'arrêt de la broche #T-SPINDLESTOP#
+-   0xA0 : Basculer le refroidissement abondant #T-FLOODCOOLANT#
+-   0xA1 : Basculer le refroidissement par brume #T-MISTCOOLANT#
+
+## grblHAL
+
+-   0x18 (ctrl-x) : Soft-Reset : #SOFTRESET#
+-   0x80 : Au lieu de ? pour demander un rapport en temps réel #STATUSREPORT#
+-   0x81 : Au lieu de ~ pour demander le démarrage du cycle #CYCLESTART#
+-   0x82 : Au lieu de ! pour demander l'arrêt de l'avance #FEEDHOLD#
+-   0x83 : Demande d'un rapport de l'état du parseur #PARSERREPORT#
+-   0x84 : Porte de sécurité #SAFETYDOOR#
+-   0x85 : Annulation du jog #JOGCANCEL#
+-   0x87 : Demande d'un rapport en temps réel complet #COMPLETEREPORT#
+-   0x88 : Basculer l'interrupteur virtuel d'arrêt optionnel #T-STOPSWITCH#
+-   0x8B : Basculer le mode MPG #MPG-ENABLE-TOGGLE#
+
+### Corrections de l'avance
+
+-   0x90 : Régler à 100 % de la vitesse programmée. #FO100#
+-   0x91 : Augmenter de 10 % #FO+10#
+-   0x92 : Diminuer de 10 % #FO-10#
+-   0x93 : Augmenter de 1 % #FO+1#
+-   0x94 : Diminuer de 1 % #FO-1#
+
+### Corrections de vitesse rapide
+
+-   0x95 : Régler à 100 % de la vitesse rapide maximale. #RO100#
+-   0x96 : Régler à 50 % de la vitesse rapide. #RO50#
+-   0x97 : Régler à 25 % de la vitesse rapide. #RO25#
+
+### Corrections de vitesse de broche 10%->200%
+
+-   0x99 : Régler à 100 % de la vitesse de broche programmée #SSO100#
+-   0x9A : Augmenter de 10 % #SSO+10#
+-   0x9B : Diminuer de 10 % #SSO-10#
+-   0x9C : Augmenter de 1 % #SSO+1#
+-   0x9D : Diminuer de 1 % #SSO-1#
+
+### Bascules et fonctions supplémentaires
+
+-   0x9E : Basculer l'arrêt de la broche #T-SPINDLESTOP#
+-   0xA0 : Basculer le refroidissement abondant #T-FLOODCOOLANT#
+-   0xA1 : Basculer le refroidissement par brume #T-MISTCOOLANT#
+-   0xA2 : Demander un rapport PID #PIDREPORT#
+-   0xA3 : Acquitter une demande de changement d'outil #TOOLCHANGE#
+-   0xA4 : Basculer l'interrupteur virtuel de sonde optionnelle connectée #T-PROBE#
+
+## Comment la WebUI les envoie
+
+-   Envoyez une commande en temps réel seule, par exemple `#JOGCANCEL#` tout seul dans le terminal ou dans une ligne de macro. La WebUI remplace la variable par son octet et l'envoie via `/command?cmd=`. ESP3D l'envoie aussitôt au contrôleur, sans fin de ligne.
+-   Un octet à partir de 0x80 est encodé en URL en UTF-8 : `0x85` voyage sous la forme `%C2%85`. ESP3D supprime le `0xC2` et le contrôleur reçoit l'octet unique `0x85`. Les versions d'ESP3D postérieures à 3.1.3 fonctionnent ainsi ; les 3.1.3 et antérieures transmettent également l'octet `0xC2`.
+-   Dans une ligne plus longue (`G0 X10 #FEEDHOLD#`), la variable fait partie de cette ligne : ESP3D ne la traite pas comme une commande en temps réel.
+
+### Mode MPG de grblHAL
+
+Lorsqu'un boîtier de commande MPG a le contrôle (`MPG:1` dans le rapport d'état), grblHAL désactive la réception sur le port ESP3D : chaque commande envoyée par la WebUI est perdue, commandes en temps réel comprises (arrêt de l'avance, réinitialisation, corrections), et rien n'est renvoyé après `MPG:0`. Seules les commandes ESP3D (`[ESP...]`) fonctionnent encore, car ESP3D les traite lui-même. La WebUI affiche un badge `MPG` dans le panneau d'état et une notification d'erreur pour chaque commande perdue ; la commande est tout de même envoyée. `0x8B` (#MPG-ENABLE-TOGGLE#) n'est lu que sur le port MPG, la WebUI ne peut donc pas activer ni désactiver le mode MPG.

@@ -1,0 +1,47 @@
+---
+title : "Carte Bigtreetech skr mini"
+description : "Aucun connecteur disponible"
+---
+Cette carte est de Bigtreetech et a connu plusieurs révisions matérielles ; toutes comportent toujours un connecteur de broches TFT, qui est l'endroit où vous pouvez prélever le TX et le RX nécessaires. Le câblage ci-dessous est réalisé avec une carte en version 1.2, mais cela s'applique également aux autres révisions ; si vous avez besoin du schéma exact de votre version de carte mère, vous pouvez consulter [le dépôt github de Bigtreetech](https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3/tree/master/hardware).
+
+![step1](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/mini_12_board.jpg)
+
+![step2](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/skr_mini_12_schematic.png)
+
+Le connecteur TFT est identifié sur la carte ; vous pouvez utiliser des connecteurs dupont pour le câblage, aucune compétence en soudure n'est nécessaire tant que votre ESP est fourni avec des connecteurs de broches déjà soudés. 
+Note : le connecteur TFT fournit du 5V DC, veillez donc à les appliquer sur la broche correcte de l'ESP. 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tension des broches de la carte</td>
+      <td>3.3v</td>
+    </tr>
+    <tr>
+      <td>Firmware de la carte</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Note de configuration de la carte</td>
+      <td>Activer le second port série dans le fichier de configuration Marlin</td>
+    </tr>
+    <tr>
+      <td>Note de configuration ESP3D</td>
+      <td>Série brute, pas de SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

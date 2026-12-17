@@ -1,0 +1,50 @@
+---
+title : "[ESP401]"
+description : "Définir les paramètres ESP3D"
+---
+Définir les paramètres ESP3D
+
+## Entrée
+`[ESP401](P=id) (T=type) (V=value) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* P
+    * P est l'identifiant ou la position dans l'EEPROM du paramètre à modifier
+
+* T
+      * T est le type du paramètre à modifier
+      * T peut être :
+        -   S : pour une chaîne de caractères
+        -   I : pour un entier
+        -   B : pour un octet
+        -   A : pour une adresse IP / un masque
+        -   F : pour un flottant (grblHAL uniquement)
+        -   M : pour un masque de bits (grblHAL uniquement)
+        -   X : pour un champ de bits exclusif (grblHAL uniquement)
+
+* V
+      * V est la valeur à définir
+      si la valeur contient une espace, ajoutez `\`` devant l'espace pour qu'elle ne soit pas considérée comme un séparateur
+      par exemple : `[ESP401]P=1 T=S V=My\ SSID json`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"401",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` identifiant de la commande demandée, devrait être `401`
+* `status` statut de la commande, devrait être `ok`
+* `data` contenu de la réponse, ici l'identifiant/la position du paramètre modifié

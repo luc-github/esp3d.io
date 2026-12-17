@@ -1,0 +1,34 @@
+---
+title: "[ESP950]"
+description: "Sortie des commandes Get / Set"
+---
+
+Sortie des commandes Get / Set, utilisée uniquement avec les cartes possédant la fonction usb-serial
+
+## Entrée
+` [ESP950]<SERIAL/USB> j json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie peut être au format JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* SERIAL/USB
+le port série à utiliser, peut être SERIAL ou USB
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"USB"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `950`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, la méthode utilisée pour communiquer avec l'imprimante /cnc, ici : `USB`

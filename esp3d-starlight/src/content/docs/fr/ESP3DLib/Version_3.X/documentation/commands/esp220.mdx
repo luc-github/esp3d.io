@@ -1,0 +1,67 @@
+---
+title: "[ESP220]"
+description: "Obtenir la définition des broches ESP3D"
+---
+
+Obtenir la définition des broches ESP3D
+
+## Entrée
+`[ESP220] json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- En format json
+```json
+{
+ "cmd": "220",
+ "status": "ok",
+ "data": [
+  {
+   "id": "SD CS",
+   "value": "13"
+  },
+  {
+   "id": "SD MOSI",
+   "value": "15"
+  },
+  {
+   "id": "SD MISO",
+   "value": "2"
+  },
+  {
+   "id": "SD SCK",
+   "value": "14"
+  },
+  {
+   "id": "SD DETECT",
+   "value": "-1"
+  },
+  {
+   "id": "SD SWITCH",
+   "value": "26"
+  }
+ ]
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `220`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici les définitions des broches
+
+ - format texte brut
+
+```text
+SD CS: 13
+SD MOSI: 15
+SD MISO: 2
+SD SCK: 14
+SD DETECT: -1
+SD SWITCH: 26
+```

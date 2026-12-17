@@ -1,0 +1,40 @@
+---
+title: "[ESP200]"
+description: "Obtenir/définir l'état de la carte SD"
+---
+
+Obtenir/définir l'état de la carte SD
+
+## Entrée
+`[ESP200] json=<YES/NO> <RELEASESD> <REFRESH> pwd=<mot de passe utilisateur/admin>`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=`<mot de passe administrateur>`
+le mot de passe administrateur si l'authentification est activée
+
+  * RELEASESD
+      * si RELEASESD est présent, il libère la carte SD
+
+  * REFRESH
+      * si REFRESH est présent, il actualise la carte SD
+      
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"200",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+Les états possibles sont : `Busy`. `"Not available`, `ok`, `No SD card`
+
+* `cmd` identifiant de la commande demandée, doit être `200`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`

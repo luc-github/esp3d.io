@@ -1,0 +1,195 @@
+---
+description : "Questions fréquentes et leurs réponses"
+title : "FAQ"
+weight : 13
+---
+### Rendre le démarrage silencieux
+
+À chaque réinitialisation, le bootloader ROM de l'ESP (étape 1) affiche un rapport 
+de diagnostic sur la console par défaut (UART0 et/ou USB Serial/JTAG). Cette sortie 
+peut perturber la communication entre l'ESP et le contrôleur connecté (imprimante 
+3D, carte CNC, etc.).
+
+La sortie varie d'une puce à l'autre mais ressemble généralement à ceci :
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+La faire taire est souvent indispensable pour une utilisation en production.
+<aside class="info-panel">
+  <p><strong>Note :</strong></p>
+La sortie du bootloader ROM est distincte de celle des journaux du **bootloader de 
+second niveau** et de l'**application**. Elles sont contrôlées via 
+`menuconfig` :
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### Sur ESP32 (classique)
+
+Les messages de la ROM peuvent être rendus silencieux simplement en reliant 
+**GPIO15 à GND** pendant la réinitialisation. GPIO15 possède un pull-up interne, 
+donc lorsqu'il est laissé flottant il passe à l'état HIGH et la ROM affiche 
+normalement. Le faire passer à l'état LOW lors de la réinitialisation rend le 
+bootloader ROM silencieux.
+
+Il s'agit d'un choix à l'exécution : retirez le pull-down et la sortie de la ROM 
+revient à la réinitialisation suivante. C'est totalement réversible.
+
+#### Sur ESP32-S2 / S3 / C3 / C6 / H2 / P4
+<aside class="warning-panel">
+  <p><strong>Attention :</strong></p>
+Contrairement à une idée reçue, **il n'existe aucune broche de strapping** sur ces 
+puces qui rende le bootloader ROM silencieux. Des broches comme GPIO46 (S2/S3), 
+GPIO8/GPIO9 (C3/C6) ou GPIO8/GPIO27 (autres) sont des broches de **sélection du 
+mode de démarrage**, et non des broches de contrôle des journaux.
+</aside>
+Sur ces cibles plus récentes, le silence du journal de la ROM est réalisé 
+**exclusivement via les eFuses**. Deux champs eFuse sont pertinents, selon 
+l'endroit où la ROM affiche :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Champ eFuse</th>
+      <th>Canal de sortie</th>
+      <th>Disponibilité</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0 (`U0TXD`)</td>
+      <td>S2, S3, C3, C6, H2, P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>Contrôleur USB Serial/JTAG</td>
+      <td>S3, C3, C6, H2, P4 (sauf S2)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` est un **champ de 2 bits** (et non un simple marche/arrêt). 
+Ses valeurs sont :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Valeur</th>
+      <th>Comportement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>Forcé activé (par défaut)</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>Contrôlé par GPIO (le niveau de la broche décide lors de la réinitialisation)</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>Contrôlé par GPIO (logique inversée)</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>Forcé désactivé (journal ROM toujours silencieux)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>Note :</strong></p>
+Les eFuses sont programmables une seule fois.** Les bits ne peuvent passer que de 
+`0` à `1`, jamais en sens inverse. Une fois que vous gravez 
+`UART_PRINT_CONTROL = 0b11` (silence forcé), le journal de la ROM est 
+**définitivement désactivé** et ne peut pas être réactivé pour le débogage. De 
+même, `DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` est irréversible.
+
+Testez attentivement votre firmware avant de graver ces fusibles.
+</aside>
+
+Les modes « contrôlé par GPIO » (`0b01` / `0b10`) vous offrent un compromis : un 
+niveau GPIO choisi lors de la réinitialisation décide si la ROM affiche, dans un 
+esprit similaire à GPIO15 sur l'ESP32 classique — mais la broche et la polarité 
+sont fixées par la valeur de l'eFuse et ne peuvent pas être modifiées ensuite.
+
+**Accès programmatique** — ESP-IDF expose une fonction utilitaire pour définir le 
+schéma depuis le firmware :
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+Les autres valeurs sont `ESP_EFUSE_ROM_LOG_ALWAYS_ON`, 
+`ESP_EFUSE_ROM_LOG_ON_GPIO_LOW` et `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`.
+
+**Depuis la ligne de commande** — `espefuse.py` peut graver les fusibles 
+directement :
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### Utiliser ESP3D
+
+ESP3D expose la commande `[ESP999]` pour graver l'eFuse approprié sans avoir 
+besoin de `espefuse.py` ni d'un firmware séparé :
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+Pris en charge sur ESP32-S2, S3, C3, C6 (et les variantes plus récentes au fur et 
+à mesure de leur ajout). **Cette action est permanente** — les mêmes règles 
+d'irréversibilité que ci-dessus s'appliquent.
+
+#### Sur ESP8266
+
+Il **n'y aucun moyen de rendre le bootloader ROM silencieux** sur ESP8266. Les 
+messages initiaux (sur GPIO1 / `U0TXD` à 74880 bauds, puis à 115200 une fois que 
+l'application démarre) sont toujours affichés et ne peuvent pas être désactivés.
+
+Solutions de contournement, selon la conception matérielle :
+- Acheminez la connexion imprimante/hôte sur une **UART différente** de UART0, afin 
+  que le bavardage de la ROM reste sur le port de débogage.
+- Redirigez la TX de UART0 vers une broche non connectée à l'hôte (ESP8266 permet 
+  de basculer U0TXD vers GPIO15).
+- Acceptez le bruit et rendez le firmware de l'hôte tolérant aux données initiales 
+  parasites.

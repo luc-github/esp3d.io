@@ -1,0 +1,37 @@
+---
+title: "[ESP110]"
+description: "Définir / afficher l'état de la radio au démarrage"
+---
+
+Définir / afficher l'état de la radio au démarrage, qui peut être BT, STA, AP, CONFIG, OFF
+
+## Input
+
+`[ESP110]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut  
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel est affiché
+  * si le mode n'est pas vide, le mode est défini : `BT`, `STA`, `AP`, `CONFIG` ou `OFF`
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"110",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `110`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode `OFF`

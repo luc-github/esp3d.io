@@ -1,0 +1,93 @@
+---
+title: "3.5' BZM-V1"
+description: "ESP32-S3 3.5' (480x320) TFT"
+---
+
+## Support ESP3D-X
+
+| | |
+|---|---|
+| Dossier de la carte | [`boards/esp32s3_bzm_tft35_gt911`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_bzm_tft35_gt911) |
+| Option CMake | `ESP32S3_BZM_TFT35_GT911` |
+| Statut | 🗓️ Planifié / pas encore testé (compile, aucune carte disponible pour les tests) |
+| Application d'usine | ✅ Application de récupération d'usine portée (variante `factory_<N>mb`) |
+| Entrées | Tactile uniquement : les boutons, le codeur et l'interrupteur du boîtier de commande sont émulés à l'écran |
+
+### Variantes de compilation
+
+| Variante | Flash | Connexion CNC | Firmware cible |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | Série | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Série | grbl |
+| `8mb_serial_marlin` | 8 MB | Série | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (socket TCP vers la CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (socket TCP vers la CNC) | grblHAL |
+
+Voir [Installation](/esp3d-x/version_2x/installation/) pour compiler et flasher une variante.
+
+## Matériel
+
+:::note
+La description matérielle ci-dessous provient de la [page ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32-s3/bzm-35-4832/) relative à cette carte. Les modifications et options matérielles mentionnées là-bas n'ont pas toutes été revérifiées avec ESP3D-X.
+:::
+
+* Basé sur ESP32-S3 + TFReader + OV2640 + TFT 3.5' (480x320) avec écran tactile capacitif
+  * [OSHWHub](https://oshwhub.com/liqijian101/esp3d-tft_spi)
+  * [TaoBao](https://item.taobao.com/item.htm?spm=a1z10.1-c-s.w4004-24142695501.10.23c7177fA2MHvK&id=744376886851)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-bzm-tft35-gt911/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-bzm-tft35-gt911/back.jpg)
+
+### Caractéristiques
+* ESP32S3
+* FLASH : 8MB
+* PSRAM : 8MB
+* Emplacement carte Micro-SD (SPI)
+* Écran TFT 480x320 de 3,5 pouces - ST7796U (SPI - RGB565)
+* Panneau tactile capacitif - GT911 (i2C - 0x5D)
+* Caméra : OV2640 
+* Alimentation : 5V / 500A
+* Dimensions : 98.5mm x 56.3mm
+* Connecteur H1 (4 broches) : +5v, Gnd, Rx, Tx
+
+## Broches 
+Broche | Utilisation 
+----|-----
+GPIO 0 | NA  
+GPIO 1 | CTP_INT 
+GPIO 2 | CTP_SCL  
+GPIO 3 | OV_D7
+GPIO 4 | OV_D1 
+GPIO 5 | OV_D2
+GPIO 6 | OV_D3
+GPIO 7 | OV_D0 
+GPIO 8 | OV_XCLK 
+GPIO 9 | OV_VSYNC
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_CLK
+GPIO 13 | SD_MISO
+GPIO 14 | OV_RESET
+GPIO 15 | OV_D4
+GPIO 16 | OV_PCLK
+GPIO 17 | OV_D5
+GPIO 18 | OV_D6
+GPIO 19 | ESP_USB_DM
+GPIO 20 | ESP_USB_DP
+GPIO 21 | OV_SCL
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | LCD_MOSI 
+GPIO 39 | LCD_CLK
+GPIO 40 | LCD_DC
+GPIO 41 | LCD_CS
+GPIO 42 | CTP_SDA
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_RST / CTP_RST
+GPIO 46 | OV_HREF
+GPIO 47 | OV_SDA
+GPIO 48 | LCD_BL

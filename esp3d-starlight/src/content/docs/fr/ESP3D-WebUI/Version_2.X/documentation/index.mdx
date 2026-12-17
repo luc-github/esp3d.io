@@ -1,0 +1,92 @@
+---
+title: "Documentation"
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## Compatibilité des navigateurs pour ESP3D 2.1.X
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>OS</th>
+      <th>Navigateur</th>
+      <th>Support</th>
+      <th>Commentaire</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Win7/Win10</td>
+      <td>IE 11</td>
+      <td>Limité</td>
+      <td>Le tableau de bord n'a qu'une colonne car le support de la disposition en grille est absent</td>
+      <td>Défini comme limitation</td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Safari 5.1.7 2012</td>
+      <td>Faible</td>
+      <td>Le tableau de bord n'a qu'une colonne car le support de la disposition en grille est absent / support SVG médiocre, donc pas d'interface Jog</td>
+      <td>Défini comme limitation</td>
+    </tr>
+    <tr>
+      <td>Win10</td>
+      <td>Edge</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7 /Win10</td>
+      <td>Chrome</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Opera</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Firefox</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Android</td>
+      <td>Chrome</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>OSX</td>
+      <td>Safari 11.1.2 2018</td>
+      <td>Ok</td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+La section de documentation vous aidera sur :
+
+<AutoSubpagesList directory="ESP3D-WebUI/Version_2.X/documentation" maxDepth={3} />

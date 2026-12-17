@@ -1,0 +1,570 @@
+---
+description: "Syntaxe et paramètres"
+title: "Commandes ESP3D"
+weight: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## Conventions
+
+1. Ajoutez un espace pour séparer les paramètres
+2. Si un paramètre contient un espace, ajoutez `\` avant l'espace afin qu'il ne soit pas traité comme un séparateur
+3. `json`, `json=YES`, `json=TRUE`, `json=1` basculent la sortie au format JSON
+
+Par défaut, la sortie est en texte brut. Pour obtenir une sortie au format JSON, ajoutez `json` ou `json=yes` après les paramètres principaux.
+
+```json
+{
+    cmd:"(command id)",
+    status:"(ok/error)",
+    data:"(response)"
+}
+```
+
+<Aside type="note">
+  Utilisez `[ESP0]` pour obtenir la liste complète des commandes, ou `[ESP0](number)` pour une commande spécifique.
+</Aside>
+
+## Commandes en temps réel (Grbl / grblHAL)
+
+Lorsque le firmware cible est `grbl` ou `grblhal` (voir [`[ESP400]`](/esp3d/version-3x/documentation/commands/esp400/) targetfw), certains caractères sont des commandes en temps réel : ESP3D les envoie immédiatement au contrôleur, sans attendre de fin de ligne : `?`, `!`, `~`, `0x18` (Ctrl-X) et les octets `0x80` à `0xA4`.
+
+- Depuis un client de flux (telnet, WebSocket, Bluetooth, USB CDC, pont série), un caractère en temps réel n'est pris comme tel qu'au début d'une ligne. À l'intérieur d'une ligne (une commande ESP, un mot de passe, du texte), il s'agit de données ordinaires.
+- Un navigateur envoie un octet `0x80`-`0xA4` en UTF-8, sous la forme `0xC2` suivi de l'octet. ESP3D accepte cette paire comme commande en temps réel uniquement lorsqu'elle est envoyée seule.
+- Avec HTTP `/command?cmd=...`, la commande est en temps réel uniquement si `cmd` est exactement un caractère en temps réel, ou `0xC2` suivi d'un octet `0x80`-`0xA4`. Toute autre valeur reçoit une fin de ligne et est envoyée comme une commande normale.
+
+Avec d'autres cibles, ces caractères ne sont pas traités spécialement.
+
+---
+
+## WiFi & Réseau
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp100/">ESP100</a></td>
+      <td>Définir / Afficher le SSID de la station</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp101/">ESP101</a></td>
+      <td>Définir le mot de passe de la station</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp102/">ESP102</a></td>
+      <td>Définir / Afficher le mode IP de la station</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp103/">ESP103</a></td>
+      <td>Définir / Afficher l'adresse IP de la station</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp104/">ESP104</a></td>
+      <td>Définir l'état du mode de secours de la station au démarrage</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp105/">ESP105</a></td>
+      <td>Définir / Afficher le SSID du point d'accès</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp106/">ESP106</a></td>
+      <td>Définir le mot de passe du point d'accès</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp107/">ESP107</a></td>
+      <td>Définir / Afficher la valeur IP du point d'accès</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp108/">ESP108</a></td>
+      <td>Définir / Afficher la valeur du canal du point d'accès</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp109/">ESP109</a></td>
+      <td>Définir / Afficher la reconnexion de la station depuis le mode secours de configuration</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp110/">ESP110</a></td>
+      <td>Définir / Afficher l'état de la radio au démarrage</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp111/">ESP111</a></td>
+      <td>Afficher l'IP actuelle</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp112/">ESP112</a></td>
+      <td>Définir / Afficher le nom d'hôte</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp114/">ESP114</a></td>
+      <td>Obtenir / Définir l'état de la radio au démarrage</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp115/">ESP115</a></td>
+      <td>Obtenir / Définir l'état immédiat du réseau</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp116/">ESP116</a></td>
+      <td>Définir / Afficher le mode IP de la station Ethernet</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp117/">ESP117</a></td>
+      <td>Définir / Afficher l'adresse IP de la station Ethernet</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp118/">ESP118</a></td>
+      <td>Définir l'état du mode de secours de la station Ethernet au démarrage</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Services
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp120/">ESP120</a></td>
+      <td>Obtenir / Définir l'état HTTP</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp121/">ESP121</a></td>
+      <td>Obtenir / Définir le port HTTP</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp130/">ESP130</a></td>
+      <td>Obtenir / Définir l'état Telnet</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp131/">ESP131</a></td>
+      <td>Obtenir / Définir le port Telnet</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp140/">ESP140</a></td>
+      <td>Synchroniser / Définir / Obtenir l'heure actuelle</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp150/">ESP150</a></td>
+      <td>Obtenir / Définir le délai de démarrage en ms / démarrage détaillé</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp160/">ESP160</a></td>
+      <td>Obtenir / Définir l'état WebSocket</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp161/">ESP161</a></td>
+      <td>Obtenir / Définir le port WebSocket</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp170/">ESP170</a></td>
+      <td>Obtenir / Définir les commandes / valeurs de la caméra</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp171/">ESP171</a></td>
+      <td>Enregistrer une image dans le chemin et le nom de fichier cibles</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp180/">ESP180</a></td>
+      <td>Obtenir / Définir l'état FTP</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp181/">ESP181</a></td>
+      <td>Obtenir / Définir les ports FTP</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp190/">ESP190</a></td>
+      <td>Obtenir / Définir l'état WebDAV</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp191/">ESP191</a></td>
+      <td>Obtenir / Définir le port WebDAV</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Matériel & Périphérique
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp200/">ESP200</a></td>
+      <td>Obtenir / Définir l'état SD</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp201/">ESP201</a></td>
+      <td>Obtenir / Définir la valeur d'une broche</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp202/">ESP202</a></td>
+      <td>Obtenir / Définir le facteur de vitesse de la carte SD</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp210/">ESP210</a></td>
+      <td>Obtenir / Définir la valeur / le type de capteur</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp212/">ESP212</a></td>
+      <td>Sortie vers l'état de l'écran ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp214/">ESP214</a></td>
+      <td>Sortie vers l'état de l'écran ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp215/">ESP215</a></td>
+      <td>Lancer un calibrage tactile</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp220/">ESP220</a></td>
+      <td>Obtenir la définition des broches ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp250/">ESP250</a></td>
+      <td>Jouer un son</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp290/">ESP290</a></td>
+      <td>Commande de délai / pause</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Scripting
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp300/">ESP300</a></td>
+      <td>Exécuter un fichier script Lua local sur /FS ou /SD</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp301/">ESP301</a></td>
+      <td>Interroger et contrôler le script ESP300</td>
+    </tr>
+  </tbody>  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Paramètres système
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp400/">ESP400</a></td>
+      <td>Obtenir tous les paramètres ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp401/">ESP401</a></td>
+      <td>Définir les paramètres ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp402/">ESP402</a></td>
+      <td>Obtenir / Définir la vérification de mise à jour SD au démarrage</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp410/">ESP410</a></td>
+      <td>Lister tous les points d'accès détectés autour</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp420/">ESP420</a></td>
+      <td>Obtenir l'état actuel d'ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp444/">ESP444</a></td>
+      <td>Définir l'état d'ESP3D</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp450/">ESP450</a></td>
+      <td>Lister les modules / périphériques ESP3D disponibles</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Authentification
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp500/">ESP500</a></td>
+      <td>Obtenir l'état de l'authentification</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp510/">ESP510</a></td>
+      <td>Définir / Obtenir le délai de session</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp550/">ESP550</a></td>
+      <td>Définir / Changer le mot de passe administrateur</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp555/">ESP555</a></td>
+      <td>Définir / Changer le mot de passe utilisateur</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Notifications
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp600/">ESP600</a></td>
+      <td>Envoyer une notification</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp610/">ESP610</a></td>
+      <td>Définir / Obtenir les paramètres de notification</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp620/">ESP620</a></td>
+      <td>Envoyer une notification à l'aide d'une URL encodée</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Système de fichiers
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp700/">ESP700</a></td>
+      <td>Traiter un fichier local sur /FS ou /SD</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp701/">ESP701</a></td>
+      <td>Interroger et contrôler le flux ESP700</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp710/">ESP710</a></td>
+      <td>Formater le système de fichiers ESP</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp715/">ESP715</a></td>
+      <td>Formater la carte SD</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp720/">ESP720</a></td>
+      <td>Lister les fichiers sur /FS ou le répertoire défini</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp730/">ESP730</a></td>
+      <td>Actions sur le système de fichiers ESP : rmdir / remove / mkdir / exists / create</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp740/">ESP740</a></td>
+      <td>Lister les fichiers sur /SD ou le répertoire défini</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp750/">ESP750</a></td>
+      <td>Actions sur la carte SD : rmdir / remove / mkdir / exists / create</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp780/">ESP780</a></td>
+      <td>Lister le système de fichiers global</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp790/">ESP790</a></td>
+      <td>Actions sur le système de fichiers global : rmdir / remove / mkdir / exists / create</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Firmware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp800/">ESP800</a></td>
+      <td>Obtenir les capacités du firmware ESP3D</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+---
+
+## Communication
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp900/">ESP900</a></td>
+      <td>Obtenir / définir l'état de la communication série principale</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp901/">ESP901</a></td>
+      <td>Définir la vitesse série pour la communication série principale</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp902/">ESP902</a></td>
+      <td>Définir la vitesse série USB</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp910/">ESP910</a></td>
+      <td>Obtenir / définir l'état du buzzer</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp930/">ESP930</a></td>
+      <td>Obtenir / définir l'état du pont série</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp931/">ESP931</a></td>
+      <td>Obtenir / définir la vitesse du pont série</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp935/">ESP935</a></td>
+      <td>Définir / afficher l'état du client USB CDC natif</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp950/">ESP950</a></td>
+      <td>Obtenir / définir la sortie par défaut</td>
+    </tr>
+    <tr>
+      <td><a href="/esp3d/version-3x/documentation/commands/esp999/">ESP999</a></td>
+      <td>Définir le démarrage silencieux</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

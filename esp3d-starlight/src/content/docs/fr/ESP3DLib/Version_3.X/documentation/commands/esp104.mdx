@@ -1,0 +1,35 @@
+---
+title: "[ESP104]"
+description: "Définir l'état du mode de secours de la station au démarrage"
+---
+
+Définir l'état du mode de secours de la station au démarrage, qui peut être BT, WIFI-SETUP ou OFF
+
+## Entrée
+`[ESP104](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel est affiché
+  * si le mode n'est pas vide, le mode est défini : `BT`, `WIFI-SETUP` ou `OFF`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` identifiant de la commande demandée, doit être `104`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode

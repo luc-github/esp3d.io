@@ -1,0 +1,52 @@
+---
+title : "[ESP117]"
+description : "Définir / Afficher l'adresse IP de la station Ethernet"
+---
+Définir / Afficher l'adresse IP de la station Ethernet
+
+## Entrée
+`[ESP117]IP=(IP) MSK=(IP) GW=(IP) DNS=(IP) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* IP
+  * si IP est vide, cela affichera l'IP définie
+  * si IP n'est pas vide, cela définira l'IP
+
+* MSK
+    * si MSK est vide, cela affichera le masque réseau défini
+    * si MSK n'est pas vide, cela définira le masque réseau
+
+* GW
+    * si GW est vide, cela affichera la passerelle définie
+    * si GW n'est pas vide, cela définira la passerelle
+
+* DNS
+    * si DNS est vide, cela affichera le DNS défini
+    * si DNS n'est pas vide, cela définira le DNS
+
+## Sortie
+
+- Au format json
+
+```json
+{
+ "cmd": "117",
+ "status": "ok",
+ "data": {
+  "ip": "192.168.0.1",
+  "gw": "192.168.0.1",
+  "msk": "255.255.255.0",
+  "dns": "192.168.0.1"
+ }
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `117`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'IP, GW, MSK et DNS

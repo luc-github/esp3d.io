@@ -1,0 +1,36 @@
+---
+title : "[ESP104]"
+description : "Définit l'état du mode de secours de la station au démarrage"
+---
+Définit l'état du mode de secours de la station au démarrage, qui peut être BT, WIFI-SETUP,  OFF
+
+Avec `WIFI-SETUP`, ESP3D peut retrouver le réseau de la station lorsqu'il est de nouveau disponible, voir [[ESP109]](../esp109/).
+
+## Entrée
+`[ESP104](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie   
+peut être JSON ou texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel est affiché
+  * si le mode n'est pas vide, le mode est défini : `BT`, `WIFI-SETUP` ou `OFF`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` Identifiant de la commande demandée, doit être `104`
+* `status` État de la commande, doit être `ok`
+* `data` Contenu de la réponse, ici le mode

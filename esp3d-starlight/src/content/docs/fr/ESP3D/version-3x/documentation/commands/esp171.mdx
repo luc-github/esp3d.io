@@ -1,0 +1,37 @@
+---
+title : "[ESP171]"
+description : "Enregistrer l'image dans le chemin et le nom de fichier cibles"
+---
+Enregistrer l'image dans le chemin et le nom de fichier cibles (chemin cible par défaut = date du jour, nom par défaut = timestamp.jpg)
+
+## Entrée
+`[ESP171](json=no) path=(target path) filename=(target filename) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* path
+  * si path n'est pas vide, il définit le chemin
+
+* filename
+  * si filename n'est pas vide, il définit le nom de fichier
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"171",
+   "status":"ok",
+   "data":"Snapshot taken"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `171`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `Snapshot taken`

@@ -1,0 +1,36 @@
+---
+title: "[ESP402]"
+description: "Obtenir/définir la vérification de l'updater SD au démarrage"
+---
+
+ Obtenir/définir la vérification de l'updater SD au démarrage
+
+## Input
+`[ESP402]<state> json=<no> pwd=<admin password>`   
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* state
+  * si state est vide, l'état actuel est affiché
+  * si state n'est pas vide, il définit l'état  ON, OFF
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"402",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `402`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'état

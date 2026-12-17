@@ -1,0 +1,51 @@
+---
+description : "Description de la fonctionnalité de mise à jour"
+title : "Support de mise à jour"
+weight : 5
+---
+
+import updateIniText from '../../../../../ESP3D/version-3x/documentation/update/esp3dcnf.ini?raw';
+
+Vous pouvez mettre à jour ESP3D en utilisant la page de maintenance, l'interface web, la carte SD et le processus OTA.
+
+### Page de maintenance
+Vous pouvez mettre à jour/gérer le contenu du système de fichiers flash et mettre à jour le firmware.
+
+Cette page est automatiquement disponible si aucun fichier index.html / index.html.gz n'est présent sur le système de fichiers flash.
+Une autre façon d'y accéder consiste à ajouter le paramètre `?forcefallback=yes` à votre adresse IP dans le navigateur.  
+![image](/img/documentation/update/embedded.png)
+
+### Interface web
+
+Vous devez avoir la fonctionnalité webupdate activée.
+
+Vous pouvez mettre à jour/gérer le contenu du système de fichiers flash et mettre à jour le firmware.  
+![image](/img/documentation/update/webui-update.png)
+
+### Carte SD  
+Vous devez avoir la carte SD activée et la fonctionnalité de mise à jour par carte SD activée dans `configuration.h`.
+
+#### Paramètres
+Vous pouvez mettre à jour tous les paramètres d'ESP3D au démarrage de la carte à l'aide d'un fichier ini nommé `esp3dcnf.ini` à la racine de la carte SD.
+
+<pre><code className="language-ini">{updateIniText}</code></pre>
+
+Une fois la mise à jour terminée, tous les mots de passe définis dans le fichier seront remplacés par `********`.
+
+#### Firmware
+Vous pouvez mettre à jour le firmware d'ESP3D au démarrage de la carte à l'aide d'un fichier image binaire du firmware `esp3dfw.bin` à la racine de la carte SD.
+Si la mise à jour réussit, le fichier sera renommé en `esp3dfw.ok` ; si `esp3dfw.ok` existe déjà, il sera d'abord renommé à l'aide d'un index.
+Si la mise à jour échoue, le fichier est renommé en `esp3dfw.bad` afin d'éviter de tenter une mise à jour à chaque démarrage.
+
+#### Système de fichiers flash
+Vous pouvez mettre à jour le système de fichiers flash d'ESP3D au démarrage de la carte à l'aide d'un fichier image binaire du système de fichiers `esp3dfs.bin` à la racine de la carte SD.
+Si la mise à jour réussit, le fichier sera renommé en `esp3dfs.ok` ; si `esp3dfs.ok` existe déjà, il sera d'abord renommé à l'aide d'un index.
+Si la mise à jour échoue, le fichier est renommé en `esp3dfs.bad` afin d'éviter de tenter une mise à jour à chaque démarrage.
+
+### OTA (Arduino IDE / PlatformIO)
+Cette fonctionnalité doit être activée dans `configuration.h`
+
+#### [Arduino IDE esp8266](https://arduino-esp8266.readthedocs.io/en/latest/ota_updates/readme.html#arduino-ide) 
+#### [Arduino IDE esp32](https://docs.arduino.cc/arduino-cloud/features/ota-getting-started)
+#### [PlatformIO esp8266](https://docs.platformio.org/en/latest/platforms/espressif8266.html#over-the-air-ota-update)
+#### [PlatformIO esp32](https://docs.platformio.org/en/latest/platforms/espressif32.html#over-the-air-ota-update)

@@ -1,0 +1,36 @@
+---
+title: "[ESP444]"
+description: "Définir l'état d'ESP3D"
+---
+
+Définir l'état d'ESP3D
+
+## Entrée
+`[ESP444]<state> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie
+peut être au format JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* state
+  * RESET pour réinitialiser tous les paramètres à leurs valeurs par défaut
+  * RESTART pour redémarrer ESP3D
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"444",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `444`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`

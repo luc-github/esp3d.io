@@ -1,0 +1,36 @@
+---
+title: "[ESP190]"
+description: "Obtenir/Définir l'état WebDav"
+---
+
+Définir l'état WebDav qui peut être ON, OFF, CLOSE
+
+## Entrée
+`[ESP190](state) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+ * state
+    * si l'état est vide, l'état actuel sera affiché
+    * si l'état n'est pas vide, il définira l'état ON, OFF, CLOSE
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"190",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `190`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'état

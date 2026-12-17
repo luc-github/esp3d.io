@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "Obtenir/définir la sortie par défaut"
+---
+Obtenir/définir la sortie par défaut, qui peut être USB ou série. Uniquement sur les cartes ESP32 S2-S3.
+
+## Input
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `950`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode de sortie actuel
+
+ - Au format texte brut
+
+```Text
+SERIAL
+```
+
+Le système doit être redémarré pour appliquer le changement.

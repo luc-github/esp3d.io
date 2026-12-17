@@ -1,0 +1,39 @@
+---
+title : "[ESP210]"
+description : "Obtenir/Définir la valeur du capteur / type"
+---
+Obtenir la valeur du capteur / type / Définir le type du capteur
+
+## Entrée
+`[ESP210]<type=NONE/xxx> <interval=XXX in millisec> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie
+peut être au format JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+  * type
+      * si type est vide, la commande affiche le type actuel
+      * si type n'est pas vide, la commande définit le type
+
+  * interval
+      * si interval est vide, la commande affiche l'intervalle actuel
+      * si interval n'est pas vide, la commande définit l'intervalle
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"210",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `210`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`

@@ -1,0 +1,300 @@
+---
+title: "Portage"
+description: "Comment ajouter une nouvelle carte ou une nouvelle variante de build à ESP3D-X"
+---
+
+:::note
+Cette page est une copie de [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) dans le dépôt ESP3D-X. Les chemins sont relatifs à la racine du dépôt. Pour compiler et flasher le résultat, voir [Installation](/esp3d-x/version_2x/installation/#compiler-depuis-les-sources).
+:::
+
+Ce document explique comment ajouter une nouvelle carte et comment ajouter des variantes de build pour une carte existante.
+
+## Aperçu du système de build
+
+- `tools/build_scripts/build_mgr.py` est le lanceur central (interactif lorsqu'il est exécuté sans argument, voir `docs/guides/tools.md`).
+- Il détecte les variantes en lisant `VARIANTS` et `FACTORY_VARIANTS` dans le fichier `build_scripts/variants.py` de chaque carte. Une carte n'est répertoriée que si son dossier `build_scripts/` contient à la fois `variants.py` et `build_one.py`.
+- Chaque carte fournit trois scripts fixes : `variants.py` (définitions des variantes), `common.py` (utilitaires partagés) et `build_one.py` (point d'entrée générique).
+- Aucun script wrapper par variante n'est nécessaire. Ajouter une variante consiste à ajouter une entrée dans `variants.py`.
+- `tools/build_scripts/validate_build_scripts.py` vérifie la cohérence des options entre `CMakeLists.txt` et les variantes des cartes.
+
+## Ajouter une nouvelle carte
+
+0. Déclarez la carte dans le `CMakeLists.txt` racine.
+   - Ajoutez `OPTION(<BOARD_OPTION> "<short description>" OFF)` dans le bloc *Select one targeted hardware*.
+   - Ajoutez `<BOARD_OPTION>` à `PLATFORMS_LIST` (`cmake/sanity_check.cmake` exige qu'exactement une plateforme soit sélectionnée dans cette liste).
+   - `cmake/targets.cmake` inclut tous les fichiers `boards/*/board_config.cmake`, aucun autre enregistrement n'est donc nécessaire.
+
+1. Créez `boards/<board>/board_config.cmake`.
+   - Entourez l'ensemble de son contenu par `if (<BOARD_OPTION>)` … `endif()`.
+   - Définissez `TFT_TARGET` pour la carte.
+   - Définissez les capacités matérielles toujours présentes sur cette carte.
+   - Utilisez `set(<OPTION> "ON" CACHE BOOL "..." FORCE)` pour les capacités de la carte.
+   - Ajoutez les composants spécifiques à la carte, les valeurs par défaut du SDKCONFIG ou d'autres paramètres propres à la cible.
+
+2. Créez un répertoire `build_scripts/` spécifique à la carte.
+   - `boards/<board>/build_scripts/`
+
+3. Créez un fichier `variants.py` pour la carte.
+   - Définissez `ROOT_CMAKE_OPTIONS` si cette carte utilise la table d'options racine partagée.
+   - Utilisez une stratégie `DEFAULT_OFF_CMAKE_ARGS` afin que chaque variante n'active que les options dont elle a besoin.
+   - Gardez des définitions de variantes courtes et lisibles.
+
+4. Créez `build_one.py` — un point d'entrée générique unique pour toutes les variantes.
+   - Il lit le nom de la variante depuis `sys.argv[1]` et le recherche dans `VARIANTS` et `FACTORY_VARIANTS`.
+   - Copiez le modèle depuis le `build_one.py` d'une carte existante.
+   - Aucun fichier de script par variante n'est nécessaire.
+
+5. Si la carte possède un projet d'usine, ajoutez une configuration de build `Factory/` si nécessaire.
+
+6. Facultatif — si la carte a besoin de son propre logo de démarrage, de ses icônes, polices ou couleurs de thème,
+   créez `boards/<board>/resources/` en reproduisant l'arborescence de `resources/`.
+   Les remplacements sont automatiquement limités à la résolution de la carte et au firmware cible.
+   Voir *Board-level overrides* dans `docs/ui_resources/development.md`.
+   Ignorez cette étape (et ne créez pas de dossier vide) si les ressources partagées conviennent.
+
+7. Validez la nouvelle carte.
+   - Exécutez `python tools/build_scripts/validate_build_scripts.py`
+   - Exécutez `python tools/build_scripts/build_mgr.py --list`
+   - Compilez au moins une variante pour confirmer l'intégration de la carte (`python tools/build_scripts/build_mgr.py --build_board <board>`).
+
+## Ajouter une nouvelle variante pour une carte existante
+
+1. Modifiez `boards/<board>/build_scripts/variants.py`.
+   - Ajoutez une nouvelle entrée sous `VARIANTS`.
+   - Utilisez `make_variant_args(...)` afin que la variante ne spécifie que les drapeaux qui doivent être activés.
+   - Ne répétez pas tous les drapeaux `OFF` par défaut dans chaque variante.
+
+2. Si vous introduisez une nouvelle option CMake de niveau racine :
+   - Ajoutez l'option à `CMakeLists.txt`.
+   - Ajoutez l'option à `ROOT_CMAKE_OPTIONS` dans le fichier `variants.py` de la carte.
+   - Mettez à jour `README.md` si l'option doit être documentée.
+
+3. Validez la modification.
+   - `python tools/build_scripts/validate_build_scripts.py`
+   - `python tools/build_scripts/build_mgr.py --list`
+   - `python tools/build_scripts/build_mgr.py --build_variant <board>/<new_variant>` (le préfixe `<board>/` est requis lorsque le nom de variante existe sur plusieurs cartes)
+
+## Nouvelle carte ou nouvelle option de fonctionnalité
+
+- Les capacités de la carte se déclarent dans `boards/<board>/board_config.cmake`.
+- Les options de fonctionnalité se déclarent dans `CMakeLists.txt` et sont gérées par les définitions de variantes.
+
+## Validation rapide
+
+- `python tools/build_scripts/validate_build_scripts.py` vérifie les deux points suivants :
+  - la table `ROOT_CMAKE_OPTIONS` correspond à `CMakeLists.txt`
+  - les scripts de build n'utilisent que des options prises en charge.
+
+- `python tools/build_scripts/build_mgr.py --list` affiche toutes les cibles de build disponibles.
+
+---
+
+## Capacités matérielles
+
+> Voir aussi : [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) pour la matrice capacité × SKU, et
+> [pibot-cnc-pendant-hardware-documentation.md](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+> pour le pinout et le schéma de la carte de référence PiBot V1.
+
+### Capacité de carte ou option de fonctionnalité
+
+| Type | Où déclaré | Mécanisme |
+|------|---------------|-----------|
+| **Capacité matérielle** | `boards/<board>/board_config.cmake` | `set(FLAG "ON" CACHE BOOL "..." FORCE)` — ne peut pas être remplacée par l'utilisateur |
+| **Option de fonctionnalité logicielle** | `CMakeLists.txt` `OPTION(...)` | Sélectionnable par l'utilisateur pour chaque variante de build |
+
+Les capacités reflètent **ce qui est physiquement présent** sur la carte (un buzzer est soudé ou il ne l'est pas). Les options de fonctionnalité reflètent **ce que l'utilisateur souhaite activer** pour un build donné (par ex. WiFi ou BT).
+
+### Modèle à cinq fichiers pour le matériel
+
+Chaque périphérique matériel suit le même contrat à cinq fichiers :
+
+| Fichier | Rôle |
+|------|------|
+| `boards/<board>/board_config.cmake` | Déclare le drapeau de capacité avec `FORCE` |
+| `boards/<board>/components/bsp/board_config.h` | `#define`s de broches / bus / paramètres |
+| `boards/<board>/components/bsp/<hw>_def.h` | Structure de configuration statique initialisée à partir des `define`s ci-dessus |
+| `boards/<board>/components/bsp/board_init.c` | Appelle `<hw>_configure(&cfg)` protégé par `#if ESP3D_<HW>_FEATURE` |
+| `boards/<board>/components/bsp/CMakeLists.txt` | Ajoute le composant de pilote à `REQUIRES` lorsque le drapeau est défini |
+
+`cmake/features.cmake` convertit le drapeau CMake en un `define` `ESP3D_<HW>_FEATURE=1` au moment de la compilation.
+
+---
+
+### Catalogue matériel
+
+Le tableau ci-dessous liste toutes les capacités matérielles actuellement prises en charge par le firmware.
+
+| Périphérique | Drapeau CMake | Chemin du pilote | `_def.h` requis | Remarques |
+|------------|-----------|-------------|-------------------|-------|
+| Écran TFT | `TFT_UI_SERVICE` | Pilote d'affichage BSP | — | Toujours associé à un écran tactile |
+| Contrôleur tactile | `TFT_TOUCH_SERVICE` | Pilote tactile BSP | — | Partage le bus I2C |
+| Rétroéclairage PWM | `TFT_BRIGHTNESS_CONTROL` | Pilote de rétroéclairage BSP | — | Défini dans le bloc `TFT_UI_SERVICE` |
+| Carte SD | `SD_CARD_SERVICE` | Pilote SD BSP | — | SPI ou SDIO (`SD_INTERFACE_TYPE`) |
+| Buzzer | `BUZZER_SERVICE` | `hardware/common/drivers/buzzer/` | `buzzer_def.h` | PWM via LEDC |
+| Boutons-poussoirs | `HARDWARE_BUTTONS` | Pilote de boutons BSP | — | Anti-rebond dans `board_config.h` |
+| Encodeur rotatif | `HARDWARE_ENCODER` | Pilote d'encodeur BSP | — | Périphérique PCNT |
+| Commutateur de position | `HARDWARE_SWITCH` | Pilote de commutateur BSP | — | GPIO multi-positions |
+| Potentiomètre | `HARDWARE_POTENTIOMETER` | Pilote analogique BSP | — | ADC oneshot |
+| DHT11 / DHT22 | `SENSOR_SERVICE` + `SENSOR_DHT` | `hardware/common/drivers/sensor_dht/` | `sensor_dht_def.h` | 1-wire en bit-bang ; nécessite une résistance de pull-up externe de 4,7 kΩ |
+| BMP280 / BME280 | `SENSOR_SERVICE` + `SENSOR_BMP280` | `hardware/common/drivers/sensor_bmp280/` | `sensor_bmp280_def.h` | I2C ; peut partager le bus tactile |
+| Capteur analogique | `SENSOR_SERVICE` + `SENSOR_ANALOG` | `hardware/common/drivers/sensor_analog/` | `sensor_analog_def.h` | ADC oneshot ; fonction de conversion dans `customizations/sensor_analog/` |
+| Caméra | *(pas encore portée)* | Pilote caméra ESP-IDF | — | Nécessite une PSRAM ; absente du PiBot V1 |
+
+Un seul **type de capteur** peut être actif par build (`cmake/sanity_check.cmake` l'impose).
+
+---
+
+### Ajouter un capteur à une nouvelle carte
+
+Les trois pilotes de capteurs (`sensor_dht`, `sensor_bmp280`, `sensor_analog`) se trouvent dans
+`hardware/common/drivers/` et sont indépendants de la carte. Pour les raccorder à une nouvelle carte :
+
+#### Étape 1 — Déclarer la capacité dans `board_config.cmake`
+
+```cmake
+# Exactly one of the three lines below:
+set(SENSOR_SERVICE "ON" CACHE BOOL "Sensor available on this board" FORCE)
+set(SENSOR_DHT     "ON" CACHE BOOL "DHT11/DHT22 sensor"            FORCE)
+# set(SENSOR_BMP280  "ON" ...)
+# set(SENSOR_ANALOG  "ON" ...)
+```
+
+#### Étape 2 — Ajouter les `define`s de broches/bus dans `board_config.h`
+
+**DHT11 / DHT22**
+```c
+#define SENSOR_DHT_DATA_PIN   GPIO_NUM_4    // any free GPIO; needs 4.7 kΩ pull-up to 3.3 V
+#define SENSOR_DHT_TYPE       SENSOR_DHT22  // SENSOR_DHT11 or SENSOR_DHT22
+```
+
+**BMP280 / BME280**
+```c
+#define SENSOR_BMP280_I2C_PORT  I2C_NUM_1  // can share touch bus if speed matches
+#define SENSOR_BMP280_I2C_ADDR  0x76       // 0x76 (SDO=GND) or 0x77 (SDO=VCC)
+```
+
+**Capteur analogique**
+```c
+#define SENSOR_ANALOG_ADC_UNIT      ADC_UNIT_1
+#define SENSOR_ANALOG_ADC_CHANNEL   ADC_CHANNEL_6   // GPIO34
+#define SENSOR_ANALOG_ADC_ATTEN     ADC_ATTEN_DB_12 // 0–3.9 V
+#define SENSOR_ANALOG_ADC_BITWIDTH  ADC_BITWIDTH_12
+```
+
+#### Étape 3 — Créer `<sensor>_def.h` dans le BSP
+
+**`sensor_dht_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_dht_config.h"
+
+sensor_dht_config_t sensor_dht_cfg = {
+    .type     = SENSOR_DHT_TYPE,
+    .data_pin = SENSOR_DHT_DATA_PIN,
+};
+```
+
+**`sensor_bmp280_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_bmp280_config.h"
+
+sensor_bmp280_config_t sensor_bmp280_cfg = {
+    .i2c_port       = SENSOR_BMP280_I2C_PORT,
+    .i2c_addr       = SENSOR_BMP280_I2C_ADDR,
+    .os_temperature = SENSOR_BMP280_OS_1X,
+    .os_pressure    = SENSOR_BMP280_OS_1X,
+    .os_humidity    = SENSOR_BMP280_OS_1X,
+    .mode           = SENSOR_BMP280_MODE_FORCED,
+    .standby        = SENSOR_BMP280_STANDBY_1000MS,
+    .filter         = SENSOR_BMP280_FILTER_OFF,
+};
+```
+
+**`sensor_analog_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_analog_config.h"
+#include "sensor_analog/customizations.h"  // provides SENSOR_ANALOG_CONVERTER_FN and SENSOR_ANALOG_UNIT_STR
+
+sensor_analog_config_t sensor_analog_cfg = {
+    .adc_unit     = SENSOR_ANALOG_ADC_UNIT,
+    .adc_channel  = SENSOR_ANALOG_ADC_CHANNEL,
+    .adc_atten    = SENSOR_ANALOG_ADC_ATTEN,
+    .adc_bitwidth = SENSOR_ANALOG_ADC_BITWIDTH,
+    .converter    = SENSOR_ANALOG_CONVERTER_FN,
+    .unit         = SENSOR_ANALOG_UNIT_STR,
+};
+```
+
+Pour le capteur analogique, créez également `customizations/sensor_analog/customizations.h` avec la
+chaîne d'unité et la fonction de conversion propres à votre sonde :
+
+```c
+#pragma once
+#define SENSOR_ANALOG_UNIT_STR  "V"
+
+// converter must be a real function (not a macro) — it is assigned to a function pointer
+static inline float sensor_analog_converter(int raw_value) {
+    return (float)raw_value * 3.9f / 4095.0f;
+}
+#define SENSOR_ANALOG_CONVERTER_FN  sensor_analog_converter
+```
+
+#### Étape 4 — Raccorder dans `board_init.c`
+
+```c
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+#include "sensor_dht_def.h"
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+#include "sensor_bmp280_def.h"
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+#include "sensor_analog_def.h"
+#endif
+
+// inside bsp_init():
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+    sensor_dht_configure(&sensor_dht_cfg);
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+    sensor_bmp280_configure(&sensor_bmp280_cfg);
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+    sensor_analog_configure(&sensor_analog_cfg);
+#endif
+```
+
+#### Étape 5 — Ajouter le pilote aux `REQUIRES` de `CMakeLists.txt`
+
+```cmake
+set(REQUIRES_LIST ...)  # existing list
+
+if(SENSOR_SERVICE)
+    if(SENSOR_DHT)
+        list(APPEND REQUIRES_LIST sensor_dht)
+    elseif(SENSOR_BMP280)
+        list(APPEND REQUIRES_LIST sensor_bmp280)
+    elseif(SENSOR_ANALOG)
+        list(APPEND REQUIRES_LIST sensor_analog)
+    endif()
+endif()
+
+idf_component_register(... REQUIRES ${REQUIRES_LIST})
+```
+
+---
+
+### Notes d'exécution
+
+- **Polling** — `esp3d_sensor.handle()` est appelé depuis la tâche réseau (Core 0, toutes les ~10 ms).  
+  La lecture effective du capteur n'est déclenchée que lorsque l'intervalle configuré est écoulé (clé NVS `sens_interval`, 30 000 ms par défaut).
+- **Minutage DHT** — le pilote DHT conserve une section critique FreeRTOS pendant ~4–5 ms durant la lecture.  
+  S'exécuter sur le Core 0 permet de l'écarter de la tâche LVGL sur le Core 1.
+- **Intervalle** — configurable à l'exécution via `[ESP210] interval=<ms>` ou `[ESP401] P=<idx> T=I V=<ms>`.
+- **Exclusivité** — un seul type de capteur par build ; `cmake/sanity_check.cmake` lève une erreur fatale si
+  plus d'un parmi `SENSOR_DHT`, `SENSOR_BMP280`, `SENSOR_ANALOG` est défini.

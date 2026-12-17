@@ -1,0 +1,36 @@
+---
+title: "[ESP112]"
+description: "Définir / afficher le nom d'hôte"
+---
+
+Définir / afficher le nom d'hôte
+
+## Entrée
+`[ESP112]<hostname> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* hostname
+  * si le nom d'hôte est vide, il affichera le nom d'hôte actuel
+  * si le nom d'hôte n'est pas vide, il définira le nom d'hôte
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `112`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le nom d'hôte

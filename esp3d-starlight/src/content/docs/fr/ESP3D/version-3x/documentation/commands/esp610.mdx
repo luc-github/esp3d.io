@@ -1,0 +1,54 @@
+---
+title : "[ESP610]"
+description : "Définir/Obtenir les paramètres de notification"
+---
+ Définir/Obtenir les paramètres de notification
+
+## Entrée
+`[ESP610]type=(NONE/PUSHOVER/EMAIL/WHATSAPP/TELEGRAM/IFTTT/HOMEASSISTANT) T1=(token1) T2=(token2) TS=(Settings) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* type
+  * si type est vide, le type actuel sera affiché
+  * si type n'est pas vide, le type sera défini
+  actuellement, seuls ces types sont pris en charge :
+    - NONE
+    - PUSHOVER
+    - EMAIL
+    - TELEGRAM
+    - IFTTT (par webhook)
+    * HOMEASSISTANT (par webhook)
+
+
+* T1
+   * si T1 n'est pas vide, le token1 sera défini, selon le [type de notification](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+* T2
+   * si T2 n'est pas vide, le token2 sera défini, selon le [type de notification](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+* TS
+ si TS n'est pas vide, le token de paramètre sera défini, selon le [type de notification](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"610",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `610`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok` lorsque la notification est envoyée

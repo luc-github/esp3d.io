@@ -1,0 +1,42 @@
+---
+title : "[ESP150]"
+description : "Obtenir/Définir le délai de démarrage en ms / Démarrage détaillé"
+---
+ Obtenir/Définir le délai de démarrage en ms / Démarrage détaillé
+
+## Entrée
+`[ESP150](delay=time in milliseconds) (verbose=ON/OFF) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+ * delay
+    * si delay est vide, le délai actuel sera affiché
+    * si delay n'est pas vide, le délai sera défini
+
+* verbose
+    * si verbose est vide, l'état actuel de verbose sera affiché
+    * si verbose n'est pas vide, l'état de verbose sera défini
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"150",
+   "status":"ok",
+   "data": {
+      "delay": "100",
+      "verbose": "OFF"
+    }
+}
+```
+
+* `cmd` Identifiant de la commande demandée, devrait être `150`
+* `status` Statut de la commande, devrait être `ok`
+* `data` Contenu de la réponse, ici le délai et l'état de verbose

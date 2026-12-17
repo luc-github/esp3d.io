@@ -1,0 +1,35 @@
+---
+title : "[ESP161]"
+description : "Obtenir/Définir le port WebSocket"
+---
+Obtenir/Définir le port WebSocket
+
+## Entrée
+`[ESP161]<port> json=<no> pwd=<admin/user password>`  
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* port
+  * si le port est vide, il affichera le port actuel
+  * si le port n'est pas vide, il définira le port
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `161`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le port

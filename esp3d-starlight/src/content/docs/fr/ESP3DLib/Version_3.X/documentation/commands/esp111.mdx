@@ -1,0 +1,39 @@
+---
+title: "[ESP111]"
+description: "Afficher l'IP actuelle"
+---
+
+Afficher l'IP actuelle
+
+## Entrée
+`[ESP111](OUTPUT=PRINTER) (ALL) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* OUTPUT
+  * si OUTPUT est vide, elle affichera l'IP actuelle sous forme de texte `192.168.0.1`
+  * si OUTPUT est `PRINTER`, elle affichera l'IP actuelle au format imprimante `M117 192.168.0.1`
+
+* ALL
+  * s'il est défini, elle affichera IP, GW, MSK, DNS ip
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"111",
+   "status":"ok",
+   "data":"192.168.0.1"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `111`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'IP

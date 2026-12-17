@@ -1,0 +1,113 @@
+---
+title: "5.0' ESP32-8048S050C"
+description: "ESP32-S3 5' (800x480) IPS TFT"
+---
+
+## Support ESP3D-X
+
+| | |
+|---|---|
+| Dossier de la carte | [`boards/esp32s3_8048s050c`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_8048s050c) |
+| Option CMake | `ESP32S3_8048S050C` |
+| Statut | ✅ Pris en charge |
+| Application d'usine | ✅ Application de récupération d'usine portée (variante `factory_<N>mb`) |
+| Entrées | Tactile uniquement : les boutons du boîtier de commande, le codeur et l'interrupteur sont émulés à l'écran |
+
+### Variantes de compilation
+
+| Variante | Flash | Connexion CNC | Firmware cible |
+|---|---|---|---|
+| `16mb_serial_fluidnc` | 16 MB | Série | FluidNC |
+| `16mb_serial_grbl` | 16 MB | Série | grbl |
+| `16mb_serial_marlin` | 16 MB | Série | Marlin |
+| `16mb_wifi_fluidnc` | 16 MB | WiFi (socket TCP vers la CNC) | FluidNC |
+| `16mb_wifi_grblhal` | 16 MB | WiFi (socket TCP vers la CNC) | grblHAL |
+
+Voir [Installation](/esp3d-x/version_2x/installation/) pour compiler et flasher une variante.
+
+## Matériel
+
+:::note
+La description matérielle ci-dessous provient de la [page ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32-s3/sunton-50-8048/) relative à cette carte. Les modifications et options matérielles mentionnées là n'ont pas toutes été revérifiées avec ESP3D-X.
+:::
+
+* Basé sur ESP32-S3 + SDReader + PSRAM + TFT IPS 5' (800x480) avec écran tactile capacitif
+  * [Aliexpress](https://www.aliexpress.com/item/1005004952694042.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048s050c/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048s050c/back.jpg)
+
+## Caractéristiques
+* Microprocesseur ESP32-S3 double cœur Xtensa 32 bits LX7, jusqu'à 240 MHz avec 384KB de ROM, 512KB de SRAM. WiFi 2,4 GHz et Bluetooth 5
+* FLASH : 16MB
+* PSRAM : 8MB
+* Emplacement carte Micro-SD (SPI)
+* Écran TFT IPS 800x480 de 5 pouces - ST7262 (interface parallèle RGB-565)
+* Dalle tactile capacitif - GT911 (i2C - 0x5D ou 0x14)
+* Amplificateur audio MAX98357 (i2s) Haut-parleur
+* 1 USB-C vers série 0 (CH340C)
+* I2C / SPI / GPIO
+* Boutons de boot et de reset
+* Dimensions : 181.0mm x 108.0mm
+* Connecteur P1 (4 broches) (UART) : Gnd, Rx, Tx, +5V
+* Connecteur P2 (4 broches) (SPI) : IO13, IO12, IO11, IO19
+* Connecteur P3 (4 broches) (USB/UART) : IO20, IO19, IO18, IO17
+* Connecteur P4 (4 broches) : IO18, IO17, +3.3v, Gnd
+* Connecteur P5 (4 broches) : IO18, IO17, +3.3v, Gnd
+* Connecteur P6 (2 broches) Haut-parleur : (+) (-)
+
+## Broches
+Broche | Usage
+----|-----
+GPIO 0 | BOOT_BTN / I2S_BCLK (v1.1)
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | I2S_DIN
+GPIO 18 | CTP_INT* / I2S_LRCLK
+GPIO 19 | CTP_SDA / I2S_BCLK (v1.0)
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* Nécessite une modification matérielle
+
+### Modification matérielle (Ajout d'une interruption matérielle pour GT911)
+REMARQUE : Cela ne s'applique qu'à l'écran doté de la dalle tactile capacitif (ESP32_8048S050C)
+
+Par défaut, cette carte ne relie pas la broche d'interruption du GT911 de l'écran tactile capacitif à des broches GPIO. Le code doit donc utiliser du polling au lieu d'interruptions matérielles pour déterminer quand l'écran est touché. Cela entraîne une utilisation excessive du CPU, supérieure à 80 %. Les modifications ci-dessous réduisent nettement l'utilisation du CPU, à moins de 10 % en moyenne (sur les écrans statiques).
+
+#### Étapes (voir la photo)
+* Installez une résistance de 0 ohm ou un pont de soudure sur R17. Cela relie la broche INT du GT911 à GPIO18.
+* (Si elle est installée) Retirez la résistance (de pull-up) R5 (GPIO18 vers 3V3). La broche INT du GT911 n'est pas assez puissante pour mettre GPIO18 à l'état bas avec cette résistance installée.
+* (S'il est installé) Retirez U1 (XPT2046). Il n'est pas nécessaire pour la dalle tactile capacitif et peut entrer en conflit avec GPIO18 s'il reste sur la carte.
+
+REMARQUE : N'oubliez pas d'activer l'option HARDWARE_MOD_GT911_INT dans CMakeLists.txt

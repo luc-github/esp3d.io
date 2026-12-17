@@ -1,0 +1,35 @@
+---
+title : "FYSETC SD-WIFI-PRO"
+description :  "FYSETC SD-WIFI-PRO"
+---
+
+import configurationText from '../../../../../../../ESP3D/version-3x/hardware/esp_boards/esp32-pico/sd-wifi-pro/configuration.h?raw';
+import platformioText from '../../../../../../../ESP3D/version-3x/hardware/esp_boards/esp32-pico/sd-wifi-pro/platformio.ini?raw';
+
+[github](https://github.com/FYSETC/SD-WIFI-PRO)
+
+
+## Spécifications
+* ESP32-PICO avec 4MB de mémoire flash, antenne céramique, carte SD sans en-tête série, le partage de la carte SD entre l'ESP et l'imprimante/CNC est assuré par un multiplexeur qui rend le partage fiable sans risque de conflit, un seul appareil peut accéder à la SD à la fois. 
+
+
+![image](/img/hardware/esp_boards/esp32-pico/sd-wifi-pro/front.png)
+![image](/img/hardware/esp_boards/esp32-pico/sd-wifi-pro/pinout.png)
+
+<aside class="warning-panel">
+  <p><strong>Avertissement :</strong></p>
+
+    Comme il n'y a pas de connexion série vers l'imprimante, les fonctionnalités se limitent aux fonctions d'accès à la carte SD
+</aside>
+
+<aside class="info-panel">
+  <p><strong>Info :</strong></p>
+
+    Mes cartes n'ont que 4MB de flash et pas de PSRAM, contrairement à ce qui est décrit sur github et sur le site FYSETC, donc les réglages pio suivants sont limités à une taille de flash de 4MB et sans PSRAM ; si vous avez une carte de 8MB avec 2MB de PSRAM, vous devrez peut-être ajuster les paramètres.
+</aside>
+
+### configuration.h
+<pre><code className="language-ini">{configurationText}</code></pre>
+
+### platformio.ini
+<pre><code className="language-ini">{platformioText}</code></pre>

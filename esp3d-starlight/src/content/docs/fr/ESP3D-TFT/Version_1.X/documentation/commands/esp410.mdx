@@ -1,0 +1,45 @@
+---
+title: "[ESP410]"
+description: "Lister tous les AP détectés autour"
+---
+
+Liste tous les AP détectés autour ; si le signal est trop faible, l'AP n'est pas listé afin d'éviter les problèmes de connexion.
+
+## Input
+`[ESP410] json=<no> pwd=<admin password>`
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"410",
+   "status":"ok",
+   "data":[
+      {"SSID":"Luc-Lab","SIGNAL":"100","IS_PROTECTED":"1"},
+      {"SSID":"CHT0573(Mesh)","SIGNAL":"100","IS_PROTECTED":"1"},
+      {"SSID":"[LG_AirPurifier]","SIGNAL":"48","IS_PROTECTED":"1"},
+   ]
+}
+```
+
+* `cmd` identifiant de la commande demandée, devrait être `410`
+* `status` statut de la commande, devrait être `ok`
+* `data` contenu de la réponse, ici la liste des AP détectés avec la force du signal et l'indication s'ils sont protégés ou non
+
+ - format texte brut
+
+```text
+Start Scan
+Luc-Lab 100%    Secure
+CHT0573(Mesh)   100%    Secure
+[LG_AirPurifier]    46%     Secure
+End Scan
+```

@@ -1,0 +1,64 @@
+---
+title: "3.5' DLC32 MAX LCD (MKS ESP-TFT35)"
+description: "ESP32 - 3.5' (480x320) TFT"
+---
+
+## Support ESP3D-X
+
+| | |
+|---|---|
+| Dossier de la carte | [`boards/dlc32_max_lcd`](https://github.com/luc-github/ESP3D-X/tree/main/boards/dlc32_max_lcd) |
+| Option CMake | `DLC32_MAX_LCD` |
+| Statut | ✅ Pris en charge |
+| Application d'usine | — Aucun emplacement de carte SD sur cette carte, donc pas d'application de récupération Factory. |
+| Entrées | Toucher uniquement : les boutons, l'encodeur et l'interrupteur du boîtier de commande sont émulés à l'écran |
+
+### Variantes de compilation
+
+| Variante | Flash | Connexion CNC | Firmware cible |
+|---|---|---|---|
+| `8mb_bt_ble_fluidnc` | 8 MB | Bluetooth BLE | FluidNC |
+| `8mb_bt_ble_grblhal` | 8 MB | Bluetooth BLE | grblHAL |
+| `8mb_bt_fluidnc` | 8 MB | Bluetooth (série + BLE) | FluidNC |
+| `8mb_bt_grblhal` | 8 MB | Bluetooth (série + BLE) | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | Bluetooth série | FluidNC |
+| `8mb_bt_serial_grblhal` | 8 MB | Bluetooth série | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | Série | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Série | grbl |
+| `8mb_serial_grblhal` | 8 MB | Série | grblHAL |
+| `8mb_serial_marlin` | 8 MB | Série | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (socket TCP vers la CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (socket TCP vers la CNC) | grblHAL |
+
+Voir [Installation](/esp3d-x/version_2x/installation/) pour compiler et flasher une variante.
+
+## Matériel
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/dlc32-max-lcd/front.png)
+
+* Carte MKS ESP-TFT35 V4.1 avec un panneau TS35 3.5', utilisée comme boîtier de commande DLC32 MAX
+* ESP32-WROOM-32U-N8 : flash 8MB, pas de PSRAM
+* Écran TFT 3,5 pouces 320x480 - ST7796 (SPI, 20 MHz)
+* Panneau tactile capacitif - FT6336U (I2C) - le contrôleur résistif XPT2046 n'est pas monté
+* Rétroéclairage avec gradation PWM (actif bas)
+* Pas d'emplacement de carte Micro-SD
+* Liaison CNC : UART2 sur le connecteur RJ11 (UART0 n'est utilisé que pour les journaux)
+
+## Broches
+
+Broche | Usage
+----|-----
+GPIO 0 | TOUCH_SDA
+GPIO 4 | TOUCH_SCL
+GPIO 5 | TFT_BL (actif bas, PWM)
+GPIO 14 | TOUCH_RST
+GPIO 16 | UART2_RX (CNC)
+GPIO 17 | UART2_TX (CNC)
+GPIO 18 | TFT_CLK
+GPIO 19 | TFT_MISO
+GPIO 21 | TOUCH_IRQ
+GPIO 23 | TFT_MOSI
+GPIO 25 | TFT_CS
+GPIO 27 | TFT_RST
+GPIO 33 | TFT_DC
+GPIO 35 | BUTTON

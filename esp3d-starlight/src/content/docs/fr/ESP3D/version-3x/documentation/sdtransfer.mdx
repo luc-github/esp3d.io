@@ -1,0 +1,31 @@
+---
+description : "Utilisation de la carte SD et mécanisme de partage de la carte SD"
+title : "À propos de la carte SD"
+weight : 6
+---
+
+<aside class="info-panel">
+  <p><strong>Info :</strong></p>
+
+    Le transfert SD est actuellement pris en charge sur ces configurations :   
+
+    * Modules MK WiFi utilisant le protocole série MKS (~110KB/s)
+        - MKS Robin 
+        - MKS TFT
+    * Utilisation de certaines solutions de partage comme : 
+        - [Panucatt WiFi Backpack](https://www.panucatt.com/ProductDetails.asp?ProductCode=WB8266)
+        - [Panucatt Azteeg X5](http://www.panucatt.com/azteeg_X5_mini_reprap_3d_printer_controller_p/ax5mini.htm)
+        - [Module sans fil ESP3D](https://oshwhub.com/liqijian101/esp3d_esp32__camer-v2)
+    * Utilisation d'une connexion directe à la SD, mais le contenu n'est accessible qu'à l'ESP et n'est pas utilisable par le système connecté, comme :
+        -  sur ESPCam32
+</aside>
+
+
+<aside class="danger-panel">
+  <strong>Précision :</strong>
+
+    Le protocole M28/M29 n'est plus pris en charge sur ESP3D V3.x. Ce protocole est extrêmement lent (~0.4 KB/s = 40min pour 1MB), souvent mal géré par le firmware, et sujet à des erreurs dues à des requêtes externes.
+
+    Il a été supprimé de la V3.0 et il n'est pas prévu de le remettre, y compris la méthode M28 B1.
+
+</aside>

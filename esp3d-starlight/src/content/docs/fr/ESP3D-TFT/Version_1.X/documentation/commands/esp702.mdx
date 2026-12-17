@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "Définit les scripts utilisés lorsque le flux est mis en pause/interrompu/repris"
+---
+
+Définit les scripts utilisés lorsque le flux est mis en pause/interrompu/repris
+
+## Entrée
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie peut être au format JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* action (pause/stop/resume)
+ assigne un script à l'action
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` Identifiant de la commande demandée, doit être `702`
+* `status` État de la commande, doit être `ok`
+* `data` Contenu de la réponse, ici les scripts actuels pour chaque action

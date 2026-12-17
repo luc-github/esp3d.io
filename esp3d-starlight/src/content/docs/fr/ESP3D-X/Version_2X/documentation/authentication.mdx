@@ -1,0 +1,49 @@
+---
+title: "Authentification"
+---
+
+# Authentification
+
+ESP3D-X prend en charge une authentification facultative pour protéger l'accès à l'appareil.
+
+## Niveaux
+
+- **Admin** — Accès complet à toutes les commandes et à tous les paramètres
+- **Utilisateur** — Accès limité (peut consulter l'état, ne peut pas modifier les paramètres critiques)
+- **Invité** — Accès en lecture seule
+
+## Commandes
+
+- [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) — Définir le mot de passe administrateur
+- [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) — Définir le mot de passe utilisateur
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) — Afficher le niveau, s'authentifier ou se déconnecter (`[ESP500]LOGOUT`)
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) — Délais d'inactivité HTTP et flux (`[ESP510]HTTP=<minutes> STREAM=<minutes>`)
+
+## Interface web (HTTP, `/ws`)
+
+La WebUI se connecte une fois et conserve une session ; la session expire après le délai HTTP (3 minutes par défaut) et reste active tant que la page est ouverte.
+
+## Flux (telnet, WebSocket `/wsdata`, USB CDC, console série)
+
+- Le niveau est vérifié à **chaque ligne**. Un invité ne peut envoyer que des commandes ESP : il s'authentifie avec `[ESP500] pwd=<password>` (ou `pwd=` sur n'importe quelle commande ESP).
+- Un **mot de passe incorrect** renvoie `Wrong password` : la commande n'est pas exécutée et le client **conserve son niveau**.
+- `[ESP500]LOGOUT` efface la session de ce client uniquement ; la connexion reste ouverte et le client redevient invité.
+- **Délai d'inactivité** (`[ESP510]STREAM=<minutes>`, 0 par défaut = aucune expiration) : chaque ligne reçue le réinitialise. Une fois expiré, le client reçoit `session expired` à sa ligne ou à sa trame suivante et doit s'authentifier à nouveau. Les données diffusées ne sont envoyées qu'aux clients authentifiés et non expirés.
+- **Un client telnet et un client `/wsdata`** à la fois : un second reçoit `error: another client is already connected` et sa connexion est fermée.
+- La console série et la console USB CDC suivent les mêmes règles lorsque l'authentification série est activée à la compilation.
+
+Référence de conception : [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
+
+## Recommandations
+
+Activez toujours l'authentification si votre appareil est accessible depuis un réseau public.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les détails de l'authentification peuvent évoluer, ESP3D-X étant toujours en développement actif.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — architecture, flux de données, références du code source — consultez l'analyse approfondie du CodeWiki : [Module d'authentification](/esp3d-x/version_2x/documentation/codewiki/authentication/).
+:::

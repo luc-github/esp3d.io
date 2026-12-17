@@ -1,0 +1,36 @@
+---
+title: "[ESP104]"
+description: "Définir l'état du mode de repli de la station au démarrage"
+---
+
+Définir l'état du mode de repli de la station au démarrage, qui peut être BT, CONFIG,  OFF
+
+## Entrée
+
+`[ESP104]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie   
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, il affichera le mode actuel
+  * si le mode n'est pas vide, il définira le mode de réglage : `BT`, `CCONFIG` ou `OFF`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` Identifiant de la commande demandée, devrait être `104`
+* `status` État de la commande, devrait être `ok`
+* `data` Contenu de la réponse, ici le mode

@@ -1,0 +1,155 @@
+---
+title: "Extensions"
+description: "Description et configuration"
+weight: 3
+---
+
+## Qu'est-ce qu'une extension ?
+Une extension est un petit morceau de code qui peut être ajouté à l'interface web pour ajouter de nouvelles fonctionnalités. Elle peut servir à ajouter de nouveaux onglets et de nouveaux panneaux dans WebUI.
+Les extensions sont des composants dynamiques et modulaires qui enrichissent les fonctionnalités de notre application principale. Elles sont conçues pour être flexibles et facilement intégrables, ce qui permet de personnaliser et d'étendre les fonctionnalités sans modifier l'application principale.
+Les caractéristiques principales des extensions sont les suivantes :
+
+* Exécution isolée : les extensions s'exécutent dans leur propre iframe, ce qui garantit un certain niveau de séparation avec l'application principale.
+* Chargement dynamique : elles peuvent être chargées à la demande, ce qui améliore les performances et la flexibilité globales de l'application.
+* Style cohérent : les extensions adoptent les styles de l'application principale, ce qui garantit une apparence homogène.
+* Fonctionnalités variées : les extensions peuvent répondre à des objectifs divers, de l'ajout de nouvelles fonctionnalités à l'intégration de services externes.
+* Cycle de vie géré : le système prend en charge le chargement, l'affichage et le déchargement des extensions, ce qui simplifie leur gestion.
+
+Grâce aux extensions, notre application devient plus adaptable et peut répondre à un large éventail de besoins tout en conservant une structure centrale stable.
+
+## Manifeste d'extension
+
+À partir de WebUI 3.1, chaque extension **doit inclure un manifeste** déclarant sa compatibilité et ses métadonnées. Les extensions sans manifeste valide sont affichées comme **Unsupported** et ne seront pas chargées.
+
+### Manifeste intégré (recommandé)
+
+Intégrez le manifeste directement dans le HTML sous forme de bloc `<script>` :
+
+```html
+<script type="application/json" id="esp3dext-manifest">
+{
+  "name": "My Extension",
+  "target": "panel",
+  "supportedVersion": "3.*",
+  "targetSystem": "*"
+}
+</script>
+```
+
+### Manifeste externe (sidecar)
+
+Placez un fichier JSON à côté du HTML, avec le même nom de base :
+
+| Disposition | Fichier HTML | Fichier de manifeste |
+|---|---|---|
+| Plat | `esp3dext-myplugin.html` | `esp3dext-myplugin.json` |
+| Plat compressé | `esp3dext-myplugin.html.gz` | `esp3dext-myplugin.json` |
+| Sous-répertoire | `esp3dext-myplugin/esp3dext-myplugin.html` | `esp3dext-myplugin/esp3dext-myplugin.json` |
+
+### Champs du manifeste
+
+| Champ | Obligatoire | Description |
+|---|---|---|
+| `name` | oui | Nom affiché dans la liste des extensions |
+| `target` | oui | Emplacement : `panel`, `page` ou `content` |
+| `supportedVersion` | oui | Modèle de version WebUI, par ex. `3.*`, `3.1.*` |
+| `targetSystem` | oui | Filtre de cible — voir ci-dessous |
+| `owner` | non | Nom de l'auteur |
+| `version` | non | Version de l'extension (semver) |
+| `github` | non | URL du dépôt ou de la page d'accueil |
+| `description` | non | Description courte |
+| `icon` | non | Nom de l'icône Feather (par ex. `Tool`, `Terminal`, `Camera`) |
+| `refreshtime` | non | Intervalle d'actualisation automatique en ms (`0` = désactivé) |
+
+#### Valeurs de `target`
+
+| Valeur | Effet |
+|---|---|
+| `panel` | Ajouté comme panneau repliable dans la zone principale |
+| `page` | Ajouté comme onglet en pleine page |
+| `content` | Intégré comme contenu supplémentaire |
+
+#### Modèles de `supportedVersion`
+
+| Modèle | Correspond à |
+|---|---|
+| `*` | Toute version |
+| `3.*` | Toute version 3.x |
+| `3.1.*` | Toute version 3.1.x |
+
+#### Valeurs de `targetSystem`
+
+| Valeur | Cible |
+|---|---|
+| `*` | Toutes les cibles |
+| `3d printer` | Tous les firmwares d'imprimante 3D |
+| `cnc` | Tous les firmwares CNC |
+| `sand table` | Table de sable |
+| `marlin` | Marlin spécifiquement |
+| `grbl` | GRBL spécifiquement |
+| `grblhal` | grblHAL spécifiquement |
+
+Plusieurs valeurs : `"3d printer, cnc"`.
+
+## Format des fichiers et nommage
+
+### Fichier plat (extension simple)
+
+```
+esp3dext-<name>.html          plain HTML
+esp3dext-<name>.html.gz       gzip-compressed
+```
+
+Le fichier doit commencer par `esp3dext-`. Téléversez-le dans le sous-répertoire `extensions/` du système de fichiers de l'appareil, ou à la racine en solution de repli.
+
+### Sous-répertoire (extension avec des ressources)
+
+Lorsqu'une extension nécessite des fichiers supplémentaires (images, CSS, scripts), utilisez un sous-répertoire :
+
+```
+extensions/
+  esp3dext-<name>/
+    esp3dext-<name>.html        main HTML file
+    esp3dext-<name>.json        sidecar manifest (optional)
+    assets/                     any extra files referenced by the HTML
+```
+
+Le répertoire doit commencer par `esp3dext-`. Le fichier HTML principal à l'intérieur du répertoire doit avoir exactement le même nom de base que le répertoire.
+
+## Recherche d'extensions
+
+À partir de WebUI 3.1, vous pouvez utiliser la fonctionnalité **Scan for extensions** dans **Settings → Interface → Extra content**.
+
+WebUI analyse `/extensions` (ou la racine `/` en solution de repli) à la recherche de fichiers et de répertoires commençant par `esp3dext-`. Il lit le manifeste intégré de chaque fichier, filtre par version de WebUI (`supportedVersion`) et par cible (`targetSystem`), puis affiche le résultat avec trois statuts possibles :
+
+- **Available** — l'extension est compatible et n'est pas encore installée
+- **Installed** — l'extension est déjà ajoutée au contenu supplémentaire
+- **Unsupported** — l'extension n'a pas de manifeste valide ou ne correspond pas à la version/à la cible actuelle
+
+Vous pouvez sélectionner plusieurs extensions et les ajouter en un clic avec **Add selected**. Les cases sont cochées par défaut pour un import plus rapide.
+
+## Installer une extension dans l'interface web
+
+### Téléversement manuel
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/upload_extension.png)
+
+<aside class="info-panel">
+  <strong>Remarque :</strong>
+
+  Pour réduire la taille de l'extension, vous pouvez la minifier et la compresser en gzip : sa taille sera réduite et son chargement plus rapide.
+
+</aside>
+
+### Ajouter un panneau ou une page supplémentaire à l'aide de cette extension
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/add_extension.png)
+
+Elle sera affichée selon vos paramètres
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/extra_extension_panel.png)
+
+## API de communication
+
+Les extensions communiquent avec WebUI via `postMessage`. WebUI injecte automatiquement sa CSS et son thème actif dans chaque iframe d'extension.
+
+Pour la documentation complète de l'API, voir [API des extensions](/esp3d-webui/version_3x/documentation/api/extensions/).

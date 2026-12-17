@@ -1,0 +1,26 @@
+---
+title : " Notification Pushover"
+---
+[Pushover](https://pushover.net/) est un service payant
+
+En supposant que vous avez un compte pushover (même seulement l'essai) et que vous avez déjà installé le client pushover sur votre téléphone/PC :  
+
+1 - Allez sur https://pushover.net/ et connectez-vous avec votre adresse e-mail et votre mot de passe  
+![image](/img/notifications/pushover/logon.png)
+
+2 - Une fois connecté, vous pourrez récupérer le jeton 1, le jeton utilisateur  
+![image](/img/notifications/pushover/token1.png)
+
+3 - Vous devez aussi générer un jeton d'application, qui est le jeton 2  
+![image](/img/notifications/pushover/token2.png)
+
+4 - Génération du jeton 2 :
+![image](/img/notifications/pushover/token2b.png)
+
+5 - Enregistrez le jeton 1 et le jeton 2 générés dans ESP3D, et définissez PUSHOVER comme fournisseur de notifications  
+`[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`  
+
+6 - tapez `[ESP610]` pour vérifier (T1 et T2 ne seront pas affichés)  
+
+7 - Essayez d'envoyer un message :  
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

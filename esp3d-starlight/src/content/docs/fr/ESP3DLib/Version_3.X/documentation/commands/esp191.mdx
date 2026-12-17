@@ -1,0 +1,36 @@
+---
+title: "[ESP191]"
+description: "Obtenir/définir le port WebDav"
+---
+
+Obtenir/définir le port WebDav
+
+## Entrée
+`[ESP191](port) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+  * port
+      * si le port est vide, il affichera le port actuel
+      * si le port n'est pas vide, il définira le port
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"191",
+   "status":"ok",
+   "data":"80"
+}
+```
+
+* `cmd` identifiant de la commande demandée, devrait être `191`
+* `status` statut de la commande, devrait être `ok`
+* `data` contenu de la réponse, ici le port

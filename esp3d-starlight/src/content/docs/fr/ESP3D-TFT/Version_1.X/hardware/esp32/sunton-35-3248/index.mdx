@@ -1,0 +1,305 @@
+---
+title: " 3.5' ESP32-3248S035R/C"
+description: "ESP32 - 3.5' (480x320) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-28-2432
+  label: Sunton-28-2432
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32/zrotrics/
+  label: Rotrics TFT
+---
+
+* Basé sur ESP32 + lecteur SD + TFT 3.5' (480x320) avec écran tactile résistif ou capacitif
+  * [Aliexpress](https://www.aliexpress.com/item/3256804446638703.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/front.jpg)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/back.jpg)
+
+### Caractéristiques
+* ESP32
+* FLASH : 4MB* (*Jusqu'à 16MB avec une modification matérielle)
+* PSRAM : NON* (*Jusqu'à 8MB avec une modification matérielle - voir la section Modification matérielle ci-dessous...)
+* Emplacement carte Micro-SD (SPI)
+* Écran TFT 480x320 de 3.5 pouces - ST7796 (SPI)
+* Options de panneau tactile :
+  * ESP32-3248S035R - Panneau tactile résistif - XPT2046 (SPI)
+  * ESP32-3248S035C - Panneau tactile capacitif - GT911 (i2C - 0x5D ou 0x14)
+* 1 LED RGB
+* 1 USB-Micro vers série 0 (CH340C)
+* Boutons boot et reset
+* Alimentation : 5V / 1A
+* Header P3 : GND - GPIO 35 - GPIO 22 - GPIO 21 
+* Header CN1 :  GND - NC (ou GPIO 22 sur certaines cartes) - GPIO 21 - V3.3
+* Header alimentation : VIN - TX - RX - GND
+
+### Broches
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Broche ESP</th>
+      <th>GPIO</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST (Reset / LCD)</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / RTP_IRQ (écran tactile résistif)</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>Broche 3 du header P3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>CTP_SCL (écran tactile capacitif)</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>CTP_SDA (écran tactile capacitif) / RTP_CS (écran tactile résistif)</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>CTP_RST (écran tactile capacitif)</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>TFT_BL (TFT)</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK (TFT) / RTP_CLK (écran tactile résistif)</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO (TFT) / RTP_OUT (écran tactile résistif)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI (TFT) / RTP_DIN (écran tactile résistif)</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS (TFT)</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS (TFT)</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB (PSRAM_CS*)</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB (PSRAM_SCK*)</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS (carte SD)</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK (carte SD)</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO (carte SD)</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>NA</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>CTP_INT* (écran tactile capacitif) / Headers : broche 1 de P3, broche 2 de CN1</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 broche 3 du header P1</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 broche 2 du header P1</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>Broche 2 du header P3 (également broche 3 du header CN1 sur certaines cartes)</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI (carte SD)</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* Nécessite une modification matérielle
+
+### Modification matérielle (ajout d'une interruption matérielle pour GT911)
+REMARQUE : ceci ne s'applique qu'à l'écran avec le panneau tactile capacitif (ESP32_3248S035C)
+
+Il y a une erreur de routage sur la carte ESP32_3248S035C qui connecte accidentellement la broche d'interruption GT911 de l'écran tactile capacitif à GND au lieu de la relier à GPIO21 via le jumper R25. Cela signifie que le code doit utiliser (par défaut) l'interrogation (polling) au lieu des interruptions matérielles pour déterminer quand l'écran est touché. Cela entraîne une utilisation excessive du CPU, supérieure à 80 %. La réalisation des modifications ci-dessous réduit considérablement l'utilisation du CPU, à moins de 10 % en moyenne (sur les écrans statiques).
+
+#### Étapes (voir la photo)
+* Coupez la piste du PCB qui va vers la broche INT du GT911 (identifiée comme la broche 5 sur le câble flexible). Cela déconnecte la broche INT du GT911 de GND.
+* Connectez un fil de pontage de la broche INT du GT911 vers le côté le plus proche de R25 (cela la connecte à GPIO21).
+* Retirez la résistance (de pull-up) R18 (GPIO21 vers 3V3). La broche INT du GT911 n'est pas assez puissante pour mettre GPIO21 à l'état bas avec cette résistance installée.
+
+REMARQUE : n'oubliez pas d'activer l'option HARDWARE_MOD_GT911_INT dans CMakeLists.txt
+
+![image-gt911-int-after-mod](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/gt911-int-after-mod.jpg)
+
+### Modification matérielle (ajout d'une PSRAM externe)
+Cette carte possède un emplacement externe SOIC-8 près du module ESP32 qui est câblé en parallèle avec la flash SPI intégrée. Il peut être utilisé (avec quelques modifications) pour ajouter une PSRAM SPI externe afin d'obtenir plus de mémoire disponible.
+
+REMARQUE : il existe (au moins) deux révisions de cette carte.
+
+* Sur une révision, l'emplacement externe SOIC-8 est peuplé avec le circuit intégré de flash SPI. Voir l'option 1 ci-dessous pour les détails de la modification.
+* Sur une autre révision, l'emplacement externe SOIC-8 est non peuplé (la flash SPI est intégrée au module ESP32). Voir l'option 2 ci-dessous pour les détails de la modification.
+
+Dans les deux cas, il faudra d'abord se procurer un circuit intégré PSRAM compatible. Il peut être dessoudé d'une carte existante (par ex. une carte ESP32-CAM) ou acheté séparément. Assurez-vous que le circuit intégré que vous choisissez prend en charge le 3,3 V et au moins 80 MHz. Idéalement, il devrait également prendre en charge le Quad SPI (QIO).
+
+Parmi les circuits intégrés PSRAM 8MB compatibles, on trouve :
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+REMARQUE : n'oubliez pas de choisir la variante correcte dans CMakeLists.txt pour activer le support de la PSRAM.
+
+#### Option 1
+Sur cette révision, la PSRAM doit être superposée (piggy-back) au-dessus du circuit intégré de flash externe.
+
+* Placez le circuit intégré PSRAM directement au-dessus du circuit intégré de flash (avec la même orientation pour la broche 1).
+* Connectez toutes les broches (sauf les broches 1 et 6) directement aux broches correspondantes du circuit intégré de flash situé en dessous.
+* Retirez la LED RGB, car elle entre en conflit avec les GPIO 16 et 17 nécessaires au nouveau circuit intégré PSRAM.
+* Connectez un fil de pontage de la broche 1 au GPIO 16.
+* Connectez un fil de pontage de la broche 6 au GPIO 17.
+* Installez une résistance de 10k entre les broches 1 et 8 du circuit intégré PSRAM. Il s'agit d'une résistance de pull-up qui garantit que la PSRAM est désélectionnée par défaut (c.-à-d. lorsque le circuit intégré de flash est utilisé).
+
+#### Option 2
+Sur cette révision, la PSRAM peut être soudée sur l'emplacement SOIC-8 non peuplé.
+
+* Coupez la piste du PCB allant vers la broche 1 ainsi que la piste du PCB allant vers la broche 6.
+* Soudez le circuit intégré PSRAM sur l'emplacement SOIC-8 (en vous assurant que la broche 1 est dans la bonne orientation).
+* Retirez la LED RGB, car elle entre en conflit avec les GPIO 16 et 17 nécessaires au nouveau circuit intégré PSRAM.
+* Connectez un fil de pontage de la broche 1 au GPIO 16.
+* Connectez un fil de pontage de la broche 6 au GPIO 17.
+* Installez une résistance de 10k entre les broches 1 et 8 du circuit intégré PSRAM. Il s'agit d'une résistance de pull-up qui garantit que la PSRAM est désélectionnée par défaut (c.-à-d. lorsque le circuit intégré de flash est utilisé).

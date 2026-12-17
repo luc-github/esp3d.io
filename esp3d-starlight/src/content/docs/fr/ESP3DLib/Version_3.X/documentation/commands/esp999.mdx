@@ -1,0 +1,46 @@
+---
+title: "[ESP999]"
+description: "Définir le démarrage silencieux"
+---
+
+Définit le démarrage silencieux si la broche de strapping est à l'état haut, ne peut être fait qu'une seule fois et ne peut pas être annulé
+
+(aside class="info-panel")
+  (strong)Note :(/strong)
+
+  Cette commande n'est disponible que si un ESP32-S3, ESP32-C3 ou ESP32-S2 est utilisé
+
+(/aside)
+## Entrée
+`[ESP999]QUIETBOOT json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* QUIETBOOT
+  * si QUIETBOOT est présent, il définira l'indicateur de démarrage silencieux
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"999",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Identifiant de la commande demandée, doit être `999`
+* `status` Statut de la commande, doit être `ok`
+* `data` Contenu de la réponse, ici `ok` lorsque le démarrage silencieux est défini
+
+ - format texte brut
+
+```Text
+ok
+```

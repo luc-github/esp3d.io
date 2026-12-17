@@ -1,0 +1,16 @@
+---
+description : "Configuration de la caméra"
+title : "Support de la caméra"
+weight : 4
+---
+<aside class="warning-panel">
+  <p><strong>Avertissement :</strong></p>
+  Seules les caméras dotées d'une PSRAM sont prises en charge dans ESP3D, en raison de problèmes de performances lorsque la PSRAM est absente.
+</aside>
+    
+
+
+La caméra ne diffuse pas réellement un flux vidéo mais seulement des images. Le but est de laisser plus de temps au MCU ESP3D pour surveiller et contrôler le système cible.
+La fréquence d'images maximale est de 5 images par seconde, ce qui est largement suffisant pour capturer des états en timelapse ou pour la surveillance.
+
+Si vous souhaitez un flux continu, utilisez une caméra séparée dédiée à cette fonction et ajoutez le flux à l'interface web.

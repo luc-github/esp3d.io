@@ -1,0 +1,104 @@
+---
+title: "Commandes ESP3D"
+description: "Syntaxe et paramètres"
+---
+
+## Conventions
+Ajoutez un espace pour séparer les paramètres
+
+### Afficher la liste des commandes
+`[ESP]`
+
+### Définir/Obtenir le SSID STA
+``[ESP100](SSID)`
+
+### Définir le mot de passe STA
+`[ESP101](Password)`
+
+### Définir/Obtenir le mode IP STA (DHCP/STATIC)
+`[ESP102](mode)`
+
+### Définir/Obtenir IP/Mask/GW STA
+`[ESP103]IP=(IP) MSK=(IP) GW=(IP)`
+
+### Définir/Obtenir le SSID AP
+`[ESP105](SSID)`
+
+### Changer le mot de passe AP
+`[ESP106](Password)`
+
+### Définir/Obtenir l'IP AP
+`[ESP107](IP)`
+
+### Définir/Obtenir le canal AP
+`[ESP108](channel)`
+
+### Définir/Obtenir l'état radio, qui peut être STA, AP ou OFF
+`[ESP110](state)`
+
+### Obtenir l'IP actuelle
+`[ESP111]`
+
+### Obtenir/Définir le nom d'hôte
+`[ESP112](Hostname)`
+
+### Obtenir/Définir l'état HTTP, qui peut être ON ou OFF
+`[ESP120](state)`
+
+### Obtenir/Définir le port HTTP
+`[ESP121](port)`
+
+### Obtenir l'état de la carte SD
+`[ESP200]`
+
+### Obtenir tout le contenu des paramètres EEPROM
+Note : cela ne donne aucun mot de passe
+`[ESP400]`
+
+### Définir un paramètre EEPROM
+À l'aide de la position dans l'EEPROM, type : B(octet), I(entier/long), S(chîne de caractères), A(adresse IP / masque)
+
+`[ESP401]P=(position) T=(type) V=(value)`
+```cpp
+Description:        Positions:
+HOSTNAME_ENTRY      "ESP_HOSTNAME"
+STA_SSID_ENTRY      "STA_SSID"
+STA_PWD_ENTRY       "STA_PWD"
+STA_IP_ENTRY        "STA_IP"
+STA_GW_ENTRY        "STA_GW"
+STA_MK_ENTRY        "STA_MK"
+ESP_RADIO_MODE      "WIFI_MODE"
+AP_SSID_ENTRY       "AP_SSID"
+AP_PWD_ENTRY        "AP_PWD"
+AP_IP_ENTRY         "AP_IP"
+AP_CHANNEL_ENTRY    "AP_CHANNEL"
+HTTP_ENABLE_ENTRY   "HTTP_ON"
+HTTP_PORT_ENTRY     "HTTP_PORT"
+TELNET_ENABLE_ENTRY "TELNET_ON"
+TELNET_PORT_ENTRY   "TELNET_PORT"
+STA_IP_MODE_ENTRY   "STA_IP_MODE"
+```
+
+### Obtenir la liste des AP disponibles (limitée à 30)
+La sortie est au format JSON ou en texte brut selon le paramètre
+`[ESP410](plain)`
+
+### Obtenir les paramètres actuels d'ESP3D
+La sortie est en texte brut
+`[ESP420]`
+
+### Définir l'état d'ESP3D
+cmd est RESTART / RESET
+`[ESP444](cmd)`
+
+### Changer le mot de passe administrateur
+`[ESP550](password)`
+
+### Changer le mot de passe utilisateur
+`[ESP555](password)`
+
+### Formater le système de fichiers ESP
+`[ESP710]FORMAT`
+
+### Informations firmware
+`[ESP800](plain)`

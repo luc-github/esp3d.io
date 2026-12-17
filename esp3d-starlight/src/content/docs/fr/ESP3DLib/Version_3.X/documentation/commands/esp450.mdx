@@ -1,0 +1,50 @@
+---
+title: "[ESP450]"
+description: "Lister les modules ESP3D disponibles / les appareils liés à ESP3D autour de vous"
+---
+
+Lister les modules ESP3D disponibles / les appareils liés à ESP3D autour de vous
+
+## Entrée
+`[ESP450] json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"450",
+   "status":"ok",
+   "data":[
+      {
+         "Hostname":"esp3d-tft",
+         "IP":"192.168.1.108",
+         "port":"80",
+         "TxT":[
+            {"key":"version","value":"1.0.0.a18"},
+            {"key":"firmware","value":"ESP3D-TFT"}
+         ]
+      }
+   ]
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `450`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici la liste des modules détectés avec le nom d'hôte, l'IP, le port et l'enregistrement TXT
+
+ - au format texte brut
+
+```Text
+Start Scan
+esp3d-tft (192.168.1.108:80) version=1.0.0.a18,firmware=ESP3D-TFT
+End Scan
+```

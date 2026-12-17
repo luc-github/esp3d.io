@@ -1,0 +1,50 @@
+---
+title : "WiFI backpack"
+description : "WiFI backpack"
+---
+
+## Spécifications
+* ESP8266 avec 4 Mo de mémoire flash, antenne céramique/connecteur ipex, permet de partager les broches SPI de la carte SD entre l'ESP et le lecteur de carte SD de l'imprimante 
+
+Provenant de [Panucatt devices](https://www.panucatt.com/product_p/wb8266.htm)
+
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_rrdgl.png)
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_viki.png)
+
+## Brochage
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Broche</th>
+      <th>Fonction</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IO05</td>
+      <td>CS SPI</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>IO04</td>
+      <td>Broche de détection SD</td>
+      <td>Bas = carte SD présente</td>
+    </tr>
+    <tr>
+      <td>IO0</td>
+      <td>Broche de signalisation</td>
+      <td>ESP = LOW, Imprimante = HIGH</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

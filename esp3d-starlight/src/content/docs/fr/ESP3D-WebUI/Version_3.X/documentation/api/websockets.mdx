@@ -1,0 +1,385 @@
+---
+title: "Web Sockets"
+description: "Description des Web Sockets, messages et paramètres"
+weight: 7
+---
+
+Il existe deux serveurs WebSocket :
+
+-   WebSocket Terminal
+    utilisé pour diffuser des données vers WebUI et échanger des données internes
+
+-   WebSocket de données
+    utilisé pour échanger des données avec des clients externes (non utilisé par WebUI)
+
+## WebSocket Terminal
+
+utilise le sous-protocole `webui-v3`, le port dépend du firmware. Veuillez vous référer à la documentation du firmware
+
+### <u>mode texte</u>
+
+Réservé
+Messages entre WebUI / ESP
+Format : `<label>:<message>`
+
+-   de l'ESP vers WebUI
+
+    -   `currentID:<id>`
+        Envoyé lorsque le client se connecte, il s'agit du dernier ID utilisé qui devient l'ID actif
+
+    -   `activeID:<id>`
+        Diffuse l'ID actif actuel, lorsqu'un nouveau client se connecte, le client qui n'a pas cet `<id>` doit se déconnecter, le serveur WS de l'ESP ferme toutes les connexions WS ouvertes, y compris celle-ci
+
+    -   `PING:<time left>:<time out>`
+        C'est une réponse au PING du client pour informer du temps restant en cas d'absence d'activité (voir ci-dessous)
+
+    -   `ERROR:<code>:<message>`
+        Si une erreur se produit lors d'un téléversement, elle informe le client qu'il doit arrêter le téléversement car il arrive que la réponse http ne soit pas possible,
+        ou que le téléversement ne puisse pas être annulé, c'est une solution de contournement car il n'existe pas d'API dans le serveur web actuel pour annuler un téléversement actif
+
+    -   `NOTIFICATION:<message>`
+        Transmet le message envoyé par [ESP600] au système de toasts de WebUI
+
+    -   `SENSOR: <value>[<unit>] <value2>[<unit2>] ...`
+        Le capteur connecté à l'ESP, comme un DHT22
+
+-   de WebUI à l'ESP
+    -   `PING:<current cookiesessionID / none >` s'il y en a un, ou « none » sinon
+
+### <u>mode binaire</u>
+
+Réservé
+
+-   de l'ESP vers WebUI
+    diffuse les données de l'ESP vers WebUI
+
+-   de WebUI à l'ESP  
+    [-> Transfert de fichiers de WebUI vers l'ESP : pas encore implémenté]
+
+## WebSocket de données
+
+utilise le sous-protocole `arduino`, le port dépend du firmware. Veuillez vous référer à la documentation du firmware
+
+### <u>mode texte</u>
+
+Ce mode est utilisé pour transférer toutes les commandes G-code et leurs réponses depuis l'imprimante/CNC.
+
+### <u>mode binaire</u>
+
+Ce mode est utilisé pour transférer des fichiers vers/depuis la carte ESP. **(pas encore implémenté)**
+
+Il utilise des trames de 1024 octets qui peuvent être augmentées après tests.
+
+Le format de trame est :
+ 2 octets : pour le type de trame
+ 2 octets : pour la taille de la trame afin de vérifier un peu d'intégrité, actuellement, comme elle fait déjà partie de la trame, aucune somme de contrôle n'est utilisée
+ x octets : données supplémentaires selon le type de trame
+
+## Types de trames
+
+### Trame de demande d'état  
+ type : client -> esp
+  Demande d'état : 
+  
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+avec les valeurs hexadécimales : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x53</td><td>0x52</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+ 
+
+ La trame de réponse utilise un en-tête inversé :
+Réponse d'état :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+
+avec les valeurs hexadécimales : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x52</td><td>0x53</td><td>0</td><td>1</td><td>0x41</td></tr>
+</tbody>
+</table>
+</div>
+
+Le premier octet de la réponse indique l'état :
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Hexa</th>
+      <th>Signification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`B`</td>
+      <td>0x42</td>
+      <td>occupé</td>
+    </tr>
+    <tr>
+      <td>`O`</td>
+      <td>0x4F</td>
+      <td>inactif/ok</td>
+    </tr>
+    <tr>
+      <td>`E`</td>
+      <td>0x45</td>
+      <td>erreur</td>
+    </tr>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>annulation</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|`D` | 0x44|téléchargement en cours
+|`U` | 0x55|téléversement en cours
+
+Des données supplémentaires peuvent être ajoutées :
+
+#### Pour l'erreur :
+code d'erreur et chaîne, 
+1 octet : code d'erreur : 0->255
+1 octet : taille de la chaîne 0->255
+XX octets pour la chaîne :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`C`</td><td>4</td><td>X</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Pour le téléversement :
+Informations de téléversement : 
+1 octet : taille du chemin 0->255
+XX octets : la chaîne du chemin
+1 octet : taille du nom de fichier 0->255
+xx octets : chaîne du nom de fichier
+4 octets : taille totale du fichier
+4 octets : octets actuellement traités
+4 octets : identifiant du dernier paquet traité
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`U`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Pour le téléchargement :
+Informations de téléchargement :
+1 octet : taille du chemin 0->255
+XX octets : la chaîne du chemin
+1 octet : taille du nom de fichier 0->255
+xx octets : chaîne du nom de fichier
+4 octets : taille totale du fichier
+4 octets : octets actuellement traités
+4 octets : identifiant du dernier paquet traité
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+### Trame de début de téléversement
+L'en-tête est : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Le contenu est : 
+1 octet : taille du chemin 0->255
+XX octets : la chaîne du chemin
+1 octet : taille du nom de fichier 0->255
+xx octets : chaîne du nom de fichier
+4 octets : taille totale du fichier 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Si la réponse est :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Cela signifie que le transfert peut commencer.
+
+### Trame de transfert (téléversement)
+L'en-tête est : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 octets pour l'identifiant du paquet
+XXXX octets pour les données
+
+si le paquet est reçu, la réponse est :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### Trame de début de téléchargement
+L'en-tête est : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Le contenu est : 
+1 octet : taille du chemin 0->255
+XX octets : la chaîne du chemin
+1 octet : taille du nom de fichier 0->255
+xx octets : chaîne du nom de fichier
+4 octets : taille totale du fichier 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Si la réponse est :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Cela signifie que le transfert peut commencer.
+
+### Trame de transfert (téléchargement)
+L'en-tête est : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 octets pour l'identifiant du paquet
+XXXX octets pour les données
+
+si le paquet est reçu, la réponse est :
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### Trame de commande
+L'en-tête est : 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+Commandes : 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Hexa</th>
+      <th>Signification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>annulation</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Trame de commande d'annulation
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>

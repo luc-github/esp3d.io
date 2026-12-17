@@ -1,0 +1,36 @@
+---
+title: "[ESP102]"
+description: "Définir / Afficher le mode IP de la station"
+---
+
+Définir / Afficher le mode IP de la station
+
+## Entrée
+`[ESP102]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie   
+peut être au format JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel est affiché
+  * si le mode n'est pas vide, le mode est défini : `DHCP` ou `STATIC`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"102",
+   "status":"ok",
+   "data":"DHCP"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `102`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode

@@ -1,0 +1,53 @@
+---
+title: "[ESP931]"
+description: "Obtenir / définir le débit de la Serial Bridge"
+---
+
+Définir le débit de la Serial Bridge
+
+## Entrée
+`[ESP931](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+
+* baudrate
+  * si baudrate est vide, le débit actuel est affiché
+  * si baudrate n'est pas vide, le débit est défini
+  actuellement, seuls ces débits sont pris en charge :
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"931",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Id de la commande demandée, doit être `931`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le débit actuel
+
+ - format texte brut
+
+```Text
+115200
+```

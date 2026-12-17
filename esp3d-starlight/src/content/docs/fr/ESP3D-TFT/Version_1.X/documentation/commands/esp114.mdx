@@ -1,0 +1,36 @@
+---
+title: "[ESP114]"
+description: "Obtenir/Définir l'état du Boot radio"
+---
+
+Obtenir/Définir l'état du Boot radio, qui peut être ON ou OFF
+
+## Input
+`[ESP114]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel sera affiché
+  * si le mode n'est pas vide, le mode sera défini : `ON` ou `OFF`
+
+## Output
+
+- Au format json
+
+```json
+{
+   "cmd":"114",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `114`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode

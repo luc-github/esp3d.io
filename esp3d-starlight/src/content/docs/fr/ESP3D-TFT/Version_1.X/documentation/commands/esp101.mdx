@@ -1,0 +1,59 @@
+---
+title: "[ESP101]"
+description: "Définir le mot de passe de la station"
+---
+
+Définir le mot de passe de la station
+
+## Entrée
+`[ESP101]<password> <NOPASSWORD> json=<no> pwd=<admin/user password>`
+
+* json=no
+le format de sortie   
+peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* password
+  * si le mot de passe n'est pas vide, il définira le mot de passe
+
+* NOPASSWORD
+  * si NOPASSWORD est présent, il supprimera le mot de passe
+
+* si le mot de passe est vide et que NOPASSWORD n'est pas présent, cela renvoie une erreur : `Password not displayable``
+
+## Sortie
+
+- Au format json :   
+
+```json
+{
+   "cmd":"101",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `101`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`
+
+en cas d'erreur :    
+
+- au format json :
+
+    
+```json
+{
+"cmd":"101",
+"status":"error",
+"data":"Password not displayable"
+}
+```
+
+- en texte brut : 
+
+```Text
+error: Password not displayable
+```

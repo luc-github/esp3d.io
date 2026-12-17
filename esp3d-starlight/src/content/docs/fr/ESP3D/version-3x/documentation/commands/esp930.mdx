@@ -1,0 +1,45 @@
+---
+title : "[ESP930]"
+description : "Obtenir / définir l'état du Serial Bridge"
+---
+Définit l'état du Serial Bridge, qui peut être ON, OFF ou CLOSE
+
+## Entrée
+`[ESP930](state) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+
+* state
+  * si state est vide, l'état actuel est affiché
+  * si state n'est pas vide, l'état est défini
+  actuellement, seuls ces états sont pris en charge :
+    - ENABLE
+    - DISABLE
+    - CLOSE
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"930",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `930`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'état actuel
+
+ - au format texte brut
+
+```Text
+ENABLED
+```

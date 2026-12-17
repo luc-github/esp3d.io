@@ -1,0 +1,55 @@
+---
+title: "Matériel"
+---
+
+ESP3D-X fonctionne sur le PiBot CNC Pendant V1 (carte de référence) et sur une liste croissante de cartes ESP32 / ESP32-S3 avec écran TFT. La plupart de ces cartes étaient déjà prises en charge par ESP3D-TFT 1.x.
+
+## Cartes avec écran
+
+| Carte | MCU | Flash | PSRAM | Écran | Tactile | SD | Application d'usine | Statut |
+|---|---|---|---|---|---|---|---|---|
+| [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/) | ESP32 | 4 / 8 MB | ❌ | 3.2" 320×240 SPI | Capacitif | ✓ | ✓ | ✅ **Carte de référence** |
+| [ESP32-2432S028R](/esp3d-x/version_2x/hardware/esp32-2432s028r/) | ESP32 | 4 MB | ❌ (mod disponible¹) | 2.8" 320×240 SPI | Résistif | ✓ | ✓ | ✅ Pris en charge |
+| [ESP32-3248S035R / C](/esp3d-x/version_2x/hardware/esp32-3248s035r/) | ESP32 | 4 MB | ❌ (mod disponible¹) | 3.5" 480×320 SPI | Résistif / Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [DLC32 MAX LCD](/esp3d-x/version_2x/hardware/dlc32-max-lcd/) | ESP32 | 8 MB | ❌ | 3.5" 480×320 SPI | Capacitif | — | — | ✅ Pris en charge |
+| [BZM-V1 (TFT35 GT911)](/esp3d-x/version_2x/hardware/esp32s3-bzm-tft35-gt911/) | ESP32-S3 | 8 MB | 8 MB | 3.5" 480×320 SPI | Capacitif | ✓ | ✓ | 🗓️ Planifié / non encore testé |
+| [ZX3D50CE02S-USRC-4832](/esp3d-x/version_2x/hardware/esp32s3-zx3d50ce02s-usrc-4832/) | ESP32-S3 | 8 MB | 2 MB | 3.5" 480×320 i80 | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [ESP32-4827S043C](/esp3d-x/version_2x/hardware/esp32s3-4827s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 480×272 RGB | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [HMI-V3 (4.3")](/esp3d-x/version_2x/hardware/esp32s3-hmi43v3/) | ESP32-S3 | 8 MB | 2 MB | 4.3" 800×480 i80 | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [ESP32-8048S043C](/esp3d-x/version_2x/hardware/esp32s3-8048s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 800×480 RGB | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [ESP32-8048S050C](/esp3d-x/version_2x/hardware/esp32s3-8048s050c/) | ESP32-S3 | 16 MB | 8 MB | 5" 800×480 RGB | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [ESP32-8048S070C](/esp3d-x/version_2x/hardware/esp32s3-8048s070c/) | ESP32-S3 | 16 MB | 8 MB | 7" 800×480 RGB | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [Waveshare ESP32-S3-Touch-LCD-7](/esp3d-x/version_2x/hardware/esp32s3-8048-touch-lcd-7/) | ESP32-S3 | 8 MB | 8 MB | 7" 800×480 RGB | Capacitif | ✓ | ✓ | ✅ Pris en charge |
+| [Waveshare ESP32-S3-Touch-LCD-1.47](/esp3d-x/version_2x/hardware/esp32-s3-touch-lcd-1-47/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | Capacitif | ✓ | — | ✅ Pris en charge (petite interface basique) |
+| [Waveshare ESP32-S3-LCD-1.47B](/esp3d-x/version_2x/hardware/esp32-s3-lcd-1-47b/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | — | ✓ | — | ✅ Pris en charge (petite interface basique) |
+
+Seul le PiBot possède des boutons physiques, un encodeur et un interrupteur. Sur les autres cartes de boîtier de commande, ces entrées sont émulées sur l'écran tactile. Les deux cartes 1.47" utilisent une petite interface web de tableau de bord en lecture seule au lieu de l'interface complète du boîtier de commande.
+
+¹ La carte dispose d'un emplacement pour une puce PSRAM externe (voir la page de la carte, *Hardware Mod (Add External PSRAM)*). Les variantes ESP3D-X de ces cartes sont construites sans support PSRAM pour le moment.
+
+**Statut** : ✅ pris en charge (testé sur du matériel réel) · 🗓️ planifié : compilations, non encore testées sur du matériel.
+
+## Cartes sans écran
+
+| Carte | MCU | Flash | PSRAM | Rôle | Statut |
+|---|---|---|---|---|---|
+| ESP32-C3 Bare | ESP32-C3 | 4 MB | ❌ | Pont WiFi uniquement | Pont WiFi uniquement |
+| ESP32-S3 WROOM CAM | ESP32-S3 | 16 MB | 8 MB | WiFi + caméra + SD | En développement |
+| FYSETC WiFi Pro | ESP32 | 4 MB | ❌ | Pont WiFi + SD partagé | Pont WiFi uniquement |
+| [Cartes ESP32-S2](/esp3d/version-3x/hardware/esp_boards/esp32-s2/) (Wemos S2 mini, Saola-1, LILYGO T8) | ESP32-S2 | 4 MB | ❌ / 2 MB (Wemos S2 mini) | Pont WiFi, USB natif | 🗓️ Planifié (mêmes cartes de référence qu'ESP3D 3.x) |
+
+Le service caméra nécessite de la PSRAM : seules les cartes caméra avec PSRAM sont prises en charge (par exemple 4 MB sur un ESP32-CAM classique, 8 MB sur l'ESP32-S3 WROOM CAM).
+
+## Profils de carte
+
+Le firmware sépare les responsabilités afin qu'une même carte de classe ESP32 + TFT puisse être livrée dans différents rôles :
+
+- **Connectivité** : UART, Bluetooth ou IP (TCP / WebSocket)
+- **Entrées** : TFT, tactile, encodeur rotatif, boutons, buzzer, SD, etc.
+- **Firmware cible** : CNC (FluidNC / grblHAL / grbl) ou imprimante 3D (Marlin / Smoothieware / Repetier)
+
+Chaque carte fournit un `board_config.cmake` qui déclare ses capacités matérielles, et un `build_scripts/variants.py` qui liste ses variantes de compilation.
+
+## Ajout d'une nouvelle carte
+
+Voir [Portage](/esp3d-x/version_2x/documentation/porting/) pour des instructions détaillées sur l'ajout d'une nouvelle carte et la création de variantes de compilation.

@@ -1,0 +1,53 @@
+---
+title : "Bouton poussoir"
+description : "Exemple de bouton poussoir"
+
+---
+### Détecter un bouton poussoir
+
+Cet exemple détecte un bouton poussoir connecté à la broche 4 et envoie la commande
+à l'écran de l'imprimante lorsque le bouton est enfoncé.
+
+Le bouton poussoir est connecté à la broche 4 et la valeur LOW correspond au moment où le
+bouton est enfoncé.
+
+Placez ce script dans le système de fichiers flash de l'ESP3D et appelez-le depuis le script d'init dans 
+configuration.h.   
+`#define ESP_AUTOSTART_SCRIPT "[ESP300]/FS/detectpush.lua"`
+
+Vous pouvez aussi le lancer manuellement depuis le moniteur série en tapant :  
+`[ESP300]/FS/detectpush.lua`
+
+Assurez-vous que la ligne suivante est commentée dans configure.h :   
+`#define ESP_LUA_INTERPRETER_FEATURE`
+
+```lua
+-- Setup
+-- pin 0 is connected to the push button
+local pin = 0
+-- LOW is the value when the button is pressed
+local trigger_value = LOW
+-- send ESP3D command to display current IP address to the printer screen
+local command = "[ESP212]IP:%ESP_IP%\n"
+-- variable to read the pin value
+local pinval
+local lastpush = millis()
+-- define the pin mode
+pinMode(pin, INPUT_PULLUP)
+-- Main loop
+while (true) do
+    -- read the pin value
+    pinval = digitalRead(pin)
+    -- if the pin value is `trigger_value` then send the command
+    if (pinval == trigger_value) then
+        -- do not overflow the system so only send command if at least 1 second elapsed since last one
+        if ((millis()-lastpush) > 1000) then
+            lastpush = millis()
+            -- send the command to the esp3d
+            print(command)
+        end
+    end
+    -- yield to other tasks
+    yield()
+end
+```

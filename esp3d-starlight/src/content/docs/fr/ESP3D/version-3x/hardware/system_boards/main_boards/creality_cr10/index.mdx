@@ -1,0 +1,47 @@
+---
+title : "Carte Creality CR10 Ender 3"
+description : "Aucun connecteur disponible"
+---
+Pour les imprimantes CR-10 et Ender basées sur Sanguino, vous devrez souder sur l'un des vias cerclés (cela peut aussi se faire au dos de la carte), ou sur les pattes de l'Arduino ou du ftdi. Connectez TX de la carte à RX du Wemos D1 mini et RX de la carte à TX du Wemos D1 mini. Le 5v et le GND se trouvent sur le connecteur à six broches situé à côté du connecteur LCD.
+  
+![step1](/img/hardware/system_boards/main_boards/creality_cr10/board.jpg)
+
+Comme la soudure peut être difficile car les points de soudure sont très proches les uns des autres, une autre option consiste à gratter l'isolant des pistes au dos de la carte et à souder à cet endroit. Faites très attention à ne pas gratter le plan de masse environnant. Il vous faut pour cela des outils de grattage fins adaptés. L'image ci-dessous montre un PCB d'Ender-2.
+
+![step2](/img/hardware/system_boards/main_boards/creality_cr10/traces.jpg)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tension des broches de la carte</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>Firmware de la carte</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Note de configuration de la carte</td>
+      <td>Aucune, elle utilise la même liaison série que le port USB, ne les utilisez donc pas ensemble</td>
+    </tr>
+    <tr>
+      <td>Note de configuration ESP3D</td>
+      <td>Série brute, pas de SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

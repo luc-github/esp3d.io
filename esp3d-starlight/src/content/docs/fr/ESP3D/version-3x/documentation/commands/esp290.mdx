@@ -1,0 +1,35 @@
+---
+title : "[ESP290]"
+description : "Commande de délai/pause"
+---
+Commande de délai/pause
+
+## Entrée
+`[ESP290](delay in ms) json=(no) pwd=(user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* delay
+    * si le délai est vide, il utilisera un délai de 0
+    * si le délai n'est pas vide, il utilisera le délai
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"290",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `290`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici `ok`

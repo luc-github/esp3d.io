@@ -1,0 +1,94 @@
+---
+title: "Commandes"
+---
+
+# Commandes ESP3D-X
+
+Voici la liste des commandes disponibles dans ESP3D-X.
+
+| Commande | Description |
+|---------|-------------|
+| [ESP0](/esp3d-x/version_2x/documentation/commands/esp0/) | afficher cette aide |
+| [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) | (SSID)/WIFI=(SSID) , BTSERIAL=(BTID) / BTBLE=(BLEID) - displ... |
+| [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) | =(Password)/(NOPASSWORD), WIFI=(Password)/(NOPASSWORD) , BTS... |
+| [ESP102](/esp3d-x/version_2x/documentation/commands/esp102/) | afficher/définir le mode IP STA (DHCP/STATIC) |
+| [ESP103](/esp3d-x/version_2x/documentation/commands/esp103/) | afficher/définir STA IP/Mask/GW/DNS |
+| [ESP104](/esp3d-x/version_2x/documentation/commands/esp104/) | afficher/définir le mode de repli STA qui peut être WIFI-SETUP, BT, OFF, STA |
+| [ESP105](/esp3d-x/version_2x/documentation/commands/esp105/) | afficher/définir le SSID AP |
+| [ESP106](/esp3d-x/version_2x/documentation/commands/esp106/) | définir le mot de passe AP |
+| [ESP107](/esp3d-x/version_2x/documentation/commands/esp107/) | afficher/définir l'IP AP |
+| [ESP108](/esp3d-x/version_2x/documentation/commands/esp108/) | afficher/définir le canal AP |
+| [ESP109](/esp3d-x/version_2x/documentation/commands/esp109/) | afficher/définir la reconnexion STA depuis le repli de configuration qui peut être ON, OFF |
+| [ESP110](/esp3d-x/version_2x/documentation/commands/esp110/) | afficher/définir l'état radio qui peut être STA,AP, WIFI-SETUP, BTSE... |
+| [ESP111](/esp3d-x/version_2x/documentation/commands/esp111/) | afficher l'IP actuelle |
+| [ESP112](/esp3d-x/version_2x/documentation/commands/esp112/) | afficher/définir le nom d'hôte |
+| [ESP114](/esp3d-x/version_2x/documentation/commands/esp114/) | afficher/définir l'état radio au démarrage qui peut être ON, OFF |
+| [ESP115](/esp3d-x/version_2x/documentation/commands/esp115/) | afficher/définir l'état radio immédiat qui peut être ON, OFF |
+| [ESP120](/esp3d-x/version_2x/documentation/commands/esp120/) | afficher/définir l'état HTTP qui peut être ON, OFF |
+| [ESP121](/esp3d-x/version_2x/documentation/commands/esp121/) | afficher/définir le port HTTP |
+| [ESP130](/esp3d-x/version_2x/documentation/commands/esp130/) | afficher/définir l'état Telnet qui peut être ON, OFF, CLOSE |
+| [ESP131](/esp3d-x/version_2x/documentation/commands/esp131/) | afficher/définir le port Telnet |
+| [ESP132](/esp3d-x/version_2x/documentation/commands/esp132/) | afficher/définir l'adresse cible du Socket Client (IP ou nom d'hôte) |
+| [ESP133](/esp3d-x/version_2x/documentation/commands/esp133/) | afficher/définir le port cible du Socket Client |
+| [ESP134](/esp3d-x/version_2x/documentation/commands/esp134/) | afficher/définir l'état du Socket Client qui peut être ON, OFF |
+| [ESP135](/esp3d-x/version_2x/documentation/commands/esp135/) | afficher/définir le sous-protocole du WebSocket Client (0=none, 1=webui-v3... |
+| [ESP140](/esp3d-x/version_2x/documentation/commands/esp140/) | (ntp=yes/no) (now) - afficher/définir l'heure actuelle |
+| [ESP160](/esp3d-x/version_2x/documentation/commands/esp160/) | afficher/définir l'état du serveur de données WebSocket qui peut être ON, OFF... |
+| [ESP170](/esp3d-x/version_2x/documentation/commands/esp170/) | afficher/définir les commandes Caméra |
+| [ESP171](/esp3d-x/version_2x/documentation/commands/esp171/) | chemin et nom de fichier cibles |
+| [ESP190](/esp3d-x/version_2x/documentation/commands/esp190/) | afficher/définir l'état WebDav qui peut être ON, OFF |
+| [ESP200](/esp3d-x/version_2x/documentation/commands/esp200/) |  |
+| [ESP202](/esp3d-x/version_2x/documentation/commands/esp202/) | afficher / définir le facteur de division de la vitesse de la carte SD (1 2 4 6 ... |
+| [ESP210](/esp3d-x/version_2x/documentation/commands/esp210/) | obtenir/définir le type de capteur, l'intervalle et la valeur actuelle |
+| [ESP214](/esp3d-x/version_2x/documentation/commands/esp214/) | sortie de l'état vers l'écran esp |
+| [ESP216](/esp3d-x/version_2x/documentation/commands/esp216/) | faire une capture de l'écran actuel |
+| [ESP250](/esp3d-x/version_2x/documentation/commands/esp250/) | générer un son du buzzer |
+| [ESP270](/esp3d-x/version_2x/documentation/commands/esp270/) | afficher/définir le niveau de luminosité (0-100) |
+| [ESP280](/esp3d-x/version_2x/documentation/commands/esp280/) | afficher/définir l'orientation de l'affichage (0/90/180/270) |
+| [ESP281](/esp3d-x/version_2x/documentation/commands/esp281/) | afficher/définir le thème de l'affichage (1 à 4) |
+| [ESP290](/esp3d-x/version_2x/documentation/commands/esp290/) | commande de délai/pause |
+| [ESP300](/esp3d-x/version_2x/documentation/commands/esp300/) | exécuter un script Lua |
+| [ESP301](/esp3d-x/version_2x/documentation/commands/esp301/) | interroger et contrôler l'exécution d'ESP300 |
+| [ESP400](/esp3d-x/version_2x/documentation/commands/esp400/) | afficher les paramètres ESP3D |
+| [ESP401](/esp3d-x/version_2x/documentation/commands/esp401/) | définir un paramètre spécifique |
+| [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) | afficher/définir l'état de vérification des mises à jour au démarrage qui peut être ON, OFF |
+| [ESP410](/esp3d-x/version_2x/documentation/commands/esp410/) | WIFI / BTSERIAL/BTBLE >- afficher la liste des appareils disponibles |
+| [ESP420](/esp3d-x/version_2x/documentation/commands/esp420/) | afficher l'état actuel d'ESP3D |
+| [ESP421](/esp3d-x/version_2x/documentation/commands/esp421/) | afficher les statistiques du pool de mémoire LVGL |
+| [ESP444](/esp3d-x/version_2x/documentation/commands/esp444/) | définir l'état d'ESP3D (RESET/RESTART) |
+| [ESP450](/esp3d-x/version_2x/documentation/commands/esp450/) |  |
+| [ESP455](/esp3d-x/version_2x/documentation/commands/esp455/) | afficher les serveurs CNC via mDNS (_ws._tcp) |
+| [ESP460](/esp3d-x/version_2x/documentation/commands/esp460/) | afficher/définir le code de langue de l'interface |
+| [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) | définir/obtenir l'état de la connexion |
+| [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) | afficher/définir le délai d'expiration de la session |
+| [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) | définir le mot de passe administrateur |
+| [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) | définir le mot de passe utilisateur |
+| [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) | envoyer une notification |
+| [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) | afficher/définir les paramètres de notification (type, AUTO, jetons) |
+| [ESP700](/esp3d-x/version_2x/documentation/commands/esp700/) | lire et traiter/diffuser un fichier/macro |
+| [ESP701](/esp3d-x/version_2x/documentation/commands/esp701/) | interroger et contrôler le flux ESP700 |
+| [ESP702](/esp3d-x/version_2x/documentation/commands/esp702/) | afficher/définir les scripts de flux ESP700 |
+| [ESP710](/esp3d-x/version_2x/documentation/commands/esp710/) | formater le système de fichiers ESP3D |
+| [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) | lister le système de fichiers ESP3D |
+| [ESP730](/esp3d-x/version_2x/documentation/commands/esp730/) | rmdir / remove / mkdir / exists / create sur le système de fichiers ESP3D... |
+| [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) | lister le système de fichiers SD |
+| [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) | rmdir / remove / mkdir / exists / create sur SD (path) |
+| [ESP780](/esp3d-x/version_2x/documentation/commands/esp780/) | lister le système de fichiers global |
+| [ESP790](/esp3d-x/version_2x/documentation/commands/esp790/) | rmdir / remove / mkdir / exists / create sur le système de fichiers global... |
+| [ESP800](/esp3d-x/version_2x/documentation/commands/esp800/) | afficher les informations du firmware / définir l'heure |
+| [ESP900](/esp3d-x/version_2x/documentation/commands/esp900/) | afficher/définir l'état série (ENABLE/DISABLE) |
+| [ESP901](/esp3d-x/version_2x/documentation/commands/esp901/) | afficher/définir la vitesse en baud série |
+| [ESP902](/esp3d-x/version_2x/documentation/commands/esp902/) | afficher/définir la vitesse en baud usb-serial |
+| [ESP910](/esp3d-x/version_2x/documentation/commands/esp910/) | afficher/définir l'état du buzzer (ON/OFF) |
+| [ESP935](/esp3d-x/version_2x/documentation/commands/esp935/) | afficher/définir l'état USB CDC natif |
+| [ESP950](/esp3d-x/version_2x/documentation/commands/esp950/) | afficher/définir la sortie client par défaut (SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT) |
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les détails des commandes peuvent changer car ESP3D-X est toujours en développement actif.</p>
+</aside>
+
+
+:::tip[Détails techniques]
+Pour les détails d'implémentation — répartition des commandes, application de l'authentification, routage des réponses — consultez l'analyse approfondie du CodeWiki : [Module de commandes ESP3D](/esp3d-x/version_2x/documentation/codewiki/esp3d_commands/).
+:::

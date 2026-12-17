@@ -1,0 +1,55 @@
+---
+title: "[ESP901]"
+description: "Définir le débit série pour la communication série principale"
+---
+
+ Définir le débit série pour la communication série principale
+
+## Entrée
+
+`[ESP901]<baudrate> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* baudrate
+  * si le débit est vide, elle affiche le débit actuel
+  * si le débit n'est pas vide, elle définit le débit
+  actuellement, seuls ces débits sont pris en charge :
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"901",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `901`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le débit actuel
+
+ - format texte brut
+
+```Text
+115200
+```

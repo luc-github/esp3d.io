@@ -1,0 +1,106 @@
+---
+title: "Contenu supplémentaire"
+description: "Documentation du contenu supplémentaire"
+weight: 5
+---
+
+## Vue d'ensemble
+
+ESP3D-WebUI fournit un ensemble complet de fonctionnalités de contenu supplémentaire qui permettent d'étendre les fonctionnalités et la personnalisation de l'interface web. Ces fonctionnalités permettent d'afficher une grande variété d'informations complémentaires, de commandes et d'interfaces spécialisées au sein de l'application, en adaptant l'expérience à vos besoins spécifiques.
+
+Le contenu supplémentaire peut être intégré à l'interface utilisateur principale de deux façons : par un rendu en panneau sur le Dashboard ou sous forme de page dédiée. Cette flexibilité permet d'accéder au contenu complémentaire soit directement dans le contexte actuel, soit dans une vue distincte et plus spacieuse.
+
+Les types de contenu supplémentaire pris en charge comprennent le contenu HTML, le contenu basé sur des extensions, le contenu image et les instantanés ESP32-CAM. Chaque type offre des capacités et des cas d'usage propres, ce qui vous permet d'utiliser le format le plus adapté à vos besoins.
+
+## Configuration du contenu supplémentaire
+
+### Accès à l'interface de configuration du contenu supplémentaire 
+
+* L'interface de configuration du contenu supplémentaire est accessible depuis un panneau dédié "Extra content" dans l'onglet Settings/Interface d'ESP3D-WebUI.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_setting.png)
+
+* Ce panneau permet d'afficher, de créer et de gérer votre contenu supplémentaire.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_list.png)
+
+### Analyse des extensions, des thèmes et des packs de langue
+
+À partir de WebUI 3.1, le panneau Extra content inclut une fonction **Scan** qui détecte automatiquement les extensions, les thèmes et les packs de langue compatibles présents dans le système de fichiers :
+
+- **Extensions** — analyse `/extensions` (ou la racine `/`) pour détecter les fichiers et les répertoires `esp3dext-*`, lit leur manifeste et filtre par version de WebUI et par système cible.
+- **Thèmes** — analyse `/themes` (ou la racine `/`) pour détecter les fichiers `theme-*`, lit leur manifeste s'il existe et filtre par version et par cible.
+- **Packs de langue** — analyse `/languages` (ou la racine `/`) pour détecter les fichiers `lang-*.json` et lit leur `_manifest` s'il existe.
+
+L'analyse affiche le statut de compatibilité de chaque élément. Vous pouvez sélectionner plusieurs éléments et les ajouter en un clic avec **Add selected**.
+
+### Visibilité et personnalisation du contenu supplémentaire
+Le contenu supplémentaire peut être défini sur "Show" pour contrôler la visibilité des panneaux et des pages. Le réglage "Visible when starting" n'affecte que le contenu supplémentaire affiché sur le Dashboard.
+Cela vous permet de gérer l'affichage du contenu supplémentaire en fonction de vos préférences et de vos besoins de travail.
+
+### Création d'un nouveau contenu supplémentaire
+1. Pour ajouter un nouveau contenu supplémentaire, cliquez sur le bouton "Add content" dans l'interface du panneau de contenu supplémentaire. Cela crée un nouveau contenu supplémentaire avec les réglages par défaut.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_sample.png)
+2. Indiquez un nom pour le contenu et sélectionnez une icône pour le représenter.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_icons.png)
+3. Sélectionnez le type de sortie du contenu, qui peut être l'un des types suivants : 
+   * Rendu en panneau (Dashboard) :
+     * Le contenu supplémentaire peut être affiché directement dans un panneau du Dashboard.
+     * C'est utile pour accéder rapidement à des informations ou à des fonctionnalités supplémentaires sans quitter le contexte actuel.
+   * Page dédiée :
+     * Le contenu supplémentaire peut également être présenté sur une page distincte et dédiée de l'application web.
+       Cette approche convient au contenu supplémentaire plus complexe ou plus étendu qui nécessite une zone d'affichage plus grande.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_output.png)
+4. Définissez l'adresse URL où se trouve le contenu supplémentaire.    
+   Remarque : la syntaxe de l'URL dépend du type de contenu que vous souhaitez afficher.
+
+5. Sélectionnez les types de contenu supplémentaire
+   ESP3D-WebUI prend en charge quatre types principaux de contenu supplémentaire :
+   * Contenu :
+    Ce type de contenu supplémentaire est affiché sous forme de contenu HTML pur.
+    Si l'URL ne commence pas par "http", cela signifie que le contenu est stocké dans la mémoire flash du système ou sur la carte SD.
+    Pour un contenu stocké sur la carte SD, l'URL doit commencer par "/sd".
+   * Extension :
+    Ce type de contenu supplémentaire est également basé sur HTML, mais il utilise l'[API d'extension](/esp3d-webui/version_3x/documentation/api/extensions/).
+    L'[API d'extension](/esp3d-webui/version_3x/documentation/api/extensions/) permet au contenu supplémentaire d'injecter des styles CSS et d'interagir avec l'interface web principale au moyen d'une [API d'extension](/esp3d-webui/version_3x/documentation/api/extensions/).
+   * Image :
+    Ce type de contenu supplémentaire peut être utilisé pour afficher une image ou un instantané provenant d'une caméra IP distante.
+    L'URL peut pointer vers un fichier image local ou vers un flux de caméra IP distant.
+   * Instantané ESP32-CAM :
+    Si un appareil ESP32-CAM est détecté, ce type de contenu supplémentaire peut être utilisé pour afficher un instantané en direct de la caméra.
+    L'URL sera automatiquement définie sur "/snap".   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_type.png)
+
+6. Pour certains contenus, vous devrez peut-être définir la fréquence de rafraîchissement du contenu.
+    Cela est nécessaire pour l'instantané esp32-cam et le flux de caméra IP distant.
+
+### Modification d'un contenu supplémentaire
+Pour modifier un contenu supplémentaire existant, cliquez sur le bouton du contenu que vous souhaitez mettre à jour. Cela ouvre l'interface de configuration, où vous pouvez modifier le nom, l'icône, la sortie, l'URL, le type et le délai de rafraîchissement.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_edit.png)
+
+### Suppression d'un contenu supplémentaire
+Pour supprimer un contenu supplémentaire, cliquez sur le bouton "Trash" à côté du contenu supplémentaire que vous souhaitez supprimer.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_delete.png)
+
+## Utilisation du contenu supplémentaire
+
+### Accès au contenu depuis le menu
+Chaque contenu supplémentaire utilisant une page dédiée comme sortie est affiché sous forme d'élément de menu dans la barre de menu.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_menu.png)
+
+Et la sélection de l'élément de menu affiche le contenu dans une page dédiée.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_content.png)
+
+### Accès au contenu depuis le Dashboard
+Chaque contenu supplémentaire utilisant un panneau comme sortie est affiché sous forme de panneau dans le Dashboard.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_panel_content.png)
+
+<aside class="warning-panel">
+  <strong>Remarque :</strong>
+
+  Un contenu supplémentaire agit comme un contenu indépendant, mais lorsque le panneau / la page est fermé, la connexion au contenu est maintenue ; le contenu de la page/du panneau est simplement masqué. Ainsi, lorsque le panneau / la page est affiché à nouveau, le contenu redevient visible dans le même état qu'avant la fermeture.
+
+</aside>
+## Conclusion
+En tirant parti des fonctionnalités de contenu supplémentaire, vous pouvez étendre les fonctionnalités et les capacités d'ESP3D-WebUI pour les adapter à vos besoins spécifiques. Qu'il s'agisse d'afficher des informations complémentaires, des commandes personnalisées ou des interfaces spécialisées, les options de contenu supplémentaire offrent une plateforme flexible et extensible pour améliorer l'expérience utilisateur. La possibilité de créer, de modifier et de supprimer du contenu supplémentaire à la volée vous permet d'optimiser et de personnaliser en permanence votre flux de travail d'impression 3D dans ESP3D-WebUI.

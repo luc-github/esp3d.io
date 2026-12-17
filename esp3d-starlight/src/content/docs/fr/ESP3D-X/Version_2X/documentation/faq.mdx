@@ -1,0 +1,29 @@
+---
+title: "FAQ"
+---
+
+# Questions fréquentes
+
+## Général
+
+### Qu'est-ce qu'ESP3D-X ?
+ESP3D-X est le firmware de nouvelle génération pour les boîtiers de commande basés sur ESP32 avec écrans TFT, successeur d'ESP3D-TFT.
+
+### Quelles cartes sont prises en charge ?
+Actuellement, le PiBot CNC Pendant V1 est la carte de référence. D'autres cartes seront ajoutées progressivement.
+
+### Quels firmwares machine sont pris en charge ?
+FluidNC et grblHAL sont activement pris en charge. Marlin et d'autres sont prévus.
+
+## Dépannage
+
+### La compilation échoue
+Assurez-vous d'utiliser ESP-IDF 5.4.x et d'avoir exécuté `idf.py set-target esp32`.
+
+### Impossible de se connecter au WiFi
+Utilisez [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) et [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) pour configurer les identifiants STA.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>La FAQ sera étendue au fur et à mesure de l'avancement du développement d'ESP3D-X.</p>
+</aside>

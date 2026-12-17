@@ -1,0 +1,24 @@
+---
+title: "ESP500"
+---
+
+# [ESP500]
+
+**Syntaxe :**
+- `[ESP500] json=<no> pwd=<user/admin password>` - afficher le niveau actuel / s'authentifier
+- `[ESP500]LOGOUT json=<no>` - se déconnecter
+
+**Description :** obtenir l'état d'authentification, authentifier ou déconnecter un client de flux (Telnet, données WebSocket `/wsdata`, USB CDC)
+
+* `pwd=<user or admin password>` - authentifie le client ; toute commande ESPXXX avec `pwd=` fait de même, `[ESP500]` est celle qui est recommandée car elle indique le niveau résultant. Avec un mot de passe incorrect, la commande répond `Wrong password` et le client conserve son niveau actuel.
+* `LOGOUT` - efface la session de ce client uniquement : la connexion reste ouverte et le client redevient `guest` (il doit envoyer `pwd=` avant sa prochaine commande protégée). Un transfert de fichier en cours sur `/wsdata` et qui lui appartient est interrompu.
+
+**Sortie :**
+
+- texte brut : `admin`, `user`, `guest`, `Wrong password`, ou `ok` pour `LOGOUT`
+- json : `{"cmd":"500","status":"ok","data":"admin"}`, `{"cmd":"500","status":"error","data":"Wrong password"}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentation pré-alpha</h4>
+  <p>Les détails des commandes peuvent changer car ESP3D-X est encore en développement actif.</p>
+</aside>

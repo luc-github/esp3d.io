@@ -1,0 +1,72 @@
+---
+title: "Conventions de syntaxe"
+description: "Conventions de syntaxe dans les langues utilisées"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>Note :</strong>
+
+  Ce document est un recueil de conventions qui peuvent ne pas encore être implémentées à l'heure actuelle, mais le seront désormais, le code actuel sera mis à jour en conséquence avant l'état bêta.
+
+</aside>
+Le style doit également être appliqué
+
+## Javascript
+
+### Style
+* Installez l'extension prettier
+ `Prettier - Code formatter from Prettier
+* Définissez le fichier de configuration
+ Sélectionnez `.prettierrc` s'il est présent dans le répertoire racine
+
+### Général
+* Utilisez le DOM autant que possible, n'utilisez pas `document.getElementById` 
+* Évitez les instructions switch, utilisez un objet avec la méthode correspondante à la place
+* Les balises HTML natives doivent être en minuscules
+
+### Nom de fichier 
+* Utilisez un fichier ou un répertoire par composant principal
+* Découpez le composant autant que possible en plusieurs composants
+* Utilisez le même nom de fichier que le nom du composant
+* Si le fichier ne contient pas de composants, la première lettre du nom de fichier doit être en minuscule
+* Les noms de fichiers / répertoires JSON sont en minuscules
+
+### Variable
+* Le premier caractère du nom doit être en minuscule.
+* Utilisez une majuscule comme séparateur de mots
+* Tout nom doit commencer par une lettre.
+* Des chiffres peuvent être utilisés dans le nom, mais uniquement après une lettre.
+* Aucun symbole spécial / mot-clé ne peut être utilisé dans les noms
+
+### Constante
+* Le premier caractère du nom doit être en minuscule.
+* Utilisez une majuscule comme séparateur de mots
+* Tout nom doit commencer par une lettre.
+* Des chiffres peuvent être utilisés dans le nom, mais uniquement après une lettre.
+* Aucun symbole spécial / mot-clé ne peut être utilisé dans les noms
+
+### Objet JSON
+* Commencez le nom par une majuscule
+* Utilisez une majuscule pour la séparation des mots
+* N'utilisez pas de tiret bas / tiret dans le nom
+
+### Composant
+* N'utilisez pas class / render mais des Fragments / Elements
+* Commencez le nom par une majuscule
+* Utilisez une majuscule pour la séparation des mots
+* N'utilisez pas de tiret bas / tiret dans le nom
+* N'exportez que ce qui est nécessaire
+
+### Fonction/Procédure
+* Le premier caractère du nom doit être en minuscule s'il y a plus d'une lettre, ou en majuscule.
+* Utilisez une majuscule comme séparateur de mots.
+* Tout nom doit commencer par une lettre.
+* Des chiffres peuvent être utilisés dans le nom, mais uniquement après une lettre.
+* Aucun symbole spécial / mot-clé ne peut être utilisé dans les noms
+
+Inspiré de :   
+
+* [Google JavaScript Style Guide+](https://google.github.io/styleguide/jsguide.html)
+* [Naming Conventions in React JS - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

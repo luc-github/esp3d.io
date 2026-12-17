@@ -1,0 +1,40 @@
+---
+title: "[ESP106]"
+description: "Définir le mot de passe du point d'accès"
+---
+
+Définir le mot de passe du point d'accès
+
+## Entrée
+`[ESP106](password) (NOPASSWORD) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+* password
+  * si le mot de passe n'est pas vide, il définira le mot de passe
+
+* NOPASSWORD
+  * si NOPASSWORD est présent, il supprimera le mot de passe
+
+* si le mot de passe est vide et que NOPASSWORD n'est pas présent, une erreur sera levée : `Password not displayable``
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"106",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Identifiant de la commande demandée, doit être `106`
+* `status` Statut de la commande, doit être `ok`
+* `data` Contenu de la réponse, ici `ok`

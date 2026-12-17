@@ -1,0 +1,52 @@
+---
+title: "[ESP720]"
+description: "Lister les fichiers sur /FS ou sur le dépôt défini"
+---
+
+Lister les fichiers sur /FS ou sur le dépôt défini
+
+## Entrée
+`[ESP720]<Root> json=<no> pwd=<admin password>`
+
+* json=no
+le format de sortie peut être en JSON ou en texte brut
+
+* pwd=`<admin password>`
+le mot de passe administrateur si l'authentification est activée
+
+* Root
+  * si Root est vide, les fichiers de /FS seront listés
+  * si Root n'est pas vide, les fichiers du dépôt défini seront listés
+
+## Sortie
+
+* json
+
+```json
+{
+   "cmd":"720",
+   "status":"ok",
+   "data":{
+      "path":"/",
+      "files":[
+         {"name":"index.html.gz","size":"88.67 KB","time":"2023-11-05 11:57:57"}
+      ], 
+      "total":"128.00 KB",
+      "used":"100.00 KB",
+      "occupation":"78"
+   }
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `720`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici la liste des fichiers sur /FS ou sur le dépôt défini
+
+* Texte
+
+```text
+Directory on Flash : /
+         index.html.gz  88.67 KB        2023-11-05 11:57:57
+Files: 1, Dirs :0
+Total: 128.00 KB, Used: 100.00 KB, Available: 28.00 KB
+```

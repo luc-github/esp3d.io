@@ -1,0 +1,35 @@
+---
+title : "[ESP160]"
+description : "Obtenir/définir l'état WebSocket"
+---
+Obtenir/définir l'état WebSocket qui peut être ON, OFF ou CLOSE
+
+## Entrée
+`[ESP160](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* `pwd=(admin password)`
+le mot de passe administrateur si l'authentification est activée
+
+* mode
+  * si le mode est vide, le mode actuel est affiché
+  * si le mode n'est pas vide, il définit le mode réglé : `ON`, `OFF` ou `CLOSE`
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"160",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `160`
+* `status` état de la commande, doit être `ok`
+* `data` contenu de la réponse, ici le mode

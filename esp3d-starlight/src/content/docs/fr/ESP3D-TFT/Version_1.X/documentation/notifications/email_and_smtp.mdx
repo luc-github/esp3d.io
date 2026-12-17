@@ -1,0 +1,28 @@
+---
+title: " Notification par e-mail"
+---
+La notification par e-mail utilise SMTP et HTTPS, vous devez donc recueillir les informations suivantes auprès de votre fournisseur d'e-mail
+
+* adresse du serveur SMTP et port https
+* nom d'utilisateur/ID SMTP
+* mot de passe SMTP
+
+ESP3D utilise les paramètres comme suit :  
+
+* **token 1** = ID pour vous connecter à votre fournisseur d'e-mail  
+* **token 2** = mot de passe pour vous connecter à votre fournisseur d'e-mail  
+* **token settings** = `the_recipient email#smtp_server:port` où **#** et **:** sont les séparateurs de champs.  
+
+Par exemple : `luc@gmail.com#smtp.gmail.com:465`
+
+1 - Enregistrez le token 1, le token 2 et le token settings dans ESP3D, et définissez EMAIL comme fournisseur de notifications  
+`[ESP610]type=EMAIL T1=luc@gmail.com T2=mypassword TS=luc@gmail.com#smtp.gmail.com:465`  
+
+2 - Saisissez `[ESP610]` pour vérifier (T1 et T2 ne seront pas affichés)  
+
+3 - Essayez d'envoyer un message :  
+`[ESP600]Hi there, test from ESP3D`  
+
+4 - **Important** : si vous utilisez Gmail, une étape supplémentaire est nécessaire, car par défaut l'accès https est désactivé.  
+allez sur : https://myaccount.google.com/lesssecureapps et autorisez les applications moins sécurisées à se connecter
+![activation de l'accès http par Gmail](/img/notifications/email/google.png)

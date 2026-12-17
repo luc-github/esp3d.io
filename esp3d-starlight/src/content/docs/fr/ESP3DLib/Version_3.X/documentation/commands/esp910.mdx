@@ -1,0 +1,45 @@
+---
+title: "[ESP910]"
+description: "Obtenir / définir l'état du buzzer"
+---
+
+Obtenir l'état / Activer / Désactiver le buzzer
+
+## Entrée
+`[ESP910](state) json=(no) pwd=(admin password)`
+
+* json=no
+le format de sortie
+peut être en JSON ou en texte brut
+
+* state
+  * si state est vide, l'état actuel est affiché
+  * si state n'est pas vide, il définit l'état
+  seuls ces états sont actuellement pris en charge :
+    - ENABLE
+    - DISABLE
+
+* pwd=(admin password)
+le mot de passe administrateur si l'authentification est activée
+
+## Sortie
+
+- Au format json
+
+```json
+{
+   "cmd":"910",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` identifiant de la commande demandée, doit être `910`
+* `status` statut de la commande, doit être `ok`
+* `data` contenu de la réponse, ici l'état actuel
+
+ - au format texte brut
+
+```Text
+ENABLED
+```

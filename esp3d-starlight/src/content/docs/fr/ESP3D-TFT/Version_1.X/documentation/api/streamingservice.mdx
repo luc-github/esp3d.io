@@ -1,0 +1,117 @@
+---
+title: "API de streaming GCode"
+description: "Description du streaming et API"
+---
+
+## Clients
+Le client Gcode Stream est le service de streaming réel, c'est le seul qui envoie des messages au client de sortie. Inversement, le GcodeStreamClient n'est qu'un des clients actifs qui recevront les messages du client de sortie.
+Le GcodeStreamClient utilise le GCodeParser pour analyser les commandes en entrée/sortie et traiter correctement les messages.
+
+## Composants
+1 - Types de streaming
+Il existe plusieurs types de services de streaming :   
+    A - Inconnu    
+    Le type n'est pas encore défini, ce type ne peut pas être diffusé tant qu'il n'est pas identifié.   
+
+    B - Commande unique   
+    Il s'agit de toute commande GCODE ou ESPXXX normale provenant d'un client quelconque, ce type ne peut pas être interrompu une fois démarré, ESP700 / ESP701 ne le prennent pas en charge. Ce type est ajouté à la file de scripts et traité en FIFO.   
+
+    C - Commandes multiples   
+    Il s'agit des scripts stockés dans l'EEPROM (resume/pause/abort), ce type ne peut pas être interrompu et toutes les commandes seront exécutées les unes après les autres jusqu'à la fin, ESP700 / ESP701 ne le prennent pas en charge. Ce type est ajouté à la file de scripts et traité en FIFO  
+
+    D - Streaming de fichier flash
+    C'est celui qui sera utilisé pour diffuser un fichier depuis la flash, ce type ne peut être interrompu qu'entre chaque exécution de commande.
+    Ce type est mis en attente si une commande est présente dans la file de scripts et reprend lorsque la file de scripts est vide.
+    Ce type est utilisé avec la commande [ESP700]stream=/fs/mystream.gco  
+    le nom de fichier doit avoir le préfixe /fs/ pour être sûr que le fichier est traité correctement, les commandes [ESP701] peuvent le gérer mais uniquement entre les exécutions de commandes, c'est le rôle du tag stream=. Ce type est ajouté à la file de streaming et traité en FIFO.   
+   
+    E - Script de fichier flash  
+    C'est celui qui sera utilisé pour diffuser un fichier depuis la flash, contrairement au type précédent, ce type ne peut pas être interrompu et sera exécuté jusqu'au bout. Il est utilisé avec la commande [ESP700]/fs/myfile.gco  
+    Le nom de fichier doit avoir le préfixe /fs/ pour être sûr que le fichier est traité correctement. La commande [ESP701] ne le gère pas. Le fichier ne doit contenir que quelques commandes et il est utilisé uniquement par les macros  
+    Ce type est ajouté à la file de scripts et traité en FIFO  
+
+    F - Streaming de fichier SD   
+    C'est celui qui sera utilisé pour diffuser un fichier depuis la carte sd, ce type ne peut être interrompu qu'entre chaque exécution de commande.  
+    Ce type est mis en attente si une commande est présente dans la file de scripts et reprend lorsque la file de scripts est vide.   
+    Ce type est utilisé avec la commande [ESP700]stream=/sd/mystream.gco   
+    le nom de fichier doit avoir le préfixe /sd/ pour être sûr que le fichier est traité correctement, les commandes [ESP701] peuvent le gérer mais uniquement entre les exécutions de commandes, c'est le rôle du tag stream=. Ce type est ajouté à la file de streaming et traité en FIFO.
+   
+    G - Script de fichier SD   
+    C'est celui qui sera utilisé pour diffuser un fichier depuis la carte sd, contrairement au type précédent, ce type ne peut pas être interrompu et sera exécuté jusqu'au bout. Il est utilisé avec la commande [ESP700]/sd/myfile.gco
+    Le nom de fichier doit avoir le préfixe /sd/ pour être sûr que le fichier est traité correctement. La commande [ESP701] ne le gère pas. Le fichier ne doit contenir que quelques commandes et il est utilisé uniquement par les macros
+    Ce type est ajouté à la file de scripts et traité en FIFO   
+    
+    E- Invalide  
+    Le type n'est pas encore identifié, ce type ne peut pas être diffusé et déclenchera une erreur.   
+
+2 - Files de streaming   
+Il existe 3 types de files pour les streams   
+    A - File de streaming   
+    Cette file contient les streams sd et les streams fs, cette file a une priorité de traitement plus basse que la file de scripts, ce qui signifie que lorsque le stream atteint un certain état, il peut être interrompu, mis en attente, puis repris.
+    Le stream actif de cette file peut être surveillé et contrôlé avec la commande [ESP701]   
+    B - File de scripts   
+    Cette file contient des commandes uniques, des commandes multiples, des scripts sd et des scripts fs. La file a une priorité plus élevée que la file de scripts et sera traitée avant la file de streaming. Il n'y a pas de contrôle de cette file du point de vue de l'utilisateur.
+
+    C - File d'urgence => à confirmer   
+    Cette file contient des commandes uniques qui seront exécutées dès que possible.   
+
+3 - États de la file de streaming    
+Les états des streams s'appliquent uniquement à la file de streaming et seulement au stream actif, pas à la file de scripts.   
+    A - Inactif    
+    La file de streaming est vide, mais la file de scripts peut ne pas être vide   
+    B - En traitement   
+    Cela signifie qu'au moins un stream de la file de streaming est en cours de traitement, même s'il est en attente car la file de scripts n'est pas vide.  
+    C - En pause   
+    Le stream actuel de la file de streaming est en pause.   
+    D - Erreur   
+    Actuellement non implémenté, car lorsqu'un stream passe en erreur, il est retiré de la file de streaming pour traiter le suivant dans la file de streaming s'il y en a un.  
+
+3 - États des commandes de streaming   
+Les états des commandes de streaming couvrent tous les états d'une commande traitée.   
+    A - Indéfini  
+    L'état est indéfini et la commande passera à l'état d'erreur.  
+    B - Début  
+    C'est l'état qui permet de démarrer une commande ou de la reprendre. L'état suivant est normalement Prêt à lire le curseur.  
+
+    C - Prêt à lire le curseur  
+    C'est l'état précédant le traitement réel de la commande, c'est l'état utilisé pour mettre un stream en attente afin de laisser passer la file de scripts ou de répondre à un changement d'état externe du stream comme pause/abandon. Si aucun changement d'état n'est demandé, l'état suivant sera l'état lire le curseur
+    D - Lire le curseur   
+    Cet état lit la commande à traiter, qui provient d'un fichier, d'une ligne de commandes multiples ou d'une commande unique.  
+    Selon la commande, l'état suivant sera l'état envoyer la commande gcode ou l'état envoyer la commande esp.   
+    E - Envoyer la commande gcode   
+    Envoie la commande gcode au client de sortie, la commande peut avoir été complétée par un numéro de ligne et une somme de contrôle si cela est demandé.   
+    Selon la commande, l'état suivant sera attendre un ack si un ack est demandé ou prêt à lire la commande suivante si aucun ack n'est demandé.   
+    F - Envoyer la commande esp  
+    La commande a été identifiée comme une commande ESP, elle sera donc traitée en interne et la réponse sera envoyée au client d'origine   
+    L'état suivant sera prêt à lire la commande suivante.  
+
+    G - Attendre un ack   
+    Si la commande a été identifiée comme une commande GCode et que cette commande enverra un ack, cet état sert à l'attendre, si aucun ack n'est reçu avant un délai spécifique, l'état suivant sera l'état d'erreur, si l'ack est reçu avant le délai, alors l'état suivant sera prêt à lire la commande suivante.   
+    H - Renvoyer la commande gcode   
+    Dans le cas d'une commande GCode complétée par un numéro de ligne et une somme de contrôle et si une erreur de somme de contrôle est reçue, cet état consistera à renvoyer la commande gcode actuelle, après un nombre d'échecs spécifique, la commande passera à l'état d'erreur.  
+    I - Pause   
+    Cet état mettra le stream actuel de la file en attente et ajoutera un script spécifique à la file de scripts s'il est défini dans les paramètres, l'état suivant sera en pause.   
+    J - En pause   
+    Cet état sera en attente d'une demande de reprise ou d'abandon pour terminer le stream.   
+    K - Reprendre   
+    Si le stream actuel est en pause, cet état le reprend en ajoutant un script spécifique à la file de scripts s'il est défini dans les paramètres, et définit l'état suivant comme prêt à lire la commande suivante   
+    L - Abandon
+    Cet état abandonne le stream actuel en ajoutant un script spécifique à la file de scripts s'il est défini dans les paramètres et définit l'état suivant comme fin pour la prochaine commande.   
+    M - Fin
+    Cet état ferme le stream actuel et le retire de la file correspondante.
+    N - Erreur
+    S'il y a une erreur lors du traitement du stream, l'état d'erreur est déclenché, cet état informe l'utilisateur de l'erreur et l'état suivant sera l'état de fin pour retirer le stream en échec.   
+
+## Opérations
+le streaming est une boucle de différentes opérations  
+1 - Vérifier les notifications / demandes externes  
+Cela vérifie s'il existe une demande externe de changement de statut du stream, par ex. : pause ou reprise ou abandon   
+
+2 - Vérifier quel est le stream actif actuel   
+Cela vérifie s'il est nécessaire de basculer entre les files et donc de basculer entre les streams actifs : file de commandes d'urgence > file de scripts > file de streaming   
+
+3 - Vérifier quel est l'état du stream actif actuel   
+Cela vérifie s'il est nécessaire de changer l'état actuel du stream actif et de l'appliquer   
+
+4 - Vérifier la file rx du client et la traiter   
+Cela vérifie s'il y a une réponse / une commande dans la file rx, analyse la réponse si nécessaire pour rechercher un ack de commande, ajoute toute commande externe entrante à la file de streaming, etc...

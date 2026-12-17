@@ -1,0 +1,100 @@
+---
+description : "Découverte SSDP"
+title : "SSDP"
+weight : 9
+---
+
+## À propos de SSDP
+
+SSDP (Simple Service Discovery Protocol) est le protocole de découverte de UPnP. Il est pris en charge par Windows d'office : la carte apparaît dans la section `Network` de l'explorateur de fichiers, et un double-clic ouvre l'interface web.
+
+Il nécessite `SSDP_FEATURE`, `MDNS_FEATURE` et `HTTP_FEATURE` dans `configuration.h`.
+SSDP n'est démarré qu'en mode station (client WiFi ou Ethernet) lorsque le serveur HTTP est actif, et non en mode point d'accès.
+
+Pour trouver votre carte depuis un ordinateur, voir [Découverte SSDP](/tools/discovery/ssdp/).
+
+Son état est signalé par [[ESP420]](../commands/esp420/) sous `SSDP` (ESP32 uniquement) avec l'adresse IP utilisée, et par mDNS sous forme d'enregistrement TXT `ssdp`, voir [mDNS](../mdns/).
+
+## Description de l'appareil
+
+La carte répond aux requêtes de recherche SSDP en tant que `upnp:rootdevice`, et la description de l'appareil est disponible à l'adresse `http://(board ip)/description.xml`.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Champ</th>
+      <th>Valeur</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nom convivial</td>
+      <td>hostname</td>
+    </tr>
+    <tr>
+      <td>Numéro de série</td>
+      <td>identifiant de la puce</td>
+    </tr>
+    <tr>
+      <td>URL de présentation</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>Nom du modèle</td>
+      <td>`ESP_MODEL_NAME`</td>
+    </tr>
+    <tr>
+      <td>Numéro du modèle</td>
+      <td>`ESP_MODEL_NUMBER`</td>
+    </tr>
+    <tr>
+      <td>URL du modèle</td>
+      <td>`ESP_MODEL_URL`</td>
+    </tr>
+    <tr>
+      <td>Description du modèle</td>
+      <td>`ESP_MODEL_DESCRIPTION` (facultatif, non utilisé par Windows)</td>
+    </tr>
+    <tr>
+      <td>Fabricant</td>
+      <td>`ESP_MANUFACTURER_NAME`</td>
+    </tr>
+    <tr>
+      <td>URL du fabricant</td>
+      <td>`ESP_MANUFACTURER_URL`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Personnalisation
+
+Les champs du modèle et du fabricant peuvent être modifiés dans `configuration.h` :
+
+```cpp
+/* Model name
+ * Modele name of device
+ */
+#define ESP_MODEL_NAME "ESP Board"
+
+/* Model number
+ * Modele number of device
+ */
+#define ESP_MODEL_NUMBER "ESP3D 3.0"
+
+/* Model url
+ * Modele url of device
+ */
+#define ESP_MODEL_URL "https://www.espressif.com/en/products/devkits"
+
+/* Manufacturer name
+ * Manufacturer name of device
+ */
+#define ESP_MANUFACTURER_NAME "Espressif Systems"
+
+/* Manufacturer url
+ * Manufacturer url of device
+ */
+#define ESP_MANUFACTURER_URL "https://www.espressif.com"
+```

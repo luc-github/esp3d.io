@@ -1,0 +1,16 @@
+---
+title: Transfert SD
+description: Documentation du transfert par carte SD d'ESP3D 2.1.X
+---
+
+<aside class="warning-panel" data-icon="alert">
+<strong>Important</strong>
+Le transfert SD utilise le protocole GCODE basé sur les commandes M28/M29. Ce protocole est souvent perturbé par des requêtes externes ou par l'auto-reporting. De plus, le transfert SD est très lent : ~0.4KB/s, ce qui le rend presque inutilisable.
+
+Ce protocole n'est donc plus supporté dans ESP3D, et la fonctionnalité est fournie `as it is`.
+
+Pour le transfert de fichiers, la seule solution fiable existante pour ESP3D 2.1.X est une carte SD WiFi telle que Toshiba FlashAir ou FYSETC SD WIFI Pro.
+
+</aside>
+
+[ESP3D 3.X](/esp3d/version-3x/) propose des solutions existantes et des évolutions prévues pour un meilleur support de la SD, selon le matériel utilisé.

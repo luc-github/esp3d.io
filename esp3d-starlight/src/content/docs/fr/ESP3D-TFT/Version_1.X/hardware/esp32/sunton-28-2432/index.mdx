@@ -1,0 +1,310 @@
+---
+title: " 2.8' ESP32-2432S028R"
+description: "ESP32 - 2.8' (320x240) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/
+  label: Overview
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-35-3248/
+  label: Sunton-35-3248
+---
+
+* Basé sur ESP32 + SDReader + TFT 2,8' (320x240) avec écran tactile résistif
+  * [Aliexpress](https://www.aliexpress.com/item/3256804315935867.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/front.jpg)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/back.jpg)
+
+### Caractéristiques
+
+* ESP32
+* FLASH : 4 Mo* (*Jusqu'à 16 Mo avec une modification matérielle)
+* PSRAM : NON* (*Jusqu'à 8 Mo avec une modification matérielle - Voir la section Modification matérielle ci-dessous...)
+* Emplacement carte Micro-SD (SPI)
+* Écran TFT 320x240 de 2,8 pouces - ILI9341 (SPI)   
+* Panneau tactile résistif - XPT2046 (SPI)
+* 1 LED RGB
+* 1 USB-Micro vers série 0 (CH340C)
+* Boutons BOOT et RESET
+* Alimentation : 5 V / 1 A
+* En-tête P3 : GND - GPIO 35 - GPIO 22 - GPIO 21 
+* En-tête CN1 :  GND - NC (ou GPIO 22 sur certaines cartes) - GPIO 27 - V3.3
+* En-tête d'alimentation : VIN - TX - RX - GND
+
+### Broches
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Broche ESP</th>
+      <th>GPIO</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST (Réinitialisation / LCD)</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / TP_IRQ (Écran tactile)</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN / TP_OUT (Écran tactile)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>Broche 3 de l'en-tête P3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>TP_DIN (Écran tactile)</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>TP_CS (Écran tactile)</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>TP_CLK (Écran tactile)</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>Broche 2 de l'en-tête CN1</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK (TFT)</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO (TFT)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI (TFT)</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS (TFT)</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS (TFT)</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB (PSRAM_CS*)</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB (PSRAM_SCK*)</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS (Carte SD)</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK (Carte SD)</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO (Carte SD)</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>N/A</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>TFT_BL (TFT) / Broche 1 de l'en-tête P3</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 Broche 3 de l'en-tête P1</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 Broche 2 de l'en-tête P1</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>Broche 2 de l'en-tête P3 (également broche 3 de l'en-tête CN1 sur certaines cartes)</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI (Carte SD)</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* Nécessite une modification matérielle
+
+### Modification matérielle (ajout d'une PSRAM externe)
+Cette carte possède un emplacement externe SOIC-8 à proximité du module ESP32, câblé en parallèle avec la SPI Flash intégrée. Il peut être utilisé (avec quelques modifications) pour ajouter une PSRAM SPI externe afin d'obtenir davantage de mémoire disponible.
+
+REMARQUE : Il existe (au moins) deux révisions de cette carte.
+
+* Sur une révision, l'emplacement externe SOIC-8 est peuplé avec le circuit intégré SPI Flash. Voir l'option 1 ci-dessous pour les détails de la modification.
+* Sur une autre révision, l'emplacement externe SOIC-8 n'est pas peuplé (la SPI flash est intégrée au module ESP32). Voir l'option 2 ci-dessous pour les détails de la modification.
+
+Dans les deux cas, il faudra d'abord se procurer un circuit intégré PSRAM compatible. Il peut être dessoudé d'une carte existante (par exemple une carte ESP32-CAM), ou acheté séparément. Assurez-vous que le circuit intégré que vous choisissez prend en charge le 3,3 V et au moins 80 MHz. Idéalement, il devrait également prendre en charge le Quad SPI (QIO).
+
+Parmi les circuits intégrés PSRAM 8 Mo compatibles, on trouve :
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+REMARQUE : N'oubliez pas de choisir la variante correcte dans CMakeLists.txt pour activer le support de la PSRAM.
+
+#### Option 1
+Sur cette révision, la PSRAM doit être superposée au-dessus du circuit intégré Flash externe.
+
+* Placez le circuit intégré PSRAM directement au-dessus du circuit intégré Flash (avec la même orientation pour la broche 1).
+* Connectez toutes les broches (sauf les broches 1 et 6) directement aux broches correspondantes du circuit intégré Flash situé en dessous.
+* Retirez la LED RGB, car elle entre en conflit avec les GPIO 16 et 17 nécessaires au nouveau circuit intégré PSRAM.
+* Connectez un fil de pontage de la broche 1 au GPIO 16 (vous pouvez utiliser la pastille de la LED RGB la plus proche du module ESP32).
+* Connectez un fil de pontage de la broche 6 au GPIO 17 (vous pouvez utiliser la pastille de la LED RGB la plus éloignée du module ESP32, sur la rangée du bas).
+* Placez une résistance de 10 k entre les broches 1 et 8 du circuit intégré PSRAM. Il s'agit d'une résistance de pull-up qui garantit que la PSRAM est désélectionnée par défaut (c'est-à-dire lorsque le circuit intégré Flash est utilisé).
+
+#### Option 2
+Sur cette révision, la PSRAM peut être soudée sur l'emplacement SOIC-8 non peuplé.
+
+* Coupez la piste du PCB allant vers la broche 1 ainsi que la piste du PCB allant vers la broche 6.
+* Soudlez le circuit intégré PSRAM sur l'emplacement SOIC-8 (en vous assurant que la broche 1 est dans la bonne orientation).
+* Retirez la LED RGB, car elle entre en conflit avec les GPIO 16 et 17 nécessaires au nouveau circuit intégré PSRAM.
+* Connectez un fil de pontage de la broche 1 au GPIO 16 (vous pouvez utiliser la pastille de la LED RGB la plus proche du module ESP32).
+* Connectez un fil de pontage de la broche 6 au GPIO 17 (vous pouvez utiliser la pastille de la LED RGB la plus éloignée du module ESP32, sur la rangée du bas).
+* Placez une résistance de 10 k entre les broches 1 et 8 du circuit intégré PSRAM. Il s'agit d'une résistance de pull-up qui garantit que la PSRAM est désélectionnée par défaut (c'est-à-dire lorsque le circuit intégré Flash est utilisé).
+
+##### Avant :
+![image-before](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/opt2-before-mod.jpg)   
+
+##### Après :
+![image-after](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/opt2-after-mod.jpg)
+
+<aside class="warning-panel">
+  <strong>Avertissement :</strong>
+
+  Il semble qu'il existe plusieurs versions de cette carte, je n'en possède qu'une.
+
+  Le pinout est différent de celui des photos et les pilotes peuvent être différents.
+  
+  Les pinouts des cartes sont [ici](https://github.com/rzeldent/platformio-espressif32-sunton)
+
+</aside>
+Comme je n'ai pas les 2 autres cartes, je ne peux pas faire de mise à jour ici ; si vous êtes en mesure de le faire, contactez-moi, je serai heureux de mettre à jour la documentation.
+
+Je joins également les fichiers ici, pour référence :
