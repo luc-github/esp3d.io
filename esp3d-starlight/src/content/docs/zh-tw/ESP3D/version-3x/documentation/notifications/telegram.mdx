@@ -1,0 +1,57 @@
+---
+title : " Telegram 通知"
+---
+[Telegram](https://telegram.org/) 是一項免費服務
+
+假設您已有 Telegram 帳號，並且已在您的手機/電腦上安裝 Telegram：   
+
+您需要一個 bot token 以及聊天室/頻道 id：  
+1 - 使用 [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot) 建立一個 bot
+
+* 開啟 Telegram 應用程式，並與 BotFather 開啟對話。  
+* 輸入或選取 `/newbot`  
+  ![image](/img/notifications/telegram/newbot.jpg)
+* 輸入 bot 的名稱（2）與其使用者名稱（3）  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* 完成後您會取得 bot token（4），`T1=<bot token>` 需要用到它
+* 您可以透過找出數字 chatid，直接從您的 bot 取得通知。
+  若要找出它，您需要對您的 bot 說點內容：
+  ![image](/img/notifications/telegram/talktobot.png)
+  將此 url 貼到您的瀏覽器中，並用您 bot 的 token 修改它 `https://api.telegram.org/bot<TOKEN>/getUpdates?offset=-1`
+  您可以快速找到您的數字 chat id `T2=<numeric chat id>`
+  ![image](/img/notifications/telegram/chatidjson.png)
+
+2 - 或者，如果您想分享您的印表機，也可以建立一個公開頻道。若不需要，請直接進行步驟 4。
+   
+* 在 Telegram 中選取新增頻道  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* 輸入頻道名稱（1）與描述（2）  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* 將頻道設為公開，並建立您的 channelid/chatid
+![image](/img/notifications/telegram/create_channel_2.png)  
+* 現在您取得的 chatid 不含 `@`
+
+3 - 將您的 bot 設為頻道的管理員，讓它可以存取頻道
+
+* 點擊您的頻道標題，頂部橫幅會展開  
+![image](/img/notifications/telegram/channel.jpg)  
+* 選取 manage channel
+![image](/img/notifications/telegram/create_channel_3.png)  
+* 按下 Administrators  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* 在搜尋中找出您的 bot 並新增它  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* 確認 bot 可以存取頻道
+![image](/img/notifications/telegram/create_channel_5.png)  
+* 確認 bot 可以管理頻道
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - 將產生的 token 與 chatID 儲存到 ESP3D，並將 Telegram 設為通知供應商  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<numeric chat id>` 
+
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>`（用於頻道）
+
+5 - 輸入 `[ESP610]` 進行驗證（T1/T2 不會顯示）  
+
+6 - 嘗試發送訊息：  
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

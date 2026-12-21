@@ -1,0 +1,284 @@
+---
+description : "mDNS 探索與服務"
+title : "mDNS"
+weight : 9
+---
+
+## 關於 mDNS
+
+ESP3D 使用 mDNS（DNS-SD）進行網路探索：開發板可以透過 `hostname.local` 存取，其提供的服務也能被任何 mDNS 瀏覽器找到。
+在 Windows 上需要 `bonjour` 服務，在 Linux 上則是 `avahi`。
+
+它需要在 `configuration.h` 中設定 `MDNS_FEATURE`。不需要 HTTP，任何已啟用的網路服務（Telnet、WebSocket 等）就足夠。
+mDNS 只在 station 模式（WiFi 用戶端或乙太網路）下啟動，不會在存取點模式下啟動。
+
+若要從電腦、手機或平板尋找您的開發板，請參閱 [mDNS 探索](/tools/discovery/mdns/)。
+
+其狀態由 [[ESP420]](../commands/esp420/) 以 `MDNS` 回報，而 [[ESP450]](../commands/esp450/) 會列出網路上的其他 ESP3D 開發板（`_esp3d._tcp` 服務）。
+
+## 已註冊的服務
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>服務</th>
+      <th>連接埠</th>
+      <th>條件</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`_esp3d._tcp`</td>
+      <td>主要連接埠</td>
+      <td>一律</td>
+    </tr>
+    <tr>
+      <td>`_http._tcp`</td>
+      <td>HTTP 連接埠</td>
+      <td>`HTTP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_ftp._tcp`</td>
+      <td>FTP 控制連接埠</td>
+      <td>`FTP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_telnet._tcp`</td>
+      <td>Telnet 連接埠</td>
+      <td>`TELNET_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_webdav._tcp`</td>
+      <td>WebDAV 連接埠</td>
+      <td>`WEBDAV_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_websocket._tcp`</td>
+      <td>WebSocket 連接埠</td>
+      <td>`WS_DATA_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_device-info._tcp`</td>
+      <td>主要連接埠</td>
+      <td>一律（請見 ESP8266 限制）</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+主要連接埠是依下列順序中第一個已啟用服務的連接埠：HTTP、FTP、Telnet、WebDAV、WebSocket。若沒有任何服務啟用，則使用 8080，因為 ESP 的 mDNS 堆疊不接受連接埠 0。
+
+## `_esp3d._tcp` TXT 記錄
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>鍵</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`firmware`</td>
+      <td>`ESP3D` 或 `ESP3DLib`</td>
+    </tr>
+    <tr>
+      <td>`version`</td>
+      <td>例如 `3.1.1`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## `_websocket._tcp` TXT 記錄
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>鍵</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`uri`</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>`subprotocol`</td>
+      <td>`arduino`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## `_device-info._tcp` TXT 記錄
+
+此服務描述開發板及其功能，它並非真正的 TCP 端點，其連接埠即為主要連接埠。
+
+### 一律存在（ESP32）
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>鍵</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`name`</td>
+      <td>主機名稱</td>
+    </tr>
+    <tr>
+      <td>`board`</td>
+      <td>例如 `ESP32`、`ESP32-S3`</td>
+    </tr>
+    <tr>
+      <td>`chip`</td>
+      <td>例如 `ESP32-S3`</td>
+    </tr>
+    <tr>
+      <td>`fw`</td>
+      <td>`ESP3D` 或 `ESP3DLib`</td>
+    </tr>
+    <tr>
+      <td>`ver`</td>
+      <td>例如 `3.1.1`</td>
+    </tr>
+    <tr>
+      <td>`target`</td>
+      <td>`marlin`、`grbl`、`grblhal`、`smoothieware`、`repetier`、`unknown`</td>
+    </tr>
+    <tr>
+      <td>`sdk`</td>
+      <td>例如 `v5.1.2`</td>
+    </tr>
+    <tr>
+      <td>`core`</td>
+      <td>Arduino core 版本</td>
+    </tr>
+    <tr>
+      <td>`flash`</td>
+      <td>例如 `4.00 MB`</td>
+    </tr>
+    <tr>
+      <td>`auth`</td>
+      <td>`enabled` 或 `disabled`</td>
+    </tr>
+    <tr>
+      <td>`log`</td>
+      <td>例如 `serial0/debug`、`telnet/verbose`、`none`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+`auth` 與 `log` 一律存在，因此缺少驗證時即可察覺，且無需實際接觸開發板就能診斷通訊問題。
+
+### 僅在韌體中包含該功能時存在
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>鍵</th>
+      <th>值</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`psram`</td>
+      <td>例如 `8.00 MB`</td>
+      <td>具 `BOARD_HAS_PSRAM` 的 ESP32</td>
+    </tr>
+    <tr>
+      <td>`fs`</td>
+      <td>例如 `1.44 MB`</td>
+      <td>`FILESYSTEM_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`notification`</td>
+      <td>`telegram`、`email`、`pushover`、`ifttt`、`homeassistant`、`whatsapp`、`none`</td>
+      <td>`NOTIFICATION_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`camera`</td>
+      <td>例如 `ESP32 Cam`、`ESP Eye`、`M5Stack`</td>
+      <td>`CAMERA_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`bt`</td>
+      <td>`hostname/AA:BB:CC:DD:EE:FF`</td>
+      <td>`BLUETOOTH_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`sensor`</td>
+      <td>`DHT11`、`DHT22`、`ANALOG`、`BMP280`、`BME280`</td>
+      <td>`SENSOR_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`sd-update`</td>
+      <td>`ON` 或 `OFF`</td>
+      <td>`SD_UPDATE_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`web-update`</td>
+      <td>`enabled`</td>
+      <td>`WEB_UPDATE_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`time`</td>
+      <td>`ntp` 或 `manual`</td>
+      <td>`TIMESTAMP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`sd`</td>
+      <td>`SPI`、`SDIO`、`SPI-SdFat`</td>
+      <td>`SD_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`lua`</td>
+      <td>`enabled`</td>
+      <td>`LUA_INTERPRETER_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`usb`</td>
+      <td>`enabled`</td>
+      <td>`USB_SERIAL_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`usb-cdc`</td>
+      <td>`enabled`</td>
+      <td>`USB_CDC_CLIENT_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`ssdp`</td>
+      <td>`enabled`</td>
+      <td>`SSDP_FEATURE`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## ESP8266 限制
+
+在 ESP8266 上，`_device-info._tcp` 只有一筆記錄：`board` = `ESP82XX`。
+ESP8266 在執行階段的可用記憶體約為 40-50 KB，過多的 TXT 記錄會使 mDNS 堆疊在開機後解析第一個傳入的 mDNS 封包時當掉。
+
+## 範例
+
+在 Linux 上：
+```bash
+avahi-browse -rt _device-info._tcp
+```
+
+在 Windows / macOS 上（含 bonjour）：
+```bash
+dns-sd -B _esp3d._tcp
+```

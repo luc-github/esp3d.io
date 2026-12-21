@@ -1,0 +1,161 @@
+---
+description : "常見問題與解答"
+title : "常見問題"
+weight : 13
+---
+### 讓啟動保持靜默
+
+每次重設時，ESP ROM 開機載入程式（第一階段）會在預設主控台（UART0 及/或 USB Serial/JTAG）上輸出診斷報告。這些輸出可能會干擾 ESP 與所連接控制器（3D 印表機、CNC 開發板等）之間的通訊。
+
+輸出內容因晶片而異，但大致如下：
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+在生產用途中，將其靜默往往是必須的。
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+ROM 開機載入程式的輸出與**第二階段開機載入程式**及**應用程式**的記錄輸出是分開的。後者可透過 `menuconfig` 控制：
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### 在 ESP32（經典款）上
+
+ROM 訊息可以很簡單地透過在重設期間將 **GPIO15 拉至 GND** 來靜默。GPIO15 具有內部上拉電阻，因此當處於浮接狀態時會變為高位準，ROM 便會正常輸出。在重設時將其驅動為低位準即可讓 ROM 開機載入程式靜默。
+
+這是執行時期的選擇：移除下拉電阻後，ROM 輸出會在下次重設時恢復。這是完全可逆的。
+
+#### 在 ESP32-S2 / S3 / C3 / C6 / H2 / P4 上
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+與常見的誤解相反，**這些晶片上沒有任何綁定引腳（strapping pin）**可以靜默 ROM 開機載入程式。GPIO46（S2/S3）、GPIO8/GPIO9（C3/C6）或 GPIO8/GPIO27（其他型號）等引腳是**開機模式選擇**引腳，而非記錄控制引腳。
+</aside>
+在這些較新的目標上，靜默 ROM 記錄**完全只能透過 eFuse** 完成。有兩個 eFuse 欄位與此相關，端視 ROM 在哪裡輸出：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>eFuse 欄位</th>
+      <th>輸出通道</th>
+      <th>可用性</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0（`U0TXD`）</td>
+      <td>S2, S3, C3, C6, H2, P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>USB Serial/JTAG 控制器</td>
+      <td>S3, C3, C6, H2, P4（不含 S2）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` 是一個 **2 位元欄位**（而非簡單的開/關）。其值如下：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>值</th>
+      <th>行為</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>強制啟用（預設）</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>由 GPIO 控制（重設時由引腳位準決定）</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>由 GPIO 控制（反向邏輯）</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>強制停用（ROM 記錄永遠靜默）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>注意：</strong></p>
+eFuse 為一次性可程式**。位元只能從 `0` 變為 `1`，永遠無法變回。一旦燒錄 `UART_PRINT_CONTROL = 0b11`（強制靜默），ROM 記錄就會**永久停用**，且無法重新啟用以供除錯。同樣地，`DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` 也是不可逆的。
+
+在燒錄這些 eFuse 之前，請徹底測試您的韌體。
+</aside>
+
+「GPIO 控制」模式（`0b01` / `0b10`）提供了一種折衷方案：重設時所選定的 GPIO 位準會決定 ROM 是否輸出，概念上與經典 ESP32 上的 GPIO15 類似 — 但引腳與極性由 eFuse 值固定，之後無法變更。
+
+**透過程式存取** — ESP-IDF 提供了一個輔助函式，可從韌體設定此方案：
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+其他值為 `ESP_EFUSE_ROM_LOG_ALWAYS_ON`、`ESP_EFUSE_ROM_LOG_ON_GPIO_LOW` 及 `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`。
+
+**從命令列** — `espefuse.py` 可以直接燒錄 eFuse：
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### 使用 ESP3D
+
+ESP3D 提供了 `[ESP999]` 命令來燒錄對應的 eFuse，無需 `espefuse.py` 或單獨的韌體：
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+適用於 ESP32-S2、S3、C3、C6（以及後續新增的較新變體）。**此操作為永久性的** — 適用與上述相同的不可逆規則。
+
+#### 在 ESP8266 上
+
+在 ESP8266 上**無法讓 ROM 開機載入程式靜默**。初始訊息（在 GPIO1 / `U0TXD` 以 74880 鮑率，之後在應用程式啟動時以 115200）永遠都會輸出，且無法停用。
+
+依硬體設計而定，可採用以下變通方法：
+- 將印表機/主機連線導向與 UART0 **不同的 UART**，讓 ROM 的雜訊輸出留在除錯連接埠上。
+- 將 UART0 TX 重新映射到未連接到主機的引腳（ESP8266 允許將 U0TXD 換到 GPIO15）。
+- 接受這些雜訊，並讓主機韌體能容忍初始的雜訊資料。

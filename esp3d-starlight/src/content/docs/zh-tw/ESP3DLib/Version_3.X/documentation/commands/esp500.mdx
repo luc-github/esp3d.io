@@ -1,0 +1,38 @@
+---
+title: "[ESP500]"
+description: "取得驗證狀態"
+---
+
+取得驗證狀態
+
+## 輸入
+`[ESP500] json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` 要求指令的 ID，應為 `500`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，此處為目前已完成驗證的使用者
+
+ - 以純文字格式
+
+```Text  
+admin
+```

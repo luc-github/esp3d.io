@@ -1,0 +1,183 @@
+---
+title: NetNeighbor
+description: 探索並監控您區域網路上的裝置 — 適用於 Windows、Linux 與 macOS（Apple Silicon 與 Intel）的免費桌面應用程式。
+---
+
+import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+
+**探索並監控您區域網路上的裝置。**
+
+NetNeighbor 是一套免費的桌面應用程式，會自動探索您網路上的所有
+裝置，並以圖示或清單方式顯示 — 印表機、NAS 磁碟機、攝影機、
+路由器、3D 印表機等等。
+
+![NetNeighbor 主視窗](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+---
+
+## 功能
+
+<CardGrid>
+  <Card title="立即顯示" icon="rocket">
+    先前偵測過的裝置會在啟動時立即從本機快取顯示 — 不需
+    等待探索程序完成。
+  </Card>
+  <Card title="自動探索" icon="magnifier">
+    無需任何設定或主動的連接埠掃描即可探索裝置（SSDP、mDNS、
+    WS-Discovery、NetBIOS）。
+  </Card>
+  <Card title="一鍵連線" icon="external">
+    以兩下滑鼠即可開啟 HTTP、HTTPS、SMB、SSH、FTP、SFTP 與 Telnet。
+    可依裝置與通訊協定分別設定。
+  </Card>
+  <Card title="圖示包" icon="seti:image">
+    在各種圖示主題之間切換。可安裝社群圖示包或建立自己的圖示包。
+    並可透過視覺化選取器為單一裝置覆寫圖示。
+  </Card>
+  <Card title="裝置管理" icon="setting">
+    重新命名裝置、依位置標記、指派自訂圖示或類型。設定會
+    儲存在本機，重新開機後仍會保留。
+  </Card>
+  <Card title="系統匣" icon="laptop">
+    在背景靜默執行。可選擇登入時自動啟動並最小化到系統匣。
+  </Card>
+  <Card title="跨平台" icon="puzzle">
+    可在 Windows、Linux 與 macOS 上執行。在 Windows 上使用原生的 SMB
+    認證對話框。
+  </Card>
+  <Card title="多語系" icon="translate">
+    支援法文、西班牙文、德文、義大利文、荷蘭文、日文、簡體中文
+    與繁體中文。
+  </Card>
+</CardGrid>
+
+---
+
+## 螢幕截圖
+
+### 主視窗 — 圖示格線
+
+![NetNeighbor 圖示格線檢視](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+依類型分組顯示裝置的圖示格線。可從 **View** 選單切換為未排序或清單檢視。
+
+### 含側邊欄的裝置清單
+
+![含側邊欄的裝置清單](../../../../tools/discovery/netneighbor/main-list.png)
+
+側邊欄依類型或位置分組裝置。在清單檢視中可依任何欄位排序。
+
+### 右鍵選單
+
+![右鍵快選單](../../../../tools/discovery/netneighbor/context-menu.png)
+
+在任一裝置上按右鍵即可開啟它、檢視詳細資訊、重新命名、變更類型、
+指派位置，或執行自訂命令。
+
+### 偏好設定 — 一般
+
+![偏好設定一般分頁](../../../../tools/discovery/netneighbor/preferences-general.png)
+
+切換圖示包、選擇淺色／深色／自動主題，並管理登入階段的自動啟動。
+
+### 系統匣
+
+![系統匣選單](../../../../tools/discovery/netneighbor/tray-menu.png)
+
+NetNeighbor 可最小化到系統匣，並在登入時靜默啟動。
+
+---
+
+## 下載
+
+<Badge text="最新版本：2.0.0" variant="success" />
+
+<CardGrid>
+  <Card title="Windows 安裝程式" icon="seti:windows">
+    Windows 10/11 的**建議**選擇。以標準應用程式方式安裝。
+
+    ```
+    NetNeighbor-2.0.0-win64-setup.exe
+    ```
+
+    > 未經程式碼簽章 — SmartScreen 可能出現警告：請點擊 **More info** → **Run anyway**。
+  </Card>
+  <Card title="macOS DMG" icon="apple">
+    將 NetNeighbor 拖曳到「應用程式」資料夾並啟動。
+
+    - `NetNeighbor-2.0.0-macos-arm64.dmg` — Apple Silicon（macOS 12+）
+    - `NetNeighbor-2.0.0-macos-intel.dmg` — Intel（macOS 11+）
+
+    > 未經公證 — 若 Gatekeeper 封鎖它：按右鍵 → **Open** → **Open**，或在終端機執行 `xattr -cr /Applications/NetNeighbor.app`。
+  </Card>
+  <Card title=".deb 套件" icon="linux">
+    Ubuntu、Linux Mint 與 Debian 的**建議**選擇。
+    相依套件會自動安裝。
+
+    ```bash
+    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    ```
+  </Card>
+  <Card title="AppImage" icon="puzzle">
+    可在任何 Linux 發行版上執行。
+
+    ```bash
+    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
+    ./NetNeighbor-2.0.0-x86_64.AppImage
+    ```
+  </Card>
+  <Card title="從原始碼執行" icon="github">
+    Windows、Linux 與 macOS。
+
+    ```bash
+    pip install -r requirements.txt
+    python main.py
+    ```
+  </Card>
+</CardGrid>
+
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases/latest" icon="github" variant="primary">
+  從 GitHub Releases 下載
+</LinkButton>
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases" icon="list-format" variant="minimal">
+  所有版本與總和檢查值
+</LinkButton>
+
+---
+
+## 需求
+
+| 平台 | 需求 |
+|----------|-------------|
+| **Windows** | Windows 10 或更新版本 |
+| **Linux** | Ubuntu 22.04+、Linux Mint 21+、Debian 12+ 或同等版本 |
+| **macOS（Apple Silicon）** | macOS 12（Monterey）或更新版本 |
+| **macOS（Intel）** | macOS 11（Big Sur）或更新版本 |
+| **從原始碼執行** | Python 3.10+ · PySide6 6.5+ |
+
+在 Linux 上要進行 **NetBIOS 名稱解析**（Windows 裝置名稱）：
+```bash
+sudo apt install samba-common-bin
+```
+
+---
+
+## 文件
+
+<CardGrid>
+  <Card title="使用者文件" icon="open-book">
+    涵蓋所有功能、對話框、偏好設定與疑難排解的詳細指南。
+
+    [閱讀 USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+  </Card>
+  <Card title="圖示包" icon="seti:image">
+    如何安裝社群圖示包或建立自己的圖示包。
+
+    [閱讀 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+  </Card>
+  <Card title="原始碼" icon="github">
+    LGPL-3.0，歡迎貢獻。
+
+    [github.com/luc-github/NetNeighbor →](https://github.com/luc-github/NetNeighbor)
+  </Card>
+</CardGrid>

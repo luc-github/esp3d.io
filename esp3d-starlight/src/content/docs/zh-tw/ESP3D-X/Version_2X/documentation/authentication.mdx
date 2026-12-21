@@ -1,0 +1,49 @@
+---
+title: "驗證"
+---
+
+# 驗證
+
+ESP3D-X 支援選擇性的驗證機制，以保護裝置的存取。
+
+## 層級
+
+- **Admin（管理員）** — 可完整存取所有命令與設定
+- **User（使用者）** — 存取受限（可檢視狀態，但無法變更關鍵設定）
+- **Guest（訪客）** — 僅可讀取
+
+## 命令
+
+- [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) — 設定管理員密碼
+- [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) — 設定使用者密碼
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) — 顯示層級、進行驗證或登出（`[ESP500]LOGOUT`）
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) — HTTP 與串流的閒置逾時（`[ESP510]HTTP=<minutes> STREAM=<minutes>`）
+
+## Web 介面（HTTP、`/ws`）
+
+WebUI 只需登入一次並維持一個工作階段；該工作階段會在 HTTP 逾時後失效（預設為 3 分鐘），只要頁面開啟就會持續保持有效。
+
+## 串流（telnet、WebSocket `/wsdata`、USB CDC、序列主控台）
+
+- 層級會在**每一行**上檢查。訪客只能傳送 ESP 命令：它會以 `[ESP500] pwd=<password>` 進行驗證（或在任何 ESP 命令上加上 `pwd=`）。
+- **密碼錯誤**時會回覆 `Wrong password`：該命令不會被執行，且用戶端**維持其原有層級**。
+- `[ESP500]LOGOUT` 只會清除這個用戶端的工作階段；連線保持開啟，且該用戶端再度變為訪客。
+- **閒置逾時**（`[ESP510]STREAM=<minutes>`，預設為 0，即不过期）：每收到一行就會重新計時。逾時後，用戶端會在其下一行或下一個訊框收到 `session expired`，並必須重新驗證。廣播資料只會傳送至已驗證且未逾時的用戶端。
+- 同一時間只允許**一個 telnet 用戶端與一個 `/wsdata` 用戶端**：第二個會收到 `error: another client is already connected` 並被關閉。
+- 若在編譯時啟用了序列驗證，序列主控台與 USB CDC 主控台也遵循相同的規則。
+
+設計參考：[esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md)。
+
+## 建議
+
+若您的裝置可從公開網路存取，請務必啟用驗證。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前期的文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，驗證的細節可能有所變動。</p>
+</aside>
+
+
+:::tip[技術細節]
+若要進一步了解實作細節——架構、資料流程、原始碼參考——請參閱 CodeWiki 的深入解析：[Authentication Module](/esp3d-x/version_2x/documentation/codewiki/authentication/)。
+:::

@@ -1,0 +1,16 @@
+---
+title : "SOnOff"
+description : "SOnOff"
+---
+
+## 規格
+* ESP8266 配備 4MB 記憶體、陶瓷天線
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-1.png)
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.jpeg)
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-2.png)
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.png)
+繼電器連接到 GPIO12，可以使用 ESP201 指令來控制：
+
+因此 `[ESP201]P=12 V=0` 應該為關閉，而 `[ESP201]P=12 V=1` 應該為開啟

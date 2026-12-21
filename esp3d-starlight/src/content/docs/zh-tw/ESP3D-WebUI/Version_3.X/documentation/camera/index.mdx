@@ -1,0 +1,33 @@
+---
+title: "攝影機支援"
+description: "攝影機設定"
+weight: 4
+---
+
+你可以使用額外面板或額外頁面來顯示攝影機串流。
+
+### ESPCAM32
+如果你的主機板是 ESPCAM32 主機板，且已啟用攝影機功能，你可以依照以下方式進行設定：   
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  請勿將重新整理時間設定低於 200ms，因為系統無法如此快速地處理，只會反覆重試數次後才成功
+
+</aside>
+在儀表板（Dashboard）中將會顯示：   
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### 外部 IP 攝影機
+任何具有 IP 位址與串流頁面的攝影機都獲得支援，在這種情況下你不需要使用任何重新整理設定。   
+* 如果你的攝影機輸出的是 mjpg 串流（許多的 jpeg 畫面），請使用這些設定，並填入對應你攝影機的位置。   
+例如：   
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* 如果你的攝影機有網頁可以顯示串流輸出，請使用這些設定，並填入對應你攝影機的位置。   
+例如：   
+   
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

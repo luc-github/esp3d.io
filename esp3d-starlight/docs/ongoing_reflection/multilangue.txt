@@ -13,7 +13,7 @@ Français	fr	docs/fr/
 Japonais	ja	docs/ja/
 Chinois simplifié	zh-cn	docs/zh-cn/
 Espagnol	es	docs/es/
- Vérifier le cas zh : un navigateur peut renvoyer zh-TW/zh-HK alors que le contenu est zh-cn (voir piège n°8).
+ Vérifier le cas zh : un navigateur peut renvoyer zh-tw/zh-HK alors que le contenu est zh-cn (voir piège n°8).
  Confirmer le mode de déploiement (statique type GitHub Pages ?) : détermine si la détection de langue se fait côté client (recommandé en statique) ou via middleware (SSR uniquement).
 ⚠️ Aucune dépendance n'est obligatoire. L'i18n est intégrée à Astro/Starlight. La seule dépendance optionnelle est un outil CLI d'aide à la gestion des clés de traduction (étape 4).
 
@@ -179,7 +179,7 @@ Si le site passe un jour en SSR, la détection peut être faite côté serveur v
 4	Canonical d'une page traduite vers la version EN	La traduction disparaît de l'index	Canonical = self sur chaque page
 5	Redirect 301 pour la détection de langue	Google « apprend » que / est définitivement /fr/	Utiliser 302 (si serveur) ou du JS client
 6	Code de locale incohérent entre config, dossiers et fichiers JSON	Page vide ou 404 silencieuse	Un seul tableau de codes (section 1), copié-collé partout
-7	zh vs zh-cn vs navigateur zh-TW	Utilisateur taïwanais envoyé vers du contenu simplifié non adapté	Test explicite zh-tw/zh-hk dans le script
+7	zh vs zh-cn vs navigateur zh-tw	Utilisateur taïwanais envoyé vers du contenu simplifié non adapté	Test explicite zh-tw/zh-hk dans le script
 8	Renommer les clés de traduction ou éditer les fichiers générés par le CLI	Perte des clés au prochain sync	Ne traduire que les valeurs, jamais les clés
 9	Oublier le sitemap après ajout d'une langue	Traductions peu découvrables	Vérifier /sitemap-index.xml après chaque langue
 10	Dupliquer les assets images par langue	Explosion du poids du site	Assets partagés dans public/ ou dossier commun
@@ -197,6 +197,6 @@ Avant de pousser une nouvelle langue :
  hreflang présents et symétriques (inspecter le <head>)
  Canonical = self
  Sitemap inclut les nouvelles URLs
- Script de détection : test avec navigateur en fr, en zh-TW, et choix manuel mémorisé
+ Script de détection : test avec navigateur en fr, en zh-tw, et choix manuel mémorisé
  Lighthouse / rendu : pas de CLS ni de redirect visible sur les pages profondes
 Document à mettre à jour après chaque upgrade de Starlight (clés de traduction, génération hreflang, sitemap).

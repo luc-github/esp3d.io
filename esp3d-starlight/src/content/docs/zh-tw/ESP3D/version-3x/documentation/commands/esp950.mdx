@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "取得／設定預設輸出"
+---
+取得／設定預設輸出，其可以是 USB 或序列。僅適用於 ESP32 S2-S3 開發板。
+
+## Input
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` 所要求命令的 ID，應為 `950`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為目前的輸出模式
+
+ - 純文字格式
+
+```Text
+SERIAL
+```
+
+需要重新啟動系統才能套用變更。

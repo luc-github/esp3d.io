@@ -1,0 +1,46 @@
+---
+title : "[ESP935]"
+description : "設定 / 顯示原生 USB CDC 客戶端狀態"
+---
+設定 / 顯示原生 USB CDC 客戶端狀態
+
+僅適用於使用原生 USB 作為序列埠的開發板：以 `USB_CDC_CLIENT_FEATURE` 與 `ARDUINO_USB_CDC_ON_BOOT=1` 建置的 ESP32-S2/S3/C3/C6。請參閱 [USB](../../usb/#usb-cdc)。
+
+## 輸入
+`[ESP935](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* state
+  * 若 state 為空，則顯示目前狀態以及是否有主機連線
+  * 若 state 不為空，則設定狀態：
+    - `ENABLE`：啟用客戶端並立即啟動
+    - `DISABLE`：停用客戶端，於下次開機時套用（或改用 `CLOSE`）
+    - `CLOSE`：停止客戶端直到下次開機或執行 `ENABLE`，回覆會在客戶端停止之前送出
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"935",
+   "status":"ok",
+   "data":"ENABLED - Connected"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `935`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為目前狀態
+
+ - 純文字格式
+
+```text
+ENABLED - Connected
+```

@@ -1,0 +1,110 @@
+---
+title : "Arduino IDE"
+description : 操作說明
+---
+
+## 準備開發環境
+* 請從 https://www.arduino.cc/en/software 下載 IDE
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+      請使用舊版 IDE（1.8.X）或最新的 Arduino IDE 2.X
+</aside>
+
+
+* 請根據您的目標安裝 esp core：    
+
+      &#9755;&nbsp;如果是 [ESP8266](https://github.com/esp8266/arduino#contents)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>警告：</strong></p>
+
+      請使用 3.1.1 版本。
+</aside>
+   
+   &nbsp;&nbsp;&nbsp;&nbsp;&#9755;&nbsp;如果是 [ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>警告：</strong></p>
+
+      請使用 3.0.4 版本。
+</aside>
+
+
+* 將 [libraries 目錄](https://github.com/luc-github/ESP3D/tree/3.X/libraries)與 [extra libraries 目錄](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries)（依您的目標為 [ESP8266](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries/ESP8266) 或 [ESP32](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries/ESP32) ）的內容複製到您的 Arduino 函式庫目錄
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+      請勿嘗試使用所提供的版本以外的版本，它們可能無法正常運作。
+</aside>
+
+## 在 Arduino IDE 中開啟 esp3d/esp3d.ino 檔案
+
+<img src="/img/installation/arduinoIde.png" alt="Arduino IDE 螢幕截圖" class="img-medium" />
+
+## ESP3D 設定   
+
+開啟 esp3d/configuration.h 並設定您想要的功能。
+
+您也可以使用 ESP3D configurator 來產生，這會大幅簡化此步驟。   
+
+[![badge](https://img.shields.io/badge/ESP3D-Configurator-red?plastic&logo=preact)](https://luc-github.github.io/)
+
+請參閱[設定](./configuration/)。
+
+## 調整 Flash 設定
+
+### 適用於 4MB Flash 的 ESP8266
+
+* Board: Generic ESP8266 Module
+* Upload Speed:  115200
+* CPU frequency: 160 MHz
+* Flash Size:  4M (2M SPIFFS)
+* Flash Mode: DIO
+* Flash Frequency: 40Mhz
+* Reset Method: CK
+* Debug Port: Disabled
+* Debug Level: None
+
+### 適用於 1MB Flash 的 ESP8266（由於 Flash 容量有限，此版本可能不支援 Web Update）
+
+* Board: Generic ESP8266 Module
+* Upload Speed:  115200
+* CPU frequency: 160 MHz
+* Flash Size:  1M (128K SPIFFS)
+* Flash Mode: DIO
+* Flash Frequency: 40Mhz
+* Reset Method: CK
+* Debug Port: Disabled
+* Debug Level: None
+
+### 適用於 4MB Flash 的 ESP32
+
+* Board: ESP32 Dev Module
+* Upload Speed:  115200
+* CPU frequency: 240 MHz 
+* Flash Frequency: 80Mhz
+* Flash Mode: QIO
+* Flash Size:  4MB
+* Partition Scheme: Default 4MB with SPIFFS
+* Core Debug Level: None
+* PSRAM: Disabled
+
+### 適用於 4MB Flash 且含 Camera 的 ESP32
+
+* Board: ESP32 Dev Module
+* Upload Speed:  115200
+* CPU frequency: 240 MHz 
+* Flash Frequency: 80Mhz
+* Flash Mode: QIO
+* Flash Size:  4MB
+* Partition Scheme: Default 4MB with SPIFFS
+* Core Debug Level: None
+* PSRAM: Enabled
+
+
+## 連接您的開發板
+
+## 編譯並燒錄您的模組
+
+選擇您的裝置所連接的連接埠，並從 sketch 選單中選擇 `Upload` 來編譯並燒錄。

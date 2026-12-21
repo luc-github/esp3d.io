@@ -1,0 +1,40 @@
+---
+title: "[ESP210]"
+description: "取得／設定感測器數值／類型"
+---
+
+取得感測器數值／類型／設定感測器類型
+
+## 輸入
+`[ESP210]<type=NONE/xxx> <interval=XXX in millisec> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+  * type
+      * 若 type 為空，則會顯示目前的類型
+      * 若 type 不為空，則會設定類型
+
+  * interval
+      * 若 interval 為空，則會顯示目前的間隔
+      * 若 interval 不為空，則會設定間隔
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"210",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `210`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，這裡為 `ok`

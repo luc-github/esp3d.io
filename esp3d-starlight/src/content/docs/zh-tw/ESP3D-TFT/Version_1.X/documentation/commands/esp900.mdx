@@ -1,0 +1,45 @@
+---
+title: "[ESP900]"
+description: "取得 / 設定主要序列通訊的狀態"
+---
+
+取得狀態 / 設定序列通訊
+
+## 輸入
+`[ESP900]<state> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* state
+  * 如果 state 為空，會顯示目前的狀態
+  * 如果 state 不為空，則會設定該狀態
+    目前只支援以下狀態：
+    - ENABLE
+    - DISABLE
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"900",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `900`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，此處為目前的狀態
+
+ -文字
+
+```Text
+ENABLED
+```

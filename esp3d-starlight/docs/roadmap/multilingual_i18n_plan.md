@@ -25,7 +25,7 @@ Stack: Astro 6 + Starlight 0.38 (`@astrojs/starlight` 0.38.3), theme `starlight-
 | D1 | **One language first, as a POC.** No bulk translation before the POC proves the pipeline (config, components, build, fallback, selector). |
 | D2 | **Automatic translation first**; corrections come from the community afterwards. |
 | D3 | **Order: `fr` first, then Chinese (`zh-cn`/`zh-tw`), then batches** of the remaining locales. |
-| D4 | **Chinese URL keys: `zh-cn` / `zh-tw`** (with `lang: zh-CN` / `zh-TW`). |
+| D4 | **Chinese URL keys: `zh-cn` / `zh-tw`** (with `lang: zh-CN` / `zh-tw`). |
 | D5 | **Pagefind: verify first, decide after** (one index, mixed results). Plus a workflow requirement: **a per-language file listing the pages to translate**, so translations run language by language, step by step, with progress tracking — and the translation context is kept small: split by sections then sub-sections, never send a whole language in one block. |
 
 ## Verified facts (Starlight 0.38.3, 2026-12-12)
@@ -34,7 +34,7 @@ Paths are relative to `node_modules/@astrojs/starlight/` unless stated otherwise
 
 | Fact | Where |
 |---|---|
-| Built-in UI translations exist for **all 12** requested languages (search, prev/next, 404, "untranslated content" notice, Pagefind UI, Expressive Code...) | `translations/{fr,de,es,it,pt,nl,ru,zh-CN,zh-TW,ja,th,ko}.json` |
+| Built-in UI translations exist for **all 12** requested languages (search, prev/next, 404, "untranslated content" notice, Pagefind UI, Expressive Code...) | `translations/{fr,de,es,it,pt,nl,ru,zh-CN,zh-tw,ja,th,ko}.json` |
 | **Fallback routing:** in multilingual mode every default-locale page gets a route under every locale prefix; untranslated pages render the English entry with a notice | `utils/routing/index.ts` (`getRoutes`), `components/FallbackContentNotice.astro`, key `i18n.untranslatedContent` |
 | **One sidebar config works for all locales:** manual `link:` items get the current locale injected automatically; each item supports `translations: { <lang>: label }`; `autogenerate` sections take the locale pages' `title`/`sidebar.label` frontmatter | `schemas/sidebar.ts`, `utils/navigation.ts` (`linkFromSidebarLinkItem`, `getIntermediateSidebarFromConfig`) |
 | **Language selector** appears automatically when multilingual (header + mobile menu footer); options link to the equivalent page of each locale; `selected` always reflects the rendered locale (even after bfcache restore) | `components/LanguageSelect.astro`, `components/MobileMenuFooter.astro`, `utils/localizedUrl.ts`, `components/Page.astro` (`<html lang dir>`) |
@@ -71,7 +71,7 @@ Paths are relative to `node_modules/@astrojs/starlight/` unless stated otherwise
      nl: { label: 'Nederlands', lang: 'nl' },
      ru: { label: 'Русский', lang: 'ru' },
      'zh-cn': { label: '简体中文', lang: 'zh-CN' },
-     'zh-tw': { label: '繁體中文', lang: 'zh-TW' },
+     'zh-tw': { label: '繁體中文', lang: 'zh-tw' },
      ja: { label: '日本語', lang: 'ja' },
      th: { label: 'ไทย', lang: 'th' },
      ko: { label: '한국어', lang: 'ko' },

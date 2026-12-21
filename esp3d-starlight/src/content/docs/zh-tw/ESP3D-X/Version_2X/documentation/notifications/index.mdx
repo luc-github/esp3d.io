@@ -1,0 +1,44 @@
+---
+title: "通知"
+---
+
+# 通知
+
+ESP3D-X 可以在事件發生時傳送推播通知（例如列印完成、警報）。
+
+## 支援的服務
+
+- [電子郵件 / SMTP](/esp3d-x/version_2x/documentation/notifications/email_and_smtp/)
+- [Pushover](/esp3d-x/version_2x/documentation/notifications/pushover/)
+- [Telegram](/esp3d-x/version_2x/documentation/notifications/telegram/)
+- [IFTTT](/esp3d-x/version_2x/documentation/notifications/ifttt/)
+- [WhatsApp](/esp3d-x/version_2x/documentation/notifications/whatsapp/)
+- [Home Assistant](/esp3d-x/version_2x/documentation/notifications/homeassistant/)
+
+一次只能使用一種服務。通知需要網際網路連線（Home Assistant 則需要區域網路）：僅支援 WiFi 版本。
+
+| 類型 | `T1` | `T2` | `TS` |
+|---|---|---|---|
+| `PUSHOVER` | 使用者金鑰 | API 權杖 | — |
+| `TELEGRAM` | 機器人權杖 | 聊天 ID | — |
+| `IFTTT` | Webhook 事件名稱 | Webhook 金鑰 | — |
+| `WHATSAPP` | 含國碼的電話號碼 | CallMeBot API 金鑰 | — |
+| `EMAIL` | SMTP 登入帳號 | SMTP 密碼 | `recipient#server:port[:method]`（方法 `SSL`（預設），或 `TLS` = STARTTLS） |
+| `HOMEASSISTANT` | 長期存取權杖 | — | `server:port` |
+
+`AUTO=YES`（[ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)）會在裝置上線時自動傳送通知。
+
+## 指令
+
+- [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) — 傳送通知
+- [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) — 設定通知設定
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，通知的細節可能有所變更。</p>
+</aside>
+
+
+:::tip[技術細節]
+關於實作細節——架構、資料流、原始碼參考——請參閱 CodeWiki 深入解析：[通知模組](/esp3d-x/version_2x/documentation/codewiki/notifications/)。
+:::

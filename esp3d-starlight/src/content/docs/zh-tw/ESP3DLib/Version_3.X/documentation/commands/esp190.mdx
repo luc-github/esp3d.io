@@ -1,0 +1,36 @@
+---
+title: "[ESP190]"
+description: "取得／設定 WebDav 狀態"
+---
+
+設定 WebDav 狀態，可以是 ON、OFF、CLOSE
+
+## 輸入
+`[ESP190](state) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+ * state
+    * 若 state 為空，則會顯示目前的狀態
+    * 若 state 不為空，則會將狀態設定為 ON、OFF、CLOSE
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"190",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `190`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，此處為狀態

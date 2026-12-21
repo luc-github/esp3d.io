@@ -1,0 +1,161 @@
+---
+title: "網頁處理程式"
+description: "網頁處理程式的說明與參數"
+---
+
+### / (GET)
+根路徑是預設的處理程式，所有檔案都由它提供服務。若未指定檔案，則會尋找 index.html 或 index.html.gz（壓縮檔）。
+若呼叫特定檔案，則會尋找 filename 與 filename.gz（壓縮檔）。
+若未指定檔案且不存在 index.html(.gz)，則會顯示內嵌頁面。
+另一種顯示內嵌頁面的方式是 /?forcefallback=yes。
+
+### /sd/ (GET)
+若存在 SD 卡，則由它提供 SD 卡上的任何檔案。它只是 SD 卡讀取的包裝層；不提供上傳。
+
+### /files (GET/POST)
+此處理程式會處理檔案系統（FS）的所有命令，包括上傳。   
+    可能的選項/參數如下：   
+- `quiet=yes` 可用於不想列出檔案而只想上傳檔案的情況    
+- `path=...` 定義檔案的路徑    
+- `action=...` 定義要執行的動作，可以是：  
+        - delete   
+            刪除由 `filename=...` 定義的檔案，它也會使用 `path=...` 來組出完整路徑  
+        - deletedir  
+            刪除由 `filename=...` 定義的目錄，它也會使用 `path=...` 來組出完整路徑  
+        - createdir
+             建立由 `filename=...` 定義的目錄，它也會使用 `path=...` 來組出完整路徑  
+- `createPath=yes` 上傳時，若路徑不存在則會建立（僅限 POST）
+- `(filename)S=...` 提供名稱為 (filename) 的上傳檔案大小，必須在上傳檔案之前設定，僅限 POST   
+
+輸出為一個 JSON 物件：  
+
+    ```json
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /sdfiles (GET/POST) )
+此處理程式會處理 SD 的所有命令，包括上傳到 SD（僅限共用 SD 與直接 SD）。     
+    可能的選項/參數如下：   
+- `quiet=yes` 可用於不想列出檔案而只想上傳檔案的情況    
+- `path=...` 定義檔案的路徑    
+- `action=...` 定義要執行的動作，可以是：  
+        - list
+            重新整理檔案統計資訊
+        - delete   
+            刪除由 `filename=...` 定義的檔案，它也會使用 `path=...` 來組出完整路徑  
+        - deletedir  
+            刪除由 `filename=...` 定義的目錄，它也會使用 `path=...` 來組出完整路徑  
+        - createdir
+             建立由 `filename=...` 定義的目錄，它也會使用 `path=...` 來組出完整路徑  
+- `createPath=yes` 上傳時，若路徑不存在則會建立（僅限 POST）
+- `(filename)S=...` 提供名稱為 (filename) 的上傳檔案大小，必須在上傳檔案之前設定，僅限 POST   
+
+輸出為一個 JSON 物件：   
+
+    ```json
+    {
+        "files":[ //the file list
+            {
+                "name":"3Oc-pika2.gco",//the name of the file
+                "shortname":"3Oc-pika2.gco", //the 8.3 short name if available; otherwise the file name
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (SD_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (SD_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /upload (POST)
+此處理程式供 MKS 開發板使用（啟用 MKS 協定時）。它只處理 SD 上傳。    
+
+### /command (GET)
+此處理程式供所有命令使用。參數為 `cmd=...`
+若為 `[ESPXXX]` 命令，則回應為 `[ESPXXX]` 的回應
+若非 `[ESPXXX]` 命令，則回應為 `ESP3D says: command forwarded`，可以忽略
+
+### /login (GET/POST)
+此處理程式在啟用時管理驗證。
+    可能的選項/參數如下：  
+        - `DISCONNECT=YES`
+            它會清除目前的工作階段、移除驗證 cookie、將狀態設為 `disconnected`，並將回應碼設為 401
+        - `SUBMIT=YES`
+            登入時還需要 `PASSWORD=...` 與 `USER=...`，成功時回應為 200，失敗時為 401
+            若使用者已完成驗證，可使用 `NEWPASSWORD=...` 代替 `PASSWORD=...` 來變更其密碼，成功時以代碼 200 回應，否則若變更失敗或密碼格式無效，代碼為 500
+
+輸出：
+
+- 若已驗證且未提交：   
+    `\{"status":"Identified","authentication_lvl":"admin"\}`，代碼為 200
+- 若未驗證且未提交：  
+    `\{"status":"Wrong authentication!","authentication_lvl":"guest"\}`，代碼為 401
+
+### /config (GET)
+此處理程式是文字模式下 [ESP420] 命令的捷徑，若要取得 json 輸出請加上 `json=yes`
+
+### /updatefw (GET/POST)
+此處理程式供韌體上傳與更新使用。
+回應輸出為：
+`\{"status":"..."\}`，若上傳成功，ESP 將會重新啟動
+
+### /snap (GET)
+此處理程式供啟用攝影機的 ESP32-CAM 使用，以擷取一個畫面。
+它會傳送 JPG 圖片作為回應。 
+
+### /description.xml (GET)
+此處理程式供 SSDP（若啟用）使用，以呈現裝置資訊。  
+
+```json
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Captive portal 繞過處理程式
+為了避免重新導向至 index.html（因而重新整理頁面），已新增一些常見的處理程式；它們全都指向 /。
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/

@@ -1,0 +1,35 @@
+---
+title: "[ESP550]"
+description: "設定／變更管理員密碼"
+---
+
+設定／變更管理員密碼，只有通過驗證的管理員才能變更密碼
+
+## 輸入
+`[ESP550](password) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* password
+  供管理員使用，限制為 20 個字元
+
+## 輸出
+
+- 以 json 格式呈現
+
+```json
+{
+   "cmd":"550",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `550`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，密碼已變更時為 `ok`

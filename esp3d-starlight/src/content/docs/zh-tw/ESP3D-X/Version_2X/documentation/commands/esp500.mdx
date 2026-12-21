@@ -1,0 +1,24 @@
+---
+title: "ESP500"
+---
+
+# [ESP500]
+
+**語法：**
+- `[ESP500] json=<no> pwd=<user/admin password>` - 顯示目前權限等級／進行驗證
+- `[ESP500]LOGOUT json=<no>` - 登出
+
+**說明：**取得驗證狀態、進行驗證，或將串流用戶端（Telnet、WebSocket 資料 `/wsdata`、USB CDC）登出
+
+* `pwd=<user or admin password>` - 驗證該用戶端；任何帶有 `pwd=` 的 ESPXXX 指令都有相同效果，但建議使用 `[ESP500]`，因為它會回覆驗證後所得到的權限等級。若密碼錯誤，指令會回覆 `Wrong password`，而該用戶端會維持原本的權限等級。
+* `LOGOUT` - 只清除這個用戶端的階段工作階段：連線保持開啟，用戶端變回 `guest`（在送出下一個受保護的指令之前，必須先送出 `pwd=`）。它在 `/wsdata` 上進行的檔案傳輸會被打斷。
+
+**輸出：**
+
+- 純文字：`admin`、`user`、`guest`、`Wrong password`，或 `LOGOUT` 的 `ok`
+- json：`{"cmd":"500","status":"ok","data":"admin"}`、`{"cmd":"500","status":"error","data":"Wrong password"}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，指令細節可能有所變更。</p>
+</aside>

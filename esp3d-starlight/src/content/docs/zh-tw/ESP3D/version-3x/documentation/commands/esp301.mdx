@@ -1,0 +1,48 @@
+---
+title : "[ESP301]"
+description : "查詢與控制 ESP300 腳本"
+---
+查詢與控制 ESP300 腳本
+
+## 輸入
+`[ESP301]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* action
+  * 若 action 為空，則顯示目前的狀態
+  * 若 action 不為空，則設定該動作
+ 目前只支援以下動作：
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * 若有 CLEAR_ERROR，則清除目前的錯誤狀態
+
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"301",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myscript.lua"
+   }
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `301`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，此處為腳本的目前狀態

@@ -1,0 +1,21 @@
+---
+title: "ESP250"
+---
+
+# [ESP250]
+
+**語法：** `[ESP250]F=<frequency> D=<duration>`
+
+**說明：** 產生蜂鳴器音效
+
+- `F`：頻率，單位 Hz，範圍 100 至 5000
+- `D`：持續時間，單位 ms，範圍 1 至 3000
+
+音效會在背景播放（指令會立即返回）。若音效已停用、前一個 `[ESP250]` 音效仍在播放，或數值超出範圍，則會返回錯誤。
+
+適合在寫入 `esp3dsound.ini` 之前先試聽某個音號 —— 請參閱[自訂 → 音效](/esp3d-x/version_2x/documentation/customization/#sounds)。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前版本文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，指令細節可能有所變更。</p>
+</aside>

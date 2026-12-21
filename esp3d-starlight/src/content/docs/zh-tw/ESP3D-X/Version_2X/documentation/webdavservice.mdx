@@ -1,0 +1,25 @@
+---
+title: "WebDAV 服務"
+---
+
+# WebDAV 服務
+
+WebDAV 可透過標準的 WebDAV 用戶端，管理 ESP3D-X 檔案系統與 SD 卡上的檔案。
+
+## 啟用 WebDAV
+
+使用指令 [ESP190](/esp3d-x/version_2x/documentation/commands/esp190/) 可啟用或停用 WebDAV 服務。
+
+## 存取
+
+啟用之後，請將您的 WebDAV 用戶端連線至 `http://<esp-ip>/webdav`。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前階段的文件</h4>
+  <p>ESP3D-X 仍在積極開發中，WebDAV 的細節可能有所變動。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+若想了解實作細節——架構、資料流、原始碼參考——請參閱 CodeWiki 的深入解析：[Network & Web Services](/esp3d-x/version_2x/documentation/codewiki/Network_and_Web_Services/)。
+:::

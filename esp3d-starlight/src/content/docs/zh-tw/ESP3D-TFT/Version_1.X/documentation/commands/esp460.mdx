@@ -1,0 +1,39 @@
+---
+title: "[ESP460]"
+description: " 設定/讀取 UI 語言"
+---
+
+列出附近可用的 ESP3D 模組／與 ESP3D 相關的裝置
+
+## Input
+`[ESP460]DUMP json=<no> <pwd=admin/user> <language code>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* DUMP
+    * 若 DUMP 不為空，則會顯示完整的語言參照
+
+* language code
+    * 若 language code 不為空，則會設定語言代碼 
+    * 若 language code 不為空，則會顯示目前的語言代碼（預設值、fr、cn_tw 等），該代碼將用於建立檔案名稱 `ui_<language code>.lng`，其中應包含已翻譯的語言參照  
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"460",
+   "status":"ok",
+   "data":"fr"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `460`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為語言代碼 `fr`

@@ -1,0 +1,36 @@
+---
+title : "[ESP114]"
+description : "取得／設定 Boot radio 狀態"
+---
+取得／設定 Boot radio 狀態，可為 ON 或 OFF
+
+## Input
+`[ESP114](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* mode
+  * 若 mode 為空，則會顯示目前模式
+  * 若 mode 不為空，則會設定該模式：`ON` 或 `OFF`
+
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"114",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `114`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為模式

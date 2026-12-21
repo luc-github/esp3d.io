@@ -1,0 +1,54 @@
+---
+title : "[ESP780]"
+description : "列出全域檔案系統"
+---
+列出全域檔案系統
+
+## 輸入
+`[ESP780](Root) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* Root
+  * 若 Root 為空，則會列出 /FS 上的檔案
+  * 若 Root 不為空，則會列出所定義儲存庫上的檔案
+
+
+## 輸出
+
+* json
+
+```json
+{
+   "cmd":"780",
+   "status":"ok",
+   "data":{
+      "path":"/",
+      "files":[
+         {"name":"FS","size":"-1"},
+         {"name":"SD","size":"-1"}
+      ], 
+      "total":"0 B",
+      "used":"0 B",
+      "occupation":"0"
+   }
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `780`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 /FS 或所定義儲存庫上的檔案清單
+
+* text
+   
+```text
+Directory on Global FS : /
+[DIR]   FS
+[DIR]   SD
+Files: 0, Dirs :2
+Total: 0 B, Used: 0 B, Available: 0 B
+```

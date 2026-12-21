@@ -1,0 +1,36 @@
+---
+title : "[ESP118]"
+description : "設定開機時乙太網路站台（station）的 fallback 模式狀態"
+---
+設定開機時乙太網路站台（station）的 fallback 模式狀態，可為 BT 或 OFF
+
+## 輸入
+
+`[ESP118](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式   
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* mode
+  * 若 mode 為空，則會顯示目前的模式
+  * 若 mode 不為空，則會設定模式：`BT`、`WIFI-SETUP` 或 `OFF`
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"118",
+   "status":"ok",
+   "data":"OFF"
+}
+``` 
+
+* `cmd` 所請求命令的 Id，應為 `118`  
+* `status` 命令狀態，應為 `ok`  
+* `data` 回應內容，此處為模式

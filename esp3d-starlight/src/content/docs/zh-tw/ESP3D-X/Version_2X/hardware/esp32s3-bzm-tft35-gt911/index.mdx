@@ -1,0 +1,93 @@
+---
+title: "3.5' BZM-V1"
+description: "ESP32-S3 3.5' (480x320) TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/esp32s3_bzm_tft35_gt911`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_bzm_tft35_gt911) |
+| CMake 選項 | `ESP32S3_BZM_TFT35_GT911` |
+| 狀態 | 🗓️ 規劃中／尚未測試（可編譯，尚無開發板可供測試） |
+| 出廠應用程式 | ✅ 已移植出廠還原程式（`factory_<N>mb` 版本） |
+| 輸入 | 僅觸控：手持控制器按鈕、編碼器與開關皆在螢幕上模擬 |
+
+### 編譯版本
+
+| 版本 | 燒錄 | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | 序列 | FluidNC |
+| `8mb_serial_grbl` | 8 MB | 序列 | grbl |
+| `8mb_serial_marlin` | 8 MB | 序列 | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi（TCP socket 連線至 CNC） | grblHAL |
+
+請參閱[安裝](/esp3d-x/version_2x/installation/)，以編譯並燒錄某個版本。
+
+## 硬體
+
+:::note
+以下的硬體說明取自此開發板的 [ESP3D-TFT 頁面](/esp3d-tft/version_1x/hardware/esp32-s3/bzm-35-4832/)。其中提到的硬體 modifications 與選項，尚未全部在 ESP3D-X 上重新驗證。
+:::
+
+* 採用 ESP32-S3 + TFReader + OV2640 + 3.5' TFT（480x320），搭配電容式觸控螢幕
+  * [OSHWHub](https://oshwhub.com/liqijian101/esp3d-tft_spi)
+  * [TaoBao](https://item.taobao.com/item.htm?spm=a1z10.1-c-s.w4004-24142695501.10.23c7177fA2MHvK&id=744376886851)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-bzm-tft35-gt911/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-bzm-tft35-gt911/back.jpg)
+
+### 功能
+* ESP32S3
+* FLASH：8MB
+* PSRAM：8MB
+* Micro-SD 記憶卡插槽（SPI）
+* 3.5 吋 480x320 TFT 螢幕 - ST7796U（SPI - RGB565）
+* 電容式觸控面板 - GT911（i2C - 0x5D）
+* 攝影機：OV2640 
+* 電源：5V / 500A
+* 尺寸：98.5mm x 56.3mm
+* 排針 H1（4 針腳）：+5v、Gnd、Rx、Tx
+
+## 引腳 
+引腳 | 用途 
+----|-----
+GPIO 0 | NA  
+GPIO 1 | CTP_INT 
+GPIO 2 | CTP_SCL  
+GPIO 3 | OV_D7
+GPIO 4 | OV_D1 
+GPIO 5 | OV_D2
+GPIO 6 | OV_D3
+GPIO 7 | OV_D0 
+GPIO 8 | OV_XCLK 
+GPIO 9 | OV_VSYNC
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_CLK
+GPIO 13 | SD_MISO
+GPIO 14 | OV_RESET
+GPIO 15 | OV_D4
+GPIO 16 | OV_PCLK
+GPIO 17 | OV_D5
+GPIO 18 | OV_D6
+GPIO 19 | ESP_USB_DM
+GPIO 20 | ESP_USB_DP
+GPIO 21 | OV_SCL
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | LCD_MOSI 
+GPIO 39 | LCD_CLK
+GPIO 40 | LCD_DC
+GPIO 41 | LCD_CS
+GPIO 42 | CTP_SDA
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_RST / CTP_RST
+GPIO 46 | OV_HREF
+GPIO 47 | OV_SDA
+GPIO 48 | LCD_BL

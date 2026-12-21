@@ -1,0 +1,36 @@
+---
+title: "[ESP110]"
+description: "設定／顯示開機時的無線狀態"
+---
+
+設定／顯示開機時的無線狀態，可為 BT、STA、AP、CONFIG、OFF
+
+## 輸入
+`[ESP110]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+輸出格式
+可為 JSON 或純文字  
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* mode
+  * 若 mode 為空，則會顯示目前模式
+  * 若 mode 不為空，則會設定模式：`BT`、`STA`、`AP`、`CONFIG` 或 `OFF`
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"110",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `110`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為模式 `OFF`

@@ -1,0 +1,50 @@
+---
+title: "[ESP450]"
+description: "列出附近可用的 ESP3D 模組／與 ESP3D 相關的裝置"
+---
+
+列出附近可用的 ESP3D 模組／與 ESP3D 相關的裝置
+
+## 輸入
+`[ESP450] json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- json 格式
+
+```json
+{
+   "cmd":"450",
+   "status":"ok",
+   "data":[
+      {
+         "Hostname":"esp3d-tft",
+         "IP":"192.168.1.108",
+         "port":"80",
+         "TxT":[
+            {"key":"version","value":"1.0.0.a18"},
+            {"key":"firmware","value":"ESP3D-TFT"}
+         ]
+      }
+   ]
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `450`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為偵測到的模組清單，包含主機名稱、IP、埠號與 TXT 記錄
+
+ - 純文字格式
+
+```Text
+Start Scan
+esp3d-tft (192.168.1.108:80) version=1.0.0.a18,firmware=ESP3D-TFT
+End Scan
+```

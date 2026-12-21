@@ -1,0 +1,36 @@
+---
+title: "[ESP161]"
+description: "取得／設定 WebSocket 連接埠"
+---
+
+取得／設定 WebSocket 連接埠
+
+## 輸入
+`[ESP161](port) json=(no) pwd=(admin/user password)`  
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* port
+  * 若 port 為空，則會顯示目前的連接埠
+  * 若 port 不為空，則會設定該連接埠
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `161`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為連接埠

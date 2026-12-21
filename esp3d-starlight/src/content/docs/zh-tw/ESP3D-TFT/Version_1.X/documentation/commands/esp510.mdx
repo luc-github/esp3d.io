@@ -1,0 +1,42 @@
+---
+title: "[ESP510]"
+description: "設定/取得工作階段逾時"
+---
+
+設定/顯示工作階段逾時時間
+
+## 輸入
+`[ESP510]<timeout> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* timeout
+  * 若 timeout 為空，則會顯示目前的逾時時間（0~255 分鐘），0 表示停用逾時
+  * 若 timeout 不為空，則會設定逾時時間
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":"10"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `510`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為目前的逾時時間
+
+ - 純文字格式
+
+```Text
+10
+```

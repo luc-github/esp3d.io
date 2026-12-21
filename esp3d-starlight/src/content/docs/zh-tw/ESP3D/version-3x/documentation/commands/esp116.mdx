@@ -1,0 +1,35 @@
+---
+title : "[ESP116]"
+description : "設定 / 顯示乙太網路站台 IP 模式"
+---
+設定 / 顯示乙太網路站台 IP 模式
+
+## 輸入
+`[ESP116](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式   
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* mode
+  * 若 mode 為空，則顯示目前模式
+  * 若 mode 不為空，則設定模式：`DHCP` 或 `STATIC`
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"116",
+   "status":"ok",
+   "data":"DHCP"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `116`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為模式

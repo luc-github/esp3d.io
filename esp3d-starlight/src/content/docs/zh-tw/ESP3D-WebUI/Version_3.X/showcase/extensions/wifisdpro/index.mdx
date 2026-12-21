@@ -1,0 +1,35 @@
+---
+title: "SD WIFI PRO"
+description: " ESP3D v3.x WebUI 的擴充功能，可與自訂的 SD WIFI PRO 韌體互動"
+---
+
+ESP3D v3.x WebUI 的擴充功能，可與 [@levak](https://github.com/Levak) 所開發的自訂 SD WIFI PRO 韌體互動
+
+<aside class="warning-panel">
+  <strong>注意：</strong>
+
+  在 WebUI 3.1 以上版本，擴充功能必須包含有效的 <a href="/esp3d-webui/version_3x/documentation/extensions/#extension-manifest">manifest</a>，才會被掃描功能識別。如果這個第三方擴充功能尚未提供，您可以另外新增一個 <code>sdwifi.json</code> 檔案，或將它以內嵌 manifest 的方式包裝。
+
+</aside>
+
+#### 哪裡可以找到這個擴充功能？
+
+這個擴充功能可在 [Levak 的 GitHub](https://github.com/Levak/esp3d-sdwifipro-extension) 上下載。
+
+可直接使用的套件為 [sdwifi.html](https://raw.githubusercontent.com/Levak/esp3d-sdwifipro-extension/refs/heads/main/sdwifi.html)
+
+#### 如何安裝擴充功能？
+
+只要按照 [這裡](../../../documentation/extensions/#install-an-extension-in-web-ui) 的標準擴充功能安裝說明操作即可。
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  可直接使用的套件 `sdwifi.html` 並未經過 gzip 壓縮，為了節省空間，您可以自行壓縮後，以 `sdwifi.html.gz` 的名稱上傳到 ESP3D-WebUI，並在設定時將檔案名稱設為 `sdwifi.html`；即使檔案已經壓縮，名稱也不要加上 `.gz` 副檔名。
+
+</aside>
+#### 如何使用擴充功能？
+
+主介面：
+
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/wifisdpro/screenshot.png)

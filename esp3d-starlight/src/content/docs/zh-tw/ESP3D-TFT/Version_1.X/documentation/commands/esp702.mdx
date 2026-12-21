@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "定義串流暫停／中止／恢復時所使用的腳本"
+---
+
+定義串流暫停／中止／恢復時所使用的腳本
+
+## Input
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* action (pause/stop/resume)
+ 將腳本指派給該動作
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `702`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為每個動作目前的腳本

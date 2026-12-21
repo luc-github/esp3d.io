@@ -1,0 +1,78 @@
+---
+title : "功能"
+
+---
+V3.X 的功能有：  
+
+* 內建維護頁面（終端機 / 本機檔案系統更新 / ESP3D 韌體更新）
+* WebUI 支援
+    * 註：內嵌網頁伺服器**不會**提供 Brotli 壓縮（`.br`）的資源。Brotli 需要具有有效（非自我簽發）憑證的 HTTPS 以及額外記憶體，而 ESP3D 目前無法提供：
+        * **ESP8266 / ESP8285**：記憶體不足以支援 HTTPS → 不支援
+        * **ESP32**：目前尚未實作 HTTPS 伺服器 → 未來可能新增
+* 支援 ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3
+* 支援 Wifi / 乙太網路
+* 支援 Raw TCP / 序列橋接（輕量 telnet）
+* 開機延遲設定
+* 支援 Websocket / 序列橋接
+* 支援 Serial / Serial 橋接
+* 支援 Bluetooth 序列橋接（在支援 BT 的情況下）
+* 支援 WebSocket 檔案傳輸（`/wsdata` 上的二進位 V1 協定）
+* 支援 MKS 序列協定
+* 序列命令設定
+* 支援驗證（管理員 / 使用者）
+* 支援 FTP（同時僅限 1 個連線）
+* 支援 WebDav
+* 支援本機檔案系統：
+    * Little FS
+    * Fat（僅限 ESP32）
+* 支援 SD
+    * 檔案格式
+      * Native SPI
+      * Native SDIO（僅限 ESP32）
+      * SDFat 2.x
+    * 連線方式
+      * 直接連線
+        * 例如：ESP32cam
+      * 使用硬體開關共用連線（V2.2 機制）
+        * 例如：Panucatt Wifi Backpack / Azteeg X5 WiFi
+        * FYSETC WiFi SD
+      * 透過序列進行 MKS 快速上傳
+    * 已不再支援
+        * M28/M29 檔案傳輸協定
+    * 使用 `/wsdata` 上 V1 二進位協定的 WebSocket 檔案傳輸
+* 支援 USB（僅限 ESP32-S2/S3）
+    * USB 序列：ESP 作為 USB 主機，印表機連接到 OTG 連接埠，請參閱 [USB](../documentation/usb/#usb-serial-otg)
+    * USB CDC 用戶端：ESP 作為 USB 裝置，連接到其原生 USB 連接埠的電腦可以傳送命令（ESP32-S2/S3/C3/C6），請參閱 [USB](../documentation/usb/#usb-cdc)
+* FTP / Webdav 下的全域檔案系統：SD 與本機檔案系統位於同一目錄
+* 支援蜂鳴器
+* 支援救援接腳
+* 透過命令控制接腳
+* 支援 ESP32 攝影機（僅限具備 PSRAM）
+* 支援基本 OLED 螢幕
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* 支援基本 TFT 螢幕
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* 支援時間同步（手動 / 網際網路伺服器）
+* 支援 Lua 直譯器（進行中）
+* 支援通知
+    * WebUI
+    * TFT/OLED
+    * 電子郵件
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+    * Home Assistant
+* 支援感測器
+    * DHT 11/22
+    * 類比
+    * BMX280
+* 支援開機時自動執行腳本
+* 基本 Host GCODE 串流，供存放於本機檔案系統的巨集使用（進行中）
+* 更新
+    * 使用 SD 上的 ini 檔案設定 ESP3D
+    * 使用 SD 上的二進位檔案更新 ESP3D
+    * 支援 OTA
+    * 透過 WebUI 更新

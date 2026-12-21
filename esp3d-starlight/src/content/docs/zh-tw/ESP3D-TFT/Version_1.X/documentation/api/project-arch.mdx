@@ -1,0 +1,1655 @@
+---
+title: "專案架構參考"
+description: "專案內容與檔案組織"
+---
+
+## 簡介
+
+本文件的目標是提供專案架構的高階總覽。本文件仍在持續完善中，並會隨著專案的演進而更新。
+
+## 檔案與目錄
+
+專案依下列目錄進行組織：
+
+- `cmake`：包含專案及每個目標的 cmake 檔案
+- `components`：包含專案的主要元件
+- `customization`：包含專案的自訂檔案，以避免修改原始碼
+- `docs`：包含專案文件
+- `embedded`：包含韌體嵌入式維護網頁的程式碼
+- `hardware`：包含硬體專屬檔案，例如驅動程式、分割區描述、專屬 sdkconfig、硬體設定檔
+- `resources`：包含圖形資源，例如開機畫面的 logo、圖示等
+- `main`：包含專案的主要程式碼   
+- `scripts`：包含專案所使用的指令碼，例如字型產生器、語言包產生器等
+- `tools`：包含專案用於測試功能的工具 
+- `translations`：包含韌體的語言檔案
+- `CMakelists.txt`：專案的主要 CMake 檔案
+- `LICENSE`：專案的授權檔案
+- `README.md`：專案的主要 readme 檔案
+- `.gitignore`：專案的 git ignore 檔案
+- `.gitmodules`：專案的 git 子模組檔案
+- `.github`：專案的 github actions 目錄
+
+### cmake 目錄
+
+`cmake` 目錄包含專案及每個目標的 cmake 檔案。cmake 檔案依下列檔案與子目錄進行組織：
+- `dev_tools.cmake`：包含開發工具的 cmake 檔案（記錄層級、基準測試、記錄顏色等），此檔案可以編輯，但僅供除錯用途
+- `features.cmake`：包含專案功能（wifi、webserver 等）的 cmake 檔案
+- `sanity_check.cmake`：包含專案健全性檢查的 cmake 檔案
+- `targets.cmake`：依據目標開發板補完專案的 cmake 檔案
+- `targets` 目錄：包含每個目標開發板的 cmake 檔案，檔案以目標開發板名稱命名
+
+每個目標檔案包含以下各節：
+```
+# Ensure the board is enabled in CMakeLists.txt
+if(<BOARD_NAME>) #<BOARD_NAME> is enabled or not in CMakeLists.txt
+    # Add board name (Mandatory)
+    set(TFT_TARGET "<BOARD_NAME>")
+    # Add the sdkconfig file path (Mandatory), it can be specific or based on one of the common sdkconfig   
+    set(SDKCONFIG  ${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/sdkconfig)
+    # Add Specific Components if any for the board (Mandatory)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/components)
+    # Add specific usb driver for otg (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/drivers_usb_otg)
+    # Add specific video driver for i80 (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/drivers_video_i80)
+    # Add specific video driver for rgb (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/rgb)
+    # Add specific bsp path for board definition (Mandatory)
+    add_compile_options("-I${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/components/bsp")
+    # Enable USB-OTG as serial alternative for communications (Only if needed)
+    add_compile_options(-DESP3D_USB_SERIAL_FEATURE=1)
+endif()
+```
+
+### components 目錄
+
+`components` 目錄包含專案的主要元件。這些元件依下列子目錄進行組織：
+
+- `esp_litlefs`：包含 LittleFS 檔案系統的程式碼
+- `esp3d_log`：包含記錄系統的程式碼
+- `lvgl`：包含 LittlevGL 圖形函式庫的程式碼
+- `mdns`：包含 mDNS 服務的程式碼
+- `SSDP_IDF`：包含 SSDP 服務的程式碼
+
+注意：SSDP_IDF 與 esp_littlefs 實際上是以 git 子模組的方式定義。
+
+### customizations 目錄
+
+`customizations` 目錄包含專案的自訂檔案。這些自訂檔案依下列子目錄進行組織：
+- `notifications`：包含通知訊息的自訂字串
+- `ssdp`：包含 SSDP 服務的自訂字串
+
+### docs 目錄
+
+#### embedded 目錄
+
+`embedded` 目錄包含韌體嵌入式維護網頁的程式碼。這些程式碼依下列子目錄進行組織：
+- `assets`：包含嵌入式維護網頁的資源
+    * `favicon.ico`：嵌入式維護網頁的 favicon
+    * `header.txt`：嵌入式維護網頁的頁首
+    * `footer.txt`：嵌入式維護網頁的頁尾
+
+- `config`：包含測試伺服器與正式網頁的設定檔
+    * `buildassets.js`：此指令碼會將二進位資源轉換為 C 標頭檔案
+    * `server.js`：嵌入式維護網頁的測試伺服器
+    * `webpack.dev.js`：測試伺服器與測試網頁的 webpack 設定
+    * `webpack.prod.js`：正式網頁的 webpack 設定
+- `dist`：包含嵌入式維護網頁的二進位發布檔案
+- `server`：為模擬本機 flash 系統以供上傳的目錄
+- `src`：包含嵌入式維護網頁的原始碼
+    * `index.html`：嵌入式維護網頁的主要 html 檔案
+    * `index.js`：嵌入式維護網頁的主要 javascript 檔案
+    * `menu.js`：嵌入式維護網頁的選單 javascript 檔案
+    * `style.css`：嵌入式維護網頁的主要 css 檔案
+- `package.json`：嵌入式維護網頁的 package 檔案
+- `Notes.txt`：嵌入式維護網頁的備註檔案
+- `.gitignore`：嵌入式維護網頁的 git ignore 檔案
+
+#### hardware 目錄
+
+`hardware` 目錄包含硬體專屬檔案，例如驅動程式、分割區描述、專屬 sdkconfig、硬體設定檔。這些硬體專屬檔案組織成一個共用子目錄，以及每個支援硬體平台各一個子目錄。
+- `common`：包含共用的硬體專屬檔案，例如分割區描述、專屬 sdkconfig
+- `drivers_common`：包含所有開發板共用的驅動程式
+- `drivers_video_i80`：包含 i80 影片驅動程式的驅動程式，因專屬 sdkconfig 而無法放入共用驅動程式
+- `drivers_video_rgb`：包含 rgb 影片驅動程式的驅動程式，因專屬 sdkconfig 而無法放入共用驅動程式
+- `drivers_usb_otg`：包含 usb otg 的驅動程式，因專屬 sdkconfig 與硬體而無法放入共用驅動程式
+- `<BOARD_NAME>`：包含 `<BOARD_NAME>` 開發板的硬體驅動程式、定義、分割區與 sdkconfig 專屬檔案
+- ...
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>驅動程式</th>
+      <th>類型</th>
+      <th>相依</th>
+      <th>ESP32_2432S028R</th>
+      <th>ESP32_3248S035C</th>
+      <th>ESP32_3248S035R</th>
+      <th>ESP32_ROTRICS_DEXARM35</th>
+      <th>ESP32_CUSTOM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>disp_backlight</td>
+      <td>顯示器元件</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>disp_spi</td>
+      <td></td>
+      <td>esp3d_log driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9341</td>
+      <td>SPI 顯示器</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9488</td>
+      <td></td>
+      <td>esp3d_log lvgl disp_spi</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7796</td>
+      <td>SPI 顯示器</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>xpt2046</td>
+      <td>SPI 觸控</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>gt911</td>
+      <td></td>
+      <td>esp3d_log i2c_bus</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|ft5x06||esp3d_log lvgl i2c_bus| O |  O | O | O| O
+|i2c_bus||esp3d_log driver| O | X | O| O| O |
+|spi_bus|SPI 匯流排|esp3d_log driver| X |  X | X | X| O
+|sw_spi|軟體 SPI|esp3d_log driver| X |  O | O | O| O
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>驅動程式</th>
+      <th>類型</th>
+      <th>相依</th>
+      <th>ESP32S3_4827S043C</th>
+      <th>ESP32S3_8048S043C</th>
+      <th>ESP32S3_8048S050C</th>
+      <th>ESP32S3_8048S070C</th>
+      <th>ESP32S3_BZM_TFT35_GT911</th>
+      <th>ESP32S3_HMI43V3</th>
+      <th>ESP32S3_ZX3D50CE02S_USRC_4832</th>
+      <th>ESP32S3_CUSTOM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>disp_backlight</td>
+      <td>顯示器元件</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7796</td>
+      <td>i80 顯示器</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9485</td>
+      <td>RGB 顯示器</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7262</td>
+      <td>RGB 顯示器</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ek9716</td>
+      <td>RGB 顯示器</td>
+      <td>esp3d_log lvgl esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>rm68120</td>
+      <td>i80 顯示器</td>
+      <td>esp3d_log lvgl esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ft5x06</td>
+      <td>i2c 觸控</td>
+      <td>esp3d_log lvgl i2c_bus</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>gt911</td>
+      <td>i2c 觸控</td>
+      <td>esp3d_log i2c_bus</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>tca9554</td>
+      <td>IO 擴展器</td>
+      <td>esp3d_log i2c_bus</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>i2c_bus</td>
+      <td>i2c 匯流排</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>usb_serial</td>
+      <td>OTG 主機</td>
+      <td>esp3d_log</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### 匯流排驅動程式
+* spi_bus 驅動程式
+`spi_bus` 驅動程式是一種 SPI 匯流排驅動程式，用來控制 SPI 匯流排。`spi_bus` 驅動程式的設定是顯示器驅動程式設定的一部分。
+在 disp_def.h 中：
+```cpp
+// SPI (dedicated or shared)
+.spi_bus_config =
+    {
+        .spi_host_index = SPI2_HOST,
+        .pin_miso = 12,                       /**< MISO pin number */
+        .pin_mosi = 13,                       /**< MOSI pin number */
+        .pin_clk = 14,                        /**< CLK pin number */
+        .is_master = true,                    /**< SPI master mode */
+        .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+        .dma_channel = 1,                     /**< DMA channel */
+        .quadwp_io_num = -1,                  /**< QuadWP pin number */
+        .quadhd_io_num = -1                   /**< QuadHD pin number */
+    },
+```
+
+* sw_spi 驅動程式
+`sw_spi` 驅動程式是一種軟體 SPI 驅動程式，用來控制 SPI 匯流排。`sw_spi` 驅動程式的設定是屬於使用它的驅動程式設定檔的一部分。
+
+例如：觸控驅動程式會使用它，因此它可以是觸控驅動程式設定的一部分。   
+
+touch_def.h：
+```cpp
+// SPI (BitBang)
+const sw_spi_config_t touch_spi_cfg = {
+    .cs_pin = 33,   // GPIO 33
+    .clk_pin = 25,  // GPIO 25
+    .mosi_pin = 32, // GPIO 33
+    .miso_pin = 39, // GPIO 39
+};
+```
+
+* i2c_bus 驅動程式
+`i2c_bus` 驅動程式是一種 I2C 匯流排驅動程式，用來控制 I2C 匯流排。`i2c_bus` 驅動程式的設定檔為 i2c_def.h。
+
+bsp.c：
+```cpp
+//define the I2C bus 
+#define I2C_PORT_NUMBER   0
+
+// I2C pins definition
+const i2c_config_t i2c_cfg = {
+    .mode = I2C_MODE_MASTER,
+    .scl_io_num = 20, // GPIO 20
+    .sda_io_num = 19, // GPIO 19
+    .scl_pullup_en = GPIO_PULLUP_ENABLE,
+    .sda_pullup_en = GPIO_PULLUP_ENABLE,
+    .master.clk_speed = 400*1000
+};
+
+```
+
+* tca9554 驅動程式
+`tca9554` 驅動程式是一種 I2C GPIO 擴充器驅動程式，用來控制 TCA9554 GPIO 擴充器。`tca9554` 驅動程式的設定檔為 tca9554_def.h。
+
+tca9554_def.h：
+```cpp
+const tca9554_config_t tca9554_cfg = {.i2c_clk_speed = 400 * 1000,
+                                      .i2c_addr = (uint8_t[]){0x3C, 0x24, 0}};
+```
+
+* usb_serial 驅動程式
+`usb_serial` 驅動程式是一種 USB 序列驅動程式，用來控制 OTG USB 序列埠。`usb_serial` 驅動程式的設定為 usb_serial_def.h。
+
+usb_serial_def.h：
+```cpp
+#define ESP3D_USB_SERIAL_BAUDRATE "115200"
+#define ESP3D_USB_SERIAL_DATA_BITS (8)
+#define ESP3D_USB_SERIAL_PARITY \
+  (0)  // 0: 1 stopbit, 1: 1.5 stopbits, 2: 2 stopbits
+#define ESP3D_USB_SERIAL_STOP_BITS \
+  (0)  // 0: None, 1: Odd, 2: Even, 3: Mark, 4: Space
+  ```
+
+### SPI 顯示器驅動程式
+* ili9341 驅動程式
+`ili9341` 驅動程式是一種 SPI 顯示器驅動程式，用來控制 ILI9341 顯示器。`ili9341` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+在 disp_def.h 中：
+```cpp
+#define DISP_HOR_RES_MAX 320
+#define DISP_VER_RES_MAX 240
+
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+#if WITH_PSRAM
+// 1/10 (24-line) buffer (15KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 10)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_SPIRAM
+#else
+// 1/20 (12-line) buffer (7.5KB) in internal DRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * 12)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_DMA
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+// Display configuration
+esp_spi_ili9341_config_t display_spi_ili9341_cfg = {
+    .panel_dev_config = {.reset_gpio_num =
+                             4,  // GPIO 4
+                         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+                         .data_endian = LCD_RGB_DATA_ENDIAN_BIG,
+                         .bits_per_pixel = 16,
+                         .flags = {.reset_active_high = 0},
+                         .vendor_config = NULL},
+
+    .spi_bus_config =
+        {
+            .spi_host_index = SPI2_HOST,
+            .pin_miso = 12,                       /**< MISO pin number */
+            .pin_mosi = 13,                       /**< MOSI pin number */
+            .pin_clk = 14,                        /**< CLK pin number */
+            .is_master = true,                    /**< SPI master mode */
+            .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+            .dma_channel = 1,                     /**< DMA channel */
+            .quadwp_io_num = -1,                  /**< QuadWP pin number */
+            .quadhd_io_num = -1                   /**< QuadHD pin number */
+        },
+    .disp_spi_cfg =
+        {.dc_gpio_num = 2, /*!< GPIO used to select the D/C line, set this to -1
+                              if the D/C line is not used */
+         .cs_gpio_num = 15, /*!< GPIO used for CS line */
+
+         .spi_mode = 0,               /*!< Traditional SPI mode (0~3) */
+         .pclk_hz = 40 * 1000 * 1000, /*!< Frequency of pixel clock */
+         .trans_queue_depth = 10,     /*!< Size of internal transaction queue */
+         .on_color_trans_done = NULL, /*!< Callback invoked when color data
+                                         transfer has finished */
+         .user_ctx = NULL,            /*!< User private data, passed directly to
+                                         on_color_trans_done's user_ctx */
+         .lcd_cmd_bits = 8,           /*!< Bit-width of LCD command */
+         .lcd_param_bits = 8,         /*!< Bit-width of LCD parameter */
+         .flags =
+             {
+                 /*!< Extra flags to fine-tune the SPI device */
+                 .dc_low_on_data = 0, /*!< If this flag is enabled, DC line = 0
+                                         means transfer data, DC line = 1 means
+                                         transfer command; vice versa */
+                 .octal_mode =
+                     0, /*!< transmit with octal mode (8 data lines), this mode
+                           is used to simulate Intel 8080 timing */
+                 .quad_mode =
+                     0, /*!< transmit with quad mode (4 data lines), this mode
+                           is useful when transmitting LCD parameters (Only use
+                           one line for command) */
+                 .sio_mode =
+                     0, /*!< Read and write through a single data line (MOSI) */
+                 .lsb_first = 0,      /*!< transmit LSB bit first */
+                 .cs_high_active = 0, /*!< CS line is high active */
+             }
+
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+* st7796 spi 驅動程式
+`st7796` 驅動程式是一種顯示器驅動程式，用來控制 ST7796 顯示器。`st7796` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+disp_def.h：
+```cpp
+
+#define DISP_HOR_RES_MAX 480
+#define DISP_VER_RES_MAX 320
+
+// Display interface
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+#if WITH_PSRAM
+// 1/10 (32-line) buffer (30KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 10)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_SPIRAM
+#else
+// 1/40 (8-line) buffer (7.5KB) in internal DRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * 8)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_DMA
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+// LCD panel configuration
+esp_spi_st7262_config_t display_spi_st7262_cfg = {
+    .panel_dev_config = {.reset_gpio_num = -1,
+                         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+                         .data_endian = LCD_RGB_DATA_ENDIAN_BIG,
+                         .bits_per_pixel = 16,
+                         .flags = {.reset_active_high = 0},
+                         .vendor_config = NULL},
+
+    .spi_bus_config =  // SPI (shared with Touch)
+    {
+        .spi_host_index = SPI2_HOST,
+        .pin_miso = 12,                       /**< MISO pin number */
+        .pin_mosi = 13,                       /**< MOSI pin number */
+        .pin_clk = 14,                        /**< CLK pin number */
+        .is_master = true,                    /**< SPI master mode */
+        .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+        .dma_channel = 1,                     /**< DMA channel */
+        .quadwp_io_num = -1,                  /**< QuadWP pin number */
+        .quadhd_io_num = -1                   /**< QuadHD pin number */
+    },
+    .disp_spi_cfg =
+        {.cs_gpio_num = 15, /*!< GPIO used for CS line */
+         .dc_gpio_num = 2, /*!< GPIO used to select the D/C line, set this to -1
+                              if the D/C line is not used */
+         .spi_mode = 0,    /*!< Traditional SPI mode (0~3) */
+         .pclk_hz = 40 * 1000 * 1000, /*!< Frequency of pixel clock */
+         .trans_queue_depth = 10,     /*!< Size of internal transaction queue */
+         .on_color_trans_done = NULL, /*!< Callback invoked when color data
+                                         transfer has finished */
+         .user_ctx = NULL,            /*!< User private data, passed directly to
+                                         on_color_trans_done's user_ctx */
+         .lcd_cmd_bits = 8,           /*!< Bit-width of LCD command */
+         .lcd_param_bits = 8,         /*!< Bit-width of LCD parameter */
+         .flags =
+             {
+                 /*!< Extra flags to fine-tune the SPI device */
+                 .dc_low_on_data = 0, /*!< If this flag is enabled, DC line = 0
+                                         means transfer data, DC line = 1 means
+                                         transfer command; vice versa */
+                 .octal_mode =
+                     0, /*!< transmit with octal mode (8 data lines), this mode
+                           is used to simulate Intel 8080 timing */
+                 .quad_mode =
+                     0, /*!< transmit with quad mode (4 data lines), this mode
+                           is useful when transmitting LCD parameters (Only use
+                           one line for command) */
+                 .sio_mode =
+                     0, /*!< Read and write through a single data line (MOSI) */
+                 .lsb_first = 0,      /*!< transmit LSB bit first */
+                 .cs_high_active = 0, /*!< CS line is high active */
+             }},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+### RGB 顯示器驅動程式
+* st7262 驅動程式
+`st7262` 驅動程式是一種 RGB 顯示器驅動程式，用來控制 ST7262 顯示器。`st7262` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+在 disp_def.h 中：
+```cpp
+#define DISP_HOR_RES_MAX 800
+#define DISP_VER_RES_MAX 480
+
+#define DISP_CLK_FREQ (14 * 1000 * 1000)
+#define DISP_AVOID_TEAR_EFFECT_WITH_SEM (true)
+#define DISP_USE_BOUNCE_BUFFER (false)
+#define DISP_USE_DOUBLE_BUFFER (true)
+#define DISP_NUM_FB (1)
+
+#define DISP_PATCH_FS_FREQ (6 * 1000 * 1000)  // 6MHz
+#define DISP_PATCH_FS_DELAY (40)
+
+#if DISP_NUM_FB == 2
+// Full frame buffer (255KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX)
+#else
+// 1/4 (68-line) buffer (63.75KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 4)
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+const esp_rgb_st7262_config_t disp_panel_cfg = {
+    .panel_config =
+        {.clk_src = LCD_CLK_SRC_DEFAULT,
+         .timings =
+             {
+                 .pclk_hz = DISP_CLK_FREQ,
+                 .h_res = DISP_HOR_RES_MAX,
+                 .v_res = DISP_VER_RES_MAX,
+                 .hsync_pulse_width = 4,
+                 .hsync_back_porch = 8,
+                 .hsync_front_porch = 8,
+                 .vsync_pulse_width = 4,
+                 .vsync_back_porch = 8,
+                 .vsync_front_porch = 8,
+                 .flags =
+                     {
+                         .hsync_idle_low = 0,
+                         .vsync_idle_low = 0,
+                         .de_idle_high = 0,
+                         .pclk_active_neg = true,
+                         .pclk_idle_high = 0,
+                     },
+             },
+         .data_width = 16,  // RGB565 in parallel mode
+         .bits_per_pixel = 0,
+         .num_fbs = DISP_NUM_FB,
+#if DISP_USE_BOUNCE_BUFFER
+         .bounce_buffer_size_px = DISP_BUF_SIZE,
+#else
+          .bounce_buffer_size_px = 0,
+#endif
+         .sram_trans_align = 0,
+         .psram_trans_align = 64,
+         .hsync_gpio_num = 39,  // GPIO 39
+         .vsync_gpio_num = 41,  // GPIO 41
+         .de_gpio_num = 40,     // GPIO 40
+         .pclk_gpio_num = 42,   // GPIO 42
+         .disp_gpio_num = -1,   // EN pin not connected
+         .data_gpio_nums =
+             {
+                 8,   // D0  (B0) - GPIO 8
+                 3,   // D1  (B1) - GPIO 3
+                 46,  // D2  (B2) - GPIO 46
+                 9,   // D3  (B3) - GPIO 9
+                 1,   // D4  (B4) - GPIO 1
+                 5,   // D5  (G0) - GPIO 5
+                 6,   // D6  (G1) - GPIO 6
+                 7,   // D7  (G2) - GPIO 7
+                 15,  // D8  (G3) - GPIO 15
+                 16,  // D9  (G4) - GPIO 16
+                 4,   // D10 (G5) - GPIO 4
+                 45,  // D11 (R0) - GPIO 45
+                 48,  // D12 (R1) - GPIO 48
+                 47,  // D13 (R2) - GPIO 47
+                 21,  // D14 (R3) - GPIO 21
+                 14,  // D15 (R4) - GPIO 14
+             },
+         .flags =
+             {
+                 .disp_active_low = (uint32_t)NULL,
+                 .refresh_on_demand = (uint32_t)NULL,
+                 .fb_in_psram =
+                     true,  // Do not change this, as it is mandatory for RGB
+                            // parallel interface and octal PSRAM
+                 .double_fb = (uint32_t)NULL,
+                 .no_fb = (uint32_t)NULL,
+                 .bb_invalidate_cache = (uint32_t)NULL,
+             }},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+* ek9716 驅動程式
+`ek9716` 驅動程式是一個 RGB 顯示器驅動程式，用於控制 EK9716 顯示器。`ek9716` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+在 disp_def.h 中：
+```cpp
+#define DISP_HOR_RES_MAX 800
+#define DISP_VER_RES_MAX 480
+
+#define DISP_AVOID_TEAR_EFFECT_WITH_SEM (true)
+#define DISP_USE_BOUNCE_BUFFER  (false)
+
+#define DISP_USE_DOUBLE_BUFFER  (true)
+#define DISP_NUM_FB             (1)
+
+#define DISP_CLK_FREQ (16 * 1000 * 1000)
+
+#define DISP_PATCH_FS_FREQ (6 * 1000 * 1000)  // 6MHz
+#define DISP_PATCH_FS_DELAY  (40)
+
+#if DISP_NUM_FB == 2
+  // Full frame buffer (255KB) in external PSRAM
+  #define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX)
+#else
+  // 1/4 (68-line) buffer (63.75KB) in external PSRAM
+  #define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 4)
+#endif  // WITH_PSRAM
+
+#define DISP_BUF_SIZE_BYTES    (DISP_BUF_SIZE * 2)
+//Panel configuration
+const esp_rgb_ek9716_config_t disp_panel_cfg = {
+    .panel_config = {
+    .clk_src = LCD_CLK_SRC_DEFAULT,
+    .timings = {
+        .pclk_hz = DISP_CLK_FREQ ,
+        .h_res = DISP_HOR_RES_MAX,
+        .v_res = DISP_VER_RES_MAX,
+        .hsync_pulse_width = 30,
+        .hsync_back_porch = 16,
+        .hsync_front_porch = 210,
+        .vsync_pulse_width = 13,
+        .vsync_back_porch = 10,
+        .vsync_front_porch = 22,
+        .flags = {
+            .hsync_idle_low = 0,
+            .vsync_idle_low = 0,
+            .de_idle_high = 0,
+            .pclk_active_neg = true,
+            .pclk_idle_high = 0,
+        },
+    },
+    .data_width = 16, // RGB565 in parallel mode
+    .bits_per_pixel = 0,
+    .num_fbs = DISP_NUM_FB,
+#if DISP_USE_BOUNCE_BUFFER
+    .bounce_buffer_size_px = DISP_BUF_SIZE,
+#else
+    .bounce_buffer_size_px = 0,
+#endif
+    .sram_trans_align = 0,
+    .psram_trans_align = 64,
+    .hsync_gpio_num = 39, // GPIO 39
+    .vsync_gpio_num = 40, // GPIO 40
+    .de_gpio_num = 41, // GPIO 41
+    .pclk_gpio_num = 42, // GPIO 42
+    .disp_gpio_num = -1, // EN pin not connected
+    .data_gpio_nums = {
+        15, // D0  (B0) - GPIO 15
+        7,  // D1  (B1) - GPIO 7
+        6,  // D2  (B2) - GPIO 6
+        5,  // D3  (B3) - GPIO 5
+        4,  // D4  (B4) - GPIO 4
+        9,  // D5  (G0) - GPIO 9
+        46, // D6  (G1) - GPIO 46
+        3,  // D7  (G2) - GPIO 3
+        8,  // D8  (G3) - GPIO 8
+        16, // D9  (G4) - GPIO 16
+        1,  // D10 (G5) - GPIO 1
+        14, // D11 (R0) - GPIO 14
+        21, // D12 (R1) - GPIO 21
+        47, // D13 (R2) - GPIO 47
+        48, // D14 (R3) - GPIO 48
+        45, // D15 (R4) - GPIO 45
+    },
+    .flags = {
+        .disp_active_low = (uint32_t)NULL,
+        .refresh_on_demand = (uint32_t)NULL,
+        .fb_in_psram = true, // Do not change this, as it is mandatory for RGB parallel interface and octal PSRAM
+        .double_fb = (uint32_t)NULL,
+        .no_fb = (uint32_t)NULL,
+        .bb_invalidate_cache = (uint32_t)NULL,
+    }
+},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+### i80 顯示器驅動程式
+
+* rm68120 驅動程式
+`rm68120` 驅動程式是一個顯示器驅動程式，用於控制 RM68120 顯示器。`rm68120` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+disp_def.h：
+```cpp
+#define DISP_HOR_RES_MAX (800)
+#define DISP_VER_RES_MAX (480)
+
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * (DISP_VER_RES_MAX / 10))
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+const esp_i80_rm68120_config_t rm68120_cfg = {
+    .bus_config =
+        {
+            .clk_src = LCD_CLK_SRC_DEFAULT,
+            .dc_gpio_num = 38,  // DISP_RS_PIN=GPIO38
+            .wr_gpio_num = 17,  // DISP_WR_PIN=GPIO17
+            .data_gpio_nums =
+                {
+                    1,   // DISP_D00_PIN = GPIO1
+                    9,   // DISP_D01_PIN = GPIO9
+                    2,   // DISP_D02_PIN = GPIO2
+                    10,  // DISP_D03_PIN = GPIO10
+                    3,   // DISP_D04_PIN = GPIO3
+                    11,  // DISP_D05_PIN = GPIO11
+                    4,   // DISP_D06_PIN = GPIO4
+                    12,  // DISP_D07_PIN = GPIO12
+                    5,   // DISP_D08_PIN = GPIO5
+                    13,  // DISP_D09_PIN = GPIO13
+                    6,   // DISP_D10_PIN = GPIO6
+                    14,  // DISP_D11_PIN = GPIO14
+                    7,   // DISP_D12_PIN = GPIO7
+                    15,  // DISP_D13_PIN = GPIO15
+                    8,   // DISP_D14_PIN = GPIO8
+                    16,  // DISP_D15_PIN = GPIO16
+                },
+            .bus_width = 16,  // DISP_BITS_WIDTH
+            .max_transfer_bytes = DISP_BUF_SIZE * sizeof(uint16_t),
+            .psram_trans_align = 64,
+            .sram_trans_align = 4,
+        },
+    .io_config =
+        {
+            .cs_gpio_num = -1,
+            .pclk_hz =
+                (8 * 1000 *
+                 1000),  // could be 10 if no PSRAM memory= DISP_CLK_FREQ,
+            .trans_queue_depth = 10,
+            .dc_levels =
+                {
+                    .dc_idle_level = 0,
+                    .dc_cmd_level = 0,
+                    .dc_dummy_level = 0,
+                    .dc_data_level = 1,
+                },
+            .on_color_trans_done =
+                NULL,  // Callback invoked when color data
+                       // transfer has finished updated in bdsp.c
+            .user_ctx =
+                NULL,  // User private data, passed directly to
+                       // on_color_trans_done’s user_ctx updated in bdsp.c
+            .lcd_cmd_bits = 16,    // DISP_CMD_BITS_WIDTH
+            .lcd_param_bits = 16,  // DISP_PARAM_BITS_WIDTH
+        },
+    .panel_config =
+        {
+            .reset_gpio_num = 21,  // DISP_RST_PIN = GPIO21
+            .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+            .data_endian =
+                0, /*!< Set the data endian for color data larger than 1 byte */
+            .bits_per_pixel = 16, /*!< Color depth, in bpp */
+            .flags =
+                {
+                    .reset_active_high = 0, /*!< Setting this if the panel reset
+                                               is high level active */
+                },
+            .vendor_config = NULL, /*!< Vendor specific configuration */
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+* st7796 i80 驅動程式
+`st7796` 驅動程式是一個顯示器驅動程式，用於控制 ST7796 顯示器。`st7796` 驅動程式的設定是顯示器驅動程式設定的一部分。
+
+disp_def.h：
+```cpp
+#define DISP_HOR_RES_MAX (480)
+#define DISP_VER_RES_MAX (320)
+
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * (DISP_VER_RES_MAX / 10))
+
+const esp_i80_st7796_config_t st7796_cfg = {
+    .bus_config =
+        {
+            .clk_src = LCD_CLK_SRC_DEFAULT,
+            .dc_gpio_num = 0,  // DISP_RS_PIN=0
+            .wr_gpio_num = 47,  // DISP_WR_PIN=GPIO47
+            .data_gpio_nums =
+                {
+                    9,   // DISP_D00_PIN = GPIO9
+                    46,   // DISP_D01_PIN = GPIO46
+                    3,   // DISP_D02_PIN = GPIO3
+                    8,  // DISP_D03_PIN = GPIO8
+                    18,   // DISP_D04_PIN = GPIO18
+                    17,  // DISP_D05_PIN = GPIO17
+                    16,   // DISP_D06_PIN = GPIO16
+                    15,  // DISP_D07_PIN = GPIO15
+                    -1,   // DISP_D08_PIN = N/C
+                    -1,  // DISP_D09_PIN = N/C
+                    -1,   // DISP_D10_PIN = N/C
+                    -1,  // DISP_D11_PIN = N/C
+                    -1,   // DISP_D12_PIN = N/C
+                    -1,  // DISP_D13_PIN = N/C
+                    -1,   // DISP_D14_PIN = N/C
+                    -1,  // DISP_D15_PIN = N/C
+                },
+            .bus_width = 8,  // DISP_BITS_WIDTH
+            .max_transfer_bytes = DISP_BUF_SIZE * sizeof(uint16_t),
+            .psram_trans_align = 64,
+            .sram_trans_align = 4,
+        },
+    .io_config =
+        {
+            .cs_gpio_num = 48, //DISP_CS_PIN
+            .pclk_hz =
+                (8 * 1000 *
+                 1000),  // could be 10 if no PSRAM memory= DISP_CLK_FREQ,
+            .trans_queue_depth = 10,
+            .dc_levels =
+                {
+                    .dc_idle_level = 0,
+                    .dc_cmd_level = 0,
+                    .dc_dummy_level = 0,
+                    .dc_data_level = 1,
+                },
+            .on_color_trans_done =
+                NULL,  // Callback invoked when color data
+                       // transfer has finished updated in bdsp.c
+            .user_ctx =
+                NULL,  // User private data, passed directly to
+                       // on_color_trans_done’s user_ctx updated in bdsp.c
+            .lcd_cmd_bits = 8,    // DISP_CMD_BITS_WIDTH
+            .lcd_param_bits = 8,  // DISP_PARAM_BITS_WIDTH
+        },
+    .panel_config =
+        {
+            .reset_gpio_num = 4,  // DISP_RST_PIN = GPIO4 - Same as touch
+            .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+            .data_endian =
+                0, /*!< Set the data endian for color data larger than 1 byte */
+            .bits_per_pixel = 16, /*!< Color depth, in bpp */
+            .flags =
+                {
+                    .reset_active_high = 0, /*!< Setting this if the panel reset
+                                               is high level active */
+                },
+            .vendor_config = NULL, /*!< Vendor specific configuration */
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+
+### Backlight drivers
+The `disp_backlight` driver is a display component that is used by the display drivers to control the backlight of the display. The `disp_backlight` driver configuration is part of display driver configuration.
+
+in disp_def.h:
+```cpp
+// Default backlight level value in percentage
+#define DISP_BCKL_DEFAULT_DUTY 100  //%
+
+// Backlight configuration
+const disp_backlight_config_t disp_bcklt_cfg = \{
+    .pwm_control = false,   // true: LEDC is used, false: GPIO is used
+    .output_invert = false, // true: LEDC output is inverted, false: LEDC output is not inverted
+    .gpio_num = 21,         // GPIO number for backlight control
+    // Relevant only for PWM controlled backlight
+    // Ignored for switch (ON/OFF) backlight control
+    .timer_idx = 0,         // LEDC timer index
+    .channel_idx = 0        // LEDC channel index    
+\};
+```
+
+### SPI 觸控驅動程式
+* xpt2046 驅動程式
+`xpt2046` 驅動程式是一個觸控驅動程式，用於控制 XPT2046 觸控控制器。`xpt2046` 驅動程式的設定是觸控驅動程式設定的一部分。
+
+touch_def.h：
+```cpp
+xpt2046_config_t xpt2046_cfg = \{
+    .irq_pin = 36,           // GPIO 36
+    .touch_threshold = 300,  // Threshold for touch detection
+    .swap_xy = true,
+    .invert_x = false,
+    .invert_y = false,
+    .x_max = 480,
+    .y_max = 320,
+    .calibration_x_min = 140,
+    .calibration_y_min = 290,
+    .calibration_x_max = 3950,
+    .calibration_y_max = 3890,
+\};
+```
+
+### I2C 觸控驅動程式
+
+* gt911 驅動程式
+`gt911` 驅動程式是一個觸控驅動程式，用於控制 GT911 觸控控制器。`gt911` 驅動程式的設定是觸控驅動程式設定檔 touch_def.h 的一部分。
+
+touch_def.h：
+```cpp
+// GT911 touch controller configuration
+const gt911_config_t gt911_cfg = \{
+    .i2c_clk_speed = 400*1000,
+    .i2c_addr = (uint8_t[])\{0x5D, 0X14,0\},  // Floating or mis-configured INT pin may cause GT911 to come up at address 0x14 instead of 0x5D, so check there as well.
+    .rst_pin = 38, // GPIO 38
+#if WITH_GT911_INT
+    .int_pin = 18, // GPIO 18
+#else
+    .int_pin = -1, // INT pin not connected (by default)
+#endif
+    .swap_xy = false,
+    .invert_x = false,
+    .invert_y = false,   
+    .x_max = 0,//auto detect
+    .y_max = 0,//auto detect    
+\};
+```
+
+* ft5x06 驅動程式
+`ft5x06` 驅動程式是一個觸控驅動程式，用於控制 FT5x06 觸控控制器。`ft5x06` 驅動程式的設定是觸控驅動程式設定檔 touch_def.h 的一部分。
+
+touch_def.h：
+```cpp
+const ft5x06_config_t ft5x06_cfg = \{
+    .i2c_clk_speed = 400*1000,
+    .i2c_addr =
+        (uint8_t[])\{
+            0x38,
+            0\}, 
+    .rst_pin = -1, // GPIO 38
+#if WITH_FT5X06_INT
+    .int_pin = 18, // GPIO 18
+#else
+    .int_pin = -1, // INT pin not connected (by default)
+#endif
+    .swap_xy = true,
+    .invert_x = false,
+    .invert_y = false,
+    .x_max = 480,
+    .y_max = 800,     
+\};    
+```
+
+### 攝影機
+`esp3d_camera` 驅動程式是一個攝影機驅動程式，用於控制攝影機。`esp3d_camera` 驅動程式的設定是攝影機驅動程式設定檔 camera_def.h 的一部分。
+
+camera_def.h：
+```cpp
+// Camera configuration
+const esp32_camera_config_t camera_config = \{
+    .hw_config =
+        \{
+            .pin_pwdn = -1,     /*!< GPIO pin for camera power down line */
+            .pin_reset = -1,    /*!< GPIO pin for camera reset line */
+            .pin_xclk = 8,      /*!< GPIO pin for camera XCLK line */
+            .pin_sccb_sda = 47, /*!< GPIO pin for camera SDA line */
+            .pin_sccb_scl = 21, /*!< GPIO pin for camera SCL line */
+            .pin_d7 = 3,        /*!< GPIO pin for camera D7 line */
+            .pin_d6 = 18,       /*!< GPIO pin for camera D6 line */
+            .pin_d5 = 17,       /*!< GPIO pin for camera D5 line */
+            .pin_d4 = 15,       /*!< GPIO pin for camera D4 line */
+            .pin_d3 = 6,        /*!< GPIO pin for camera D3 line */
+            .pin_d2 = 5,        /*!< GPIO pin for camera D2 line */
+            .pin_d1 = 4,        /*!< GPIO pin for camera D1 line */
+            .pin_d0 = 7,        /*!< GPIO pin for camera D0 line */
+            .pin_vsync = 9,     /*!< GPIO pin for camera VSYNC line */
+            .pin_href = 46,     /*!< GPIO pin for camera HREF line */
+            .pin_pclk = 16,     /*!< GPIO pin for camera PCLK line */
+
+.xclk_freq_hz =
+                20 * 1000 *
+                1000, /*!< Frequency of XCLK signal, in Hz. EXPERIMENTAL: Set to
+                         16MHz on ESP32-S2 or ESP32-S3 to enable EDMA mode */
+
+            .ledc_timer =
+                LEDC_TIMER_0, /*!< LEDC timer to be used for generating XCLK  */
+            .ledc_channel = LEDC_CHANNEL_0, /*!< LEDC channel to be used for
+                                               generating XCLK  */
+
+            .pixel_format =
+                PIXFORMAT_JPEG, /*!< Format of the pixel data: PIXFORMAT_ +
+                                   YUV422|GRAYSCALE|RGB565|JPEG  */
+            .frame_size =
+                FRAMESIZE_VGA, /*!< Size of the output image: FRAMESIZE_ +
+                                  QVGA|CIF|VGA|SVGA|XGA|SXGA|UXGA  */
+
+            .jpeg_quality = 12, /*!< Quality of JPEG output. 0-63 lower means
+                                   higher quality  */
+            .fb_count =
+                1, /*!< Number of frame buffers to be allocated. If more than
+                      one, then each frame will be acquired (double speed)  */
+            .fb_location = CAMERA_FB_IN_PSRAM, /*!< The location where the frame
+                                                  buffer will be allocated */
+            .grab_mode =
+                CAMERA_GRAB_WHEN_EMPTY, /*!< When buffers should be filled */
+#if CONFIG_CAMERA_CONVERTER_ENABLED
+            .conv_mode = 0, /*!< RGB<->YUV Conversion mode */
+#endif
+
+            .sccb_i2c_port = 0, /*!< If pin_sccb_sda is -1, use the already
+                                   configured I2C bus by number */
+        \},
+    .pin_pullup_1 = -1, /* if any need */
+    .pin_pullup_2 = -1, /* if any need */
+    .pin_led = -1,
+    .flip_horizontaly = false, // if horizontal flip is needed
+    .flip_vertically = false, // if vertical flip is needed
+    .brightness = 0, // default value is 0
+    .contrast = 0,  // default value is 0
+\} ;
+```
+
+#### main 目錄
+
+main 目錄包含主應用程式程式碼。主應用程式程式碼是應用程式啟動時所執行的程式碼。主應用程式程式碼負責初始化應用程式並啟動應用程式任務。主應用程式程式碼也負責處理應用程式事件並更新應用程式狀態。
+
+主應用程式程式碼通常會組織成以下檔案：
+* core 目錄，包含主應用程式程式碼、所有共用函式以及 ESP3D 指令。
+  core 目錄包含以下檔案：
+    * commands 目錄，包含 ESP3D 指令。
+    * includes 目錄，包含核心檔案的 include 檔案
+    * esp3d_client.cpp 檔案，包含內部訊息傳遞 API
+    * esp3d_commands.cpp 檔案，包含處理 ESP3D 指令的程式碼以及這些指令的 API
+    * esp3d_hal.cpp 檔案，包含所有支援硬體的硬體抽象層 API
+    * esp3d_json_settings.cpp 檔案，包含從 JSON 檔案（例如 preferences.json）讀取設定的 API
+    * esp3d_string.h 檔案，包含操作字串與字元陣列的輔助工具
+    * esp3d_tft.cpp 檔案，包含主程式的核心初始化
+    * esp3d_values.cpp 檔案，包含儲存與派送 TFT 上使用數值的 API
+
+* display 目錄，包含 TFT 顯示器的 UI 程式碼。
+  display 目錄包含以下檔案：
+    *  esp3d_tft.ui.cpp 檔案，包含 TFT 顯示器的 UI 程式碼
+    *  esp3d_tft.ui.h 檔案，包含 TFT 顯示器的標頭檔程式碼
+    * components 目錄，包含 TFT 顯示器的 UI 共用元件
+    * screens 目錄，包含要在 TFT 顯示器上顯示的共用畫面
+    * 3dprinter 目錄，包含 3D 印表機 TFT 顯示器的 UI 程式碼
+      此目錄會針對每個目標韌體各建立一個目錄：
+        * marlin 目錄，包含 Marlin TFT 顯示器的 UI 程式碼
+        * repetier 目錄，包含 Repetier TFT 顯示器的 UI 程式碼
+        * smoothieware 目錄，包含 Smoothieware TFT 顯示器的 UI 程式碼
+
+        每個目標目錄包含 UI 程式碼、要使用的樣式、各解析度的資源以及要顯示的畫面：
+        * res_320_240 目錄，包含 320x240 解析度的資源
+            每個解析度目錄包含以下檔案：   
+            * esp3d_style.h 檔案，包含此解析度要使用的特定樣式  
+            * logo_320_240.h 檔案，包含在此解析度下於 TFT 顯示器上顯示的 logo  
+        * res_480_272 目錄，包含 480x272 解析度的資源  
+        * res_480_320 目錄，包含 480x320 解析度的資源  
+        * res_800_480 目錄，包含 800x480 解析度的資源
+        * screens 目錄，包含要在 TFT 顯示器上顯示的專屬畫面
+        * esp3d_style.cpp/.h 檔案，包含要在 TFT 顯示器上使用的共用樣式
+        * esp3d_tft_ui.cpp 檔案，包含 TFT 顯示器的主要 UI 程式碼
+
+    * cnc 目錄，包含 CNC TFT 顯示器的 UI 程式碼
+      與上述相同，但用於 CNC 韌體
+
+* embedded 目錄，包含 ESP32 的內嵌資源。
+  embedded 目錄包含以下檔案：
+    * favicon.ico.gz 檔案，包含網頁介面的 favicon
+    * index.html.gz 檔案，包含網頁介面的索引頁面
+
+* modules 目錄，包含 TFT 顯示器的模組程式碼。每個子目錄包含特定模組／功能的程式碼。
+  modules 目錄包含以下檔案：
+    * authentication 目錄，包含驗證功能的程式碼
+    * camera 目錄，包含攝影機功能的程式碼
+    * config_files 目錄，包含設定檔功能的程式碼，可透過 ini 檔案套用設定
+    * filesystem 目錄，包含檔案系統功能的程式碼：SD 與 flash
+    * gcode_host 目錄，包含 gcode 串流功能的程式碼
+    * http 目錄，包含 http 伺服器功能的程式碼，網頁介面的各個處理常式依用途分配到不同的子目錄／檔案中 \
+       * authentication 目錄，包含驗證處理常式
+       * camera 目錄，包含攝影機處理常式
+       * flash 目錄，包含 flash 檔案管理處理常式
+       * sd 目錄，包含 SD 檔案管理處理常式
+       * ssdp 目錄，包含 ssdp 服務處理常式
+       * update 目錄，包含韌體更新處理常式
+       * webdav 目錄，包含 webdav 通訊協定處理常式
+       * ws 目錄，包含 websocket 處理常式（僅資料，不含 webui）
+       * esp3d_commands.cpp 檔案，處理網頁指令處理常式
+       * esp3d_config.cpp 檔案，處理設定處理常式（[ESP420] 的捷徑）
+       * esp3d_favicon.cpp 檔案，處理 favicon 處理常式
+       * esp3d_file_not_found.cpp 檔案，處理檔案未找到處理常式（也處理檔案下載）
+       * esp3d_root.cpp 檔案，處理根路徑處理常式（包含維護模式）
+       * esp3d_websocket_webui.cpp 檔案，處理 webui 的 websocket 處理常式
+    * mdns 目錄，包含 mdns 功能的程式碼
+    * network 目錄，包含網路功能的程式碼 
+    * notifications 目錄，包含通知功能的程式碼
+    * rendering 目錄，包含算繪功能（Display）的程式碼
+    * serial 目錄，包含序列通訊功能的程式碼
+    * socket_server 目錄，包含 socket 伺服器功能的程式碼（Telnet）
+    * ssdp 目錄，包含 ssdp 通訊協定功能的程式碼
+    * time 目錄，包含時間功能的程式碼（NTP）
+    * translation 目錄，包含翻譯功能的程式碼
+    * update 目錄，包含更新功能的程式碼
+    * usb_serial 目錄，包含 USB 序列功能的程式碼（OTG）
+    * webdav 目錄，包含 webdav 通訊協定功能的程式碼
+    * websocket 目錄，包含 websocket 功能的程式碼（webui 與資料）
+
+* target 目錄，包含各目標的專屬程式碼動作。每個子目錄包含特定目標的程式碼。
+  target 目錄包含以下檔案：
+  * 3dprinter 目錄，包含 3D 印表機目標的程式碼：
+    * marlin 目錄，包含 Marlin 目標的程式碼
+    * repetier 目錄，包含 Repetier 目標的程式碼
+    * smoothieware 目錄，包含 Smoothieware 目標的程式碼
+* cnc 目錄，包含 CNC 目標的程式碼：
+    * grbl 目錄，包含 Grbl 目標的程式碼
+
+#### scripts 目錄
+
+scripts 目錄包含用於建置韌體的指令碼。scripts 目錄包含以下檔案／目錄：
+
+* fonts_builder 目錄，包含用於建置 TFT 顯示器字型的指令碼
+   這些指令碼會建置要在 TFT 顯示器上使用的字型 C 程式碼，產生的檔案會放在 fonts 目錄中
+   產生的尺寸為 "8","10","12","14","16","18","20","22","24","26","28","30","32","34","36","38","40","42","44","46","48" 像素。
+   * 使用 Montserrat-Medium.ttf 作為基底字型：
+    - 一般字元範圍為 0x20 到 0x7F，以及 0xB0。
+    - 法文字元為 0xE0,0xE7,0xE8,0xE9,0xEA,0xF4
+   * 也使用 FreeSerifBold.ttf 的 0x2022 字元
+   * 符號方面使用字型 fa-solid-900 與 fa-brands-400.ttf：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代碼</th>
+      <th>符號</th>
+      <th>字型</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0xe568</td>
+      <td>HEAT_BED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2c9</td>
+      <td>EXTRUDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0ca</td>
+      <td>LIST</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf715</td>
+      <td>SLASH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf012</td>
+      <td>STATION_MODE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf519</td>
+      <td>ACCESS_POINT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf00c</td>
+      <td>OK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe596</td>
+      <td>PROBE_CHECK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf00d</td>
+      <td>CLOSE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf011</td>
+      <td>POWER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf028</td>
+      <td>VOLUME_HIGH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf027</td>
+      <td>VOLUME_LOW</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf6a9</td>
+      <td>VOLUME_OFF</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf013</td>
+      <td>SETTINGS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2d1</td>
+      <td>NO_HEAT_BED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe040</td>
+      <td>HEAT_EXTRUDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2ed</td>
+      <td>TRASH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe3af</td>
+      <td>HOME</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf019</td>
+      <td>DOWNLOAD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf021</td>
+      <td>REFRESH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf304</td>
+      <td>EDIT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf048</td>
+      <td>PREVIOUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf051</td>
+      <td>NEXT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04b</td>
+      <td>PLAY</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04c</td>
+      <td>PAUSE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0c7</td>
+      <td>SAVE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0e0</td>
+      <td>MESSAGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0e7</td>
+      <td>LASER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf76f</td>
+      <td>VACCUM</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1f6</td>
+      <td>DISABLE_ALERT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf023</td>
+      <td>LOCK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2dc</td>
+      <td>COOLANT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04d</td>
+      <td>STOP</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1eb</td>
+      <td>WIFI</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf071</td>
+      <td>WARNING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf07b</td>
+      <td>FOLDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf15b</td>
+      <td>FILE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf11c</td>
+      <td>KEYBOARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf55a</td>
+      <td>BACKSPACE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf7c2</td>
+      <td>SD_CARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0b2</td>
+      <td>JOG</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf077</td>
+      <td>UP</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf078</td>
+      <td>DOWN</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf053</td>
+      <td>LEFT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf054</td>
+      <td>RIGHT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf120</td>
+      <td>COMMAND</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf624</td>
+      <td>GAUGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1ab</td>
+      <td>LANGUAGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf863</td>
+      <td>FAN</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf48b</td>
+      <td>SPEED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf72b</td>
+      <td>WIZARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf185</td>
+      <td>LIGHT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf5c1</td>
+      <td>ENGINE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf5fd</td>
+      <td>LAYERS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4b8</td>
+      <td>LEVELING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf4db</td>
+      <td>FILAMENT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4bd</td>
+      <td>CENTER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf002</td>
+      <td>SEARCH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf4d7</td>
+      <td>FILAMENT_SENSOR</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2cc</td>
+      <td>MIST</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf13e</td>
+      <td>UNLOCK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf192</td>
+      <td>LASER_2</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4c3</td>
+      <td>MILLING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf3e5</td>
+      <td>NEW_LINE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf293</td>
+      <td>BLUETOOTH</td>
+      <td>fa-brands-400.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf287</td>
+      <td>USB</td>
+      <td>fa-brands-400.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0a1</td>
+      <td>MORE_INFO</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf055</td>
+      <td>PLUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf056</td>
+      <td>MINUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf256</td>
+      <td>MANUAL</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf544</td>
+      <td>AUTOMATIC</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

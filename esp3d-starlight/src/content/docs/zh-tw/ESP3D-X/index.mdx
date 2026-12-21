@@ -1,0 +1,56 @@
+---
+title: "ESP3D-X"
+---
+
+### 什麼是 ESP3D-X？
+
+ESP3D-X 是專為採用 TFT 螢幕之 ESP32 手持控制器所設計的次世代韌體，定位為 **ESP3D-TFT** 的後繼產品。
+
+它為執行 FluidNC 或 grblHAL 的 **CNC 工具機**提供完整的觸控螢幕與實體操作介面，並在架構上預留了未來支援 3D 印表機的能力。
+
+ESP3D-X 建基於 **ESP-IDF 5.4.x** 框架，並使用 **LVGL 9.2.x** 作為使用者介面，帶來現代化、反應迅速且高度可設定的使用體驗。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 狀態</h4>
+  <p>ESP3D-X 目前處於 <strong>pre-alpha</strong> 階段。功能、API 與硬體支援都可能大幅變動。歡迎提供意見與貢獻。</p>
+</aside>
+
+### 現況
+
+- **版本：** 2.0（pre-alpha）
+- **主要支援的電路板：** [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+- **支援的機器韌體：** FluidNC、grblHAL（進行中）、Marlin（待實作）、Repetier（待實作）、Smoothieware（待實作）、
+- **其他電路板：** 更多電路板的支援將逐步移植
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_X-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-X?style=flat-square)](https://github.com/luc-github/ESP3D-X/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-x?style=flat-square)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+### 資安考量
+
+<aside class="info-panel">
+  <h4>資訊安全</h4>
+  <p>如果您打算從私有網路以外存取您的 ESP，就必須套用一些基本的安全規則，避免任何人都能存取您的 ESP。</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>免責聲明</h4>
+  <p>此內容僅供參考——您必須自行負責您的電路板與網路環境；我們不對您的任何網路裝置所受的任何損害負責。</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>建議事項</h4>
+  <p>在您的 ESP 可從公開網路存取之前，必須完成以下步驟：</p>
+  <ul>
+    <li>在燒錄之前於設定檔中啟用驗證</li>
+    <li>變換預設的使用者名稱與密碼（可透過指令或網頁介面完成）</li>
+  </ul>
+  <p>同时也強烈建議：</p>
+  <ul>
+    <li>使用強度高的密碼</li>
+    <li>使用獨一無二的密碼，不要與其他帳號相同</li>
+    <li>定期變換密碼</li>
+    <li>設定您的分享器，將非 80 的連接埠導向 ESP 的 80 連接埠</li>
+  </ul>
+</aside>

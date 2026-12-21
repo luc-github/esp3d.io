@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "設定／顯示用戶端從設定備援重新連線"
+---
+設定／顯示用戶端從設定備援重新連線，可為 ON 或 OFF
+
+當用戶端連線失敗且用戶端備援模式為 `WIFI-SETUP` 時（請參見 [[ESP104]](../esp104/)），ESP3D 會啟動設定存取點。
+若此設定為 `ON`，ESP3D 之後會每 2 分鐘搜尋一次用戶端網路，但僅在沒有任何用戶端連線到設定存取點時才進行，因此正在設定開發板的使用者不會被中斷連線。
+當設定的 SSID 再次出現時，ESP3D 會重新啟動網路並重新連線。若此嘗試失敗，則會如同以往回到設定模式。
+
+這些訊息會傳送至所有用戶端，包括序列：
+* `Waiting for STA network`：當設定備援在此設定為 `ON` 的情況下啟動時
+* `STA network found, reconnecting`：當用戶端網路再次出現時
+
+預設值為 `OFF`。
+
+## 輸入
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可為 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* state
+  * 若 state 為空，則會顯示目前狀態
+  * 若 state 不為空，則會設定狀態：`ON` 或 `OFF`
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 要求指令的 Id，應為 `109`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，此處為狀態

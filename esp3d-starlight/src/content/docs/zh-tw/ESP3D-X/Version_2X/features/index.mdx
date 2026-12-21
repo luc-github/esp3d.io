@@ -1,0 +1,144 @@
+---
+title: "功能"
+---
+
+# ESP3D-X 功能
+
+ESP3D-X 能做些什麼的簡要總覽。可用性取決於**硬體設定檔**、**機台目標**與建置設定 — 請見下文。
+
+## 硬體設定檔
+
+同一份韌體可適配差異極大的開發板：
+
+| 設定檔 | 內容 | 範例 |
+|---|---|---|
+| **完整手持控制器** | TFT 觸控螢幕 + 旋轉編碼器 + 按鈕 + 開關 + 電位器 + 蜂鳴器 | PiBot Pendant V1 |
+| **觸控手持控制器** | 僅 TFT 觸控螢幕 — 實體控制在螢幕上模擬 | ESP32-S3 觸控開發板 |
+| **無螢幕開發板** | 無螢幕、無 LVGL — 純 WiFi↔序列橋接，由 WebUI 驅動 | ESP32-C3 Bare |
+
+標示 🖥️ 的功能群組需要顯示器；其他功能在無螢幕模式下也能運作。
+
+## 機台控制 — CNC
+
+適用於 FluidNC、grblHAL 與 grbl 目標：
+
+* **點動（Jogging）** — 連續、單步與快速模式，最多 4 軸，可設定點動步距與進給速率（每單位一份清單）、手動（Custom）步距與進給速率、Stop Jog / Stop Home
+* **手輪點動** — 由編碼器驅動點動，靈敏度可調整（0 = 傳統單步點動，1–100 = 進給與手輪轉速成正比）
+* **英吋 / 毫米** — 工作單位（G20/G21）與回報單位（`$13` / `report_inches`）全面套用；位置旁顯示單位；旋轉軸以度為單位
+* **GC 狀態畫面** — 工作座標系（G54–G59）與單位切換；在使用中的 WCS 歸零（`G10 L20 P0`）
+* **grblHAL MPG 模式** — 手持控制器自動取得並交回控制權
+* **即時狀態** — 位置（WPos/MPos）、進給速率、主軸、速率覆寫、引腳狀態、工作進度
+* **回原點控制**
+* **探測流程** — 引導式探測，含偏移、最大行程、回縮與進給速率參數
+* **換刀流程** — 輔助式手動換刀，可選搭配探測
+* **巨集** — 從本機 SD 卡檔案系統儲存、組織並串流 G-code 巨集
+* **G-code 串流** — 由上位機發起串流，具流量控制、暫停 / 繼續 / 中止
+* **SD 工作啟動** — 從控制器的 SD 卡執行工作（FluidNC/grblHAL 上的 `$SD/Run`）
+
+## 機台控制 — 3D 印表機 🚧
+
+* **通訊協定層** — Marlin、Repetier 與 Smoothieware 的命令處理常式已在程式樹中
+* **專屬 3D 介面**（溫度、熱床、耗材流量）— **開發中**，目前版本尚無法使用
+
+## 連線（連接到機台）
+
+* **UART 序列** — 與控制器的有線連線（RJ11）、可設定鮑率、RX/TX 引腳互換
+* **Bluetooth Classic SPP** — 與控制器的無線序列連線
+* **Bluetooth LE (GATT)** — 與控制器的低功耗無線連線
+* **TCP socket 用戶端** — 透過 WiFi 的 CNC（原始 TCP）
+* **WebSocket 用戶端** — 透過 WiFi 的 CNC（`ws://`），支援 mDNS 伺服器探索
+* **輸出選擇** — 切換使用中的傳輸方式（從介面 🖥️ 或以命令切換）
+* **橋接模式** — 使用 `TARGET_FW_NONE` 時，開發板作為獨立的 WiFi+SD 橋接器
+
+## 網路與網頁服務
+
+* **WiFi** — Station 與 Access Point 模式、靜態 IP 或 DHCP（螢幕上掃描 🖥️）
+* **WiFi 設定備援** — 若開機時 Station 連線失敗，會啟動設定用存取點（[ESP104](/esp3d-x/version_2x/documentation/commands/esp104/)）；可選擇在路由器恢復後由裝置自動重新連線（[ESP109](/esp3d-x/version_2x/documentation/commands/esp109/)）
+* **內建 WebUI** — 單一整體的 gzip 壓縮網頁介面，由快閃記憶體提供，可在區域網路離線運作
+* **HTTP 伺服器** — 用於命令、檔案、設定與更新的 REST 風格端點
+* **WebSocket 伺服器** — `/ws` 終端機端點（WebUI）與 `/wsdata` 二進位端點（供工具使用的 V1 協定）
+* **WebDAV** — 從任何 WebDAV 用戶端掛載裝置檔案系統與 SD 卡
+* **Telnet** — 輕量 TCP socket 橋接
+* **mDNS / SSDP** — 零設定網路探索
+* **NTP 時間同步** — 網際網路時間，支援時區（STA 模式）
+* **HTTPS / WSS** — 內建伺服器的 TLS（選填，需要具 PSRAM 的開發板）
+
+## 顯示與介面 🖥️
+
+* **LVGL 9.6 觸控螢幕介面** — 專屬設計的畫面：啟動畫面、主選單、點動、狀態、GC 狀態、檔案、巨集、探測、換刀、設定
+* **主題** — 4 種主題，每種皆可完整自訂（26 個色彩權杖、SD 卡上的 `esp3dtheme.ini`）
+* **可自訂的 UI 資源** — 圖示、字型、主題色彩、語言包與介面音效位於 `ui_resources` 分割區，可從 SD 卡取代；每個韌體或 UI Studio 都隨附自訂工具包（[自訂](/esp3d-x/version_2x/documentation/customization/)）
+* **多語言** — 內建語言包，可從 SD 卡取代或新增（`ui_*.lng`）
+* **手動輸入** — 在 WiFi、伺服器與 Bluetooth 掃描中：隱藏的 SSID、無 mDNS 的伺服器、Bluetooth 主機位址
+* **小型儀表板介面** — 供極小螢幕（1.47" 開發板）使用的唯讀狀態顯示
+* **螢幕旋轉** — 0°、90°、180°、270°
+* **亮度控制與螢幕逾時**
+* **螢幕鎖定** — 可選隱藏鎖定模式
+* **虛擬按鈕** — 實體控制的螢幕鏡像，或完全以觸控操作
+
+## 硬體輸入 🖥️
+
+* **旋轉編碼器** — 選單導覽、數值調整、單步點動
+* **實體按鈕** — 導覽、選取與快速動作
+* **4 段開關** — 依情境切換（軸、檢視、模式）
+* **電位器** — 用於細節檢視與動作模式的類比控制
+* **蜂鳴器** — 聲音回饋與警報
+* **輸入模擬** — 沒有實體輸入的開發板提供螢幕上的對應項目（`ESP3D_EMULATE_HARDWARE`）
+
+## 檔案與儲存
+
+* **MicroSD 卡** — SPI（開發板允許時為 SDIO）
+* **快閃檔案系統** — LittleFS（預設）或 FAT
+* **全域檔案系統** — 透過 WebDAV 統一檢視 SD 與快閃
+* **檔案傳輸** — HTTP multipart 上傳、WebDAV，或高速 WebSocket V1 二進位協定
+* **設定檔** — SD 卡上的 `esp3dcnf.ini`，用於初始設定
+
+## 更新
+
+* **OTA 更新** — 透過 HTTP 上傳韌體（WebUI 或 API）
+* **SD 卡更新** — 開機時從 SD 卡燒錄韌體
+* **出廠分割區模式** — SD 更新不需雙份 APP 分割區，可在資源受限的開發板上節省快閃空間
+* **出廠救援程式** 🖥️ — 多數顯示開發板上有一個小型救援韌體（`[ESP444]FACTORY` 或 TFT 選單）：從 SD 燒錄、切換分割區
+* **WebUI 更新** — 內建網頁介面可獨立更新
+* **開機時檢查更新** — 選填
+
+## 指令碼與自動化
+
+* **Lua 5.4 直譯器** — 在裝置上執行指令碼，可進行機台訊息溝通並存取 GPIO
+* **自動啟動指令碼** — 開機時自動啟動 Lua 指令碼
+* **[ESPxxx] 命令** — 透過任何傳輸方式（序列、BT、USB、TCP、WebSocket、HTTP）提供完整命令集
+* **原生 USB CDC** — 在 ESP32-S2/S3 開發板上，原生 USB 連接埠可作為電腦的命令主控台（[ESP935](/esp3d-x/version_2x/documentation/commands/esp935/)）或 CNC 連線（`[ESP950]USB-CDC`）🚧
+
+## 通知
+
+* **螢幕上的提示訊息** 🖥️ 與 WebUI 通知
+* **電子郵件（SMTP）**、**Pushover**、**Telegram**、**IFTTT**、**WhatsApp**、**Home Assistant**
+* **事件自動通知**（工作完成、錯誤、開機）
+
+## 安全性
+
+* **驗證** — 管理員 / 使用者 / 訪客層級
+* **串流驗證** — telnet、WebSocket 與主控台每一行都檢查層級；`[ESP500]LOGOUT`；HTTP 與串流的閒置逾時可分開設定（[ESP510](/esp3d-x/version_2x/documentation/commands/esp510/)）；另請參見[驗證](/esp3d-x/version_2x/documentation/authentication/)
+* **密碼保護**的 WiFi 存取點
+* **Bluetooth PIN** — Bluetooth 序列與 BLE 配對的選填 PIN
+
+## 感測器（選填）
+
+每個建置版本只使用一種感測器。
+
+* **DHT11 / DHT22** — 溫度與濕度
+* **BMP280 / BME280** — 壓力與溫度
+* **類比輸入** — 一般類比感測器
+
+## 攝影機（規劃中）
+
+* **快照擷取** 透過 HTTP/WebUI — 需要具 PSRAM 與攝影機 BSP 的 ESP32-S3 開發板
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>功能可用性</h4>
+  <p>並非每項功能都能在每個開發板上使用：在記憶體受限的硬體上，連線方式是互斥的（例如沒有 PSRAM 時 WiFi 與 Bluetooth 無法同時運作），且部分服務為編譯時選項。各開發板的詳細資訊請參見<a href="https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md">功能 × SKU 矩陣</a>。</p>
+</aside>
+
+:::tip[技術細節]
+任何功能的實作細節 — 架構、資料流、原始碼參照 — 請瀏覽[程式碼參照](/esp3d-x/version_2x/documentation/codewiki/)。
+:::

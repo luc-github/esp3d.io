@@ -1,0 +1,54 @@
+---
+title: "ESP3D-TFT"
+---
+
+### 什麼是 ESP3D-TFT？
+ESP3D-TFT 是適用於 espressif 之 ESP32 開發板的韌體，這些開發板配有 TFT 螢幕與 SD 卡，可依所使用的 ESP32 開發板，透過序列埠或 USB 控制 3D 印表機或 CNC。
+
+韌體依版本不同，支援不同的目標韌體。
+
+ESP3D-TFT 使用 idf 框架與 expressif Visual Code 擴充套件。
+
+目前尚無正式發行版本，只有仍在積極開發中的開發版本。
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_TFT-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-TFT)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-TFT?style=flat-square)](https://github.com/luc-github/ESP3D-TFT/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-tft?style=flat-square)](https://github.com/luc-github/ESP3D-TFT)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+### 資訊安全疑慮
+
+<aside class="info-panel">
+  <h4>資訊安全</h4>
+
+  <p>如果您打算從私有網路外部存取您的 ESP，就必須套用一些基本的安全規則，避免任何人都能存取您的 ESP。</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>免責聲明</h4>
+
+  <p>此內容僅供參考 ??您須自行負責您的開發板與網路；我們對您的任何網路裝置所發生的損害不負任何責任。</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>建議</h4>
+
+  <p>在您的 ESP 可從公開網路被存取之前，必須完成以下步驟：</p>
+  <ul>
+    <li>燒錄前先在設定檔中啟用身分驗證</li>
+    <li>變更預設的使用者與密碼（可使用命令或 Web UI 完成）</li>
+  </ul>
+
+  <p>也強烈建議：</p>
+  <ul>
+    <li>使用強度高的密碼</li>
+    <li>使用專屬的密碼，不要與其他帳號相同</li>
+    <li>定期變更密碼</li>
+    <li>設定您的路由器，將非 80 的連接埠導向 ESP 的 80 連接埠</li>
+    <li>使用路由器的 DMZ 功能</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>其他提示</h4>
+
+  <p>請記住 Web 伺服器並非 HTTPS，這意味著伺服器永遠無法完全安全。特別是，請避免從任何不屬於您的公開網路連線至您的印表機。請使用您的 4G 網路或其他安全的地點，以避免 MITM 攻擊。</p>
+</aside>

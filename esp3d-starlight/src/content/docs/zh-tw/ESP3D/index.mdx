@@ -1,0 +1,59 @@
+---
+title: 什麼是 ESP3D？
+description: ESP3D 韌體介紹與遷移預覽
+---
+
+ESP3D 是適用於 Espressif 的 ESP8266 與 ESP32 開發板的韌體。此韌體不僅能在 WiFi 與序列埠之間建立價格低廉的橋接，還提供網頁 UI 來設定 WiFi、監控 3D 印表機/CNC，並對其進行控制。UI 可完全自訂，無需重新燒錄韌體。
+
+韌體的支援情況取決於目標開發板與版本。
+
+<aside class="warning-panel">
+  <strong>警告：</strong>本韌體僅適用於作為子板連接至您主機板的 ESP8266、ESP8285、ESP32 開發板。
+
+  若您的 3D 印表機是以 ESP32 開發板作為主機板，請使用 [ESP3DLib](/ESP3DLib/)。
+</aside>
+
+<div class="badges">
+  [![GitHub ESP3D](https://img.shields.io/badge/Github-ESP3D-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D)
+[![GitHub stars](https://img.shields.io/github/stars/luc-github/ESP3D?style=flat-square)](https://github.com/luc-github/ESP3D/stargazers)
+[![GitHub contributors](https://img.shields.io/github/contributors/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D)
+[![GitHub release](https://img.shields.io/github/v/release/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Prerelease release date](https://img.shields.io/github/release-date-pre/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![GitHub release badge](https://img.shields.io/github/v/release/luc-github/esp3d?include_prereleases&sort=date&style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![Discord ESP3D](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="info-panel">
+  <h4>資訊安全</h4>
+
+  <p>若您打算從私有網路外部存取您的 ESP，則必須套用一些基本的安全規則，以避免任何人存取您的 ESP。</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>免責聲明</h4>
+
+  <p>此內容僅供參考——您須自行負責您的開發板與網路；我們不對您的任何網路裝置所發生的任何損害負責。</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>建議</h4>
+
+  <p>在您的 ESP 可從公開網路被存取之前，必須完成以下步驟：</p>
+  <ul>
+    <li>燒錄之前在設定檔中啟用身分驗證</li>
+    <li>變更預設的使用者與密碼（可透過命令或網頁 UI 完成）</li>
+  </ul>
+
+  <p>另外也強烈建議：</p>
+  <ul>
+    <li>使用強度高的密碼</li>
+    <li>使用獨一無二的密碼，不要與其他帳號相同</li>
+    <li>定期變更密碼</li>
+    <li>設定您的路由器，將 80 以外的連接埠導向 ESP 的 80 連接埠</li>
+    <li>使用路由器的 DMZ 功能</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>其他提示</h4>
+
+  <p>請記住網頁伺服器並非 HTTPS，這意味著伺服器永遠無法完全安全。特別是，請避免從任何不屬於您的公開網路連線至您的印表機。請使用您的 4G 網路或其他安全的場所，以避免 MITM 攻擊。</p>
+</aside>

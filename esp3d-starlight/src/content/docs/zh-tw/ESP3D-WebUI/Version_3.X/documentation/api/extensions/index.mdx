@@ -1,0 +1,1374 @@
+---
+title: "擴充功能 API"
+description: "說明與範例程式碼"
+weight: 8
+---
+
+## 擴充功能資訊清單（manifest）
+
+從 WebUI 3.1 開始，每個擴充功能**都必須包含資訊清單**，以宣告其相容性與後設資料。當你在 Settings → Interface → Extra content 中使用 **Scan for extensions** 時，WebUI 會讀取每個擴充功能檔案的資訊清單。資訊清單可以**放在擴充功能 HTML 內部**（建議），或放在**外部 JSON 檔案**（備援）中。
+
+### 內嵌資訊清單（建議）
+
+將資訊清單**放在**擴充功能 HTML **內部**，讓程式碼與後設資料集中在同一個檔案中。新增一個含有 `id="esp3dext-manifest"` 與 `type="application/json"` 的 `<script>` 區塊：
+
+```html
+<script type="application/json" id="esp3dext-manifest">
+{
+  "name": "My Extension",
+  "owner": "MyName",
+  "version": "1.0.0",
+  "github": "https://github.com/...",
+  "description": "What this extension does.",
+  "icon": "Tool",
+  "target": "panel",
+  "refreshtime": "0",
+  "supportedVersion": "3.*",
+  "targetSystem": "*"
+}
+</script>
+```
+
+WebUI 會擷取擴充功能檔案，並先尋找這個區塊。若找到，就會直接使用它，而不會另行要求一個 `.json` 檔案。
+
+### 外部附屬資訊清單（備援）
+
+若找不到內嵌的資訊清單，WebUI 會尋找與擴充功能檔案相同主檔名的 JSON 檔案（例如 `esp3dext-myplugin.html` 對應 `esp3dext-myplugin.json`）。
+
+- **位置：** 與擴充功能的 `.html` / `.html.gz` 檔案位於相同目錄。
+- **名稱：** 相同主檔名，副檔名為 `.json`。
+
+### 資訊清單格式
+
+| 欄位 | 必填 | 說明 |
+|---|---|---|
+| `name` | **是** | 擴充功能在 UI 中顯示的名稱。 |
+| `target` | **是** | 放置位置：`panel`、`page` 或 `content`。 |
+| `supportedVersion` | **是** | WebUI 版本樣式。`*` = 任何版本；`3.*` = 任何 3.x；`3.1.*` = 任何 3.1.x。 |
+| `targetSystem` | **是** | 目標篩選：`*`（全部）、`3d printer`、`cnc`、`sand table`、`marlin`、`grbl`、`grblhal`。多個值：`"3d printer, cnc"`。 |
+| `owner` | 否 | 作者名稱。 |
+| `version` | 否 | 擴充功能版本（例如 `"1.0.0"`）。 |
+| `github` | 否 | 儲存庫或首頁 URL。 |
+| `description` | 否 | 簡短說明。 |
+| `icon` | 否 | WebUI 圖示集中的圖示 ID。預設值：`"Meh"`。 |
+| `refreshtime` | 否 | 重新整理間隔（毫秒），或 `"0"` 表示不重新整理。 |
+
+若資訊清單缺少、無效，或缺少任何必填欄位，該擴充功能會顯示為**不支援（Unsupported）**。若 `supportedVersion` 或 `targetSystem` 與目前的 WebUI 版本或目標不符，掃描時就不會新增該擴充功能。
+
+如需檔案命名、掃描行為與安裝的更多細節，請參閱[擴充功能文件](/esp3d-webui/version_3x/documentation/extensions/#extension-manifest)。
+
+- [基本程式碼](#基本程式碼)
+- [傳送訊息](#傳送訊息)
+- [傳送 GCODE 命令或 ESP 命令](#傳送-gcode-命令或-esp-命令)
+- [傳送網頁查詢](#傳送網頁查詢)
+- [傳送網頁上傳](#傳送網頁上傳)
+- [傳送網頁下載要求](#send-webdownload-request)
+- [傳送音效通知](#傳送聲音通知)
+- [傳送 toast 通知](#傳送-toast-通知)
+- [傳送翻譯要求](#傳送翻譯請求)
+- [傳送 capabilities 要求](#傳送-capabilities-請求)
+- [將擴充功能設定儲存至 preferences.json](#將擴充功能設定儲存至-preferencesjson)
+- [傳送圖示要求](#傳送圖示請求)
+- [將訊息派傳至其他擴充功能](#轉發訊息至其他擴充功能)
+- [模態對話框文件](#模態對話框文件)
+  - [模態類型](#模態類型)
+  - [傳送訊息](#傳送訊息-1)
+  - [模態內容](#模態內容)
+  - [欄位類型與選項](#欄位類型與選項)
+  - [處理訊息](#處理訊息)
+- [範例程式碼](#範例程式碼)
+
+## 基本程式碼
+以下是擴充功能與 Web UI 溝通的基本程式碼。
+
+```
+<script type="text/javascript">
+
+//Send message to web ui
+function sendMessage(msg){
+    window.parent.postMessage(msg, '*');
+}
+
+//Process Message coming from webUI
+function processMessage(eventMsg){
+    //now process eventMsg.data
+}
+
+//Setup message listener from webUI
+window.onload = (event) => {
+  window.addEventListener("message", processMessage, false);
+};
+
+</script>
+
+<div class="container">
+Display your HTML here
+</div>
+
+```
+
+如你所見，程式碼非常精簡。它可以套用在面板或頁面上。WebUI 的 CSS/主題會在載入後由 WebUI 加入，因此你不需要新增任何樣式。你可以使用 WebUI 中任何現有的 class。
+
+框架（frame）與主視窗之間的溝通是透過使用物件（以字串/陣列為基礎）的訊息來進行。請勿使用任何無法被複製（clone）的物件，否則載入會失敗。
+
+一個典型的用途是 WebUI 傳送通知給擴充功能，以指出它是否可見，讓擴充功能能據此調整自身的行為。
+
+通知訊息（eventMsg.data）具有以下結構：
+```
+{
+    type: 'notification',
+    content: {
+      isVisible: true | false,
+    },
+    id: 'extra_content_XXXXX'
+}
+```
+
+`id` 是包含該 iframe 的節點 ID。與其他訊息不同，帶有特定 ID 的通知會傳給該節點的 iframe，而不會廣播給所有 iframe。若未提供 ID，則 ID 會是 `all`。
+目前通知僅限於 isVisible 與 isConnected，但未來有可能新增更多通知。
+
+以下是一個將所有通知以清單方式顯示的擴充功能範例：
+```html
+<script type="text/javascript">
+let output = ""
+//Process Message coming from webUI
+function processMessage(eventMsg){
+    //now process eventMsg.data
+    if (eventMsg.data.type && eventMsg.data.type == "notification"){
+        if (eventMsg.data.content){
+            if (typeof eventMsg.data.content.isVisible != 'undefined'){
+                output+="Visible:" + eventMsg.data.content.isVisible + "\n";
+                }
+            if (typeof eventMsg.data.content.isConnected != 'undefined'){
+                output+="Connected:" + eventMsg.data.content.isConnected + "\n";
+                }
+            document.getElementById("notificationsApi").innerHTML=  output;
+        }
+    }
+}
+//Setup message listener from webUI
+window.onload = (event) => {
+  window.addEventListener("message", processMessage, false);
+};
+</script>
+
+<div class="container">
+<pre id="notificationsApi"></pre>
+</div>
+```
+
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/documentation/api/extensions/test_extension.png)
+
+---
+
+## 傳送訊息
+`window.parent.postMessage(msg, '*');` 所使用的訊息結構具有既定格式：部分參數為必填、部分為選填，部分則依訊息類型而定：   
+`\{type:'<message type>', target:'webui', id:'[origin]', noDispatch:[true], XXX:YYY\}`   
+`<message type>` 為必填，它定義了訊息的用途  
+`target:'webui'` 為必填，它有助於篩選訊息    
+`id:'[origin]'` 為選填；它定義了若有回應時應由哪個 ID 讀取。若存在，擴充功能可用來篩選訊息。沒有 ID 表示訊息是給所有人的   
+`noDispatch:[true]` 為選填；若為 true，則會阻止傳送回應（若有）。若省略或設為 false，則會傳送回應訊息（若有）   
+`XXX:YYY` 依訊息類型而定，可能為選填或必填   
+
+---
+
+### 傳送 GCODE 命令或 ESP 命令
+範例：`\{type:'cmd', target:'webui',id:'terminal', content:'[ESP111]'\}`   
+**type** 為 `cmd`（必填）  
+**target** 為 `webui`（必填）  
+**id** 為 `terminal`（選填）  
+**content** 是需要傳送的命令，在此為 `[ESP111]`（必填）
+
+注意：此處沒有 `noDispatch:true`，因此來自 ESP 韌體的任何回應都會被傳送出去。   
+注意 2：若回應是透過序列埠來自外部電路板，則即使設定了 `id` 與 `noDispatch`，也無法阻止該回應被廣播。
+
+* 回應格式：請檢查 `eventMsg.data`    
+
+  - 若成功
+    ```
+    {
+        "type": "cmd",
+        "content": {
+            "status": "success"
+            "response": "192.168.1.111",
+            "initiator": {  
+                            "content":"[ESP111]",
+                            "id":"terminal",
+                            "target":"webui", 
+                            "type":"cmd", 
+                        }
+        },
+        "id": "terminal"
+    }  
+    ```
+    **type** 為 `cmd`   
+    **id** 為命令訊息中設定的 id，用於協助畫面辨識    
+    **content** 包含回應的 **status**（此處為 `success`）、回應內容本身 **response**（在此為 `192.168.1.111`），以及作為參考的原始命令 **initiator**   
+  - 若發生錯誤  
+  
+    ```
+    { 
+        "type": "cmd", 
+        "content": { 
+            "status": "error", 
+            "error":"Cannot connect", 
+            "initiator": {  
+                            "content":"[ESP111]",
+                            "id":"terminal",
+                            "target":"webui", 
+                            "type":"cmd", 
+                        }
+        }, 
+        "id":"terminal"
+    }
+    ```
+
+    **type** 為 `error`，用於任何錯誤命令   
+    **id** 為命令訊息中設定的 id，用於協助畫面辨識    
+    **content** 包含回應的 **status**（此處為 `error`）、錯誤內容本身 **error**（在此為 `Cannot connect`），以及作為參考的原始命令 **initiator**
+
+---
+
+### 傳送網頁查詢
+範例：`\{type:'query', target:'webui', id:'filemanager', url:'files', args:\{action:'list', path:'/'\}\}`   
+**type** 為 `query`（必填）    
+**target** 為 `webui`（必填）    
+**id** 為 `terminal`（選填）    
+**url** 為基礎 url，在此為 `/files` 對應的 `files`（必填）     
+**args** 為 URL 參數集合，在此為 `/files?action=list&path=/` 對應的 `\{action:'list', path:'/'\}`（查詢為選填）     
+
+注意：在此情況下，若有需要可使用 `noDispatch:true` 與 `id:'term'`     
+
+* 回應格式：請檢查 `eventMsg.data`   
+  - 若成功   
+  
+    ```
+    {
+        "type": "query",
+        "response": {
+            "status": "success",
+            "response": "{\"files\":[{\"name\":\"config.yaml\",\"size\":\"1.55 KB\"}],\"path\":\"/\",\"occupation\":\"35\",\"status\":\"ok\",\"total\":\"1.31 MB\",\"used\":\"470.08 KB\"}",
+            "initiator": {
+                            "type": "query", 
+                            "target": "webui", 
+                            "id": "filemanager", 
+                            "url": "files", 
+                            "args": {
+                                        "action": "list", 
+                                        "path": "/"
+                                    }
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `query`   
+    **id** 為輸出訊息中設定的 id，用於協助畫面辨識      
+    **content** 包含回應的 **status**（此處為 `success`）、回應內容本身 **response**（在此為一個 JSON），以及作為參考的原始命令 **initiator**   
+    
+  - 若發生錯誤   
+  
+    ```
+    {
+        "type": "query",
+        "response": {
+            "status": "error",
+            "error": "Cannot connect",
+            "initiator": {
+                            "type": "query", 
+                            "target": "webui", 
+                            "id": "filemanager", 
+                            "url": "files", 
+                            "args": {
+                                        "action": "list", 
+                                        "path": "/"
+                                    }
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+        
+    **type** 為 `query`   
+    **id** 為輸出訊息中設定的 id，用於協助畫面辨識      
+    **content** 包含回應的 **status**（此處為 `error`）、錯誤內容本身 **error**（在此為 `Cannot connect`），以及作為參考的原始命令 **initiator**
+
+---
+
+### 傳送網頁上傳
+範例： 
+`\{type:'upload', target:'webui', id:'filemanager', url:'files', content:[...],size:500, path:"/", filename:'file.txt'\}`
+
+**type** 為 `upload`（必填）    
+**target** 為 `webui`（必填）    
+**id** 為 `filemanager`（選填）    
+**url** 是基底 url，在本例中為 `/files` 的 `files`（上傳時必填）     
+**content** 是檔案，以陣列物件表示（必填）   
+**size** 是檔案大小（必填）     
+**path** 是檔案目標路徑（不含名稱）（必填）   
+**filename** 是檔案名稱（不含路徑）（必填）   
+**args** 是含選填引數的物件，形式如同 query；它們不會用在 POST body 中，而是用在 URL 本身   
+
+注意：`noDispatch:true` 與 `id:'filemanager'` 在此情況下如有需要可以使用    
+
+* 回覆格式：檢查 `eventMsg.data`   
+    對於上傳，initiator 不包含檔案內容。
+  - 若成功   
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "success",
+            "response": "{\"files\":[{\"name\":\"config.yaml\",\"size\":\"1.55 KB\"},{\"name\":\"file.txt\",\"size\":\"500B\"}],\"path\":\"/\",\"occupation\":\"35\",\"status\":\"ok\",\"total\":\"1.31 MB\",\"used\":\"470.08 KB\"}",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `upload`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面      
+    **content** 含有回覆的 **status**（其值為 `success`）、回覆本身 **response**（在本例中為 JSON），以及 **initiator**，即供參考的原始命令，但不含檔案內容   
+    
+  - 進度訊息  
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "progress",
+            "progress": "100",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `upload`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面      
+    **content** 含有回覆的 **status**（其值為 `progress`）以及進度本身 **progress**，在本例中 `100` 代表 100%，另有 **initiator**，即供參考的原始命令，但不含檔案內容  
+
+  - 若發生錯誤   
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "error",
+            "error": "Cannot connect",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `upload`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面      
+    **content** 含有回覆的 **status**（其值為 `error`）以及錯誤本身 **error**，在本例中為 `Cannot connect`，另有 **initiator**，即供參考的原始命令，但不含檔案內容   
+
+---
+### 傳送 web 下載請求   
+範例：   
+`\{type:'download', target:'webui', id:'filemanager', url:'preferences.json'\}`   
+
+**type** 為 `download`（必填）    
+**target** 為 `webui`（必填）    
+**id** 為 `filemanager`（選填）    
+**url** 是檔案的 URL，在本例中為 `/preferences.json` 的 `preferences.json`（必填）     
+**args** 是含選填引數的物件，形式如同 query   
+
+注意：`id:'filemanager'` 在此情況下如有需要可以使用，但 `noDispatch:true` 則不行，因為目的就是要取得回覆   
+
+* 回覆格式：檢查 `eventMsg.data`     
+  - 若成功   
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "success",
+            "response": [...],
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+**type** 為 `download`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面       
+    **content** 含有回覆 **status**（`success`）、回覆本身（`response`）—— 在本例中是一個必須正確讀取的 blob —— 以及 **initiator**（供參考的原始命令）    
+    
+  - 進度訊息  
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "progress",
+            "progress": "100",
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `download`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面      
+    **content** 含有回覆的 **status**（其值為 `progress`）以及進度本身 **progress**，在本例中 `100` 代表 100%，另有 **initiator**，即供參考的原始命令   
+
+  - 若發生錯誤   
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "error",
+            "error": "404",
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** 為 `download`    
+    **id** 是在輸出訊息中設定的 id，用於協助辨識畫面       
+    **content** 含有回覆的 **status**（其值為 `error`）以及錯誤本身 **error**，在本例中為 `404`（找不到檔案），另有 **initiator**，即供參考的原始命令
+
+---
+### 傳送聲音通知
+此訊息沒有回覆，因此不需要 `id`。  
+
+  - 產生嗶聲通知    
+    範例：    
+    `\{type:'sound', target:'webui', content:'beep'\}`   
+
+    **type** 為 `sound`（必填）    
+    **target** 為 `webui`（必填）    
+    **sound** 是聲音類型，在本例中為 `beep`（必填）      
+
+  - 產生錯誤嗶聲通知     
+    範例：    
+    `\{type:'sound', target:'webui', content:'error'\}`    
+
+    **type** 為 `sound`（必填）     
+    **target** 為 `webui`（必填）     
+    **sound** 是聲音類型，在本例中為 `error`（必填）     
+
+  - 產生嗶聲序列通知    
+    範例：    
+    `\{type:'sound', target:'webui', content:'beep', seq:[\{ f: 1046, d: 200 \},\{ f: 1318, d: 100 \}]\}`    
+
+    **type** 為 `sound`（必填）     
+    **target** 為 `webui`（必填）     
+    **sound** 是聲音類型，在本例中為 `seq`（必填）     
+    **seq** 是嗶聲序列的陣列，在本例中為 `[\{ f: 1046, d: 200 \},\{ f: 1318, d: 100 \}]`（必填）。`f` 是頻率，`d` 是嗶聲持續時間   
+
+---
+### 傳送 toast 通知
+
+此訊息沒有回覆，因此不需要 `id`。     
+
+  - 產生成功 toast 通知   
+    範例：    
+    `\{type:'toast', target:'webui', content:\{text:'This is a success', type:'success'\}\}`   
+
+    **type** 為 `toast`（必填）    
+    **target** 為 `webui`（必填）    
+    **content** 含有 toast 的 **type**，在本例中為 `success`，以及要顯示的 **text**，在本例中為 `This is a success`（必填）     
+
+- 產生錯誤 toast 通知   
+    範例：    
+    `\{type:'toast', target:'webui', content:\{text:'This is an error', type:'error'\}\}`    
+
+    **type** 為 `toast`（必填）     
+    **target** 為 `webui`（必填）    
+    **content** 含有 toast 的 **type**，在本例中為 `error`，以及要顯示的 **text**，在本例中為 `This is an error`（必填）     
+  
+- 產生一般 toast 通知     
+    範例：    
+    `\{type:'toast', target:'webui', content:\{text:'This is a toast', type:'default'\}\}`   
+    **type** 為 `toast`（必填）     
+    **target** 為 `webui`（必填）    
+    **content** 含有 toast 的 **type**，在本例中為 `default`，以及要顯示的 **text**，在本例中為 `This is a toast`（必填）   
+
+---
+### 傳送翻譯請求
+- 簡單翻譯
+    範例：    
+    `\{type:'translate', target:'webui', id:'transpanel', content:'S153'\}`   
+
+    **type** 為 `translate`（必填）     
+    **target** 為 `webui`（必填）      
+    **id** 為 `transpanel`（選填）     
+    **content** 是需要翻譯的文字，在本例中為 `S153`（必填）    
+
+    * 回覆格式：檢查 `eventMsg.data`   
+
+        ```
+        {
+            "type": "translate",
+            "content": {
+                "response": "Your session will end soon, do you want to stay connected ?",
+                "initiator": {
+                                "type":"translate", 
+                                "target":"webui", 
+                                "id":"transpanel", 
+                                "content":"S153"
+                            }
+            },
+            "id": "transpanel"
+        }  
+        ```
+
+        **type** 為 `translate`     
+        **id** 是在命令訊息中設定的 id，用於協助辨識畫面    
+        **content** 含有回覆本身 **response**，在本例中為 `Your session will end soon, do you want to stay connected ?`，另有 **initiator**，即供參考的原始命令   
+
+- 完整傾印所有翻譯  
+    範例：    
+    `\{type:'translate', target:'webui', id:'transpanel', all:'true'\}`    
+
+    **type** 為 `translate`（必填）     
+    **target** 為 `webui`（必填）     
+    **id** 為 `transpanel`（選填）     
+    **all** 用於取得所有翻譯（必填）    
+
+    * 回覆格式：檢查 `eventMsg.data`   
+
+        ```
+        {
+            "type": "translate",
+            "content": {
+                "response": "Your session will end soon, do you want to stay connected ?",
+                "initiator": {
+                                "type":"translate", 
+                                "target":"webui", 
+                                "id":"transpanel", 
+                                "content":[....]
+                            }
+            },
+            "id": "transpanel"
+        }  
+        ```
+        **type** 為 `translate`     
+        **id** 是在命令訊息中設定的 id，用於協助辨識畫面      
+        **content** 含有回覆本身 **response**，在本例中為所有翻譯的陣列，另有 **initiator**，即供參考的原始命令      
+
+---
+### 傳送 capabilities 請求   
+
+這可讓你在特定主題上收集所有 capabilities：   
+
+* 若 id 為 `connection`，你將取得 [ESP800] 回覆的 json 化結果   
+* 若 id 為 `features`，你將取得 [ESP400] 回覆的 json 化結果   
+* 若 id 為 `interface`，你將取得 preferences.json 中設定值的 json 化結果   
+* 若 id 為 `settings`，你將取得目標韌體中特定設定值的 json 格式內容   
+* 若 id 為 `extensions`，你將取得 preferences.json 中 `name` extensions 的 json 化結果   
+
+注意：此 API 只收集已存在的資料。因此對於 `features`、`interface`、`extensions` 與 `settings`，若對應的查詢尚未執行，你可能會得到空回覆。
+
+對於 settings，其格式可能因韌體而異，因此你需要檢查回覆以了解如何使用它。回覆永遠是一個名為 `machineSettings` 的變數，而重要內容通常位於 `machineSettings.cache` 中。
+
+範例：    
+`\{type:'capabilities', target:'webui', id:'connection'\}`     
+
+**type** 為 `capabilities`（必填）     
+**target** 為 `webui`（必填）     
+**id** 為 `connection`（必填）     
+
+* 回覆格式：檢查 `eventMsg.data`     
+
+    ```
+    {
+        "type": "capabilities",
+        "content": {
+            "response": "{
+                "FWVersion": "3.0.0.a111",
+                "FWTarget": "marlin",
+                "FWTargetID": "40",
+                "Setup": "Enabled",
+                "Screen": "HMI V3",
+                "Streaming": "Enabled",
+                "SDConnection": "direct",
+                "SerialProtocol": "Raw",
+                "Authentication": "Disabled",
+                "WebCommunication": "Asynchronous",
+                "WebSocketIP": "localhost",
+                "WebSocketPort": "81",
+                "Hostname": "esp3d",
+                "WiFiMode": "STA",
+                "WebUpdate": "Enabled",
+                "FlashFileSystem": "LittleFS",
+                "HostPath": "/",
+                "Time": "none",
+                "HostTarget": "files",
+                "HostUploadPath": "/",
+                "HostDownloadPath": "/",
+                "wsID": "0"
+            }",
+            "initiator": {
+                            "type":"capabilities", 
+                            "target":"webui", 
+                            "id":"connection"
+                        }
+        },
+        "id": "connection"
+    }  
+    ```
+
+    **type** 為 `capabilities`     
+    **id** 為所要求功能的 id     
+    **content** 包含回覆本身 **response**，在本例中為 JSON，另外 **initiator** 為原始命令，供參考   
+
+---
+### 將擴充功能設定儲存至 preferences.json
+
+這可讓您將擴充功能設定儲存至 preferences.json。這是將擴充功能設定儲存起來、供下次工作階段使用的方式：   
+
+範例：     
+`\{type:'extensionsData', target:'webui', id:'myextension', content:'\{"setting1":"value1","setting2":"value2"\}'\}`      
+
+**type** 為 `extensionsData`（必填）     
+**target** 為 `webui`（必填）     
+**id** 為 `myextension`（必填）     
+**content** 為要儲存的設定，採字串化 JSON 格式，在本例中為 `\{"setting1":"value1","setting2":"value2"\}`（必填）   
+
+* 回覆格式：檢查 `eventMsg.data`    
+
+    ```
+    {
+        "type": "extensionsData",
+        "content": {
+            "response": "{
+                "status": "success"
+            }",
+            "initiator": {
+                            "type":"extensionsData", 
+                            "target":"webui", 
+                            "id":"myextension",
+                            "content":"{"setting1":"value1","setting2":"value2"}"
+                        }
+        },
+        "id": "myextension"
+    }  
+    ```
+
+    **type** 為 `extensionsData`     
+    **id** 為已儲存設定的擴充功能 id     
+    **content** 包含回覆內容，即狀態資訊，另外 **initiator** 為原始命令，供參考    
+
+---
+### 傳送圖示請求
+
+WebUI 已內建一組圖示，因此您不需要新增圖示。如有需要，您可以要求特定的圖示。
+
+注意：部分圖示可能為特定系統所專屬，因此不一定在所有地方都能使用。SVG 圖示在回覆中會以 SVG 標籤內的引號傳回，因此請務必正確使用。
+
+主要圖示如下：
+```
+None: null,
+Activity: <Activity />,
+AlertCircle: <AlertCircle />,
+Anchor: <Anchor />,
+Aperture: <Aperture />,
+Award: <Award />,
+BarChart: <BarChart />,
+BellOff: <BellOff />,
+Bell: <Bell />,
+Bluetooth: <Bluetooth />,
+Bookmark: <Bookmark />,
+Box: <Box />,
+Camera: <Camera />,
+Cast: <Cast />,
+ChevronDown: <ChevronDown />,
+ChevronLeft: <ChevronLeft />,
+ChevronRight: <ChevronRight />,
+ChevronUp: <ChevronUp />,
+ChevronsDown: <ChevronsDown />,
+ChevronsLeft: <ChevronsLeft />,
+ChevronsRight: <ChevronsRight />,
+ChevronsUp: <ChevronsUp />,
+Clipboard: <Clipboard />,
+Clock: <Clock />,
+Cpu: <Cpu />,
+Crosshair: <Crosshair />,
+Database: <Database />,
+Delete: <Delete />,
+Download: <Download />,
+Droplet: <Droplet />,
+Edit: <Edit />,
+EyeOff: <EyeOff />,
+Eye: <Eye />,
+File: <File />,
+Filter: <Filter />,
+Flag: <Flag />,
+Frown: <Frown />,
+GitCommit: <GitCommit />,
+Globe: <Globe />,
+Grid: <Grid />,
+HardDrive: <HardDrive />,
+Hash: <Hash />,
+Heart: <Heart />,
+HelpCircle: <HelpCircle />,
+Home: <Home />,
+Image: <Image />,
+Info: <Info />,
+Layers: <Layers />,
+LifeBuoy: <LifeBuoy />,
+List: <List />,
+Loader: <Loader />,
+Lock: <Lock />,
+LogIn: <LogIn />,
+LogOut: <LogOut />,
+Mail: <Mail />,
+MapPin: <MapPin />,
+Meh: <Meh />,
+Menu: <Menu />,
+MessageSquare: <MessageSquare />,
+MinusCircle: <MinusCircle />,
+Monitor: <Monitor />,
+Moon: <Moon />,
+MoreHorizontal: <MoreHorizontal />,
+MoreVertical: <MoreVertical />,
+Move: <Move />,
+PauseCircle: <PauseCircle />,
+Percent: <Percent />,
+PlayCircle: <PlayCircle />,
+PlusCircle: <PlusCircle />,
+Power: <Power />,
+Printer: <Printer />,
+Radio: <Radio />,
+RefreshCw: <RefreshCw />,
+Repeat: <Repeat />,
+RotateCcw: <RotateCcw />,
+Save: <Save />,
+Scissors: <Scissors />,
+Send: <Send />,
+Server: <Server />,
+Settings: <Settings />,
+Share: <Share />,
+Slash: <Slash />,
+Sliders: <Sliders />,
+Smile: <Smile />,
+Star: <Star />,
+StopCircle: <StopCircle />,
+Sun: <Sun />,
+Sunrise: <Sunrise />,
+Sunset: <Sunset />,
+Tag: <Tag />,
+Target: <Target />,
+Terminal: <Terminal />,
+Thermometer: <Thermometer />,
+Tool: <Tool />,
+Trash2: <Trash2 />,
+Underline: <Underline />,
+Upload: <Upload />,
+VideoOff: <VideoOff />,
+Video: <Video />,
+VolumeX: <VolumeX />,
+Volume: <Volume />,
+WifiOff: <WifiOff />,
+Wifi: <Wifi />,
+Wind: <Wind />,
+XCircle: <XCircle />,
+ZapOff: <ZapOff />,
+Zap: <Zap />,
+```
+
+3D 印表機另外還有：
+
+```
+Fan, 
+FeedRate, 
+FlowRate, 
+Extruder
+```
+
+CNC 另外還有：
+
+```
+Fan, 
+FeedRate, 
+FlowRate,
+```
+
+範例：     
+`\{type:'icon', target:'webui', id:'Activity'\}`    
+
+**type** 為 `icon`（必填）     
+**target** 為 `webui`（必填）     
+**id** 為 `Activity`（必填）     
+
+* 回覆格式：檢查 `eventMsg.data`   
+
+    ```json
+    {
+    "type": "icon",
+    "content": {
+        "response": "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'></path><polyline points='13 2 13 9 20 9'></polyline></svg>",
+        "initiator": {
+            "type": "icon",
+            "target": "webui",
+            "id": "Activity"
+        }
+    },
+    "id": "Activity"
+    }
+    ```
+
+    **type** 為 `icon`    
+    **id** 為所要求 "Activity" 的 id    
+    **content** 包含回覆本身 **response**，在本例中為使用引號的 svg，另外 **initiator** 為原始命令，供參考     
+
+---
+### 轉發訊息至其他擴充功能
+
+範例： 
+```json
+{
+    type:'dispatch', 
+    target:'webui', 
+    id:'senderpanel', 
+    content:'any message' , 
+    targetid:'receiverpanel'
+}
+```   
+
+**type** 為 `dispatch`（必填）    
+**target** 為 `webui`（必填）    
+**id** 為 `senderpanel`（選填）    
+**content** 為要轉發的訊息     
+
+注意：不會有回覆，因為其目的即在轉發訊息。
+
+---
+
+### 模態對話框文件
+
+本文件說明如何使用模態對話框功能。模態對話框是一個彈出視窗，會向使用者顯示訊息，並要求使用者回覆後才能繼續。模態對話框可用於顯示簡單訊息、確認、輸入欄位以及多個輸入欄位。   
+
+#### 模態類型
+
+此程式碼支援四種模態對話框：   
+
+1. Simple Modal：顯示一個基本模態框，含標題、文字與單一按鈕。  
+2. Confirmation Modal：顯示一個模態框，含標題、文字與兩個按鈕以供確認。  
+3. Input Modal：顯示一個模態框，含標題、文字、一個輸入欄位與兩個按鈕。   
+4. Fields Modal：顯示一個模態框，含標題、多個輸入欄位與兩個按鈕。  
+
+#### 傳送訊息
+
+若要開啟模態對話框，您需要使用 `sendMessage` 函式向父視窗傳送訊息。訊息應具有以下結構：   
+
+```javascript
+sendMessage({
+  type: 'modal',
+  target: 'webui',
+  id: 'modalpanel',
+  content: {
+    // Modal-specific content
+  }
+});
+```
+
+* type：一律設為 'modal'。   
+* target：一律設為 'webui'。   
+* id：所有模態類型均設為 'modalpanel'。   
+* content：一個包含模態專屬內容的物件。   
+
+#### 模態內容
+每種模態類型都有其專屬的內容結構：   
+
+1. Simple Modal   
+   範例：    
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'This is title', 
+            id:'simple_modal', 
+            style:'default', 
+            bt1Txt:'S126', 
+            response1:'ok', 
+            text:'some text', 
+            overlay:true
+        }
+}
+```   
+
+   - **type**（必填）：'modal'     
+   - **target**（必填）：'webui'   
+   - **id**（選填）：'modalpanel'   
+   - **content**（必填）：模態描述   
+     - **title**（必填）：模態框的標題。使用預定義文字以便翻譯。   
+     - **id**（必填）：模態框 ID。範例：'simple_modal'  
+     - **style**（必填）：模態框樣式。對於 simple modal，請使用 'default'。   
+     - **bt1Txt**（選填）：按鈕 1 的文字。'S126' 會被翻譯為 'Ok'。若未定義，則不會顯示該按鈕。   
+     - **response1**（選填）：點擊按鈕 1 時傳送的訊息。範例：'ok'。點擊後會關閉模態框。   
+     - **bt2Txt**（選填）：按鈕 2 的文字。若未定義，則不會顯示該按鈕。   
+     - **response2**（選填）：點擊按鈕 2 時傳送的訊息。點擊後會關閉模態框。   
+     - **hideclose**（選填）：若設為 true，則隱藏模態框的關閉按鈕。   
+     - **overlay**（選填）：若設為 true，則當模態框失去焦點時會自動關閉。   
+     - **text**（選填）：要在模態框中顯示的文字。若為預定義文字，則會被翻譯。   
+
+   注意：使用關閉按鈕與 overlay 功能關閉模態框時，不會傳送任何通知。
+
+   回覆格式：檢查 `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "ok",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "This is title",
+           "id": "simple_modal",
+           "style": "default",
+           "bt1Txt": "S126",
+           "response1": "ok",
+           "text": "some text",
+           "overlay": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**：'modal'   
+   - **id**：在命令訊息中設定的 ID，用於協助篩選   
+   - **content**：包含回覆本身（**response**）與發起者（原始命令，供參考）   
+
+2. Confirmation Modal
+   範例： 
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S26', 
+            id:'confirm_modal', 
+            style:'question', 
+            bt1Txt:'S27', 
+            response1:'yes', 
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            text:'S30', 
+            hideclose:true
+        }
+}
+```
+   - **type**（必填）：'modal'   
+   - **target**（必填）：'webui'   
+   - **id**（選填）：'modalpanel'   
+   - **content**（必填）：模態描述   
+     - **title**（必填）：模態框的標題。'S26' 會被翻譯為 'Please Confirm'。  
+     - **id**（必填）：模態框 ID。範例：'confirm_modal'  
+     - **style**（必填）：模態框樣式。對於 confirmation modal，請使用 'question'。  
+     - **bt1Txt**（選填）：按鈕 1 的文字。'S27' 會被翻譯為 'Yes'。若未定義，則不會顯示該按鈕。   
+     - **response1**（選填）：點擊按鈕 1 時傳送的訊息。範例：'yes'。點擊後會關閉模態框。   
+     - **bt2Txt**（選填）：按鈕 2 的文字。'S28' 會被翻譯為 'Cancel'。若未定義，則不會顯示該按鈕。   
+     - **response2**（選填）：點擊按鈕 2 時傳送的訊息。範例：'cancel'。點擊後會關閉模態框。   
+     - **hideclose**（選填）：若設為 true，則隱藏模態框的關閉按鈕。   
+     - **overlay**（選填）：若設為 true，則當模態框失去焦點時會自動關閉。  
+     - **text**（選填）：要在模態框中顯示的文字。'S30' 會被翻譯為 'Do you want to update?'。
+
+注意：關閉按鈕與 overlay 功能在 Modal 關閉時不會發送任何通知。   
+
+   應答格式：檢查 `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "yes",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "S26",
+           "id": "confirm_modal",
+           "style": "question",
+           "bt1Txt": "S27",
+           "response1": "yes",
+           "bt2Txt": "S28",
+           "response2": "cancel",
+           "text": "S30",
+           "hideclose": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**：'modal'   
+   - **id**：指令訊息中設定的 ID，用於協助篩選   
+   - **content**：包含回應本身（**response**）與發起者（原始指令，供參考）   
+
+3. 輸入 Modal
+   範例： 
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S90', 
+            id:'input_modal', 
+            style:'input',
+            validation:'bt1', 
+            bt1Txt:'S106', 
+            response1:'create', 
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            text:'S104', 
+            hideclose:true
+        }
+}
+```
+   - **type**（必填）：'modal'   
+   - **target**（必填）：'webui'   
+   - **id**（可選）：'modalpanel'   
+   - **content**（必填）：Modal 說明   
+     - **title**（必填）：Modal 的標題。'S90' 會被翻譯為「建立目錄」。   
+     - **id**（必填）：Modal ID。範例：'input_modal'   
+     - **style**（必填）：Modal 樣式。輸入 Modal 請使用 'input'。   
+     - **bt1Txt**（可選）：按鈕 1 的文字。'S106' 會被翻譯為「建立」。若未定義，則不會顯示該按鈕。   
+     - **response1**（可選）：點擊按鈕 1 時發送的訊息。範例：'create'。點擊後會關閉 Modal。   
+     - **bt2Txt**（可選）：按鈕 2 的文字。'S28' 會被翻譯為「取消」。若未定義，則不會顯示該按鈕。   
+     - **response2**（可選）：點擊按鈕 2 時發送的訊息。範例：'cancel'。點擊後會關閉 Modal。   
+     - **hideclose**（可選）：設為 true 時，會隱藏 Modal 的關閉按鈕。   
+     - **overlay**（可選）：設為 true 時，若 Modal 失去焦點便會自動關閉。   
+     - **text**（可選）：要顯示在 Modal 中的文字。'S104' 會被翻譯為「請輸入目錄名稱」。   
+
+   注意：關閉按鈕與 overlay 功能在 Modal 關閉時不會發送任何通知。
+
+   應答格式：檢查 `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "create",
+       "inputData": "mydir",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "S90",
+           "id": "input_modal",
+           "style": "input",
+           "bt1Txt": "S106",
+           "response1": "create",
+           "bt2Txt": "S28",
+           "response2": "cancel",
+           "text": "S104",
+           "hideclose": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**：'modal'   
+   - **id**：指令訊息中設定的 ID，用於協助篩選  
+   - **content**：包含回應本身  
+
+4. 欄位 Modal   
+   範例：   
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S90', 
+            id:'fields_modal',
+            validation:'bt1', 
+            style:'fields', 
+            bt1Txt:'S106', 
+            response1:'create',
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            hideclose:true, 
+            fields:
+                [
+                      {
+                        id: "area",
+                        label: "Area",
+                        type: "group",
+                        value: [
+                            {
+                            id: "xmin",
+                            type: "number",
+                            label: "Xmin",
+                            value: 0
+                            },
+                            {
+                            id: "xmax",
+                            type: "number",
+                            label: "Xmax",
+                            value: 0
+                            }
+                        ]
+                        },
+                        {
+                        id: "precision",
+                        type: "number",
+                        label: "Precision",
+                        value: 0,
+                        min: "0",
+                        max: "5"
+                        }
+                ]
+        }
+    }
+```
+
+   - **type**（必填）：'modal'   
+   - **target**（必填）：'webui'   
+   - **id**（可選）：'modalpanel'  
+   - **content**（必填）：Modal 說明   
+     - **title**（必填）：Modal 的標題。'S90' 會被翻譯為「建立項目」。   
+     - **id**（必填）：Modal ID。範例：'fields_modal'   
+     - **style**（必填）：Modal 樣式。欄位 Modal 請使用 'fields'。    
+     - **validation**（必填）：定義由哪個按鈕執行驗證並回傳修改後的值：'bt1' 或 'bt2'。   
+     - **bt1Txt**（可選）：按鈕 1 的文字。'S106' 會被翻譯為「建立」。若未定義，則不會顯示該按鈕。   
+     - **response1**（可選）：點擊按鈕 1 時發送的訊息。範例：'create'。點擊後會關閉 Modal。   
+     - **bt2Txt**（可選）：按鈕 2 的文字。'S28' 會被翻譯為「取消」。若未定義，則不會顯示該按鈕。   
+     - **response2**（可選）：點擊按鈕 2 時發送的訊息。範例：'cancel'。點擊後會關閉 Modal。   
+     - **hideclose**（可選）：設為 true 時，會隱藏 Modal 的關閉按鈕。   
+     - **overlay**（可選）：設為 true 時，若 Modal 失去焦點便會自動關閉。   
+     - **fields**（必填）：Modal 的欄位定義陣列。   
+       - **id**（必填）：欄位的 ID。   
+       - **label**（必填）：欄位的標籤。   
+       - **type**（必填）：欄位的類型。支援的類型：'text'、'select'、'boolean'、group。   
+       - **value**（可選）：欄位的預設值。   
+
+   注意：關閉按鈕與 overlay 功能在 Modal 關閉時不會發送任何通知。  
+
+   應答格式：檢查 `eventMsg.data`    
+
+```json
+{
+  "type": "modal",
+  "content": {
+    "response": "create",
+    "fields": {
+      "field1": "Value 1",
+      "field2": "Option 2"
+    },
+    "initiator": {
+      "type": "modal",
+      "target": "webui",
+      "id": "modalpanel",
+      "content": {
+        "title": "S90",
+        "id": "fields_modal",
+        "validation": "bt1",
+        "style": "fields",
+        "bt1Txt": "S106",
+        "response1": "create",
+        "bt2Txt": "S28",
+        "response2": "cancel",
+        "hideclose": true,
+        "fields": [
+          {
+            "id": "field1",
+            "label": "Field 1",
+            "type": "text"
+          },
+          {
+            "id": "field2",
+            "label": "Field 2",
+            "type": "select",
+            "options": [
+              "Option 1",
+              "Option 2"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "id": "modalpanel"
+}
+```
+
+   * type：'modal'  
+   * id：指令訊息中設定的 ID，用於協助篩選   
+   * content：包含回應本身（response）、使用者輸入的欄位值（fields），以及發起者（原始指令，供參考）  
+
+#### 欄位類型與選項  
+欄位 Modal 支援與介面相同的欄位類型，但有一些限制。每種類型可能支援不同的選項。    
+現有的類型與選項如下：     
+
+1. "pickup"：   
+目前不支援於 Modal 對話框；它用於 Interface 分頁中，選擇語言或主題
+      - "id"（必填）  
+      - "type"（必填）  
+      - "label"（必填）  
+      - "value"（必填）字串，為所選的值    
+ 
+2. "boolean"：  
+支援於 Modal 對話框；用於選擇布林值（例如核取方塊或開關）  
+      - "id"（必填）  
+      - "type"（必填）  
+      - "label"（必填）     
+      - "value"（必填）布林值  
+      - "help"（可選）字串，作為工具提示中的說明文字  
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位  
+
+3. "group"：  
+支援於 Modal 對話框；用於將欄位分組。它可以包含除另一個群組以外的任何類型欄位  
+      - "id"（必填）   
+      - "type"（必填）  
+      - "label"（可選）  
+      - "value"（必填）欄位陣列   
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位   
+
+4. "number"：   
+支援於 Modal 對話框；用於選擇數值（浮點數或整數）  
+      - "id"（必填）  
+      - "type"（必填）  
+      - "label"（必填）  
+      - "min"（可選）字串，表示最小值   
+      - "max"（可選）字串，表示最大值  
+      - "help"（可選）字串，作為工具提示中的說明文字  
+      - "step"（可選）字串，表示輸入的步進值；可以是浮點數  
+      - "placeholder"（可選）字串，作為佔位文字   
+      - "append"（可選）附加在數值輸入後的字串，例如單位   
+      - "value"（必填）數值   
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位   
+
+5. "text"：   
+  支援於 Modal 對話框；用於選擇文字值   
+
+      - "id"（必填）   
+      - "type"（必填）   
+      - "label"（必填）   
+      - "value"（必填）字串，為所選的值   
+      - "help"（可選）字串，作為工具提示中的說明文字   
+      - "placeholder"（可選）字串，作為佔位文字   
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位   
+      - "min"（可選）文字的最小長度   
+      - "max"（可選）文字的最大長度   
+      - "regexpattern"（可選）字串，包含用於驗證文字的正規表達式   
+      - "append"（可選）附加在數值輸入後的字串，例如單位   
+
+6. "list"：
+目前不支援於 Modal 對話框；它用於 Interface 分頁中，從清單選擇值（巨集、額外內容、面板順序、快捷方式）
+      - "id"（必填）
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位
+      - "fixed"（可選） 
+      - "sorted"（可選）
+      - "type"（必填）
+      - "label"（必填）
+      - "value"（必填）
+      - "nodelete"（可選）
+      - "editable"（可選）
+
+7. "select"：
+支援於 Modal 對話框；用於從下拉清單中選擇值
+      - "id"（必填）
+      - "type"（必填）     
+      - "label"（可選）
+      - "value"（必填）字串，為所選的值
+      - "options"（必填）包含選項的物件陣列
+      - "help"（可選）字串，作為工具提示中的說明文字
+      - "depend"（可選）此項不支援於 Modal 對話框，但用於 Interface 分頁中，根據另一個欄位的值來顯示或隱藏欄位
+
+#### 處理訊息
+程式碼使用 handleMessage 函式監聽來自父視窗的訊息。收到訊息時，會檢查 type 與 id 屬性，以判斷是否為與 Modal 相關的訊息。
+
+如果訊息是 Modal 回應，它會記錄被點擊的按鈕（line.response），並根據 Modal 類型與回應執行特定動作。
+
+對於 Fields Modal，若回應為 'create'（因為驗證為 bt1，所以是 response1），它會使用在欄位中輸入的值（line.inputData）更新 defaultSettings 物件。
+對於 Input Modal，若回應為 'create'（因為驗證為 bt1，所以是 response1），它會顯示輸入的值（line.inputData）。
+
+## 在 Web UI 中安裝擴充功能
+
+### 上傳至本機檔案系統或 Web 伺服器可存取的任何路徑
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/upload_extension.png)
+
+### 使用此擴充功能新增額外面板或頁面
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/add_extension.png)
+
+它會依照您的設定顯示
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/extra_extension_panel.png)
+
+## 範例程式碼
+
+下列範例擴充功能展示了每一項 API 功能。每個檔案都內嵌了 manifest，可直接使用。
+
+| 範例 | 說明 | 下載 |
+|---|---|---|
+| **Hello World** | Sidecar manifest 範例（外部 `.json` 檔案） | [helloworld.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/helloworld.html.gz) / [helloworld.json](/esp3d-webui/version_3x/documentation/api/extensions/attachments/helloworld.json) |
+| **Capabilities 1** | 查詢 WebUI 功能（連線、特性、介面、設定、擴充功能） | [capabilities1.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/capabilities1.html.gz) |
+| **Capabilities 2** | 使用下拉選單查詢功能 | [capabilities2.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/capabilities2.html.gz) |
+| **Dispatch** | 在擴充功能面板之間廣播訊息 | [dispatch.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/dispatch.html.gz) |
+| **Download** | 從裝置檔案系統下載檔案 | [download.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/download.html.gz) |
+| **Extension Settings** | 將擴充功能專屬資料儲存並載入至 `preferences.json` | [extension_settings.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/extension_settings.html.gz) |
+| **Icons** | 載入並顯示 WebUI 圖示 | [icons.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/icons.html.gz) |
+| **Modal** | 示範全部四種 Modal 對話框類型 | [modal.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/modal.html.gz) |
+| **Query** | 傳送 API 查詢（例如列出檔案） | [query.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/query.html.gz) |
+| **Sound** | 播放裝置聲音與自訂序列 | [sound.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/sound.html.gz) |
+| **Terminal** | 傳送命令並顯示輸出 | [terminal.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/terminal.html.gz) |
+| **Toast** | 顯示 toast 通知 | [toast.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/toast.html.gz) |
+| **Translate** | 依索引鍵翻譯 UI 字串 | [translate.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/translate.html.gz) |
+| **Upload** | 從瀏覽器上傳檔案至裝置 | [upload.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/upload.html.gz) |
+
+若要使用範例，請將 `.html.gz` 檔案上傳至您的裝置（例如放在 `/extensions/`），然後在 Settings → Interface → Extra content 中使用 **Scan for extensions** 加以新增。

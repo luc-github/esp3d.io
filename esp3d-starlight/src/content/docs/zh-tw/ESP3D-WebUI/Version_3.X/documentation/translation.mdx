@@ -1,0 +1,325 @@
+---
+title: "翻譯"
+description: "步驟與支援的語言"
+weight: 
+---
+
+## 語言套件資訊清單（`_manifest`）
+
+從 WebUI 3.1 開始，語言套件檔案可以在最上層選擇性地包含 `_manifest` 鍵。在套用翻譯之前它會被移除，且永遠不會以翻譯字串的形式顯示給使用者。現有的、沒有 `_manifest` 的套件可以繼續正常運作，無需任何變更。
+
+```json
+{
+    "_manifest": {
+        "version": "1.2.0",
+        "owner": "Jane Doe",
+        "github": "https://github.com/janedoe/esp3d-lang-ar",
+        "description": "Arabic translation for ESP3D WebUI.",
+        "supportedVersion": "3.*",
+        "targetSystem": "*",
+        "rtl": true,
+        "fonts": [
+            {
+                "family": "Noto Naskh Arabic",
+                "src": "https://fonts.gstatic.com/s/notonaskharabic/v33/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc9smDZ.woff2",
+                "format": "woff2",
+                "weight": "400",
+                "display": "swap"
+            }
+        ]
+    },
+    "lang": "العربية",
+    "S1": "الاتصال",
+    "S2": "قطع الاتصال"
+}
+```
+
+`_manifest` 鍵必須是檔案中的**第一個**鍵。
+
+### `_manifest` 欄位
+
+| 欄位 | 類型 | 說明 |
+|---|---|---|
+| `version` | string | 套件版本（semver） |
+| `owner` | string | 作者／維護者名稱 |
+| `github` | string | 儲存庫或首頁 URL |
+| `description` | string | 簡短說明（英文） |
+| `supportedVersion` | string | WebUI 版本樣式。僅供參考——套件永遠不會因此被拒絕。 |
+| `targetSystem` | string | 以逗號分隔的目標。僅供參考。 |
+| `rtl` | boolean | `true` → 當此語言啟用時，在 `<html>` 上設定 `dir="rtl"` |
+| `fonts` | array | 當此語言啟用時要載入的自訂字型（與主題字型格式相同） |
+
+所有欄位都是選用的。空的 `_manifest: {}` 也是有效的。
+
+### RTL 支援
+
+設定 `rtl: true` 後，當該語言啟用時，WebUI 會在 `<html>` 上新增 `dir="rtl"`。對於所有遵循 `dir` 的標準 CSS，這會反轉 flex 方向、文字對齊、捲軸與邊界。套件中不需要額外的 CSS。
+
+RTL 也會自動套用到擴充功能的 iframe 中。
+
+### 字型
+
+某些語言需要特定的字型才能正確顯示（阿拉伯文、希伯來文、中文、日文、韓文等）。`fonts` 陣列可讓語言套件在啟用時載入該字型，且不受目前主題的影響。語言套件負責確保字型的*資料*可用；主題則負責確保已設定 `font-family` CSS。
+
+字型物件支援與主題字型相同的三種來源格式（`data`、`src`、`sources`）。
+
+## 產生模板檔案
+
+使用指令碼 `npm run template` 為所有套件產生最新的模板檔案
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  只有在你新增了模板檔案中尚未存在的項目時，才需要這麼做。
+  若無此情況，你可以跳過此步驟，直接產生新的[語言套件](#產生語言套件檔案)
+
+</aside>
+它會在 `languages` 目錄中產生主檔案：`master_translations.json`，並依使用的翻譯分割到子目錄：`cncgrblpack`、`cncgrblhalpack`、`printerpack`、`sandtablepack`
+
+目前為：
+
+-   CNC GRBL 位於 `languages/cncgrblpack`
+-   CNC grblHAL `languages/cncgrblhalpack`
+-   3D 印表機（全部）`languages/printerpack`
+-   Sand Table（全部）`languages/sandtablepack`
+
+## 產生語言套件檔案
+
+目前支援的語言清單位於 `src/components/Translations/languages.json`，若新增了語言，請透過 PR 或開啟 issue 將其加入清單。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>語言</th>
+      <th>名稱</th>
+      <th>代碼</th>
+      <th>檔案名稱</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>法文</td>
+      <td>Français</td>
+      <td>fr</td>
+      <td>lang-fr.json</td>
+    </tr>
+    <tr>
+      <td>德文</td>
+      <td>Deutsch</td>
+      <td>de</td>
+      <td>lang-de.json</td>
+    </tr>
+    <tr>
+      <td>匈牙利文</td>
+      <td>Magyar</td>
+      <td>hu</td>
+      <td>lang-hu.json</td>
+    </tr>
+    <tr>
+      <td>印尼文</td>
+      <td>Bahasa Indonesia</td>
+      <td>id</td>
+      <td>lang-id.json</td>
+    </tr>
+    <tr>
+      <td>義大利文</td>
+      <td>Italiano</td>
+      <td>it</td>
+      <td>lang-it.json</td>
+    </tr>
+    <tr>
+      <td>西班牙文</td>
+      <td>Español</td>
+      <td>es</td>
+      <td>lang-es.json</td>
+    </tr>
+    <tr>
+      <td>波蘭文</td>
+      <td>Polski</td>
+      <td>pl</td>
+      <td>lang-pl.json</td>
+    </tr>
+    <tr>
+      <td>俄文</td>
+      <td>Русский</td>
+      <td>ru</td>
+      <td>lang-ru.json</td>
+    </tr>
+    <tr>
+      <td>烏克蘭文</td>
+      <td>Українська</td>
+      <td>uk</td>
+      <td>lang-uk.json</td>
+    </tr>
+    <tr>
+      <td>葡萄牙文（巴西）</td>
+      <td>Português</td>
+      <td>ptbr</td>
+      <td>lang-ptbr.json</td>
+    </tr>
+    <tr>
+      <td>土耳其文</td>
+      <td>Türkçe</td>
+      <td>tr</td>
+      <td>lang-tr.json</td>
+    </tr>
+    <tr>
+      <td>泰文</td>
+      <td>ไทย</td>
+      <td>th</td>
+      <td>lang-th.json</td>
+    </tr>
+    <tr>
+      <td>韓文</td>
+      <td>한국어</td>
+      <td>ko</td>
+      <td>lang-ko.json</td>
+    </tr>
+    <tr>
+      <td>中文（簡體）</td>
+      <td>簡体中文</td>
+      <td>zhcn</td>
+      <td>lang-zhcn.json</td>
+    </tr>
+    <tr>
+      <td>中文（繁體）</td>
+      <td>繁體中文</td>
+      <td>zhtw</td>
+      <td>lang-zhtw.json</td>
+    </tr>
+    <tr>
+      <td>日文</td>
+      <td>日本語</td>
+      <td>ja</td>
+      <td>lang-ja.json</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+要產生語言套件檔案，你需要：
+
+-  使用現有的參考檔案，或者如果是新語言，請根據語言代碼 http://www.lingoes.net/en/translator/langcode.htm 重新命名模板檔案的副本，若有 `-` 請移除，並在名稱前面加上 `lang-`。
+    例如：
+
+    -   法文語言套件：`master_translations.json` 檔案應重新命名為 `lang-fr.json`
+    -   簡體中文語言套件：`master_translations.json` 檔案應重新命名為 `lang-zhcn.json`
+
+-   根據你要建立或更新的語言修改語言套件檔案 
+
+-   使用以下指令建置最終套件，以壓縮目標檔案：
+
+    `npm run buildlangpack lang-<target language>.json`
+
+    例如：   
+    
+    `npm run buildlangpack lang-fr.json`
+
+    這會依系統在 `languageS` 目錄的每個子目錄中，產生一個未壓縮檔案與一個壓縮檔案：
+
+    - `languages/cncgrblpack/lang-fr.json`
+    - `languages/cncgrblpack/lang-fr.json.gz`
+    - `languages/cncgrblhalpack/lang-fr.json`
+    - `languages/cncgrblhalpack/lang-fr.json.gz`
+    - `languages/printerpack/lang-fr.json`
+    - `languages/printerpack/lang-fr.json.gz`
+    - `languages/sandtablepack/lang-fr.json`
+    - `languages/sandtablepack/lang-fr.json.gz`
+
+之後你可以在 WebUI 中使用壓縮檔案，或使用未壓縮檔案透過 WebUI 的測試伺服器來測試語言套件 
+
+## 一次產生所有語言套件
+
+從根目錄的 `languages/lang-*.json` 檔案，一次建置（並壓縮）所有套件：
+
+```bash
+npm run buildlangpack:all
+```
+
+這會為每個根目錄的 `lang-*.json` 執行 `buildlangpack`。請確定已先執行 `npm run template`。
+
+## 比較模板套件與語言套件檔案
+
+如果你懷疑有缺少的項目或多餘的項目，可以使用以下指令碼，將目前的語言套件內容與模板語言套件進行比較，以判斷該語言套件是否需要更新。
+
+`npm run check reference=<template path file> target=<not compressed language pack>`
+
+```
+npm run check target=languages/printerpack/lang-fr.json reference=languages/printerpack/en.json
+
+> ESP3D-WEBUI@3.1.0 check
+> node ./config/checkpack.js "target=languages/printerpack/lang-fr.json" "reference=languages/printerpack/en.json"
+
+Comparing files
+
+Checking extra entries...
+S724 : Fermer l'application
+...done, found  1 extra entries
+
+Checking missing entries...
+S14 : Settings
+S24 : Close
+...done, found  2 missing entries
+
+Comparaison done
+```
+
+## 新增缺少的項目並回報未翻譯內容
+
+1. **在根目錄語言檔案中新增缺少的鍵**（使其包含模板中的每個鍵；未翻譯 = `""`）：
+   ```bash
+   npm run template
+   npm run fill-missing-root
+   ```
+2. **重新建置所有套件**（套件現在會包含每個鍵；缺少翻譯的項目為 `""`）：
+   ```bash
+   npm run buildlangpack:all
+   ```
+3. **只在現有的套件檔案中新增缺少的鍵**（不從根目錄重新建置）：
+   ```bash
+   npm run fill-missing-keys
+   ```
+4. **回報缺少、空白或與英文相同的鍵**（供人工翻譯或自動翻譯使用）：
+   ```bash
+   npm run report-untranslated
+   ```
+   回報內容會寫入 `languages/untranslated-report.json`。
+
+## 根據回報自動翻譯
+
+產生 `untranslated-report.json` 之後，你可以使用 **LibreTranslate**（或相容的 API）或 **Anthropic（Claude）** 來填入缺少／空白的項目。
+
+```bash
+npm run translate-from-report
+```
+
+**選項**（環境變數或 CLI）：
+- `--report=<path>` — 回報檔案路徑（預設值：`languages/untranslated-report.json`）
+- `--pack=<name>` — 只處理此套件（例如 `printerpack`）
+- `--lang=<code>` — 只處理此語言（例如 `fr`）
+- `--include-same` — 一併翻譯目前與英文完全相同的鍵
+- `--dry-run` — 不寫入檔案；只記錄將要被翻譯的內容
+- `--backend=anthropic` — 使用 Claude 而非 LibreTranslate
+
+**環境變數：**
+- `TRANSLATE_BACKEND` — `libretranslate`（預設）或 `anthropic`
+- `LIBRE_TRANSLATE_URL` — LibreTranslate 基礎 URL
+- `LIBRE_TRANSLATE_KEY` — 選用的 LibreTranslate API 金鑰
+- `ANTHROPIC_API_KEY` — 使用 `--backend=anthropic` 時必要
+
+## 掃描語言套件
+
+從 WebUI 3.1 開始，WebUI 可以掃描 `/languages`（或作為備援的根目錄 `/`）中的語言套件。掃描時會讀取存在的 `_manifest`，並在語言清單中顯示中繼資料。語言套件永遠不會因為 `supportedVersion` 或 `targetSystem` 而被拒絕——這些欄位僅供參考。
+
+## 提交／更新語言套件檔案
+
+請針對 webUI 3.1 的 github 分支提交 PR，或提交 ticket，至少附上參考檔案；完整的 PR 還應包含使用指令碼 `npm run buildlangpack lang-<target language>.json` 為每個目標所產生的壓縮版與未壓縮版語言套件檔案

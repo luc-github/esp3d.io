@@ -1,0 +1,66 @@
+---
+title : "Freenove ESP32 S3"
+description :  "Freenove ESP32 S3"
+---
+
+[Github](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board)
+
+## 規格
+* ESP32-S3，內建 8MB 燒錄記憶體、8MB PSRAM（opi）、陶瓷天線、RGB LED、攝影機與 SD 卡讀卡機（SDIO 1bit）
+
+
+![image](/img/hardware/esp_boards/esp32-s3/freenove/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s3/freenove/pinout.png)
+
+## 引腳定義
+
+SD：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>38</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>40</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+攝影機：CAMERA_MODEL_ESP32S3_EYE
+
+RGB LED：WS2812_PIN  48
+ 
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    此開發板可能存在明顯的接地或 EMI 問題。    
+
+    如果在啟用 PSRAM 時遇到效能不佳的情況，例如網頁介面在瀏覽器中需要 20 秒才能載入，或攝影機出現延遲，您可以嘗試以下應變方法：
+
+    將開發板插在麵包板上，確保每個引腳彼此都不連接，以隔離外部引腳。此外，用手指按壓 ESP 遮蔽罩。效能應該會在幾秒內恢復正常。   
+
+    解決方案由 [@levak](https://github.com/levak) 發現
+
+</aside>

@@ -1,0 +1,57 @@
+---
+title: "安裝"
+---
+
+在 Marlin 設定檔中：
+### Configuration.h
+
+選擇一個基於 ESP32 的開發板。
+
+取消註解第二個序列埠，讓 esp3d 可以取得印表機的所有回饋資訊
+```cpp
+/**
+ * Select a secondary serial port on the board to use for communication with the host.
+ * :[-1, 0, 1, 2, 3, 4, 5, 6, 7]
+ */
+#define SERIAL_PORT_2 -1
+```
+### Configuration_adv.h
+
+使用以下設定啟用 ESP3DLib 支援：
+`#define ESP3D_WIFISUPPORT   // ESP3D Library WiFi management (https://github.com/luc-github/ESP3DLib)`
+
+你也可以選擇性定義開發板需要連接的存取點：
+
+  `#define WIFI_SSID "Wifi SSID"`   
+  `#define WIFI_PWD  "Wifi Password"`   
+如果沒有定義，或維持原樣，開發板就會改為擔任存取點（Access Point）。之後你可以使用命令列或網頁介面進行進一步的設定。
+
+請確定這些設定已啟用，它們是 ESP3DLib 的必要條件
+```cpp
+#define WEBSUPPORT          // Start a webserver (which may include auto-discovery)
+#define WIFI_CUSTOM_COMMAND // Accept feature config commands (e.g., WiFi ESP3D) from the host|
+```
+ESP3DLib 支援 Web Update，但你也可以使用：
+```cpp
+#define OTASUPPORT          // Support over-the-air firmware updates
+```
+
+若要啟用預設為停用的驗證功能：
+```cpp
+//AUTHENTICATION_FEATURE: protect pages by login password.
+#define AUTHENTICATION_FEATURE
+```
+若要停用這些預設為啟用的功能：
+
+```cpp
+//MDNS_FEATURE: this feature allow  type the name defined
+//in web browser by default: http:\\marlinesp.local and connect
+#define DISABLE_MDNS_FEATURE
+
+//SSDD_FEATURE: this feature is a discovery protocol, supported on Windows out of the box
+//Rely on Configuration_adv.h
+#define DISABLE_SSDP_FEATURE
+
+//CAPTIVE_PORTAL_FEATURE: In SoftAP redirect all unknow call to main page
+#define DISABLE_CAPTIVE_PORTAL_FEATURE
+```

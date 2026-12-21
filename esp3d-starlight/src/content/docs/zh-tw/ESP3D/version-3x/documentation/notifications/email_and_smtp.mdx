@@ -1,0 +1,28 @@
+---
+title : " Email 通知"
+---
+Email 通知使用 SMTP 與 HTTPS，因此您需要向您的 Email 供應商取得下列資訊
+
+* SMTP 伺服器位址與 https 連接埠
+* SMTP 使用者名稱/ID
+* SMTP 密碼
+
+ESP3D 使用下列參數：
+
+* **token 1** = 登入 Email 供應商所用的 ID
+* **token 2** = 登入 Email 供應商所用的密碼
+* **token settings** = `the_recipient email#smtp_server:port`，其中 **#** 與 **:** 為欄位分隔符號。
+
+例如：`luc@gmail.com#smtp.gmail.com:465`
+
+1 - 在 ESP3D 中儲存 token 1、token 2 與 token settings，並將 EMAIL 設為通知供應商
+`[ESP610]type=EMAIL T1=luc@gmail.com T2=mypassword TS=luc@gmail.com#smtp.gmail.com:465`
+
+2 - 輸入 `[ESP610]` 進行驗證（T1 與 T2 不會顯示）
+
+3 - 嘗試傳送訊息：
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`
+
+4 - **重要**：如果您使用 Gmail，還有另一個步驟，因為預設會停用 https 存取。
+請前往：https://myaccount.google.com/lesssecureapps 並允許安全性較低的應用程式連線
+![Gmail 啟用 http 存取](/img/notifications/email/google.png)

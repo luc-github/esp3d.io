@@ -1,0 +1,30 @@
+---
+title: "變數清單"
+description: "說明與語法"
+weight: 4
+---
+
+依 WebUI 目標不同，可使用數個變數
+
+### CNC
+-   來自輸出：
+
+    -   [PRB:0.000,0.000,0.000:0]  
+        #prb_x#, #prb_y#,#prb_z#  
+        依軸的定義而定，可為選用的 #prb_a#,#prb_b#,#prb_c#
+
+    -   來自 ? 報告 MPos:0.000,0.000,0.000,0.000,0.000,0.000  
+        #pos_x#, #pos_y#, #pos_z#, #pos_a#, #pos_b#, #pos_c#,
+        #pos_wx#, #pos_wy#, #pos_wz#, #pos_wa#, #pos_wb#, #pos_wc#,  
+        依軸的定義而定，可為選用的 #pos_u#,#pos_v#,#pos_w#, #pos_wu#,#pos_wv#,#pos_ww#
+
+注意：若變數未知，則會設為 `0`
+
+-   來自 UI
+
+    -   探測面板  
+        探測厚度：#probe_thickness#  
+        所選的軸：#selected_axis#
+
+    -   雷射 CNC 面板  
+        雷射最大值：#laser_max#

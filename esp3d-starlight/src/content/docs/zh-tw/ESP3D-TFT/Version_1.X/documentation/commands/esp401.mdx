@@ -1,0 +1,51 @@
+---
+title: "[ESP401]"
+description: "設定 ESP3D 設定值"
+---
+
+設定 ESP3D 設定值
+
+## Input
+`[ESP401]<P=id> <T=type> <V=value> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* P
+    * P 是要變更之設定值在 EEPROM 中的 id 或位置
+
+* T
+      * T 是要變更之設定值的類型
+      * T 可以是：
+        -   S：字串
+        -   I：整數
+        -   B：位元組（Byte）
+        -   A：IP 位址 / 遮罩
+        -   F：浮點數（僅限 grblHAL）
+        -   M：位元遮罩（僅限 grblHAL）
+        -   X：互斥位元欄位（僅限 grblHAL）
+
+* V
+      * V 是要設定的值
+      若值中含有空格，請在空格前加上 `\``，以免被視為分隔符號
+      例如：`[ESP401]P=1 T=S V=My\ SSID json`
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"401",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `401`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為所變更設定值的 id/位置

@@ -1,0 +1,29 @@
+---
+title: "ESP3D 指令"
+description: "語法與參數"
+weight: 1
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## 慣例
+1 - 加入空格以分隔參數  
+2 - 若參數中含有空格，請在空格前加上 `\`，以免被視為分隔符號   
+3 - `json`、`json=YES`、`json=TRUE`、`json=1` 是將輸出切換為 json 的參數  
+
+預設輸出為純文字，若要取得 json 格式的輸出，請在主參數之後加上 json 或 json=yes。
+
+json 格式如下： 
+```json 
+{
+    cmd:"<command id>", //the id of requested command
+    status:"<ok/error>" //give if it is success or an failure
+    data:"<response>" // response corresponding to answer in json format too
+}
+```
+
+## 指令
+* 顯示指令說明   
+    `[ESP](command id) json=(no)`
+
+<AutoSubpagesList directory="ESP3DLib/Version_3.X/documentation/commands" maxDepth={3} />

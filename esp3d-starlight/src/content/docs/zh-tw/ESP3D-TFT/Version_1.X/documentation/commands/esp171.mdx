@@ -1,0 +1,38 @@
+---
+title: "[ESP171]"
+description: "將畫面儲存至指定的路徑與檔案名稱"
+---
+
+將畫面儲存至指定的路徑與檔案名稱（預設目標 = 今日日期，預設名稱 = timestamp.jpg）
+
+## 輸入
+`[ESP171]<json=no> path=<target path> filename=<target filename> pwd=<admin/user password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* path
+  * 若 path 不為空，則會設定該路徑
+
+* filename
+  * 若 filename 不為空，則會設定該檔案名稱
+
+## 輸出
+
+- 以 json 格式呈現
+
+```json
+{
+   "cmd":"171",
+   "status":"ok",
+   "data":"Snapshot taken"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `171`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，此處為 `Snapshot taken`

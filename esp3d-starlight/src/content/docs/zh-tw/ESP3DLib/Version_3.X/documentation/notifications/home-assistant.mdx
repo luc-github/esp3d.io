@@ -1,0 +1,21 @@
+---
+title: " Home Assistant"
+---
+
+[Home Assistant](https://www.home-assistant.io/) 是一個家庭自動化平台
+
+假設您已在本地網路中運行 Home Assistant：
+
+1 - 前往 [![Open your Home Assistant instance and show your Home Assistant user's profile.](https://my.home-assistant.io/badges/profile.svg)](https://my.home-assistant.io/redirect/profile/)，並建立一個長期存取權杖
+
+2 - 將產生的權杖儲存到 ESP3D，並將 HOMEASSISTANT 設為通知供應商    
+`[ESP610]type=HOMEASSISTANT T1=xxxxxxxxxxxxx TS=homeassistant.local:8123`  
+
+3 - 輸入 `[ESP610]` 進行驗證（T1 不會顯示）   
+
+4 - 嘗試發送訊息：   
+  * `[ESP600]/api/services/light/toggle#\{"entity_id":"light.wintergarten_spots"\}`
+
+5 - 在 gcode 的結尾，您可以加入以下內容，讓您的吸塵器廣播列印已完成：
+  * `M118 P3 [ESP600]/api/services/tts/cloud_say#\{"entity_id":"media_player.vacuum_audio","message":"3d\ print\ ready"\}`
+  * 拜訪 https://developers.home-assistant.io/docs/api/rest/ 進一步了解如何提交狀態與事件

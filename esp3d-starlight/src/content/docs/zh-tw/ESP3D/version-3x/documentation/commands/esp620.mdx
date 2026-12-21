@@ -1,0 +1,33 @@
+---
+title : "[ESP620]"
+description : "使用已編碼的 URL 傳送通知"
+---
+使用已編碼的 URL 傳送通知
+
+## 輸入
+`[ESP620](url) json=(no) pwd=(admin password)`
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+啟用驗證時的管理員密碼
+
+* url
+  要傳送的 url，上限為 128 個字元，必須經過編碼
+
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"620",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `620`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，傳送通知時為 `ok`

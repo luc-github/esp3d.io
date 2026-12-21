@@ -1,0 +1,384 @@
+---
+title: "Web Sockets"
+description: "Web Sockets 說明、訊息與參數"
+---
+
+有兩個 WebSocket 伺服器：
+
+-   Terminal WebSocket
+    用於將資料串流到 WebUI 並交換內部資料
+
+-   Data WebSocket
+    用於與外部用戶端交換資料（WebUI 未使用）
+
+## Terminal WebSocket
+
+使用子通訊協定 `webui-v3`，連接埠與 web 連接埠相同，但使用位址 `/ws`
+ 
+### <u>文字模式</u>
+
+保留
+WebUI / ESP 之間的訊息
+格式：`<label>:<message>`
+
+-   從 ESP 到 WebUI
+
+    -   `currentID:<id>`
+        當用戶端連線時傳送，它是最後使用过的 ID，並成為作用中的 ID
+
+    -   `activeID:<id>`
+        廣播目前作用中的 ID，當新用戶端連線時，未收到此 `<id>` 的用戶端應該關閉，ESP WS Server 也會關閉所有其他已開啟的 WS 連線
+
+    -   `PING:<time left>:<time out>`
+        這是對用戶端 PING 的回應，用來告知若無活動時所剩的時間（請見下文）
+
+    -   `ERROR:<code>:<message>`
+        若在上傳時發生錯誤，它會通知用戶端必須停止上傳，因為有時無法以 http 回應，
+        或無法取消上傳；由於目前的 webserver 沒有可取消進行中上傳的 API，這是一種變通做法
+
+    -   `NOTIFICATION:<message>`
+        將 [ESP600] 所傳送的訊息轉發給 webUI 的 toast 系統
+
+    -   `SENSOR: <value>[<unit>] <value2>[<unit2>] ...`
+        連接到 ESP 的感測器，例如 DHT22
+
+-   從 WebUI 到 ESP
+    -   `PING:<current cookiesessionID / none >` 若有則帶入，否則為 "none"
+
+### <u>二進位模式</u>
+
+保留
+
+-   從 ESP 到 WebUI
+    將資料從 ESP 串流到 WebUI
+
+-   從 WEBUI 到 ESP  
+    [-> 從 WebUI 傳輸檔案到 ESP：尚未實作]
+
+## Data WebSocket
+
+使用子通訊協定 `arduino`，連接埠與 web 連接埠相同，但使用位址 `/wsdata`
+
+### <u>文字模式</u>
+
+此模式用於傳輸來自印表機/CNC 的所有 G-code 命令及其回應。
+
+### <u>二進位模式</u>
+
+此模式用於與 ESP 板雙向傳輸檔案。
+
+它使用 1024 位元組的訊框，測試後可以加大。
+
+訊框格式為：
+ 2 位元組：訊框類型
+ 2 位元組：訊框大小，用於檢查部分完整性；目前因已為訊框的一部分，未使用檢查總和
+ x 位元組：依訊框類型而定的額外資料
+
+## 訊框類型
+
+### 查詢狀態訊框  
+ 類型：client -> esp
+  狀態請求：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+以十六進位值表示： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x53</td><td>0x52</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+ 
+
+ 回應訊框使用反轉的標頭：
+回應狀態： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+
+以十六進位值表示： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x52</td><td>0x53</td><td>0</td><td>1</td><td>0x41</td></tr>
+</tbody>
+</table>
+</div>
+
+回應的第一個位元組表示狀態：   
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代碼</th>
+      <th>十六進位</th>
+      <th>意義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`B`</td>
+      <td>0x42</td>
+      <td>忙碌</td>
+    </tr>
+    <tr>
+      <td>`O`</td>
+      <td>0x4F</td>
+      <td>空閒/正常</td>
+    </tr>
+    <tr>
+      <td>`E`</td>
+      <td>0x45</td>
+      <td>錯誤</td>
+    </tr>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|`D` | 0x44|下載進行中
+|`U` | 0x55|上傳進行中
+
+可以加入額外資料：
+
+#### 錯誤：
+錯誤代碼與字串， 
+1 位元組：錯誤代碼：0->255
+1 位元組：字串大小 0->255
+XX 位元組為字串內容
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`C`</td><td>4</td><td>X</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+#### 上傳：
+上傳資訊： 
+1 位元組：路徑大小 0->255
+XX 位元組：路徑字串
+1 位元組：檔案名稱大小 0->255
+xx 位元組：檔案名稱字串
+4 位元組：檔案總大小
+4 位元組：目前已處理的位元組數
+4 位元組：最後處理的封包 ID
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`U`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+#### 下載：
+下載資訊：
+1 位元組：路徑大小 0->255
+XX 位元組：路徑字串
+1 位元組：檔案名稱大小 0->255
+xx 位元組：檔案名稱字串
+4 位元組：檔案總大小
+4 位元組：目前已處理的位元組數
+4 位元組：最後處理的封包 ID 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+### 開始上傳訊框
+標頭為： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+內容為： 
+1 位元組：路徑大小 0->255
+XX 位元組：路徑字串
+1 位元組：檔案名稱大小 0->255
+xx 位元組：檔案名稱字串
+4 位元組：檔案總大小 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+若回應為：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+表示可以開始傳輸。
+
+### 傳輸上傳訊框
+標頭為：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 位元組為封包 ID
+XXXX 位元組為資料
+
+若收到封包，回應為：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### 開始下載訊框
+標頭為： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+內容為： 
+1 位元組：路徑大小 0->255
+XX 位元組：路徑字串
+1 位元組：檔案名稱大小 0->255
+xx 位元組：檔案名稱字串
+4 位元組：檔案總大小 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+若回應為：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+表示可以開始傳輸。
+
+### 傳輸下載訊框
+標頭為： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 位元組為封包 ID
+XXXX 位元組為資料
+
+若收到封包，回應為：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### 命令訊框
+標頭為： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+命令： 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代碼</th>
+      <th>十六進位</th>
+      <th>意義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+中止命令訊框
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>

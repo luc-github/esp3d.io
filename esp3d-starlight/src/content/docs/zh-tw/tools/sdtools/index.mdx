@@ -1,0 +1,33 @@
+---
+title: SD Card Formatter
+description: 使用 SD 協會的官方工具，正確格式化 SD 卡以與 ESP3D 搭配使用
+---
+
+import { Card, CardGrid, LinkButton, Aside } from '@astrojs/starlight/components';
+
+**SD Memory Card Formatter** 是 SD 協會（SD Association）的官方格式化工具。它會依照 SD 規格格式化 SD / SDHC / SDXC / SDUC 卡片——建議使用此工具，而非未針對 SD 卡最佳化的作業系統內建格式化工具。
+
+---
+
+## 支援的平台
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    Windows 10 (22H2) 與 Windows 11 (22H2、23H2、24H2)。
+
+    執行時需要系統管理員權限。
+  </Card>
+  <Card title="macOS" icon="apple">
+    macOS Big Sur 至 Sequoia。
+
+    Apple Silicon 的 Mac 可能需要先安裝 Rosetta。
+  </Card>
+</CardGrid>
+
+<Aside type="tip">
+  在首次與 ESP3D 搭配使用之前，請務必使用此工具格式化 SD 卡。使用 Windows 檔案總管或 macOS 磁碟工具程式格式化，可能產生未針對 SD 卡最佳化的配置，並導致讀取／寫入問題。
+</Aside>
+
+<LinkButton href="https://www.sdcard.org/downloads/formatter/" icon="download" variant="primary">
+  下載 SD Memory Card Formatter
+</LinkButton>

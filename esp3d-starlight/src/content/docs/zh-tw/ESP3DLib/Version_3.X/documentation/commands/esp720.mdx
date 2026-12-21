@@ -1,0 +1,52 @@
+---
+title: "[ESP720]"
+description: "列出 /FS 或所定義儲存庫上的檔案"
+---
+
+列出 /FS 或所定義儲存庫上的檔案
+
+## 輸入
+`[ESP720](Root) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* Root
+  * 若 Root 為空，則會列出 /FS 上的檔案
+  * 若 Root 不為空，則會列出所定義儲存庫上的檔案
+
+## 輸出
+
+* json
+
+```json
+{
+   "cmd":"720",
+   "status":"ok",
+   "data":{
+      "path":"/",
+      "files":[
+         {"name":"index.html.gz","size":"88.67 KB","time":"2023-11-05 11:57:57"}
+      ], 
+      "total":"128.00 KB",
+      "used":"100.00 KB",
+      "occupation":"78"
+   }
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `720`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 /FS 或所定義儲存庫上的檔案清單
+
+* Text
+
+```text
+Directory on Flash : /
+         index.html.gz  88.67 KB        2023-11-05 11:57:57
+Files: 1, Dirs :0
+Total: 128.00 KB, Used: 100.00 KB, Available: 28.00 KB
+```

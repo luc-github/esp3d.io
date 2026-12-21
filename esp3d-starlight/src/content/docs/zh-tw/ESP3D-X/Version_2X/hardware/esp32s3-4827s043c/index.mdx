@@ -1,0 +1,113 @@
+---
+title: "4.3' ESP32-4827S043R/C"
+description: "ESP32-S3 4.3' (480x272) TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/esp32s3_4827s043c`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_4827s043c) |
+| CMake 選項 | `ESP32S3_4827S043C` |
+| 狀態 | ✅ 已支援 |
+| 出廠應用程式 | ✅ 已移植出廠救援應用程式（`factory_<N>mb` 變體） |
+| 輸入 | 僅觸控：手持控制器按鈕、編碼器與開關在螢幕上模擬 |
+
+### 建置變體
+
+| 變體 | 燒錄 | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `16mb_serial_fluidnc` | 16 MB | 序列 | FluidNC |
+| `16mb_serial_grbl` | 16 MB | 序列 | grbl |
+| `16mb_serial_marlin` | 16 MB | 序列 | Marlin |
+| `16mb_wifi_fluidnc` | 16 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `16mb_wifi_grblhal` | 16 MB | WiFi（TCP socket 連線至 CNC） | grblHAL |
+
+請參閱 [Installation](/esp3d-x/version_2x/installation/) 以建置並燒錄變體。
+
+## 硬體
+
+:::note
+下方的硬體說明取自此開發板的 [ESP3D-TFT 頁面](/esp3d-tft/version_1x/hardware/esp32-s3/sunton-43-4827/)。其中提到的硬體改裝與選項尚未全部在 ESP3D-X 上重新驗證。
+:::
+
+* 基於 ESP32-S3 + SDReader + PSRAM + 4.3' TFT（470x272），具電阻式或電容式觸控螢幕
+  * [Aliexpress](https://www.aliexpress.com/item/1005004788147691.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-4827s043c/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-4827s043c/back.jpg)
+
+## 功能
+* ESP32-S3 雙核心 Xtensa 32 位元 LX7 微處理器，最高 240 MHz，具 384KB ROM、512KB SRAM。2.4GHz WiFi 與藍牙 5
+* FLASH：16MB
+* PSRAM：8MB
+* Micro-SD 記憶卡插槽（SPI）
+* 4.3 吋 480x272 TFT 螢幕 - ILI9485（並列 RGB-565 介面）
+  * (https://lang-ship.com/blog/work/esp32-4827s043/)
+* 觸控面板選項：
+  * ESP32-4827S043R - 電阻式觸控面板 - XPT2046（SPI）- 尚未支援
+  * ESP32-4827S043C - 電容式觸控面板 - GT911（i2C - 0x5D 或 0x14）
+* 1 個 USB-C 轉序列埠 0（CH340C）
+* I2C / SPI / GPIO
+* 啟動與重置按鈕
+* 尺寸：181.0mm x 108.0mm
+* 接腳 P1（4 針）（UART）：Gnd、Rx、Tx、+5V
+* 接腳 P2（4 針）（SPI）：IO13、IO12、IO11、IO19
+* 接腳 P3（4 針）（USB/UART）：IO20、IO19、IO18、IO17
+* 接腳 P4（4 針）：IO18、IO17、+3.3v、Gnd
+
+## 引腳
+引腳 | 用途
+----|-----
+GPIO 0 | BOOT_BTN
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | NC
+GPIO 18 | CTP_INT*
+GPIO 19 | CTP_SDA
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* 需要硬體改裝
+
+### 硬體改裝（為 GT911 新增硬體中斷）
+注意：這僅適用於配備電容式觸控面板的螢幕（ESP32_4827S043C）
+
+預設情況下，此開發板並未將電容式觸控螢幕的 GT911 中斷接腳連接到任何 GPIO 引腳。這意味著程式必須使用輪詢而非硬體中斷，來判斷螢幕何時被觸控。這會導致 CPU 使用率過高，超過 80%。進行以下改裝後，CPU 使用率可顯著降低至平均 10% 以下（在靜態畫面上）。
+
+#### 步驟（請參考圖片）
+* 在 R17 上安裝 0 歐姆電阻或以焊錫跨接。這會將 GT911 的 INT 接腳連接到 GPIO18。
+* （若已安裝）移除（上拉）電阻 R5（GPIO18 至 3V3）。安裝此電阻時，GT911 的 INT 接腳不足以將 GPIO18 拉低。
+* （若已安裝）移除 U1（XPT2046）。電容式觸控面板不需要它，若留在開發板上可能與 GPIO18 衝突。
+
+注意：記得在 CMakeLists.txt 中啟用 HARDWARE_MOD_GT911_INT 選項

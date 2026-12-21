@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: ESP3D 2.1.X API 參考文件
+---
+
+## Web 處理常式 
+
+### / (GET)
+根路徑是預設的處理常式，所有檔案都由它提供。若未指定檔案，它會尋找 index.html 或 index.html.gz（壓縮檔）。
+若呼叫特定檔案，它會尋找 filename 與 filename.gz（壓縮檔）。
+若未指定檔案且不存在 index.html(.gz)，它會顯示內嵌頁面。
+另一種顯示內嵌頁面的方式是 /?forcefallback=yes。
+
+
+### /files (GET/POST)
+此處理常式會處理檔案系統（FS）的所有命令，包括上傳。   
+    可能的選項/參數如下：   
+- `quiet=yes` 可在您不想列出檔案、只想上傳檔案時使用    
+- `path=...` 定義檔案的路徑    
+- `action=...` 定義要執行的動作，可以是：  
+        - `delete`   
+            刪除由 `filename=...` 所定義的檔案，它也會使用 `path=...` 來組出完整路徑    
+        - `deletedir`  
+            刪除由 `filename=...` 所定義的目錄，它也會使用 `path=...` 來組出完整路徑    
+        - `createdir`
+             建立由 `filename=...` 所定義的目錄，它也會使用 `path=...` 來組出完整路徑  
+- `<filename>S=...` 提供名稱為 `<filename>` 的上傳檔案大小，必須在上傳檔案之前設定，僅限 POST    
+
+輸出為一個 JSON 物件：  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+此處理常式用於使用 M28/M29 通訊協定將檔案上傳至印表機 SD
+
+### /command (GET)
+此處理常式用於所有命令。參數為 `commandText=...`
+若為 `[ESPXXX]` 命令，則回應為 `[ESPXXX]` 的回應
+若不是 `[ESPXXX]` 命令，則回應為 `ESP3D says: command forwarded`，可以忽略
+
+### /login (GET/POST)
+此處理常式在啟用時管理驗證。
+    可能的選項/參數如下：  
+        - `DISCONNECT=YES`
+            它會清除目前的工作階段、移除驗證 cookie、將狀態設為 `disconnected`，並將回應碼設為 401
+        - `SUBMIT=YES`
+            登入時還需要 `PASSWORD=...` 與 `USER=...`，成功時回應為 200，失敗時為 401
+            若 client 已完成驗證，可使用 `NEWPASSWORD=...` 取代 `PASSWORD=...` 來變更其密碼，成功時會以 200 的代碼回應，否則若變更失敗或密碼格式無效，代碼為 500
+
+### /config (GET)
+此處理常式是文字模式下 [ESP420] 命令的捷徑，若要取得 json 格式的輸出請加上 `json=yes`
+
+### /updatefw (POST)
+此處理常式用於韌體的上傳與更新。
+
+### /description.xml (GET)
+此處理常式供 SSDP（若已啟用）使用，以呈現裝置資訊。   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### 繞過強制入口網站的處理常式
+為了避免被重新導向至 index.html（因而重新整理頁面），已加入一些常見的處理常式；它們全都指向 /。
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web Socket 
+**僅供 WebUI 使用，不供 bridge 資料使用**
+
+使用子通訊協定 `arduino` 以及 web 連接埠 +1（例如：80+1=>81）
+
+### <u>文字模式</u>
+
+保留
+WebUI / ESP 之間的訊息
+格式：`<label>:<message>`
+
+-   從 ESP 到 WebUI
+
+    -   `CURRENT_ID:<id>`
+        在 client 連線時傳送，它是上次使用的 ID，並成為作用中的 ID
+
+    -   `ACTIVE_ID:<id>`
+        廣播目前作用中的 ID，當新的 client 連線時，沒有這個 `<id>` 的 client 應該關閉，ESP WS Server 也會關閉所有已開啟的 WS 連線，包含這一個在內
+
+    -   `ERROR:<code>:<message>`
+        若在上傳時發生錯誤，它會通知 client 必須停止上傳，因為有時無法回覆 http，
+        或無法取消上傳，這是一種變通做法，因為目前的 webserver 沒有可取消進行中上傳的 API
+
+    -   `DHT: <value>C`
+        連接到 ESP 的 DHT 感測器，例如 DHT22
+
+
+### <u>二進位模式</u>
+
+保留
+
+-   從 ESP 到 WebUI
+    從 ESP 到 WebUI 的序列串流資料
+
+-   從 WEBUI 到 ESP  
+    [未使用]

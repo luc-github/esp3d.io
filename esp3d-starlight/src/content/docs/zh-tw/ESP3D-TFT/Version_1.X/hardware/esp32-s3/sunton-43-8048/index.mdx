@@ -1,0 +1,89 @@
+---
+title: " 4.3' ESP32-8048S043C"
+description: "ESP32-S3 4.3' (800x480) IPS TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-43-4827/
+  label: Sunton-43-4827
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-50-8048/
+  label: Sunton-50-8048
+---
+
+* 採用 ESP32-S3 + SD 卡讀取機 + PSRAM + 4.3 吋 IPS TFT（800x480），並附電容式觸控螢幕
+  * [Aliexpress](https://www.aliexpress.com/item/1005004788147691.html)   
+
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-43-8048/front.jpg)
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-43-8048/back.jpg)
+
+## 功能
+* ESP32-S3 雙核心 Xtensa 32 位元 LX7 微處理器，最高時脈 240 MHz，內建 384KB ROM 與 512KB SRAM。2.4GHz WiFi 與 Bluetooth 5
+* FLASH：16MB
+* PSRAM：8MB
+* Micro-SD 卡槽（SPI）
+* 4.3 吋 800x480 IPS TFT 螢幕 - ST7262（Parallel RGB-565 介面）
+  * (https://lang-ship.com/blog/work/esp32-4827s043/)
+* 電容式觸控面板 - GT911（i2C - 0x5D 或 0x14）
+* 1 個 USB-C 轉 Serial 0（CH340C）
+* I2C / SPI / GPIO
+* Boot 與重設按鈕
+* 尺寸：181.0mm x 108.0mm
+* 排針 P1（4 支腳）（UART）：Gnd、Rx、Tx、+5V
+* 排針 P2（4 支腳）（SPI）：IO13、IO12、IO11、IO19
+* 排針 P3（4 支腳）（USB/UART）：IO20、IO19、IO18、IO17
+* 排針 P4（4 支腳）：IO18、IO17、+3.3v、Gnd
+
+## 引腳
+引腳 | 用途
+----|-----
+GPIO 0 | BOOT_BTN
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | NC
+GPIO 18 | CTP_INT*
+GPIO 19 | CTP_SDA
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* 需要硬體修改
+
+### 硬體修改（為 GT911 新增硬體中斷）
+注意：這僅適用於配備電容式觸控面板的螢幕（ESP32_8048S043C）
+
+預設情況下，此電路板並未將電容式觸控螢幕的 GT911 中斷腳連接到任何 GPIO 腳位。這表示程式必須以輪詢（polling）而非硬體中斷來判斷螢幕何時被觸控，導致 CPU 使用率過高，超過 80%。進行以下的修改後，CPU 使用率可大幅降至平均 10% 以下（靜態畫面時）。
+
+#### 步驟（請參考圖片）
+* 在 R17 上焊上 0 歐姆電阻或焊錫跳線。這會將 GT911 的 INT 腳連接到 GPIO18。
+* （若有安裝）拆下（上拉）電阻 R5（GPIO18 至 3V3）。若裝有此電阻，GT911 的 INT 腳驅動能力不足以將 GPIO18 拉低。
+* （若有安裝）拆下 U1（XPT2046）。電容式觸控面板不需要它，若留在電路板上可能會與 GPIO18 衝突。
+
+注意：請記得在 CMakeLists.txt 中啟用 HARDWARE_MOD_GT911_INT 選項

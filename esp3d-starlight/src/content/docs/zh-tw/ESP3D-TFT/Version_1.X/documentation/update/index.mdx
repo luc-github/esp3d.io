@@ -1,0 +1,181 @@
+---
+title: "更新支援"
+description: "更新功能說明"
+weight: 7
+---
+
+您可以使用維護頁面、Web UI、SD 卡與 OTA 程序來更新 ESP3D-TFT。
+
+### 維護頁面
+您可以更新／管理 flash 檔案系統的內容，並更新韌體。
+
+如果 flash 檔案系統中沒有 index.html / index.html.gz，此頁面會自動提供。
+另一種存取方式是在瀏覽器中的 IP 位址後方加上參數 `?forcefallback=yes`。  
+![圖片](../../../../../ESP3D-TFT/Version_1.X/documentation/update/embedded.png)
+
+### Web UI
+
+您必須先啟用 webupdate 功能。
+
+您可以更新／管理 flash 檔案系統的內容，並更新韌體。  
+![圖片](../../../../../ESP3D-TFT/Version_1.X/documentation/update/webui-update.png)
+
+### SD 卡  
+您必須啟用 SD 卡，並在 `configuration.h` 中啟用 sd update 功能。
+
+#### 設定
+您可以在板子啟動時，使用位於 SD 卡根目錄、名稱為 `esp3dcnf.ini` 的 ini 檔案，更新所有 esp3d 設定。
+
+```ini
+```ini
+[network]
+#Hostname string of 32 chars max
+hostname = myesp
+
+#Radio mode BT, STA, AP, SETUP, OFF
+radio_mode = STA 
+
+#Station fallback mode BT, SETUP, OFF
+sta_fallback  = SETUP
+#Active when boot device or not  Yes / No
+Radio_enabled = Yes
+
+#STA SSID string of 32 chars max 
+STA_SSID = myssid
+
+#STA Password string of 64 chars max, minimum  0 or 8 chars 
+STA_Password = *******
+
+#STA IP Mode DHCP / STATIC
+STA_IP_mode = DHCP
+
+#STA static IP
+STA_IP = 192.168.0.2
+
+#STA static gateway
+STA_GW = 192.168.0.1
+
+#STA static mask
+STA_MSK = 255.255.255.0
+
+#STA static dns
+STA_DNS = 192.168.0.1
+
+#AP SSID string of 32 chars max 
+AP_SSID = myssid
+
+#AP Password string of 64 chars max, minimum  0 or 8 chars
+AP_Password = 12345678
+
+#AP static IP
+AP_IP = 192.168.0.1
+
+#AP channel 1~14
+AP_channel = 11
+
+[services] 
+#Active or not HTTP Yes / No
+HTTP_active = Yes
+
+#HTTP Port
+HTTP_Port = 80
+
+#Active or not Telnet Yes / No
+TELNET_active = Yes
+
+#Telnet Port
+TELNET_Port = 23
+
+#Active or not WebSocket Yes / No
+WebSocket_active = Yes
+
+#WebSocket Port
+WebSocket_Port = 8282
+
+#Active or not WebDav Yes / No
+WebDav_active = Yes
+
+#WebSocket Port
+WebDav_Port = 8282
+
+#Active or not FTP Yes / No
+FTP_active = Yes
+
+#FTP control Port
+FTP_Control_Port = 21
+
+#FTP active Port
+FTP_Active_Port = 20
+
+#FTP passive Port
+FTP_Passive_Port = 55600
+
+#Auto notification
+AUTONOTIFICATION = Yes
+
+#Notification type None / PushOver / Email / Telegram /IFTTT
+NOTIF_TYPE = None 
+
+#Notification token 1 string of 64 chars max
+NOTIF_TOKEN1 = 
+
+#Notification token 2 string of 64 chars max
+NOTIF_TOKEN2 = 
+
+#Notification settings string of 127 chars max
+NOTIF_TOKEN_Settings= 
+
+#SD card Speed factor 1 2 4 6 8 16 32
+SD_SPEED = 4
+
+#Check update from SD Yes / No
+CHECK_FOR_UPDATE = Yes
+
+#Enable Buzzer Yes / No
+Active_buzzer = yes
+
+#Active Internet time Yes / No
+Active_Internet_time = yes
+
+#Time servers string of 127 chars max
+Time_server1 = 1.pool.ntp.org
+Time_server2 = 2.pool.ntp.org
+Time_server3 = 3.pool.ntp.org
+
+#time zone +/-HH:mm
+Time_zone = +08:00
+
+#Authentication passwords string of 20 chars max
+ADMIN_PASSWORD = xxxxxxx
+USER_PASSWORD = xxxxxxx
+#session time out in min
+Sesion_timeout = 3
+
+[system]
+#Target Firmware: Marlin / Repetier  / Smoothieware / GRBL / grblHAL / HP_GL
+TargetFW=Marlin
+
+#Output: SERIAL / USB
+output=SERIAL
+
+#Baud Rate
+Baud_rate = 115200
+
+#Baud Rate
+USB_Serial_Baud_rate = 115200
+```
+```
+
+更新完成後，檔案中設定的所有密碼都會被取代為 `********`。
+
+ 
+
+#### 韌體
+您可以在板子啟動時，使用位於 SD 卡根目錄的韌體二進位映像檔 `esp3dfw.bin`，更新 esp3d 韌體。
+如果更新成功，檔案會被重新命名為 `esp3dfw.ok`；如果 `esp3dfw.ok` 已存在，則會先以某個索引值重新命名。
+如果更新失敗，檔案會被重新命名為 `esp3dfw.bad`，以避免每次開機都嘗試更新。
+
+#### Flash 檔案系統
+您可以在板子啟動時，使用位於 SD 卡根目錄的檔案系統二進位映像檔 `esp3dfs.bin`，更新 esp3d 的 flash 檔案系統。
+如果更新成功，檔案會被重新命名為 `esp3dfs.ok`；如果 `esp3dfs.ok` 已存在，則會先以某個索引值重新命名。
+如果更新失敗，檔案會被重新命名為 `esp3dfs.bad`，以避免每次開機都嘗試更新。

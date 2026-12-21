@@ -1,0 +1,71 @@
+---
+title: "[ESP170]"
+description: "取得／設定攝影機指令／數值"
+---
+
+取得／設定攝影機指令數值／以 JSON／純文字列出所有數值
+
+## 輸入
+`[ESP170]<label=value> <json=no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+ * label
+    * 若 label 為空，則會顯示目前數值
+    * 若 label 不為空，則會設定該數值
+
+    label 可以是：light/framesize/quality/contrast/brightness/saturation/gainceiling/colorbar/awb/agc/aec/hmirror/vflip/awb_gain/agc_gain/aec_value/aec2/cw/bpc/wpc/raw_gma/lenc/special_effect/wb_mode/ae_level    
+    value 依 label 而定   
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"170",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `170`
+* `status` 指令狀態，應為 `ok`
+| `data` 回應內容，這裡為 `ok`
+
+# Framesize
+Framesize 可以是：
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>數值</td><td>說明</td><td>解析度</td></tr>
+</tbody>
+</table>
+</div>
+| 0 | FRAMESIZE_96X96|     96x96
+    | 1 | FRAMESIZE_QQVGA|     160x120
+    | 2 | FRAMESIZE_QCIF|      176x144
+    | 3 | FRAMESIZE_HQVGA|     240x176
+    | 4 | FRAMESIZE_240X240|   240x240
+    | 5 | FRAMESIZE_QVGA|      320x240
+    | 6 | FRAMESIZE_CIF|       400x296
+    | 7 | FRAMESIZE_HVGA|      480x320
+    | 8 |FRAMESIZE_VGA|       640x480
+    | 9 | FRAMESIZE_SVGA|      800x600
+    | 10 | FRAMESIZE_XGA|       1024x768
+    | 11 | FRAMESIZE_HD|        1280x720
+    | 12 | FRAMESIZE_SXGA|      1280x1024
+    | 13 | FRAMESIZE_UXGA|      1600x1200
+    | 14 | FRAMESIZE_FHD|       1920x1080
+    | 15 | FRAMESIZE_P_HD|       720x1280
+    | 16 | FRAMESIZE_P_3MP|      864x1536
+    | 17 | FRAMESIZE_QXGA|      2048x1536
+    | 18 | FRAMESIZE_QHD|       2560x1440
+    | 19 | FRAMESIZE_WQXGA|     2560x1600
+    | 20 | FRAMESIZE_P_FHD|     1080x1920
+    | 21 | FRAMESIZE_QSXGA|     2560x1920

@@ -1,0 +1,125 @@
+---
+title: "[ESP800]"
+description: "取得 ESP3D 韌體功能"
+---
+
+取得韌體功能
+並可使用 PC 時間設定時間並設定 setup 狀態
+
+## 輸入
+
+`[ESP800](time=YYYY-MM-DDTHH:mm:ss) (version=3.0.0-a11) (setup=0/1) json=(no) pwd=(admin password)`
+
+    * json=yes
+    輸出格式
+    * time=
+    使用 ISO 8601 格式設定 ESP3D 時間：`YYYY`-`MM`-`DD`T`HH`:`minutes`:`seconds`
+    * tz=+08:00（選填）
+    使用 ISO 8601 格式設定 ESP3D 時區：`+`/`-` `HH`-`minutes`
+    * version
+    webUI 版本
+    * setup flag
+    啟用 / 停用 setup 旗標
+
+## 輸出
+
+-   以 json 格式
+
+```json
+{
+   "cmd":"800",
+   "status":"ok",
+   "data":{
+           "FWVersion":"bugfix-2.0.x-3.0.0.a200",
+           "FWTarget":"marlin",
+           "FWTargetID":"30",
+           "Setup":"Enabled",
+           "SDConnection":"shared",
+           "SerialProtocol":"Socket",
+           "Authentication":"Disabled",
+           "WebCommunication":"Synchronous",
+           "WebSocketIP":"192.168.2.117",
+           "WebSocketPort":"81",
+           "Hostname":"esp3d",
+           "WiFiMode":"STA",
+           "WebUpdate":"Enabled",
+           "FlashFileSystem":"LittleFS",
+           "HostPath":"www",
+           "Time":"none"
+           }
+}
+```
+
+* cmd
+要求命令的 ID，應為 `800`
+
+* status
+命令狀態，應為 `ok`
+
+* data
+回應內容：
+    * FWVersion
+    ESP3D 韌體或目標韌體（Marlin with ESP3DLib / grblHal）的版本
+    * FWTarget
+    目標韌體的名稱
+    * FWTargetID
+    目標韌體的數字 ID，因為相同名稱可能有多個 ID
+    * Setup
+    根據 EEPROM/Preferences 中的旗標，應為 `Enabled` 或 `Disabled`，這讓 webUI 可以（或不要）自動啟動精靈
+
+    * SDConnection
+    這是 SD 功能，SD 可以是
+        * shared
+        ESP 與主機板或韌體共用 SD 卡讀卡機的存取權（Marlin with ESP3Dlib、ESP3D 使用硬體 SD 共用方案）
+        * direct
+        ESP 可直接存取 SD 卡讀卡機（例如：ESP3D、grblHal）
+        * none
+        ESP 無法直接存取 SD 卡讀卡機（例如：ESP3D 僅有序列連線）
+    * SerialProtocol
+    定義 ESP3D 韌體如何與主韌體溝通
+      * Socket
+        ESP 與主韌體使用相同的韌體（例如：Marlin with ESP3DLib、grblHal）
+      * Raw
+        傳統序列連線
+      * MKS
+        使用 MKS 協定的序列連線
+    * Authentication
+    可以是 `Enabled` 或 `Disabled`
+    * WebCommunication
+      目前只有 `Synchronous`，因為 `Asychronous` 已被暫緩
+    * WebSocketIP
+    websocket 終端機的 IP 位址 `192.168.2.117`
+    * WebSocketPort
+    web socket 終端機的連接埠 `81`
+    * Hostname
+      ESP3D 或主機板的主機名稱 `esp3d`
+    * WiFiMode
+    目前使用的 WiFi 模式可以是 `AP` 或 `STA`
+    * WebUpdate
+    告知 webUI 此功能是否可用，可以是 `Enabled` 或 `Disabled`
+    * FlashFileSystem（目前為 `FileSystem`，即將更新）
+    ESP 開發板使用的檔案系統可以是 `LittleFS`、`SPIFFS`、`Fat`、`none`
+    * HostPath
+    儲存 preferences.json 與 index.html.gz 且可更新的路徑（例如：`www`）
+    * Time
+    時間支援類型
+        * `none`
+        不支援時間
+        * `Auto`
+        開發板使用網際網路同步時間且成功
+        * `Failed to set`
+        開發板使用網際網路同步時間但失敗
+        * `Manual`
+        開發板使用 ESP800 的時間設定時間且成功
+        * `Not set`
+        開發板使用 ESP800 的時間設定時間，但命令未送出（時間可能已由先前的命令設定）
+    * CameraID
+    若 ESP 有攝影機，則包含攝影機 ID
+    * CameraName
+    若 ESP 有攝影機，則包含攝影機名稱
+    * Axisletters
+    目前僅用於 grbHAL
+    可以是：
+      - XYZABC
+      - XYZUVZ（即將支援）
+      - XYZABCUVZ（即將支援）

@@ -1,0 +1,40 @@
+---
+title: "[ESP200]"
+description: "取得／設定 SD 狀態"
+---
+
+取得／設定 SD 狀態
+
+## 輸入
+`[ESP200] json=(YES/NO) (RELEASESD) (REFRESH) pwd=(user/admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+  * RELEASESD
+      * 若有 RELEASESD，則會釋放 SD 卡
+
+  * REFRESH
+      * 若有 REFRESH，則會重新整理 SD 卡
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"200",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+狀態可以是：`Busy`、`"Not available`、`ok`、`No SD card`
+
+* `cmd` 所要求命令的 Id，應為 `200`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`

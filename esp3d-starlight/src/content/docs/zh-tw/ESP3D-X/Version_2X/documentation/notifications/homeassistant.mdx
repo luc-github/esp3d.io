@@ -1,0 +1,33 @@
+---
+title: "Home Assistant"
+---
+
+# Home Assistant
+
+從 ESP3D-X 呼叫 [Home Assistant](https://www.home-assistant.io/) 的 REST API 服務，例如在任務結束時切換燈光或執行自動化。
+
+## 設定
+
+1. 在 Home Assistant 中建立一個**長期存取權杖**（你的個人檔案 → 安全性）。
+2. 設定通知類型、權杖與 Home Assistant 網址（`server:port`，區域網路內使用一般 HTTP）：
+
+`[ESP610]type=HOMEASSISTANT T1=<long-lived token> TS=192.168.1.10:8123`
+
+| 參數 | 意義 |
+|---|---|
+| `T1` | 長期存取權杖（以 `Authorization: Bearer <token>` 傳送） |
+| `T2` | 未使用 |
+| `TS` | Home Assistant 的 `server:port` |
+
+## 訊息格式
+
+訊息格式為 `<api path>#<json body>`：ESP3D-X 會傳送 `POST http://<server>:<port><api path>` 並附上 JSON 主體。範例：
+
+`[ESP600]/api/services/light/turn_on#{"entity_id":"light.workshop"}`
+
+不含 `#` 的訊息會被拒絕。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前版本文件</h4>
+  <p>ESP3D-X 仍在積極開發中，細節可能有所變更。</p>
+</aside>

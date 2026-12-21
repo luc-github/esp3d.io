@@ -1,0 +1,57 @@
+---
+title: "常見問題"
+description: "常見問題集與其解答"
+weight: 9
+---
+
+* [讓開機時保持靜默](#讓開機時保持靜默)
+<hr/> 
+
+### 讓開機時保持靜默
+
+ESP 板子在啟動時，開機程式（bootloader）會產生一份顯示在序列埠上的報告，這份報告可能會干擾與已連接板子的通訊。
+內容會依板子而有所不同，但大致如下：
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+因此讓它保持靜默是必要的。
+
+#### 在 ESP32 上
+若在啟動時將 GPIO15 連接到 GND，就不會顯示開機程式報告。
+
+#### 在 ESP32-S3 上
+在 ESP32-S3 上，開機程式報告預設一律會顯示，此行為只能變更一次，針對 GPIO46 引腳，
+在 sdkconfig 檔案中變更為：
+```
+#
+# Boot ROM Behavior
+#
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```   
+變成   
+```
+#
+# Boot ROM Behavior
+#
+# CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH=y
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```
+
+接著將板子重新燒錄，之後你可以在 SDK 設定檔中把這個變更改回來，因為它已經不會再被採納，此變更只允許一次。
+在 [Panlee](/esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/) 與 [HMI S3](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) 上，觸發開機程式報告的引腳是 GPIO 46，且開機時為低電位。

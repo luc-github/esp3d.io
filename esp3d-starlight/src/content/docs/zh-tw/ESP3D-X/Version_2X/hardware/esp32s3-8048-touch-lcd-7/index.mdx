@@ -1,0 +1,102 @@
+---
+title: "7.0' Waveshare ESP32-S3-Touch-LCD-7 V1.1"
+description: "ESP32-S3 7' (800×480) TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/esp32s3_8048_touch_lcd_7`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_8048_touch_lcd_7) |
+| CMake 選項 | `ESP32S3_8048_TOUCH_LCD_7` |
+| 狀態 | ✅ 已支援 |
+| 出廠程式 | ✅ 已移植出廠救援程式（`factory_<N>mb` 版本） |
+| 輸入 | 僅觸控：手持控制器按鍵、編碼器與開關皆在螢幕上模擬 |
+
+### 建置版本
+
+| 版本 | 燒錄 | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | 序列 | FluidNC |
+| `8mb_serial_grbl` | 8 MB | 序列 | grbl |
+| `8mb_serial_marlin` | 8 MB | 序列 | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi（TCP socket 連線至 CNC） | grblHAL |
+
+請參閱[安裝](/esp3d-x/version_2x/installation/)以建置並燒錄版本。
+
+## 硬體
+
+:::note
+以下的硬體說明取自此開發板的 [ESP3D-TFT 頁面](/esp3d-tft/version_1x/hardware/esp32-s3/waveshare-70-8048/)。該處提到的硬體改裝與選項，尚未全部以 ESP3D-X 重新驗證。
+:::
+
+* 採用 ESP32-S3 + SDReader + PSRAM + 7' TFT（800x480）電容式觸控螢幕
+  * [Wavesshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-7)   
+  * [Aliexpress](https://www.aliexpress.com/item/1005007096249725.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/front.png)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/back.png)
+
+## 功能
+* ESP32-S3 雙核心 Xtensa 32 位元 LX7 微處理器，最高 240 MHz，具 384KB ROM、512KB SRAM。2.4GHz WiFi 與藍牙 5
+* FLASH：8MB
+* PSRAM：8MB（OPI）
+* Micro-SD 卡槽（SPI）
+* 7 吋 800x480 TFT 螢幕 - EK9716（Parallel RGB-565 介面）
+* 電容式觸控面板 - GT911（I2C - 0x5D 或 0x14）
+* IO 延伸器：CH422G（I2C - 0x24）
+* 1 個 USB-C 轉序列埠 0（CH343P）
+* 1 個 USB-C OTG
+* I2C / SPI / GPIO
+* 啟動與重置按鈕
+* UART1/2 切換 
+* 尺寸：192.96mm x 110.76mm
+* 排針 P1（4 針）（UART2）：Gnd、Rx、Tx、+3.3V
+* 排針 P2（3 針）（Sensor AD）：3.3v、Gnd、AD
+* 排針 P3（2 針）（CAN）：L、H\
+* 排針 P4（4 針）（I2C）：VCC、Gnd、SDA、SCL
+* 排針 P5（2 針）（RS-485）：A、B
+* 排針 P6（2 針）（Battery）：A、B
+
+## 引腳
+引腳 | 用途
+----|-----
+GPIO 0 | G1 / D6
+GPIO 1 | R0 / D9
+GPIO 2 | R1 / D10
+GPIO 3 | VSYNC
+GPIO 4 | TP_IRQ
+GPIO 5 | DE
+GPIO 6 | AD
+GPIO 7 | PCLK
+GPIO 8 | TP_SDA
+GPIO 9 | TP_SCL
+GPIO 10 | B4 / D4
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | B0 / D0
+GPIO 15 | RS485_TX
+GPIO 16 | RS485_RX
+GPIO 17 | B3 / D3
+GPIO 18 | B2 / D2
+GPIO 19 | USB_DN/CANRX
+GPIO 20 | USB_DP/CANTX
+GPIO 21 | G5 / D10
+GPIO 38 | B1 / D1
+GPIO 39 | G0 / D5
+GPIO 40 | R4 / D15
+GPIO 41 | R3 / D14
+GPIO 42 | R2 / D13
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | G2 / D7
+GPIO 46 | HSYNC
+GPIO 47 | G4 / D9
+GPIO 48 | G3 / D8
+EXI01   | TP_RST
+EXI02   | DISP
+EXI03   | LCD_RST
+EXI04   | SD_CS
+EXI05   | USB (Low) / CAN (High)

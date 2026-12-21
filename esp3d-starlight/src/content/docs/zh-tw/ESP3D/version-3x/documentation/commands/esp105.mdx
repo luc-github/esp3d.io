@@ -1,0 +1,35 @@
+---
+title : "[ESP105]"
+description : "設定 / 顯示存取點 SSID"
+---
+設定 / 顯示存取點 SSID
+
+## 輸入
+`[ESP105](SSID) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* SSID
+  * 若 SSID 為空，則會顯示目前的 SSID
+  * 若 SSID 不為空，則會設定 SSID
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"105",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `105`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 SSID

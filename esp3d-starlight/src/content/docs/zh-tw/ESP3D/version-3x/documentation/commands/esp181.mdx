@@ -1,0 +1,44 @@
+---
+title : "[ESP181]"
+description : "取得／設定 Ftp 連接埠"
+---
+取得／設定 Ftp 連接埠
+
+## 輸入
+`[ESP181]ctrl=<port> active=<port> passive=<port> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* ctrl
+  * 若 ctrl 為空，則會顯示目前的 ctrl 連接埠
+  * 若 ctrl 不為空，則會設定 ctrl 連接埠
+
+* active
+  * 若 active 為空，則會顯示目前的 active 連接埠
+  * 若 active 不為空，則會設定 active 連接埠
+
+* passive
+  * 若 passive 為空，則會顯示目前的 passive 連接埠
+  * 若 passive 不為空，則會設定 passive 連接埠
+
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

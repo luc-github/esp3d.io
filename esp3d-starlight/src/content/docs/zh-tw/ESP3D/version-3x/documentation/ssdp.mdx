@@ -1,0 +1,100 @@
+---
+description : "SSDP 探索"
+title : "SSDP"
+weight : 9
+---
+
+## 關於 SSDP
+
+SSDP（Simple Service Discovery Protocol）是 UPnP 的探索通訊協定。Windows 开箱即用即支援：開發板會顯示在檔案總管的 `Network` 區段中，雙擊即可開啟網頁介面。
+
+它需要在 `configuration.h` 中設定 `SSDP_FEATURE`、`MDNS_FEATURE` 與 `HTTP_FEATURE`。
+SSDP 僅在用戶端模式（WiFi 用戶端或乙太網路）且 HTTP 伺服器正在執行時才會啟動，在存取點模式下不會啟動。
+
+若要從電腦尋找您的開發板，請參閱 [SSDP 探索](/tools/discovery/ssdp/)。
+
+其狀態會由 [[ESP420]](../commands/esp420/) 以 `SSDP`（僅限 ESP32）回報，並附上所使用的 IP 位址；mDNS 則以 `ssdp` TXT 記錄回報，請參閱 [mDNS](../mdns/)。
+
+## 裝置描述
+
+開發板會以 `upnp:rootdevice` 回應 SSDP 搜尋要求，而裝置描述可在 `http://(board ip)/description.xml` 取得。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>欄位</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>顯示名稱</td>
+      <td>hostname</td>
+    </tr>
+    <tr>
+      <td>序號</td>
+      <td>chip id</td>
+    </tr>
+    <tr>
+      <td>展示 URL</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>型號名稱</td>
+      <td>`ESP_MODEL_NAME`</td>
+    </tr>
+    <tr>
+      <td>型號編號</td>
+      <td>`ESP_MODEL_NUMBER`</td>
+    </tr>
+    <tr>
+      <td>型號 URL</td>
+      <td>`ESP_MODEL_URL`</td>
+    </tr>
+    <tr>
+      <td>型號說明</td>
+      <td>`ESP_MODEL_DESCRIPTION`（選填，Windows 未使用）</td>
+    </tr>
+    <tr>
+      <td>製造商</td>
+      <td>`ESP_MANUFACTURER_NAME`</td>
+    </tr>
+    <tr>
+      <td>製造商 URL</td>
+      <td>`ESP_MANUFACTURER_URL`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 自訂
+
+型號與製造商欄位可在 `configuration.h` 中修改：
+
+```cpp
+/* Model name
+ * Modele name of device
+ */
+#define ESP_MODEL_NAME "ESP Board"
+
+/* Model number
+ * Modele number of device
+ */
+#define ESP_MODEL_NUMBER "ESP3D 3.0"
+
+/* Model url
+ * Modele url of device
+ */
+#define ESP_MODEL_URL "https://www.espressif.com/en/products/devkits"
+
+/* Manufacturer name
+ * Manufacturer name of device
+ */
+#define ESP_MANUFACTURER_NAME "Espressif Systems"
+
+/* Manufacturer url
+ * Manufacturer url of device
+ */
+#define ESP_MANUFACTURER_URL "https://www.espressif.com"
+```

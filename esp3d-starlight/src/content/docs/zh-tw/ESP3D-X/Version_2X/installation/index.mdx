@@ -1,0 +1,158 @@
+---
+title: "安裝"
+---
+
+安裝 ESP3D-X 有三種方式，從最簡單到最技術性：
+
+| 方式 | 適用對象 | 所需工具 | 開發板 |
+|---|---|---|---|
+| [網頁安裝程式](#網頁安裝程式) | 一般使用者 | 支援 Chromium 的瀏覽器（Chrome、Edge） | PiBot CNC Pendant V1 |
+| [使用 `flash_mgr.py` 燒錄](#使用-flash_mgrpy-燒錄) | 已有預編譯二進位檔的使用者 | Python 3.8+ 與 `esptool` | 所有開發板 |
+| [從原始碼建置](#從原始碼建置) | 開發者、沒有已發布二進位檔的開發板 | ESP-IDF 5.4.3 + Python | 所有開發板 |
+
+支援的開發板及其變體清單請參見[硬體](/esp3d-x/version_2x/hardware/)。
+
+## 網頁安裝程式
+
+網頁安裝程式透過 USB 直接從瀏覽器燒錄完整的韌體（bootloader、分割區表、韌體、UI 資源與 factory app），無需安裝任何東西。
+
+1. 使用 USB 資料線將開發板連接到電腦。
+2. 在 Chrome 或 Edge 中開啟 [webinstaller.esp3d.io](https://webinstaller.esp3d.io)（Firefox 或 Safari 不支援 Web Serial）。
+3. 選擇符合您的開發板、CNC 韌體、燒錄容量與連線方式（Serial、WiFi、Bluetooth Serial、Bluetooth BLE）的卡片。
+4. 按一下 **Connect**，選擇開發板的序列埠，然後按一下 **Install**。
+
+每張卡片也都有一個下載連結，可下載 zip 檔案，其中包含 `esp3dfw.bin`（用於 [SD 卡更新](/esp3d-x/version_2x/documentation/update/)）、`firmware_*.elf` 符號（用於解讀當機報告）以及 `ui_resources_kit/` 資料夾（用於[自訂](/esp3d-x/version_2x/documentation/customization/)圖示與字型）。
+
+:::note
+網頁安裝程式目前只發布 PiBot CNC Pendant V1 的變體。其他開發板請從原始碼建置韌體。
+:::
+
+## 使用 `flash_mgr.py` 燒錄
+
+`tools/flash_scripts/flash_mgr.py` 使用 `esptool`，以單一指令燒錄完整的變體（bootloader + 分割區表 + OTA 資料 + 韌體 + UI 資源 + factory app）。它會從變體的分割區表讀取實際的燒錄位址偏移，並為晶片選擇正確的 bootloader 偏移（ESP32 為 `0x1000`，ESP32-S3 / C3 為 `0x0`）。
+
+它會處理 `installer/` 中的變體資料夾，這些資料夾由 [`build_mgr.py`](#從原始碼建置) 產生：每個變體一個資料夾，名稱為 `<BOARD>_<N>MB_<connection>_<firmware>`（例如 `ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc`）。
+
+### 互動模式
+
+```bash
+python tools/flash_scripts/flash_mgr.py
+```
+
+腳本依序詢問：
+
+1. **變體**（取自 `installer/` 中找到的資料夾），
+2. **序列埠**（會列出偵測到的連接埠），
+3. **鮑率**（預設為 921600；若燒錄失敗，請改用較低的值，例如 460800），
+4. 是否先**抹除整個快閃記憶體**（建議在首次安裝或變更開發板配置時執行）。
+
+除了第一個提示外，每個提示都有 `B) Back` 選項（在是/否提示中請輸入 `b`）。最後一律會顯示所有選擇的摘要：**Enter** 開始、數字可變換該項選擇、`B` 返回、`Q` 結束。摘要確認後，這些選擇會儲存為下次執行的預設值。
+
+### 命令列
+
+```bash
+# List the variants available in installer/
+python tools/flash_scripts/flash_mgr.py --list
+
+# Flash a variant (port is required)
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5 --baud 460800
+
+# Erase the whole flash before writing
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5 --erase-flash
+
+# Use a variant folder outside installer/
+python tools/flash_scripts/flash_mgr.py --variant-dir path/to/ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5
+```
+
+在 Linux / macOS 上，連接埠看起來像 `/dev/ttyUSB0` 或 `/dev/ttyACM0`。
+
+當已設定 `IDF_PATH` 時，`esptool` 取自 `$IDF_PATH/components/esptool_py/esptool/esptool.py`，否則使用 `python -m esptool`（`pip install esptool`）。
+
+:::tip
+若開發板沒有自動進入下載模式，請按住 **BOOT**，按下並放開 **RESET**，然後在開始燒錄前放開 **BOOT**。
+:::
+
+## 從原始碼建置
+
+### 先決條件
+
+- [ESP-IDF 5.4.3](https://docs.espressif.com/projects/esp-idf/en/v5.4.3/esp32/get-started/index.html)，已安裝並在您用於建置的終端機中完成環境匯出
+- Python 3.8+
+- Git
+
+:::caution[Windows]
+請從 **ESP-IDF PowerShell** 建置（或在已執行 `export.ps1` 的 PowerShell 中）。`idf.py` 在 Git Bash / MSYS 下無法作用。
+:::
+
+### 複製儲存庫
+
+```bash
+git clone https://github.com/luc-github/ESP3D-X.git
+cd ESP3D-X
+```
+
+### 使用 `build_mgr.py` 建置
+
+`tools/build_scripts/build_mgr.py` 可建置任何開發板與變體。變體會自動從各開發板的 `boards/<board>/build_scripts/variants.py` 偵測取得。
+
+#### 互動模式
+
+```bash
+python tools/build_scripts/build_mgr.py
+```
+
+腳本依序詢問：
+
+1. **動作**：Build、Clean 或 Check，
+2. **開發板**（或 *All boards*），
+3. 該開發板的**變體**（或 *All variants*）；選擇 *All boards* 時會跳過，
+4. **Dev mode**（保持開發工具啟用）：僅限 Build，
+5. **Clean before build**（不使用快取）：僅限 Build，
+6. **Stop on first error**。
+
+操作方式與 `flash_mgr.py` 相同：`B) Back`，然後是摘要，在摘要中 **Enter** 開始、數字可變換某項選擇、`Q` 結束。最後的選擇會成為下次執行的預設值。
+
+#### 命令列
+
+```bash
+# List all boards and variants
+python tools/build_scripts/build_mgr.py --list
+
+# Build
+python tools/build_scripts/build_mgr.py --build_all
+python tools/build_scripts/build_mgr.py --build_board pibot_pendant_v1_0
+python tools/build_scripts/build_mgr.py --build_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+
+# Build without cache (clean the selected variants first)
+python tools/build_scripts/build_mgr.py --build_board pibot_pendant_v1_0 --clean_first
+
+# Clean only (removes build + installer folders, does not rebuild)
+python tools/build_scripts/build_mgr.py --clean_all
+python tools/build_scripts/build_mgr.py --clean_board pibot_pendant_v1_0
+python tools/build_scripts/build_mgr.py --clean_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+```
+
+#### 輸出
+
+- 主韌體：`installer/<VARIANT>/`（所有燒錄檔案、燒錄對照表 JSON、用於 SD 卡更新的 `esp3dfw.bin`、`firmware_*.elf` 符號以及 `ui_resources_kit/`）。
+- factory app：`boards/<board>/Factory/installer/`。
+
+在有 factory app 的開發板上，factory 變體（`factory_<N>mb`）會先於主變體建置，因為主變體資料夾會放入 factory 二進位檔（bootloader、分割區表、factory app）。當您只建置單一主變體而缺少 factory 二進位檔時，系統會先自動建置對應的 factory 變體。
+
+啟用記錄的建置會在其資料夾名稱後加上 `_LOG_<LEVEL>`，因此不會覆寫未啟用記錄時所建置的同一個變體。
+
+接著使用 [`flash_mgr.py`](#使用-flash_mgrpy-燒錄) 燒錄結果。
+
+建置選項請參見[編譯](/esp3d-x/version_2x/documentation/compilation/)，新增開發板或變體請參見[移植](/esp3d-x/version_2x/documentation/porting/)。
+
+## 首次啟動
+
+首次啟動時，手持控制器會建立 WiFi 存取點（若已啟用 WiFi），或等待 Bluetooth/Serial 連線。請使用[使用者指南](/esp3d-x/version_2x/user-guide/)了解如何操作介面並設定您機器的連線方式。
+
+## 設定
+
+手持控制器可透過以下方式設定：
+- 螢幕上的設定選單
+- SD 卡上的 `esp3dcnf.ini` 檔案
+- 內建 WebUI（啟用 WiFi 時）

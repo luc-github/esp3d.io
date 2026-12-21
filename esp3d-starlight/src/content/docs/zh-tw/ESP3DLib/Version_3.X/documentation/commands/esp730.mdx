@@ -1,0 +1,41 @@
+---
+title: "[ESP730]"
+description: "在 ESP 檔案系統上執行一些動作：rmdir / remove / mkdir / exists / create"
+---
+
+在 ESP 檔案系統上執行一些動作：rmdir / remove / mkdir / exists / create
+
+## 輸入
+`[ESP730](action)=(path) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* action
+  * 若 action 不為空，則會設定要執行的動作
+    目前只支援以下這些動作：
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+   
+
+* path
+   要處理的路徑，必須是 /FS 上有效的檔案或目錄
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"730",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `730`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，動作完成時為 `ok`

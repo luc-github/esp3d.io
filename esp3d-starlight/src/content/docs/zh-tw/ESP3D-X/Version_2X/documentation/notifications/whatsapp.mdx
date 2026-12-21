@@ -1,0 +1,37 @@
+---
+title : "WhatsApp 通知"
+---
+[What's App](https://www.whatsapp.com/) 是一項免費服務
+
+假設您已經擁有 WhatsApp 帳號，並且已在手機／電腦上安裝好 WhatsApp：
+若要使用自動通知，您需要使用一個名為 [callmebot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) 的機器人，別擔心，不需要註冊，只要取得一組 API Key 即可。
+
+
+1 - 將電話號碼 `+34 644 95 42 75` 加入您的手機通訊錄。（名稱隨您高興，我個人命名為 callmebot）
+
+2 - 使用您的 WhatsApp，傳送訊息 `I allow callmebot to send me messages` 給剛建立的聯絡人。 
+
+3 - 等待收到機器人傳來的訊息 `API Activated for your phone number. Your APIKEY is 123123`。
+
+<aside class="info-panel">
+  <p><strong>資訊：</strong></p>
+
+    如果 2 分鐘內沒有收到 ApiKey，請於 24 小時後再試一次。  
+</aside>
+
+4 - API Key 建立之後，您需要將它複製起來  
+
+
+5 - 在 ESP3D 中，將含國碼的電話號碼儲存為 token 1，將產生的 api key 儲存為 token 2，並將 WhatsAPP 設為通知供應商    
+`[ESP610]type=WhatsApp T1=336XXXXXXXXX T2=XXXXXXXX`
+
+<aside class="info-panel">
+  <p><strong>資訊：</strong></p>
+
+    請不要在電話號碼上加國際冠碼，只需加上您的國碼即可。  
+</aside>
+
+6 - 輸入 `[ESP610]` 進行驗證（T1/T2 不會顯示）   
+
+7 - 嘗試傳送訊息：   
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

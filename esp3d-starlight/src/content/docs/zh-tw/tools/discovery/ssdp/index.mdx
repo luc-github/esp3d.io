@@ -1,0 +1,45 @@
+---
+title: SSDP 探索
+description: 使用 SSDP（Simple Service Discovery Protocol）尋找您的 ESP3D 裝置
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Icon } from 'astro-icon/components';
+
+SSDP（Simple Service Discovery Protocol）是一種基於 UPnP 的通訊協定，可讓裝置在區域網路上廣播自身。ESP3D 會廣播 SSDP 回應，因此您無需任何先前設定即可找到其 IP 位址。
+
+---
+
+## 依作業系統
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    原生支援 — 開啟 **檔案總管 → 網路**，即可在 *其他裝置* 下看到您的 ESP3D 裝置。
+
+    按一下該裝置即可直接開啟其網頁介面。
+
+    ![Windows 上的 SSDP](/img/discovery/ssdp-win.png)
+  </Card>
+  <Card title="Linux" icon="linux">
+    安裝 `gupnp-tools` 並執行 `gssdp-discover`：
+
+    ```bash
+    sudo apt install gupnp-tools
+    gssdp-discover -i <interface> --timeout=3
+    ```
+  </Card>
+  <Card title="macOS" icon="apple">
+    沒有原生的 UPnP/SSDP 瀏覽器。請使用 Mac App Store 中的第三方工具，例如 **Network Radar** 或 **LanScan**。
+  </Card>
+  <Card title="">
+    <span class="card-platform-header"><span class="card-platform-icon"><Icon name="simple-icons:android" /></span><span class="card-platform-title">Android</span></span>
+
+    使用 **[SSDP/UPnP Scanner](https://play.google.com/store/apps/details?id=com.vgc.ssdpscan)** — 免費應用程式，會列出您網路上的所有 UPnP 裝置，並顯示其 IP 位址與直接連結。
+
+    ![Android 上的 SSDP](/img/discovery/ssdp-android.jpg)
+  </Card>
+</CardGrid>
+
+<Aside type="note">
+  必須在 ESP3D 設定中啟用 SSDP。如果裝置沒有出現，請檢查您的韌體設定。
+</Aside>

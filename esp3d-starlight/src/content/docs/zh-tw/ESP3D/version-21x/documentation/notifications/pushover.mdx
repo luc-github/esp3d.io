@@ -1,0 +1,28 @@
+---
+title: Pushover 通知
+description: ESP3D 2.1.X Pushover 通知設定
+---
+
+[Pushover](https://pushover.net/) 是一項付費服務。
+
+假設您已擁有 Pushover 帳號（即使是試用帳號），並且已在手機或電腦上安裝了 Pushover 應用程式：
+
+1. 前往 [https://pushover.net/](https://pushover.net/)，並使用電子郵件與密碼登入  
+   ![Pushover 登入](/img/notifications/pushover/logon.png)
+
+2. 登入後即可取得 token 1，也就是使用者 token  
+   ![Pushover 使用者 token](/img/notifications/pushover/token1.png)
+
+3. 您還需要產生一個應用程式 token，也就是 token 2  
+   ![Pushover 應用程式 token](/img/notifications/pushover/token2.png)
+
+4. 產生 token 2：  
+   ![Pushover 應用程式 token 的產生](/img/notifications/pushover/token2b.png)
+
+5. 將產生的 token 1 與 token 2 儲存到 ESP3D 中，並將 PUSHOVER 設為通知供應商  
+   `[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`
+
+6. 輸入 `[ESP610]` 進行驗證（T1 與 T2 不會顯示）
+
+7. 嘗試傳送一則訊息：  
+   `[ESP600]Hi there, test from ESP3D`

@@ -1,0 +1,47 @@
+---
+title: "更新"
+---
+
+# 更新
+
+ESP3D-X 支援透過 SD 卡或 OTA 更新韌體與 WebUI。
+
+## SD 卡更新
+
+將檔案複製到 SD 卡的**根目錄**並重新啟動裝置：更新會在開機時執行。每次開機只會套用一個更新，順序如下：
+
+| 優先順序 | 檔案 | 更新內容 |
+|---|---|---|
+| 1 | `esp3dfw.bin` | 韌體（需要第二個應用程式分割區，請見下方說明） |
+| 2 | `esp3dcnf.ini` | 所有設定 |
+| 3 | `ui_resources.bin` | 整個 UI 資源分割區（圖示、字型、顏色、語言、音效） |
+| 4 | `esp3dtheme.ini` | 主題顏色 |
+| 5 | `ui_*.lng` | 語言包 |
+| 6 | `esp3dsound.ini` | UI 音效（未列出的事件會保留原本的音效） |
+| 7 | `esp3dres/*.bin`、`esp3dres/*.fnt` | 單一圖示或字型 |
+
+更新後檔案會被重新命名為 `.ok`（成功；`esp3dcnf.ok` 中的密碼會被擾碼）或 `.bad`（失敗）。較舊的 `.ok` / `.bad` 會保留為 `.ok1`、`.ok2`……
+
+**只有單一應用程式分割區的開發板**無法自行燒錄 `esp3dfw.bin`：請使用**出廠救援程式**（`[ESP444]FACTORY` 或 TFT 選單），由它從 SD 卡燒錄韌體。其他檔案仍可由主韌體更新。
+
+## OTA 更新
+
+啟用 WiFi 後，即可透過空中（OTA）方式更新韌體。
+
+## 個人化檔案
+
+相同的 SD 卡機制可套用主題顏色、音效、語言包、圖示、Logo 與字型——請參閱[個人化](/esp3d-x/version_2x/documentation/customization/)。
+
+## 指令
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — 開機狀態下檢查更新
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>早期開發（Pre-alpha）文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，更新的細節可能有所變更。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+關於實作細節——架構、資料流、原始碼參考——請參閱 CodeWiki 深度解析：[更新服務](/esp3d-x/version_2x/documentation/codewiki/update_service/)。
+:::

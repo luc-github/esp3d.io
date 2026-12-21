@@ -1,0 +1,106 @@
+---
+title: "額外內容"
+description: "額外內容文件"
+weight: 5
+---
+
+## 總覽
+
+ESP3D-WebUI 提供了一套完整的額外內容（extra content）功能，讓使用者可以延伸 Web 介面的功能與自訂能力。這些功能可讓使用者在應用程式中顯示各種額外的資訊、控制項與專屬介面，依其特定需求量身打造使用體驗。
+
+額外內容可以透過兩種方式整合到主使用者介面中：在儀表板（Dashboard）上以面板內渲染的方式呈現，或作為一個專屬頁面。這種彈性讓使用者可以直接在目前的情境中存取補充內容，或是在獨立且更寬廣的檢視畫面中存取。
+
+支援的額外內容類型包括 HTML 內容、附掛程式（extension）內容、圖片內容以及 ESP32-CAM 快照。每一種類型都有各自獨特的能力與使用情境，讓使用者能依需求選擇最合適的形式。
+
+## 設定額外內容
+
+### 存取「設定額外內容」介面
+
+* 設定額外內容的介面可透過 ESP3D-WebUI 中 Settings/Interface 頁籤內的「Extra content」專屬面板來存取。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_setting.png)
+
+* 此面板可讓使用者檢視、建立並管理其額外內容。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_list.png)
+
+### 掃描附掛程式、佈景主題與語言套件
+
+從 WebUI 3.1 開始，Extra content 面板內建 **Scan** 功能，可自動探索檔案系統上相容的附掛程式、佈景主題與語言套件：
+
+- **Extensions（附掛程式）** — 掃描 `/extensions`（或根目錄 `/`）中的 `esp3dext-*` 檔案與目錄，讀取其 manifest，並依 WebUI 版本與目標系統進行篩選。
+- **Themes（佈景主題）** — 掃描 `/themes`（或根目錄 `/`）中的 `theme-*` 檔案，若存在 manifest 則予以讀取，並依版本與目標進行篩選。
+- **Language packs（語言套件）** — 掃描 `/languages`（或根目錄 `/`）中的 `lang-*.json` 檔案，若存在 `_manifest` 則予以讀取。
+
+掃描結果會顯示每個項目的相容性狀態。您可以選取多個項目，並用 **Add selected** 一鍵新增。
+
+### 額外內容的顯示與自訂
+額外內容可設定為「Show」來控制面板與頁面的顯示與否。「Visible when starting」這個設定只會影響顯示在儀表板上的額外內容。
+這讓使用者能依自己的偏好與工作流程需求，管理額外內容的顯示方式。
+
+### 建立新的額外內容
+1. 若要新增額外內容，請在額外內容面板介面中點擊「Add content」按鈕。系統會建立一個使用預設值的新額外內容。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_sample.png)
+2. 為內容命名，並選擇一個圖示來代表它。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_icons.png)
+3. 選擇內容的輸出類型，可為以下類型之一： 
+   * 面板內渲染（儀表板）：
+     * 額外內容可直接顯示在儀表板的面板中。
+     * 這對於在不離開目前情境的情況下，快速存取並檢視額外資訊或功能非常有用。
+   * 專屬頁面：
+     * 額外內容也可以呈現在 Web 應用程式中獨立的專屬頁面上。
+       這種方式適合較複雜或內容較多、需要較大顯示區域的額外內容。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_output.png)
+4. 定義額外內容所在的 URL 網址。    
+   注意：URL 語法取決於您要顯示的內容類型。
+
+5. 選擇額外內容的類型
+   ESP3D-WebUI 支援四種主要的額外內容類型：
+   * Content（內容）：
+    這種額外內容會以純 HTML 內容的形式顯示。
+    如果 URL 不是以「http」開頭，表示內容儲存在系統的快閃記憶體或 SD 卡上。
+    對於儲存在 SD 卡上的內容，URL 應以「/sd」開頭。
+   * Extension（附掛程式）：
+    這種額外內容同樣以 HTML 為基礎，但它會運用 [extension API](/esp3d-webui/version_3x/documentation/api/extensions/)。
+    [extension API](/esp3d-webui/version_3x/documentation/api/extensions/) 可讓額外內容注入 CSS 樣式，並透過 [extension API](/esp3d-webui/version_3x/documentation/api/extensions/) 與主 Web UI 互動。
+   * Image（圖片）：
+    這種額外內容可用來顯示圖片，或來自遠端 IP 攝影機的快照。
+    URL 可指向本機圖片檔案或遠端 IP 攝影機畫面。
+   * ESP32-CAM Snapshot（ESP32-CAM 快照）：
+    若偵測到 ESP32-CAM 裝置，這種額外內容可用來顯示攝影機的即時快照。
+    URL 會自動設定為「/snap」。   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_type.png)
+
+6. 某些內容您可能需要定義內容的重新整理速率。
+    對於 esp32-cam 快照與遠端 IP 攝影機畫面，這是必要的。
+
+### 編輯額外內容
+若要修改現有的額外內容，請點擊您想更新的内容按鈕。這會開啟設定介面，您可在其中變更名稱、圖示、輸出方式、URL、類型與重新整理時間。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_edit.png)
+
+### 刪除額外內容
+若要移除額外內容，請點擊想刪除的額外內容旁邊的「Trash」按鈕。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_delete.png)
+
+## 使用額外內容
+
+### 從功能表存取內容
+每個以專屬頁面為輸出方式的額外內容，都會顯示為功能表列中的一個功能表項目。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_menu.png)
+
+選取該功能表項目後，內容會顯示在專屬頁面上。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_content.png)
+
+### 從儀表板存取內容
+每個以面板為輸出方式的額外內容，都會顯示為儀表板中的一個面板。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_panel_content.png)
+
+<aside class="warning-panel">
+  <strong>注意：</strong>
+
+  額外內容會作為獨立的內容運作，但當面板／頁面關閉時，與該內容的連線仍會保持，只是頁面／面板內容被隱藏。因此當面板／再次顯示時，內容會以關閉前的相同狀態重新設為可見。
+
+</aside>
+## 結論
+透過運用額外內容功能，使用者可以延伸 ESP3D-WebUI 的功能與能力，以符合其特定需求。无论是顯示補充資訊、自訂控制項或專屬介面，額外內容選項都提供了一個靈活且可擴充的平台，用以提升使用者體驗。能夠即時建立、編輯與刪除額外內容，讓使用者可以在 ESP3D-WebUI 中持續最佳化並個人化其 3D 列印工作流程。

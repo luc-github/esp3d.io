@@ -1,0 +1,125 @@
+---
+title: "編譯指南"
+description: "編譯指南"
+weight: 9
+---
+
+## 編譯步驟
+
+### 設定開發工具
+
+1 - 安裝目前的 nodejs LTS（已於 v24.23.0 測試通過）
+
+```
+node -v
+v24.23.0
+
+npm -v
+12.2.3
+```
+
+2 - 在 ESP3D-WEBUI 目錄（儲存庫根目錄）下載所有必要的套件
+
+```
+npm install
+```
+
+### 啟動開發伺服器
+
+在 ESP3D-WEBUI 目錄（儲存庫根目錄）中
+
+```
+npm run dev-<system>-<firmware>
+```
+
+-   其中 `<system>` 為 `cnc`（CNC 系統、雷射、主軸……）、`printer`（3D 印表機）、`sand`（沙盤）
+-   其中 `<firmware>` 為：
+    -   `cnc` 使用 `grbl`、`grblhal`
+    -   `printer` 使用 `marlin`、`marlin-embedded`（esp3dlib）、`repetier`、`smoothieware` 
+    -   `sand` 使用 `grbl`
+
+將開啟 http://localhost:8088，透過本機測試伺服器顯示 webUI
+
+### 建置 index.html.gz 至 /dist 資料夾
+
+在 ESP3D-WEBUI 目錄（儲存庫根目錄）中
+
+```
+npm run buildall
+```
+
+將在 dist 目錄中為每個目標與韌體產生正式版本。
+
+:::tip[Brotli 壓縮]
+建置工具鏈支援 **Brotli 壓縮**，可產生更有效率的套件，減少傳送到手持端的網頁資源大小。
+:::
+
+若要建置特定的 index.html.gz
+
+```
+npm run <system>-<firmware>
+```
+
+-   其中 `<system>` 為 `cnc`（CNC 系統、雷射、主軸……）、`printer`（3D 印表機）、`sand`（沙盤）
+-   其中 `<firmware>` 為：
+    -   `cnc` 使用 `grbl`、`grblhal`
+    -   `printer` 使用 `marlin`、`marlin-embedded`（esp3dlib）、`repetier`、`smoothieware` 
+    -   `sand` 使用 `grbl`
+
+## 程式碼格式化
+
+### 如何進行程式碼格式化？
+
+#### embedded 目錄中的 .js/.css/.scss/.json 檔案
+程式碼必須使用 [prettier](https://prettier.io/) 工具進行格式化。設定樣式為根目錄中的 `.prettierrc`。設定檔內容如下：
+```json
+{
+  "printWidth": 80,
+  "tabWidth": 4,
+  "useTabs": false,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "requirePragma": false,
+  "insertPragma": false,
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.js",
+      "options": {
+        "parser": "babel"
+      }
+    },
+    {"files": "*.css",
+      "options": {
+        "parser": "css"
+      }
+    },
+    {"files": "*.scss",
+      "options": {
+        "parser": "scss"
+      }
+    },
+    {"files": "*.json",
+    "options": {
+      "printWidth": 120,
+    }
+    }
+  ]
+}
+```
+
+此工具可在 vscode 中以擴充功能的形式加入，並使用以下方式安裝：
+```bash
+npx install -G prettier
+```
+Prettier 會依你的 vscode 設定，在每次要求時或儲存過程中，一次格式化一個作用中的檔案。
+
+儲存庫中也在 `tools` 目錄提供了一個 Python 指令碼：`format_sources.py`，此指令碼可一次格式化 `config` 與 `src` 目錄及其所有子目錄中的所有檔案。
+
+### 何時進行程式碼格式化？
+
+在提交任何 pull request 或送出任何程式碼之前，必須先格式化程式碼。CI 會檢查程式碼格式，若程式碼未正確格式化，檢查將會失敗。

@@ -1,0 +1,72 @@
+---
+title: "語法慣例"
+description: "所用語言的語法慣例"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  本文件是一份慣例彙整，目前可能尚未實作，但從現在起將會實作；在進入 beta 狀態之前，現有程式碼將依此進行更新。
+
+</aside>
+樣式也應一併套用
+
+## Javascript
+
+### 樣式
+* 安裝 prettier 擴充功能
+ `Prettier - Code formatter from Prettier
+* 定義設定檔
+ 選取根目錄中存在 `.prettierrc`
+
+### 一般
+* 盡可能使用 DOM，不要使用 `document.getElementById` 
+* 避免使用 switch 敘述，改用含有對應方法的物件
+* 原生 HTML 標籤必須使用小寫
+
+### 檔案名稱 
+* 每個主要元件使用一個檔案或目錄
+* 盡可能將元件拆分為多個元件
+* 使用與元件名稱相同的檔案名稱
+* 若檔案不含元件，檔案名稱的第一個字母應為小寫
+* JSON 檔案名稱／目錄使用小寫
+
+### 變數
+* 名稱的第一個字元應為小寫。
+* 使用大寫字母作為單字分隔。
+* 任何名稱都應以字母開頭。
+* 名稱中可使用數字，但只能出現在字母之後。
+* 名稱中不得使用特殊符號／關鍵字
+
+### 常數
+* 名稱的第一個字元應為小寫。
+* 使用大寫字母作為單字分隔。
+* 任何名稱都應以字母開頭。
+* 名稱中可使用數字，但只能出現在字母之後。
+* 名稱中不得使用特殊符號／關鍵字
+
+### JSON 物件
+* 名稱以大寫字母開頭
+* 使用大寫字母分隔單字
+* 名稱中不使用底線／連字號
+
+### 元件
+* 不要使用 class / render，而使用 Fragments / Elements
+* 名稱以大寫字母開頭
+* 使用大寫字母分隔單字
+* 名稱中不使用底線／連字號
+* 只匯出必要的內容
+
+### 函式／程序
+* 若名稱多於一個字母，第一個字元應為小寫，否則應為大寫。
+* 使用大寫字母作為單字分隔。
+* 任何名稱都應以字母開頭。
+* 名稱中可使用數字，但只能出現在字母之後。
+* 名稱中不得使用特殊符號／關鍵字
+
+參考來源：   
+
+* [Google JavaScript 樣式指南+](https://google.github.io/styleguide/jsguide.html)
+* [React JS 中的命名慣例 - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

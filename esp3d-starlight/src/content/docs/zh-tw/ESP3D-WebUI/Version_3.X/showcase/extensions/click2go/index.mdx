@@ -1,0 +1,62 @@
+---
+title: "Click to go"
+description: " 一個簡單的擴充套件，可讓您在網頁上按一下時，將印表機噴頭或 CNC 刀具移動到指定位置"
+---
+
+這個 ESP3D-WebUI 擴充套件可讓您在視覺化的機器工作空間中進行互動。它提供以下功能：  
+
+* 以 X 軸與 Y 軸顯示工作空間，並可自訂刻度。
+* 支援滑鼠與觸控操作，提供直覺式的控制。
+* 即時顯示游標或觸控點的機器座標。
+* 使用 CSS 變數自訂 UI 樣式。
+* 可自訂要傳送至機器的移動指令。
+* 可自訂座標的精度。
+
+#### 何處可取得此擴充套件？
+
+此擴充套件可在 [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/click2go) 上取得。
+
+可直接使用的套件可在 dist 目錄[此處](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/click2go/dist/esp3dext-click2go.html)取得
+
+#### 如何安裝擴充套件？
+
+只需依照[此處](../../../documentation/extensions/#install-an-extension-in-web-ui)的標準擴充套件安裝說明操作即可
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  可直接使用的套件已內嵌 manifest，名稱為 `esp3dext-click2go.html`。請原封不動地上傳至 ESP3D-WebUI 檔案系統（例如放在 `/extensions/`）。
+
+</aside>
+#### 設定
+
+前往設定
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/settings.png)
+
+設定以下參數：
+
+* 定義工作空間的大小
+* 定義座標的精度
+* 定義要在工作空間上顯示的刻度間距
+* 定義移動指令的速度
+* 定義要傳送至機器的移動指令
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  預設的移動指令使用絕對座標 G1，在 CNC 機器上您可能想變為 jog 指令 `$J=G1 X\{X\} Y\{Y\} F\{f\}`
+
+</aside>
+#### 如何使用擴充套件？
+
+主 UI：   
+
+紅色座標為游標位置
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/mainui.png)
+
+在工作空間上按一下，即可讓機器移動到所點擊的位置，就是這麼簡單！   
+
+藍色座標為最近一次點擊的位置。
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/click.png)

@@ -1,0 +1,26 @@
+---
+title : "Wemos S2 mini"
+description :  "Wemos S2 mini"
+---
+[文件](https://www.wemos.cc/en/latest/s2/s2_mini.html)
+
+## 規格
+* ESP32-S2（單核心），具 4MB 燒錄記憶體、2MB PSRAM 陶瓷天線
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    此開發板沒有 USB-UART 晶片，其 USB 連接埠是 ESP32-S2 的原生 USB。
+
+    * 使用 PlatformIO 環境 `wemos_s2_mini` 時，USB 連接埠會被電腦當作序列埠使用（USB CDC 用戶端，請見 [USB](../../../../documentation/usb/#usb-cdc)），而印表機 / CNC 則使用序列接腳 RX=GPIO37 / TX=GPIO39，因為此開發板並未引出預設的 UART0 接腳（43/44）。
+    * 改用 `USB_SERIAL_FEATURE` 時，USB 連接埠即為 USB Serial OTG，因此若支援的話，可連接到印表機/CNC 的 USB 連接埠，請見 [USB](../../../../documentation/usb/#usb-serial-otg)。
+</aside>
+<aside class="info-panel">
+  <p><strong>注意 2：</strong></p>
+
+    印表機 / CNC 的 USB 連接埠通常不提供任何電源，因此您可能需要為開發板供電，才能让它運作。
+
+</aside>
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/back.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/pinout.jpg)

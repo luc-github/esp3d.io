@@ -1,0 +1,36 @@
+---
+title: "[ESP202]"
+description: "取得／設定 SD 卡速度係數"
+---
+
+ 取得／設定 SD 卡速度係數 1 2 4 6 8 16 32
+
+## 輸入
+`[ESP202]SPEED=(factor) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* SPEED=(factor)
+    * 若 factor 為空，則會顯示目前的速度係數
+    * 若 factor 不為空，則會設定該係數
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"202",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `202`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為目前的 SPI 係數

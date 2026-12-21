@@ -1,0 +1,72 @@
+---
+title: "功能"
+---
+
+V3.X 的功能如下：  
+
+* 內建維護頁面（終端機 / 本地檔案系統更新 / ESP3D 韌體更新）
+* WebUI 支援
+* ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 支援
+* Wifi / 乙太網路支援
+* Raw TCP / 序列橋接支援（輕量 telnet）
+* 開機延遲設定
+* Websocket / 序列橋接支援
+* Serial / 序列橋接支援
+* 藍牙序列橋接支援（在支援 BT 的情況下）
+* MKS 序列通訊協定支援
+* 序列命令設定
+* 驗證支援（管理員 / 使用者）
+* FTP 支援（同時僅限 1 個連線）
+* WebDav 支援
+* 本地檔案系統支援：
+    * Little FS
+    * Fat（僅限 ESP32）
+* SD 支援
+    * 檔案格式
+      * 原生 SPI
+      * 原生 SDIO（僅限 ESP32）
+      * SDFat 1.x
+      * SDFat 2.x
+    * 連線方式
+      * 直接連線
+        * 例如：ESP32cam
+      * 使用硬體開關共用連線
+        * 例如：Panucatt Wifi Backpack / Azteeg X5 WiFi
+      * MKS 透過序列快速上傳
+    * 已不再支援 
+        * M28/M29 檔案傳輸協定
+    * 使用自訂協定的序列檔案傳輸（規劃中）
+* USB 支援
+    * 規劃中
+* FTP / Webdav 下的全域檔案系統：SD 與本地檔案系統位於同一目錄
+* 蜂鳴器支援
+* 恢復接腳支援
+* 透過命令控制接腳
+* ESP32 攝影機支援（僅限具備 PSRAM）
+* 基本 OLED 螢幕支援
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* 基本 TFT 螢幕支援
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* 時間同步支援（手動 / 網際網路伺服器）
+* Lua 直譯器支援（進行中）
+* 通知支援
+    * WebUI
+    * TFT/OLED
+    * 電子郵件
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+* 感測器支援
+    * DHT 11/22
+    * 類比
+    * BMX280
+* 開機時自動執行腳本支援
+* 基本主機 GCODE 串流，供存放於本地檔案系統上的巨集使用（進行中）
+* 更新
+    * 使用 SD 上的 ini 檔案進行 ESP3D 設定
+    * 使用 SD 上的二進位檔案進行 ESP3D 更新
+    * OTA 支援
+    * 透過 WebUI 更新

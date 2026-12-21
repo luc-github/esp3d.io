@@ -1,0 +1,64 @@
+---
+title: "3.5' DLC32 MAX LCD (MKS ESP-TFT35)"
+description: "ESP32 - 3.5' (480x320) TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/dlc32_max_lcd`](https://github.com/luc-github/ESP3D-X/tree/main/boards/dlc32_max_lcd) |
+| CMake 選項 | `DLC32_MAX_LCD` |
+| 狀態 | ✅ 已支援 |
+| 出廠應用程式 | — 此開發板沒有 SD 卡槽，因此沒有出廠救援應用程式。 |
+| 輸入 | 僅觸控：手持控制器按鍵、編碼器與開關皆在螢幕上模擬 |
+
+### 建置變體
+
+| 變體 | 記憶體 | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `8mb_bt_ble_fluidnc` | 8 MB | 藍牙 BLE | FluidNC |
+| `8mb_bt_ble_grblhal` | 8 MB | 藍牙 BLE | grblHAL |
+| `8mb_bt_fluidnc` | 8 MB | 藍牙（序列 + BLE） | FluidNC |
+| `8mb_bt_grblhal` | 8 MB | 藍牙（序列 + BLE） | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | 藍牙序列 | FluidNC |
+| `8mb_bt_serial_grblhal` | 8 MB | 藍牙序列 | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | 序列 | FluidNC |
+| `8mb_serial_grbl` | 8 MB | 序列 | grbl |
+| `8mb_serial_grblhal` | 8 MB | 序列 | grblHAL |
+| `8mb_serial_marlin` | 8 MB | 序列 | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi（TCP socket 連線至 CNC） | grblHAL |
+
+請參照[安裝](/esp3d-x/version_2x/installation/)來建置並燒錄變體。
+
+## 硬體
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/dlc32-max-lcd/front.png)
+
+* MKS ESP-TFT35 V4.1 開發板搭配 TS35 3.5 吋面板，作為 DLC32 MAX 手持控制器使用
+* ESP32-WROOM-32U-N8：8MB 燒錄記憶體，無 PSRAM
+* 3.5 吋 320x480 TFT 螢幕 - ST7796（SPI，20 MHz）
+* 電容式觸控面板 - FT6336U（I2C）- 未焊接 XPT2046 電阻式控制器
+* 背光，具 PWM 調光（低電平有效）
+* 無 Micro-SD 卡槽
+* CNC 連線：RJ11 連接器上的 UART2（UART0 僅用於記錄）
+
+## 引腳
+
+引腳 | 用途
+----|-----
+GPIO 0 | TOUCH_SDA
+GPIO 4 | TOUCH_SCL
+GPIO 5 | TFT_BL（低電平有效，PWM）
+GPIO 14 | TOUCH_RST
+GPIO 16 | UART2_RX (CNC)
+GPIO 17 | UART2_TX (CNC)
+GPIO 18 | TFT_CLK
+GPIO 19 | TFT_MISO
+GPIO 21 | TOUCH_IRQ
+GPIO 23 | TFT_MOSI
+GPIO 25 | TFT_CS
+GPIO 27 | TFT_RST
+GPIO 33 | TFT_DC
+GPIO 35 | BUTTON

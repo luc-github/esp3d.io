@@ -1,0 +1,51 @@
+---
+title : "按鈕"
+description : "按鈕範例"
+
+---
+### 偵測按鈕
+
+此範例會偵測連接到腳位 4 的按鈕，並在使用者按下按鈕時，將指令
+傳送到印表機螢幕。
+
+按鈕連接到腳位 4，按鈕按下時為 LOW 值。
+
+請將這個指令碼放到 ESP3D 的 flash 檔案系統中，並在 configuration.h 的初始化指令碼中呼叫它。   
+`#define ESP_AUTOSTART_SCRIPT "[ESP300]/FS/detectpush.lua"`
+
+也可以從序列監視器手動啟動它，輸入：  
+`[ESP300]/FS/detectpush.lua`
+
+請確定在 configure.h 中已將以下這行註解掉：   
+`#define ESP_LUA_INTERPRETER_FEATURE`
+
+```lua
+-- Setup
+-- pin 0 is connected to the push button
+local pin = 0
+-- LOW is the value when the button is pressed
+local trigger_value = LOW
+-- send ESP3D command to display current IP address to the printer screen
+local command = "[ESP212]IP:%ESP_IP%\n"
+-- variable to read the pin value
+local pinval
+local lastpush = millis()
+-- define the pin mode
+pinMode(pin, INPUT_PULLUP)
+-- Main loop
+while (true) do
+    -- read the pin value
+    pinval = digitalRead(pin)
+    -- if the pin value is `trigger_value` then send the command
+    if (pinval == trigger_value) then
+        -- do not overflow the system so only send command if at least 1 second elapsed since last one
+        if ((millis()-lastpush) > 1000) then
+            lastpush = millis()
+            -- send the command to the esp3d
+            print(command)
+        end
+    end
+    -- yield to other tasks
+    yield()
+end
+```

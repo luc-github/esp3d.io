@@ -1,0 +1,59 @@
+---
+description : "編譯指南"
+
+title : "編譯指南"
+weight : 12
+---
+## 程式碼格式化
+
+### 如何進行程式碼格式化？
+#### esp3d 目錄中的 .cpp/.h/.ino 檔案
+程式碼必須使用 [clang-format](https://clang.llvm.org/docs/ClangFormat.html) 工具進行格式化。設定樣式為 [Google](https://google.github.io/styleguide/cppguide.html)，不需要任何其他額外自訂。可以在 vscode 中將此工具安裝為擴充功能，並依照您的 vscode 設定，在要求執行時或儲存過程中，一次格式化目前作用中的一個檔案。
+
+儲存庫中也提供了 Python 腳本，位於 `tools` 目錄：`format_sources.py`，此腳本可一次格式化 `esp3d` 目錄及其所有子目錄中的所有檔案。
+
+#### embedded 目錄中的 .js/.css 檔案
+程式碼必須使用 [prettier](https://prettier.io/) 工具進行格式化。設定樣式為 `embedded` 目錄根目錄中的 `.prettierrc`。設定檔如下：
+```json
+{
+  "printWidth": 80,
+  "tabWidth": 4,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "requirePragma": false,
+  "insertPragma": false,
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.js",
+      "options": {
+        "parser": "babel"
+      }
+    },
+    {"files": "*.scss",
+      "options": {
+        "parser": "css"
+      }
+    }
+  ]
+}
+```
+
+
+可以在 vscode 中將此工具安裝為擴充功能，並使用以下方式安裝：
+```bash
+npx install -G prettier
+```
+Prettier 會依照您的 vscode 設定，在要求執行時或儲存過程中，一次格式化目前作用中的一個檔案。
+
+儲存庫中也提供了 Python 腳本，位於 `embedded/tools` 目錄：`format_sources.py`，此腳本可一次格式化 `embedded/config` 與 `embedded/src` 目錄及其所有子目錄中的所有檔案。
+
+
+### 何時進行程式碼格式化？
+
+在建立任何 pull request 或提交任何程式碼之前，都必須先格式化程式碼。CI 會檢查程式碼格式化，若程式碼未正確格式化，檢查將會失敗。

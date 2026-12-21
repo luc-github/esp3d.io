@@ -1,0 +1,43 @@
+---
+title: "[ESP790]"
+description: "對全域檔案系統執行一些動作：rmdir / remove / mkdir / exists / create"
+---
+
+對全域檔案系統執行一些動作：rmdir / remove / mkdir / exists / create
+
+## 輸入
+`[ESP790](action)=(path) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=(管理員密碼)
+若已啟用驗證，則為管理員密碼
+
+* action
+  * 若 action 不為空，則會設定要執行的動作
+  目前僅支援以下動作：
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+
+* path
+   要處理的路徑，必須是 /FS 或 /SD 上有效的檔案或目錄
+
+## 輸出
+
+- 以 JSON 格式呈現
+
+```json
+{
+   "cmd":"790",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求指令的 ID，應為 `790`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，動作完成時為 `ok`

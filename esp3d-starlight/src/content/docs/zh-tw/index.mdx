@@ -1,0 +1,60 @@
+---
+title: ESP3D 生態系統
+description: ESP3D、ESP3DLib、ESP3D-TFT、ESP3D-X 與 ESP3D-WebUI 的官方文件
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+<Mermaid />
+
+# 什麼是 ESP3D 生態系統？
+
+ESP3D 生態系統是由一系列基於 Espressif 開發板（例如 ESP8266 與 ESP32）的專案所組成的集合。它的目的是為 3D 印表機、CNC 工具機、沙盤模型與繪圖機的使用者提供 WiFi 功能。
+
+依據組態與硬體的不同，解決方案可能有所差異，但目標都是提供一套能跨裝置運作的功能。
+
+請查看選單以了解目前的專案：每個專案都是為了相同目的而採用不同的實作方式。
+
+## 我應該使用哪個專案？
+
+### 依硬體區分
+
+```mermaid
+graph LR
+  A{<strong>硬體？</strong>} -->|ESP8266| B[ESP3D]
+  A -->|ESP32| C{<strong>是主機板嗎？</strong>}
+  C -->|否| D{<strong>有觸控螢幕嗎？</strong>}
+  C -->|是| E[ESP3DLib]
+  D -->|是| F[ESP3D-TFT]
+  D -->|否| G[ESP3D]
+```
+
+### 依連線方式
+
+```mermaid
+graph LR
+  A{<strong>連線方式？</strong>} -->|序列埠| B{<strong>是否有觸控螢幕？</strong>}
+  B -->|否| H[ESP3D]
+  B -->|是| I[ESP3D-TFT]
+  A -->|USB| C{<strong>是否為 ESP32-S3？</strong>}
+  C -->|否| D[抱歉，不支援此項]
+  C -->|是| E{<strong>是否有觸控螢幕？</strong>}
+  E -->|是| F[ESP3D-TFT]
+  E -->|否| G[ESP3D 即將支援]
+```
+
+### 依功能區分
+
+```mermaid
+graph LR
+  A{<strong>是主機板嗎？</strong>} -->|是| B{<strong>硬體？</strong>}
+  B -->|ESP8266| C[抱歉，不支援此項]
+  B -->|ESP32| D[ESP3DLib]
+  A -->|否| E{<strong>硬體？</strong>}
+  E -->|ESP8266| F[ESP3D]
+  E -->|ESP32| G{<strong>有觸控螢幕嗎？</strong>}
+  G -->|是| H{<strong>CNC 手持控制器？</strong>}
+  H -->|是| J[ESP3D-X]
+  H -->|否| K[ESP3D-TFT]
+  G -->|否| I[ESP3D]
+```

@@ -1,0 +1,33 @@
+---
+title : "[ESP215]"
+description : "開始觸控校正"
+---
+開始觸控校正
+
+## Input
+`[ESP215](CALIBRATE) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* CALIBRATE
+  * 若有 CALIBRATE，就會開始校正
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"215",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `215`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，這裡為 `ok`

@@ -1,0 +1,77 @@
+---
+description : "USB Serial OTG 與 USB CDC"
+title : "關於 USB"
+weight : 10
+---
+
+在 ESP32-S2/S3（以及用於 USB CDC 的 ESP32-C3/C6）上，ESP3D 可以透過兩種不同的方式使用原生 USB 連接埠，端視其連接的裝置而定：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>模式</th>
+      <th>ESP 角色</th>
+      <th>連接到</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[USB Serial OTG](#usb-serial-otg)</td>
+      <td>USB 主機</td>
+      <td>3D 印表機 / CNC USB 連接埠</td>
+      <td>`USB_SERIAL_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>[USB CDC](#usb-cdc)</td>
+      <td>USB 裝置</td>
+      <td>電腦</td>
+      <td>`USB_CDC_CLIENT_FEATURE`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+這兩種模式無法同時使用。
+
+## USB Serial OTG
+
+在 ESP32-S2 與 ESP32-S3 上可以啟用 USB Serial OTG。
+這可讓 USB OTG 連接埠連接到 3D 印表機／CNC 的 USB 連接埠，條件是該連接埠具備 Silicon Labs CP210x、FTDI FT23x 或 CP34x 的 USB 轉 UART 轉換器。
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    注意：3D 印表機／CNC 的 USB 連接埠可能無法提供足夠的電流來為 ESP 開發板供電。因此您可能需要為 ESP3D 開發板加上外部電源。
+</aside>
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    在編譯時啟用 USB Serial OTG 並不會將預設輸出變為 USB Serial，預設為 Serial 輸出。   
+    若要允許手動設定，您需要使用 WebUI 或 [[ESP950]](../commands/esp950/) 指令啟用 USB 輸出
+</aside>
+
+實作細節請參見[模組客戶端](../module-client/#usb-serial)。
+
+## USB CDC
+
+**ESP32-S2/S3/C3/C6** 的原生 USB 連接埠被用作序列埠（USB CDC 裝置），例如 Wemos S2 mini 或 Waveshare ESP32-S3-Touch-LCD-1.47。
+連接到此 USB 連接埠的電腦可以傳送 ESP3D 指令並接收印表機／CNC 的輸出，就像序列終端機一樣。此時印表機／CNC 連接到開發板的 UART。
+
+### 設定
+
+* `configuration.h` 中的 `USB_CDC_CLIENT_FEATURE`
+* 開發板必須以 `ARDUINO_USB_CDC_ON_BOOT=1` 建置，之後 `Serial` 即為原生 USB，而 UART0 為 `Serial0`
+* 不可與 `USB_SERIAL_FEATURE` 一起使用
+
+此客戶端預設為啟用，可使用 [[ESP935]](../commands/esp935/) 或 [[ESP401]](../commands/esp401/) 的 `service/usb_cdc/enable` 設定來啟用／停用。
+
+USB 連接埠本身永遠不會被關閉，因為它同時也被記錄輸出與燒錄開發板所使用的，只有客戶端會被關閉。
+
+### 記錄輸出
+
+記錄可以使用原生 USB 連接埠，需在 `configuration.h` 中設定 `LOG_OUTPUT_USB_CDC`，同時也需要 `ARDUINO_USB_CDC_ON_BOOT=1`。
+可以定義 `LOG_USB_CDC_WAIT_MS`，讓開機時最多等待 x ms 讓主機開啟連接埠，如此就不會遺失最前面的記錄。
+
+客戶端的行為請參見[模組客戶端](../module-client/#usb-cdc-client)。

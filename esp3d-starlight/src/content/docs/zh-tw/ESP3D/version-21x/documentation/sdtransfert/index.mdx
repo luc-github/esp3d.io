@@ -1,0 +1,16 @@
+---
+title: SD 傳輸
+description: ESP3D 2.1.X SD 卡傳輸文件
+---
+
+<aside class="warning-panel" data-icon="alert">
+<strong>重要</strong>
+SD 傳輸使用的是基於 M28/M29 指令的 GCODE 通訊協定。此通訊協定經常被外部查詢或自動回報中斷。此外，SD 傳輸非常慢：約 0.4KB/s，幾乎無法使用。
+
+因此 ESP3D 已不再支援此通訊協定，此功能僅以 `as it is` 的方式提供。
+
+關於檔案傳輸，ESP3D 2.1.X 目前唯一可靠的解決方案是使用 WiFi SD 卡，例如 Toshiba FlashAir 或 FYSETC SD WIFI Pro。
+
+</aside>
+
+[ESP3D 3.X](/esp3d/version-3x/) 依所使用硬體的不同，已具備一些現有的解決方案，並有持續進行中的計畫以提供更好的 SD 支援。

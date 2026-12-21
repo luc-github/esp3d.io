@@ -1,0 +1,87 @@
+---
+title: Arduino IDE
+description: ESP3D 2.1.X 的 Arduino IDE 設定
+---
+
+## 準備開發環境
+
+- 從 https://www.arduino.cc/en/software 下載 Arduino IDE
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong>請使用舊版 IDE（1.8.X）。Arduino IDE 2.X 未經測試，且此版本不支援。</p>
+</aside>
+
+- 依照您的目標安裝 ESP 核心：
+  - 若使用 [ESP8266](https://github.com/esp8266/arduino#contents)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>警告：</strong>僅使用版本 `2.5.2` 或 `2.7.4`。請勿使用任何新於 `2.7.4` 的版本。</p>
+</aside>
+
+  - 若使用 [ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+<aside class="warning-panel"  data-icon="alert">
+  <p><strong>警告：</strong>僅使用版本 `1.0.4`。請勿使用任何新於 `1.0.4` 的版本，且 ESP3D 2.1.X 僅支援 ESP32 開發板。</p>
+</aside>
+
+- 將 [libraries 目錄](https://github.com/luc-github/ESP3D/tree/2.1.x/libraries)的內容複製到您的 Arduino 函式庫目錄。
+
+<aside class="warning-panel" >
+  <p><strong>警告：</strong>請勿嘗試使用所提供版本以外的函式庫版本。它們可能無法正常運作。</p>
+</aside>
+
+## 在 Arduino IDE 中開啟 esp3d/esp3d.ino
+
+<div class="text-center">
+  <img src="/img/installation/arduinoIde.png" alt="Arduino IDE" class="img-medium" />
+</div>
+
+## 設定 ESP3D
+
+請參閱[設定頁面](../configuration/)。
+
+## 設定燒錄參數
+
+### 適用於 4MB 快閃記憶體的 ESP8266
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 4M (2M SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### 適用於 1MB 快閃記憶體的 ESP8266（由於快閃記憶體容量有限，此開發板可能不支援 Web Update）
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 1M (128K SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### 適用於 4MB 快閃記憶體的 ESP32
+
+- Board: ESP32 Dev Module
+- Upload Speed: 115200
+- CPU frequency: 240 MHz
+- Flash Frequency: 80MHz
+- Flash Mode: QIO
+- Flash Size: 4MB
+- Partition Scheme: Default 4MB with SPIFFS
+- Core Debug Level: None
+- PSRAM: Disabled
+
+## 連接您的開發板
+
+請參閱[硬體章節](../hardware/)以了解更多資訊。
+
+## 編譯並燒錄您的模組
+
+選取您的裝置所連接的連接埠，並從 sketch 選單中選擇 `Upload` 來編譯並燒錄。

@@ -1,0 +1,44 @@
+---
+title: "用戶端"
+description: "用戶端說明、訊息與參數"
+---
+
+### 流程
+
+```mermaid
+graph LR
+    A[序列埠]
+    B[USB]
+    C[GCode 解析器]
+    D[串流]
+    E[指令]
+    F[系統]
+    G[Telnet]
+    H[WebUI]
+    I[WebUI WebSocket]
+    K[WebSocket]
+    M[SD 卡]
+    D-->|S|B
+    D-->|S|A
+    H-->|S|D
+    G-->|S|D
+    K-->|S|D
+    M-->|S|D
+    E-->|R|I
+    F-->|R|I
+    A-->|R|C
+    B-->|R|C
+    E-->|R|K
+    E-->|R|G
+    E-->|R|K
+    E-->|R|G
+    
+    F-->|R|K
+    F-->|R|G
+    F-->|R|K
+    F-->|R|G
+    C-->|R|D
+    C-->|R|G
+    C-->|R|I
+    C-->|R|K
+```

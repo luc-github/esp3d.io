@@ -1,0 +1,34 @@
+---
+title: "[ESP950]"
+description: "Get / Set 指令的輸出"
+---
+
+Get / Set 指令的輸出，僅供具有 usb-serial 功能的電路板使用
+
+## 輸入
+` [ESP950]<SERIAL/USB> j json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證功能，則為管理員密碼
+
+* SERIAL/USB
+要使用的序列埠，可以是 SERIAL 或 USB
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"USB"
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `950`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應的內容，即與印表機 /cnc 通訊所用的方式，此處為：`USB`

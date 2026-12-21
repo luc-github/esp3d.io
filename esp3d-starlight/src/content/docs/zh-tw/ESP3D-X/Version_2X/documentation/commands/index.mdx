@@ -1,0 +1,94 @@
+---
+title: "命令"
+---
+
+# ESP3D-X 命令
+
+以下是 ESP3D-X 中可用命令的清單。
+
+| 命令 | 說明 |
+|---------|-------------|
+| [ESP0](/esp3d-x/version_2x/documentation/commands/esp0/) | 顯示此說明 |
+| [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) | (SSID)/WIFI=(SSID) , BTSERIAL=(BTID) / BTBLE=(BLEID) - 顯... |
+| [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) | =(Password)/(NOPASSWORD), WIFI=(Password)/(NOPASSWORD) , BTS... |
+| [ESP102](/esp3d-x/version_2x/documentation/commands/esp102/) | 顯示/設定 STA IP 模式（DHCP/STATIC） |
+| [ESP103](/esp3d-x/version_2x/documentation/commands/esp103/) | 顯示/設定 STA IP/遮罩/閘道/DNS |
+| [ESP104](/esp3d-x/version_2x/documentation/commands/esp104/) | 顯示/設定 STA 備援模式，可為 WIFI-SETUP、BT、OFF、STA |
+| [ESP105](/esp3d-x/version_2x/documentation/commands/esp105/) | 顯示/設定 AP SSID |
+| [ESP106](/esp3d-x/version_2x/documentation/commands/esp106/) | 設定 AP 密碼 |
+| [ESP107](/esp3d-x/version_2x/documentation/commands/esp107/) | 顯示/設定 AP IP |
+| [ESP108](/esp3d-x/version_2x/documentation/commands/esp108/) | 顯示/設定 AP 頻道 |
+| [ESP109](/esp3d-x/version_2x/documentation/commands/esp109/) | 顯示/設定 STA 從設定備援重新連線，可為 ON、OFF |
+| [ESP110](/esp3d-x/version_2x/documentation/commands/esp110/) | 顯示/設定無線狀態，可為 STA、AP、WIFI-SETUP、BTSE... |
+| [ESP111](/esp3d-x/version_2x/documentation/commands/esp111/) | 顯示目前 IP |
+| [ESP112](/esp3d-x/version_2x/documentation/commands/esp112/) | 顯示/設定主機名稱 |
+| [ESP114](/esp3d-x/version_2x/documentation/commands/esp114/) | 顯示/設定開機無線狀態，可為 ON、OFF |
+| [ESP115](/esp3d-x/version_2x/documentation/commands/esp115/) | 顯示/設定立即無線狀態，可為 ON、OFF |
+| [ESP120](/esp3d-x/version_2x/documentation/commands/esp120/) | 顯示/設定 HTTP 狀態，可為 ON、OFF |
+| [ESP121](/esp3d-x/version_2x/documentation/commands/esp121/) | 顯示/設定 HTTP 連接埠 |
+| [ESP130](/esp3d-x/version_2x/documentation/commands/esp130/) | 顯示/設定 Telnet 狀態，可為 ON、OFF、CLOSE |
+| [ESP131](/esp3d-x/version_2x/documentation/commands/esp131/) | 顯示/設定 Telnet 連接埠 |
+| [ESP132](/esp3d-x/version_2x/documentation/commands/esp132/) | 顯示/設定 Socket Client 目標位址（IP 或主機名稱） |
+| [ESP133](/esp3d-x/version_2x/documentation/commands/esp133/) | 顯示/設定 Socket Client 目標連接埠 |
+| [ESP134](/esp3d-x/version_2x/documentation/commands/esp134/) | 顯示/設定 Socket Client 狀態，可為 ON、OFF |
+| [ESP135](/esp3d-x/version_2x/documentation/commands/esp135/) | 顯示/設定 WebSocket Client 子通訊協定（0=none、1=webui-v3... |
+| [ESP140](/esp3d-x/version_2x/documentation/commands/esp140/) | (ntp=yes/no) (now) - 顯示/設定目前時間 |
+| [ESP160](/esp3d-x/version_2x/documentation/commands/esp160/) | 顯示/設定 WebSocket 資料伺服器狀態，可為 ON、OFF... |
+| [ESP170](/esp3d-x/version_2x/documentation/commands/esp170/) | 顯示/設定 Camera 命令 |
+| [ESP171](/esp3d-x/version_2x/documentation/commands/esp171/) | 目標路徑與檔案名稱 |
+| [ESP190](/esp3d-x/version_2x/documentation/commands/esp190/) | 顯示/設定 WebDav 狀態，可為 ON、OFF |
+| [ESP200](/esp3d-x/version_2x/documentation/commands/esp200/) |  |
+| [ESP202](/esp3d-x/version_2x/documentation/commands/esp202/) | 顯示/設定 SD 卡速度分頻係數（1 2 4 6 ... |
+| [ESP210](/esp3d-x/version_2x/documentation/commands/esp210/) | 取得/設定感測器類型、間隔與目前數值 |
+| [ESP214](/esp3d-x/version_2x/documentation/commands/esp214/) | 輸出 ESP 螢幕狀態 |
+| [ESP216](/esp3d-x/version_2x/documentation/commands/esp216/) | 拍攝目前螢幕快照 |
+| [ESP250](/esp3d-x/version_2x/documentation/commands/esp250/) | 產生蜂鳴器聲音 |
+| [ESP270](/esp3d-x/version_2x/documentation/commands/esp270/) | 顯示/設定亮度（0-100） |
+| [ESP280](/esp3d-x/version_2x/documentation/commands/esp280/) | 顯示/設定螢幕方向（0/90/180/270） |
+| [ESP281](/esp3d-x/version_2x/documentation/commands/esp281/) | 顯示/設定螢幕主題（1 到 4） |
+| [ESP290](/esp3d-x/version_2x/documentation/commands/esp290/) | 延遲/暫停命令 |
+| [ESP300](/esp3d-x/version_2x/documentation/commands/esp300/) | 執行 Lua 腳本 |
+| [ESP301](/esp3d-x/version_2x/documentation/commands/esp301/) | 查詢並控制 ESP300 的執行 |
+| [ESP400](/esp3d-x/version_2x/documentation/commands/esp400/) | 顯示 ESP3D 設定 |
+| [ESP401](/esp3d-x/version_2x/documentation/commands/esp401/) | 設定特定設定值 |
+| [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) | 顯示/設定開機時檢查更新的狀態，可為 ON、OFF |
+| [ESP410](/esp3d-x/version_2x/documentation/commands/esp410/) | WIFI / BTSERIAL/BTBLE >- 顯示可用裝置清單 |
+| [ESP420](/esp3d-x/version_2x/documentation/commands/esp420/) | 顯示 ESP3D 目前狀態 |
+| [ESP421](/esp3d-x/version_2x/documentation/commands/esp421/) | 顯示 LVGL 記憶體池統計 |
+| [ESP444](/esp3d-x/version_2x/documentation/commands/esp444/) | 設定 ESP3D 狀態（RESET/RESTART） |
+| [ESP450](/esp3d-x/version_2x/documentation/commands/esp450/) |  |
+| [ESP455](/esp3d-x/version_2x/documentation/commands/esp455/) | 透過 mDNS 顯示 CNC 伺服器（_ws._tcp） |
+| [ESP460](/esp3d-x/version_2x/documentation/commands/esp460/) | 顯示/設定 UI 語言代碼 |
+| [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) | 設定/取得連線狀態 |
+| [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) | 顯示/設定工作階段逾時 |
+| [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) | 設定管理員密碼 |
+| [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) | 設定使用者密碼 |
+| [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) | 發送通知 |
+| [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) | 顯示/設定通知設定（類型、AUTO、權杖） |
+| [ESP700](/esp3d-x/version_2x/documentation/commands/esp700/) | 讀取並處理/串流檔案/巨集 |
+| [ESP701](/esp3d-x/version_2x/documentation/commands/esp701/) | 查詢並控制 ESP700 串流 |
+| [ESP702](/esp3d-x/version_2x/documentation/commands/esp702/) | 顯示/設定 ESP700 串流腳本 |
+| [ESP710](/esp3d-x/version_2x/documentation/commands/esp710/) | 格式化 ESP3D 檔案系統 |
+| [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) | 列出 ESP3D 檔案系統 |
+| [ESP730](/esp3d-x/version_2x/documentation/commands/esp730/) | 在 ESP3D 檔案系統上 rmdir / remove / mkdir / exists / create... |
+| [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) | 列出 SD 檔案系統 |
+| [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) | 在 SD（path）上 rmdir / remove / mkdir / exists / create |
+| [ESP780](/esp3d-x/version_2x/documentation/commands/esp780/) | 列出全域檔案系統 |
+| [ESP790](/esp3d-x/version_2x/documentation/commands/esp790/) | 在全域檔案系統上 rmdir / remove / mkdir / exists / create... |
+| [ESP800](/esp3d-x/version_2x/documentation/commands/esp800/) | 顯示韌體資訊/設定時間 |
+| [ESP900](/esp3d-x/version_2x/documentation/commands/esp900/) | 顯示/設定序列狀態（ENABLE/DISABLE） |
+| [ESP901](/esp3d-x/version_2x/documentation/commands/esp901/) | 顯示/設定序列鮑率 |
+| [ESP902](/esp3d-x/version_2x/documentation/commands/esp902/) | 顯示/設定 usb-serial 鮑率 |
+| [ESP910](/esp3d-x/version_2x/documentation/commands/esp910/) | 顯示/設定蜂鳴器狀態（ON/OFF） |
+| [ESP935](/esp3d-x/version_2x/documentation/commands/esp935/) | 顯示/設定原生 USB CDC 狀態 |
+| [ESP950](/esp3d-x/version_2x/documentation/commands/esp950/) | 顯示/設定預設用戶端輸出（SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT） |
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，命令細節可能有所變更。</p>
+</aside>
+
+
+:::tip[技術實作細節]
+關於實作細節——命令分派、身分驗證強制執行、回應路由——請參閱 CodeWiki 的深入解析：[ESP3D 命令模組](/esp3d-x/version_2x/documentation/codewiki/esp3d_commands/)。
+:::

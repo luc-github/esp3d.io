@@ -1,0 +1,52 @@
+---
+title : "MKS GEN v1.2 至 1.4 開發板"
+description : "無可用的插座"
+---
+
+
+採用標準電路圖的 ESP12E，連接到 RX 腳位的兩顆電阻會以 1N4148 二極體取代，與 Adafruit Huzzah 開發板相同。  
+
+![step1](/img/hardware/system_boards/main_boards/mks_gen/wires.png)
+
+ESP12E 連接到 AUX1
+
+ESP12E RX 連接到上排靠近 GND 的腳位（腳位圖上標示為 TXD。）  
+ESP12E TX 連接到上排末端相鄰的腳位（腳位圖上標示為 RXD。）
+
+![step2](/img/hardware/system_boards/main_boards/mks_gen/board.png)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>開發板腳位電壓</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>開發板韌體</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>開發板設定備註</td>
+      <td>無，它與 USB 連接埠使用同一組序列埠，因此請勿同時使用兩者</td>
+    </tr>
+    <tr>
+      <td>ESP3D 設定備註</td>
+      <td>原始序列埠，無 SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

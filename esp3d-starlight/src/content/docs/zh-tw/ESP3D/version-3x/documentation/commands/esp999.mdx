@@ -1,0 +1,46 @@
+---
+title : "[ESP999]"
+description : "設定 quiet boot"
+---
+若 strapping pin 為 High 則設定 quiet boot，此操作僅能執行一次且無法復原
+
+<aside class="info-panel">
+  <p><strong>資訊：</strong></p>
+
+    此命令僅在使用 ESP32-S3、ESP32-C3 或 ESP32-S2 時可用
+</aside>
+
+## 輸入
+`[ESP999]QUIETBOOT json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* QUIETBOOT
+  * 若有 QUIETBOOT，則會設定 quiet boot 旗標
+
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"999",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `999`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，設定 quiet boot 時為 `ok`
+
+ - 以純文字格式
+
+```Text
+ok
+```

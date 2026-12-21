@@ -1,0 +1,14 @@
+---
+title: "ESP950"
+---
+
+# [ESP950]
+
+**語法：** `[ESP950]<SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT> json=<no> pwd=<admin/user password>`
+
+**說明：** 顯示（使用者層級）／設定（管理員層級）預設的用戶端輸出（CNC 連線）。只接受內建於韌體中的用戶端。`USB-OTG` 是連接至控制器 USB 連接埠的 USB 主機連接埠（在 2026-10-30 之前名稱為 `USB`）。`USB-CDC` 是 ESP32-S2/S3 開發板的原生 USB 裝置連接埠，連接到執行控制器軟體的電腦（主機必須將 DTR 設為有效）。變更輸出後需重新啟動才會套用。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前版本文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，指令細節可能有所變更。</p>
+</aside>

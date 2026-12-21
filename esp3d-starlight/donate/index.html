@@ -167,7 +167,7 @@ main{max-width:1100px;margin:0 auto;padding:0 2.4rem}
   font-size:.98rem;line-height:1.6;color:var(--dim);
   font-style:italic;animation-delay:.9s;
 }
-:lang(zh-TW) .hero-quote, :lang(zh-CN) .hero-quote,
+:lang(zh-tw) .hero-quote, :lang(zh-CN) .hero-quote,
 :lang(ja) .hero-quote, :lang(ko) .hero-quote, :lang(th) .hero-quote{
   font-style:normal;
 }
@@ -248,7 +248,7 @@ main{max-width:1100px;margin:0 auto;padding:0 2.4rem}
 }
 @keyframes pop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
 .thx-word{transform:rotate(-3deg)}
-:lang(zh-TW) .thx-word, :lang(zh-CN) .thx-word,
+:lang(zh-tw) .thx-word, :lang(zh-CN) .thx-word,
 :lang(ja) .thx-word, :lang(ko) .thx-word, :lang(th) .thx-word{
   font-size:clamp(2rem,4.6vw,3rem);
 }
@@ -455,21 +455,21 @@ footer a:hover{color:var(--bright)}
 .thx b{color:var(--accent);font-weight:500}
 
 /* CJK / Thai: letter-spacing and casing adjustments */
-:lang(zh-TW) .hero .tag, :lang(zh-CN) .hero .tag,
+:lang(zh-tw) .hero .tag, :lang(zh-CN) .hero .tag,
 :lang(ja) .hero .tag, :lang(ko) .hero .tag, :lang(th) .hero .tag,
-:lang(zh-TW) .step-label, :lang(zh-CN) .step-label,
+:lang(zh-tw) .step-label, :lang(zh-CN) .step-label,
 :lang(ja) .step-label, :lang(ko) .step-label, :lang(th) .step-label,
-:lang(zh-TW) .ppme, :lang(zh-CN) .ppme,
+:lang(zh-tw) .ppme, :lang(zh-CN) .ppme,
 :lang(ja) .ppme, :lang(ko) .ppme, :lang(th) .ppme,
-:lang(zh-TW) .info span, :lang(zh-CN) .info span,
+:lang(zh-tw) .info span, :lang(zh-CN) .info span,
 :lang(ja) .info span, :lang(ko) .info span, :lang(th) .info span{
   letter-spacing:.1em;text-transform:none;
 }
-:lang(zh-TW) .hero h1, :lang(zh-CN) .hero h1,
+:lang(zh-tw) .hero h1, :lang(zh-CN) .hero h1,
 :lang(ja) .hero h1, :lang(ko) .hero h1, :lang(th) .hero h1{
   letter-spacing:0;text-transform:none;line-height:1.1;
 }
-:lang(zh-TW) .cta, :lang(zh-CN) .cta,
+:lang(zh-tw) .cta, :lang(zh-CN) .cta,
 :lang(ja) .cta, :lang(ko) .cta, :lang(th) .cta{
   letter-spacing:.04em;text-transform:none;
 }
@@ -691,7 +691,7 @@ const LANGS = [
   ["cs",    "Čeština"],
   ["pl",    "Polski"],
   ["hu",    "Magyar"],
-  ["zh-TW", "繁體中文"],
+  ["zh-tw", "繁體中文"],
   ["zh-CN", "简体中文"],
   ["th",    "ไทย"],
   ["ja",    "日本語"],
@@ -1060,7 +1060,7 @@ const I18N = {
     thxClick: "Köszönöm!",
     thxGo: "PayPal megnyitása… „fizetés” fog megjelenni: ez normális, ez az adományod."
   },
-  "zh-TW": {
+  "zh-tw": {
     tag: "開源韌體 — <b>ESP32 / ESP3D 生態系</b>",
     h1a: "會來到這裡的您，",
     h1b: "一定是位善良的人。",
@@ -1242,7 +1242,7 @@ const I18N = {
   }
 };
 
-/* détection navigateur : zh-TW pour les variantes traditionnelles,
+/* détection navigateur : zh-tw pour les variantes traditionnelles,
    zh-CN pour le reste du chinois, anglais en dernier recours */
 function detectLang(){
   const list = navigator.languages && navigator.languages.length
@@ -1250,7 +1250,7 @@ function detectLang(){
   for (const n of list) {
     const l = (n || "").toLowerCase();
     if (l.startsWith("zh")) {
-      return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN";
+      return /tw|hk|mo|hant/.test(l) ? "zh-tw" : "zh-CN";
     }
     const base = l.split("-")[0];
     if (I18N[base]) return base;
@@ -1262,7 +1262,7 @@ const QS = new URLSearchParams(location.search);
 function langFromParam(v){
   if (!v) return null;
   const l = v.toLowerCase();
-  if (l.startsWith("zh")) return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN";
+  if (l.startsWith("zh")) return /tw|hk|mo|hant/.test(l) ? "zh-tw" : "zh-CN";
   return I18N[l] ? l : (I18N[l.split("-")[0]] ? l.split("-")[0] : null);
 }
 let LANG = langFromParam(QS.get("lang")) || detectLang();
@@ -1284,7 +1284,7 @@ if (CONFIG.LOGO) {
 /* sigles courts affichés dans le bouton d'en-tête */
 const SIGLES = {
   en:"EN", fr:"FR", de:"DE", es:"ES", it:"IT", pt:"PT", nl:"NL", cs:"CS", pl:"PL", hu:"HU",
-  "zh-TW":"繁", "zh-CN":"简", th:"TH", ja:"日", ko:"한"
+  "zh-tw":"繁", "zh-CN":"简", th:"TH", ja:"日", ko:"한"
 };
 
 /* modale de langue */

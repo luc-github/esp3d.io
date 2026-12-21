@@ -1,0 +1,52 @@
+---
+title : "VSCode & Platformio"
+---
+
+## 準備開發環境
+
+* 下載並安裝 [VSCode](https://code.visualstudio.com/download)
+
+* 將 [PlatformIO IDE 擴充功能](https://platformio.org/install/ide?install=vscode)新增至 VSCode
+
+<aside class="info-panel">
+  <p><strong>備註：</strong></p>
+    自 3.0 core 更新以來，Platformio 已停止與 espressif 針對 esp32 的支援，現在改用社群專案 [pioarduino](https://github.com/pioarduino/platform-espressif32) 來支援 esp32，測試是使用 arduino esp32 core 3.0.4 / IDF 5.1.4 完成的。
+
+    `platform = https://github.com/pioarduino/platform-espressif32/releases/download/51.03.04/platform-espressif32.zip`
+</aside>
+
+## 在 VSCode 中開啟 ESP3D 目錄資料夾
+第一次開啟專案時，vscode 需要下載所有必要的檔案，請耐心等候
+
+<img src="/img/installation/open_vscode2_1.png" alt="在 VSCode 中開啟 ESP3D" class="img-medium" />
+
+## ESP3D 設定   
+
+開啟 esp3d/configuration.h 並設定您想要的功能。
+
+您也可以使用 ESP3D configurator 來產生設定，這能大幅簡化這個步驟。  
+
+[![badge](https://img.shields.io/badge/ESP3D-Configurator-red?plastic&logo=preact)](https://luc-github.github.io/)
+
+請參閱[設定](./configuration/)。
+
+## 在 VSCode 中選取目標
+
+<img src="/img/installation/vscode2_1.png" alt="VSCode 中的 PlatformIO 目標選取" class="img-medium" />
+
+
+* [env:esp32dev] 適用於 ESP32 開發板   
+* [env:esp32cam] 適用於 ESP32 攝影機開發板   
+* [env:esp32-TTGO_T_Display] 適用於配備 TTGO_T 螢幕的 ESP32 開發板   
+* [env:esp32-ST7789] 適用於配備 ST7789 螢幕的 ESP32 開發板   
+* [env:esp32-s2] 適用於 ESP32-S2 開發板   
+* [env:esp32-s3] 適用於 ESP32-S3 開發板  
+* [env:esp32-c3] 適用於 ESP32-C3 開發板  
+* [env:esp8266] 適用於具 4MB 快閃記憶體的 ESP8266 開發板    
+* [env:esp01s_160mhz] 適用於具 1MB 快閃記憶體的 ESP8266 開發板   
+
+## 連接您的開發板
+
+## 編譯並燒錄您的模組
+
+使用您所選取目標環境的 Upload and monitor 來編譯並燒錄您的模組。

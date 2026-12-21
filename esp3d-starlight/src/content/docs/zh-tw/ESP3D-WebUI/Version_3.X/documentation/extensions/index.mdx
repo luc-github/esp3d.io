@@ -1,0 +1,155 @@
+---
+title: "擴充功能"
+description: "說明與設定"
+weight: 3
+---
+
+## 什麼是擴充功能？
+擴充功能是一段可加入 Web UI 的小段程式碼，用來新增功能。它可用來在 WebUI 中新增分頁與面板。
+擴充功能是動態、模組化的元件，可強化主應用程式的功能。它們的設計具彈性且易於整合，可在不修改核心應用程式的情況下，自訂並擴充功能。
+擴充功能的主要特性包括：
+
+* 獨立執行：擴充功能在自己的 iframe 中執行，確保與主應用程式維持一定程度的隔離。
+* 動態載入：可依需求載入，提升應用程式整體的效能與彈性。
+* 一致樣式：擴充功能沿用主應用程式的樣式，維持一致的外觀與操作感受。
+* 多樣功能：擴充功能可有多種用途，從新增功能到整合外部服務。
+* 受管理的生命週期：系統會處理擴充功能的載入、顯示與卸載，簡化管理作業。
+
+透過擴充功能，我們的應用程式更具適應性，能在維持穩定核心架構的同時，滿足廣泛的使用者需求。   
+
+## 擴充功能資訊清單
+
+自 WebUI 3.1 起，每個擴充功能**都必須包含資訊清單**，宣告其相容性與後設資料。沒有有效資訊清單的擴充功能會顯示為 **Unsupported**，且不會載入。
+
+### 內嵌資訊清單（建議）
+
+將資訊清單直接內嵌在 HTML 中，作為 `<script>` 區塊：
+
+```html
+<script type="application/json" id="esp3dext-manifest">
+{
+  "name": "My Extension",
+  "target": "panel",
+  "supportedVersion": "3.*",
+  "targetSystem": "*"
+}
+</script>
+```
+
+### 外部附屬資訊清單
+
+在 HTML 檔案旁放置一個相同主檔名的 JSON 檔案：
+
+| 版面配置 | HTML 檔案 | 資訊清單檔案 |
+|---|---|---|
+| 平面 | `esp3dext-myplugin.html` | `esp3dext-myplugin.json` |
+| 平面壓縮 | `esp3dext-myplugin.html.gz` | `esp3dext-myplugin.json` |
+| 子目錄 | `esp3dext-myplugin/esp3dext-myplugin.html` | `esp3dext-myplugin/esp3dext-myplugin.json` |
+
+### 資訊清單欄位
+
+| 欄位 | 必填 | 說明 |
+|---|---|---|
+| `name` | 是 | 顯示在擴充功能清單中的名稱 |
+| `target` | 是 | 放置位置：`panel`、`page` 或 `content` |
+| `supportedVersion` | 是 | WebUI 版本模式，例如 `3.*`、`3.1.*` |
+| `targetSystem` | 是 | 目標篩選 — 請參見下方 |
+| `owner` | 否 | 作者名稱 |
+| `version` | 否 | 擴充功能版本（semver） |
+| `github` | 否 | 儲存庫或首頁 URL |
+| `description` | 否 | 簡短說明 |
+| `icon` | 否 | Feather 圖示名稱（例如 `Tool`、`Terminal`、`Camera`） |
+| `refreshtime` | 否 | 自動重新整理間隔（毫秒）（`0` = 停用） |
+
+#### `target` 值
+
+| 值 | 效果 |
+|---|---|
+| `panel` | 在主區域中以可收合面板的形式新增 |
+| `page` | 以全頁分頁的形式新增 |
+| `content` | 以額外內容的形式內嵌 |
+
+#### `supportedVersion` 模式
+
+| 模式 | 符合 |
+|---|---|
+| `*` | 任何版本 |
+| `3.*` | 任何 3.x 版本 |
+| `3.1.*` | 任何 3.1.x 版本 |
+
+#### `targetSystem` 值
+
+| 值 | 目標 |
+|---|---|
+| `*` | 所有目標 |
+| `3d printer` | 所有 3D 印表機韌體 |
+| `cnc` | 所有 CNC 韌體 |
+| `sand table` | 沙盤 |
+| `marlin` | 僅 Marlin |
+| `grbl` | 僅 GRBL |
+| `grblhal` | 僅 grblHAL |
+
+可有多個值：`"3d printer, cnc"`。
+
+## 檔案格式與命名
+
+### 單一檔案（簡單擴充功能）
+
+```
+esp3dext-<name>.html          plain HTML
+esp3dext-<name>.html.gz       gzip-compressed
+```
+
+檔案必須以 `esp3dext-` 開頭。請將它上傳到裝置檔案系統的 `extensions/` 子目錄，或上傳到根目錄作為備用。
+
+### 子目錄（含資源的擴充功能）
+
+當擴充功能需要其他檔案（圖片、CSS、指令碼）時，請使用子目錄：
+
+```
+extensions/
+  esp3dext-<name>/
+    esp3dext-<name>.html        main HTML file
+    esp3dext-<name>.json        sidecar manifest (optional)
+    assets/                     any extra files referenced by the HTML
+```
+
+目錄必須以 `esp3dext-` 開頭。目錄內的主要 HTML 必須與目錄具有完全相同的主檔名。
+
+## 掃描擴充功能
+
+自 WebUI 3.1 起，你可以在 **Settings → Interface → Extra content** 中使用 **Scan for extensions** 功能。
+
+WebUI 會掃描 `/extensions`（或根目錄 `/` 作為備用）中名稱以 `esp3dext-` 開頭的檔案與目錄。它會從每個檔案讀取內嵌的資訊清單，依 WebUI 版本（`supportedVersion`）與目標（`targetSystem`）進行篩選，並以三種可能的狀態顯示結果：
+
+- **Available** — 擴充功能相容且尚未安裝
+- **Installed** — 擴充功能已加入額外內容
+- **Unsupported** — 擴充功能沒有有效的資訊清單，或與目前版本／目標不相符
+
+你可以選取多個擴充功能，並用 **Add selected** 一鍵新增。核取方塊預設為勾選狀態，以便更快匯入。
+
+## 在 Web UI 中安裝擴充功能
+
+### 手動上傳
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/upload_extension.png)
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  若要縮小擴充功能的檔案大小，可以对其進行 minify 與 gzip 壓縮，這樣可以減少大小，載入速度也會更快。
+
+</aside>
+
+### 使用此擴充功能新增額外面板或頁面
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/add_extension.png)
+
+它會依照你的設定顯示
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/extra_extension_panel.png)
+
+## 通訊 API
+
+擴充功能透過 `postMessage` 與 WebUI 通訊。WebUI 會自動將其 CSS 與目前主題注入每個擴充功能的 iframe 中。
+
+如需完整的 API 文件，請參見[擴充功能 API](/esp3d-webui/version_3x/documentation/api/extensions/)。

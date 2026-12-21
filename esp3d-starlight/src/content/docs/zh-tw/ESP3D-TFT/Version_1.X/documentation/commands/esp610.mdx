@@ -1,0 +1,51 @@
+---
+title: "[ESP610]"
+description: "設定/讀取通知設定"
+---
+
+ 設定/讀取通知設定
+
+## 輸入
+`[ESP610]type=<NONE/PUSHOVER/EMAIL/TELEGRAM/IFTTT> T1=<token1> T2=<token2> TS=<Settings> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* type
+  * 若 type 為空，則會顯示目前的類型
+  * 若 type 不為空，則會設定該類型
+ 目前僅支援以下類型：
+    - NONE
+    - PUSHOVER
+    - EMAIL
+    - TELEGRAM
+    - IFTTT（透過 webhook）
+
+* T1
+   * 若 T1 不為空，則會設定 token1，其內容依[通知類型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 而定 
+
+* T2
+   * 若 T2 不為空，則會設定 token2，其內容依[通知類型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 而定 
+
+* TS
+ 若 TS 不為空，則會設定設定用的 token，其內容依[通知類型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 而定 
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"610",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `610`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處在通知已傳送時為 `ok`

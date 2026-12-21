@@ -1,0 +1,45 @@
+---
+title : "[ESP510]"
+description : "設定/取得工作階段逾時"
+---
+設定/顯示工作階段逾時
+
+## 輸入
+`[ESP510](timeout) json=(no) pwd=(admin password)`
+`[ESP510]HTTP=(timeout) STREAM=(timeout) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* timeout，單位為分鐘（0~255），0 表示不逾時
+  * 不帶參數：顯示兩種逾時值
+  * `HTTP=(timeout)`：網頁介面的工作階段逾時
+  * `STREAM=(timeout)`：串流用戶端（telnet、WebSocket、Bluetooth、USB CDC、序列橋接）的工作階段逾時，請參閱[驗證](../../authentication/)
+  * 單獨使用 `(timeout)`：與 `HTTP=(timeout)` 相同（舊語法，為相容性而保留）
+  * 在儲存任何內容之前會先檢查兩個值：若其中一個無效，則不會變更任何設定
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+## 輸出
+
+- json 格式
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":{"HTTP":"3","STREAM":"0"}
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `510`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為目前的逾時值（設定時為 `ok`）
+
+ - 純文字格式
+
+```Text
+HTTP=3 STREAM=0
+```

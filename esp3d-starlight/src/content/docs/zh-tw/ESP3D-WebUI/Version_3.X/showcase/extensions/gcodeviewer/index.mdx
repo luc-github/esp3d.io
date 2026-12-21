@@ -1,0 +1,63 @@
+---
+title: "3D 印表機檔案的 GCode 檢視器"
+description: " 一個簡單的擴充功能，可在網頁中顯示 G-code 檔案"
+---
+
+這個 ESP3D-WebUI 擴充功能是以 WebGL 為基礎的 G-code 檢視器，設計目的是直接在網頁瀏覽器中提供 G-code 檔案的互動式且高效能視覺化。   
+它提供以下功能：  
+
+* 3D 列印路徑的即時 3D 轉譯。   
+* 有效率地載入與處理大型 G-code 檔案。  
+* 直覺式的使用者介面，並提供視覺化控制。  
+* 列印圖層的動態篩選。  
+* 可自訂的檢視選項（自動旋轉、軸向反轉等）。  
+* 效能最佳化，即使是複雜的模型也能流暢運作。  
+
+#### 何處可取得此擴充功能？
+
+此擴充功能可在 [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/gcodeViewer) 上取得。
+
+可直接使用的套件可在 dist 目錄中的[此處](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/gcodeViewer/dist/esp3dext-gcodeViewer.html)取得
+
+#### 如何安裝此擴充功能？
+
+只要依照[此處](../../../documentation/extensions/#install-an-extension-in-web-ui)的標準擴充功能安裝說明即可
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  可直接使用的套件內含嵌入的 manifest，名稱為 `esp3dext-gcodeViewer.html`。請直接將它上傳至 ESP3D-WebUI 檔案系統（例如放在 `/extensions/`）。
+
+</aside>
+#### 設定
+
+使用選單前往設定：
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/menu.png)
+
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/settings.png)
+
+您可以定義以下偏好設定：
+* 顯示／隱藏空移路徑
+* 反轉 X/Y 軸 
+* 反轉前／後視圖
+* 啟用／停用視圖控制
+* 啟用／停用智慧相機縮放
+* 反轉滑鼠滾輪方向
+
+#### 如何使用此擴充功能？
+
+主介面：   
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/mainui.png)
+
+您需要使用選單來載入 gcode 檔案
+
+![圖片](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/view.gif)
+
+您可以使用滑鼠或觸控螢幕移動相機位置，也可以利用底部的視圖列在不同的視圖之間切換。
+您也可以在底部的圖層列設定起始圖層與結束圖層。
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  此擴充功能僅適用於 3D 印表機，無法用於 CNC 機台，未來計畫推出更新版本。
+</aside>

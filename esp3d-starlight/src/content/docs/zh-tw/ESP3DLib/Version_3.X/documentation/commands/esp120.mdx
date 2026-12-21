@@ -1,0 +1,36 @@
+---
+title: "[ESP120]"
+description: "取得／設定 HTTP 狀態"
+---
+
+取得／設定 HTTP 狀態，其值可為 ON 或 OFF
+
+## 輸入
+`[ESP120](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* mode
+  * 若 mode 為空，則顯示目前模式
+  * 若 mode 不為空，則設定該模式：`ON` 或 `OFF`
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"120",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `120`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為模式

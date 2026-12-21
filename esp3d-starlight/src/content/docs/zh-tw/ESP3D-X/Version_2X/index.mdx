@@ -1,0 +1,46 @@
+---
+title: "版本 2.0"
+---
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/ESP3D--X-2.0_alpha-red?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/commit-activity/y/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/last-commit/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+[![badge](https://img.shields.io/badge/IDF-v5.4.x-blue?style=flat-square&label=IDF&logo=espressif)](https://github.com/espressif/esp-idf)
+</div>
+
+此版本為開發版本，功能隨時可能變動，歡迎提供意見回饋、PR 與建議。
+
+## 支援的韌體
+
+* [FluidNC](https://github.com/bdring/FluidNC)
+* [grblHAL](https://github.com/grblHAL)
+* [grbl 1.x](https://github.com/gnea/grbl)
+* [Marlin](https://marlinfw.org/)
+* [Smoothieware](https://smoothieware.org/)
+* [Repetier](https://www.repetier.com/)
+
+## 架構
+
+ESP3D-X 的設計圍繞三個軸向：
+
+1. **連線能力** — 手持控制器如何與機器溝通：UART、藍牙（BLE / BTSerial）或 IP（TCP / WebSocket）
+2. **開發板／輸入** — 實體周邊裝置：TFT、觸控、旋轉編碼器、按鈕、蜂鳴器、SD 卡等。
+3. **機器角色** — UI 會依目標控制器（CNC 與 3D 印表機）調整
+
+```mermaid
+flowchart TD
+    A["連線能力（序列／BT／WiFi IP）"] --> B["共用核心（G-code 主機、設定、命令）"]
+    B --> C["開發板 BSP（輸入）"]
+    B --> D["目標韌體角色（CNC 與 3D UI）"]
+    C --> E["LVGL UI"]
+    D --> E
+```
+
+## 建置與安裝
+
+- [硬體](/esp3d-x/version_2x/hardware/)：支援的開發板及其狀態
+- [安裝](/esp3d-x/version_2x/installation/)：網頁安裝程式、使用 `flash_mgr.py` 燒錄現成二進位檔、使用 `build_mgr.py` 從原始碼建置
+- [編譯](/esp3d-x/version_2x/documentation/compilation/)：如何定義建置變體、建置選項與開發板能力
+- [移植](/esp3d-x/version_2x/documentation/porting/)：新增開發板或建置變體

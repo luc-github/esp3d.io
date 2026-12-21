@@ -1,0 +1,59 @@
+---
+title: "[ESP101]"
+description: "設定站台密碼"
+---
+
+設定站台密碼
+
+## 輸入
+`[ESP101](password) (NOPASSWORD) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式   
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* password
+  * 若密碼不為空，則會設定密碼
+
+* NOPASSWORD
+  * 若有 NOPASSWORD，則會移除密碼
+
+* 若密碼為空且沒有 NOPASSWORD，則會產生錯誤：`Password not displayable``
+
+## 輸出
+
+- 以 json 格式：   
+
+```json
+{
+   "cmd":"101",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `101`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`
+
+若有錯誤：    
+
+- 以 json 格式：
+
+    
+```json
+{
+"cmd":"101",
+"status":"error",
+"data":"Password not displayable"
+}
+```
+
+- 純文字：
+
+```Text
+error: Password not displayable
+```

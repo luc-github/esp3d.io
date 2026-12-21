@@ -1,0 +1,58 @@
+---
+title: "1.47' Waveshare ESP32-S3-Touch-LCD-1.47"
+description: "ESP32-S3 1.47'（172x320）TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/ESP32_S3_TOUCH_LCD_1_47`](https://github.com/luc-github/ESP3D-X/tree/main/boards/ESP32_S3_TOUCH_LCD_1_47) |
+| CMake 選項 | `ESP32_S3_TOUCH_LCD_1_47` |
+| 狀態 | ✅ 已支援（基本小型介面：唯讀儀表板） |
+| 出廠應用程式 | — 尚無出廠救援應用程式。 |
+| 輸入 | 觸控 + BOOT 按鈕（切換儀表板頁面） |
+
+### 建置變體
+
+| 變體 | 燒錄 | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `16mb_wifi_fluidnc` | 16 MB | USB + WiFi 遠端（WebUI） | FluidNC |
+
+請參閱[安裝](/esp3d-x/version_2x/installation/)，以建置並燒錄變體。
+
+## 硬體
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-s3-touch-lcd-1-47/front.jpg)
+
+* [Waveshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.47)
+* ESP32-S3R8：16MB 快閃記憶體、8MB Octal PSRAM
+* 1.47 吋 172x320 TFT 螢幕 - JD9853（SPI）
+* 電容式觸控面板 - AXS5106L（I2C）
+* Micro-SD 卡槽（SDMMC，4 位元）
+* 原生 USB（連接至 PC 的 USB CDC 裝置）
+* 小型介面等級：唯讀的兩頁儀表板（無點動），BOOT 按鈕可切換頁面
+
+## 引腳
+
+引腳 | 用途
+----|-----
+GPIO 0 | BOOT / 介面分頁按鈕
+GPIO 13 | SD_D2
+GPIO 14 | SD_D3
+GPIO 15 | SD_CMD
+GPIO 16 | SD_CLK
+GPIO 17 | SD_D0
+GPIO 18 | SD_D1
+GPIO 21 | LCD_CS
+GPIO 38 | LCD_SCLK
+GPIO 39 | LCD_MOSI
+GPIO 40 | LCD_RST
+GPIO 41 | TOUCH_SCL
+GPIO 42 | TOUCH_SDA
+GPIO 43 | UART_TX
+GPIO 44 | UART_RX
+GPIO 45 | LCD_DC
+GPIO 46 | LCD_BL
+GPIO 47 | TOUCH_RST
+GPIO 48 | TOUCH_INT

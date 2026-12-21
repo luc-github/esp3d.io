@@ -1,0 +1,31 @@
+---
+description : "SD 卡的使用方式與共用 SD 的機制"
+title : "關於 SD 卡"
+weight : 6
+---
+
+<aside class="info-panel">
+  <p><strong>資訊：</strong></p>
+
+    SD 傳輸目前支援以下這些組態：   
+
+    * 使用 MKS 序列協定的 MK WiFi 模組（約 110KB/s）
+        - MKS Robin 
+        - MKS TFT
+    * 使用某些共用方案，例如： 
+        - [Panucatt WiFi Backpack](https://www.panucatt.com/ProductDetails.asp?ProductCode=WB8266)
+        - [Panucatt Azteeg X5](http://www.panucatt.com/azteeg_X5_mini_reprap_3d_printer_controller_p/ax5mini.htm)
+        - [ESP3D 無線模組](https://oshwhub.com/liqijian101/esp3d_esp32__camer-v2)
+    * 直接連接到 SD，但內容只有 ESP 可以存取，連線的系統無法使用，例如：
+        -  在 ESPCam32 上
+</aside>
+
+
+<aside class="danger-panel">
+  <strong>說明：</strong>
+
+    M28/M29 協定在 ESP3D V3.x 上已不再支援。這個協定非常慢（約 0.4 KB/s = 1MB 需要 40 分鐘），韌體對它的處理往往不佳，而且容易因為外部查詢而發生錯誤。
+
+    它已在 V3.0 中被移除，並且沒有再加回來的計畫，這也包含 M28 B1 方法。
+
+</aside>

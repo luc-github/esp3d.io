@@ -1,0 +1,782 @@
+---
+description : "ESP3D V3 的 WebSocket 通訊協定說明、訊息與參數"
+
+title : "Web Sockets"
+---
+
+import Mermaid from '../../../../../../../components/Mermaid.astro';
+
+<Mermaid />
+
+## 本頁內容
+
+- [實作差異：ESP-IDF 與 Arduino](#實作差異esp-idf-與-arduino)
+- [1. 終端機 WebSocket — `/ws`、子通訊協定 `webui-v3`](#1-終端機-websocket--ws子通訊協定-webui-v3)
+- [2. 資料 WebSocket — `/wsdata`、子通訊協定 `esp3d-v1`](#2-資料-websocket--wsdata子通訊協定-esp3d-v1)
+- [訊框類型](#訊框類型)
+- [能力探索](#能力偵測)
+- [傳輸流程總覽](#傳輸流程摘要)
+- [伺服器實作指南](#伺服器實作指南)
+- [測試](#測試)
+- [參考實作](#參考實作)
+
+---
+
+共有**兩個獨立的 WebSocket 端點**。它們使用**不同的 URI 路徑與子通訊協定**；客戶端**必須**使用正確的組合。交涉到錯誤的子通訊協定或路徑，意味著連線會被導向**錯誤**的服務——檔案傳輸**將無法**運作。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>端點</th>
+      <th>典型 URI（ESP-IDF）</th>
+      <th>子通訊協定（<code>Sec-WebSocket-Protocol</code>）</th>
+      <th>角色</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>終端機 / WebUI</strong></td>
+      <td><strong><code>/ws</code></strong></td>
+      <td><strong><code>webui-v3</code></strong></td>
+      <td><strong>BINARY</strong> = 原始機器／序列位元組（無 V1 標頭）。<strong>TEXT</strong> = <code>PING</code>、<code>NOTIFICATION:</code>、<code>currentID:</code> 等。</td>
+    </tr>
+    <tr>
+      <td><strong>資料（外部工具）</strong></td>
+      <td><strong><code>/wsdata</code></strong></td>
+      <td><strong><code>esp3d-v1</code></strong></td>
+      <td>ESP 命令與 G-code 使用 <strong>TEXT</strong>；<strong>BINARY</strong> = V1 狀態與檔案上傳／下載（<code>SR</code>、<code>SU</code>、…）。</td>
+    </tr>
+  </tbody>  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**常見錯誤：**在 `/ws` 上傳送 V1 二進位操作碼。伺服器會將二進位資料視為串流資料，而非檔案傳輸訊框——**依設計，該連線無法進行傳輸**。
+
+---
+
+## 實作差異：ESP-IDF 與 Arduino
+
+依底層 HTTP 伺服器框架的不同，這兩個端點的部署方式也有所不同：
+
+- **ESP-IDF（`httpd_ws`）**：`/ws` 與 `/wsdata` 都在**同一個 HTTP 連接埠**（連接埠 80）上運作。伺服器嚴格依據要求的 URI 路徑，將連線導向正確的處理常式。
+- **Arduino（`WebSocketsServer`）**：伺服器無法在主 HTTP 連接埠 80 上原生多工處理 WebSocket。因此 ESP3D 會建立**兩個位於不同連接埠的獨立 TCP 監聽程式**。通常終端機 WebSocket 使用 `HTTP_PORT + 1`（例如 81），而資料 WebSocket 使用設定中配置的連接埠（`ESP_WEBSOCKET_PORT`，通常為 82）。URI 路徑（`/ws` 與 `/wsdata`）會被忽略；客戶端必須直接連接到正確的**連接埠**。
+
+---
+
+## 1. 終端機 WebSocket — `/ws`、子通訊協定 `webui-v3`
+
+### 文字模式
+
+WebUI 與 ESP 之間的保留訊息。  
+格式：`<label>:<message>`
+
+**ESP → WebUI：**
+
+-   `currentID:<id>`  
+    客戶端連線時傳送。它是上次使用的 ID，並成為作用中的 ID。
+
+-   `activeID:<id>`  
+    有新客戶端連線時廣播。沒有此 ID 的客戶端應該關閉連線。  
+    ESP WS 伺服器會關閉除該連線以外所有已開啟的 WS 連線。
+
+-   `PING:<time left>:<time out>`  
+    **啟用驗證時**：回應客戶端的 `PING:<sessionId>`，告知非活動逾時前的剩餘時間。
+
+-   `PONG:<server_millis>`  
+    **停用驗證時**（或客戶端傳送不含 sessionId 的裸 `PING`）：韌體以單調遞增的毫秒值回應。用作 keepalive 回覆。
+
+-   `ERROR:<code>:<message>`  
+    上傳期間，當 HTTP 回應無法取消上傳時擲出。  
+    這是權宜做法：目前的 webserver 沒有可取消進行中上傳的 API。
+
+-   `NOTIFICATION:<message>`  
+    將 `[ESP600]` 傳送的訊息轉發給 WebUI 的 toast 系統。
+
+-   `SENSOR: <value>[<unit>] <value2>[<unit2>] …`  
+    感測器資料（例如 DHT22 溫度／濕度）。
+
+**WebUI → ESP：**
+
+-   `PING:<sessionId>`  
+    **啟用驗證時**：keepalive ping，傳送目前的 session cookie ID。
+
+-   `PING:0`  
+    **未啟用驗證**時選用的 keepalive；ESP 會回應 `PONG:<server_millis>`。
+
+### Keepalive／心跳
+
+-   客戶端應從伺服器讀取 TEXT 訊框（`PONG:…`、`currentID`、串流行等）。
+-   在 **ESP-IDF 5.4.x** 上，WebSocket `DATA` 處理常式可能在 TEXT 訊框仍待處理時看到 `req->content_len == 0`；韌體必須使用 `httpd_ws_recv_frame()` 來讀取，否則客戶端的 `PING` 永遠不會被處理，心跳就會失敗。
+
+### 二進位模式 — 機器串流（非 V1）
+
+**ESP → 客戶端：**負載是從 CNC／序列串流轉發給 WebUI 的**原始位元組**。**沒有**應用層標頭——不是 `/wsdata` 上使用的 4 位元組 `opcode + u16 length` 配置。
+
+**內嵌 WebUI 如何解碼二進位資料**（`embedded/src/index.js`）：每個位元組都以 `String.fromCharCode(byte)` 對應（ISO-8859-1 風格）。會先緩衝到 `\n`（0x0A）或 `\r`（0x0D），再將該行輸出到主控台。
+
+**客戶端 → ESP：**`/ws` 上傳入的二進位資料**不會被解讀**（stub）。使用者命令與 G-code 以 TEXT 訊框傳送，並使用 `\n`/`\r` 的行規則。
+
+---
+
+## 2. 資料 WebSocket — `/wsdata`、子通訊協定 `esp3d-v1`
+
+此端點承載 **ESP3D WebSocket 通訊協定 V1**：二進位檔案傳輸與狀態訊框，以及用於 ESP 命令的文字通道。
+
+### 範圍
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>涵蓋範圍</th>
+      <th>不涵蓋範圍</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>二進位訊框：狀態、上傳、下載、中止</td>
+      <td>終端機 WebSocket（<code>webui-v3</code>）</td>
+    </tr>
+    <tr>
+      <td>同一連線上的文字通道（ESP 命令、清單）</td>
+      <td>HTTP 上傳 / WebDAV</td>
+    </tr>
+    <tr>
+      <td>順序、逾時、能力探索</td>
+      <td>WebSocket 工作階段 / cookie 驗證（未來）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### 驗證
+
+**V1 是針對無 WebSocket 驗證的情況所定義：**連線之後，客戶端會讀取歡迎 TEXT 訊框，然後即可傳送二進位 **SR** 或文字命令，無需權杖。
+
+使用 `ESP3D_AUTHENTICATION_FEATURE` 建置的版本，在未來的修訂版本記錄交握程序之前，`/wsdata` 可能不會進行與 HTTP 相同的檢查。最簡單的互通方式：**開啟連線 → 歡迎訊息 → SR / SU / …**，無需其他步驟。
+
+### 通訊協定版本
+
+當伺服器在閒置時回應 **SR**，即可明確識別出 V1：請參見下方的[能力探索](#能力偵測)。未來的修訂版本可能會遞增版本位元組或新增操作碼；若客戶端只需要其中一部分功能，必須忽略未知的操作碼。
+
+### 客戶端的兩項檢查
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>步驟</th>
+      <th>驗證內容</th>
+      <th>失敗含義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>（1）WebSocket 交握</strong></td>
+      <td>TCP + HTTP 升級到 <code>/wsdata</code>，並交涉出 <code>esp3d-v1</code></td>
+      <td>主機／連接埠錯誤、404、子通訊協定被拒——沒有資料通道</td>
+    </tr>
+    <tr>
+      <td><strong>（2）狀態命令 SR → RS</strong></td>
+      <td>連線開啟後，傳送二進位 <strong>SR</strong> 並在逾時內收到 <strong>RS</strong></td>
+      <td>端點已開啟但沒有 V1 二進位處理常式——<strong>不要只根據交握就推論為 V1</strong></td>
+    </tr>
+  </tbody>
+   <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+  </table>
+</div>
+
+### 連線時
+
+伺服器會先傳送**一個 TEXT 訊框**：歡迎行（`Welcome to ESP3D-X V…`）。客戶端必須**先讀取**它，才能假設下一則訊息是命令回覆。
+
+### 文字模式
+
+用於 ESP 命令與 G-code 中繼（例如 `[ESP720]` 列出燒錄檔案、`[ESP740]` 列出 SD）。目錄清單請使用 **`json=yes`**——單一 JSON 物件，更快且無歧義。純文字清單會以 `Total:…` / `Available:…` 行結尾，且沒有最後的 `ok`。
+
+**行終止：**客戶端的 TEXT 會持續累積到 `\n` 或 `\r` 為止。收到不含行終結字的訊框時會接收，但不會執行命令。工具應該傳送 `[ESP720]…\n`。
+
+**燒錄路徑：**`[ESP720]` 接受相對於燒錄邏輯根目錄的路徑；根目錄請使用 `/`。
+
+### 二進位模式 — V1 訊框格式
+
+封包資料大小預設為 **1024 位元組**（`ESP3D_WS_TRANSFER_PACKET_SIZE`）。
+
+所有訊框共用相同的標頭：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>位元組 0</th>
+      <th>位元組 1</th>
+      <th>位元組 2–3</th>
+      <th>位元組 4+</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>操作碼 MSB</td>
+      <td>操作碼 LSB</td>
+      <td>負載長度（uint16_t LE）</td>
+      <td>負載</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+- **操作碼**：2 個 ASCII 位元組，用於識別訊框類型（例如 `SR`、`UP`）。
+- **負載長度**：標頭之後的位元組數，小端序 uint16_t。
+- 負載中所有多位元組整數欄位皆為**小端序**。
+
+**起始 / ACK 狀態位元組**（**US**、**DS**、**PU**、**UE** 適用時的第一個位元組）：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>位元組</th>
+      <th>十六進位</th>
+      <th>含義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>ok / 閒置</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>錯誤</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>忙碌</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## 訊框類型
+
+### 查詢狀態 — `SR` / `RS`
+
+**客戶端 → ESP**（無負載）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客戶端**：
+
+對 **SR** 的回應。負載的第一個位元組 = 傳輸狀態：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>位元組</th>
+      <th>十六進位</th>
+      <th>含義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>閒置 / ok</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>忙碌</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>錯誤</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+    <tr>
+      <td><code>D</code></td>
+      <td>0x44</td>
+      <td>下載進行中</td>
+    </tr>
+    <tr>
+      <td><code>U</code></td>
+      <td>0x55</td>
+      <td>上傳進行中</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**閒置（V1）：**負載 = `O`（0x4F）+ `1`（0x01）——通訊協定版本位元組。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>R</td><td>S</td><td>0x02</td><td>0x00</td><td>O</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+*附註：舊版伺服器可能只傳送 `O`（1 位元組負載，無版本）。*
+
+**錯誤：**
+
+狀態位元組之後：1 位元組錯誤碼、1 位元組字串長度，然後是字串。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`E`</td><td>ERR_CODE</td><td>STR_LEN</td><td>STR...</td></tr>
+</tbody>
+</table>
+</div>
+**上傳進行中：**
+
+狀態位元組之後：路徑長度（1 位元組）、路徑、檔案名稱長度（1 位元組）、檔案名稱、  
+檔案總大小（uint32_t LE）、已處理位元組數（uint32_t LE）、最後一個封包 ID（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`U`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+**下載進行中：**
+
+版面配置與「上傳進行中」相同，狀態位元組為 `D`。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`D`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 開始上傳 — `SU` / `US`
+
+**用戶端 → ESP：**
+
+負載：路徑長度（1 位元組）、路徑、檔案名稱長度（1 位元組）、檔案名稱、檔案總大小（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（OK — 可以開始傳輸）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（錯誤 — 傳輸被拒絕）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 上傳封包 — `UP` / `PU`
+
+**用戶端 → ESP：**
+
+負載：封包 ID（uint32_t LE），接著是資料位元組。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（ACK）：**
+
+成功（5 位元組）：`O` + packet_id（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+錯誤（5 位元組）：`E` + packet_id（uint32_t LE）。如果 **UP** 負載太短而無法包含 id，則 id = `0xFFFFFFFF`。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>P</td><td>U</td><td>0x05</td><td>0x00</td><td>E</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+
+*注意：*用戶端可以將長度為 1 且僅含 `E` 的 **PU** 視為舊版的關聯前回應。
+
+---
+
+### 結束上傳 — `EU` / `UE`
+
+由用戶端在最後一個上傳封包之後傳送。
+
+**用戶端 → ESP**（無負載）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`E`</td><td>`U`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（OK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（錯誤）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 開始下載 — `SD` / `DS`
+
+**用戶端 → ESP：**
+
+負載：路徑長度（1 位元組）、路徑、檔案名稱長度（1 位元組）、檔案名稱。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（OK — 可以開始傳輸）：**
+
+負載：狀態 `O`，接著是檔案總大小（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 用戶端（錯誤）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 下載封包 — `DP` / `PD`
+
+**ESP → 用戶端：**
+
+負載：封包 ID（uint32_t LE），接著是資料位元組。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**用戶端 → ESP（ACK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 結束下載 — `ED` / `DE`
+
+由 ESP 在最後一個下載封包之後傳送。
+
+**ESP → 用戶端**（無負載）：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr>
+<td>`E`</td><td>`D`</td><td>0x00</td><td>0x00</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+**用戶端 → ESP（ACK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 指令 — `CM`
+
+**用戶端 → ESP**（1 位元組負載：指令碼）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>CMD</td></tr>
+</tbody>
+</table>
+</div>
+指令碼：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代碼</th>
+      <th>十六進位</th>
+      <th>意義</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止目前的傳輸</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+**中止訊框：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+## 能力偵測
+
+在檢查 **(2)** 成功之前，用戶端**必須**假設不支援二進位檔案傳輸，即使 **(1)** 已成功也一樣。
+
+1.  WebSocket 開啟後，先讀取掉**必要的歡迎 TEXT** 訊框。
+2.  傳送負載為空的二進位 **SR**（僅標頭：`S`、`R`、長度 `0` LE）。
+3.  等待二進位回應（建議逾時：**2–5 秒**）。
+4.  解讀方式：
+    -   逾時前沒有收到二進位 **RS** → **不支援二進位**（端點或子通訊協定錯誤，或韌體過舊）。
+    -   收到負載非空的二進位 **RS** → 存在二進位狀態通道；負載的第一個位元組 = 傳輸狀態。
+    -   閒置（`O`）、負載 ≥ 2 位元組：位元組 1 = 通訊協定版本；值 `1` = 此處定義的 V1。
+    -   閒置（`O`）、負載 1 位元組：舊版伺服器 — 用戶端仍可嘗試 V1，但建議使用明確的版本位元組。
+
+---
+
+## 傳輸流程摘要
+
+### 上傳
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SU (路徑、名稱、大小)
+    ESP-->>Client: US (O)
+
+    loop 封包傳輸
+        Client->>ESP: UP (id=N、資料)
+        ESP-->>Client: PU (O、id=N)
+    end
+
+    Client->>ESP: EU
+    ESP-->>Client: UE (O)
+```
+
+### 下載
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SD (path, name)
+    ESP-->>Client: DS (O, file_size)
+
+    loop 封包傳輸
+        ESP-->>Client: DP (id=N, data)
+        Client->>ESP: PD (O, id=N)
+    end
+
+    ESP-->>Client: ED
+    Client->>ESP: DE (O)
+```
+
+### 中止（傳輸過程中的任何時間點）
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: CM (A)
+```
+
+---
+
+## 伺服器實作指南
+
+**連線：**
+
+-   路徑：`/wsdata`（與 `/ws` 不同）。
+-   子通訊協定：協商 `esp3d-v1`。對於此 URI，拒絕僅提供 `webui-v3` 的客戶端。
+-   在 accept 之後立即傳送一個 TEXT 歡迎訊框。
+
+**V1 最低要求行為：**
+
+1.  **SR → RS** — 閒置：`O` + 版本 `1`（2 位元組負載）。上傳／下載進行中：狀態位元組 + 路徑 + 檔案名稱 + 大小。
+2.  **上傳序列** — 接受 **SU**、**UP**、**EU**；回覆 **US**、**PU**（5 位元組負載）、**UE**。
+3.  **下載序列** — 接受 **SD**；回覆 **DS** 並附上檔案大小，接著 **DP** / **ED**；客戶端傳送 **PD** / **DE**。
+4.  **併發** — 每個連線僅一個作用中的傳輸；若忙碌，則在 **US**/**DS** 回覆 `B`。
+5.  **文字通道** — 同一個 socket 承載 `[ESP720]`/`[ESP740]` 與 G-code 的 TEXT 訊框。
+
+**錯誤處理：**
+
+-   無效的操作碼：記錄／丟棄；TEXT 錯誤訊息為選擇性，且依產品而定。
+-   負載過短：若通訊協定為該步驟定義了對應的 ACK，則在該 ACK 上回覆 `E`。
+
+---
+
+## 測試
+
+```bash
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> status
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> roundtrip <file> /fs
+```
+
+測試工具位於 ESP3D 儲存庫的 [`tools/websocket`](https://github.com/luc-github/ESP3D/tree/3.X/tools/websocket) 目錄中。
+
+![wsterm.html 用戶端介面](../../../../../ESP3D/version-3x/documentation/api/wsterm_html.png)
+
+*wsterm.html，websocket 用戶端測試*
+
+---
+
+## 參考實作
+
+-   伺服器：`main/modules/websocket_server/esp3d_ws_data_service.cpp` / `.h`
+-   常數：`WS_OP_*`、`WS_STATUS_*`、`WS_BINARY_PROTOCOL_V1`
+-   封包大小：`ESP3D_WS_TRANSFER_PACKET_SIZE`
+
+### 用戶端注意事項
+
+手持控制器的 WebSocket **用戶端**建置版本是針對向 CNC 串流文字而設計；它**並未**實作 V1 二進位檔案傳輸用戶端。工具機上的第三方伺服器可以依照本文件進行實作，讓 PC 或手機的用戶端透過 `ws://` 進行檔案傳輸。

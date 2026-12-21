@@ -1,0 +1,273 @@
+---
+title: "輪詢指令"
+description: "輪詢指令清單"
+weight: 2
+---
+
+WebUI 支援自動回報（autoreporting），但若需要主動取得某些資訊，您可以使用輪詢指令。
+
+輪詢指令是一種 GCode 指令，會被送至印表機，其回應會被解析並顯示在 WebUI 中，每隔 xxxxms 執行一次。   
+
+重新整理時間設為 3000ms 通常就足夠了，較短的輪詢重新整理時間可能因為網路延遲而無法被正確處理。
+
+相同重新整理時間的多個輪詢指令可以一次加入，以 `;` 分隔。
+
+注意：重新整理時間為 0 表示僅在 WebUI 啟動時輪詢一次。
+
+以下是各韌體類型可用的輪詢指令清單：
+
+## Marlin 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>取得溫度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>取得目前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>取得 SD 列印狀態</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>取得目前檔案名稱</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>取得進給速率</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>取得流量速率</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>取得風扇轉速</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>取得印表機功能</td>
+    </tr>
+    <tr>
+      <td>M31</td>
+      <td>取得列印時間</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>取得目前串流狀態</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Repetier
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>取得溫度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>取得目前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>取得 SD 列印狀態</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>取得目前檔案名稱</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>取得進給速率</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>取得流量速率</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>取得風扇轉速</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>取得印表機功能</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>取得目前串流狀態</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Smoothieware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>取得溫度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>取得目前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>取得 SD 列印狀態</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>取得進給速率</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>取得流量速率</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>取得印表機功能</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>取得目前串流狀態</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Grbl
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>取得目前狀態</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>檢視 GCode 解析器狀態</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>檢視 GCode 參數</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>取得目前串流狀態</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## grblHAL
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>取得目前狀態</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>檢視 GCode 解析器狀態</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>檢視 GCode 參數</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## ESP3D-TFT
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>取得目前串流狀態</td>
+    </tr>
+  </tbody>
+</table>
+</div>

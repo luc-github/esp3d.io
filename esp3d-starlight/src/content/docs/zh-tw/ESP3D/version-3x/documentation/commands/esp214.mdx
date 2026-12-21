@@ -1,0 +1,40 @@
+---
+title : "[ESP214]"
+description : "輸出 ESP3D 螢幕狀態"
+---
+輸出 ESP 螢幕狀態
+
+## 輸入
+`[ESP214](Text) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* Text
+  * 若 Text 不為空，則會設定 Text
+  * 若 Text 為空，則會清除目前的 Text
+
+  文字內容也可以包含以下變數：
+  * %ESP_IP%：ESP 的 IP 位址
+  * %ESP_NAME%：ESP 的名稱
+  * %ESP_DATETIME%：目前的日期與時間
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"214",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `214`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`

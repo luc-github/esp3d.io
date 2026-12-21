@@ -1,0 +1,36 @@
+---
+title: "[ESP402]"
+description: "取得／設定開機時的 SD 更新程式檢查"
+---
+
+ 取得／設定開機時的 SD 更新程式檢查
+
+## Input
+`[ESP402]<state> json=<no> pwd=<admin password>`   
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* state
+  * 若 state 為空，則會顯示目前的狀態
+  * 若 state 不為空，則會將狀態設定為 ON、OFF
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"402",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `402`
+* `status` 命令的狀態，應為 `ok`
+* `data` 回應的內容，此處為狀態

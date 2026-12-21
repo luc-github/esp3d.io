@@ -1,0 +1,98 @@
+---
+title: "3.5' Rotrics"
+description: "ESP32 - 3.5' (480x320) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-35-3248/
+  label: Sunton-35-3248
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/bzm-35-4832/
+  label: BZM-V1
+---
+
+* ESP32 + SDReader + PSRAM + 3.5' TFT (480x320)，採用電阻式觸控螢幕
+  * [Rotrics](https://rotrics.com/products/3-5-inch-touchscreen)
+
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/zrotrics/front.png)
+
+## 規格
+* ESP32
+* PSRAM：8MB   
+* FLASH：8MB
+* Micro-SD 卡槽（SDIO 1 bit）
+* 3.5 吋 480x320 TFT 顯示器 - ILI9488 (SPI)   
+* 電容式觸控面板 - XPT2046 (SPI)    
+* 內建麥克風   
+* 喇叭
+* 1 個 USB-C (Serial 1)
+* 1 個除錯埠：GND、5V、EN、GPIO 0、GPIO 2、GPIO 1 (TX)、GPIO 3 (RX)
+* 電源：5V / 1A
+
+<aside class="warning-panel">
+  <strong>注意：</strong>
+
+  USB-C 連接器實際上只是未處理的 serial 1 連接埠，並非真正的 USB 連接埠。   
+
+  Serial 1 是用於與其他裝置通訊的序列埠。   
+
+  Serial 0 是用於燒錄 ESP32 程式的序列埠，由於連接器尚未焊接，因此不容易存取。
+
+  所以不要嘗試使用 usb-c 連接器來燒錄 TFT，這樣是行不通的。 
+
+</aside>
+<aside class="warning-panel">
+  <strong>關於 USB-C 連接器的注意事項：</strong>
+
+  ESP32 serial 1 TX 同時連接到 USB 連接器的 TX3，ESP32 serial 1 RX 同時連接到 USB 連接器的 RX3，GND 即為 GND，5V 即為 5V，而 D+、D-、TX6 與 RX6 似乎沒有連接。 
+
+</aside>
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/zrotrics/usb.png)
+
+## 引腳
+引腳 | 用途 
+----|-----
+GPIO 0 | GPIO 0  / CODEC_ES8388_I2S_MCLK
+GPIO 1 | TX 0
+GPIO 2 | GPIO 2  / SDIO DAT0
+GPIO 3 | RX 0
+GPIO 4 | SDIO DAT1
+GPIO 5 | CODEC_ES8388_I2S_SCLK
+GPIO 6 | SPI FLASH
+GPIO 7 | SPI FLASH 
+GPIO 8 | SPI FLASH 
+GPIO 9 | SPI FLASH
+GPIO 10 | SPI FLASH
+GPIO 11 | SPI FLASH
+GPIO 12 | TFT_BL
+GPIO 13 | TFT_TOUCH_CS
+GPIO 14 | SDIO CLK
+GPIO 15 | SDIO CMD
+GPIO 16 | 
+GPIO 17 | 
+GPIO 18 | CODEC_ES8388_I2C_SDA - CE(低電位) 連接至 GND
+GPIO 19 | TFT_CS
+GPIO 21 | TX 1
+GPIO 22 | TFT_TOUCH_IRQ
+GPIO 23 | CODEC_ES8388_I2C_SCL
+GPIO 25 | CODEC_ES8388_I2S_LRCK
+GPIO 26 | CODEC_ES8388_I2S_DSDIN
+GPIO 27 | TFT_DC
+GPIO 32 | TFT_MOSI
+GPIO 33 | TFT_SCLK 
+GPIO 34 | TFT_MISO
+GPIO 35 | CODEC_ES8388_I2S_ASDOUT
+GPIO 36 | RX 1
+GPIO 37 | SD_DETECT (Low)
+GPIO 38 | 
+GPIO 39 | 
+
+## CODEC_ES8388
+引腳 | 用途 
+----|-------
+ROUT1  |
+LOUT1  |
+ROUT2  | 喇叭
+LOUT2  |
+RIN2   |
+LIN2   |
+RIN1   |
+LIN1   | 麥克風

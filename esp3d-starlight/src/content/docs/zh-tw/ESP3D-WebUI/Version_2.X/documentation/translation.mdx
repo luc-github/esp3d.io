@@ -1,0 +1,36 @@
+---
+title: "翻譯"
+description: "步驟與支援的語言"
+---
+
+WebUI 遺憾地并不支援 UTF8，因此對於該語言特有的特殊字元，例如： &iexcl; &iacute; &aacute; &oacute;    
+請參考：[specialcharacters.php](https://www.degraeve.com/reference/specialcharacters.php) 與 [wiki](https://pl.wikipedia.org/wiki/Kodowanie_polskich_znak%C3%B3w)    
+
+## 目前支援的語言 
+### 英文 (en)：100% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/en.js)    
+### 法文 (fr)：72% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/fr.js)    
+### 德文 (de)：72% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/de.js)    
+### 匈牙利文：(hu) 99% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/hu.js)  
+### 義大利文：(it) 72% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/it.js)    
+### 西班牙文：(es) 72% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/es.js)    
+### 波蘭文：(pl) 87% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/pl.js)  
+### 俄文：(ru) 87% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/ru.js)   
+### 烏克蘭文：(uk) 87% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/uk.js)   
+### 葡萄牙文（巴西）：(ptbr) 97% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/ptbr.js)   
+### 中文（簡體）(zh_CN)：99% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/zh_CN.js)   
+### 中文（繁體）(zh_TW)：99% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/zh_TW.js) 
+### 日文 (ja)：99% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/ja.js) 
+### 土耳其文：(tr) 97% [此处](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/tr.js)  
+ 
+### 如何翻譯
+ * 只在必要時翻譯右側的內容
+ * 檢查 language.tpl 是否有更新
+ * 提交 Issue 或 PR 並附上修改後的檔案
+
+注意：英文為參考基準，但必要時仍可調整，只要將對應的參考項目加到英文檔案中即可。
+
+### 如何新增語言：
+範本檔案[在此](https://raw.githubusercontent.com/luc-github/ESP3D-WEBUI/2.1/www/js/language/lang.tpl)  
+* 將 `lang` 變數變為適當的在地語言描述子   
+* 只翻譯右側的內容   
+* 提交 Issue 並附上修改後的檔案（不要提交 PR，因為還有另一個[檔案](https://github.com/luc-github/ESP3D-WEBUI/blob/2.1/www/js/translate.js#L3)需要更新）

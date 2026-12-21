@@ -1,0 +1,180 @@
+---
+title: "Lua 腳本"
+description: "ESP3D-X 適用的 Lua 直譯器與腳本 API"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## 關於 Lua 直譯器
+
+ESP3D-X 內建 **Lua 5.4** 腳本引擎，可直接在裝置上執行 Lua 腳本。腳本在專屬任務中以非同步方式執行，並可透過 ESP3D-X 訊息匯流排與所連線的機器（FluidNC、grblHAL……）通訊。
+
+Lua 是專為嵌入式用途設計的輕量、高階、多範式程式語言。關於此語言本身的更多資訊，請參閱 [Lua](https://www.lua.org/)。
+
+除了標準 Lua 函式庫之外，ESP3D-X 還提供了少數額外的函式與常數，讓腳本能與機器以及開發板的 GPIO 互動。
+
+## ESP3D-X 函式
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>名稱</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>print(...)</code></td>
+      <td>將文字傳送到機器輸出端。別忘了在指令行末尾加上 <code>\n</code>。</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>傳回等待讀取的傳入訊息數量。</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>讀取下一則傳入的訊息（傳回字串，若沒有則傳回 <code>nil</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>等待指定的毫秒數（等待期間會檢查暫停／停止）。</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>讓出執行權，使系統得以繼續執行。</td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>傳回開發板啟動以來的毫秒數。</td>
+    </tr>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>設定 GPIO 引腳的模式。</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>設定 GPIO 引腳的準位。</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>讀取 GPIO 引腳的準位。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 常數
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>常數</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HIGH</code></td><td>1</td></tr>
+    <tr><td><code>LOW</code></td><td>0</td></tr>
+    <tr><td><code>INPUT</code></td><td>浮接輸入</td></tr>
+    <tr><td><code>OUTPUT</code></td><td>輸出</td></tr>
+    <tr><td><code>INPUT_PULLUP</code></td><td>輸入（含上拉）</td></tr>
+    <tr><td><code>INPUT_PULLDOWN</code></td><td>輸入（含下拉）</td></tr>
+  </tbody>
+</table>
+</div>
+
+## 標準 Lua 函式庫
+
+腳本可使用以下標準 Lua 函式庫：
+
+`base`、`table`、`string`、`math`、`utf8`。
+
+<Aside type="caution">
+  基於安全與記憶體考量，`io`、`os`、`package`、`debug` 與 `coroutine` 函式庫刻意**未**載入。
+</Aside>
+
+## 執行腳本
+
+腳本使用 ESP3D 指令從檔案系統執行：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>[ESP300]&lt;path&gt;</code></td>
+      <td>執行位於 <code>&lt;path&gt;</code> 的腳本（例如 <code>[ESP300]/fs/script.lua</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]</code></td>
+      <td>查詢直譯器狀態（<code>idle</code> / <code>running</code> / <code>paused</code> / <code>error</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=PAUSE</code></td>
+      <td>在下一個檢查點暫停正在執行的腳本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=RESUME</code></td>
+      <td>恢復已暫停的腳本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=ABORT</code></td>
+      <td>立即停止正在執行的腳本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP420]</code></td>
+      <td>系統狀態——顯示 <code>lua: idle</code> 或 <code>lua: running (&lt;path&gt;)</code>。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 自動啟動
+
+腳本可以在啟動時自動執行。這是在建置時於 `customizations/lua/customizations.h` 中定義的：
+
+```c
+#define ESP3D_LUA_AUTOSTART_SCRIPT "/fs/init.lua"
+```
+
+自動啟動的腳本以非同步方式執行，不會阻塞開機程序。
+
+## 限制
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>限制項目</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>並行腳本數</td><td>1（已有一個在執行時，新的執行會被拒絕）</td></tr>
+    <tr><td>腳本檔案大小上限</td><td>2048 位元組</td></tr>
+    <tr><td>傳入訊息大小上限</td><td>128 位元組（較長的訊息會被截斷）</td></tr>
+    <tr><td><code>analogWrite</code></td><td>未實作（LEDC 與蜂鳴器衝突）</td></tr>
+    <tr><td><code>analogRead</code></td><td>未實作</td></tr>
+  </tbody>
+</table>
+</div>
+
+<Aside type="note">
+  由於腳本在獨立的任務中執行，請在長迴圈內使用 `delay(ms)` 或 `yield()`，以避免觸發 ESP32 的看門狗。
+</Aside>
+
+<Aside type="caution">
+  Lua 直譯器需要在建置時啟用 `LUA_INTERPRETER_SERVICE` 功能。在僅藍牙的建置版本中，可用記憶體有限——使用腳本時請謹慎。
+</Aside>
+
+
+:::tip[技術內部細節]
+實作細節——架構、資料流、原始碼參考——請參閱 CodeWiki 深入解析：[Lua 引擎](/esp3d-x/version_2x/documentation/codewiki/lua_engine/)。
+:::

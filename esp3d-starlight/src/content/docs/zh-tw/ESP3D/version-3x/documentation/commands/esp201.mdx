@@ -1,0 +1,49 @@
+---
+title : "[ESP201]"
+description : "取得/設定引腳值"
+---
+取得/設定引腳值
+
+## 輸入
+`[ESP201]P=<pin> V=<value> <json=YES/NO> <PULLUP=YES> <RAW=YES> <ANALOG=NO> <ANALOG_RANGE=255>  pwd=<admin password> Range can be 255 / 1024 / 2047 / 4095 / 8191`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+  * P
+      * 若 P 不為空，則會使用該引腳值
+
+  * V
+      * 若 V 為空，則會顯示目前的引腳值
+      * 若 V 不為空，則會設定引腳值
+ * RAW
+      * 若有 RAW，則會設定引腳模式
+
+  * PULLUP
+      * 若有 PULLUP，則會設定為上拉引腳模式
+
+  * ANALOG
+      * 若有 ANALOG，則會將引腳設定為 ANALOG
+
+  * ANALOG_RANGE
+      * 若 ANALOG_RANGE 不為空，則會設定 ANALOG_RANGE
+  
+## 輸出
+
+- 以 json 格式呈現
+
+```json
+{
+   "cmd":"201",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `201`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處的引腳值為 1 或 High

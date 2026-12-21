@@ -1,0 +1,36 @@
+---
+title: "[ESP112]"
+description: "設定 / 顯示主機名稱"
+---
+
+設定 / 顯示主機名稱
+
+## 輸入
+`[ESP112](hostname) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=（管理員密碼）
+若已啟用驗證，則為管理員密碼
+
+* hostname
+  * 若 hostname 為空，則會顯示目前的主機名稱
+  * 若 hostname 不為空，則會設定主機名稱
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `112`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，此處為主機名稱

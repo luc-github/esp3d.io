@@ -1,0 +1,68 @@
+---
+title : "TTGO T-Lite W5500"
+description :  "TTGO T-Lite W5500 ESP32 主晶片 SSD1306 0.96 吋 OLED"
+---
+
+來自 [TTGO](https://github.com/Xinyuan-LilyGO/LilyGo-W5500-Lite)
+
+## 規格
+* 採用 ESP32，具 4MB 快閃記憶體、外接天線與陶瓷天線、SS1306 螢幕以及 SPI 乙太網路 
+
+![image](/img/hardware/esp_boards/esp32/ttgo_eth_lite/front.png)
+![image](/img/hardware/esp_boards/esp32/ttgo_eth_lite/pinout.png)
+
+顯示器位址：0x3c   
+解析度：128x64 - 單色   
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>接腳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ETH_RST</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>ETH_CS</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>ETH_SCLK</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <td>ETH_MISO</td>
+      <td>23</td>
+    </tr>
+    <tr>
+      <td>ETH_MOSI</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <td>ETH_INT</td>
+      <td>-1</td>
+    </tr>
+    <tr>
+      <td>OLED_SCL</td>
+      <td>22</td>
+    </tr>
+    <tr>
+      <td>OLED_SDA</td>
+      <td>21</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+ESP3D_ETH_PHY_ADDR 1

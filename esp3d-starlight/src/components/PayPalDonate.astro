@@ -1,8 +1,17 @@
+---
+// Texts of the donate box in the page's language: src/utils/ui_strings.json, keyed by the English
+// text then by the BCP-47 tag, written by the translation publish step (coord tools/site_labels.py).
+import strings from '../utils/ui_strings.json';
+
+const lang = Astro.locals.starlightRoute?.lang ?? 'en';
+const t = (text) => strings[text]?.[lang] ?? text;
+---
+
 <div class="paypal-box">
   <!-- Page de don centralisée : une seule page à maintenir pour tous les projets -->
   <a class="donate-link" href="https://esp3d.io/donate/" target="_blank" rel="noopener">
-    <span class="donate-title">❤️ Support ESP3D-X ❤️</span>
-    <img src="/img/btn_donateCC_LG_global.gif" width="122" height="47" alt="Donate with PayPal" />
+    <span class="donate-title">❤️ {t('Support ESP3D-X')} ❤️</span>
+    <img src="/img/btn_donateCC_LG_global.gif" width="122" height="47" alt={t('Donate with PayPal')} />
   </a>
 </div>
 

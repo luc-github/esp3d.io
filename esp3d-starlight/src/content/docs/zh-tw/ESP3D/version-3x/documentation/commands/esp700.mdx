@@ -1,0 +1,34 @@
+---
+title : "[ESP700]"
+description : "處理 /FS 或 /SD 上的本機檔案"
+---
+處理 /FS 或 /SD 上的本機檔案
+
+## Input
+`[ESP700](filename) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* filename
+  要處理的檔案名稱，必須是 /FS 或 /SD 上有效的檔案
+
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"700",
+   "status":"ok",
+   "data":"Processing (filename)"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `700`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，處理檔案時為 `Processing (filename)`

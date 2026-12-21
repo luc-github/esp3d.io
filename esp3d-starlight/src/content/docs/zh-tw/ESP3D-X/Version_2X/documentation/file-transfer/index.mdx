@@ -1,0 +1,90 @@
+---
+title: "檔案傳輸"
+---
+
+# 檔案傳輸
+
+ESP3D-X 支援多種方式，可將檔案傳輸至裝置或從裝置傳輸檔案。
+
+## HTTP 多部分上傳
+
+### 上傳至快閃檔案系統
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+表單欄位：
+- `path` — 目標目錄路徑
+- `myfiles` — 要上傳的檔案
+- `<path><name>S` — 每個檔案的大小欄位
+
+### 上傳至 SD 記憶卡
+
+```http
+POST /sdfiles
+```
+
+與快閃檔案系統上傳相同的多部分格式。
+
+### 韌體更新
+
+```http
+POST /updatefw
+```
+
+上傳 `.bin` 韌體檔案以進行 OTA 更新。
+
+## WebDAV
+
+WebDAV 透過 HTTP 方法提供標準的檔案操作：
+
+| 方法 | 動作 |
+|--------|--------|
+| GET | 讀取檔案／列出目錄 |
+| PUT | 寫入檔案 |
+| DELETE | 刪除檔案／目錄 |
+| MKCOL | 建立目錄 |
+| PROPFIND | 列出屬性 |
+
+Base URL：`http://<esp-ip>/webdav/`
+
+啟用方式：`[ESP190]STATE=ON`
+
+## WebSocket V1 二進位傳輸
+
+`/wsdata` 端點（子通訊協定 `esp3d-v1`）使用 ESP3D WebSocket 通訊協定 V1，支援高速二進位檔案傳輸。
+
+### 上傳順序
+
+1. **探測** — 傳送 `SR`，接收處於閒置狀態的 `RS`
+2. **開始** — 傳送 `SU`，帶上路徑＋檔案名稱＋總大小 → 接收 `US`（確認）
+3. **封包** — 傳送 `UP`，帶上封包 ID＋資料 → 接收 `PU` 確認
+4. **結束** — 傳送 `EU` → 接收 `UE`
+
+### 下載順序
+
+1. **探測** — 傳送 `SR`，接收處於閒置狀態的 `RS`
+2. **開始** — 傳送 `SD`，帶上路徑＋檔案名稱 → 接收 `DS`（確認）
+3. **封包** — 伺服器傳送 `DP`，帶上封包 ID＋資料 → 客戶端傳送 `PD` 確認
+4. **結束** — 伺服器傳送 `ED` → 客戶端傳送 `DE`
+
+完整的 V1 訊框格式請參見 [WebSockets API](/esp3d-x/version_2x/documentation/api/websockets/)。
+
+## SD 工具
+
+SD 記憶卡上的檔案也可以透過 ESP 指令管理：
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — 列出快閃檔案系統
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — 列出 SD 檔案系統
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — SD 檔案操作（刪除、建立目錄等）
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前版本文件</h4>
+  <p>ESP3D-X 仍在積極開發中，傳輸方式與通訊協定細節可能有所變更。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+實作細節（儲存層級、路徑路由、後端驅動程式）請參閱 CodeWiki 深入解析：[檔案系統模組](/esp3d-x/version_2x/documentation/codewiki/filesystem/)。
+:::

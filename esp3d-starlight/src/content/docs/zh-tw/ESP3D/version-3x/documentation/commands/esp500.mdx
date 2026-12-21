@@ -1,0 +1,41 @@
+---
+title : "[ESP500]"
+description : "取得驗證狀態／登入／登出"
+---
+取得驗證狀態、登入或登出
+
+## 輸入
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
+
+* json=no
+輸出格式
+可為 JSON 或純文字
+
+* `pwd=(user/admin password)`
+登入：用戶端取得此密碼的等級（user 或 admin），並在其工作階段中保留。密碼錯誤時會回覆 `Wrong password`，且等級不會改變。對於串流用戶端（telnet、WebSocket、Bluetooth、USB CDC、序列橋接），這就是進行驗證的方式，請參閱[驗證](../../authentication/)
+
+* LOGOUT
+用戶端回到 guest。從網頁介面執行時，也會關閉網頁工作階段與終端機 WebSocket。未受保護的序列連線則維持 admin
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `500`
+* `status` 命令狀態，應為 `ok`
+* `data` 此用戶端目前的等級：`admin`、`user`、`guest` 或 `Not authenticated`
+
+ - 純文字格式
+
+```Text
+admin
+```

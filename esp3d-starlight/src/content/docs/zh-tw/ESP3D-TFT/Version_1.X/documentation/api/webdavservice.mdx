@@ -1,0 +1,245 @@
+---
+title: "WebDAV API"
+description: "WebDav 的使用方式與 API"
+---
+
+WebDAV 伺服器會同時提供 flash 與 sd 的服務。
+
+## 前言
+此協定以 HTTP 為基礎，設計目的是讓用戶端可以對遠端 Web 內容進行編輯操作。   
+WebDav 協定提供了複製、移動、刪除資源，以及查詢與設定資源屬性的功能。   
+此協定具有多項特性，但其中許多對本專案而言並無用處，因此會遵循此協定，但只使用所需的功能。   
+
+身分驗證尚未實作。   
+
+xml 標籤不需要指定 namespace，因為在 webdav 的請求／回應中不可能產生衝突，但 Windows 似乎會要求提供，因此已加以加入。  
+
+由於這是區域網路上的嵌入式系統，因此不支援 `Date` 標頭，事實上，若系統日期尚未初始化，提供以 1970 為基年的日期並沒有意義。
+
+## WebDav 版本
+將使用的 WebDav 版本為 1，因為我們不需要 PROPATCH、LOCK 與 UNLOCK 方法。
+DAV 標頭會設為 1。
+Allow 標頭會設為 GET、HEAD、PUT、DELETE、OPTIONS、PROPFIND、MKCOL、COPY、MOVE。
+
+## 時間格式
+WebDav 的日期格式（例如最後修改時間與建立時間）採用 GMT 時間格式，且星期與月份名稱為英文：`Thu, 01 Jan 1970 00:04:34 GMT`，因為雖然 rfc 指出也可以使用此格式：`1997-12-01T17:42:21-08:00`，但在 Filezilla Pro 與 Windows 上似乎都無法使用，因此英文日期是必要的。
+
+## GET 方法
+GET 方法用於取得由 Request-URI 所識別資源的相關資訊，並該資源的內容會作為回應主體傳回。
+回應中必要的標頭為：
+- DAV
+- Allow
+- Last-Modified
+- Content-Length（若資源為檔案）
+- Content-Type（若資源為檔案）
+
+回應的內容為：
+ - 若資源為檔案，則為檔案內容
+ - 若資源為目錄，則為空
+
+回應碼為：
+- 200：資源為檔案或目錄，且請求成功
+- 404：資源不存在
+- 500：檔案串流過程中發生任何錯誤
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+
+## HEAD 方法
+HEAD 方法用於取得由 Request-URI 所識別資源的相關資訊。 
+回應中必要的標頭為：
+- DAV
+- Allow
+- Last-Modified
+- Content-Length（若資源為檔案）
+- Content-Type（若資源為檔案）
+
+與 GET 方法不同，HEAD 方法不會傳回資源的內容。
+
+回應碼為：
+- 200：資源為檔案或目錄，且請求成功
+- 404：資源不存在
+- 500：檔案串流過程中發生任何錯誤
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+
+## OPTIONS 方法
+OPTIONS 方法用於取得 WebDav 的通訊選項。
+回應中必要的標頭為：
+- DAV
+- Allow
+無內容
+回應碼一律為 200。
+
+## DELETE 方法
+DELETE 方法用於刪除由 Request-URI 所識別的資源。
+回應中必要的標頭為：
+- DAV
+- Allow
+無內容
+回應碼為：
+- 204：成功
+- 404：資源不存在
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+- 500：刪除檔案／目錄時發生任何錯誤
+- 400：資源為 / 或 /sd 或 /fs
+
+## MKCOL 方法
+MKCOL 方法用於在 Request-URI 所指的位置建立新的集合（collection）資源。
+請求具有以下標頭：   
+- Destination 為要建立資源的路徑。若存在，則會取代 Request-URI 使用。
+回應中必要的標頭為：
+- DAV
+- Allow
+無內容
+回應碼為：
+- 201：成功
+- 409：資源已存在
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+- 500：建立目錄時發生任何錯誤
+- 400：資源為 / 或 /sd 或 /fs
+
+## PUT 方法
+PUT 方法用於在 Request-URI 所指的位置建立新的非集合資源。
+請求具有以下標頭：   
+- Content-Length 為檔案的大小。
+- Content-Type 為檔案的類型。
+
+沒有 Overwrite 標頭，因為我們一律會覆寫檔案。
+
+請求內容即為要建立資源的內容。
+回應中必要的標頭為：
+- DAV
+- Allow
+- Last-Modified
+無內容
+回應碼為：
+- 201：成功且檔案已建立
+- 204：成功且檔案已覆寫
+- 412：資源為目錄
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+- 500：建立檔案時發生任何錯誤
+- 507：檔案對目標檔案系統而言過大
+
+## PROPFIND 方法  
+PROPFIND 方法會取得由 Request-URI 所識別資源上定義的屬性，若 Request-URI 為集合，則會傳回該集合的屬性以及集合內成員的屬性。
+請求具有以下標頭：
+- Depth 可為 0、1 或 infinity，但我們不支援 infinity，因此一律使用 1，並會在 PROPFIND 回應中以此值作為 depth 傳回
+- Content-Type 為請求主體的類型。可為 text/xml、application/xml、application/x-www-form-urlencoded 或 multipart/form-data，但我們只支援 text/xml。
+此內容可以忽略，因為我們一律會傳回相同的內容類型。
+- Content-Length 為請求主體的大小。
+
+請求主體可以忽略，因為我們一律會傳回相同的內容
+
+回應中必要的標頭為：
+- DAV
+- Allow
+- Content-Type 為 text/xml
+- Connection: close
+- Content-Length 為回應主體的大小，但在產生回應主體之前無從得知其大小，因為我們不知道目錄中有幾個資源，因此會使用 chunked 傳輸編碼。所以此標頭不會出現在回應中。
+ - depth=1 只會在 depth=infinity 的請求時加入
+
+回應主體為包含資源屬性的 xml 文件。
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>/</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/fs</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 31 Dec 1969 23:59:59 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>fs</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/sd</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>sd</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+</D:multistatus>
+
+```
+
+回應碼為：
+- 207：成功
+- 404：資源不存在
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+
+## COPY 方法
+COPY 方法用於將由 Request-URI 所識別的資源複製到目的端 URI。
+只允許複製檔案，不允許複製目錄。
+只允許 /fs 到 /fs 以及 /sd 到 /sd 的移動
+
+請求具有以下標頭：
+- Destination 為要建立資源的路徑。若存在，則會取代 Request-URI 使用。
+- Overwrite 為布林值，表示目的端資源若已存在時是否應被覆寫。若無此標頭，預設值為 false。
+- Depth 可為 0、1 或 infinity，但我們不支援集合複製，因此會忽略此標頭 
+
+回應中必要的標頭為：
+- DAV
+- Allow
+
+無內容
+
+回應碼為：
+- 201：成功且檔案已建立
+- 204：成功且檔案已覆寫
+- 404：資源不存在
+- 413：資源為目錄
+- 412：目的端資源已存在且 overwrite 為 false
+- 409：overwrite 為 true，但目的端與來源的類型不同（檔案或目錄）
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+- 500：建立檔案時發生任何錯誤
+- 507：檔案對目標檔案系統而言過大
+- 400：來源或目的端為 / 或 /sd 或 /fs，或嘗試從 /sd 到 /fs 或從 /fs 到 /sd
+
+## MOVE 方法
+MOVE 方法用於將由 Request-URI 所識別的資源移動到目的端 URI。
+不會合併目的端資源與來源資源，但若目的端資源已存在，則會被覆寫／取代。
+只允許 /fs 到 /fs 以及 /sd 到 /sd 的移動
+
+請求具有以下標頭：
+- Destination 為要建立資源的路徑。若存在，則會取代 Request-URI 使用。
+- Overwrite 為布林值，表示目的端資源若已存在時是否應被覆寫。若無此標頭，預設值為 false。
+
+回應中必要的標頭為：
+- DAV
+- Allow
+
+無內容
+
+回應碼為：
+- 201：成功且檔案已建立
+- 204：成功且檔案已覆寫
+- 404：資源不存在
+- 412：目的端資源已存在且 overwrite 為 false
+- 409：overwrite 為 true，但目的端與來源的類型不同（檔案或目錄）
+- 503：存取本機檔案系統時發生任何錯誤（例如存取被拒）
+- 500：建立檔案時發生任何錯誤
+- 400：來源或目的端為 / 或 /sd 或 /fs，或嘗試將 /sd 移動到 /fs 或將 /fs 移動到 /sd

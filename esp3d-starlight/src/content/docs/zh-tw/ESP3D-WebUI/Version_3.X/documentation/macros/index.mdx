@@ -1,0 +1,71 @@
+---
+title: "巨集"
+description: "巨集說明文件"
+weight: 6
+---
+
+## 總覽
+巨集是一項強大功能，可讓使用者將應用程式中常見的工作或流程自動化並加以簡化。巨集是可自訂的按鈕或捷徑，可設定為執行一組特定動作，例如執行 G-code 命令、從儲存裝置載入檔案，或觸發遠端裝置。
+
+可用的巨集類型會依目標系統及其能力而有所不同。本文件適用於 ESP3D、ESP3DLib、ESP3D-TFT 或 GrblHAL 等應用程式，它們皆使用 ESP3D-webUI 作為其使用者介面。
+
+## 設定巨集
+
+### 存取設定巨集介面 
+
+* 設定巨集介面可透過 ESP3D-WebUI 中 Settings/Interface 頁籤內的專屬「Macros」面板存取。
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/settings.png)
+
+* 此面板可讓使用者檢視、建立及管理自訂巨集。
+
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/MacroList.png)
+
+### 巨集的可見性與自訂
+可將巨集面板設為 "Show" 或 "Visible when starting"，以控制巨集的可見性。
+如此使用者即可依個人偏好與工作流程需求，管理巨集的顯示方式。
+
+### 建立新巨集
+1. 若要新增巨集，請在巨集介面中點擊「Add macro」按鈕。系統會建立一個採用預設值的新巨集。
+2. 為巨集命名，並選擇一個圖示來代表它。   
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroicons.png)
+3. 設定巨集的動作，可為下列類型之一：   
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrotypes.png)
+   * GCODE Command：輸入單一行 G-code 命令，或以分號分隔的一串命令。若有多個命令，建議改用檔案類型。    
+   ![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macro.png)
+   * Flash File：指定儲存在系統快閃記憶體中的檔案，該檔案將被傳送至目標裝置。   
+   ![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroflash.png)
+   * SD Card File：選擇儲存在系統 SD 卡上的檔案，以傳送至目標裝置。由於快閃記憶體空間有限，這是較建議使用的方式。    
+    ![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrosd.png)
+   * URL Address：輸入一個 URL，當巨集被觸發時將存取該網址。    
+    ![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrourl.png)
+
+4 . 選擇性地，可指派鍵盤快速鍵（例如 "Shift+H"），以便快速執行該巨集。
+
+### 編輯巨集
+若要修改現有的巨集，請點擊您要更新的巨集按鈕。這將開啟巨集設定介面，您可在其中變更巨集的名稱、圖示、動作與鍵盤快速鍵。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroedit.png)
+
+### 刪除巨集
+若要移除巨集，請點擊您要刪除的巨集旁邊的「Trash」按鈕。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodelete.png)
+
+## 使用巨集
+
+### 從儀表板存取巨集
+巨集設定完成後，會以按鈕的形式顯示在應用程式的主儀表板上。
+使用者只需點擊巨集按鈕，即可觸發對應的動作。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodashboard.png)
+
+在行動裝置檢視中，為節省介面空間，可能不會顯示巨集名稱，而只會顯示圖示。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/themobileview.png)
+
+### 使用鍵盤快速鍵執行巨集
+若已為某個巨集指派鍵盤快速鍵，使用者即可按下指定的按鍵組合，快速執行該巨集。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroshortcuts.png)
+
+系統提供說明功能，可顯示可用快速鍵的清單，其中包含巨集的快速鍵。    
+![圖片](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/shortcutshelp.png)
+
+## 結論
+運用巨集功能，使用者可以簡化與應用程式的互動方式，將重複性工作自動化，並只需幾次點擊或按鍵即可存取常用的命令或功能。可設定多種類型巨集的彈性，確保使用者能依特定需求量身打造系統，並提升整體生產力。

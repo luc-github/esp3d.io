@@ -1,0 +1,89 @@
+---
+title: "Web 處理程式"
+---
+
+# Web 處理程式
+
+內嵌的 HTTP 伺服器提供以下端點。所有路徑皆相對於裝置 IP（例如 `http://192.168.1.100/`）。
+
+## 靜態內容與系統
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/` | 提供內嵌 WebUI（`index.html.gz`） |
+| GET | `/favicon.ico` | 裝置圖示（favicon） |
+| GET | `/description.xml` | SSDP 說明 XML |
+
+## 命令與設定
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | 執行 ESP 命令（例如 `[ESP100]`） |
+| GET | `/config` | 提供 flash 中原始的 `esp3dcnf.ini` |
+
+## 檔案系統
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | 列出 flash 檔案系統 |
+| POST | `/files` | 上傳檔案至 flash（multipart） |
+| GET | `/sdfiles?action=list&path=<path>` | 列出 SD 卡 |
+| POST | `/sdfiles` | 上傳檔案至 SD（multipart） |
+
+`/files` 與 `/sdfiles` 支援的操作：
+- `list` — 列出目錄內容
+- `delete` — 刪除檔案
+- `deletedir` — 刪除目錄
+- `createdir` — 建立目錄
+
+## 驗證
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| POST | `/login` | 使用 `USER` + `PASSWORD` + `SUBMIT=yes` 登入 |
+
+## 攝影機
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/snap` | 擷取攝影機畫面（JPEG） |
+
+## 韌體更新
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| POST | `/updatefw` | 上傳韌體二進位檔以進行 OTA 更新 |
+
+## WebSocket
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/ws` | 終端機／WebUI WebSocket（子通訊協定 `webui-v3`） |
+| GET | `/wsdata` | 資料／工具 WebSocket（子通訊協定 `esp3d-v1`） |
+
+## WebDAV
+
+| 方法 | 路徑 | 說明 |
+|--------|------|-------------|
+| GET | `/webdav/?*` | 讀取檔案／目錄 |
+| PUT | `/webdav/?*` | 寫入檔案 |
+| DELETE | `/webdav/?*` | 刪除檔案／目錄 |
+| MKCOL | `/webdav/?*` | 建立目錄 |
+| PROPFIND | `/webdav/?*` | 列出屬性 |
+| OPTIONS | `/webdav/?*` | CORS／選項 |
+| HEAD | `/webdav/?*` | 檢查是否存在 |
+
+## 錯誤處理
+
+- **404** — `file_not_found` 處理程式會傳回一般錯誤頁面
+- **401** — `not_authenticated` 處理程式會啟動登入流程
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>早期（Pre-alpha）文件</h4>
+  <p>處理程式是否可用取決於建置設定（CMake 功能）。部分處理程式只有在相對應的服務被編入時才會存在。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+關於實作細節——架構、資料流、原始碼參考——請參閱 CodeWiki 的深入解析：[HTTP Service Module](/esp3d-x/version_2x/documentation/codewiki/http_service/)。
+:::

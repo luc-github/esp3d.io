@@ -1,0 +1,2829 @@
+---
+title: "使用指南"
+---
+
+# 適用於 PiBot 手持控制器的 ESP3D-X 韌體 - 使用者文件
+
+本文件提供適用於 FluidNC、GRBL 與 grblHAL CNC 機器的 PIBot 手持控制器 ESP3D-X 韌體中所有畫面的完整指南。
+
+> **版本 2.0.0a14 — 2026 年 11 月**
+
+
+<div align="center">
+
+<img src="/img/esp3d-x/images/wofty2.png" width="50%"/>
+
+</div>
+
+
+---
+
+## 目錄
+
+- [總覽](#總覽)
+- [使用者介面](#使用者介面)
+  - [畫面版面配置](#畫面版面配置)
+  - [輸入方式](#輸入方式)
+  - [聲音回饋](#聲音回饋)
+  - [電源管理](#電源管理)
+  - [通訊方式](#通訊方式)
+  - [SD 卡更新](#sd-卡更新)
+- [導覽流程](#導覽流程)
+- [畫面說明](#螢幕說明)
+  - [更新畫面](#更新螢幕)
+  - [啟動畫面](#啟動螢幕)
+  - [主畫面](#主螢幕)
+  - [連線狀態圖示／畫面](#連線狀態圖示螢幕)
+  - [韌體狀態圖示／畫面](#韌體狀態圖示螢幕)
+  - [資訊畫面](#資訊螢幕)
+  - [狀態畫面](#狀態螢幕)
+  - [點動畫面](#jog-螢幕)
+  - [SD 畫面](#sd-畫面)
+  - [巨集畫面](#巨集畫面)
+  - [探測畫面](#探測畫面)
+  - [換刀畫面](#更換刀具畫面)
+  - [設定畫面](#設定畫面)
+  - [重設設定](#重設設定)
+  - [主題選擇](#主題選擇)
+  - [語言畫面](#語言畫面)
+  - [背光等級](#背光亮度)
+  - [方向選擇](#方向選擇)
+  - [聲音控制](#聲音控制)
+  - [鎖定按鈕顯示](#鎖定按鈕顯示)
+
+  - [輸出選擇畫面](#輸出選擇畫面)
+  - [輸出模式設定](#輸出模式設定)
+    - [鮑率畫面](#鮑率畫面)
+    - [藍牙掃描畫面](#藍牙掃描螢幕)
+    - [WiFi 掃描畫面](#wifi-掃描螢幕)
+    - [伺服器掃描畫面](#wifi-scan-server)
+  - [WiFi SSID](#wifi-ssid)
+  - [WiFi 密碼](#wifi-密碼)
+  - [忘記連線](#清除連線)
+  - [TCP 伺服器位址](#tcp-伺服器位址)
+  - [TCP 伺服器連接埠](#tcp-伺服器連接埠)
+  - [設定清單畫面](#設定清單螢幕)
+  - [輪詢畫面](#輪詢螢幕)
+  - [逾時畫面](#逾時螢幕)
+  - [擴充功能畫面](#檔案副檔名螢幕)
+  - [顯示／隱藏巨集功能表](#show-hide-macros-menu)
+  - [顯示／隱藏探測功能表](#show-hide-probe-menu)
+  - [顯示／隱藏換刀功能表](#show-hide-change-tool-menu)
+  - [啟用／停用安全旁路](#enable-disable-the-bypass-safety)
+  - [編輯點動使用的軸向步數清單](#編輯點動使用的軸步進清單)
+  - [編輯點動使用的軸向進給速率清單](#編輯點動使用的軸進給速率清單)
+  - [啟用／停用 Rx / Tx 接腳](#enable-disable-the-rx-tx-pins)
+- [設定參考](#設定參考)
+- [附錄](#附錄)
+  - [硬體控制總覽](#硬體控制摘要)
+  - [畫面階層參考](#畫面階層參考)
+  - [設定檔參考](#設定檔案參考)
+
+---
+
+## 總覽
+
+ESP3D-X 手持控制器提供觸控螢幕介面，可控制執行 FluidNC、GRBL 或 grblHAL 韌體的 CNC 機器。它結合了多種輸入方式，無論您偏好觸控操作或實體控制，都能提供多功能且高效率的操作體驗。
+
+
+<div align="center">
+
+<div align="center">
+
+<img alt="手持控制器總覽" src="/img/esp3d-x/images/hardware/overview.png" width="50%"/>
+
+**手持控制器總覽**
+
+</div>
+
+
+</div>
+
+**主要功能：**
+
+- 可旋轉介面的觸控螢幕顯示
+- 多種實體輸入控制（按鈕、編碼器、開關、電位器）
+- 透過藍牙與序列連線連接 CNC 韌體
+- 支援以 SD 卡進行韌體更新與設定
+- 省電的電源管理
+
+---
+
+## 使用者介面
+
+### 畫面版面配置
+
+手持控制器的顯示器分為兩個主要區域：
+
+
+<div align="center">
+
+<img alt="畫面版面配置" src="/img/esp3d-x/images/hardware/screen.png"/>
+
+</div>
+
+
+| 區域 | 尺寸 | 說明 |
+|:-----|:-----|:------------|
+| **主區域** (1) | 240 × 240 px | 主要內容區域，顯示畫面、功能表與控制項 |
+| **按鈕區域** (2) | 80 × 240 px | 對應螢幕下方實體按鈕的虛擬按鈕 |
+
+
+**螢幕旋轉：**
+
+整個顯示器（兩個區域）都可以在設定中旋轉 90°、180° 或 270°，以配合不同的安裝方向。旋轉會套用至完整的 320 × 240 顯示區域。
+
+
+| <img alt="旋轉 0°" src="/img/esp3d-x/images/screens/screen_0.png"/> 旋轉 0° | <img alt="旋轉 90°" src="/img/esp3d-x/images/screens/screen_90.png"/> 旋轉 90° | <img alt="旋轉 180°" src="/img/esp3d-x/images/screens/screen_180.png"/> 旋轉 180° | <img alt="旋轉 270°" src="/img/esp3d-x/images/screens/screen_270.png"/> 旋轉 270° |
+|---|---|---|---|
+
+
+**虛擬按鈕：**
+
+按鈕區域會依目前情境顯示 0 到 3 個虛擬按鈕。這些按鈕對應實體按鈕，並在按下時提供視覺回饋。
+常見如下：
+
+| <img alt="Ok 按鈕" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> Ok / Set 按鈕，用於確認動作或啟用作用中的控制 | <img alt="返回／取消按鈕" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> Cancel / Back 按鈕，用於取消目前動作或回到上一個畫面 |
+|---|---|
+
+
+當中間按鈕顯示：
+
+<div align="center">
+
+<img alt="切換按鈕" src="/img/esp3d-x/images/icons/buttons/up_down_b.png"/>
+
+**切換按鈕**
+
+</div>
+
+
+使用者按下它時，可變換側邊按鈕，從而提供比可用實體按鈕數量更多的動作。
+這些額外動作可依畫面與情境指派。
+按鈕也可能依情境／韌體狀態而停用。
+
+---
+
+### 輸入方式
+
+手持控制器提供五種輸入方式，共同運作以提供高效率的控制：
+
+
+<div align="center">
+
+<img alt="裝置說明" src="/img/esp3d-x/images/hardware/device.png"/>
+
+</div>
+
+
+| # | 控制項 | 位置 | 說明 |
+|:-:|:--------|:---------|:------------|
+| 1 | **觸控螢幕** | 顯示器表面 | 直接與介面元素互動。點擊按鈕、捲動清單與選取項目 |
+| 2 | **實體按鈕** | 螢幕與編碼器之間 | 3 個按鈕，用於導覽、選取與快速動作。在螢幕上以虛擬按鈕呈現 |
+| 3 | **旋轉編碼器** | 按鈕下方 | 旋轉可在清單中導覽、調整數值或連續傳送命令。按下則進行選取 |
+| 4 | **四段開關** | 右側，電源按鈕下方 | 旋轉開關，用於依情境選取：檢視模式、作用中軸向或操作模式 |
+| 5 | **電位器** | 右上，靠近 USB 與 RJ11 連接埠 | 類比控制，可依其位置啟用不同的動作模式 |
+
+
+**各情境下的控制項用法：**
+
+| 控制項 | 主畫面／設定 | 點動 | 狀態 | SD／巨集 |
+|:--------|:--------------|:----|:-------|:----------|
+| 觸控螢幕 | 選取功能表 | 點擊軸向按鈕 | 點擊超馳 | 選取檔案 |
+| 按鈕 | 導覽／選取 | 點動 +/- | 切換檢視 | 導覽／選取 |
+| 編碼器 | 捲動功能表 | 依步進點動 | 捲動檢視 | 捲動檔案清單 |
+| 開關 | - | 選取軸向 | 選取位置顯示 | 選取模式 |
+| 電位器 | - | - | 選取詳細檢視 | - |
+
+### 僅觸控操作（模擬控制項）
+
+部分手持控制器版本未配備旋轉編碼器、四段開關及／或電位器。在這些版本上，觸控螢幕會為每個
+缺少的控制項提供**螢幕上的替代方案**，因此所有功能都能以觸控方式使用。若*已*配備實體控制項，
+則不會顯示這些螢幕輔助項目，並會照常使用實體控制項。
+
+| 缺少的控制項 | 螢幕上的替代方案 | 使用方式 |
+|:----------------|:---------------------|:-----------|
+| **四段開關** | **模式標籤／圖示**會變成按鈕 | 點擊位置模式標題（狀態）或檔案／巨集清單底部的動作模式圖示，即可切換至下個模式。有邊框表示可點擊。 |
+| **電位器** | **檢視選擇列**（每個檢視一個區段） | 在狀態畫面上，點擊某個區段即可直接跳至該詳細檢視。作用中的檢視會反白顯示。 |
+| **旋轉編碼器**（數值編輯） | 3 個按鈕變成 **OK / ▲ / ▼** | 編輯數值時（例如某項設定），中間按鈕會遞增（相當於旋轉一步），右側按鈕遞減，左側 **OK** 按鈕則確認。 |
+| **作用中軸向**（點動／探測） | **軸向標籤**會變成按鈕 | 點擊軸向名稱即可切換至下一個軸向（X → Y → Z → …）。 |
+
+> **注意：** 鎖定介面一律使用主畫面上專屬的 **Lock** 控制項 —
+> 它刻意不納入觸控模式切換之中。
+
+---
+
+### 聲音回饋
+
+手持控制器會在使用者互動時提供聲音回饋：
+
+- **按鈕按下** - 確認嗶聲
+- **選取** - 選取時的獨立音效
+- **錯誤／警告** - 重要通知的警示音效
+- **導覽** - 捲動時的輕微回饋
+- **鎖定／解除鎖定** - 介面鎖定或解鎖時的獨立音效
+
+聲音回饋可在[設定畫面](#設定畫面)中啟用或停用。音效本身可透過 SD 卡上的 `esp3dsound.ini`
+檔案自訂（請參閱*UI Resources Customization* 文件，`ui_resources_customization.md`）。
+
+---
+
+### 電源管理
+
+為延長電池續航並延長螢幕使用壽命，手持控制器內建自動螢幕逾時功能：
+
+- 在使用者未操作達可設定的時間後，螢幕背光會自動關閉
+- 任何使用者操作（觸控、按鈕按下、編碼器旋轉、變更開關狀態、使用電位器）都會喚醒螢幕
+- 逾時時間可在[逾時畫面](#time-out-screen)中設定或完全停用
+
+---
+
+### 通訊方式
+
+手持控制器可透過多種方式與 CNC 韌體通訊：
+
+**內建通訊方式：**
+
+| 方式 | 說明 |
+|:-------|:------------|
+| **序列** | 透過 RJ11 連接埠有線連接至 CNC 控制器 |
+| **藍牙序列** | 經典藍牙無線連線（SPP profile） |
+| **藍牙 BLE** | 低功耗藍牙無線連線 |
+| **WiFi 與 Socket TCP** | 與執行 Telnet／socket 伺服器的 CNC 控制器進行無線 TCP 連線 |
+
+**外部模組（透過序列輸入）：**
+
+| 方式 | 說明 |
+|:-------|:------------|
+| **外部模組** | 透過 UART 擴充連接埠連接的外部 BT/BLE 或其他模組 |
+
+> **WiFi 限制：** 僅支援 **Socket TCP** 模式。WebSocket 客戶端、WebUI（HTTP 伺服器）、WebDAV 等……
+> 在手持控制器版本中**不受支援** — 這些對 CNC 手持控制器而言並非必要，且會消耗 ESP32 上過多的
+> 記憶體與 MCU 週期。
+
+> **注意：** 通訊方式可在[輸出選擇畫面](#輸出選擇畫面)中變更。變更輸出方式後需要重新啟動。
+
+---
+
+### SD 卡更新
+
+SD 卡可用於更新手持控制器韌體或還原使用者設定：
+
+| 檔案 | 用途 |
+|:-----|:--------|
+| `esp3dfw.bin` | 韌體更新檔案 |
+| `esp3dcnf.ini` | 設定設定檔 |
+| `ui_resources.bin` | 圖示、字型、顏色、語言與音效的完整組合，使用隨**您的**韌體一同提供的自訂工具組建置（變體與版本必須相符，否則該檔案會被拒絕並重新命名為 `ui_resources.bad`） |
+| `esp3dtheme.ini` | 主題顏色 |
+| `esp3dsound.ini` | 介面音效（僅變更列出的事件） |
+| `ui_*.lng` | 語言套件 |
+| `esp3dres/` 資料夾 | 單一圖示或字型替換 |
+
+每次啟動只會套用一種更新，順序如下：韌體、設定、`ui_resources.bin`、主題顏色、語言套件、音效、
+單一替換。自訂檔案的說明請參閱*UI Resources Customization* 與 *Language Packs* 文件
+（`ui_resources_customization.md`、`language_packs.md`）。
+
+**更新流程：**
+
+1. 將更新檔案複製到 SD 卡的根目錄
+2. 插入 SD 卡並開啟手持控制器電源
+3. [更新畫面](#更新螢幕)會自動出現
+4. 依照螢幕上的指示操作
+
+> ⚠️ **韌體更新限制：**
+> 
+> SD 卡更新只會燒錄韌體分割區。它**不會**更新：
+> - bootloader
+> - 分割區表
+> 
+> 這表示 `esp3dfw.bin` 檔案必須與裝置上已安裝的 ESP-IDF 版本及分割區配置相容。
+> 
+> 若要進行完整更新（包含 bootloader 與分割區表），請使用 [Web Installer](https://esp3d.io/esp3d-x/installation/)，或透過 USB 手動燒錄。
+
+詳細的行為與狀態指示，請參見[更新螢幕](#更新螢幕)章節。
+
+關於設定檔格式，請參見附錄中的[設定檔案參考](#設定檔案參考)。
+
+---
+
+## 導覽流程
+
+### 全域導覽圖
+
+```mermaid
+flowchart TD
+    subgraph Startup
+        UPDATE[更新畫面]
+        SPLASH[啟動畫面]
+    end
+
+    subgraph 主導覽
+        MAIN[主畫面]
+        SETTINGS[設定畫面]
+        INFO[資訊畫面]
+        STATUS[狀態畫面]
+        JOG[點動畫面]
+        SD[SD 畫面]
+        MACROS[巨集畫面]
+        PROBE[探測畫面]
+        TOOL[換刀畫面]
+        GCSTATUS[GC 狀態畫面]
+    end
+
+    subgraph 設定子選單
+        LANG[語言]
+        OUTPUT[輸出選擇器]
+        BLUETOOTH[掃描藍牙]
+        BAUD[鮑率]
+        WIFISCAN[WiFi 掃描]
+        SERVERSCAN[伺服器掃描]
+        SETLIST[設定清單]
+        CONNSTATUS[連線狀態]
+    end
+
+    subgraph 設定清單子選單
+        POLLING[輪詢]
+        TIMEOUT[逾時]
+    end
+
+    subgraph 共用螢幕
+        MSGBOX[訊息方塊]
+        INPUT[輸入畫面]
+        FWSTATUS[韌體狀態]
+    end
+
+    UPDATE -->|成功／失敗| SPLASH
+    SPLASH -->|自動| MAIN
+
+    MAIN --> SETTINGS
+    MAIN --> INFO
+    MAIN --> STATUS
+    MAIN --> JOG
+    MAIN --> SD
+    MAIN --> MACROS
+    MAIN --> PROBE
+    MAIN --> TOOL
+    MAIN -.->|點擊狀態圖示| FWSTATUS
+    MAIN -.->|點擊連線圖示| CONNSTATUS
+
+    SETTINGS --> LANG
+    SETTINGS --> OUTPUT
+    SETTINGS --> BLUETOOTH
+    SETTINGS --> BAUD
+    SETTINGS --> WIFISCAN
+    SETTINGS --> SERVERSCAN
+    SETTINGS --> SETLIST
+    SETTINGS --> CONNSTATUS
+
+    SETLIST --> POLLING
+    SETLIST --> TIMEOUT
+    SETLIST --> INPUT
+    SETLIST --> RANGE[範圍編輯器]
+
+    OUTPUT --> MSGBOX
+
+    CONNSTATUS -->|驗證失敗 WiFi| WIFISCAN
+    WIFISCAN --> INPUT
+    WIFISCAN --> CONNSTATUS
+    SERVERSCAN --> CONNSTATUS
+    CONNSTATUS -->|無伺服器／無法連線| SERVERSCAN
+    STATUS --> GCSTATUS
+
+    STATUS -.->|點擊狀態圖示| FWSTATUS
+    JOG -.->|點擊狀態圖示| FWSTATUS
+    PROBE -.->|點擊狀態圖示| FWSTATUS
+    TOOL -.->|點擊狀態圖示| FWSTATUS
+
+    STATUS -.->|點擊連線圖示| CONNSTATUS
+    JOG -.->|點擊連線圖示| CONNSTATUS
+    PROBE -.->|點擊連線圖示| CONNSTATUS
+    TOOL -.->|點擊連線圖示| CONNSTATUS
+
+    STATUS --> INPUT
+    JOG --> INPUT
+    SD --> INPUT
+    MACROS --> INPUT
+    TOOL --> INPUT
+
+    TOOL <-->|選填| PROBE
+```
+
+---
+
+## 螢幕說明
+
+### 更新螢幕
+
+當開機時在 SD 卡上偵測到韌體更新檔案，更新螢幕會自動出現。
+
+**硬體操作：**觸控、按鍵
+
+**支援的檔案：**
+
+- `esp3dfw.bin` - 韌體更新
+- `esp3dcnf.ini` - 設定組態
+- `ui_resources.bin`、`esp3dtheme.ini`、`esp3dsound.ini`、`ui_*.lng`、`esp3dres/` - 自訂（請參見 [SD 卡更新](#sd-卡更新)）
+
+**行為：**
+
+- 成功時：檔案重新命名為 `.ok` 副檔名，並自動重新啟動
+- 失敗時：檔案重新命名為 `.bad` 副檔名，重新啟動前需要使用者確認
+- 當兩個檔案都存在時：先套用韌體更新，重新啟動後再更新設定
+
+
+| <img alt="更新螢幕 - 韌體" src="/img/esp3d-x/images/screens/update_screen.png"/> | <img alt="更新螢幕 - 設定" src="/img/esp3d-x/images/screens/update_screen_settings.png"/> | <img alt="更新螢幕 - 失敗" src="/img/esp3d-x/images/screens/update_screen_failed.png"/> |
+|---|---|---|
+| 韌體更新進行中 | 設定更新進行中 | 更新失敗 |
+
+
+---
+
+### 啟動螢幕
+
+顯示韌體詳細資訊的簡短資訊螢幕。在核心功能於背景初始化的同時，幾秒後會自動切換到主螢幕。
+
+**硬體操作：**無（自動切換）
+
+
+| <img alt="啟動螢幕" src="/img/esp3d-x/images/screens/splash_fluidnc.png"/> 啟動螢幕 | <img alt="啟動螢幕" src="/img/esp3d-x/images/screens/splash_grblhal.png"/> 啟動螢幕 |
+|---|---|
+
+
+---
+
+### 主螢幕
+
+手持控制器的心控制中心，具有用於選擇任務的圓形選單。
+
+**硬體操作：**觸控、按鍵、編碼器
+
+**功能：**
+
+- 用於選擇螢幕的圓形導覽選單。所選取的區塊會以高亮與外框標示；點擊其圖示、點擊**中央圓盤**或按下 OK 即可開啟（按壓時高亮會變暗）
+
+<div align="center">
+
+<img alt="主螢幕" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**主螢幕**
+
+</div>
+
+
+- 可點擊的韌體狀態指示器（開啟韌體狀態螢幕）
+- 可點擊的連線指示器（開啟連線狀態詳細資訊）
+- UI 鎖定/解鎖切換，防止誤觸輸入
+
+鎖定時（使用者選擇或無連線），僅可存取下列螢幕：
+
+- 資訊
+- 狀態
+- 設定
+
+
+<div align="center">
+
+<img alt="主螢幕" src="/img/esp3d-x/images/screens/main_screen.png"/>
+
+**主螢幕**
+
+</div>
+
+
+解鎖時，可存取所有螢幕：
+
+
+<div align="center">
+
+<img alt="主螢幕（已解鎖）" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**主螢幕（已解鎖）**
+
+</div>
+
+
+注意：部分螢幕為選擇性顯示 - 使用者可顯示/隱藏：換刀、巨集與測頭螢幕。
+
+---
+
+### 連線狀態圖示/螢幕
+
+連線狀態圖示會顯示在主螢幕與其他螢幕上。點擊它會開啟連線狀態螢幕。
+
+**狀態圖示：**
+
+
+| <img alt="未連線" src="/img/esp3d-x/images/icons/status/no_connection.png"/> 未連線 | <img alt="連線中" src="/img/esp3d-x/images/icons/status/connecting.png"/> 連線中 | <img alt="已連線" src="/img/esp3d-x/images/icons/status/connected.png"/> 已連線 |
+|---|---|---|
+
+
+**硬體操作：**觸控、按鍵
+
+**顯示：**
+
+連線狀態螢幕會顯示以顏色區分的標題列與詳細的傳輸層資訊：
+
+| 標題列顏色 | 狀態 | 意義 |
+|:--------------|:------|:--------|
+| 綠色 | 已連線 | 傳輸層與 CNC 伺服器皆已連線 |
+| 藍色 | 連線中 | 連線進行中（顯示旋轉圖示） |
+| 橙色 | 驗證失敗／唯讀 | 憑證錯誤，或以唯讀方式連線 |
+| 紅色 | 未連線 | 傳輸層已中斷連線 |
+| 灰色 | 無線關閉 | 無線功能已停用 |
+
+此螢幕僅關於 **CNC 連結**。它一律會顯示：
+- **傳輸協定**（序列、Socket-TCP、藍牙、外部模組）
+- **網路層**（WiFi：SSID）——僅在 WiFi 承載 CNC 連結時顯示，WiFi 中斷時為橙色。
+  若使用序列或外部模組連結，用於其他目的（遠端存取或
+  除錯）的 WiFi 不會顯示在此處，也不會改變連線圖示
+- **裝置資訊**（CNC 主機:連接埠、藍牙裝置名稱 + MAC，或序列鮑率）
+- **旋轉動畫**——僅在連線時可見
+
+
+<div align="center">
+
+<img alt="連線狀態螢幕" src="/img/esp3d-x/images/screens/connection_status.png"/>
+
+**連線狀態螢幕**
+
+</div>
+
+
+**按鍵 0（左）——傳輸層動作：**
+
+依傳輸層類型與目前狀態而定：
+
+| 傳輸層 | 狀態 | 圖示 | 動作 |
+|:----------|:------|:----:|:-------|
+| WiFi | WiFi 中斷|（已停用）|
+| WiFi | 未連線／已中斷 | <img alt="WiFi 連線" src="/img/esp3d-x/images/icons/buttons/wifi_s.png"/> | 重新連線 WiFi |
+| WiFi | 已連線 | <img alt="WiFi 中斷連線" src="/img/esp3d-x/images/icons/buttons/no_wifi_s.png"/> | 中斷 WiFi 連線 |
+| WiFi | 驗證失敗 | <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 開啟密碼輸入以修正憑證 |
+| 序列 | 未連線 | <img alt="序列連線" src="/img/esp3d-x/images/icons/buttons/serial_m.png"/> | 重新連線序列埠 |
+| 序列 | 已連線 | <img alt="序列中斷連線" src="/img/esp3d-x/images/icons/buttons/disconnect_serial_m.png"/> | 中斷序列連線 |
+| 外部模組 | 未連線 | <img alt="外部模組連線" src="/img/esp3d-x/images/icons/buttons/ext_module_m.png"/> | 重新連線外部模組 |
+| 外部模組 | 已連線 | <img alt="藍牙連線" src="/img/esp3d-x/images/icons/buttons/connect_bt.png"/> | 中斷外部模組連線 |
+| 藍牙 | 未連線 |<img alt="藍牙中斷連線" src="/img/esp3d-x/images/icons/buttons/disconnect_bt.png"/> | 連線藍牙 |
+| 藍牙 | 已連線 | <img alt="外部模組中斷連線" src="/img/esp3d-x/images/icons/buttons/disconnect_ext_module_m.png"/> | 中斷藍牙連線 |
+| 藍牙 | 驗證失敗 | <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 開啟 PIN 輸入以修正藍牙 PIN/金鑰 |
+
+**按鍵 1（中）——IP CNC 動作** *（僅限 WiFi + Socket TCP 版本）：*
+
+| 狀態 | 圖示 | 動作 |
+|:------|:----:|:-------|
+| 未連線 | <img alt="Telnet 連線" src="/img/esp3d-x/images/icons/buttons/connect_telnet_b.png"/> | 連線至 CNC socket 伺服器 |
+| 已連線／連線中 | <img alt="Telnet 中斷連線" src="/img/esp3d-x/images/icons/buttons/disconnect_telnet_b.png"/> | 中斷與 CNC 伺服器的連線 |
+| 驗證失敗 | <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 修正伺服器憑證 |
+| WiFi 中斷 | *（已停用）* | — |
+
+若尚未儲存任何 CNC 伺服器，按鍵 1 會改為開啟[伺服器掃描螢幕](#wifi-scan-server)
+。當手持控制器嘗試連線至已儲存的伺服器時，若約 20 秒內未成功，螢幕會開啟伺服器掃描
+螢幕，讓您可以確認或變更伺服器（手持控制器會持續重試）。以按鍵 1 停止的連線會顯示為未連線，而非
+連線中。
+
+> 對於序列與外部模組輸出，按鍵 1 在已連線時會顯示重新整理圖示（<img alt="重新整理" src="/img/esp3d-x/images/icons/buttons/refresh.png"/>）——點擊它會將初始化命令重新傳送給 CNC。
+
+**按鍵 2（右）——返回：**回到呼叫它的螢幕。
+
+**WiFi 驗證失敗解鎖流程：**
+
+當 WiFi 狀態為**驗證失敗**（密碼錯誤）時：
+1. 標題列變為橙色，且按鍵 0 顯示 <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 圖示
+2. 點擊按鍵 0 → 開啟密碼輸入螢幕，並預先填入已儲存的密碼
+3. 編輯密碼並按下 OK → 儲存新密碼，並重試連線
+4. 按下 Cancel → 返回 WiFi 掃描螢幕，不進行重試
+
+**藍牙驗證失敗／PIN 變更：**
+
+當藍牙連線顯示**驗證失敗**時：
+1. 按鍵 0 顯示 <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 圖示
+2. 點擊按鍵 0 → 開啟 PIN 輸入螢幕（BT Classic 為 4 位數，BLE 為 6 位數）
+3. 輸入正確的 PIN → 清除已配對裝置並重試連線
+
+**序列/WiFi 重試行為：**
+
+當 WiFi 在 10 次重試後失敗，或未找到 SSID 時，狀態會變為未連線。按下按鍵 0 以開始新的連線週期。
+
+---
+
+### 韌體狀態圖示/螢幕
+
+
+<div align="center">
+
+<img alt="韌體狀態圖示" src="/img/esp3d-x/images/icons/status/connecting.png"/>
+
+**狀態未知的韌體狀態圖示**
+
+</div>
+
+
+**狀態圖示：**
+
+| 狀態 | 圖示 | 說明 |
+|:-------|:----:|:------------|
+| 未知| <img alt="未知" src="/img/esp3d-x/images/icons/status/connecting.png"/> | 等待系統回報 |
+| IDLE | <img alt="閒置" src="/img/esp3d-x/images/icons/status/idle.png"/> | 機器已就緒 |
+| RUN | <img alt="執行" src="/img/esp3d-x/images/icons/status/run.png"/> | 程式執行中 |
+| ALARM | <img alt="警報" src="/img/esp3d-x/images/icons/status/alarm.png"/> | 警報狀態作用中 |
+| CHECK | <img alt="檢查" src="/img/esp3d-x/images/icons/status/check.png"/> | 檢查模式 |
+| DOOR | <img alt="門" src="/img/esp3d-x/images/icons/status/door.png"/> | 門開啟 |
+| HOLD | <img alt="保持" src="/img/esp3d-x/images/icons/status/hold.png"/> | 進給保持作用中 |
+| HOME | <img alt="歸零" src="/img/esp3d-x/images/icons/status/home.png"/> | 歸零進行中 |
+| SLEEP | <img alt="睡眠" src="/img/esp3d-x/images/icons/status/sleep.png"/> | 睡眠模式 |
+| JOG | <img alt="點動" src="/img/esp3d-x/images/icons/status/jog.png"/> | 點動進行中 |
+| TOOL | <img alt="刀具" src="/img/esp3d-x/images/icons/status/tools.png"/> | 換刀進行中 |
+| ERROR | <img alt="錯誤" src="/img/esp3d-x/images/icons/status/error.png"/> | 錯誤狀態 |
+
+即時監控與控制韌體狀態，在相容的螢幕上點擊狀態指示器即可存取。
+
+**硬體控制：**觸控、按鈕、編碼器（捲動訊息歷史）
+
+**顯示內容：**
+
+- 目前韌體狀態
+- 可捲動的最近 20 則訊息清單
+- 訊息顏色編碼：紅色＝錯誤、藍色＝資訊
+- 清單上方的列會顯示目前列出的是哪一種訊息：CNC 韌體名稱（從 CNC 收到的訊息）或開發板名稱（手持控制器自身的訊息）。點擊它即可在兩個清單之間切換。
+
+
+<div align="center">
+
+<img alt="韌體狀態螢幕" src="/img/esp3d-x/images/screens/firmware_status_screen.png"/>
+
+**韌體狀態螢幕**
+
+</div>
+
+
+**各狀態可用的命令：**
+
+| 狀態 | 主要動作 | 圖示 | 次要動作 | 圖示 |
+|:------|:---------------|:----:|:-----------------|:----:|
+| **ALARM** | 解鎖（`$X` + `?`） | <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/alarm_off.png"/> | 軟體重設（`0x18` + `?`） | <img alt="重設" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> |
+| **HOLD** | 繼續（`~`） | <img alt="繼續" src="/img/esp3d-x/images/icons/buttons/play.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **RUN** | 進給保持（`!`） | <img alt="保持" src="/img/esp3d-x/images/icons/buttons/hold_feed.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **JOG** | 停止 JOG（`0x85`） | <img alt="停止" src="/img/esp3d-x/images/icons/buttons/stop_jog.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **IDLE** | 軟體重設（`0x18` + `?`） | <img alt="重設" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **ERROR** | 軟體重設（`0x18` + `?`） | <img alt="重設" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **其他** | 軟體重設（`0x18` + `?`） | <img alt="重設" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 狀態查詢（`?`） | <img alt="狀態查詢" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+
+**狀態查詢**按鈕（帶 `?` 的循環箭頭）會向 CNC 詢問其目前狀態（`?`）：它只讀取狀態，不會對機器做任何變更。
+
+**軟體重設**也會先清空手持控制器自身的命令佇列：控制器在重設時會捨棄其緩衝區，因此手持控制器不應繼續等待一個已遺失命令的回應。
+
+**輸入溢位：**若手持控制器收到的資料多於它能儲存的数量（例如在記憶體不足時，電腦湧入大量命令），部分命令就會遺失。為防止加工任務損壞，手持控制器接著會：
+
+- 停止並清空所有命令佇列（正在執行的任務會以進給保持停止，機器維持其位置）；
+- 在韌體狀態圖示與螢幕上顯示 **ERROR** 狀態，無論 CNC 回報什麼，直到您在此按下 **軟體重設**；
+- 在目前螢幕上方開啟 **輸入溢位**（Input overflow）訊息（「Commands were lost, all queues purged. Recover resets the controller and the pendant.」）。**Recover** 會軟體重設控制器並清除錯誤。
+
+當資料遺失時，手持控制器自身的訊息（開發板名稱清單）中可能出現其他通知：*Low memory: command dropped*、*Controller restarted: job aborted*（控制器在任務執行期間重設或重新啟動）、*buffer full, lines lost*、*CNC responses lost: stream stopped*、*Lines to CNC not sent: stream stopped*。出現這類通知後，請先檢查機器狀態再繼續。
+
+
+---
+
+### 資訊螢幕
+
+
+<div align="center">
+
+<img alt="資訊圖示" src="/img/esp3d-x/images/icons/screens/information.png"/>
+
+**資訊圖示**
+
+</div>
+
+
+顯示韌體與系統的詳細資訊。
+
+**硬體控制：**觸控、按鈕
+
+**顯示內容：**
+
+| 欄位 | 說明 |
+|:------|:------------|
+| 版本 | ESP3D-X 韌體版本 |
+| 目標韌體 | CNC 韌體名稱與版本（FluidNC / grblHAL / grbl） |
+| 通訊 | 使用中輸出（序列、WiFi Socket-TCP、藍牙、外部模組…） |
+| 開發板 / 機器 | 目標開發板名稱 |
+| 介面語言 | 使用中的語言包 |
+| 鎖定狀態 | 已鎖定 / 已解鎖 |
+| 軸數 | 已設定 CNC 軸的數量 |
+
+超過螢幕長度的行會以 `...` 結尾，而不會溢出。
+
+
+<div align="center">
+
+<img alt="資訊螢幕" src="/img/esp3d-x/images/screens/information_screen.png"/>
+
+**資訊螢幕**
+
+</div>
+
+
+---
+
+### 狀態螢幕
+
+
+<div align="center">
+
+<img alt="狀態圖示" src="/img/esp3d-x/images/icons/screens/status.png"/>
+
+**狀態圖示**
+
+</div>
+
+
+提供 CNC 機器狀態的整體總覽。
+
+**硬體控制：**觸控、按鈕、開關、編碼器、電位器
+
+**位置顯示模式**（透過 4 段開關選擇）：
+1. 機械位置（MPos）
+
+<div align="center">
+
+<img alt="狀態螢幕 MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**狀態螢幕 MPos 模式**
+
+</div>
+
+
+2. 工作位置（WPos）
+
+<div align="center">
+
+<img alt="狀態螢幕 WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_wpos.png"/>
+
+**狀態螢幕 WPos 模式**
+
+</div>
+
+
+3. MPos 與 WPos 同時顯示
+
+<div align="center">
+
+<img alt="狀態螢幕 MPos 與 WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos_wpos.png"/>
+
+**狀態螢幕 MPos 與 WPos 模式**
+
+</div>
+
+
+4. 介面鎖定模式
+
+<div align="center">
+
+<img alt="狀態螢幕已鎖定" src="/img/esp3d-x/images/screens/status_screen_locked.png"/>
+
+**狀態螢幕鎖定模式**
+
+</div>
+
+
+**詳細檢視**（透過電位器選擇）：
+
+- 進給速率與主軸倍率控制
+
+<div align="center">
+
+<img alt="狀態螢幕 MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**倍率檢視**
+
+</div>
+
+
+- 快速移動倍率控制
+
+<div align="center">
+
+<img alt="狀態螢幕快速移動倍率" src="/img/esp3d-x/images/screens/status_screen_rapid_override.png"/>
+
+**快速移動倍率檢視**
+
+</div>
+
+
+- 控制主軸狀態 / 冷卻動作
+
+<div align="center">
+
+<img alt="狀態螢幕控制檢視" src="/img/esp3d-x/images/screens/status_screen_m3_m9.png"/>
+
+**控制檢視**
+
+</div>
+
+
+- G 程式碼狀態：座標系統 / 單位按鈕（開啟 GC Status 螢幕）、進給與主軸控制
+
+<div align="center">
+
+<img alt="狀態螢幕 GC 狀態檢視" src="/img/esp3d-x/images/screens/status_screen_gc_status.png"/>
+
+**GC Status 檢視**
+
+</div>
+
+
+在 GC Status 檢視中，左側按鈕會顯示使用中的工作座標系統與工作單位（例如 `G54` 在上、`G21` 在下）。按下它會開啟 **GC Status 螢幕**：其中顯示完整的 G 程式碼剖析器狀態，以及兩個按鈕，用於變更重要工作座標系統（G54…G59，用編碼器或箭頭選擇）與單位。每個按鈕都會顯示它將選擇的內容：下一個座標系統，以及另一個單位（`in` 或 `mm`）。單位按鈕會同時切換工作單位（G20 / G21）與回報位置的單位，因此 JOG 數值與位置會使用相同的單位。這兩個按鈕僅在機器處於 IDLE 且沒有任務執行時可用。若程式只變更 G20 / G21，位置仍會保持韌體回報的單位，顯示在 MPos / WPos 旁邊（另請參見 *Commands in position unit* 設定）。
+
+
+- SD 卡任務進度
+
+<div align="center">
+
+<img alt="狀態螢幕任務檢視" src="/img/esp3d-x/images/screens/status_screen_job.png"/>
+
+**任務檢視**
+
+</div>
+
+
+- 快速存取停止 / 暫停 / 繼續按鈕
+
+若要更靈活地控制任務進度，可隨時使用中間按鈕，依韌體狀態情境將按鈕模式切換為「停止/暫停」或「停止/繼續」。
+
+**停止**會停止傳送任務，然後軟體重設控制器以清空其運動緩衝區。僅在機器移動或保持（hold）時，或任務執行期間可用。**暫停**（進給保持）在機器執行或 JOG 時可用，**繼續**（循環啟動）則在機器保持時可用。在任務檢視中，OK 按鈕沒有可編輯的內容，因此會顯示為灰色。
+
+GC Status 檢視中的進給速率（F）以工作單位輸入與顯示（G21 為 mm/min，G20 為 in/min），與 JOG 進給速率相同。若未變更數值就直接確認，則不會傳送任何內容。
+
+
+| <img alt="停止按鈕" src="/img/esp3d-x/images/icons/buttons/stop.png"/> 停止按鈕 | <img alt="暫停按鈕" src="/img/esp3d-x/images/icons/buttons/pause_b.png"/> 暫停按鈕 | <img alt="繼續按鈕" src="/img/esp3d-x/images/icons/buttons/play.png"/> 繼續按鈕 |
+|---|---|---|
+
+
+**其他功能：**
+
+- 即時顯示極限開關狀態
+- 可點擊的韌體狀態指示器（開啟韌體狀態螢幕）
+- 可點擊的連線指示器（開啟連線狀態詳細資訊）
+
+---
+
+### JOG 螢幕
+
+
+| <img alt="JOG  螢幕" src="/img/esp3d-x/images/screens/jog_screen.png"/> JOG 螢幕 | <img alt="JOG 螢幕已鎖定" src="/img/esp3d-x/images/screens/jog_screen_locked.png"/> JOG 螢幕已鎖定 |
+|---|---|
+
+
+手動控制機器移動，並提供多種輸入方式。
+
+**硬體控制：**觸控、按鈕、開關、編碼器
+
+**軸選擇**（透過 4 段開關）：
+
+- 3 軸機器：X、Y、Z、＋鎖定模式
+- 4–6 軸機器：X、Y、Z、＋按鈕軸選擇器
+
+**JOG 模式：**
+- **分段模式** - 透過編碼器或按鈕進行離散移動
+
+<div align="center">
+
+<img alt="JOG 螢幕分段" src="/img/esp3d-x/images/screens/jog_screen_steps.png"/>
+
+**離散 JOG 螢幕**
+
+</div>
+
+
+- **連續模式** - 按住按鈕時持續移動
+
+<div align="center">
+
+<img alt="JOG 螢幕連續" src="/img/esp3d-x/images/screens/jog_screen_continous.png"/>
+
+**連續 JOG 螢幕**
+
+</div>
+
+
+**自訂步距 / 進給速率（手動數值）：**
+
+在步距清單（以及進給速率清單）的最後一個數值之後，有一個 **Custom**（自訂）欄位。當步距或進給速率按鈕位於該欄位時，按鈕上方會出現一個小的編輯符號（✎）：按下 **OK** 或點擊該符號，即可用數字鍵盤輸入數值。在輸入數值之前，會使用清單中的第一個數值。上限與精度：
+
+| 數值 | 範圍 | 小數位數 |
+|:------|:------|:---------|
+| 步距 | 0.001 至 1000（英吋為 0.0001） | 3（英吋為 4） |
+| 進給速率 | 1 至 20000 | 0（in/min 為 1） |
+
+輸入的數值會在手持控制器開機期間保留（不會儲存：重新啟動後，或當單位或軸數變更時，Custom
+欄位會再次從清單的第一個數值開始）。若要變更清單本身，請參見 [編輯 JOG 使用的軸步距清單](#編輯點動使用的軸步進清單)。
+
+**手輪（編碼器）JOG：**
+
+當 JOG 控制啟用時，旋轉編碼器會移動所選的軸。每個定位段（detent）都會被計數，即使轉得很快也一樣。其行為取決於 **Wheel Sensitivity**
+設定（請參見 [JOG 滾輪靈敏度](#點動輪靈敏度)）：
+
+- **0（Classic，預設）：**1 個定位段＝以所選進給速率移動 1 個步距。每個定位段都會被執行，即使機器無法跟得上滾輪轉動的速度。
+- **1 至 100：**速度會跟隨滾輪（最高到所選進給速率），且快速轉動會使用清單中的下一個步距。若滾輪轉得比機器能移動的速度更快，多餘的定位段會被忽略，因此軸會在滾輪停止後不久就停止。
+
+反轉旋轉方向時，一律會先停止目前的 JOG 移動，再往相反方向移動。
+
+**功能：**
+
+- 可設定步距與進給速率，每種單位各有一份清單：mm 清單用於 G21，英吋清單用於 G20（請參見 [編輯 JOG 使用的軸步距清單](#編輯點動使用的軸步進清單)）；
+  旋轉軸（A、B、C）一律使用角度
+- 極限開關狀態顯示（啟用時）
+- **歸零**按鈕：將軸的目前位置設為使用中工作座標系統的零點（`G10 L20 P0`），因此該零點會由控制器儲存，並在斷電後保留
+- **WCS** 按鈕：每按一次會啟用下一個工作座標系統（G54 → G55 → … → G59 →
+  G54）。按鈕會顯示下一次按下將選擇的座標系統；使用中的座標系統顯示在位置區域的右下角。僅在機器處於 IDLE、已連線、已解鎖且沒有任務執行時可用
+- 單一軸或全部軸回原點（依韌體設定而定）
+- **停止 JOG** 按鈕：當機器正在 JOG 時，回原點 / 全部回原點 / WCS / 歸零按鈕會被「停止 JOG」按鈕取代，該按鈕會取消所有尚未執行的 JOG 移動。當機器正在回原點時，同一個按鈕會停止回原點（軟體重設：機器隨後會進入 ALARM 狀態，與狀態螢幕上的「停止」相同）
+- 即時位置顯示，位置單位（`mm` / `in`）顯示在位置區域的右上角
+
+**其他功能：**
+
+- 即時顯示端點狀態
+- 可點擊的韌體狀態指示器（開啟韌體狀態畫面）
+- 可點擊的連線指示器（開啟連線狀態詳細資訊）
+
+---
+
+### SD 畫面
+
+
+<div align="center">
+
+<img alt="SD 圖示" src="/img/esp3d-x/images/icons/screens/sd.png"/>
+
+**SD 圖示**
+
+</div>
+
+
+CNC 韌體 SD 卡的檔案瀏覽器。
+
+**硬體控制：**觸控、按鈕、開關、編碼器
+
+**操作模式**（透過四段開關選擇）：
+
+
+**功能：**
+
+- 手動重新整理檔案清單
+- 檔案副檔名篩選（可在設定中調整）
+- 即使以 115200 鮑率傳輸，長篇清單也能完整接收
+- 若 CNC 在列出清單時回報錯誤，清單會顯示 **No SD Card**：表示卡片遺失或無法讀取
+- SD 卡遺失並非機器錯誤：FluidNC 關於此點的訊息（`sdmmc_card_init
+  failed`、`Failed to mount device`、`SD Card is inaccessible`）不再使韌體狀態變成
+  ERROR，也不會加入 [韌體狀態](#韌體狀態圖示螢幕) 的訊息中
+
+| 模式 | 圖示 | 說明 | 
+|:-----|:----:|:------------|
+| **執行** | <img alt="執行模式" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | 將所選檔案當作工作執行 |
+| **資訊／新增巨集**（若在設定中啟用巨集） | <img alt="新增巨集模式" src="/img/esp3d-x/images/icons/modes/mode_add_macro.png"/> | 顯示檔案資訊，並指派／移除檔案作為巨集以便快速存取 |
+| **資訊**（若在設定中未啟用巨集） | <img alt="information" src="/img/esp3d-x/images/icons/modes/mode_information.png"/> |  顯示檔案資訊 |
+| **重新命名** *（僅限 FluidNC）* | <img alt="重新命名模式" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | 重新命名所選檔案 |
+| **刪除** | <img alt="刪除模式" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | 從 SD 卡移除檔案 |
+
+> **韌體備註 — grblHAL：**grblHAL 的 SD 卡指令不包含重新命名操作，因此 grblHAL 上**沒有重新命名
+> 模式**。四段開關對應為 **執行／資訊（或新增巨集）／刪除／執行**（第四個位置
+> 重複執行）。在 FluidNC 上，第四種模式如上表所列為**重新命名**。
+
+**執行模式**
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen.png"/>
+
+**SD 畫面執行模式**
+
+</div>
+
+
+使用設定按鈕，在使用者確認動作後開始處理檔案
+
+<div align="center">
+
+<img alt="SD 畫面處理確認" src="/img/esp3d-x/images/screens/files_screen_processing.png"/>
+
+**處理確認**
+
+</div>
+
+
+**資訊／新增巨集模式**（若在設定中啟用巨集）
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_macro_enabled.png"/>
+
+**指派／移除巨集模式**
+
+</div>
+
+
+使用設定按鈕顯示資訊畫面，使用者可在其中指派／移除檔案作為巨集 
+
+
+| <img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_add_macro.png"/> 將檔案新增至巨集清單 | <img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_remove_macro.png"/> 從巨集清單移除檔案 |
+|---|---|
+
+
+**資訊模式**（若在設定中未啟用巨集） 
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_no_macro.png"/>
+
+**資訊模式**
+
+</div>
+
+
+使用設定按鈕顯示檔案資訊畫面 
+
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_no_macro_enabled.png"/>
+
+**檔案資訊**
+
+</div>
+
+
+**重新命名模式** *（僅限 FluidNC — grblHAL 上不適用）*
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_rename.png"/>
+
+**重新命名模式（僅限 FluidNC）**
+
+</div>
+
+
+使用設定按鈕顯示輸入編輯器畫面，以重新命名檔案或取消動作 
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_input_screen.png"/>
+
+**重新命名的輸入編輯器**
+
+</div>
+
+
+**刪除模式**
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**刪除模式**
+
+</div>
+
+
+使用設定按鈕，在使用者確認動作後刪除檔案 
+
+<div align="center">
+
+<img alt="SD 畫面" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**刪除確認**
+
+</div>
+
+
+---
+
+### 巨集畫面
+
+
+<div align="center">
+
+<img alt="巨集圖示" src="/img/esp3d-x/images/icons/screens/macros.png"/>
+
+**巨集圖示**
+
+</div>
+
+
+快速存取已指派的巨集檔案，用於常用的操作。
+
+**硬體控制：**觸控、按鈕、開關、編碼器
+
+**操作模式**（透過四段開關選擇）：
+
+| 模式 | 圖示 | 說明 |
+|:-----|:----:|:------------|
+| **執行** | <img alt="執行模式" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | 執行巨集 |
+| **重新命名** | <img alt="重新命名模式" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | 變更巨集顯示名稱（不影響實際檔案名稱） |
+| **重新排序** | <img alt="重新排序模式" src="/img/esp3d-x/images/icons/modes/mode_reorder.png"/> | 變更巨集在清單中的位置 |
+| **移除** | <img alt="移除模式" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | 從巨集清單移除（包含全部清除選項） |
+
+**執行模式**
+
+| <img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_no_description.png"/> 未編輯說明的巨集畫面 | <img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_renamed.png"/> 含說明的巨集畫面 |
+|---|---|
+
+
+使用設定按鈕，在使用者確認動作後開始處理巨集檔案
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_confirm_processing.png"/>
+
+**確認處理**
+
+</div>
+
+
+**重新命名模式**
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_edition.png"/>
+
+**重新命名模式**
+
+</div>
+
+
+使用設定按鈕顯示輸入編輯器畫面，變更檔案說明或取消動作 
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_rename.png"/>
+
+**變更說明**
+
+</div>
+
+
+**重新排序模式**
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_reorder.png"/>
+
+**重新排序模式**
+
+</div>
+
+
+**刪除模式**
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_delete.png"/>
+
+**刪除模式**
+
+</div>
+
+
+使用設定按鈕，在使用者確認後從巨集清單移除所選檔案
+
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_confirm_delete.png"/>
+
+**刪除模式**
+
+</div>
+
+
+使用清除按鈕，在使用者確認後清除整個巨集清單
+ 
+<div align="center">
+
+<img alt="巨集畫面" src="/img/esp3d-x/images/screens/macros_screen_confirm_clear.png"/>
+
+**刪除模式**
+
+</div>
+
+
+---
+
+### 探測畫面
+
+
+<div align="center">
+
+<img alt="探測圖示" src="/img/esp3d-x/images/icons/screens/probe.png"/>
+
+**探測圖示**
+
+</div>
+
+
+用於刀具量測與工件設定的軸向探測介面。 
+
+**硬體控制：**觸控、按鈕、開關、編碼器
+
+**功能：**
+
+- 各軸的探測設定：**偏移**（在觸碰點設定工作位置）、
+  **最大行程**（負值＝朝向機器原點）、**退刀**距離與**進給速率**
+- 自動儲存各軸的探測設定，每個單位各一組數值：mm
+  數值用於 G21，英吋數值用於 G20（不做轉換）。旋轉軸使用角度
+- 數值最多可達 4 位小數（例如 15.05 mm 的觸控板）
+- 與 Change Tool 流程整合（從換刀作業開啟時，探測使用 Z）
+- 可點擊的韌體狀態指示器（開啟韌體狀態畫面）
+- 可點擊的連線指示器（開啟連線狀態詳細資訊）
+
+**軸選擇**（透過四段開關）：
+
+- 3 軸機器：X、Y、Z、＋鎖定模式
+- 4–6 軸機器：X、Y、Z、＋按鈕軸選擇器
+
+
+| <img alt="探測畫面" src="/img/esp3d-x/images/screens/probe_screen.png"/> 探測畫面 | <img alt="探測畫面" src="/img/esp3d-x/images/screens/probe_screen_lock.png"/> 鎖定狀態 |
+|---|---|
+
+
+**探測的執行方式：**Play 會先檢查機器狀態。閒置的機器會立即開始；正在移動或歸零的機器會等待；
+處於暫停、警報、開門或錯誤狀態的機器則會被拒絕（請先排除問題）。接著流程會快速探測、
+以所選進給速率退刀、再以半速探測一次，並在目前作用的工作座標系中以 `G10 L20 P0`
+設定工作偏移。目前作用的座標系與單位會顯示在位置區域。整個流程有安全逾時保護（最長 5 分鐘）。
+
+啟用 **Commands in position unit**（於設定清單中）時，探測數值與移動會使用
+回報位置的單位，而非 G20 / G21；探測成功後會還原機器的工作單位與距離模式。
+
+**停止：**以進給保持讓機器停止並維持暫停狀態。被取消的探測移動永遠無法重新開始：
+下一次 Resume（`~`）會變成控制器的軟重置。
+
+#### 探測操作流程
+
+```mermaid
+flowchart TD
+    START([進入探測畫面])
+    AXIS[選擇軸]
+    CONFIG[設定探測參數]
+    POSITION[定位刀具]
+    EXECUTE[執行探測]
+    RESULT{成功？}
+    SAVE[儲存參考點]
+    RETRY[調整並重試]
+    DONE([離開])
+
+    START --> AXIS
+    AXIS --> CONFIG
+    CONFIG --> POSITION
+    POSITION --> EXECUTE
+    EXECUTE --> RESULT
+    RESULT -->|是| SAVE
+    RESULT -->|否| RETRY
+    RETRY --> POSITION
+    SAVE --> DONE
+```
+
+---
+
+### 更換刀具畫面
+
+
+<div align="center">
+
+<img alt="更換刀具圖示" src="/img/esp3d-x/images/icons/screens/change_tool.png"/>
+
+**更換刀具圖示**
+
+</div>
+
+
+與 FluidNC 和 grblHAL 設定相容的引導式換刀程序。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+**功能：**
+
+- 目前刀具顯示與選取
+- 手動換刀引導
+- 選用的整合探測流程
+- 更換刀具時沒有時間限制：60 秒逾時只有在程序繼續進行時才會重新開始計時
+- 在機器移動時取消：機器會以進給暫停停止，下一次的 Resume 會變成軟重置，因此已取消的程序永遠不會重新開始（FluidNC 與 grbl）
+- 錯誤會以警告圖示顯示在訊息下方
+- **FluidNC：**手持控制器每次連線時會讀取控制器設定（`$CD`）一次，以判斷是否已設定換刀器（主軸上的 `atc:` 或 `m6_macro:`）。在讀取期間，M6T 模式下 Start 保持停用；若沒有換刀器，M6T 無法啟動，並會有訊息說明原因（使用 M61Q 設定刀具編號）。若 FluidNC 只更新刀具編號而沒有移動，則在閒置 1 秒後回報換刀完成
+- 可點擊的韌體狀態指示器（開啟 Firmware Status 畫面）
+- 可點擊的連線指示器（開啟 Connection Status 詳細資訊）
+
+#### 含選用探測的換刀流程
+
+```mermaid
+flowchart TD
+    START([開始換刀])
+    SELECT[選擇新刀具]
+    CONFIRM{需要探測嗎？}
+    MANUAL[手動換刀]
+    PROBE[探測畫面]
+    SETREF[設定刀具參考點]
+    COMPLETE([換刀完成])
+
+    START --> SELECT
+    SELECT --> CONFIRM
+    CONFIRM -->|是| PROBE
+    CONFIRM -->|否| MANUAL
+    PROBE --> SETREF
+    MANUAL --> SETREF
+    SETREF --> COMPLETE
+```
+
+1. 若尚未設定，請設定目前刀具並按 Play 套用，或直接跳到 3 
+
+<div align="center">
+
+<img alt="更換刀具畫面" src="/img/esp3d-x/images/screens/change_tool_screen_set_tool.png"/>
+
+**設定目前刀具**
+
+</div>
+
+
+2. 按 Play，必要時執行探測，或忽略它
+
+<div align="center">
+
+<img alt="更換刀具畫面" src="/img/esp3d-x/images/screens/change_tool_screen_probe.png"/>
+
+**探測目前刀具**
+
+</div>
+
+
+3. 切換到更換刀具模式
+
+<div align="center">
+
+<img alt="更換刀具畫面" src="/img/esp3d-x/images/screens/change_tool_screen_change_tool.png"/>
+
+**設定目前刀具**
+
+</div>
+
+
+4. 使用輸入編輯器選擇新工具
+
+<div align="center">
+
+<img alt="變換刀具畫面" src="/img/esp3d-x/images/screens/change_tool_screen_tool.png"/>
+
+**設定新刀具編號**
+
+</div>
+
+
+5. 按下 Play 並依照手動換刀程序操作
+6. （選填）量測新刀具長度
+7. 確認換刀
+
+---
+
+### 設定畫面
+
+
+<div align="center">
+
+<img alt="設定圖示" src="/img/esp3d-x/images/icons/screens/settings.png"/>
+
+**設定圖示**
+
+</div>
+
+
+完整的設定介面，可自訂手持控制器的行為。
+
+**硬體控制：**觸控、按鈕、編碼器、虛擬硬體
+
+**可存取：**
+- 重設設定
+- 主題選擇
+- 語言選擇
+- 背光亮度
+- 方向選擇
+- 聲音控制
+- 鎖定按鈕顯示
+- 輸出選擇器（通訊方式）
+    - Bluetooth Serial
+    - Bluetooth Ble
+    - Serial
+- 輸出模式設定：
+    - Bluetooth 掃描
+    - 鮑率設定
+- 其他設定清單
+
+完整的可用設定清單請參見[設定參考](#設定參考)。
+
+
+<div align="center">
+
+<img alt="設定畫面" src="/img/esp3d-x/images/screens/settings_screen.png"/>
+
+**設定畫面**
+
+</div>
+
+
+---
+
+### 重設設定
+
+
+<div align="center">
+
+<img alt="重設設定圖示" src="/img/esp3d-x/images/icons/settings/sound.png"/>
+
+**重設設定圖示**
+
+</div>
+
+
+**硬體控制：**觸控、按鈕
+
+這會將所有設定重設為預設狀態，必須重新啟動才能正確套用。
+
+
+<div align="center">
+
+<img alt="重設設定選單圖示" src="/img/esp3d-x/images/screens/reset_settings.png"/>
+
+**重設設定選單**
+
+</div>
+
+
+<div align="center">
+
+<img alt="重新啟動確認" src="/img/esp3d-x/images/screens/restart.png"/>
+
+**套用重設確認**
+
+</div>
+
+
+---
+
+### 主題選擇
+
+
+<div align="center">
+
+<img alt="主題圖示" src="/img/esp3d-x/images/icons/settings/theme.png"/>
+
+**主題圖示**
+
+</div>
+
+
+**硬體控制：**觸控、按鈕、編碼器
+
+這可讓使用者變換介面的配色方案。
+
+1 - 前往主題選單
+
+<div align="center">
+
+<img alt="主題選單" src="/img/esp3d-x/images/screens/setting_theme.png"/>
+
+**主題選單**
+
+</div>
+
+
+2 - 按下 menu 或 set 按鈕以啟用設定選擇
+
+<div align="center">
+
+<img alt="主題選擇器" src="/img/esp3d-x/images/screens/setting_theme_selector.png"/>
+
+**啟用主題選擇器**
+
+</div>
+
+
+3 - 使用編碼器變換主題
+
+<div align="center">
+
+<img alt="變換主題" src="/img/esp3d-x/images/screens/setting_theme_new.png"/>
+
+**變換主題**
+
+</div>
+
+
+4 - 按下 menu 或 set 按鈕選擇主題
+
+<div align="center">
+
+<img alt="變換主題" src="/img/esp3d-x/images/screens/setting_theme_activated.png"/>
+
+**套用主題**
+
+</div>
+
+按下 menu 或 set 按鈕時會自動儲存設定；若改按 cancel 按鈕，則操作會被取消。
+
+---
+
+### 語言畫面
+
+
+<div align="center">
+
+<img alt="語言圖示" src="/img/esp3d-x/images/icons/screens/languages.png"/>
+
+**語言圖示**
+
+</div>
+
+
+選擇介面的語言包。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+
+<div align="center">
+
+<img alt="語言設定" src="/img/esp3d-x/images/screens/languages_setting.png"/>
+
+**語言選單**
+
+</div>
+
+
+**功能：**
+
+- 列出 SD 卡上所有可用的語言包
+- 立即切換語言
+
+> **注意：**語言包檔案必須在開機時存在於 SD 卡上，才會被載入。
+
+
+<div align="center">
+
+<img alt="語言畫面" src="/img/esp3d-x/images/screens/languages_screen.png"/>
+
+**語言畫面**
+
+</div>
+
+
+---
+
+### 背光亮度
+
+<div align="center">
+
+<img alt="背光圖示" src="/img/esp3d-x/images/icons/settings/backlight.png"/>
+
+**背光圖示**
+
+</div>
+
+
+變換螢幕背光的亮度。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+
+<div align="center">
+
+<img alt="背光設定" src="/img/esp3d-x/images/screens/setting_light.png"/>
+
+**背光選單**
+
+</div>
+
+
+選單啟用後，可使用編碼器將背光亮度從 0% 調整到 100%
+
+
+<div align="center">
+
+<img alt="背光設定" src="/img/esp3d-x/images/screens/setting_light_enabled.png"/>
+
+**調整背光亮度**
+
+</div>
+
+
+按下 menu 或 set 按鈕時會自動儲存設定；若改按 cancel 按鈕，則操作會被取消。
+
+---
+
+### 方向選擇
+
+
+<div align="center">
+
+<img alt="方向圖示" src="/img/esp3d-x/images/icons/settings/orientation.png"/>
+
+**方向圖示**
+
+</div>
+
+
+以 0、90、180 與 270 度調整螢幕方向。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+
+<div align="center">
+
+<img alt="方向選單" src="/img/esp3d-x/images/screens/setting_orientation.png"/>
+
+**方向選單**
+
+</div>
+
+
+選單啟用後，可使用編碼器變換方向。
+
+| <img alt="方向設定" src="/img/esp3d-x/images/screens/setting_orientation_enabled.png"/> 0 度 | <img alt="方向設定" src="/img/esp3d-x/images/screens/setting_orientation_90.png"/> 90 度 |
+|---|---|
+
+
+按下 menu 或 set 按鈕時會自動儲存設定；若改按 cancel 按鈕，則操作會被取消。
+
+---
+
+### 聲音控制
+
+
+| <img alt="聲音圖示" src="/img/esp3d-x/images/icons/settings/sound.png"/> 聲音圖示 | <img alt="靜音圖示" src="/img/esp3d-x/images/icons/settings/no_sound.png"/> 無聲音圖示 |
+|---|---|
+
+
+以切換方式啟用或靜音聲音，顯示的圖示代表目前的狀態。
+
+**硬體控制：**觸控、按鈕
+
+
+| <img alt="聲音選單" src="/img/esp3d-x/images/screens/setting_sound.png"/> 靜音選單 | <img alt="聲音選單" src="/img/esp3d-x/images/screens/setting_no_sound.png"/> 啟用選單 |
+|---|---|
+
+
+按下 menu 或 set 按鈕時會自動儲存設定。
+
+---
+### 鎖定按鈕顯示
+
+
+| <img alt="鎖定介面圖示" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> 鎖定圖示 | <img alt="靜音圖示" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> 解鎖圖示 |
+|---|---|
+
+
+可顯示／隱藏鎖定控制，顯示的圖示代表目前的狀態
+
+**硬體控制：**觸控、按鈕
+
+
+| <img alt="聲音選單" src="/img/esp3d-x/images/screens/settings_screen.png"/> 隱藏鎖定介面控制 | <img alt="聲音選單" src="/img/esp3d-x/images/screens/show_lock.png"/> 顯示鎖定介面控制 |
+|---|---|
+
+
+按下 menu 或 set 按鈕時會自動儲存設定。
+
+---
+
+
+### 輸出選擇畫面
+
+
+| <img alt="序列圖示" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> Serial | <img alt="BT Serial 圖示" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> BTSerial | <img alt="BT Ble 圖示" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> BTBLE | <img alt="WiFi 圖示" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> WiFi | <img alt="外部模組圖示" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> ExternalModule |
+|---|---|---|---|---|
+
+
+通訊方式選擇。選單圖示會顯示目前啟用的模式。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+**可用選項：**
+
+| 選項 | 說明 |
+|:-------|:------------|
+| **Serial** | 透過 RJ11 連接埠的有線連線 |
+| **Bluetooth Serial** | 經典 Bluetooth SPP |
+| **Bluetooth BLE** | 低功耗藍牙 |
+| **WiFi Socket TCP** | 與 CNC 控制器的無線 TCP/telnet 連線 *（若為 WiFi 版本）* |
+| **External Module** | 外部 BT/BLE 或其他 UART 模組 *（若為 Ext Module 版本）* |
+
+
+| <img alt="已選取 Serial" src="/img/esp3d-x/images/screens/setting_serial.png"/> 已選取 Serial | <img alt="已選取 BT Serial" src="/img/esp3d-x/images/screens/setting_bt_serial.png"/> 已選取 BT Serial |
+|---|---|
+| <img alt="已選取 WiFi" src="/img/esp3d-x/images/screens/setting_wifi.png"/> 已選取 WiFi | <img alt="已選取 Ext Module" src="/img/esp3d-x/images/screens/setting_ext_module.png"/> 已選取 Ext Module |
+
+
+| <img alt="輸出選擇畫面" src="/img/esp3d-x/images/screens/output_selection_screen.png"/> 輸出選擇畫面（BT 韌體） | <img alt="WiFi 輸出選擇畫面" src="/img/esp3d-x/images/screens/output_selection_screen_wifi.png"/> 輸出選擇畫面（WiFi 韌體） |
+|---|---|
+
+
+> **注意：**變換輸出方式後必須重新啟動，無論是哪種方式都一樣：新的選擇會先被儲存，接著出現確認訊息詢問是否重新啟動。若你拒絕，手持控制器會持續以目前的方式運作，直到下次重新啟動為止。
+
+**資料列指示符號：**
+
+| 指示符號 | 含義 |
+|:---------:|:--------|
+| ✓（綠色） | 正在使用且已儲存的方式 |
+| `->`（綠色） | 正在使用，但已為下次重新啟動儲存了另一種方式 |
+| ⚠（橘色） | 已為下次重新啟動儲存，但尚未使用的方式 |
+
+再次選取帶有 ⚠ 的資料列會再次出現重新啟動的選項。設定畫面（輸出設定項目：鮑率、WiFi 或 Bluetooth 掃描）一律跟隨**正在使用**的方式，而不是為下次重新啟動所儲存的方式。
+
+
+<div align="center">
+
+<img alt="輸出選擇確認" src="/img/esp3d-x/images/screens/output_com.png"/>
+
+**重新啟動確認**
+
+</div>
+
+
+---
+
+### 輸出模式設定
+
+設定畫面中的設定圖示會依目前啟用的輸出模式而變化：
+
+| 啟用的輸出 | 設定圖示 | 開啟 |
+|:-------------|:-----------------:|:------|
+| Serial | <img alt="鮑率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [鮑率畫面](#鮑率畫面) |
+| BT Serial / BT BLE | <img alt="掃描 BT" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | [掃描 Bluetooth 畫面](#藍牙掃描螢幕) |
+| WiFi (WiFi Part 1)  | <img alt="掃描 WiFi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| [WiFi 掃描畫面](#wifi-掃描螢幕) |
+| Socket TCP (WiFi Part 2)| <img alt="掃描伺服器" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| [掃描伺服器](#wifi-scan-server) |
+| External Module | <img alt="鮑率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [鮑率畫面](#鮑率畫面)（Ext module 鮑率） |
+
+> **WiFi — 兩步驟連線模型：**
+>
+> WiFi 模式需要**兩個獨立的連線步驟**，與 Serial 或 Bluetooth 不同，後者只需單一連線即可直達 CNC 控制器。
+>
+> | 步驟 | 動作 | 畫面 |
+> |:----:|:-------|:-------|
+> | **1** | 將手持控制器連接到 WiFi 存取點（網路傳輸層） | [WiFi 掃描畫面](#wifi-掃描螢幕) → 選擇 AP 並儲存連線資訊 |
+> | **2** | 連接到 CNC 控制器的 TCP socket 伺服器（CNC 連線） | [伺服器掃描畫面](#wifi-scan-server) → 選擇 host:port；或使用了[連線狀態](#連線狀態圖示螢幕)中的按鈕 1 |
+>
+> WiFi 只是**遠端通訊層**——它取代了線纜。真正的 CNC 連線是步驟 2 中的 TCP socket 連線。兩個步驟都必須成功，手持控制器才能與 CNC 通訊。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+
+| <img alt="鮑率選單" src="/img/esp3d-x/images/screens/baudrate.png"/> 鮑率（Serial） | <img alt="掃描 BT 選單" src="/img/esp3d-x/images/screens/scan_bt_serial_bt.png"/> 掃描 BT（BT BLE） |
+|---|---|
+| <img alt="掃描 BT Serial 選單" src="/img/esp3d-x/images/screens/scan_bt_bt_ble.png"/> 掃描 BT（BT Serial） | <img alt="WiFi 掃描選單" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> WiFi 掃描 |
+| <img alt="伺服器掃描選單" src="/img/esp3d-x/images/screens/scan_server.png"/> 掃描伺服器（WiFi） | <img alt="鮑率選單" src="/img/esp3d-x/images/screens/baudrate_ext_module.png"/> 鮑率（External Module） |
+
+
+---
+
+#### 鮑率畫面
+
+
+<div align="center">
+
+<img alt="鮑率圖示" src="/img/esp3d-x/images/icons/screens/baudrate.png"/>
+
+**鮑率圖示**
+
+</div>
+
+
+序列通訊速率設定。
+
+**硬體控制：**觸控、按鈕、編碼器
+
+> **可見性：**當目前輸出為 **Serial** 或 **External Module** 時可用
+
+**功能：**
+
+- 從可用的鮑率中選擇
+- 變更立即生效
+
+
+<div align="center">
+
+<img alt="鮑率螢幕" src="/img/esp3d-x/images/screens/baudrate_screen.png"/>
+
+**鮑率螢幕**
+
+</div>
+
+
+---
+
+#### 藍牙掃描螢幕
+
+
+<div align="center">
+
+<img alt="藍牙掃描圖示" src="/img/esp3d-x/images/icons/screens/scan_bluetooth.png"/>
+
+**藍牙掃描圖示**
+
+</div>
+
+
+藍牙裝置探索與配對。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+> **可見性：** 僅在目前的輸出為 **Bluetooth Serial** 或 **Bluetooth BLE** 時可用
+
+**功能：**
+
+- 掃描可用的藍牙裝置（最多 30 秒）
+- 選取裝置並進行配對
+- 儲存目標藍牙主機，以便在後續啟動時自動連線
+
+
+<div align="center">
+
+<img alt="藍牙掃描螢幕" src="/img/esp3d-x/images/screens/scan_bt_screen.png"/>
+
+**藍牙掃描螢幕**
+
+</div>
+
+
+**藍牙 PIN / 通行金鑰：**
+
+若 CNC 控制器需要 PIN（BT Classic）或通行金鑰（BLE），當連線以 **Auth Failed** 失敗時，系統會在[連線狀態螢幕](#連線狀態圖示螢幕)上提示您。點擊 <img alt="解鎖" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 按鈕來輸入或修正 PIN。
+
+- BT Classic：4 位數 PIN
+- BLE：6 位數通行金鑰
+- 留空 = 不進行驗證（SEC_NONE）
+
+---
+
+#### WiFi 掃描螢幕
+
+WiFi 存取點的探索與認證設定。
+
+> **步驟 1／2 —— 僅網路傳輸。** 此螢幕將手持控制器連接到 WiFi 網路。完成此步驟後，手持控制器即可存取網路，但**尚未連接到 CNC 控制器**。請繼續前往[伺服器掃描螢幕](#wifi-scan-server)（步驟 2）以建立 CNC socket 連結。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+> **可見性：** 僅在目前的輸出為 **WiFi** 時可用
+
+**功能：**
+
+- 非同步掃描（掃描期間 UI 仍保持回應）
+- 存取點依訊號強度排序（最強的在前）
+- 顯示每個存取點的訊號百分比
+- 有密碼保護的網路會顯示鎖頭圖示 <img alt="lock" src="/img/esp3d-x/images/icons/buttons/lock.png"/>
+- 目前已設定 SSID 會顯示勾選標記
+- 從密碼輸入返回時會沿用掃描結果（不需重新掃描）
+
+**按鈕：**
+
+| 按鈕 | 圖示 | 動作 |
+|:-------|:----:|:-------|
+| 選取 / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | 連接到選取的存取點 |
+| 重新整理 | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | 重新開始掃描 |
+| 返回 | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | 返回設定 |
+
+
+| <img alt="WiFi 掃描 - 結果" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> 掃描結果 | <img alt="存取點清單" src="/img/esp3d-x/images/screens/ap_list.png"/> 存取點清單 | <img alt="WiFi 掃描 - 密碼輸入" src="/img/esp3d-x/images/screens/wifi_scan_password.png"/> 密碼輸入 |
+|---|---|---|
+
+
+**選取流程：**
+
+1. 從清單中選取一個存取點並按下 OK（或點擊該項目）
+2. **開放式網路：** 儲存 SSID，立即開始連線 → 導覽至連線狀態
+3. **受保護的網路：** 開啟密碼輸入（已預先填入儲存的密碼）
+   - 按下 OK → 儲存密碼並開始連線 → 導覽至連線狀態
+   - 按下 Cancel → 返回掃描結果（不會嘗試重新連線）
+4. WiFi 連線後，若尚未儲存任何 CNC 伺服器，[伺服器掃描螢幕](#wifi-scan-server)
+   會自動開啟，讓您可以繼續進行步驟 2。
+
+---
+
+#### 伺服器掃描螢幕
+
+TCP 伺服器的探索與選取。
+
+> **步驟 2／2 —— CNC socket 連結。** 此螢幕將手持控制器連接到 CNC 控制器的 TCP socket 伺服器（telnet／Telnet 連接埠）。使用此螢幕之前，手持控制器必須已經連接到 WiFi 網路（[WiFi 掃描螢幕](#wifi-掃描螢幕)，步驟 1）。選取伺服器後，手持控制器便會建立實際的 CNC 通訊連結。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+> **可見性：** 僅在目前的輸出為 **WiFi** 時可用
+
+**功能：**
+
+- 非同步掃描（掃描期間 UI 仍保持回應）
+- 使用 mDNS 偵測 telnet 服務是否可用
+- 目前選取的伺服器會顯示勾選標記
+- 已儲存的伺服器即使沒有回應掃描，仍會留在清單中：它會以淡色顯示在最前面，
+  名稱為其 IP 並附上 ⚠ 圖示，讓您可以確認它或改用其他伺服器
+
+
+**按鈕：**
+
+| 按鈕 | 圖示 | 動作 |
+|:-------|:----:|:-------|
+| 選取 / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | 連接到選取的伺服器 |
+| 重新整理 | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | 重新開始掃描 |
+| 返回 | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | 返回設定 |
+
+
+| <img alt="掃描伺服器" src="/img/esp3d-x/images/screens/scan_server.png"/> 掃描伺服器 | <img src="/img/esp3d-x/images/screens/server_list.png"/> 伺服器清單 |
+|---|---|
+
+
+**選取流程：**
+
+1. 從清單中選取一個伺服器並按下 OK（或點擊該項目）
+2. 會儲存其位址與連接埠，手持控制器並會連線到它（若已連線到該伺服器，則不會重新啟動任何東西）
+3. 螢幕返回設定
+
+若約 20 秒內無法連上已儲存的伺服器，
+[連線狀態螢幕](#連線狀態圖示螢幕)會再次開啟此螢幕，讓您可以確認該伺服器或改用其他伺服器；手持控制器會在背景持續嘗試。
+
+---
+
+### 設定清單螢幕
+
+
+<div align="center">
+
+<img alt="設定清單圖示" src="/img/esp3d-x/images/icons/screens/settings_list.png"/>
+
+**設定清單圖示**
+
+</div>
+
+
+其他 UI 與硬體設定選項的功能表。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+**可存取以下項目：**
+
+- 輪詢間隔設定
+- 螢幕逾時設定
+- 檔案副檔名清單
+- 顯示／隱藏巨集功能表
+- 顯示／隱藏探測功能表
+- 顯示／隱藏換刀功能表
+- 啟用／停用安全聚焦的略過功能
+- 手輪點動（jog）的滾輪靈敏度（附有編碼器的開發板，請參閱[點動滾輪靈敏度](#點動輪靈敏度)）
+- 顯示所有軸：列出 6 個軸的點動設定（開）或僅列出偵測到的軸（關，預設）
+- 指令使用位置單位：點動與探測使用顯示位置的單位，而非 G20 / G21
+- X~C 軸的點動可用步進清單
+- X~C 軸的點動可用進給速率清單
+- 啟用／停用 Rx／Tx 交換
+
+
+<div align="center">
+
+<img alt="設定編輯器功能表" src="/img/esp3d-x/images/screens/settings_editor.png"/>
+
+**設定編輯器功能表**
+
+</div>
+
+
+<div align="center">
+
+<img alt="設定編輯器清單" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**設定編輯器清單**
+
+</div>
+
+
+---
+### 輪詢螢幕
+
+
+<div align="center">
+
+<img alt="設定編輯器清單" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**輪詢間隔**
+
+</div>
+
+
+設定自動狀態回報的間隔。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+**使用方式：**
+
+- FluidNC：自動回報時間
+- grblHAL：輪詢週期
+
+
+對於 FluidNC，它會設定自動回報（Autoreporting）間隔，此間隔是在韌體確認與 FluidNC 的通訊時所設定。
+設為 0 會停用自動回報請求，並在使用者已設定時改用既有設定。
+
+
+<div align="center">
+
+<img alt="設定編輯器清單" src="/img/esp3d-x/images/screens/setting_polling_screen.png"/>
+
+**輪詢間隔螢幕**
+
+</div>
+
+
+> **注意：** 手持控制器需要週期性回報才能顯示最新的資訊，若您在手持控制器上停用它，請確定韌體仍有頻繁的更新，以維持 UI 的一致性。
+
+---
+
+### 逾時螢幕
+
+<div align="center">
+
+<img alt="逾時螢幕" src="/img/esp3d-x/images/screens/setting_editor_screen_timeout.png"/>
+
+**逾時螢幕**
+
+</div>
+
+
+螢幕背光自動關機設定。
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+**功能：**
+
+- 從預先定義的清單中選取閒置逾時時長
+- 可完全停用自動關機的選項
+
+
+<div align="center">
+
+<img alt="逾時螢幕" src="/img/esp3d-x/images/screens/setting_timeout_screen.png"/>
+
+**逾時螢幕**
+
+</div>
+
+
+---
+
+### 檔案副檔名螢幕
+
+
+<div align="center">
+
+<img alt="副檔名功能表" src="/img/esp3d-x/images/screens/setting_editor_extensions.png"/>
+
+**檔案副檔名功能表**
+
+</div>
+
+
+編輯用於篩選可用檔案的副檔名清單。
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="副檔名螢幕" src="/img/esp3d-x/images/screens/setting_editor_extensions_screen.png"/>
+
+**檔案副檔名編輯器螢幕**
+
+</div>
+
+
+副檔名之間以 `;` 分隔，且不區分大小寫。
+
+---
+
+### WiFi SSID 
+
+<div align="center">
+
+<img alt="wifi ssid 功能表" src="/img/esp3d-x/images/screens/setting_wifi_ssid.png"/>
+
+**手動變更 SSID 存取點**
+
+</div>
+
+
+這可讓您編輯 WiFi 存取點 SSID
+
+**硬體控制：** 觸控、按鈕 
+
+
+<div align="center">
+
+<img alt="SSID 編輯器螢幕" src="/img/esp3d-x/images/screens/setting_editor_ssid.png"/>
+
+**SSID 編輯器螢幕**
+
+</div>
+
+
+---
+
+### WiFi 密碼 
+
+<div align="center">
+
+<img alt="wifi 密碼功能表" src="/img/esp3d-x/images/screens/setting_wifi_password.png"/>
+
+**手動變更 WiFi 密碼**
+
+</div>
+
+
+這可讓您編輯 WiFi 密碼
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="WiFi 密碼編輯器螢幕" src="/img/esp3d-x/images/screens/setting_editor_wifi_password.png"/>
+
+**WiFi 密碼編輯器螢幕**
+
+</div>
+
+
+---
+
+### 清除連線 
+
+<div align="center">
+
+<img alt="清除連線功能表" src="/img/esp3d-x/images/screens/setting_forget_connection.png"/>
+
+**刪除所有連線參數**
+
+</div>
+
+
+這可讓您刪除所有目前的連線參數：藍牙主機、密碼、WiFi SSID、密碼、連線伺服器 IP 與連接埠/
+
+**硬體控制：** 觸控、按鈕
+
+此操作具有破壞性，因此需要使用者確認。
+
+
+<div align="center">
+
+<img alt="清除連線確認螢幕" src="/img/esp3d-x/images/screens/confirmation_forget_connection.png"/>
+
+**確認對話框**
+
+</div>
+
+
+---
+
+### TCP 伺服器位址 
+
+<div align="center">
+
+<img alt="TCP 伺服器位址功能表" src="/img/esp3d-x/images/screens/setting_server_address.png"/>
+
+**手動變更 TCP 伺服器位址**
+
+</div>
+
+
+這可讓您編輯 WiFi TCP Socket 位址
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="TCP 伺服器位址編輯器螢幕" src="/img/esp3d-x/images/screens/setting_editor_server_address.png"/>
+
+**TCP Socket 伺服器位址編輯器螢幕**
+
+</div>
+
+
+---
+
+### TCP 伺服器連接埠 
+
+<div align="center">
+
+<img alt="TCP 伺服器連接埠功能表" src="/img/esp3d-x/images/screens/setting_server_port.png"/>
+
+**手動變更 TCP 伺服器連接埠**
+
+</div>
+
+
+這可讓您編輯 WiFi TCP Socket 連接埠
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="TCP 伺服器連接埠編輯器螢幕" src="/img/esp3d-x/images/screens/setting_editor_server_port.png"/>
+
+**TCP Socket 伺服器連接埠編輯器螢幕**
+
+</div>
+
+
+---
+
+### 顯示／隱藏巨集功能表
+
+
+<div align="center">
+
+<img alt="巨集功能表" src="/img/esp3d-x/images/screens/settings_editor_macros.png"/>
+
+**顯示／隱藏巨集功能表**
+
+</div>
+
+
+切換巨集功能表的顯示。
+
+**硬體控制：** 觸控、按鈕
+
+---
+### 顯示／隱藏探測功能表
+
+
+<div align="center">
+
+<img alt="副檔名功能表" src="/img/esp3d-x/images/screens/setting_editor_probe.png"/>
+
+**顯示／隱藏探測功能表**
+
+</div>
+
+
+切換探測功能表的顯示。
+
+**硬體控制：** 觸控、按鈕
+
+---
+
+### 顯示／隱藏換刀功能表
+
+
+<div align="center">
+
+<img alt="換刀功能表" src="/img/esp3d-x/images/screens/setting_editor_change_tool.png"/>
+
+**顯示／隱藏換刀功能表**
+
+</div>
+
+
+切換換刀功能表的顯示。
+
+**硬體控制：** 觸控、按鈕
+
+---
+
+### 啟用／停用略過安全機制
+
+
+<div align="center">
+
+<img alt="換刀功能表" src="/img/esp3d-x/images/screens/setting_editor_bypass_safety.png"/>
+
+**啟用／停用安全聚焦控制的略過功能**
+
+</div>
+
+
+切換安全聚焦控制（Safety Focus Control）。若略過功能為停用，使用者需要手動啟用控制項的聚焦才能使用（例如：點動）。
+若為啟用，作用中的控制項會自動取得焦點，並在進入螢幕時即被啟用（例如：點動控制，使用者進入點動螢幕後可直接使用按鈕／編碼器進行點動）。
+
+>**注意：** 建議將此設定保持為停用。
+
+**硬體控制：** 觸控、按鈕
+
+---
+### 點動輪靈敏度
+
+*僅適用於帶有硬體編碼器的手持控制器。*
+
+設定編碼器（手輪）在點動畫面中點動軸的方式。
+
+| 數值 | 行為 |
+|:------|:---------|
+| **0**（預設） | **經典：** 1 個定位段 = 以所選進給速率移動 1 步，每個定位段都會執行 |
+| **1 - 33** | **低：** 速度跟隨手輪；只有在大力快速轉動時，才會使用清單中的下一步 |
+| **34 - 66** | **中：** 快速轉動時就會使用下一步 |
+| **67 - 100** | **高：** 會提前使用下一步 |
+
+數值大於 0 時，點動速度不會超過所選的進給速率，而機器無法跟上的定位段
+會被忽略。新數值會在下次開啟點動畫面時生效。
+
+**數值編輯器：**
+
+數值在一個圓弧上編輯，圓弧會顯示其介於 0 到 100 之間的位置，中央則顯示
+目前數值的說明。
+
+- **編碼器：** 轉動以減少／增加數值
+- **左／右按鈕：** `-` / `+`
+- **中間按鈕：** 將左／右按鈕在 `-` / `+` 與 `Set` / `Back` 之間切換
+  （`Set` 儲存數值，`Back` 不儲存並離開）
+- **觸控：** 拖曳圓弧
+
+**硬體控制：** 觸控、按鈕、編碼器
+
+---
+
+### 編輯點動使用的軸步進清單
+
+
+<div align="center">
+
+<img alt="步進清單編輯器選單" src="/img/esp3d-x/images/screens/setting_editor_x_steps.png"/>
+
+**步進清單編輯器選單**
+
+</div>
+
+
+編輯點動畫面使用的步進清單。每個軸都有自己的清單。
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="步進清單編輯器畫面" src="/img/esp3d-x/images/screens/setting_editor_x_steps_editor.png"/>
+
+**步進清單編輯器畫面**
+
+</div>
+
+
+數值以 `;` 分隔
+
+對於 X、Y 和 Z 軸，清單可以為每個工作單位存放一組數值：鍵盤上有一個
+**mm / in** 按鍵（位於退格鍵旁），可切換正在編輯的數值組，而單位會顯示在標題中。點動畫面
+會使用與機器目前單位相符的數值組（G21 = mm、G20 = 英吋），或依 *Commands in position unit*
+設定使用位置所用的單位。若只定義了一組（或清單沒有單位），則兩種單位都直接沿用該組 —
+請確認數值旁顯示的單位。旋轉軸（A、B、C）以度為單位，只有一個清單。
+
+
+---
+
+### 編輯點動使用的軸進給速率清單
+
+
+<div align="center">
+
+<img alt="進給速率清單編輯器選單" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates.png"/>
+
+**進給速率清單編輯器選單**
+
+</div>
+
+
+編輯點動畫面使用的步進清單。每個軸都有自己的清單。
+
+**硬體控制：** 觸控、按鈕
+
+
+<div align="center">
+
+<img alt="進給速率清單編輯器畫面" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates_editor.png"/>
+
+**進給速率清單編輯器畫面**
+
+</div>
+
+
+數值以 `;` 分隔
+
+對於 X、Y 和 Z 軸，清單可以為每個工作單位存放一組數值：鍵盤上有一個
+**mm / in** 按鍵（位於退格鍵旁），可切換正在編輯的數值組，而單位會顯示在標題中。點動畫面
+會使用與機器目前單位相符的數值組（G21 = mm、G20 = 英吋），或依 *Commands in position unit*
+設定使用位置所用的單位。若只定義了一組（或清單沒有單位），則兩種單位都直接沿用該組 —
+請確認數值旁顯示的單位。旋轉軸（A、B、C）以度為單位，只有一個清單。
+
+---
+
+### 啟用 / 停用 Rx / Tx 接腳
+
+
+<div align="center">
+
+<img alt="巨集選單" src="/img/esp3d-x/images/screens/setting_editor_swap_rxtx.png"/>
+
+**啟用 / 停用 Rx/Tx 交換**
+
+</div>
+
+
+切換序列通訊中 Rx 與 TX 所使用的接腳定義。
+
+**硬體控制：** 觸控、按鈕
+
+---
+## 設定參考
+
+可用設定的完整清單：
+
+### 顯示與介面
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="語言" src="/img/esp3d-x/images/icons/screens/languages.png"/> | Language Pack Selection | 介面語言 |
+| <img alt="主題" src="/img/esp3d-x/images/icons/settings/theme.png"/> | Theme Selection | 視覺主題 |
+| <img alt="方向" src="/img/esp3d-x/images/icons/settings/orientation.png"/> | Screen Orientation | 螢幕旋轉（0°、90°、180°、270°） |
+| <img alt="背光" src="/img/esp3d-x/images/icons/settings/backlight.png"/> | Backlight % | 螢幕亮度 |
+| <img alt="逾時" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Screen Time Out | 自動關閉延遲 |
+
+### 音效
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="聲音" src="/img/esp3d-x/images/icons/settings/sound.png"/> | Sound On/Off | 啟用／停用音效回饋 |
+
+### 通訊
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="輸出" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> <img alt="輸出" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> <img alt="輸出" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> <img alt="輸出" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> <img alt="輸出" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> | Output Selector | 序列 / BT 序列 / BT BLE / WiFi Socket TCP / 外部模組 |
+| <img alt="鮑率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | Baudrate Configuration | 序列或外部模組的通訊速率 |
+| <img alt="藍牙" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | Scan Bluetooth Devices | BT 裝置探索與配對 |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| WiFi Scan | WiFi AP 探索與連線資訊設定 |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| Server Scan | 使用 mDNS 探索 TCP Socket Server（telnet） |
+| — | WiFi SSID | 儲存的 WiFi 網路名稱（透過 WiFi 掃描設定） |
+| — | WiFi Password | 儲存的 WiFi 密碼（透過 WiFi 掃描或解鎖流程設定） |
+| — | Hostname | 裝置的網路名稱（用於 WiFi、mDNS） |
+| <img alt="巨集" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="巨集" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Swap Rx/Tx Pins | 硬體接腳設定 |
+| <img alt="輪詢" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Polling Interval | 狀態更新頻率 |
+
+### 功能可見性
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="鎖定" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> <img alt="鎖定" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> | Show/Hide Lock Screen Control | 介面鎖定功能 |
+| <img alt="巨集" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="巨集" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Macros Feature | 巨集畫面存取 |
+| <img alt="巨集" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="巨集" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Probe Feature | 探測畫面存取 |
+| <img alt="巨集" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="巨集" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Change Tool Feature | 換刀畫面存取 |
+
+### 檔案管理
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="副檔名" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Files Extensions Filter | SD 瀏覽器中可見的檔案類型 |
+
+### 安全
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="巨集" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="巨集" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Bypass Safety Focus | 跳過安全確認 |
+
+### 點動
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="輪靈敏度" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Jog Wheel Sensitivity | 手輪點動行為：0 = 經典模式，1-100 = 速度跟隨手輪（僅限硬體編碼器） |
+| <img alt="顯示所有軸" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="顯示所有軸" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show All Axes | 關閉（預設）：下方的軸設定只針對偵測到的軸（尚未連接時為 X、Y、Z）。開啟：顯示 6 個軸的設定，例如在連接機器前先準備 A / B / C |
+| <img alt="以位置單位執行指令" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="以位置單位執行指令" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Commands in Position Unit | 關閉（預設）：點動步進／進給速率與探測參數跟隨機器的工作單位（G21 mm / G20 英吋）。開啟：它們跟隨所顯示位置的單位，無論 G20/G21 為何，因此您一律能以所讀取的單位進行點動與探測；探測後會還原機器的工作單位 |
+
+### 軸設定
+
+每個軸（X、Y、Z、A、B、C）都有（除非 **Show All Axes** 開啟，否則只有偵測到的軸）：
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="步進" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Steps Supported List | 可用的步進增量 |
+| <img alt="進給速率" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Feedrate Supported List | 可用的進給速率 |
+
+### 系統
+
+| 圖示 | 設定 | 說明 |
+|:----:|:--------|:------------|
+| <img alt="重設" src="/img/esp3d-x/images/icons/settings/reset_settings.png"/> | Reset Settings | 還原預設設定 |
+
+
+---
+
+## 附錄
+
+### 硬體控制摘要
+
+| 畫面 | 觸控 | 按鈕 | 開關 | 編碼器 | 電位器 | 虛擬硬體 |
+|:-------|:-----:|:-------:|:------:|:-------:|:-------------:|:----------:|
+| Update | ✓ | ✓ | | | | |
+| Splash | | | | | | |
+| Main | ✓ | ✓ | | ✓ | | |
+| Settings | ✓ | ✓ | | ✓ | | ✓ |
+| Information | ✓ | ✓ | | | | |
+| Status | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Jog | ✓ | ✓ | ✓ | ✓ | | |
+| SD | ✓ | ✓ | ✓ | ✓ | | |
+| Macros | ✓ | ✓ | ✓ | ✓ | | |
+| Probe | ✓ | ✓ | ✓ | ✓ | | |
+| Change Tool | ✓ | ✓ | | ✓ | | |
+| Firmware Status | ✓ | ✓ | | ✓ | | |
+| Connection Status | ✓ | ✓ | | | | |
+| Message Box | ✓ | ✓ | | | | |
+| Input Screen | ✓ | ✓ | | | | |
+| Languages | ✓ | ✓ | | ✓ | | |
+| WiFi Scan | ✓ | ✓ | | ✓ | | |
+| Server Scan | ✓ | ✓ | | ✓ | | |
+| Scan Bluetooth | ✓ | ✓ | | ✓ | | |
+| Baudrate | ✓ | ✓ | | ✓ | | |
+| Output Selector | ✓ | ✓ | | ✓ | | |
+| Settings List | ✓ | ✓ | | ✓ | | |
+| Polling | ✓ | ✓ | | ✓ | | |
+| Time Out | ✓ | ✓ | | ✓ | | |
+
+**圖例：**
+
+- **觸控** - 啟用觸控螢幕互動
+- **按鈕** - 實體按鈕作用中
+- **開關** - 用於模式選擇的四段開關
+- **編碼器** - 用於導覽／調整的旋轉編碼器
+- **電位器** - 類比輸入作用中
+- **虛擬硬體** - 可使用畫面上的虛擬硬體控制
+
+---
+
+### 畫面階層參考
+
+| 畫面 | 父畫面 | 子畫面 |
+|:-------|:----------|:----------------|
+| Update | - | - |
+| Splash | - | Main |
+| Main | Splash | Settings、Information、Status、Jog、SD、Macros、Probe、Change Tool、Message Box、Firmware Status、Connection Status |
+| Settings | Main | Message Box、Languages、Settings List、Scan Bluetooth、WiFi Scan、Server Scan、Baudrate、Output Selector、Connection Status |
+| Information | Main | - |
+| GC Status | Status | - |
+| Status | Main | GC Status、Message Box、Input Screen、Firmware Status、Connection Status |
+| Jog | Main | Message Box、Input Screen、Firmware Status、Connection Status |
+| SD | Main | Message Box、Input Screen |
+| Macros | Main | Message Box、Input Screen |
+| Probe | Main、Change Tool | Message Box、Input Screen、Firmware Status、Connection Status |
+| Change Tool | Main | Probe、Message Box、Input Screen、Firmware Status、Connection Status |
+| Firmware Status | Main、Probe、Status、Change Tool、Jog | - |
+| Connection Status | 多個（點擊圖示） | Input Screen（WiFi 密碼）、WiFi Scan（驗證失敗）、Server Scan（未儲存伺服器，或無法連線到伺服器） |
+| Message Box | 多個 | - |
+| Input Screen | 多個 | - |
+| Languages | Settings | - |
+| WiFi Scan | Settings、Connection Status | Input Screen（密碼）、Connection Status |
+| Server Scan | Settings、Connection Status | Connection Status |
+| Scan Bluetooth | Settings | - |
+| Baudrate | Settings | - |
+| Output Selector | Settings | Message Box |
+| Settings List | Settings | Polling、Time Out、Input Screen、Range Editor（輪靈敏度） |
+| Polling | Settings List | - |
+| Time Out | Settings List | - |
+| Range Editor | Settings List | - |
+
+**輸入溢位**警告（請參閱[韌體狀態](#韌體狀態圖示螢幕)）可以開啟在任何畫面上方。
+
+---
+
+### 設定檔案參考
+
+`esp3dcnf.ini` 檔案可讓你透過 SD 卡來設定手持控制器。將此檔案放置於 SD 卡根目錄，開機時便會進行處理。
+
+**檔案格式：**
+
+- 採用 INI 格式，區段以方括號 `[section]` 表示
+- 註解以分號 `;` 開頭
+- 布林值：`yes/no`、`on/off`、`true/false`、`1/0`
+- 受保護的值（密碼／權杖）在處理後，會於 `.ok` 檔案中被替換為 `********`
+
+**設定檔案範例：**
+
+```ini
+; =============================================================================
+; ESP3D-X Configuration File
+; =============================================================================
+; 
+; Place this file on the SD card root as: esp3dcnf.ini
+; The firmware will process it on boot and rename it to esp3dcnf.ok
+;
+; Boolean values: yes/no, on/off, true/false, 1/0
+; Protected values (passwords/tokens) will be replaced with ******** in .ok file
+;
+; =============================================================================
+
+; =============================================================================
+; [system] - Core system settings
+; =============================================================================
+[system]
+
+; Serial baud rate (9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000)
+Baud_rate = 115200
+
+; Target firmware: None, GRBL, GRBLHAL, MARLIN, SMOOTHIEWARE, REPETIER, HP_GL, FLUIDNC
+TargetFW = FLUIDNC
+
+; Output client: SERIAL or USB-OTG (USB still accepted)
+output = SERIAL
+
+; USB serial baud rate (if USB_SERIAL feature enabled)
+; USB_Serial_Baud_rate = 115200
+
+; Swap RX/TX pins (hardware configuration)
+Swap_RX_TX = no
+
+; =============================================================================
+; [network] - Network and connectivity settings
+; =============================================================================
+[network]
+
+; Device hostname (max 32 characters)
+hostname = ESP3D-X
+
+; Radio mode: OFF, BT, STA, AP, SETUP
+radio_mode = BT
+
+; WiFi Station settings (if WIFI feature enabled)
+; sta_fallback = WIFI-SETUP
+; sta_fallback_retry = no
+; STA_SSID = MyNetwork
+; STA_Password = MyPassword
+; STA_IP_mode = DHCP
+; STA_IP = 192.168.1.100
+; STA_MSK = 255.255.255.0
+; STA_GW = 192.168.1.1
+; STA_DNS = 192.168.1.1
+
+; WiFi Access Point settings (if WIFI feature enabled)
+; AP_SSID = ESP3D-X
+; AP_Password = 12345678
+; AP_IP = 192.168.0.1
+; AP_channel = 2
+
+; Bluetooth settings (if BT feature enabled)
+BT_Address = 00:00:00:00:00:00
+BT_Pin = 1234
+BT_Name = ESP3D-Pendant
+BLE_Address = 00:00:00:00:00:00
+BLE_Passkey = 123456
+BLE_Name = ESP3D-BLE
+
+; =============================================================================
+; [services] - Services configuration
+; =============================================================================
+[services]
+
+; Enable radio at boot
+Radio_enabled = yes
+
+; Check for update files on SD card at boot
+CHECK_FOR_UPDATE = yes
+
+; HTTP server (if WIFI feature enabled)
+; HTTP_Port = 80
+; HTTP_active = yes
+
+; Telnet server (if TELNET feature enabled)
+; TELNET_Port = 23
+; TELNET_active = yes
+
+; WebSocket (if WEBSOCKET feature enabled)
+; WebSocket_active = yes
+
+; Native USB CDC command client (if USB CDC device feature enabled)
+; USB_CDC_active = yes
+
+; WebDAV (if WEBDAV feature enabled)
+; WebDav_active = yes
+
+; Authentication (if AUTHENTICATION feature enabled)
+; ADMIN_PASSWORD = admin
+; USER_PASSWORD = user
+; Session_timeout = 3
+; Stream_session_timeout = 0
+
+; Notifications (if NOTIFICATIONS feature enabled)
+; NOTIF_TYPE = None
+; AUTONOTIFICATION = no
+; NOTIF_TOKEN1 = 
+; NOTIF_TOKEN2 = 
+; NOTIF_TOKEN_Settings = 
+
+; Time settings (if TIMESTAMP feature enabled)
+; Active_Internet_time = yes
+; Time_server1 = 0.pool.ntp.org
+; Time_server2 = 1.pool.ntp.org
+; Time_server3 = 2.pool.ntp.org
+; Time_zone = +00:00
+
+; =============================================================================
+; [screen] - Display and UI settings
+; =============================================================================
+[screen]
+
+; UI language (default, en, fr, de, es, it, etc.)
+UI_language = default
+
+; Status polling interval in milliseconds (0, 50, 75, 100, 200, 300, 500, 1000, 3000, 10000, 30000)
+Polling_interval = 200
+
+; Buzzer enabled
+Buzzer_on = yes
+
+; Brightness level (0-100)
+Brightness = 100
+
+; Screen timeout in seconds (0 = disabled)
+Screen_timeout = 0
+
+; Display orientation (0=portrait, 1=landscape, 2=portrait_inverted, 3=landscape_inverted)
+Orientation = 1
+
+; UI lock enabled
+UI_lock = no
+
+; Hide lock icon when unlocked
+Hide_lock_icon = no
+
+; Theme color index (0-n depending on available themes)
+Theme = 0
+
+; File extensions filter (semicolon-separated, uppercase)
+Files_extensions = GCODE;GCO;NC;TAP;TXT
+
+; =============================================================================
+; [scripts] - GCode scripts
+; =============================================================================
+[scripts]
+
+; Script to run on pause (semicolon-separated GCode commands)
+Pause_script = 
+
+; Script to run on stop
+Stop_script = 
+
+; Script to run on resume
+Resume_script = 
+
+; =============================================================================
+; [pendant] - CNC Pendant specific settings
+; =============================================================================
+[pendant]
+
+; Enable probe feature in UI
+Probe_enabled = yes
+
+; Enable macros feature in UI
+Macros_enabled = yes
+
+; Enable tool change feature in UI
+Tool_change_enabled = yes
+
+; Bypass safety focus check (advanced users only)
+Bypass_safety_focus = no
+
+; Settings list: show the jog settings of all 6 axes (yes), or only of the
+; detected axes (no, 3 axes when not connected yet)
+Show_all_axes = no
+
+; "Commands in position unit": jog and probe in the unit of the positions
+; ($13 / report_inches) instead of the machine work unit G20/G21 (yes),
+; or classic jog in the modal G20/G21 unit (no)
+Jog_in_position_unit = no
+
+; Jog step values (semicolon-separated). X / Y / Z: one list per unit,
+; "mm;<mm values>;in;<inch values>" (a list without unit is used for both).
+; Rotary axes: degrees, a single list
+X_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Y_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Z_jog_steps = mm;0.01;0.1;1;10;50;in;0.001;0.01;0.1;0.5;1
+A_jog_steps = 0.1;1;5;15;45;90
+B_jog_steps = 0.1;1;5;15;45;90
+C_jog_steps = 0.1;1;5;15;45;90
+
+; Jog feedrate values (semicolon-separated, mm/min and in/min, deg/min for rotary)
+X_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Y_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Z_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+A_jog_feedrates = 60;180;360;720;1440
+B_jog_feedrates = 60;180;360;720;1440
+C_jog_feedrates = 60;180;360;720;1440
+
+; Probe parameters per axis: offset;max_travel;retract;feed_rate
+; (X / Y / Z: one set per unit, rotary axes in degrees). Edited from the probe screen.
+X_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Y_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Z_probe_params = mm;10;-50;3;200;in;0.4;-2;0.12;8
+A_probe_params = 0;360;10;100
+B_probe_params = 0;360;10;100
+C_probe_params = 0;360;10;100
+
+; Handwheel jog sensitivity, 0-100 (boards with an encoder only):
+; 0 = classic (1 detent = 1 step), 1-100 = speed follows the wheel
+Jog_wheel_sensitivity = 0
+```
+
+> **注意：**標註了註解（`;`）的設定為选用項目，或依你韌體編譯版本中啟用的功能而定。請只取消註解並修改你需要的設定。

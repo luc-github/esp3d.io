@@ -1,0 +1,135 @@
+---
+title: "編譯"
+---
+
+# 編譯
+
+## 先決條件
+
+- [ESP-IDF 5.4.3](https://docs.espressif.com/projects/esp-idf/en/v5.4.3/esp32/get-started/index.html)，已在您進行建置的終端機中匯出環境（Windows：請使用 ESP-IDF PowerShell，而非 Git Bash）
+- Python 3.8+
+
+## 建置
+
+所有建置都透過 `tools/build_scripts/build_mgr.py` 進行，未帶引數執行時為互動模式：
+
+```bash
+python tools/build_scripts/build_mgr.py
+python tools/build_scripts/build_mgr.py --list
+python tools/build_scripts/build_mgr.py --build_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+```
+
+完整用法（互動提示、命令列選項、輸出資料夾、使用 `flash_mgr.py` 燒錄）請見 [安裝 → 從原始碼建置](/esp3d-x/version_2x/installation/#build-from-source)。
+
+## 如何定義變體
+
+變體是 `boards/<board>/build_scripts/variants.py` 中 `VARIANTS` 的一個條目：一組要開啟的 CMake 選項（開發板、快閃記憶體大小、目標韌體、傳輸方式、服務）。其他所有選項都會被強制關閉。
+
+- **功能選項**在根目錄的 `CMakeLists.txt` 中以 `OPTION()` 宣告。
+- `cmake/features.cmake` 會將它們轉為 `ESP3D_*_FEATURE` 編譯期定義。
+- `cmake/sanity_check.cmake` 會拒絕無效的組合（必須恰好一個開發板與一個目標韌體、WiFi 與藍牙互斥、socket client 與 WebUI / SSDP / WebSocket 互斥……）。
+- **硬體能力**（螢幕、觸控、SD、蜂鳴器、編碼器……）不是選項：各開發板會在其 `boards/<board>/board_config.cmake` 中強制設定。
+
+## 建置選項
+
+在根目錄 `CMakeLists.txt` 中以 `OPTION()` 宣告的選項。變體只會開啟它需要的選項，並由 `sanity_check.cmake` 驗證組合是否有效。
+
+:::caution[並非每個選項都適用於每個開發板]
+開發板能執行什麼，取決於其快閃記憶體、RAM 與 PSRAM。沒有 PSRAM 的 ESP32（PiBot、2432S028R、3248S035R/C、DLC32）無法同時執行 WiFi 與藍牙，也無法執行 HTTPS 或相機，而 4 MB 的快閃記憶體能留給韌體及其資源的空間較少。`build_mgr.py` 列出的變體是各開發板已驗證過的組合：請從其中一個開始，而不是任意加入選項。建置系統提供了很大的彈性：變更變體的人必須負責檢查對快閃記憶體、RAM 與 PSRAM 的影響，並在硬體上測試結果。
+:::
+
+### 開發板、記憶體與目標韌體
+
+| 選項 | 說明 |
+|---|---|
+| `ESP32_PIBOT_CNC_PENDANT_V1`、`ESP32_2432S028R`、`ESP32S3_8048S043C`…… | 開發板選擇：必須恰好選擇一個。開發板清單請見 [硬體](/esp3d-x/version_2x/hardware/) |
+| `MEMORY_4_MB` / `MEMORY_8_MB` / `MEMORY_16_MB` | 快閃記憶體大小 |
+| `PSRAM_NONE` / `PSRAM_2_MB` / `PSRAM_4_MB` / `PSRAM_8_MB` | PSRAM 大小，應用程式據以配置緩衝區（必須與開發板啟用 PSRAM 的 sdkconfig 一致） |
+| `TARGET_FW_FLUIDNC` / `TARGET_FW_GRBLHAL` / `TARGET_FW_GRBL` | CNC 目標韌體（CNC 介面） |
+| `TARGET_FW_MARLIN` / `TARGET_FW_REPETIER` / `TARGET_FW_SMOOTHIEWARE` | 3D 印表機目標韌體 |
+| `TARGET_FW_NONE` | 無目標韌體（獨立運作的 WiFi + SD 橋接） |
+
+### CNC 連線與傳輸方式
+
+| 選項 | 說明 |
+|---|---|
+| `SERIAL_SERVICE` | 與 CNC 的序列（UART）連線 |
+| `UART_EXT_SERVICE` | 外部 UART 模組（與 `SERIAL_SERVICE` 互斥） |
+| `USB_SERIAL_SERVICE` | 與 CNC 的 USB 序列連線（USB host，具 USB-OTG 的 ESP32-S3 開發板） |
+| `USB_CDC_DEVICE_SERVICE` | 原生 USB CDC 裝置：供 PC 作為命令端（非 CNC 連線），需由開發板啟用，與 `USB_SERIAL_SERVICE` 互斥 |
+| `BT_SERVICE` + `BT_SERIAL_SERVICE` / `BT_BLE_SERVICE` | 與 CNC 的藍牙連線（SPP Classic 或 BLE） |
+| `WIFI_SERVICE` | WiFi（與藍牙互斥） |
+| `SOCKET_CLIENT_SERVICE` | WiFi 作為 CNC 連線：對外建立 TCP 連線至 CNC。禁止 SSDP、WebUI 與 WebSocket 伺服器/用戶端 |
+| `SOCKET_SERVER_SERVICE` | 被動連線的 TCP socket 伺服器：由 CNC 連線至手持控制器（與 `SOCKET_CLIENT_SERVICE` 互斥） |
+
+WiFi 要嘛作為 CNC 連線（`SOCKET_CLIENT_SERVICE`），要嘛在 CNC 使用序列 / USB / 藍牙時作為遠端存取（WebUI、探索），兩者不能並用。
+
+### 服務
+
+| 選項 | 說明 |
+|---|---|
+| `MDNS_SERVICE`、`SSDP_SERVICE` | 網路探索 |
+| `TIME_SERVICE` | 時間 / NTP（無 RTC） |
+| `WEB_SERVICES` | HTTP 伺服器（以下選項的基礎） |
+| `WEBUI_SERVER` | WebUI（檔案服務 + WebUI WebSocket） |
+| `WEBDAV_SERVICES` | [WebDAV](/esp3d-x/version_2x/documentation/webdavservice/) |
+| `WS_SERVER_SERVICE` / `WS_CLIENT_SERVICE` | WebSocket 資料伺服器（被動連線）/ 用戶端（主動連出至 CNC） |
+| `HTTPS_SERVICE` | LittleFS 上有憑證時的 HTTPS / WSS（需要 PSRAM） |
+| `CAMERA_SERVICE` | [相機](/esp3d-x/version_2x/documentation/camera/)（需要相機硬體與 PSRAM） |
+| `NOTIFICATIONS_SERVICE` | [通知](/esp3d-x/version_2x/documentation/notifications/) |
+| `ESP3D_AUTHENTICATION`、`DISABLE_SERIAL_AUTHENTICATION` | 用戶端[驗證](/esp3d-x/version_2x/documentation/authentication/)，可選擇不在序列上啟用 |
+| `LUA_INTERPRETER_SERVICE` | [Lua 指令碼](/esp3d-x/version_2x/documentation/lua-scripting/) |
+| `UPDATE_SERVICE` | 韌體[更新](/esp3d-x/version_2x/documentation/update/)：從 SD 卡或透過 WebUI 進行 OTA |
+| `USE_FAT_INSTEAD_OF_LITTLEFS` | 快閃記憶體檔案系統使用 FAT 而非 LittleFS |
+| `PROD_BUILD` | 正式建置：移除開發工具（記錄、快照）。由 `build_mgr.py` 設定（開發模式提示 / `--dev`） |
+
+### 開發板能力
+
+硬體能力不由變體選擇：由開發板的 `board_config.cmake` 強制設定。
+
+| 能力 | 說明 |
+|---|---|
+| `TFT_UI_SERVICE` | 具 LVGL 介面的螢幕 |
+| `TFT_TOUCH_SERVICE` | 觸控面板 |
+| `UI_TIER "SMALL"` | 以小型唯讀儀表板取代完整的手持控制器介面（1.47" 開發板） |
+| `SD_CARD_SERVICE` | SD 卡 |
+| `SD_SHARED_SERVICE` | 透過多工器與機器 MCU 共用 SD 卡（FYSETC WiFi Pro） |
+| `BUZZER_SERVICE` | 蜂鳴器 |
+| `HARDWARE_BUTTONS` / `HARDWARE_ENCODER` / `HARDWARE_SWITCH` / `HARDWARE_POTENTIOMETER` | 實體輸入（PiBot）。缺少其中一項時，會在觸控螢幕上模擬 |
+| `FACTORY_SERVICE` | 出廠還原分割區（`[ESP444]FACTORY` 與設定功能表項目） |
+
+### 螢幕與 UI 設定
+
+同樣由開發板在 `board_config.cmake` 中設定，而非由變體設定。
+
+| 設定 | 說明 |
+|---|---|
+| `RESOLUTION_SCREEN` | 開發板使用的 UI 版面配置集（例如 `res_320_240`、`res_480_320`、`res_480_272`、`res_800_480`） |
+| `DYNAMIC_ROTATION_FEATURE` | ON：設定螢幕提供*旋轉*項目，可在執行時旋轉 UI。OFF：UI 在編譯時固定為 `DEFAULT_ORIENTATION`，並隱藏該項目 |
+| `DEFAULT_ORIENTATION` | 開發板的原生方向：`PORTRAIT`、`LANDSCAPE`、`PORTRAIT_INVERTED` 或 `LANDSCAPE_INVERTED`。當 `DYNAMIC_ROTATION_FEATURE` 為 OFF 時必須設定 |
+| `FIXED_UI` | 僅在固定方向時使用，為必要設定。ON：位置為絕對座標，與實際實體按鈕對齊（PiBot）。OFF：位置由螢幕形狀計算（僅觸控的開發板） |
+| `TFT_BRIGHTNESS_CONTROL` | 可設定背光亮度（PWM 背光） |
+| `SHOW_MENU_FACTORY` | 在設定螢幕中顯示*出廠重啟*項目（預設為 ON）。若開發板有其他方式進入 Factory 應用程式則為 OFF（PiBot：`[ESP444]FACTORY`） |
+| `BOARD_DISPLAY_TEST` | 新開發板的 LCD 與觸控上電測試，不使用 LVGL（僅限 1.47" 開發板）。非正常使用用途 |
+
+:::caution[動態 UI 旋轉並非永遠可行]
+在執行時旋轉 UI 會消耗記憶體與 CPU：LVGL 會為每個旋轉的物件配置一個轉換圖層（消耗 RAM，且堆積區碎片化時可能配置失敗），而在 RGB 面板上，驅動程式會以軟體旋轉每個像素，可能造成偏移或撕裂。因此目前每個開發板都預設為 `DYNAMIC_ROTATION_FEATURE` OFF，並使用單一固定方向。請只在 RAM / PSRAM 足夠的開發板上啟用，並在硬體上測試。
+:::
+
+變更 `variants.py` 或新增選項後，請用以下指令檢查一致性：
+
+```bash
+python tools/build_scripts/validate_build_scripts.py
+```
+
+若要新增開發板或變體，請見 [移植](/esp3d-x/version_2x/documentation/porting/)。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前文件</h4>
+  <p>ESP3D-X 仍在積極開發中，建置程序可能有所變更。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+實作細節 — 建置指令碼、變體管理、資源產生 — 請參閱 CodeWiki 深入解析：[Build & Development Tools](/esp3d-x/version_2x/documentation/codewiki/Build_and_Development_Tools/)。
+:::

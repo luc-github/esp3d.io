@@ -1,0 +1,167 @@
+---
+title: "WebSockets"
+---
+
+# WebSocket 通訊協定
+
+ESP3D-X 在同一個 HTTP 連接埠上提供**兩個獨立的 WebSocket 端點**。它們使用不同的 URI 路徑與子通訊協定。用戶端**必須**使用正確的組合。
+
+| 端點 | URI | 子通訊協定（`Sec-WebSocket-Protocol`） | 用途 |
+|----------|-----|----------------------------------------|------|
+| **終端機 / WebUI** | `/ws` | `webui-v3` | 機械端／序列資料流 + WebUI 訊息 |
+| **資料（工具）** | `/wsdata` | `esp3d-v1` | ESP 命令 + V1 二進位檔案傳輸 |
+
+**常見錯誤：** 在 `/ws` 上傳送 V1 二進位 opcode。伺服器會將二進位視為原始資料流 — **依設計，該 socket 上無法進行傳輸**。
+
+---
+
+## 1. 終端機 WebSocket — `/ws`，子通訊協定 `webui-v3`
+
+### 文字訊框（ESP → WebUI）
+
+格式：`<label>:<message>`
+
+| 訊息 | 說明 |
+|---------|-------------|
+| `currentID:<id>` | 連線時傳送；上次使用的 session ID |
+| `activeID:<id>` | 有新用戶端連線時廣播；ID 不符時應中斷連線 |
+| `PING:<time_left>:<timeout>` | 驗證用的 keepalive 回應 |
+| `PONG:<server_millis>` | 停用驗證時的 keepalive 回覆 |
+| `ERROR:<code>:<message>` | 上傳錯誤（例如 HTTP 無法取消） |
+| `NOTIFICATION:<message>` | 轉傳的 `[ESP600]` 訊息，供 WebUI 以 toast 顯示 |
+| `SENSOR:<value>[<unit>]` | 感測器資料（例如 DHT22） |
+
+### 文字訊框（WebUI → ESP）
+
+| 訊息 | 說明 |
+|---------|-------------|
+| `PING:<sessionId>` | 啟用驗證時的 keepalive |
+| `PING:0` | 未驗證的 keepalive |
+
+### 二進位訊框
+
+**ESP → 用戶端：** 來自 CNC／序列資料流的原始位元組。沒有應用層標頭。
+
+**用戶端 → ESP：** 傳入的二進位資料不会被解析；請以 TEXT 傳送命令，並使用 `\n` 作為行尾。
+
+### 即時命令（兩個端點皆適用）
+
+即時命令（`?`、`!`、`~`、`0x18`，以及延伸命令 `0x80`–`0xA4`：超控、換刀確認……）必須**單獨**傳送，位於行首，且不带 `\n`；它會立即送往控制器。文字訊框是 UTF-8，因此瀏覽器會將位元組 `0x80`–`0xA4` 以 `C2 xx` 這對位元組傳送：只有當 `xx` 是**該訊框的最後一個位元組**時，這對位元組才是即時命令；若後面還有其他內容，它就是文字（`¡Hola`、`£5`）。透過 HTTP 時，`/command` 的 `cmd=` 參數必須正好是該即時命令。
+
+完整通訊協定（與 ESP3D 共用）：[WebSocket 通訊協定 V1](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md)。
+
+---
+
+## 2. 資料 WebSocket — `/wsdata`，子通訊協定 `esp3d-v1`
+
+此端點承載 **ESP3D WebSocket 通訊協定 V1**：二進位檔案傳輸與狀態訊框，以及用於 ESP 命令的文字通道。
+
+### 連線時
+
+伺服器會先傳送**一個 TEXT 訊框**：歡迎行（`Welcome to ESP3D-X V…`）。請先讀取它，再假設下一則訊息是命令回覆。
+
+### 文字模式
+
+用於 ESP 命令與 G-code 轉傳（例如 `[ESP720]` 列出快閃記憶體、`[ESP740]` 列出 SD）。目錄清單請使用 `json=yes`。
+
+行終止：用戶端的 TEXT 會持續累積，直到出現 `\n` 或 `\r`。
+
+### 二進位模式 — V1 訊框格式
+
+封包資料大小預設為 **1024 位元組**。
+
+所有訊框共用相同的標頭：
+
+| 偏移量 | 大小 | 內容 |
+|--------|------|---------|
+| 0 | 2 | Opcode ASCII（例如 `SR`、`RS`） |
+| 2 | 2 | 負載長度，**小端序（little-endian）** |
+| 4 | N | 負載 |
+
+**狀態位元組**（`US`、`DS`、`PU`、`UE` 的第一個負載位元組）：
+
+| 位元組 | 十六進位 | 意義 |
+|------|-----|---------|
+| `O` | 0x4F | ok／閒置 |
+| `E` | 0x45 | 錯誤 |
+| `B` | 0x42 | 忙碌 |
+| `A` | 0x41 | 中止 |
+
+#### 訊框類型
+
+**SR — 狀態請求（用戶端 → ESP）**
+```
+| S | R | 0 | 0 |
+```
+
+**RS — 狀態回應（ESP → 用戶端）**
+- 閒置 V1：負載 = `O` + `1`（2 位元組）
+- 舊版：負載 = `O`（1 位元組）
+- 上傳進行中：`U` + 路徑 + 檔案名稱 + 大小
+- 下載進行中：`D` + 路徑 + 檔案名稱 + 大小
+
+**SU — 開始上傳（用戶端 → ESP）**
+```
+| S | U | len | path_len | path... | name_len | name... | total_size(4B LE) |
+```
+
+**US — 上傳開始 ACK（ESP → 用戶端）**
+```
+| U | S | 0 | 1 | O |
+```
+
+**UP — 上傳封包（用戶端 → ESP）**
+```
+| U | P | len | packet_id(4B LE) | data... |
+```
+
+**PU — 封包上傳 ACK（ESP → 用戶端）**
+```
+| P | U | 0 | 5 | O | id | id | id | id |
+```
+
+**EU / UE — 結束上傳**
+標準的傳輸結束交換。
+
+**SD — 開始下載（用戶端 → ESP）**
+```
+| S | D | len | path_len | path... | name_len | name... |
+```
+
+**DS — 下載開始 ACK（ESP → 用戶端）**
+```
+| D | S | 0 | 1 | O |
+```
+
+**DP — 下載封包（ESP → 用戶端）**
+```
+| D | P | len | packet_id(4B LE) | data... |
+```
+
+**PD — 封包下載 ACK（用戶端 → ESP）**
+```
+| P | D | 0 | 5 | O | id | id | id | id |
+```
+
+**CM — 命令（用戶端 → ESP）**
+```
+| C | M | 0 | 1 | A |   ← abort
+```
+
+### 能力探索
+
+1. 以子通訊協定 `esp3d-v1` 開啟到 `/wsdata` 的 WebSocket。
+2. 讀取必要的歡迎 TEXT 訊框。
+3. 傳送二進位 `SR`（`53 52 00 00`）。
+4. 等待二進位 `RS`（逾時：2–5 秒）。
+5. 若 `RS` 負載 ≥ 2 位元組且第 1 個位元組 = `1`，則伺服器支援 V1 二進位傳輸。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前文件</h4>
+  <p>ESP3D-X 仍在積極開發中，WebSocket 通訊協定的細節可能有所變更。</p>
+</aside>
+
+
+:::tip[技術內部細節]
+實作細節 — 架構、資料流、原始碼參考 — 請參閱 CodeWiki 深入解析：[WebSocket Server Module](/esp3d-x/version_2x/documentation/codewiki/websocket_server/)。
+:::

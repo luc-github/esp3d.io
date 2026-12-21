@@ -1,0 +1,48 @@
+---
+title: "[ESP715]"
+description: "格式化 SD 卡"
+---
+
+格式化 SD 卡，這取決於 configuration.h 中所定義的 SD 卡格式
+
+## 輸入
+`[ESP715]FORMATSD json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* FORMATSD
+   * 若有 FORMATSD，便會格式化 SD 卡
+
+## 輸出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"715",
+   "status":"ok",
+   "data":"Starting formating..."
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `715`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 SD 卡開始格式化時的 `Starting formating...`
+
+格式化完成後會再傳送一則新訊息
+
+```json
+{
+   "cmd":"715",
+   "status":"ok",
+   "data":"Formating done"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `715`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 SD 卡格式化完成時的 `Formating done`

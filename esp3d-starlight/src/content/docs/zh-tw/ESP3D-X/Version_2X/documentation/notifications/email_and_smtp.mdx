@@ -1,0 +1,26 @@
+---
+title: "Email & SMTP"
+---
+
+# Email & SMTP
+
+透過您的 SMTP 伺服器寄送電子郵件通知。
+
+## 設定
+
+使用 [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) 並搭配 `type=EMAIL` 來設定 SMTP。
+
+`[ESP610]type=EMAIL T1=<smtp login> T2=<smtp password> TS=<recipient>#<server>:<port>[:<method>]`
+
+| 參數 | 說明 |
+|---|---|
+| `T1` | SMTP 登入帳號 |
+| `T2` | SMTP 密碼 |
+| `TS` | 收件位址、`#`、SMTP 伺服器與連接埠，可選 `:SSL`（預設，連線開始即使用 TLS，例如連接埠 465）或 `:TLS`（STARTTLS，例如連接埠 587） |
+
+範例：`[ESP610]type=EMAIL T1=me@example.com T2=secret TS=me@example.com#smtp.example.com:587:TLS`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Alpha 前階段的文件</h4>
+  <p>由於 ESP3D-X 仍在積極開發中，細節可能有所變更。</p>
+</aside>

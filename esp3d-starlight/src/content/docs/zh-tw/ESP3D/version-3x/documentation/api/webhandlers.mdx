@@ -1,0 +1,172 @@
+---
+description : "Web 處理常式說明與參數"
+
+title : "Web 處理常式"
+---
+處理常式是 ESP3D 網頁伺服器用來提供檔案或執行命令的網頁端點。  
+每個處理常式可支援一或多種 HTTP 方法（GET、POST）。
+
+因此使用方式如下：
+`http://{ESP3D_IP_ADDRESS}/{HANDLER_PATH}?{PARAMETERS}`
+
+如果您使用 __wget__ 或 __curl__ 之類的工具，請務必根據處理常式使用正確的方法（GET 或 POST）。（請參閱您所使用工具的說明文件以了解其語法）
+
+### / (GET)
+根目錄是預設的處理常式，所有檔案皆由此提供。若未指定檔案，它會尋找 index.html 或 index.html.gz（壓縮檔）。
+若呼叫特定檔案，它會尋找 filename 及 filename.gz（壓縮檔）。
+若未定義檔案且不存在 index.html(.gz)，則會顯示內建頁面。
+另一種顯示內建頁面的方式是 /?forcefallback=yes。
+
+### /sd/ (GET)
+若存在 SD 卡，它會提供 SD 卡上的任何檔案。它只是 SD 卡讀取的包裝；不支援上傳。
+
+### /files (GET/POST)
+此處理常式會處理檔案系統（FS）的所有命令，包括上傳。   
+    可能的選項/參數如下：   
+- `quiet=yes` 可在您不想列出檔案而只想上傳檔案時使用    
+- `path=...` 定義檔案的路徑    
+- `action=...` 定義要執行的動作，可以是：  
+        - delete   
+            刪除由 `filename=...` 定義的檔案，它也會使用 `path=...` 來構成完整路徑  
+        - deletedir  
+            刪除由 `filename=...` 定義的目錄，它也會使用 `path=...` 來構成完整路徑  
+        - createdir
+             建立由 `filename=...` 定義的目錄，它也會使用 `path=...` 來構成完整路徑  
+- `createPath=yes` 上傳時，若路徑不存在，則會建立該路徑（僅限 POST）
+- `<filename>S=...` 提供名稱為 `<filename>` 的上傳檔案大小，必須在上傳檔案之前設定，僅限 POST   
+
+輸出為 JSON 物件：  
+
+    ```json
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /sdfiles (GET/POST) )
+此處理常式會處理 SD 的所有命令，包括上傳至 SD（僅限共用與直接 SD）。  
+    可能的選項/參數如下：   
+- `quiet=yes` 可在您不想列出檔案而只想上傳檔案時使用    
+- `path=...` 定義檔案的路徑    
+- `action=...` 定義要執行的動作，可以是：  
+        - list
+            重新整理檔案統計資料
+        - delete   
+            刪除由 `filename=...` 定義的檔案，它也會使用 `path=...` 來構成完整路徑  
+        - deletedir  
+            刪除由 `filename=...` 定義的目錄，它也會使用 `path=...` 來構成完整路徑  
+        - createdir
+             建立由 `filename=...` 定義的目錄，它也會使用 `path=...` 來構成完整路徑  
+- `createPath=yes` 上傳時，若路徑不存在，則會建立該路徑（僅限 POST）
+- `<filename>S=...` 提供名稱為 `<filename>` 的上傳檔案大小，必須在上傳檔案之前設定，僅限 POST   
+輸出為 JSON 物件：   
+
+    ```json
+    {
+        "files":[ //the file list
+            {
+                "name":"3Oc-pika2.gco",//the name of the file
+                "shortname":"3Oc-pika2.gco", //the 8.3 short name if available; otherwise the file name
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (SD_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories (optional, depends on (SD_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /upload (POST)
+此處理常式供 MKS 開發板使用（啟用 MKS 協定時）。它僅處理 SD 上傳。    
+
+### /command (GET)
+此處理常式供所有命令使用。參數為 `cmd=...`
+若為 `[ESPXXX]` 命令，則答案為 `[ESPXXX]` 回應
+若非 `[ESPXXX]` 命令，則答案為 `ESP3D says: command forwarded`，可予以忽略
+
+命令若有需要，必須進行 URL 編碼（空格、特殊字元等）
+
+
+### /login (GET/POST)
+此處理常式在啟用時管理驗證。
+    可能的選項/參數如下：  
+        - `DISCONNECT=YES`
+            它會清除目前的工作階段、移除驗證 cookie、將狀態設為 `disconnected` 並將回應碼設為 401
+        - `SUBMIT=YES`
+            登入時還需要 `PASSWORD=...` 與 `USER=...`，成功時答案為 200，失敗時為 401
+            若使用者已通過驗證，可使用 `NEWPASSWORD=...` 代替 `PASSWORD=...` 來變更其密碼，若成功將以代碼 200 回覆，否則若變更失敗或密碼格式無效，代碼將為 500
+
+輸出：
+
+- 若已驗證且未提交：   
+    `{"status":"Identified","authentication_lvl":"admin"}` 且代碼為 200
+- 若未驗證且未提交：  
+    `{"status":"Wrong authentication!","authentication_lvl":"guest"}` 且代碼為 401
+
+
+### /config (GET)
+此處理常式是文字模式下 [ESP420] 命令的捷徑，若要取得 json 輸出請加上 `json=yes`
+
+### /updatefw (GET/POST)
+此處理常式供韌體上傳與更新使用。
+回應輸出為：
+`{"status":"..."}` 若上傳成功，ESP 將重新啟動
+
+### /snap (GET)
+此處理常式供啟用攝影機的 ESP32-CAM 使用，以擷取畫面。
+它會傳送 JPG 圖片作為回應。 
+
+### /description.xml (GET)
+此處理常式供 SSDP（若啟用）使用，以呈現裝置資訊。  
+
+```xml
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.1</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### 強制入口網站繞過處理常式
+為了避免重新導向至 index.html（進而重新整理頁面），已新增一些常見的處理常式；它們全部指向 /。
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/

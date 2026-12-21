@@ -1,0 +1,36 @@
+---
+title: "[ESP290]"
+description: "延遲／暫停命令"
+---
+
+延遲／暫停命令
+
+## 輸入
+`[ESP290](delay in ms) json=(no) pwd=(user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(管理員密碼)
+若已啟用驗證，則為管理員密碼
+
+* delay
+    * 若 delay 為空，則使用 0 的延遲
+    * 若 delay 不為空，則使用該延遲
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"290",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `290`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`

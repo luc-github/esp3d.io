@@ -1,0 +1,29 @@
+---
+title: "常見問題"
+---
+
+# 常見問題
+
+## 一般
+
+### 什麼是 ESP3D-X？
+ESP3D-X 是下一代韌體，適用於搭載 TFT 螢幕、採用 ESP32 的手持控制器，為 ESP3D-TFT 的後繼產品。
+
+### 支援哪些開發板？
+目前以 PiBot CNC Pendant V1 為參考開發板。後續將逐步加入更多開發板。
+
+### 支援哪些機器的韌體？
+FluidNC 與 grblHAL 已獲得積極支援，Marlin 等其他韌體則在規劃中。
+
+## 疑難排解
+
+### 編譯失敗
+請確認您使用的是 ESP-IDF 5.4.x，並已執行 `idf.py set-target esp32`。
+
+### 無法連接 WiFi
+請使用 [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) 與 [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) 來設定 STA 連線資訊。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>alpha 前階段文件</h4>
+  <p>隨著 ESP3D-X 開發進展，常見問題將會持續擴充。</p>
+</aside>

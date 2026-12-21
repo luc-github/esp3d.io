@@ -1,0 +1,718 @@
+---
+
+title : "身分驗證"
+description : "ESP3D 中的身分驗證是什麼？"
+weight : 2
+---
+
+## 定義
+身分驗證是額外的安全層，用於保護 ESP3D 網頁介面與 ESP3D 指令，避免未經授權的存取。它以使用者名稱與密碼為基礎。身分驗證是選用的，可在 ESP3D 設定中啟用／停用。共有 3 種登入層級：
+- guest，不需要身分驗證
+- user，對 ESP3D 功能的存取受限
+- admin，可完整存取 ESP3D 功能
+
+目前登入帳號無法自訂，因此身分驗證僅限於 `user` 與 `admin` 層級。`guest` 層級一律可用，且無法停用。
+
+## 設定
+
+在 `configuration.h` 中，取消註解下列這行即可啟用身分驗證：
+```c++
+#define AUTHENTICATION_FEATURE
+```
+`admin` 的預設密碼是 `admin`，而 `user` 的預設密碼是 `user`。您可以透過網頁介面或 [ESP550] 與 [ESP555] 指令來變更好。
+
+## 使用方式
+
+### 網頁介面
+
+啟用使用者驗證後，網頁介面會要求輸入使用者名稱與密碼。若驗證成功，使用者會被導向網頁介面。若驗證失敗，使用者則會被導向登入頁面。
+
+網頁介面也支援行內驗證（inline authentication）。這表示您可以在 URL 中帶入使用者名稱與密碼。當您想使用 `curl` 或 `wget` 等命令列工具來存取網頁介面時，這就非常有用。URL 的格式如下：
+
+```html
+http://user:password@<ip_address>
+```
+
+在網頁介面中，已驗證的工作階段會保持開啟，直到瀏覽器關閉為止。如果您關閉瀏覽器再重新開啟，系統會要求您再次進行驗證。這個工作階段也可能逾時。預設的逾時時間為 3 分鐘無活動。您可以在 ESP3D 設定網頁介面中，或使用 `[ESP510]` 命令來變更快這個逾時時間。
+
+### ESPXXX 命令
+
+啟用使用者驗證後，ESPXXX 命令會要求輸入密碼。若驗證成功，命令就會被執行；若驗證失敗，命令將被拒絕。
+
+ESPXXX 命令的工作階段是黏性的：一經驗證，用戶端就會維持已驗證狀態，直到 ESP3D 重新啟動、用戶端中斷連線、傳送 `[ESP500]LOGOUT`，或其工作階段逾時為止。
+
+### 串流用戶端（Telnet、WebSocket、Bluetooth、USB CDC、序列橋接器）
+
+啟用驗證後，串流用戶端必須先登入，才能傳送任何資料給印表機：
+
+- 在登入之前，它只能傳送 ESP 命令。任何其他行都會被拒絕，並回覆 `error: authentication required, use [ESP500] pwd=<password>`。
+- 若要登入，請傳送任何帶有 `pwd=` 的 ESP 命令，例如 `[ESP500] pwd=<password>`。此時用戶端即取得該密碼的權限等級（使用者或管理員）。密碼錯誤時會回覆 `Wrong password`。
+- 工作階段會在串流工作階段逾時時間（以分鐘計算，在此期間未從用戶端收到任何資料）之後逾時（預設 0 = 不逾時）。可使用 `[ESP510]STREAM=<minutes>` 或設定 1259 來設定。逾時後，用戶端會收到 `session expired`，並必須重新登入。
+- `[ESP500]LOGOUT` 會立即結束工作階段。工作階段結束時，進行中的 WebSocket 資料傳輸會被停止。
+
+這在 ESP3D 3.2.0 中有變更（安全性修補 GHSA-fr7r-qv3v-233q）：在此之前，串流用戶端可以在未登入的情況下傳送 G-code。現在透過 telnet 或 WebSocket 連線的工具必須先傳送 `[ESP500] pwd=<password>`。
+
+## 限制
+
+目前的驗證系統缺少許多功能，例如：
+- 使用者管理
+- https 支援
+- 密碼加密
+- 密碼復原   
+- 密碼到期
+- 失敗次數過多時鎖定密碼
+
+因此您不應將此驗證視為萬無一失的安全性。它只是額外的一層安全防護。
+
+由於 ESPXXX 命令僅依賴密碼，請勿在使用者與管理員帳號上使用相同的密碼。若使用相同密碼，您將無法在使用者等級使用 ESPXXX 命令；一經驗證後，所有操作都會被視為管理員。
+
+密碼永遠不會以明文顯示，但它們会以明文儲存在 ESP3D 設定中。因此，如果您想變更快密碼，必須使用網頁介面或 ESPXXX 命令。
+在網頁介面中，密碼會以 `*******` 取代，因此任何修改都必須是完整的，不能只修改一部分。
+
+所有密碼與機敏資訊都以純文字傳送。因此，如果您想在公開網路或您的區域網路之外使用 ESP3D（不建議這麼做），必須使用 VPN。
+
+## 權限範圍
+
+以下是每個驗證等級的權限範圍：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>未驗證</th>
+      <th>訪客</th>
+      <th>使用者</th>
+      <th>管理員</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>網頁介面</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>Telnet</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>WebSocket</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>WebDav</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>Bluetooth</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>上傳</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>更新</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>[[ESP0]](../commands/#commands)</td>
+      <td>是</td>
+      <td>是</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>[[ESP100]](../commands/esp100/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP101]](../commands/esp101/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP102]](../commands/esp102/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP103]](../commands/esp103/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP104]](../commands/esp104/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP105]](../commands/esp105/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP106]](../commands/esp106/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP107]](../commands/esp107/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP108]](../commands/esp108/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP109]](../commands/esp109/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP110]](../commands/esp110/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP111]](../commands/esp111/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP112]](../commands/esp112/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP114]](../commands/esp114/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP115]](../commands/esp115/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP116]](../commands/esp116/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP117]](../commands/esp117/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP118]](../commands/esp118/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP120]](../commands/esp120/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP121]](../commands/esp121/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP130]](../commands/esp130/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP131]](../commands/esp131/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP140]](../commands/esp140/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP150]](../commands/esp150/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP160]](../commands/esp160/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP161]](../commands/esp161/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP170]](../commands/esp170/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP171]](../commands/esp171/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP180]](../commands/esp180/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP181]](../commands/esp181/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP190]](../commands/esp190/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP191]](../commands/esp191/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP200]](../commands/esp200/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP201]](../commands/esp201/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP202]](../commands/esp202/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP210]](../commands/esp210/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP212]](../commands/esp212/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP214]](../commands/esp214/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP215]](../commands/esp215/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP220]](../commands/esp220/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP250]](../commands/esp250/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP290]](../commands/esp290/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP300]](../commands/esp300/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP301]](../commands/esp301/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP400]](../commands/esp400/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP401]](../commands/esp401/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP402]](../commands/esp402/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP410]](../commands/esp410/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP420]](../commands/esp420/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP444]](../commands/esp444/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入（僅限 RESTART）</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP450]](../commands/esp450/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP500]](../commands/esp500/)</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP510]](../commands/esp510/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP550]](../commands/esp550/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP555]](../commands/esp555/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP600]](../commands/esp600/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP610]](../commands/esp610/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP620]](../commands/esp620/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP700]](../commands/esp700/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP701]](../commands/esp701/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP710]](../commands/esp710/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP715]](../commands/esp715/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP720]](../commands/esp720/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP730]](../commands/esp730/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP740]](../commands/esp740/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP750]](../commands/esp750/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP780]](../commands/esp780/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取</td>
+    </tr>
+    <tr>
+      <td>[[ESP790]](../commands/esp790/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP800]](../commands/esp800/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP900]](../commands/esp900/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP901]](../commands/esp901/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP902]](../commands/esp902/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP910]](../commands/esp910/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取/寫入</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP930]](../commands/esp930/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP931]](../commands/esp931/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP935]](../commands/esp935/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP950]](../commands/esp950/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>讀取</td>
+      <td>讀取/寫入</td>
+    </tr>
+    <tr>
+      <td>[[ESP999]](../commands/esp999/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>寫入</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## API 說明
+
+### 全域
+每個已驗證的工作階段都有一個唯一的工作階段 ID，會與額外資訊一併儲存在 ESP3D 上：
+- session id（25 個字元）
+- session level（Guest / Admin / User）
+- client_id（serial / http / telnet / WebSocket）
+- 工作階段最後活動時間（時間戳記）
+- 用戶端 IP（http）
+- 用戶端 socket ID（telnet / WebSocket）
+
+### HTTP
+啟用驗證時，HTTP 伺服器會檢查工作階段是否已通過驗證。若尚未驗證，則要求進行驗證。若工作階段已通過驗證，則檢查該工作階段是否仍然有效。若已失效，則再次要求進行驗證。若工作階段仍然有效，便會處理該請求。
+工作階段 ID 會儲存在 `ESP3D_SESSIONID` cookie 中。

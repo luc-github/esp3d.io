@@ -1,0 +1,87 @@
+---
+title: "PiBot CNC Pendant V1"
+---
+
+**PiBot CNC Pendant V1** 是 ESP3D-X 開發的參考開發板。它是一款基於 ESP32 的手持控制器，專為 CNC 機械提供完整且多功能的使用者介面而設計。
+
+![PiBot 手持控制器總覽](/img/esp3d-x/images/hardware/overview.png)
+
+## 規格
+
+- **MCU**：ESP32（4 MB 或 8 MB 燒錄容量版本）
+- **螢幕**：3.2" 彩色 TFT（320 × 240）
+- **觸控**：電容式觸控控制器（FT6336U）
+- **輸入**：
+  - 旋轉編碼器
+  - 3 個實體按鈕
+  - 4 位置開關
+  - 10K 電位計（類比輸入）
+- **音效**：無源蜂鳴器（SC8002B）
+- **儲存**：MicroSD 卡介面
+- **連線能力**：Bluetooth（BLE / BTSerial）、WiFi、序列
+
+## ESP32 GPIO 設定
+
+### GPIO 功能表
+
+| GPIO | 功能 | 元件 | 說明 |
+|------|----------|-----------|-------------|
+| GPIO0 | BOOT | 系統 | 開機模式選擇接腳（strapping 接腳） |
+| GPIO1 | TX0 | 系統 UART0 | 序列介面傳送線 |
+| GPIO2 | TFT_DC | TFT 螢幕 | 螢幕的資料／指令選擇 |
+| GPIO3 | RX0 | 系統 UART0 | 序列介面接收線 |
+| GPIO4 | 按鈕 1 | 按鈕矩陣 | 直接接地的按鈕 |
+| GPIO5 | SD_CS | MicroSD 卡 | microSD 的晶片選擇 |
+| GPIO6–11 | SPI Flash | 系統 | 內部 SPI 燒錄記憶體連線，未提供使用 |
+| GPIO12 | TFT_MISO | TFT 螢幕 | 螢幕的 Master In Slave Out |
+| GPIO13 | TFT_MOSI | TFT 螢幕 | 螢幕的 Master Out Slave In |
+| GPIO14 | TFT_CLK | TFT 螢幕 | 螢幕的 SPI 時脈 |
+| GPIO15 | TFT_CS | TFT 螢幕 | 螢幕的晶片選擇 |
+| GPIO16 | 按鈕 2 | 按鈕矩陣 | 直接接地的按鈕 |
+| GPIO17 | 按鈕 3 | 按鈕矩陣 | 直接接地的按鈕 |
+| GPIO18 | SD_CLK | MicroSD 卡 | microSD 的時脈訊號 |
+| GPIO19 | SD_MISO | MicroSD 卡 | microSD 的 Master In Slave Out |
+| GPIO21 | TFT_LED | TFT 螢幕 | 背光控制 |
+| GPIO22 | 編碼器 A | 旋轉編碼器 | A 訊號（無上拉電阻） |
+| GPIO23 | SD_MOSI | MicroSD 卡 | microSD 的 Master Out Slave In |
+| GPIO25 | TOUCH_SCL | 觸控控制器 | FT6336U 的 I2C 時脈 |
+| GPIO26 | Buzzer | 音效 | 無源蜂鳴器（SC8002B） |
+| GPIO27 | 編碼器 B | 旋轉編碼器 | B 訊號（無上拉電阻） |
+| GPIO32 | TOUCH_SDA | 觸控控制器 | FT6336U 的 I2C 資料 |
+| GPIO33 | 類比輸入 | 電位計 | 10K 電位計的中央抽頭 |
+| GPIO34 | 開關位置 1 | 4 位置開關 | 含 10K 上拉電阻 |
+| GPIO35 | 開關位置 2 | 4 位置開關 | 含 10K 上拉電阻 |
+| GPIO36 | TOUCH_IRQ | 觸控控制器 | 來自 FT6336U 的中斷訊號 |
+| GPIO39 | 開關位置 3 | 4 位置開關 | 含 10K 上拉電阻 |
+
+## 電路圖
+
+![PiBot 電路圖](/img/esp3d-x/schematics.png)
+
+## 建置版本
+
+PiBot V1 支援多種建置版本，結合記憶體容量、連線方式與目標韌體：
+
+| 版本 | 燒錄容量 | CNC 連線方式 | 目標韌體 |
+|---|---|---|---|
+| `4mb_bt_ble_fluidnc` | 4 MB | Bluetooth BLE | FluidNC |
+| `4mb_bt_serial_fluidnc` | 4 MB | Bluetooth 序列 | FluidNC |
+| `4mb_serial_fluidnc` | 4 MB | 序列 | FluidNC |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `8mb_bt_ble_fluidnc` | 8 MB | Bluetooth BLE | FluidNC |
+| `8mb_bt_ble_grbl` | 8 MB | Bluetooth BLE | grbl |
+| `8mb_bt_ble_grblhal` | 8 MB | Bluetooth BLE | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | Bluetooth 序列 | FluidNC |
+| `8mb_bt_serial_grbl` | 8 MB | Bluetooth 序列 | grbl |
+| `8mb_bt_serial_grblhal` | 8 MB | Bluetooth 序列 | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | 序列 | FluidNC |
+| `8mb_serial_grbl` | 8 MB | 序列 | grbl |
+| `8mb_serial_grblhal` | 8 MB | 序列 | grblHAL |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi（TCP socket 連線至 CNC） | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi（TCP socket 連線至 CNC） | grblHAL |
+
+Factory 還原程式是以 `factory_4mb` / `factory_8mb` 版本建置。PiBot 版本也已發布於[網頁安裝程式](/esp3d-x/version_2x/installation/#web-installer)，可直接燒錄使用。
+
+## 資源
+
+- [使用者指南](/esp3d-x/version_2x/user-guide/)

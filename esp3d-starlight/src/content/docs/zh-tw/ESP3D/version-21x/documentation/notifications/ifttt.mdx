@@ -1,0 +1,74 @@
+---
+title: IFTTT 通知
+description: ESP3D 2.1.X IFTTT webhook 設定
+---
+
+[IFTTT](https://ifttt.com) 是一項免費服務，最多可使用 5 個 applet。
+
+[IFTTT](https://ifttt.com) 是一個封裝層，可支援多種通知方式；請參照其[文件](https://platform.ifttt.com/docs)。ESP3D 使用的是 webhook 方式。
+
+1. 如果沒有 IFTTT 帳號，可以免費建立一個，最多可使用 5 個 applet。  
+   ![建立 IFTTT 帳號](/img/notifications/ifttt/accountcreation1.png)
+
+2. 建立新的 applet  
+   ![建立 applet](/img/notifications/ifttt/createwebhook1.png)
+
+   * 建立新的觸發條件  
+     ![建立觸發條件](/img/notifications/ifttt/createwebhook2.png)
+   * 觸發條件為 webhook  
+     ![觸發條件為 webhook](/img/notifications/ifttt/createwebhook3.png)
+   * 選擇 Web request  
+     ![選擇 Web request](/img/notifications/ifttt/createwebhook4.png)
+   * 設定事件名稱  
+     ![設定事件名稱](/img/notifications/ifttt/createwebhook5.png)
+   * 定義您要的動作  
+      ![定義您要的動作](/img/notifications/ifttt/createwebhook6.png)
+   * 選擇您要使用的服務  
+      如您所見，服務非常多，這裡以 email 為例，但您可以選擇任何符合需求的服務  
+      ![選擇裝置](/img/notifications/ifttt/createwebhook7.png)  
+      ![選擇裝置](/img/notifications/ifttt/createwebhook8.png)
+   * 定義訊息  
+      IFTTT 允許使用一些變數：  
+      * 來自 ESP3D 的 title --> value1
+      * 來自 ESP3D 的 message --> value2  
+      * ESP3D 主機名稱 --> value3
+      ![定義訊息](/img/notifications/ifttt/createwebhook9.png)
+   * applet 已建立  
+      ![已建立 applet](/img/notifications/ifttt/createwebhook11.png)
+
+3. 取得 webhook 金鑰
+
+   * 前往設定  
+      ![設定](/img/notifications/ifttt/createwebhook12.png)
+   * 選擇服務  
+      ![服務](/img/notifications/ifttt/manageservice.png)
+   * 選擇 webhook  
+      ![webhook](/img/notifications/ifttt/manageservice1.png)
+   * 選擇文件  
+      ![文件](/img/notifications/ifttt/manageservice2.png)
+   * 複製金鑰  
+      ![複製金鑰](/img/notifications/ifttt/manageservice3.png)
+
+4. 將產生的 token 與金鑰儲存到 ESP3D，並將 IFTTT 設為通知供應商  
+   `[ESP610]type=IFTTT T1={event} T2={webhooks_key}`
+
+5. 輸入 `[ESP610]` 進行驗證（T1/T2 不會顯示）
+
+6. 嘗試傳送一則訊息：  
+   `[ESP600]Hi there, test from ESP3D`
+
+7. 驗證工作流程
+
+   * 前往 Applets  
+      ![Applets](/img/notifications/ifttt/applets.png)
+   * 選擇 Activity  
+      ![Activity](/img/notifications/ifttt/activity1.png)
+   * 選擇要顯示的流程  
+      ![要顯示的流程](/img/notifications/ifttt/activity2.png)
+
+注意：由於 IFTTT 通知服務的功能非常龐大，本文件無法詳盡涵蓋，但基本做法都是相同的：
+
+```
+IFThis => webhooks based on webrequest
+THENThat => IFTTT notification service
+```

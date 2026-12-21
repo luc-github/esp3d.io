@@ -1,0 +1,337 @@
+---
+title: "3.5' ESP32-3248S035R/C"
+description: "ESP32 - 3.5' (480x320) TFT"
+---
+
+## ESP3D-X 支援
+
+| | |
+|---|---|
+| 開發板資料夾 | [`boards/esp32_3248s035r`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32_3248s035r)、[`boards/esp32_3248s035c`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32_3248s035c) |
+| CMake 選項 | `ESP32_3248S035R`、`ESP32_3248S035C` |
+| 狀態 | ✅ 已支援 |
+| 出廠應用程式 | ✅ 已移植出廠還原應用程式（`factory_<N>mb` 版本） |
+| 輸入 | 僅觸控：手持控制器按鈕、編碼器與開關都在螢幕上模擬 |
+
+### 建置版本 - `esp32_3248s035r`
+
+| 版本 | Flash | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `4mb_serial_fluidnc` | 4 MB | 序列 | FluidNC |
+| `4mb_serial_grbl` | 4 MB | 序列 | grbl |
+| `4mb_serial_marlin` | 4 MB | 序列 | Marlin |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi（至 CNC 的 TCP socket） | FluidNC |
+| `4mb_wifi_grblhal` | 4 MB | WiFi（至 CNC 的 TCP socket） | grblHAL |
+
+### 建置版本 - `esp32_3248s035c`
+
+| 版本 | Flash | CNC 連線 | 目標韌體 |
+|---|---|---|---|
+| `4mb_serial_fluidnc` | 4 MB | 序列 | FluidNC |
+| `4mb_serial_grbl` | 4 MB | 序列 | grbl |
+| `4mb_serial_marlin` | 4 MB | 序列 | Marlin |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi（至 CNC 的 TCP socket） | FluidNC |
+| `4mb_wifi_grblhal` | 4 MB | WiFi（至 CNC 的 TCP socket） | grblHAL |
+
+如需建置並燒錄某個版本，請參閱[安裝](/esp3d-x/version_2x/installation/)。
+
+## 硬體
+
+:::note
+下方的硬體說明取自此開發板的 [ESP3D-TFT 頁面](/esp3d-tft/version_1x/hardware/esp32/sunton-35-3248/)。該處提到的硬體改裝與選項，尚未全部在 ESP3D-X 上重新驗證過。
+:::
+
+* 採用 ESP32 + SDReader + 3.5 吋 TFT（480x320），支援電阻式或電容式觸控螢幕
+  * [Aliexpress](https://www.aliexpress.com/item/3256804446638703.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-3248s035r/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-3248s035r/back.jpg)
+
+### 功能
+* ESP32
+* FLASH：4MB*（*經硬體改裝最高可達 16MB）
+* PSRAM：無*（*經硬體改裝最高可達 8MB — 請參閱下方的硬體改裝章節…）
+* Micro-SD 卡槽（SPI）
+* 3.5 吋 480x320 TFT 螢幕 - ST7796（SPI）
+* 觸控面板選項：
+  * ESP32-3248S035R - 電阻式觸控面板 - XPT2046（SPI）
+  * ESP32-3248S035C - 電容式觸控面板 - GT911（i2C - 0x5D 或 0x14）
+* 1 顆 RGB LED
+* 1 組 USB-Micro 轉序列埠 0（CH340C）
+* 啟動與重設按鈕
+* 電源：5V / 1A
+* 排針 P3：GND - GPIO 35 - GPIO 22 - GPIO 21 
+* 排針 CN1：GND - NC（部分開發板為 GPIO 22）- GPIO 21 - V3.3
+* 電源排針：VIN - TX - RX - GND
+
+### 引腳
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>ESP 引腳</th>
+      <th>GPIO</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST（重設 / LCD）</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / RTP_IRQ（電阻式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>排針 P3 引腳 3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>CTP_SCL（電容式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>CTP_SDA（電容式觸控螢幕）/ RTP_CS（電阻式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>CTP_RST（電容式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>TFT_BL（TFT）</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK（TFT）/ RTP_CLK（電阻式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO（TFT）/ RTP_OUT（電阻式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI（TFT）/ RTP_DIN（電阻式觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS（SPI Flash）</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK（SPI Flash）</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS（TFT）</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS（TFT）</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB（PSRAM_CS*）</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB（PSRAM_SCK*）</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>未使用</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>CTP_INT*（電容式觸控螢幕）／排針：P3 引腳 1、CN1 引腳 2</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 排針 P1 引腳 3</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 排針 P1 引腳 2</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>排針 P3 引腳 2（部分開發板上亦為排針 CN1 引腳 3）</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* 需要硬體改裝
+
+### 硬體改裝（為 GT911 新增硬體中斷）
+注意：這僅適用於採用電容式觸控面板的螢幕（ESP32_3248S035C）
+
+ESP32_3248S035C 開發板上有一處走線錯誤，意外地將電容式觸控螢幕的 GT911 中斷引腳連到 GND，而非經由 R25 跳線連到 GPIO21。這表示程式碼必須（依預設）使用輪詢而非硬體中斷，來判斷螢幕何時被觸控，因而導致 CPU 使用率過高，超過 80%。進行以下的 modifications 後，CPU 使用率可大幅降至平均 10% 以下（靜態畫面時）。
+
+#### 步驟（請參考圖片）
+* 切斷連往 GT911 INT 引腳的 PCB 走線（在軟性電纜上標示為引腳 5）。如此即可中斷 GT911 的 INT 引腳與 GND 之間的連接。
+* 從 GT911 的 INT 引腳拉一條飛線到 R25 較近的一端（使其連接到 GPIO21）。
+* 移除（上拉）電阻 R18（GPIO21 至 3V3）。裝有此電阻時，GT911 的 INT 引腳不足以將 GPIO21 拉低。
+
+注意：記得在 CMakeLists.txt 中啟用 HARDWARE_MOD_GT911_INT 選項。
+
+![image-gt911-int-after-mod](../../../../../ESP3D-X/Version_2X/hardware/esp32-3248s035r/gt911-int-after-mod.jpg)
+
+### 硬體改裝（新增外部 PSRAM）
+此開發板在 ESP32 模組附近有一個外部 SOIC-8 焊墊，與內建的 SPI Flash 並聯。經過一些 modifications 後，可利用它新增外部 SPI PSRAM，以取得更多可用記憶體。
+
+注意：此開發板至少有兩種版本。
+
+* 其中一種版本的外部 SOIC-8 焊墊已焊接 SPI Flash 晶片。改裝細節請參閱下方的選項 1。
+* 另一種版本的外部 SOIC-8 焊墊未焊接任何零件（SPI Flash 內建於 ESP32 模組中）。改裝細節請參閱下方的選項 2。
+
+無論是哪一種情況，都必須先取得相容的 PSRAM 晶片。可以從現有開發板（例如 ESP32-CAM 開發板）上拆焊下來，或另行購買。請確定所選的晶片支援 3.3V 且至少 80 MHz。理想情況下，它還應該支援 Quad SPI（QIO）。
+
+相容的 8MB PSRAM 晶片包括：
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+注意：記得在 CMakeLists.txt 中選擇正確的版本，以啟用 PSRAM 支援。
+
+#### 選項 1
+在此版本上，PSRAM 必須疊焊在外部 Flash 晶片的上方。
+
+* 將 PSRAM 晶片直接放在 Flash 晶片上方（引腳 1 的方向需一致）。
+* 將所有引腳（引腳 1 與 6 除外）直接連到下方 Flash 晶片的對應引腳。
+* 移除 RGB LED，因為它會與新 PSRAM 晶片所需的 GPIO 16 與 17 衝突。
+* 從引腳 1 拉一條飛線到 GPIO 16。
+* 從引腳 6 拉一條飛線到 GPIO 17。
+* 在 PSRAM 晶片的引腳 1 與 8 之間加上一顆 10k 電阻。這是一顆上拉電阻，可確保 PSRAM 預設為未選取狀態（例如 Flash 晶片正在使用時）。
+
+#### 選項 2
+在此版本上，PSRAM 可以焊到未焊接零件的 SOIC-8 焊墊上。
+
+* 切斷連往引腳 1 的 PCB 走線，以及連往引腳 6 的 PCB 走線。
+* 將 PSRAM 晶片焊到 SOIC-8 焊墊上（確定引腳 1 的方向正確）。
+* 移除 RGB LED，因為它會與新 PSRAM 晶片所需的 GPIO 16 與 17 衝突。
+* 從引腳 1 拉一條飛線到 GPIO 16。
+* 從引腳 6 拉一條飛線到 GPIO 17。
+* 在 PSRAM 晶片的引腳 1 與 8 之間加上一顆 10k 電阻。這是一顆上拉電阻，可確保 PSRAM 預設為未選取狀態（例如 Flash 晶片正在使用時）。

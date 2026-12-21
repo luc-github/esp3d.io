@@ -1,0 +1,89 @@
+---
+description : "Lua 直譯器"
+title : "關於 Lua 直譯器"
+weight : 11
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## 關於 Lua 直譯器
+
+ESP3D 內含一個 Lua 直譯器，可用來執行 Lua 腳本。
+
+Lua 是一套輕量、高階、多範式的程式語言，專為嵌入式應用所設計。如需更多資訊，請參考 [Lua](https://www.lua.org/)。
+
+除了標準的 Lua 直譯器命令之外，ESP3D 還提供了少數額外的函式，可用來與 ESP3D 互動。
+
+## ESP3D 函式
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead >
+    <tr>
+      <th>名稱</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>設定接腳的模式</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>設定接腳的值</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>讀取接腳的值</td>
+    </tr>
+    <tr>
+      <td><code>analogRead(pin)</code></td>
+      <td>讀取類比接腳的值</td>
+    </tr>
+    <tr>
+      <td><code>analogWrite(pin, value)</code></td>
+      <td>設定類比接腳的值</td>
+    </tr>
+    <tr>
+      <td><code>print(text)</code></td>
+      <td>將文字輸出到 ESP3D 的輸出端，記得在文字末端加上 <code>\n</code></td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>傳回 ESP3D 啟動以來經過的毫秒數</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>延遲指定的毫秒數</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>將腳本的執行權讓給 ESP3D</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>傳回 ESP3D 某個輸入端可用命令的數量</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>從 ESP3D 的某個輸入端讀取一個命令</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+<Aside type="caution">
+  Lua 直譯器在 ESP8266/ESP8285 韌體中無法使用
+</Aside>
+
+<Aside type="note">
+  由於腳本是在 ESP3D 的獨立任務中執行，記得使用 `delay(ms)` 或 `yield()` 函式，以避免在長腳本／長迴圈期間觸發 ESP32 的看門狗。
+</Aside>

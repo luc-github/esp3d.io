@@ -1,0 +1,48 @@
+---
+title: "[ESP710]"
+description: "格式化 ESP 檔案系統"
+---
+
+格式化 ESP 檔案系統
+
+## Input
+`[ESP710]FORMATFS json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* FORMATFS
+   * 若有 FORMATFS，則會格式化本機檔案系統
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Starting formating..."
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `710`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，檔案系統開始時為 `Starting formating...`
+
+格式化完成後會傳送一則新訊息
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Formating done"
+}
+```
+
+* `cmd` 要求命令的 Id，應為 `710`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，檔案系統完成時為 `Formating done`

@@ -1,0 +1,310 @@
+---
+title: " 2.8' ESP32-2432S028R"
+description: "ESP32 - 2.8' (320x240) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/
+  label: Overview
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-35-3248/
+  label: Sunton-35-3248
+---
+
+* 基於 ESP32 + SD 卡讀卡機 + 2.8 吋 TFT（320x240）電阻式觸控螢幕
+  * [Aliexpress](https://www.aliexpress.com/item/3256804315935867.html)
+
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/front.jpg)
+![圖片](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/back.jpg)
+
+### 功能
+
+* ESP32
+* FLASH：4MB*（經硬體改裝最高可达 16MB）
+* PSRAM：無*（經硬體改裝最高可达 8MB - 請見下方的硬體改裝章節……）
+* Micro-SD 卡槽（SPI）
+* 2.8 吋 320x240 TFT 顯示器 - ILI9341（SPI）   
+* 電阻式觸控面板 - XPT2046（SPI）
+* 1 個 RGB LED
+* 1 個 USB-Micro 轉 Serial 0（CH340C）
+* Boot 與重設按鈕
+* 電源：5V / 1A
+* 接頭 P3：GND - GPIO 35 - GPIO 22 - GPIO 21 
+* 接頭 CN1：GND - NC（部分電路板上為 GPIO 22）- GPIO 27 - V3.3
+* 電源接頭：VIN - TX - RX - GND
+
+### 引腳
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>ESP 引腳</th>
+      <th>GPIO</th>
+      <th>說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST（重設 / LCD）</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / TP_IRQ（觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN / TP_OUT（觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>P3 接頭引腳 3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>TP_DIN（觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>TP_CS（觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>TP_CLK（觸控螢幕）</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>CN1 接頭引腳 2</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK（TFT）</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO（TFT）</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI（TFT）</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS（SPI Flash）</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK（SPI Flash）</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI（SPI Flash / PSRAM*）</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS（TFT）</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS（TFT）</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB（PSRAM_CS*）</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB（PSRAM_SCK*）</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>NA</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>TFT_BL（TFT）/ P3 接頭引腳 1</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 P1 接頭引腳 3</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 P1 接頭引腳 2</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>P3 接頭引腳 2（部分電路板上亦為 CN1 接頭引腳 3）</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI（SD 卡）</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>接地</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* 需要硬體改裝
+
+### 硬體改裝（新增外部 PSRAM）
+這塊電路板在 ESP32 模組附近有一個外部 SOIC-8 焊盤，它與內建的 SPI Flash 並聯連接。可以（經過一些修改後）利用它加上外部 SPI PSRAM，以取得更多可用記憶體。
+
+注意：這個電路板（至少）有兩種版本。
+
+* 一種版本的外部 SOIC-8 焊盤上已焊接 SPI Flash IC。改裝細節請見下方的選項 1。
+* 另一種版本的外部 SOIC-8 焊盤空接未焊零件（SPI Flash 內建於 ESP32 模組中）。改裝細節請見下方的選項 2。
+
+無論哪一種情況，都需要先取得一顆相容的 PSRAM IC。可以從現有的電路板（例如 ESP32-CAM 電路板）上拆焊下來，或另行購買。請確定所選的 IC 支援 3.3V 且至少 80 MHz。理想狀況下，它也應該支援 Quad SPI（QIO）。
+
+相容的 8MB PSRAM IC 有以下幾款：
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+注意：記得在 CMakeLists.txt 中選擇正確的變體，以啟用 PSRAM 支援。
+
+#### 選項 1
+在此版本上，PSRAM 必須疊焊在外部 Flash IC 的上方。
+
+* 將 PSRAM IC 直接放在 Flash IC 的上方（Pin 1 的方向要一致）。
+* 將所有引腳（Pin 1 與 Pin 6 除外）直接連到下方 Flash IC 的對應引腳。
+* 拆掉 RGB LED，因為它會與新 PSRAM IC 所需的 GPIO 16 與 17 衝突。
+* 用一條跳線將 Pin 1 連到 GPIO 16（可以使用最靠近 ESP32 模組的 RGB LED 焊墊）。
+* 用一條跳線將 Pin 6 連到 GPIO 17（可以使用下排最遠離 ESP32 模組的 RGB LED 焊墊）。
+* 在 PSRAM IC 的 Pin 1 與 Pin 8 之間加上一顆 10k 電阻。這是一個上拉電阻，可確保 PSRAM 預設為未選取狀態（也就是 Flash IC 正在被使用時）。
+
+#### 選項 2
+在此版本上，PSRAM 可以直接焊到空接未焊零件的 SOIC-8 焊盤上。
+
+* 切斷連往 Pin 1 的 PCB 走線，以及連往 Pin 6 的 PCB 走線。
+* 將 PSRAM IC 焊到 SOIC-8 焊盤上（確定 Pin 1 的方向正確）。
+* 拆掉 RGB LED，因為它會與新 PSRAM IC 所需的 GPIO 16 與 17 衝突。
+* 用一條跳線將 Pin 1 連到 GPIO 16（可以使用最靠近 ESP32 模組的 RGB LED 焊墊）。
+* 用一條跳線將 Pin 6 連到 GPIO 17（可以使用下排最遠離 ESP32 模組的 RGB LED 焊墊）。
+* 在 PSRAM IC 的 Pin 1 與 Pin 8 之間加上一顆 10k 電阻。這是一個上拉電阻，可確保 PSRAM 預設為未選取狀態（也就是 Flash IC 正在被使用時）。
+
+##### 改裝前：
+![圖片-改裝前](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/opt2-before-mod.jpg)   
+
+##### 改裝後：
+![圖片-改裝後](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-28-2432/opt2-after-mod.jpg)
+
+<aside class="warning-panel">
+  <strong>警告：</strong>
+
+  看起來這個電路板有好幾個版本，而我手上只有一個。
+
+  它的引腳定義與圖片中的不同，而且驅動程式也可能不一樣。
+  
+  電路板的引腳定義請見[這裡](https://github.com/rzeldent/platformio-espressif32-sunton)
+
+</aside>
+因為我沒有另外兩塊電路板，所以無法在此更新；如果您可以的話，請與我聯絡，我很樂意更新文件。
+
+我也在這裡附上檔案供參考：

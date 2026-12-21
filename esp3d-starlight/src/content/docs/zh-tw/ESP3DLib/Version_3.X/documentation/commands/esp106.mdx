@@ -1,0 +1,40 @@
+---
+title: "[ESP106]"
+description: "設定存取點密碼"
+---
+
+設定存取點密碼
+
+## 輸入
+`[ESP106](password) (NOPASSWORD) json=(no) pwd=(admin/user password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=（管理員密碼）
+若已啟用驗證，則為管理員密碼
+
+* password
+  * 若密碼不為空，則會設定該密碼
+
+* NOPASSWORD
+  * 若有 NOPASSWORD，則會移除密碼
+
+* 若密碼為空且沒有 NOPASSWORD，則會傳回錯誤：`Password not displayable``
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"106",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `106`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`

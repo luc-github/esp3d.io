@@ -1,0 +1,36 @@
+---
+title: "[ESP444]"
+description: "設定 ESP3D 狀態"
+---
+
+設定 ESP3D 狀態
+
+## 輸入
+`[ESP444](state) json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+* state
+  * RESET 可將所有設定重設為預設值
+  * RESTART 可重新啟動 ESP3D
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"444",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `444`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 `ok`

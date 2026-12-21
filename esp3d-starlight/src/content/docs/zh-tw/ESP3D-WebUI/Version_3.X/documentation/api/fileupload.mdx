@@ -1,0 +1,46 @@
+---
+title: "檔案上傳"
+description: "檔案上傳參數"
+weight: 2
+---
+
+檔案上傳是透過 multipart form data POST 請求來完成的。
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+所有參數都會在檔案資料本身之前送出。
+
+針對每個檔案：
+
+#### path 參數（必填）
+path 參數是檔案將被上傳到的路徑。它是從檔案系統根目錄開始的絕對路徑，且不含檔案名稱。
+
+#### 檔案大小參數（選填但建議使用）
+檔案大小參數是要上傳檔案的大小。它用於檢查檔案是否可以上傳，並用於檢查檔案是否已完整上傳。
+參數名稱是完整的檔案路徑加檔案名稱，再加上 `S` 後綴。
+其值為檔案大小，單位為位元組。
+
+#### 檔案時間參數（選填）
+檔案時間參數是要上傳檔案的最後修改時間。它是選填的，但可讓沒有時間同步功能的 ESP 上的檔案設定正確的時間。
+參數名稱是完整的檔案路徑加檔案名稱，再加上 `T` 後綴。
+其值格式為 ISO 8601（`YYYY-MM-DDThh:mm:ss`），不含時區。
+
+#### 檔案資料二進位內容（必填）
+檔案資料二進位內容就是檔案資料本身。它是 multipart form data POST 請求的最後一個參數，並且也包含完整的檔案名稱。

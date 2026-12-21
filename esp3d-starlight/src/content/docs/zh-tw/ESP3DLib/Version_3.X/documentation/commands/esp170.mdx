@@ -1,0 +1,39 @@
+---
+title: "[ESP170]"
+description: "取得／設定攝影機指令／數值"
+---
+
+取得／設定攝影機指令數值／以 JSON／純文字列出所有數值
+
+## 輸入
+`[ESP170](label=value) (json=no) pwd=(admin password)`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=(admin password)
+若已啟用驗證，則為管理員密碼
+
+ * label
+    * 若 label 為空，則會顯示目前數值
+    * 若 label 不為空，則會設定該數值
+
+    label 可以是：light/framesize/quality/contrast/brightness/saturation/gainceiling/colorbar/awb/agc/aec/hmirror/vflip/awb_gain/agc_gain/aec_value/aec2/cw/bpc/wpc/raw_gma/lenc/special_effect/wb_mode/ae_level    
+    value 依 label 而定   
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"170",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `170`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，這裡為 `ok`

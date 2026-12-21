@@ -1,0 +1,35 @@
+---
+title: "[ESP111]"
+description: "顯示目前的 IP"
+---
+
+顯示目前的 IP
+
+## 輸入
+`[ESP111]<ALL> json=<no> pwd=<admin/user password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* ALL
+  * 若有設定，將會顯示 IP、GW、MSK、DNS ip
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"111",
+   "status":"ok",
+   "data":"192.168.0.1"
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `111`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，這裡為 IP

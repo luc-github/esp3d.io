@@ -1,0 +1,38 @@
+---
+title: "[ESP600]"
+description: "傳送通知"
+---
+
+使用所定義的方法傳送通知，同時也會將通知傳送至 webui，並最終傳送至任何已連接的螢幕
+
+## 輸入
+`[ESP600]<message> json=<no> pwd=<admin password>`
+
+* json=no
+輸出格式
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* message
+  要傳送的訊息，上限為 128 個字元。
+  訊息可包含一些變數：
+   - %ESP_NAME%：ESP3D 主機名稱
+   - %ESP_IP%：ESP3D 區域 IP 位址
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"600",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所要求命令的 Id，應為 `600`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，傳送通知時為 `ok`

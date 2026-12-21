@@ -1,0 +1,53 @@
+---
+title: "[ESP103]"
+description: "設定 / 顯示 Station IP 位址"
+---
+
+設定 / 顯示 Station IP 位址
+
+## 輸入
+`[ESP103]IP=<IP> MSK=<IP> GW=<IP> DNS=<IP> json=<no> pwd=<admin/user password>`
+
+* json=no
+輸出格式   
+可以是 JSON 或純文字
+
+* pwd=`<admin password>`
+若已啟用驗證，則為管理員密碼
+
+* IP
+  * 若 IP 為空，則顯示已定義的 IP
+  * 若 IP 不為空，則設定該 IP
+
+* MSK
+    * 若 MSK 為空，則顯示已定義的網路遮罩
+    * 若 MSK 不為空，則設定網路遮罩
+
+* GW
+    * 若 GW 為空，則顯示已定義的閘道
+    * 若 GW 不為空，則設定閘道
+
+* DNS
+    * 若 DNS 為空，則顯示已定義的 DNS
+    * 若 DNS 不為空，則設定 DNS
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+ "cmd": "103",
+ "status": "ok",
+ "data": {
+  "ip": "192.168.0.1",
+  "gw": "192.168.0.1",
+  "msk": "255.255.255.0",
+  "dns": "192.168.0.1"
+ }
+}
+```
+
+* `cmd` 所請求命令的 Id，應為 `103`
+* `status` 命令狀態，應為 `ok`
+* `data` 回應內容，此處為 IP、GW、MSK 與 DNS

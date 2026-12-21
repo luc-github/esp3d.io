@@ -1,0 +1,48 @@
+---
+title : "[ESP701]"
+description : "查詢與控制 ESP700 串流"
+---
+查詢與控制 ESP700 串流
+
+## 輸入
+`[ESP701]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+輸出格式可以是 JSON 或純文字
+
+* `pwd=(admin password)`
+若已啟用驗證，則為管理員密碼
+
+* action
+  * 若 action 為空，則會顯示目前的狀態
+  * 若 action 不為空，則會設定該動作
+    目前僅支援以下動作：
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * 若有 CLEAR_ERROR，則會清除目前的錯誤狀態
+
+
+## 輸出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"701",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myfile.gco"
+   }
+}
+```
+
+* `cmd` 所要求指令的 Id，應為 `701`
+* `status` 指令狀態，應為 `ok`
+* `data` 回應內容，此處為串流的目前狀態

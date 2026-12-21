@@ -1,0 +1,64 @@
+---
+title: "編譯"
+description: "指令與語法"
+---
+
+若要能從原始程式碼產生檔案，您需要安裝 nodejs、gulp 以及一些附加元件。    
+1 - 安裝目前的 [nodejs LTS](https://nodejs.org/en/download/)   (v10.15.3)    
+2 - 全域安裝 gulp-cli `npm install --global gulp-cli`   
+3 - 全域安裝 gulp `npm install --global gulp@4.0.0`   
+4 - 安裝所有附加元件 `npm install`  
+
+您應該會看到類似以下的內容： 
+```
+E:\github\ESP3D-WEBUI>node -v
+v10.14.0
+
+E:\github\ESP3D-WEBUI>gulp -v
+[22:17:03] CLI version 2.0.1
+[22:17:03] Local version 4.0.0
+
+E:\github\ESP3D-WEBUI>npm -v
+6.4.1
+```
+5 - 進行您想要的程式碼修改，然後執行 `gulp package`。   
+```
+E:\github\ESP3D-WEBUI>gulp package
+[15:17:13] Using gulpfile E:\github\ESP3D-WEBUI\gulpfile.js
+[15:17:13] Starting 'package'...
+[15:17:13] Starting 'clean'...
+[15:17:13] Finished 'clean' after 5.6 ms
+[15:17:13] Starting 'lint'...
+[15:17:13] Finished 'lint' after 144 ms
+[15:17:13] Starting 'Copy'...
+[15:17:13] Finished 'Copy' after 21 ms
+[15:17:13] Starting 'concatApp'...
+[15:17:14] Finished 'concatApp' after 53 ms
+[15:17:14] Starting 'includehtml'...
+[15:17:14] Finished 'includehtml' after 7.91 ms
+[15:17:14] Starting 'includehtml'...
+[15:17:14] Finished 'includehtml' after 6.18 ms
+[15:17:14] Starting 'replaceSVG'...
+[15:17:14] Finished 'replaceSVG' after 5.36 ms
+[15:17:14] Starting 'minifyApp'...
+\style.css: 125691
+\style.css: 102958
+[15:17:16] Finished 'minifyApp' after 2.2 s
+[15:17:16] Starting 'smoosh'...
+[15:17:16] Finished 'smoosh' after 117 ms
+[15:17:16] Starting 'compress'...
+[15:17:16] Finished 'compress' after 26 ms
+[15:17:16] Starting 'clean2'...
+[15:17:16] Finished 'clean2' after 3.83 ms
+[15:17:16] Finished 'package' after 2.61 s
+``` 
+如果沒有問題，會在儲存庫的根目錄產生一個名為 index.html.gz 的檔案，您只需要依照[安裝頁面](/esp3d-webui/version_2x/installation/)中的說明上傳即可     
+
+預設會建置多語系檔案，如果檔案對您的 flash 容量來說太大，您可以只建置英文加上一種外語：
+
+* `gulp package --lang en` 只會建置英文  
+* `gulp package --lang fr` 只會建置法文 + 英文  
+* `gulp package --lang es` 只會建置西班牙文 + 英文  
+* `gulp package --lang it` 只會建置義大利文 + 英文  
+* `gulp package --lang de` 只會建置德文 + 英文   
+* 等等……
