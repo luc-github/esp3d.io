@@ -48,22 +48,22 @@ graph LR
 
 ## 2. 硬體設定檔
 
-| Property | Value |
+| 屬性 | 值 |
 |---|---|
 | SoC | ESP32-C3 (single-core RISC-V, 160 MHz) |
 | Flash | 4 MB (DIO, 80 MHz) |
 | PSRAM | None |
-| Display | None (headless) |
-| Touch | None |
-| Bluetooth | Not used (WiFi-only variants) |
-| USB | USB-JTAG/CDC only (no USB OTG) |
+| 顯示器 | 無（無頭模式） |
+| 觸控 | 無 |
+| 藍牙 | 未使用（僅 WiFi 的版本） |
+| USB | 僅 USB-JTAG/CDC（無 USB OTG） |
 | UART (CNC) | UART0 — TX: GPIO21, RX: GPIO20 |
-| UART baud | 115200, 8N1, no flow control |
-| SD card | SPI via multiplexer — **pins TBD, implementation deferred** |
-| Board hostname | `ESP32-C3-BARE` |
-| WiFi fallback | Mode 1 (stay in STA on connection failure) |
-| Board name str | `"ESP32-C3-BARE"` |
-| Board version | `"v1.0"` |
+| UART 鮑率 | 115200、8N1、無流量控制 |
+| SD 卡 | 透過多工器連接 SPI — **接腳待定，實作延後** |
+| 開發板主機名稱 | `ESP32-C3-BARE` |
+| WiFi 備援 | 模式 1（連線失敗時維持在 STA） |
+| 開發板名稱字串 | `"ESP32-C3-BARE"` |
+| 開發板版本 | `"v1.0"` |
 
 ---
 
@@ -234,7 +234,7 @@ flowchart TD
 
 ### 5.4 IDF 目標強制執行
 
-`common.py` writes a `.idf_target` marker file in the build directory. On the next invocation, if the cached target differs from `"esp32c3"`, the entire build directory is **deleted** before reconfiguring. This prevents subtle cross-target CMake cache corruption.
+`common.py` 會在建置目錄中寫入一個 `.idf_target` 標記檔案。下次執行時，若快取的目標與 `"esp32c3"` 不同，則在重新設定之前會**刪除**整個建置目錄。這可避免細微的跨目標 CMake 快取損壞。
 
 ```python
 EXPECTED_IDF_TARGET = "esp32c3"
@@ -369,7 +369,7 @@ graph TD
 
 ### 任務大小參考
 
-| Task | Stack | Priority | Core |
+| 任務 | 堆疊 | 優先順序 | 核心 |
 |---|---|---|---|
 | Network (`tftNetwork`) | 4096 B | 0 | 0 |
 | Stream (`tftStream`) | 8192 B | 0 | 0 |
@@ -382,11 +382,11 @@ graph TD
 | HTTP daemon | 6144 B | — | 0 |
 | wifi_scan / server_scan | 4096 B | 1 | 0 |
 
-**Chunk size:** `STREAM_CHUNK_SIZE = 1024 B` (no PSRAM; scales up on PSRAM-equipped boards).
+**區塊大小：**`STREAM_CHUNK_SIZE = 1024 B`（無 PSRAM；在搭載 PSRAM 的開發板上可放大）。
 
 **HTTP limits (no PSRAM):**
 
-| Constant | Value |
+| 常數 | 數值 |
 |---|---|
 | `ESP3D_HTTP_MAX_OPEN_SOCKETS` | 4 |
 | `ESP3D_HTTP_BACKLOG` | 4 |
@@ -399,27 +399,27 @@ graph TD
 
 ## 9. 功能限制
 
-The following features are **permanently disabled** by `board_config.cmake` regardless of the CMake flags passed by the caller:
+以下功能會被 `board_config.cmake` **永久停用**，無論呼叫端傳入的 CMake 旗標為何：
 
-| Feature flag | Reason forced OFF |
+| 功能旗標 | 強制關閉的原因 |
 |---|---|
-| `HTTPS_SERVICE` | TLS buffers (~50 KB/connection) require PSRAM — C3 has none |
-| `USB_SERIAL_SERVICE` | ESP32-C3 has USB-JTAG/CDC only; no USB OTG peripheral |
-| `TFT_UI_SERVICE` | No display hardware on this board |
+| `HTTPS_SERVICE` | TLS 緩衝區（約 50 KB／連線）需要 PSRAM，而 C3 並沒有 |
+| `USB_SERIAL_SERVICE` | ESP32-C3 僅有 USB-JTAG/CDC；沒有 USB OTG 週邊 |
+| `TFT_UI_SERVICE` | 此開發板上沒有顯示硬體 |
 
-The following features are **absent from all variant definitions** (OFF by omission):
+以下功能**未出現在所有變體定義中**（因未列出而為 OFF）：
 
-| Feature | Note |
+| 功能 | 備註 |
 |---|---|
-| `BT_SERVICE` | Not used; WiFi and BT are mutually exclusive on the C3 under RAM constraints |
+| `BT_SERVICE` | 未使用；在 RAM 受限的情況下，C3 上的 WiFi 與 BT 互斥 |
 | `SD_CARD_SERVICE` | SD hardware not yet wired (see [§4.4](#44-sd_defh--sd-卡延後)) |
-| `LUA_INTERPRETER_SERVICE` | Not required for a headless bridge |
-| `SOCKET_CLIENT_SERVICE` | Not applicable — WiFi is the *remote* link, not the *CNC* link |
-| `WS_CLIENT_SERVICE` | Not required |
-| `NOTIFICATIONS_SERVICE` | Not required |
-| `CAMERA_SERVICE` | No camera hardware |
+| `LUA_INTERPRETER_SERVICE` | 無介面的橋接器不需要 |
+| `SOCKET_CLIENT_SERVICE` | 完全不適用 — WiFi 是*遠端*連線，而非 *CNC* 連線 |
+| `WS_CLIENT_SERVICE` | 非必須 |
+| `NOTIFICATIONS_SERVICE` | 非必須 |
+| `CAMERA_SERVICE` | 無攝影機硬體 |
 
-For the system-wide constraints table (WiFi vs. BT, SOCKET_CLIENT vs. WEB_SERVICES, etc.), refer to [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
+如需系統層級的限制表格（WiFi 與 BT、SOCKET_CLIENT 與 WEB_SERVICES 等），請參閱 [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)。
 
 ---
 
@@ -427,8 +427,8 @@ For the system-wide constraints table (WiFi vs. BT, SOCKET_CLIENT vs. WEB_SERVIC
 
 ### 10.1 Prerequisites
 
-- ESP-IDF v5.4.3 installed and sourced (or `IDF_PATH` environment variable set).
-- Python 3.x available on the system path.
+- 已安裝 ESP-IDF v5.4.3 並已載入其環境（或已設定 `IDF_PATH` 環境變數）。
+- 系統路徑中可使用 Python 3.x。
 
 ### 10.2 建置單一變體
 

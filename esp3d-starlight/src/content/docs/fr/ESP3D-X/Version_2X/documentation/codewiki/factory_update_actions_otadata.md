@@ -41,13 +41,13 @@ graph TD
     MENU --> BOOT_ACT
 ```
 
-The restore runs **synchronously and unconditionally** at startup. If no backup is found (magic mismatch or all-0xFF entries), the function returns `false` and the recovery application continues normally. If a backup is found, the original OTA boot target is reinstated before any user interaction occurs.
+La restauration s'exécute **de manière synchrone et inconditionnelle** au démarrage. Si aucune sauvegarde n'est trouvée (magie non conforme ou entrées toutes à 0xFF), la fonction renvoie `false` et l'application de récupération se poursuit normalement. Si une sauvegarde est trouvée, la cible de démarrage OTA d'origine est rétablie avant toute interaction avec l'utilisateur.
 
 ---
 
-## Flash Layout
+## Disposition de la flash
 
-Understanding this module requires understanding the flash address space it operates on:
+Comprendre ce module suppose de comprendre l'espace d'adressage flash sur lequel il opère :
 
 ```mermaid
 block-beta
@@ -141,19 +141,19 @@ flowchart TD
     DONE --> CONTINUE
 ```
 
-### Implementation Notes
+### Notes d'implémentation
 
-| Property | Detail |
+| Propriété | Détail |
 |---|---|
-| **Idempotency guard** | The backup sector is **always erased** after a restore attempt, whether or not data was written. This prevents a second restore if the factory app is entered again without a new backup being written first. |
-| **Partial restore** | Each OTA entry is written individually only if it contains non-0xFF data. Boards with only one OTA slot (only `app0`, no `app1`) will have `entry2` empty — it is skipped without error. |
-| **No heap allocation** | All buffers (`entry1[32]`, `entry2[32]`) are stack-allocated, consistent with the project's memory-constraint rules for ESP32 embedded targets. |
-| **Raw flash API** | `esp_flash_read` / `esp_flash_write` / `esp_flash_erase_region` use `NULL` as the chip handle (default chip) and operate on absolute addresses. This deliberately bypasses the partition API because `0xB000` lies outside all registered partitions. |
-| **No error propagation on write** | Erase and write return values after the magic check are not checked. At that point no display is initialised, so errors cannot be shown. A write failure here is extremely unlikely on healthy flash and would be detected implicitly (the device would not boot the expected partition). |
+| **Garde d'idempotence** | Le secteur de sauvegarde est **toujours effacé** après une tentative de restauration, que des données aient été écrites ou non. Cela empêche une seconde restauration si l'application d'usine est de nouveau lancée sans qu'une nouvelle sauvegarde ait été écrite au préalable. |
+| **Restauration partielle** | Chaque entrée OTA est écrite individuellement seulement si elle contient des données différentes de 0xFF. Les cartes qui ne possèdent qu'un seul slot OTA (uniquement `app0`, pas `app1`) auront `entry2` vide — elle est ignorée sans erreur. |
+| **Aucune allocation sur le tas** | Tous les tampons (`entry1[32]`, `entry2[32]`) sont alloués sur la pile, conformément aux règles de contrainte mémoire du projet pour les cibles embarquées ESP32. |
+| **API flash bas niveau** | `esp_flash_read` / `esp_flash_write` / `esp_flash_erase_region` utilisent `NULL` comme identifiant de puce (puce par défaut) et opèrent sur des adresses absolues. Cela contourne délibérément l'API de partitionnement car `0xB000` se situe en dehors de toutes les partitions enregistrées. |
+| **Aucune propagation d'erreur à l'écriture** | Les valeurs de retour d'effacement et d'écriture après la vérification de la magie ne sont pas contrôlées. À ce stade, aucun affichage n'est initialisé, les erreurs ne peuvent donc pas être affichées. Un échec d'écriture est extrêmement improbable sur une flash saine et serait détecté implicitement (l'appareil ne démarrerait pas sur la partition attendue). |
 
 ---
 
-## Backup Protocol — Two-Firmware Sequence
+## Protocole de sauvegarde — Séquence à deux firmwares
 
 ```mermaid
 sequenceDiagram
@@ -201,17 +201,17 @@ graph LR
     FA -- "restaure depuis la sauvegarde\nefface le secteur de sauvegarde" --> DONE["otadata restaurée"]
 ```
 
-- The custom bootloader path handles the case where the **main firmware is unbootable** (e.g., after a failed OTA flash): the backup is written at bootloader stage, before any app runs.
-- The factory app restore is still called and finds the backup the bootloader wrote — the protocol is identical either way.
-- On all other boards (no physical button / no custom bootloader), the only entry path is the `[ESP444]FACTORY` software command, and the main firmware writes the backup.
+- Le chemin du bootloader personnalisé gère le cas où le **firmware principal est impossible à démarrer** (p. ex. après une écriture OTA échouée) : la sauvegarde est écrite au stade du bootloader, avant l'exécution de toute application.
+- La restauration de l'application d'usine est toujours appelée et trouve la sauvegarde écrite par le bootloader — le protocole est identique dans les deux cas.
+- Sur toutes les autres cartes (pas de bouton physique / pas de bootloader personnalisé), le seul point d'entrée est la commande logicielle `[ESP444]FACTORY`, et le firmware principal écrit la sauvegarde.
 
-See [custom_bootloader.md](factory_app.md) for full details on the bootloader hooks.
+Voir [custom_bootloader.md](factory_app.md) pour les détails complets sur les hooks du bootloader.
 
 ---
 
-## Integration with `app_main()`
+## Intégration avec `app_main()`
 
-The call order in `app_main()` is fixed by design. `restore_otadata_from_backup()` must remain the **first call**:
+L'ordre des appels dans `app_main()` est fixé par conception. `restore_otadata_from_backup()` doit rester le **premier appel** :
 
 ```c
 void app_main(void)

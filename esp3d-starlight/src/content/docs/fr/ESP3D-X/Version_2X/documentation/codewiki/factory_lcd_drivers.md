@@ -79,11 +79,11 @@ graph TD
 
 ---
 
-## Driver Families
+## Familles de pilotes
 
 ### 1 · SPI Family (ILI9341 / ST7796)
 
-All SPI-connected panels share the same low-level pattern: a static `spi_device_handle_t`, a DC (data/command) GPIO, and three primitives built on `spi_device_polling_transmit`.
+Tous les panneaux connectés en SPI partagent le même schéma de bas niveau : un `spi_device_handle_t` statique, un GPIO DC (données/commande) et trois primitives construites sur `spi_device_polling_transmit`.
 
 ```mermaid
 classDiagram
@@ -183,7 +183,7 @@ sequenceDiagram
     Driver-->>GFX: Sémaphore acquis, le flush se termine
 ```
 
-Both I80 callbacks follow an identical ISR-safe pattern:
+Les deux callbacks I80 suivent un schéma identique sûr pour les ISR :
 
 ```c
 static void IRAM_ATTR rm68120_flush_ready_cb(void) {
@@ -270,9 +270,9 @@ graph LR
 
 ---
 
-## Initialization Flow
+## Flux d'initialisation
 
-All SPI and RGB drivers share the same lifecycle, driven by `app_main`:
+Tous les pilotes SPI et RGB partagent le même cycle de vie, piloté par `app_main` :
 
 ```mermaid
 flowchart TD
@@ -319,9 +319,9 @@ flowchart TD
     LOOP -->|Non| DONE([Retour])
 ```
 
-The 4096-byte chunk limit is imposed by the ESP-IDF SPI DMA size constraints. A full 480×320 RGB565 frame is 307 200 bytes, requiring at least 75 chunks.
+La limite de 4096 octets par bloc est imposée par les contraintes de taille DMA SPI de l'ESP-IDF. Une trame RGB565 complète de 480×320 fait 307 200 octets, ce qui nécessite au moins 75 blocs.
 
-### RGB parallel flush (ST7262)
+### Flush parallèle RGB (ST7262)
 
 ```mermaid
 flowchart TD
@@ -377,17 +377,17 @@ graph TD
     style DISP_ST7262_MAIN fill:#d1e7dd,stroke:#0f5132
 ```
 
-- **SPI panels (ILI9341, ST7796):** The factory reimplements the init sequence directly over the raw `spi_master` driver. No `esp_lcd` vendor abstraction or `esp3d_log` is pulled in. The init sequence and MADCTL/gamma values are matched to the main firmware driver to produce identical visual output from both apps.
+- **Panneaux SPI (ILI9341, ST7796) :** La factory réimplémente la séquence d'initialisation directement sur le pilote brut `spi_master`. Aucune abstraction constructeur `esp_lcd` ni `esp3d_log` n'est incluse. La séquence d'initialisation et les valeurs MADCTL/gamma sont alignées sur celles du pilote principal du firmware afin de produire une sortie visuelle identique dans les deux applications.
 
-- **RGB parallel (ST7262):** The factory **reuses** `hardware/drivers_video_rgb/disp_st7262` unchanged. This component has no LVGL dependency, making direct reuse safe.
+- **Parallèle RGB (ST7262) :** La factory **réutilise** `hardware/drivers_video_rgb/disp_st7262` sans modification. Ce composant n'a aucune dépendance à LVGL, ce qui rend sa réutilisation directe sûre.
 
-- **I80 panels (RM68120, ST7796-I80):** The factory reuses the shared I80 components from `hardware/drivers_video_i80` and contributes only the flush-ready ISR callback.
+- **Panneaux I80 (RM68120, ST7796-I80) :** La factory réutilise les composants I80 partagés de `hardware/drivers_video_i80` et n'apporte que le callback ISR de flush prêt.
 
 ---
 
-## Integration with gfx.c
+## Intégration avec gfx.c
 
-The factory drivers are consumed exclusively through the three-function interface expected by [`gfx.c`](factory_graphics.md):
+Les pilotes de la factory sont utilisés exclusivement via l'interface à trois fonctions attendue par [`gfx.c`](factory_graphics.md) :
 
 ```c
 /* Called once at startup by app_main */

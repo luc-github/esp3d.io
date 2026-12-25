@@ -1,0 +1,59 @@
+---
+title : "ESP01 1M Generic"
+description : "ESP01 1M Generic Black"
+---
+
+## 规格
+* ESP8266 采用 ESP01 封装（8 引脚），配备 1MB 闪存、陶瓷天线 
+
+![image](/img/hardware/esp_boards/esp8266/esp01-1m-generic/front.png)
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    由于闪存只有 1MB，无法进行 OTA/Web 更新
+</aside>
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>请注意：</strong></p>
+
+    这款 ESP01 无法直接用于 Bigtreetech 开发板，需要进行少量改动，将 VCC 引脚与 CH_PD 引脚短接
+    ![bridge](/img/hardware/esp_boards/esp8266/esp01-1m-generic/bridge.png)
+</aside>
+
+### 引脚定义
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GND</td>
+      <td>IO02</td>
+      <td>IO0</td>
+      <td>RXD</td>
+    </tr>
+    <tr>
+      <td>TXD</td>
+      <td>CH_PD</td>
+      <td>RESET</td>
+      <td>VCC</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

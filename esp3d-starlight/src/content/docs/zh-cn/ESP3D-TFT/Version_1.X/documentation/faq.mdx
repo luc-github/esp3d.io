@@ -1,0 +1,56 @@
+---
+title: "常见问题"
+description: "常见问题及其答案"
+weight: 9
+---
+
+* [让启动时保持静默](#让启动时保持静默)
+<hr/> 
+
+### 让启动时保持静默
+
+启动时，ESP 开发板的引导程序会生成一份报告并显示在串口上，这份报告可能会干扰与已连接开发板的通信。
+报告内容因开发板而异，但通常如下所示：
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+因此让它保持静默是必须的。
+
+#### 在 ESP32 上
+如果在启动时将 GPIO15 连接到 GND，则不会显示引导程序报告。
+
+#### 在 ESP32-S3 上
+在 ESP32-S3 上，引导程序报告默认始终会显示。要改变这一行为，只能在 sdkconfig 文件中对 GPIO46 引脚修改一次：
+```
+#
+# Boot ROM Behavior
+#
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```   
+改为   
+```
+#
+# Boot ROM Behavior
+#
+# CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH=y
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```
+
+然后为开发板刷写固件。之后你可以在 SDK 配置文件中把该改动改回去，因为它不会再被考虑，此改动只允许生效一次。
+在 [Panlee](/esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/) 和 [HMI S3](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) 上，触发引导程序报告的引脚是 GPIO 46，且启动时为低电平。

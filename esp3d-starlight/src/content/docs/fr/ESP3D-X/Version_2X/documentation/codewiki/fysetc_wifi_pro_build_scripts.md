@@ -59,38 +59,38 @@ graph TD
 
 ---
 
-## Component Reference
+## Référence des composants
 
-### `build_one.py` — CLI Entry Point
+### `build_one.py` — point d'entrée CLI
 
 **Exported symbol:** `main()`
 
-`main()` is the script entry point. It:
+`main()` est le point d'entrée du script. Il :
 
-1. Merges `FACTORY_VARIANTS` and `VARIANTS` into a single lookup dict.
-2. Reads the first non-flag positional argument as the variant name.
-3. Exits with usage help (listing all variant names) if no name is supplied.
-4. Dispatches to `check_variant` when `--check` is passed, or `build_variant` otherwise.
+1. Fusionne `FACTORY_VARIANTS` et `VARIANTS` en un seul dictionnaire de recherche.
+2. Lit le premier argument positionnel qui n'est pas un drapeau comme nom de la variante.
+3. Quitte en affichant l'aide d'utilisation (avec la liste de tous les noms de variantes) si aucun nom n'est fourni.
+4. Transfère l'exécution à `check_variant` lorsque `--check` est passé, ou à `build_variant` sinon.
 
-The `--clean` flag is not parsed here — it is forwarded transparently to `build_variant` through `sys.argv`, where `common.py` inspects it directly.
+Le drapeau `--clean` n'est pas analysé ici — il est transmis de manière transparente à `build_variant` via `sys.argv`, où `common.py` l'examine directement.
 
 ```
 python build_one.py <variant_name> [--clean] [--check]
 ```
 
-| Flag | Effect |
+| Drapeau | Effet |
 |---|---|
-| *(none)* | Full incremental build |
-| `--clean` | Delete build dir and installer dir, then exit |
-| `--check` | CMake reconfigure only (validates config, no compilation) |
+| *(aucun)* | Compilation incrémentale complète |
+| `--clean` | Supprime le répertoire de build et le répertoire d'installation, puis quitte |
+| `--check` | Reconfiguration CMake uniquement (valide la config, sans compilation) |
 
 ---
 
-### `common.py` — Build Orchestration
+### `common.py` — Orchestration de la compilation
 
 **Exported symbols:** `build_variant(config)`, `check_variant(config)`
 
-This file contains all logic that is independent of which specific variant is being built. Its internal call graph is:
+Ce fichier contient toute la logique indépendante de la variante spécifique qui est compilée. Son graphe d'appels interne est le suivant :
 
 ```mermaid
 graph TD
@@ -183,7 +183,7 @@ flowchart LR
 
 #### `VARIANTS`
 
-The board exposes **one firmware variant**:
+La carte expose **une variante de firmware** :
 
 | Key | `4mb_wifi_generic` |
 |---|---|
@@ -197,16 +197,16 @@ The board exposes **one firmware variant**:
 | Web | `WEB_SERVICES=ON`, `WEBUI_SERVER=ON`, `WEBDAV_SERVICES=ON` |
 | Storage | `SD_CARD_SERVICE=ON`, `SD_SHARED_SERVICE=ON` |
 | Maintenance | `UPDATE_SERVICE=ON` |
-| Build dir | `<REPO_ROOT>/build/fysetc_4mb_wifi_generic/` |
-| Working dir | `REPO_ROOT` (main firmware project) |
+| Répertoire de compilation | `<REPO_ROOT>/build/fysetc_4mb_wifi_generic/` |
+| Répertoire de travail | `REPO_ROOT` (projet firmware principal) |
 
-**Notable omissions** (all explicitly `OFF`):
+**Omissions notables** (toutes explicitement `OFF`) :
 
-| Category | Disabled options |
+| Catégorie | Options désactivées |
 |---|---|
 | UI | `TFT_UI_SERVICE`, `TFT_TOUCH_SERVICE` |
 | Bluetooth | `BT_SERVICE` |
-| Extended serial | `UART_EXT_SERVICE`, `USB_SERIAL_SERVICE` |
+| Série étendue | `UART_EXT_SERVICE`, `USB_SERIAL_SERVICE` |
 | Socket | `SOCKET_CLIENT_SERVICE`, `SOCKET_SERVER_SERVICE` |
 | WebSocket | `WS_SERVER_SERVICE`, `WS_CLIENT_SERVICE` |
 | Scripting | `LUA_INTERPRETER_SERVICE` |
@@ -217,11 +217,11 @@ The board exposes **one firmware variant**:
 
 #### `FACTORY_VARIANTS`
 
-Empty dict `{}`. The FYSETC WiFi Pro has **no factory application** — there is no bootloader customisation, no recovery menu, and no pre-production test firmware for this board. Compare with [`pibot_pendant_v1_0_build_scripts`](pibot_pendant_v1_0_build_scripts.md) or [`esp32s3_8048s070c_build_scripts`](esp32s3_8048s070c_build_scripts.md), which both carry a full factory app alongside their main firmware.
+Dictionnaire vide `{}`. Le FYSETC WiFi Pro n'a **aucune application d'usine** — pas de personnalisation du bootloader, pas de menu de récupération et pas de firmware de test de pré-production pour cette carte. Comparez avec [`pibot_pendant_v1_0_build_scripts`](pibot_pendant_v1_0_build_scripts.md) ou [`esp32s3_8048s070c_build_scripts`](esp32s3_8048s070c_build_scripts.md), qui embarquent tous deux une application d'usine complète en plus de leur firmware principal.
 
 ---
 
-## Full Build Flow
+## Flux de compilation complet
 
 ```mermaid
 sequenceDiagram
@@ -342,26 +342,26 @@ graph TD
     MAIN -->|"#include BSP de la carte"| BSP
 ```
 
-### Related Modules
+### Modules associés
 
-| Module | Relationship |
+| Module | Relation |
 |---|---|
-| [`fysetc_wifi_pro_bsp`](fysetc_wifi_pro_bsp.md) | Companion BSP (`board_init.c`); compiled into the firmware triggered by these scripts |
-| [`tools_build_scripts`](tools_build_scripts.md) | Provides `build_mgr.py` (multi-board orchestration) and `flash_mgr.py` (invoked by `generate_flash_map`) |
-| [`Network_&_Web_Services`](Network_and_Web_Services.md) | WiFi, HTTP, WebDAV, mDNS, SSDP, and Time modules that form the bulk of the compiled firmware |
-| [`Communication_Transports`](Communication_Transports.md) | `serial_client` transport (`SERIAL_SERVICE`) bridging WiFi to the CNC controller's UART |
-| [`Core_Platform_&_Infrastructure`](Core_Platform_and_Infrastructure.md) | `ESP3DX`, `ESP3DSettings`, and `ESP3DValues` — the firmware core that `idf.py build` compiles |
+| [`fysetc_wifi_pro_bsp`](fysetc_wifi_pro_bsp.md) | BSP compagnon (`board_init.c`) ; compilé dans le firmware déclenché par ces scripts |
+| [`tools_build_scripts`](tools_build_scripts.md) | Fournit `build_mgr.py` (orchestration multi-cartes) et `flash_mgr.py` (invoqué par `generate_flash_map`) |
+| [`Network_&_Web_Services`](Network_and_Web_Services.md) | Les modules WiFi, HTTP, WebDAV, mDNS, SSDP et Time qui constituent l'essentiel du firmware compilé |
+| [`Communication_Transports`](Communication_Transports.md) | Le transport `serial_client` (`SERIAL_SERVICE`) qui fait le lien entre le WiFi et l'UART du contrôleur CNC |
+| [`Core_Platform_&_Infrastructure`](Core_Platform_and_Infrastructure.md) | `ESP3DX`, `ESP3DSettings` et `ESP3DValues` — le cœur du firmware que compile `idf.py build` |
 
 ---
 
-## Developer Guide
+## Guide du développeur
 
 ### Prerequisites
 
-- ESP-IDF v5.4.3 installed and `IDF_PATH` environment variable set.
+- ESP-IDF v5.4.3 installé et la variable d'environnement `IDF_PATH` définie.
 - Python 3 in `PATH`.
 
-### Building the Variant
+### Construction de la variante
 
 ```bash
 cd boards/fysetc_wifi_pro/build_scripts

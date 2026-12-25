@@ -317,7 +317,7 @@ Cela empêche la sortie d'initialisation détaillée de la pile SD de l'ESP-IDF 
 
 Le bus SPI initialisé pour la carte SD n'est jamais libéré, même après `sdcard_unmount`. Cela est documenté directement dans le code source :
 
-> *"Keep SPI bus initialized — freeing it can interfere with TFT SPI. The bus will be reused on next mount."*
+> *« Laisser le bus SPI initialisé — le libérer peut interférer avec le SPI du TFT. Le bus sera réutilisé lors du prochain montage. »*
 
 Le pilote d'affichage ST7796 (`st7796.c`) de la même application d'usine utilise également le SPI. Appeler `spi_bus_free` entre deux accès à la carte SD risque de perturber le périphérique d'affichage. Conserver le bus est le compromis correct dans ce contexte contraint d'application d'usine à tâche unique, où il n'existe aucune couche d'arbitrage des ressources externes.
 

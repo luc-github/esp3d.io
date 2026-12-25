@@ -1,0 +1,38 @@
+---
+title: "[ESP600]"
+description: "发送通知"
+---
+
+使用定义的方法发送通知，同时也会向 WebUI 发送通知，并最终发送到任何已连接的屏幕
+
+## 输入
+`[ESP600]<message> json=<no> pwd=<admin password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+* message
+  要发送的消息，最多 128 个字符。
+  消息可以包含一些变量：
+   - %ESP_NAME% ：ESP3D 主机名
+   - %ESP_IP% ：ESP3D 本地 IP 地址
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"600",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `600`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，通知已发送时为 `ok`

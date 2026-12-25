@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "获取/设置默认输出"
+---
+获取/设置默认输出，输出可以是 USB 或串口。仅适用于 ESP32 S2-S3 开发板。
+
+## 输入
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `950`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前的输出模式
+
+ - 纯文本格式
+
+```Text
+SERIAL
+```
+
+需要重启系统才能应用此更改。

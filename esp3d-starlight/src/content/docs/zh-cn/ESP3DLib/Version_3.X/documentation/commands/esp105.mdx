@@ -1,0 +1,36 @@
+---
+title: "[ESP105]"
+description: "设置 / 显示接入点 SSID"
+---
+
+设置 / 显示接入点 SSID
+
+## 输入
+`[ESP105](SSID) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+* SSID
+  * 如果 SSID 为空，则显示当前的 SSID
+  * 如果 SSID 不为空，则设置 SSID
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"105",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `105`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 SSID

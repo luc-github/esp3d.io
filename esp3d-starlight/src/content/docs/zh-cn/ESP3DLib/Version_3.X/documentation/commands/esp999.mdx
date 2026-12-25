@@ -1,0 +1,46 @@
+---
+title: "[ESP999]"
+description: "设置静默启动"
+---
+
+如果 strapping 引脚为高电平，则设置静默启动；此操作只能执行一次，且无法撤销
+
+(aside class="info-panel")
+  (strong)注意：(/strong)
+
+  此命令仅在使用 ESP32-S3、ESP32-C3 或 ESP32-S2 时可用
+
+(/aside)
+## 输入
+`[ESP999]QUIETBOOT json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+* QUIETBOOT
+  * 如果存在 QUIETBOOT，则会设置静默启动标志
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"999",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `999`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，设置静默启动时为 `ok`
+
+ - 纯文本格式
+
+```Text
+ok
+```

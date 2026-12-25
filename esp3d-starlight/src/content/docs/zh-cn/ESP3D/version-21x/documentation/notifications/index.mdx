@@ -1,0 +1,24 @@
+---
+title: 通知
+description: ESP3D 2.1.X 通知服务
+---
+
+通知部分介绍 ESP3D 2.1.X 的警报服务和通知通道。
+每次只能配置一种通知类型。
+
+### 支持的通知服务
+
+- [Pushover](./pushover/)
+- [WhatsApp](./whatsapp/)
+- [Email / SMTP](./email_and_smtp/)
+- [IFTTT](./ifttt/)
+
+### 发送通知
+只需在切片软件的结束脚本中，或手动在 GCODE 文件中添加以下命令：  
+`[ESP600]msg pwd=<admin password>`
+
+### 从 SD 使用通知命令
+
+- 在 Repetier 上：`M118 [ESP600]msg`
+- 在 Marlin 上：`M118 P0 [ESP600]msg`
+- 在 Smoothieware 上：`echo [ESP600]msg`

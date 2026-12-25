@@ -67,9 +67,9 @@ graph TD
 
 ---
 
-## grblHAL Manual Tool-Change Protocol
+## Protocole de changement d'outil manuel de grblHAL
 
-The CHANGE mode implementation faithfully follows the [grblHAL manual tool-change protocol](https://github.com/grblHAL/core/wiki/Manual-tool-change-protocol):
+L'implémentation du mode CHANGE suit fidèlement le [protocole de changement d'outil manuel de grblHAL](https://github.com/grblHAL/core/wiki/Manual-tool-change-protocol) :
 
 ```
 $341 (single-setting query: tool change mode)
@@ -90,30 +90,30 @@ $341 (single-setting query: tool change mode)
                                             └─► grblHAL returns to IDLE
 ```
 
-The flow is shared with the WebUI (one identical flow on both sides): [`tool_change_webui_pendant_consensus.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/tool_change_webui_pendant_consensus.md).
+Le flux est partagé avec l'interface web (un flux identique des deux côtés) : [`tool_change_webui_pendant_consensus.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/tool_change_webui_pendant_consensus.md).
 
-### Automatic ack (grblHAL handler)
+### Acquittement automatique (gestionnaire grblHAL)
 
-The ack is infrastructure, not a screen action. `ESP3DGCodeHandlerService::processStatus()` sends `0xA3` on every entry into the Tool state seen in a status report, whatever sent the M6 (this screen, the console, a macro, a job, the WebUI), even when the change tool screen is not open. One ack per stay in Tool (`_tool_ack_sent`, cleared by any other state and on reconnection). It is sent only when the pendant may send (`canSendNormalCommand()`: MPG ACTIVE, or MPG disabled); a PASSIVE pendant sends nothing. There is no ownership: opening the screen while the machine is in Tool resumes the flow in `WAITING_USER`, whoever started the change.
+L'acquittement relève de l'infrastructure, et non d'une action d'écran. `ESP3DGCodeHandlerService::processStatus()` envoie `0xA3` à chaque entrée dans l'état Tool observée dans un rapport d'état, quelle que soit l'origine du M6 (cet écran, la console, une macro, un job, l'interface web), même lorsque l'écran de changement d'outil n'est pas ouvert. Un seul acquittement par séjour dans Tool (`_tool_ack_sent`, remis à zéro par tout autre état et à la reconnexion). Il n'est envoyé que lorsque le boîtier de commande peut émettre (`canSendNormalCommand()` : MPG ACTIVE, ou MPG désactivé) ; un boîtier de commande PASSIF n'envoie rien. Il n'y a pas de propriété : ouvrir l'écran alors que la machine est en Tool reprend le flux dans `WAITING_USER`, quel que soit l'auteur du changement.
 
-### Tool change mode (`$341`)
+### Mode de changement d'outil (`$341`)
 
-| `$341` | grblHAL behaviour | Screen |
+| `$341` | Comportement grblHAL | Écran |
 |---|---|---|
-| 0 | Normal manual change, no touch off | No `$TPW` button |
-| 1 | `$TPW` probes at the current position | `$TPW` button, guidance *jog above the tool setter* |
-| 2 | `$TPW` moves to G59.3 by itself | `$TPW` button |
-| 3 | Automatic touch off @ G59.3 on cycle start | No `$TPW` button, firmware probe during `COMPLETING` |
-| 4 | M6 ignored | CHANGE refused (*use M61Q*) |
-| unknown | No answer in 3 s, or an error | Same as 2 |
+| 0 | Changement manuel normal, sans touch off | Pas de bouton `$TPW` |
+| 1 | `$TPW` sonde à la position actuelle | Bouton `$TPW`, guide *jog au-dessus du touche-pièce* |
+| 2 | `$TPW` se déplace vers G59.3 de lui-même | Bouton `$TPW` |
+| 3 | Touch off automatique @ G59.3 au démarrage du cycle | Pas de bouton `$TPW`, sonde du firmware pendant `COMPLETING` |
+| 4 | M6 ignoré | CHANGE refusé (*utilisez M61Q*) |
+| inconnu | Aucune réponse en 3 s, ou une erreur | Identique à 2 |
 
-`ESP3DGCodeHandlerService::requestToolChangeModeRead()` sets `fw_tool_change_mode` to `"s"`, sends `$341`; the `$341=<n>` answer sets `"0"`..`"4"`, an `error:` while pending sets `"?"`.
+`ESP3DGCodeHandlerService::requestToolChangeModeRead()` définit `fw_tool_change_mode` à `"s"`, envoie `$341` ; la réponse `$341=<n>` définit `"0"`..`"4"`, un `error:` reçu en attente définit `"?"`.
 
-> **Important**: grblHAL uses the standard `T<n> M6` syntax. The FluidNC-only `M6T<n>` form is **not** used here. See [`fluidnc_module_change_tool`](fluidnc_module_change_tool.md) for the FluidNC counterpart.
+> **Important** : grblHAL utilise la syntaxe standard `T<n> M6`. La forme `M6T<n>` propre à FluidNC n'est **pas** utilisée ici. Voir [`fluidnc_module_change_tool`](fluidnc_module_change_tool.md) pour l'équivalent côté FluidNC.
 
 ---
 
-## Tool Change Modes
+## Modes de changement d'outil
 
 ```mermaid
 graph LR
@@ -167,23 +167,23 @@ stateDiagram-v2
     COMPLETING --> FAILED : ALARM ou timeout de 60 s
 ```
 
-### State Descriptions
+### Descriptions des états
 
-| State | Description |
+| État | Description |
 |---|---|
-| `IDLE` | Ready. Panel and target tool selector are editable. Both modes available. |
-| `CHECKING_MODE` | `$341` sent. Waiting for the answer (3 s) before `T<n> M6`. Cancel available (nothing sent to the machine yet). |
-| `MOVING_TO_CHANGE` | `T<n> M6` sent. Waiting for firmware to reach "TOOL" paused state. 60 s timeout active. Cancel available. |
-| `WAITING_USER` | Firmware in "TOOL" state, acked by the handler. User must physically install the new tool. `$TPW` (probe, `$341` 1/2 or unknown) and `~` (finish) available. Guidance text per `$341`. No timeout — user-driven. |
-| `PROBING` | `$TPW` sent. Waiting for the tool-setter probe cycle to complete. Detected when firmware re-enters "TOOL" state after having left it. 60 s timeout active. |
-| `COMPLETING` | Cycle start `~` sent. Waiting for firmware to return to "IDLE". |
-| `SUCCESS` | Operation completed. `current_tool` updated to `target_tool`. Panel re-enabled. |
-| `FAILED` | Operation failed (alarm, timeout, or same-tool error). Panel re-enabled for retry. |
-| `CANCELLED` | User aborted. Soft reset issued, then recovery (see *Alarm and Error Recovery*): `M61Q<previous_tool>` only once Idle and only if the tool number changed. |
+| `IDLE` | Prêt. Le panneau et le sélecteur d'outil cible sont modifiables. Les deux modes sont disponibles. |
+| `CHECKING_MODE` | `$341` envoyé. En attente de la réponse (3 s) avant `T<n> M6`. Annulation possible (rien n'a encore été envoyé à la machine). |
+| `MOVING_TO_CHANGE` | `T<n> M6` envoyé. En attente que le firmware atteigne l'état en pause "TOOL". Délai d'expiration de 60 s actif. Annulation possible. |
+| `WAITING_USER` | Firmware à l'état "TOOL", acquitté par le gestionnaire. L'utilisateur doit installer physiquement le nouvel outil. `$TPW` (sonde, `$341` 1/2 ou inconnu) et `~` (fin) disponibles. Texte d'assistance selon `$341`. Pas de délai d'expiration — piloté par l'utilisateur. |
+| `PROBING` | `$TPW` envoyé. En attente de la fin du cycle de sonde du tool setter. Détecté lorsque le firmware revient à l'état "TOOL" après l'avoir quitté. Délai d'expiration de 60 s actif. |
+| `COMPLETING` | Début de cycle `~` envoyé. En attente du retour du firmware à "IDLE". |
+| `SUCCESS` | Opération terminée. `current_tool` mis à jour en `target_tool`. Panneau réactivé. |
+| `FAILED` | Échec de l'opération (alarme, délai d'attente dépassé ou erreur d'outil identique). Panneau réactivé pour une nouvelle tentative. |
+| `CANCELLED` | Abandonné par l'utilisateur. Réinitialisation logicielle émise, puis récupération (voir *Alarme et récupération d'erreur*) : `M61Q<previous_tool>` uniquement une fois en état Idle et uniquement si le numéro d'outil a changé. |
 
 ---
 
-## Component Composition
+## Composition des composants
 
 ```mermaid
 graph TD
@@ -321,32 +321,32 @@ sequenceDiagram
     CT->>CT: getResult() mappé vers\nSUCCESS / FAILED / SUCCESS(cancelled)
 ```
 
-When the user taps "Ignore" in the probe prompt, the operation stays `SUCCESS` (M61Q already succeeded) without navigating away.
+Lorsque l'utilisateur appuie sur « Ignorer » dans l'invite de sonde, l'opération reste `SUCCESS` (M61Q a déjà réussi) sans quitter l'écran.
 
 ---
 
-## Timeout Handling
+## Gestion des délais d'attente
 
-A 60-second LVGL timer (`TOOL_CHANGE_TIMEOUT_MS = 60 000 ms`) is created when:
+Un minuteur LVGL de 60 secondes (`TOOL_CHANGE_TIMEOUT_MS = 60 000 ms`) est créé lorsque :
 - `T<n> M6` is sent (`MOVING_TO_CHANGE` state)
 - `$TPW` is sent (`PROBING` state)
-- Cycle start `~` is sent (`COMPLETING` state)
+- Le début de cycle `~` est envoyé (état `COMPLETING`)
 
-No timeout runs in `WAITING_USER`. A separate 3 s timer (`TOOL_CHANGE_MODE_READ_TIMEOUT_MS`) bounds `CHECKING_MODE`: on expiry the mode is unknown and the change goes on.
+Aucun délai d'attente n'est actif en `WAITING_USER`. Un minuteur distinct de 3 s (`TOOL_CHANGE_MODE_READ_TIMEOUT_MS`) borne `CHECKING_MODE` : à l'expiration, le mode est inconnu et le changement se poursuit.
 
-On expiry of the 60 s timer: `abortToolChange(FAILED, "Timeout", reset)` — soft reset `0x18`, `FAILED` shown at once, then the recovery below.
+À l'expiration du minuteur de 60 s : `abortToolChange(FAILED, "Timeout", reset)` — réinitialisation logicielle `0x18`, `FAILED` affiché immédiatement, puis la récupération décrite ci-dessous.
 
-The timeout timer is cancelled when:
-- Firmware reaches the "TOOL" state (`MOVING_TO_CHANGE` → `WAITING_USER` — user-driven from here).
-- Firmware returns to `IDLE` (`COMPLETING` → `SUCCESS`).
+Le minuteur de délai est annulé quand :
+- Le firmware atteint l'état "TOOL" (`MOVING_TO_CHANGE` → `WAITING_USER` — piloté par l'utilisateur à partir de là).
+- Le firmware revient à `IDLE` (`COMPLETING` → `SUCCESS`).
 - `$TPW` probe completes (`PROBING` → `WAITING_USER`).
-- User cancels, or an ALARM arrives (`abortToolChange()`).
+- L'utilisateur annule, ou une ALARM arrive (`abortToolChange()`).
 
 ---
 
-## Alarm and Error Recovery
+## Alarme et récupération des erreurs
 
-Cancel, timeout and alarm share one recovery rule (consensus §2): `abortToolChange()` sends the soft reset (not after an alarm: the machine is already stopped) and sets `recovery_pending`. While the machine is in ALARM the screen shows *Alarm: unlock required ($X)* and sends **no** `M61Q` (G-code locked → error 9). Once Idle, `startRecoveryRead()` sends `$G` and `recovery_timer_cb` reads the parser state 1 s later (`TOOL_CHANGE_RECOVERY_READ_MS`; values notify on change only): `M61Q<previous_tool>` is sent only if the firmware tool number differs. A change not started on this screen (`previous_tool_valid` false: resumed from the Tool state) gets no revert. A recovery interrupted by leaving the screen resumes when it is opened again with the machine Idle.
+L'annulation, le délai d'attente et l'alarme partagent une même règle de récupération (consensus §2) : `abortToolChange()` envoie la réinitialisation logicielle (pas après une alarme : la machine est déjà arrêtée) et définit `recovery_pending`. Tant que la machine est en ALARM, l'écran affiche *Alarme : déverrouillage requis ($X)* et n'envoie **pas** `M61Q` (G-code verrouillé → erreur 9). Une fois en Idle, `startRecoveryRead()` envoie `$G` et `recovery_timer_cb` lit l'état du parseur 1 s plus tard (`TOOL_CHANGE_RECOVERY_READ_MS` ; les valeurs ne notifient qu'en cas de changement) : `M61Q<previous_tool>` n'est envoyé que si le numéro d'outil du firmware est différent. Un changement non démarré depuis cet écran (`previous_tool_valid` faux : repris depuis l'état Tool) ne fait l'objet d'aucune annulation. Une récupération interrompue par la sortie de l'écran reprend à sa réouverture lorsque la machine est en Idle.
 
 ```mermaid
 flowchart TD

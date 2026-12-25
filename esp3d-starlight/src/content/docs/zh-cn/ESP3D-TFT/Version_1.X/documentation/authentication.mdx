@@ -1,0 +1,545 @@
+---
+title: "身份验证"
+description: "ESP3D-TFT 中的身份验证是什么？"
+weight: 2
+---
+
+## 定义
+身份验证是保护 ESP3D-TFT Web 界面和 ESP3D-TFT 命令免受未授权访问的额外安全层。它基于用户名和密码。身份验证是可选的，可以在 ESP3D-TFT 配置中启用/禁用。身份验证有 3 个登录级别：
+- guest（访客），不需要身份验证
+- user（用户），对 ESP3D-TFT 功能有有限的访问权限
+- admin（管理员），对 ESP3D-TFT 功能有完全访问权限
+
+目前登录级别无法自定义，因此仅限于 `user` 和 `admin` 级别。`guest` 级别始终可用，无法禁用。
+
+## 配置
+
+在 configuration.h 中只需取消注释下面这一行即可启用身份验证：
+```c++
+#define AUTHENTICATION_FEATURE
+```
+`admin` 的默认密码认证为 `admin`，'user' 的默认密码认证为 `user`。你可以使用 WebInterface 或 [ESP550] 与 [ESP555] 命令来修改它们。
+
+## 用法
+
+### Web 界面
+
+启用用户认证后，Web 界面会要求输入用户名和密码。如果认证成功，用户将被重定向到 Web 界面。如果认证失败，用户将被重定向到登录页面。
+
+Web 界面也支持内联认证。这意味着你可以在 URL 中传入用户名和密码。如果你想使用某些命令行工具（如 curl 或 wget）访问 Web 界面，这会很有用。URL 格式如下：
+
+```html
+http://user:password@<ip_address>
+```
+
+在 Web 界面上，已认证的会话会一直保持打开状态，直到浏览器关闭为止。因此，如果您关闭浏览器再重新打开，系统会再次要求认证。该会话也可以设置超时时间。默认超时时间为 3 分钟无操作。此超时时间可以在 ESP3D-TFT 配置 Web 界面中修改，也可以使用 `[ESP510]` 命令修改。
+
+### ESPXXX 命令
+
+启用用户认证后，ESPXXX 命令会要求输入密码。如果认证成功，命令将被执行；如果认证失败，命令将被拒绝。
+
+ESPXXX 命令的会话是粘性会话。这意味着一旦完成认证，该会话将保持已认证状态，直到 ESP3D-TFT 重启或会话关闭（例如：Telnet / WebSocket）。
+## 限制
+
+当前的认证系统缺少许多功能，例如：
+- 用户管理
+- https 支持
+- 密码加密
+- 密码恢复   
+- 密码按时间过期
+- 失败次数过多时锁定密码
+
+因此，您不应把认证视为万无一失的安全措施。它只是额外的一层安全保护。
+
+由于 ESPXXX 命令仅依赖密码，请不要为用户和管理员使用相同的密码。否则，您将无法以用户级别使用 ESPXXX 命令，认证后所有操作都会被视为管理员操作。
+
+密码永远不会以明文显示，但它们以明文形式存储在 ESP3D-TFT 配置中。因此，如果您想更改密码，必须使用 WebInterface 或 ESPXXX 命令。
+在 Web 界面中，密码会显示为 `*******`，因此任何修改都必须完整填写，不能只填写一部分。
+
+所有密码和敏感信息都以纯文本形式发送。因此，如果您想在公共网络或本地网络之外使用 ESP3D-TFT（不推荐），您必须使用 VPN。
+
+## 适用范围
+
+以下是每个认证级别的权限范围：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>未认证</th>
+      <th>访客</th>
+      <th>用户</th>
+      <th>管理员</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Web 界面</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>Telnet</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>WebSocket</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>WebDav</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>Bluetooth</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td>上传</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>更新</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>[[ESP0]](../commands/#commands)</td>
+      <td>是</td>
+      <td>是</td>
+      <td>是</td>
+      <td>是</td>
+    </tr>
+    <tr>
+      <td>[[ESP100]](../commands/esp100/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP101]](../commands/esp101/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP102]](../commands/esp102/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP103]](../commands/esp103/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP104]](../commands/esp104/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP105]](../commands/esp105/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP106]](../commands/esp106/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP107]](../commands/esp107/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP108]](../commands/esp108/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP110]](../commands/esp110/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP111]](../commands/esp111/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP112]](../commands/esp112/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP114]](../commands/esp114/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP115]](../commands/esp1115/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP120]](../commands/esp120/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP121]](../commands/esp121/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP130]](../commands/esp130/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP131]](../commands/esp131/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP140]](../commands/esp140/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP160]](../commands/esp150/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP170]](../commands/esp170/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP171]](../commands/esp171/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP200]](../commands/esp200/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP202]](../commands/esp202/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP214]](../commands/esp214/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP216]](../commands/esp216/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP400]](../commands/esp400/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP401]](../commands/esp401/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP402]](../commands/esp402/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP410]](../commands/esp410/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP420]](../commands/esp420/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP444]](../commands/esp444/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set（仅 RESTART）</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP450]](../commands/esp450/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP460]](../commands/esp460/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP500]](../commands/esp500/)</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP510]](../commands/esp510/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP550]](../commands/esp550/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP555]](../commands/esp555/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP600]](../commands/esp600/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP610]](../commands/esp610/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP700]](../commands/esp700/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP701]](../commands/esp701/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP702]](../commands/esp701/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP710]](../commands/esp710/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP720]](../commands/esp720/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP730]](../commands/esp730/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP740]](../commands/esp740/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP750]](../commands/esp750/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP780]](../commands/esp780/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP790]](../commands/esp790/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP800]](../commands/esp800/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP900]](../commands/esp900/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP901]](../commands/esp901/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP902]](../commands/esp902/)</td>
+      <td>否</td>
+      <td>否</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP950]](../commands/esp950/)</td>
+      <td>否</td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td>Get/Set</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## API 说明
+
+### 全局
+每个已认证的会话都有一个唯一的会话 ID，该 ID 连同附加信息一起存储在 ESP3D-TFT 上：
+- 会话 ID（25 个字符）
+- 会话级别（Guest / Admin / User）
+- client_id（serial / http / telnet / WebSocket）
+- 会话最后活动时间（时间戳）
+- 客户端 IP（http）
+- 客户端套接字 ID（telnet / WebSocket）
+
+### Http
+启用认证后，http 服务器会检查该会话是否已通过认证。如果未通过，它会要求认证。如果会话已通过认证，它会检查该会话是否仍然有效。如果无效，它会再次要求认证。如果会话仍然有效，它就会处理该请求。
+会话 ID 存储在 cookie `ESP3D_SESSIONID` 中。

@@ -1,0 +1,300 @@
+---
+title: "移植"
+description: "如何为 ESP3D-X 添加新的开发板或新的构建变体"
+---
+
+:::note
+本页是 ESP3D-X 仓库中 [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) 的副本。路径均相对于仓库根目录。要构建并刷写结果，请参阅 [安装](/esp3d-x/version_2x/installation/#build-from-source)。
+:::
+
+本文档说明如何添加新的开发板，以及如何为现有开发板添加构建变体。
+
+## 构建系统概述
+
+- `tools/build_scripts/build_mgr.py` 是中央启动器（不带参数运行时为交互模式，参见 `docs/guides/tools.md`）。
+- 它通过读取每个开发板的 `build_scripts/variants.py` 中的 `VARIANTS` 和 `FACTORY_VARIANTS` 来发现变体。只有当某个开发板的 `build_scripts/` 文件夹中同时存在 `variants.py` 和 `build_one.py` 时，该开发板才会被列入。
+- 每个开发板提供三个固定脚本：`variants.py`（变体定义）、`common.py`（共享辅助函数）和 `build_one.py`（通用入口）。
+- 无需为每个变体编写包装脚本。添加一个变体只需在 `variants.py` 中添加一个条目。
+- `tools/build_scripts/validate_build_scripts.py` 用于校验 `CMakeLists.txt` 与开发板变体之间的选项一致性。
+
+## 添加新的开发板
+
+0. 在根目录的 `CMakeLists.txt` 中声明该开发板。
+   - 在 *Select one targeted hardware* 块中添加 `OPTION(<BOARD_OPTION> "<short description>" OFF)`。
+   - 将 `<BOARD_OPTION>` 添加到 `PLATFORMS_LIST`（`cmake/sanity_check.cmake` 要求该列表中只能选中一个平台）。
+   - `cmake/targets.cmake` 会包含所有 `boards/*/board_config.cmake`，因此无需其他注册操作。
+
+1. 创建 `boards/<board>/board_config.cmake`。
+   - 将其全部内容包裹在 `if (<BOARD_OPTION>)` … `endif()` 中。
+   - 为该开发板设置 `TFT_TARGET`。
+   - 定义该开发板上始终具备的硬件能力。
+   - 对开发板能力使用 `set(<OPTION> "ON" CACHE BOOL "..." FORCE)`。
+   - 添加开发板专用组件、SDKCONFIG 默认值或其他目标专用设置。
+
+2. 创建开发板专用的 `build_scripts/` 目录。
+   - `boards/<board>/build_scripts/`
+
+3. 为该开发板创建 `variants.py` 文件。
+   - 如果该开发板使用共享的根选项表，则定义 `ROOT_CMAKE_OPTIONS`。
+   - 采用 `DEFAULT_OFF_CMAKE_ARGS` 策略，使每个变体只启用它需要的选项。
+   - 保持变体定义简短易读。
+
+4. 创建 `build_one.py` —— 所有变体共用的单一通用入口。
+   - 它从 `sys.argv[1]` 读取变体名称，并在 `VARIANTS` 和 `FACTORY_VARIANTS` 中查找。
+   - 参照现有开发板的 `build_one.py` 复制该模式。
+   - 无需为每个变体单独创建脚本文件。
+
+5. 如果该开发板有出厂项目，则按需添加 `Factory/` 构建配置。
+
+6. 可选 —— 如果该开发板需要自己的开机 logo、图标、字体或主题颜色，
+   请创建 `boards/<board>/resources/`，其布局与 `resources/` 保持一致。
+   覆盖文件会自动限定在该开发板的分辨率和目标固件范围内。
+   参见 `docs/ui_resources/development.md` 中的 *Board-level overrides*。
+   如果共享资源已经满足需求，请跳过此步骤（不要创建空文件夹）。
+
+7. 验证新的开发板。
+   - 运行 `python tools/build_scripts/validate_build_scripts.py`
+   - 运行 `python tools/build_scripts/build_mgr.py --list`
+   - 至少构建一个变体，以确认开发板集成无误（`python tools/build_scripts/build_mgr.py --build_board <board>`）。
+
+## 为现有开发板添加新的变体
+
+1. 编辑 `boards/<board>/build_scripts/variants.py`。
+   - 在 `VARIANTS` 下添加一个新条目。
+   - 使用 `make_variant_args(...)`，使变体只指定需要开启的标志。
+   - 不要在每个变体中重复所有默认为 `OFF` 的标志。
+
+2. 如果引入新的根级 CMake 选项：
+   - 将该选项添加到 `CMakeLists.txt`。
+   - 在该开发板的 `variants.py` 文件中将该选项添加到 `ROOT_CMAKE_OPTIONS`。
+   - 如果该选项需要写入文档，请更新 `README.md`。
+
+3. 验证更改。
+   - `python tools/build_scripts/validate_build_scripts.py`
+   - `python tools/build_scripts/build_mgr.py --list`
+   - `python tools/build_scripts/build_mgr.py --build_variant <board>/<new_variant>`（当变体名称在多个开发板上都存在时，必须使用 `<board>/` 前缀）
+
+## 新开发板与新功能选项
+
+- 开发板能力应放在 `boards/<board>/board_config.cmake` 中。
+- 功能选项应放在 `CMakeLists.txt` 中，并由变体定义管理。
+
+## 快速验证
+
+- `python tools/build_scripts/validate_build_scripts.py` 会检查以下两项：
+  - `ROOT_CMAKE_OPTIONS` 表与 `CMakeLists.txt` 一致
+  - 构建脚本只使用受支持的选项。
+
+- `python tools/build_scripts/build_mgr.py --list` 会显示所有可用的构建目标。
+
+---
+
+## 硬件能力
+
+> 另见：[features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) 中的能力 × SKU 对照矩阵，以及
+> [pibot-cnc-pendant-hardware-documentation.md](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+> 中的 PiBot V1 参考开发板引脚定义与原理图。
+
+### 开发板能力与功能选项
+
+| 类型 | 声明位置 | 机制 |
+|------|---------------|-----------|
+| **硬件能力** | `boards/<board>/board_config.cmake` | `set(FLAG "ON" CACHE BOOL "..." FORCE)` —— 用户无法覆盖 |
+| **软件功能选项** | `CMakeLists.txt` `OPTION(...)` | 用户可按构建变体选择 |
+
+能力反映开发板上**物理上存在什么**（蜂鸣器要么焊上了，要么没有）。功能选项反映用户**希望在某次构建中启用什么**（例如 WiFi 与 BT 之间的选择）。
+
+### 硬件的五文件模式
+
+每个硬件外设都遵循相同的五文件约定：
+
+| 文件 | 作用 |
+|------|------|
+| `boards/<board>/board_config.cmake` | 使用 `FORCE` 声明能力标志 |
+| `boards/<board>/components/bsp/board_config.h` | 引脚 / 总线 / 参数的 `#define` |
+| `boards/<board>/components/bsp/<hw>_def.h` | 由上述 define 初始化的静态配置结构体 |
+| `boards/<board>/components/bsp/board_init.c` | 在 `#if ESP3D_<HW>_FEATURE` 保护下调用 `<hw>_configure(&cfg)` |
+| `boards/<board>/components/bsp/CMakeLists.txt` | 当该标志被设置时，将驱动组件添加到 `REQUIRES` |
+
+`cmake/features.cmake` 会将 CMake 标志转换为编译期的 `ESP3D_<HW>_FEATURE=1` 定义。
+
+---
+
+### 硬件目录
+
+下表列出了当前固件支持的所有硬件能力。
+
+| 外设 | CMake 标志 | 驱动路径 | 需要 `_def.h` | 备注 |
+|------------|-----------|-------------|-------------------|-------|
+| TFT 显示屏 | `TFT_UI_SERVICE` | BSP 显示驱动 | — | 始终与触摸配对使用 |
+| 触摸控制器 | `TFT_TOUCH_SERVICE` | BSP 触摸驱动 | — | 共用 I2C 总线 |
+| 背光 PWM | `TFT_BRIGHTNESS_CONTROL` | BSP 背光驱动 | — | 在 `TFT_UI_SERVICE` 块内设置 |
+| SD 卡 | `SD_CARD_SERVICE` | BSP SD 驱动 | — | SPI 或 SDIO（`SD_INTERFACE_TYPE`） |
+| 蜂鸣器 | `BUZZER_SERVICE` | `hardware/common/drivers/buzzer/` | `buzzer_def.h` | 通过 LEDC 输出 PWM |
+| 按键 | `HARDWARE_BUTTONS` | BSP 按键驱动 | — | 在 `board_config.h` 中消抖 |
+| 旋转编码器 | `HARDWARE_ENCODER` | BSP 编码器驱动 | — | PCNT 外设 |
+| 档位开关 | `HARDWARE_SWITCH` | BSP 开关驱动 | — | 多档位 GPIO |
+| 电位器 | `HARDWARE_POTENTIOMETER` | BSP 模拟量驱动 | — | ADC 单次采样 |
+| DHT11 / DHT22 | `SENSOR_SERVICE` + `SENSOR_DHT` | `hardware/common/drivers/sensor_dht/` | `sensor_dht_def.h` | 1-wire 位操作；需要外部 4.7 kΩ 上拉电阻 |
+| BMP280 / BME280 | `SENSOR_SERVICE` + `SENSOR_BMP280` | `hardware/common/drivers/sensor_bmp280/` | `sensor_bmp280_def.h` | I2C；可与触摸共用总线 |
+| 模拟传感器 | `SENSOR_SERVICE` + `SENSOR_ANALOG` | `hardware/common/drivers/sensor_analog/` | `sensor_analog_def.h` | ADC 单次采样；转换函数位于 `customizations/sensor_analog/` |
+| 摄像头 | *（尚未移植）* | ESP-IDF 摄像头驱动 | — | 需要 PSRAM；PiBot V1 上没有 |
+
+每次构建只能启用**一种传感器类型**（`cmake/sanity_check.cmake` 会强制执行此限制）。
+
+---
+
+### 为新开发板添加传感器
+
+三个传感器驱动（`sensor_dht`、`sensor_bmp280`、`sensor_analog`）位于
+`hardware/common/drivers/`，与具体开发板无关。要将其中一个接入新的开发板：
+
+#### 步骤 1 —— 在 `board_config.cmake` 中声明能力
+
+```cmake
+# Exactly one of the three lines below:
+set(SENSOR_SERVICE "ON" CACHE BOOL "Sensor available on this board" FORCE)
+set(SENSOR_DHT     "ON" CACHE BOOL "DHT11/DHT22 sensor"            FORCE)
+# set(SENSOR_BMP280  "ON" ...)
+# set(SENSOR_ANALOG  "ON" ...)
+```
+
+#### 步骤 2 —— 在 `board_config.h` 中添加引脚/总线定义
+
+**DHT11 / DHT22**
+```c
+#define SENSOR_DHT_DATA_PIN   GPIO_NUM_4    // any free GPIO; needs 4.7 kΩ pull-up to 3.3 V
+#define SENSOR_DHT_TYPE       SENSOR_DHT22  // SENSOR_DHT11 or SENSOR_DHT22
+```
+
+**BMP280 / BME280**
+```c
+#define SENSOR_BMP280_I2C_PORT  I2C_NUM_1  // can share touch bus if speed matches
+#define SENSOR_BMP280_I2C_ADDR  0x76       // 0x76 (SDO=GND) or 0x77 (SDO=VCC)
+```
+
+**模拟传感器**
+```c
+#define SENSOR_ANALOG_ADC_UNIT      ADC_UNIT_1
+#define SENSOR_ANALOG_ADC_CHANNEL   ADC_CHANNEL_6   // GPIO34
+#define SENSOR_ANALOG_ADC_ATTEN     ADC_ATTEN_DB_12 // 0–3.9 V
+#define SENSOR_ANALOG_ADC_BITWIDTH  ADC_BITWIDTH_12
+```
+
+#### 步骤 3 —— 在 BSP 中创建 `<sensor>_def.h`
+
+**`sensor_dht_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_dht_config.h"
+
+sensor_dht_config_t sensor_dht_cfg = {
+    .type     = SENSOR_DHT_TYPE,
+    .data_pin = SENSOR_DHT_DATA_PIN,
+};
+```
+
+**`sensor_bmp280_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_bmp280_config.h"
+
+sensor_bmp280_config_t sensor_bmp280_cfg = {
+    .i2c_port       = SENSOR_BMP280_I2C_PORT,
+    .i2c_addr       = SENSOR_BMP280_I2C_ADDR,
+    .os_temperature = SENSOR_BMP280_OS_1X,
+    .os_pressure    = SENSOR_BMP280_OS_1X,
+    .os_humidity    = SENSOR_BMP280_OS_1X,
+    .mode           = SENSOR_BMP280_MODE_FORCED,
+    .standby        = SENSOR_BMP280_STANDBY_1000MS,
+    .filter         = SENSOR_BMP280_FILTER_OFF,
+};
+```
+
+**`sensor_analog_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_analog_config.h"
+#include "sensor_analog/customizations.h"  // provides SENSOR_ANALOG_CONVERTER_FN and SENSOR_ANALOG_UNIT_STR
+
+sensor_analog_config_t sensor_analog_cfg = {
+    .adc_unit     = SENSOR_ANALOG_ADC_UNIT,
+    .adc_channel  = SENSOR_ANALOG_ADC_CHANNEL,
+    .adc_atten    = SENSOR_ANALOG_ADC_ATTEN,
+    .adc_bitwidth = SENSOR_ANALOG_ADC_BITWIDTH,
+    .converter    = SENSOR_ANALOG_CONVERTER_FN,
+    .unit         = SENSOR_ANALOG_UNIT_STR,
+};
+```
+
+对于模拟传感器，还需创建 `customizations/sensor_analog/customizations.h`，
+其中包含你所用探头的单位字符串和转换函数：
+
+```c
+#pragma once
+#define SENSOR_ANALOG_UNIT_STR  "V"
+
+// converter must be a real function (not a macro) — it is assigned to a function pointer
+static inline float sensor_analog_converter(int raw_value) {
+    return (float)raw_value * 3.9f / 4095.0f;
+}
+#define SENSOR_ANALOG_CONVERTER_FN  sensor_analog_converter
+```
+
+#### 步骤 4 —— 在 `board_init.c` 中接入
+
+```c
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+#include "sensor_dht_def.h"
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+#include "sensor_bmp280_def.h"
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+#include "sensor_analog_def.h"
+#endif
+
+// inside bsp_init():
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+    sensor_dht_configure(&sensor_dht_cfg);
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+    sensor_bmp280_configure(&sensor_bmp280_cfg);
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+    sensor_analog_configure(&sensor_analog_cfg);
+#endif
+```
+
+#### 步骤 5 —— 将驱动添加到 `CMakeLists.txt` 的 REQUIRES
+
+```cmake
+set(REQUIRES_LIST ...)  # existing list
+
+if(SENSOR_SERVICE)
+    if(SENSOR_DHT)
+        list(APPEND REQUIRES_LIST sensor_dht)
+    elseif(SENSOR_BMP280)
+        list(APPEND REQUIRES_LIST sensor_bmp280)
+    elseif(SENSOR_ANALOG)
+        list(APPEND REQUIRES_LIST sensor_analog)
+    endif()
+endif()
+
+idf_component_register(... REQUIRES ${REQUIRES_LIST})
+```
+
+---
+
+### 运行时说明
+
+- **轮询** —— `esp3d_sensor.handle()` 由网络任务调用（Core 0，约每 10 ms 一次）。  
+  只有当配置的间隔到期时，才会真正执行传感器读取（NVS 键 `sens_interval`，默认 30 000 ms）。
+- **DHT 时序** —— DHT 驱动在读取期间会占用 FreeRTOS 临界区约 4–5 ms。  
+  在 Core 0 上运行可避免影响 Core 1 上的 LVGL 任务。
+- **间隔** —— 可在运行时通过 `[ESP210] interval=<ms>` 或 `[ESP401] P=<idx> T=I V=<ms>` 进行配置。
+- **互斥性** —— 每次构建只能使用一种传感器类型；如果 `SENSOR_DHT`、`SENSOR_BMP280`、`SENSOR_ANALOG`
+  中设置了多个，`cmake/sanity_check.cmake` 会抛出致命错误。

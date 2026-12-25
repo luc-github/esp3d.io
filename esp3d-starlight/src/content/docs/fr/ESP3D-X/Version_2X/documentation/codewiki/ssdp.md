@@ -58,20 +58,20 @@ graph TD
 
 ---
 
-## Component Layers
+## Couches du composant
 
-| Layer | File(s) | Language | Role |
+| Couche | Fichier(s) | Langage | Rôle |
 |---|---|---|---|
-| Application wrapper | `main/modules/ssdp/esp3d_ssdp.h` / `.cpp` | C++ | Lifecycle management, config assembly |
-| Protocol library | `components/SSDP_IDF/ssdp.c` / `include/ssdp.h` | C | UDP multicast, NOTIFY, M-SEARCH response |
-| Customization | `customizations/ssdp/customizations.h` | C (macros) | Board/product identity overrides |
-| Network orchestration | `main/modules/network/esp3d_network_services.cpp` | C++ | Deferred startup and shutdown sequencing |
+| Enveloppe applicative | `main/modules/ssdp/esp3d_ssdp.h` / `.cpp` | C++ | Gestion du cycle de vie, assemblage de la configuration |
+| Bibliothèque de protocole | `components/SSDP_IDF/ssdp.c` / `include/ssdp.h` | C | Multicast UDP, NOTIFY, réponse M-SEARCH |
+| Personnalisation | `customizations/ssdp/customizations.h` | C (macros) | Remplacement de l'identité carte/produit |
+| Orchestration réseau | `main/modules/network/esp3d_network_services.cpp` | C++ | Séquençage différé du démarrage et de l'arrêt |
 
 ---
 
-## Startup Flow
+## Séquence de démarrage
 
-SSDP is always started in a **deferred** manner to avoid RAM-allocation contention with other services that initialize earlier (HTTP, auth, mDNS).
+SSDP est toujours démarré de manière **différée** afin d'éviter les conflits d'allocation de RAM avec les autres services initialisés plus tôt (HTTP, authentification, mDNS).
 
 ```mermaid
 sequenceDiagram
@@ -270,9 +270,9 @@ sequenceDiagram
 
 ---
 
-## Integration With Network Services
+## Intégration avec les services réseau
 
-`esp3d_ssdp_service` is owned and driven by `ESP3DNetworkServices`. The relevant control flow in `esp3d_network_services.cpp`:
+`esp3d_ssdp_service` est possédé et piloté par `ESP3DNetworkServices`. Le flux de contrôle concerné dans `esp3d_network_services.cpp` :
 
 ```
 ESP3DNetworkServices::begin()

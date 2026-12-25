@@ -1,0 +1,217 @@
+---
+title: "更新支持"
+description: "更新功能说明"
+weight: 5
+---
+
+您可以使用维护页面、Web 界面以及 SD 卡和 OTA 流程，用 ESP3DLib 更新 Marlin。
+
+### 维护页面
+您可以更新/管理闪存文件系统的内容并更新固件。
+
+如果闪存文件系统中不存在 index.html / index.html.gz，该页面会自动可用。
+另一种访问方式是在浏览器的 IP 地址后添加参数 `?forcefallback=yes`。  
+![image](../../../../../ESP3DLib/Version_3.X/documentation/update/embedded.png)
+
+### Web 界面
+
+您需要启用 webupdate 功能。
+
+您可以更新/管理闪存文件系统的内容并更新固件。  
+![image](../../../../../ESP3DLib/Version_3.X/documentation/update/webui-update.png)
+
+### SD 卡  
+您需要在 `configuration.h` 中启用 sd card 和 sd update 功能。
+
+#### 设置
+您可以在开发板启动时，使用 SD 卡根目录下名为 `esp3dcnf.ini` 的 ini 文件更新所有 ESP3DLib 设置。
+
+```ini
+[network]
+#hostname string of 32 chars max
+hostname = myesp
+
+#radio mode bt, wifi-sta, wifi-ap, eth-sta, off
+radio_mode = wifi-sta 
+
+#station fallback mode bt, wifi-ap, off
+sta_fallback  = wifi-ap
+
+#active when boot device or not  yes / no
+radio_enabled = yes
+
+#sta ssid string of 32 chars max 
+sta_ssid = myssid
+
+#sta password string of 64 chars max, minimum  0 or 8 chars 
+sta_password = *******
+
+#sta ip mode dhcp / static
+sta_ip_mode = dhcp
+
+#sta static ip
+sta_ip = 192.168.0.2
+
+#sta static gateway
+sta_gw = 192.168.0.1
+
+#sta static mask
+sta_msk = 255.255.255.0
+
+#sta static dns
+sta_dns = 192.168.0.1
+
+#ap ssid string of 32 chars max 
+ap_ssid = myssid
+
+#ap password string of 64 chars max, minimum  0 or 8 chars
+ap_password = 12345678
+
+#ap static ip
+ap_ip = 192.168.0.1
+
+#ap channel 1~14
+ap_channel = 11
+
+[services] 
+#active or not serial bridge yes / no
+serial_bridge_active = yes
+
+# serial bridge baudrate
+serial_bridge_baud = 115200
+
+#active or not http yes / no
+http_active = yes
+
+#http port
+http_port = 80
+
+#active or not telnet yes / no
+telnet_active = yes
+
+#telnet port
+telnet_port = 23
+
+#active or not websocket yes / no
+websocket_active = yes
+
+#websocket port
+websocket_port = 8282
+
+#active or not webdav yes / no
+webdav_active = yes
+
+#websocket port
+webdav_port = 8282
+
+#active or not ftp yes / no
+ftp_active = yes
+
+#ftp control port
+ftp_control_port = 21
+
+#ftp active port
+ftp_active_port = 20
+
+#ftp passive port
+ftp_passive_port = 55600
+
+#auto notification
+autonotification = yes
+
+#notification type none / pushover / whatsapp / email / telegram /ifttt
+notif_type = none 
+
+#notification token 1 string of 64 chars max
+notif_token1 = 
+
+#notification token 2 string of 64 chars max
+notif_token2 = 
+
+#notification settings string of 127 chars max
+notif_token_settings= 
+
+#sd card speed factor 1 2 4 6 8 16 32
+sd_speed = 4
+
+#check update from sd yes / no
+check_for_update = yes
+
+#enable buzzer yes / no
+active_buzzer = yes
+
+#active internet time yes / no
+active_internet_time = yes
+
+#time servers string of 127 chars max
+time_server1 = 1.pool.ntp.org
+time_server2 = 2.pool.ntp.org
+time_server3 = 3.pool.ntp.org
+
+#time zone -12~12
+time_zone = 2
+#is dst yes/no
+time_dst = no
+
+#authentication passwords string of 20 chars max
+admin_password = xxxxxxx
+user_password = xxxxxxx
+#session time out in min
+sesion_timeout = 3
+
+#sensor type if enabled none / dht11 / dht22 / analog / bmp280 / bme280
+sensor_type = none
+#sensor poiling interval in ms
+sensor_interval = 30000
+
+[system]
+#target firmware marlin / repetier / marlinkimbra / smoothieware / grbl
+targetfw=marlin
+
+#baud rate
+baud_rate = 115200
+
+#boot delay in ms
+boot_delay = 5000
+
+#boot verbose yes / no
+boot_verbose = no
+
+#outputs
+#printer screen yes / no
+active_remote_screen = yes
+#esp3d screen yes / no
+active_esp3d_screen = yes
+#esp3d serial yes / no
+active_serial = yes
+#serial bridge yes / no
+active_serial_bridge = yes
+#websocket yes / no
+active_websocket = yes
+#telnet yes / no
+active_telnet = yes
+#bluetooth yes / no
+active_bt = yes
+```
+
+更新完成后，文件中设置的所有密码都会被替换为 `********`。
+
+ 
+
+#### 固件
+您可以在开发板启动时，使用 SD 卡根目录下的固件二进制镜像文件 `esp3dfw.bin`，用 ESP3DLib 固件更新 Marlin。
+如果更新成功，该文件将被重命名为 `esp3dfw.ok`；如果 `esp3dfw.ok` 已存在，则会先使用某个索引对其进行重命名。
+如果更新失败，该文件将被重命名为 `esp3dfw.bad`，以避免每次启动时都尝试更新。
+
+#### 闪存文件系统
+您可以在开发板启动时，使用 SD 卡根目录下的文件系统二进制镜像文件 `esp3dfs.bin`，用 ESP3DLib 闪存文件系统更新 Marlin。
+如果更新成功，该文件将被重命名为 `esp3dfs.ok`；如果 `esp3dfs.ok` 已存在，则会先使用某个索引对其进行重命名。
+如果更新失败，该文件将被重命名为 `esp3dfs.bad`，以避免每次启动时都尝试更新。
+
+### OTA（Arduino IDE / PlatformIO）
+此功能需要在 `configuration.h` 中启用
+
+#### [Arduino IDE esp8266](https://arduino-esp8266.readthedocs.io/en/latest/ota_updates/readme.html#arduino-ide) 
+#### [Arduino IDE esp32](https://docs.arduino.cc/arduino-cloud/features/ota-getting-started)
+#### [PlatformIO esp8266](https://docs.platformio.org/en/latest/platforms/espressif8266.html#over-the-air-ota-update)
+#### [PlatformIO esp32](https://docs.platformio.org/en/latest/platforms/espressif32.html#over-the-air-ota-update)

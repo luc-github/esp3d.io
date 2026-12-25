@@ -39,7 +39,7 @@ flowchart TD
     TOOLS -.->|"déploiement via esptool\n(développement / production)"| FA
 ```
 
-### Partition Layout Context
+### Contexte de la disposition des partitions
 
 ```mermaid
 block-beta
@@ -84,17 +84,17 @@ graph LR
     MAIN --> STOR
 ```
 
-| Sub-module | Source Files | Documentation |
+| Sous-module | Fichiers source | Documentation |
 |---|---|---|
-| **Main Application** | `main.c`, `factory_log.h` | [pibot_pendant_v1_0_factory_app_main.md](pibot_pendant_v1_0_factory_app_main.md) |
+| **Application principale** | `main.c`, `factory_log.h` | [pibot_pendant_v1_0_factory_app_main.md](pibot_pendant_v1_0_factory_app_main.md) |
 | **Display** | `gfx.c`, `ili9341.c` | [pibot_pendant_v1_0_factory_app_display.md](pibot_pendant_v1_0_factory_app_display.md) |
-| **Input Drivers** | `buttons.c`, `encoder.c`, `touch.c/h` | [pibot_pendant_v1_0_factory_app_input.md](pibot_pendant_v1_0_factory_app_input.md) |
+| **Pilots d'entrée** | `buttons.c`, `encoder.c`, `touch.c/h` | [pibot_pendant_v1_0_factory_app_input.md](pibot_pendant_v1_0_factory_app_input.md) |
 | **Storage** | `sdcard.c` | [pibot_pendant_v1_0_factory_app_storage.md](pibot_pendant_v1_0_factory_app_storage.md) |
-| **Python Tools** | `flash_all.py`, `flash_factory.py`, `generate_font.py`, `snap2png.py` | [pibot_pendant_v1_0_factory_app_tools.md](pibot_pendant_v1_0_factory_app_tools.md) |
+| **Outils Python** | `flash_all.py`, `flash_factory.py`, `generate_font.py`, `snap2png.py` | [pibot_pendant_v1_0_factory_app_tools.md](pibot_pendant_v1_0_factory_app_tools.md) |
 
 ---
 
-## Application Startup Flow
+## Séquence de démarrage de l'application
 
 ```mermaid
 sequenceDiagram
@@ -153,57 +153,57 @@ flowchart LR
     TOUCH["Appui tactile sur la barre de boutons virtuelle"] --> HitTest["touch_hint_hit_test(x,y)"] --> Dispatch["dispatch_button(vbtn)"]
 ```
 
-### SD File Lifecycle
+### Cycle de vie des fichiers SD
 
-| SD file | Purpose | On success | On failure |
+| Fichier SD | Objectif | En cas de succès | En cas d'échec |
 |---|---|---|---|
-| `esp3dfw.bin` | Firmware binary | Renamed → `esp3dfw.ok` | Renamed → `esp3dfw.bad` |
-| `ui_resources.bin` | UI resource pack | Renamed → `ui_resources.ok` | Renamed → `ui_resources.bad` |
+| `esp3dfw.bin` | Binaire du firmware | Renommé → `esp3dfw.ok` | Renommé → `esp3dfw.bad` |
+| `ui_resources.bin` | Pack de ressources de l'interface | Renommé → `ui_resources.ok` | Renommé → `ui_resources.bad` |
 
-The rename approach provides a clear audit trail: after a successful flash the original file is preserved with a `.ok` extension, so re-inserting the same SD card does not accidentally trigger another flash.
-
----
-
-## Key Design Decisions
-
-### No LVGL / No esp3d Framework
-The factory app uses a self-contained software GFX layer (`gfx.c`) that writes pixel rows directly to the ILI9341 over SPI polling. This keeps the factory partition small and avoids any dependency on heap-heavy LVGL task infrastructure.
-
-### Otadata Backup/Restore Protocol
-The bootloader backs up `otadata` to a raw flash sector at `0xB000` (between the bootloader end and the partition table, outside all partition entries) and marks it with magic word `0xAA55AA55`. The factory app reads this backup on startup and restores `otadata` before doing anything else. Two invariants are maintained:
-- **Power-off safety:** a power cycle during recovery returns to the correct OTA partition because `otadata` is restored in the first lines of `app_main`
-- **Single-restore:** after restoring, the backup sector is immediately erased so a subsequent cold boot into the factory app does not double-restore
-
-> ⚠️ `OTADATA_BACKUP_OFFSET` (`0xB000`) must be **identical** in both `main.c` and `hooks.c`. When porting to a new board, recalculate this value for the new bootloader size and update both files together.
-
-### Flash Safety Flag
-`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` must be set in the factory `sdkconfig`. The factory app erases the `0xB000` backup sector — an address below the first partition entry — which ESP-IDF rejects by default. This is intentional: the factory app is a privileged recovery tool that manages flash directly.
-
-### Snapshot Capture (`ENABLE_SNAPSHOT`)
-When compiled with `ENABLE_SNAPSHOT`, pressing GPIO0 (the physical BOOT button) captures the current screen state to a `.raw` file on the SD card. The `gfx.c` layer writes all draw calls to both the display and the open capture file simultaneously (row-by-row as drawing happens), making it possible to capture screens mid-flash-operation. The companion Python tool `snap2png.py` converts `.raw` → `.png` for review. See [pibot_pendant_v1_0_factory_app_display.md](pibot_pendant_v1_0_factory_app_display.md) for file format details.
-
-### Firmware Flashing in 1 KB Chunks
-Reading and writing flash happens in 1024-byte static chunks (`uint8_t buf[1024]`). This bounds stack usage, avoids hitting SPI DMA single-transfer limits, and enables incremental progress display.
+L'approche par renommage fournit une piste d'audit claire : après un flash réussi, le fichier d'origine est conservé avec une extension `.ok`, afin que réinsérer la même carte SD ne déclenche pas par erreur un nouveau flash.
 
 ---
 
-## Hardware Pin Mapping Reference
+## Décisions de conception clés
 
-All pin assignments are defined in `hw_config.h` (board-specific, referenced by every driver). Key assignments for the PiBot Pendant v1.0:
+### Pas de LVGL / Pas de framework esp3d
+L'application d'usine utilise une couche GFX logicielle autonome (`gfx.c`) qui écrit les lignes de pixels directement dans l'ILI9341 en sondage SPI. Cela maintient la partition d'usine réduite et évite toute dépendance vis-à-vis de l'infrastructure de tâches de LVGL, très gourmande en mémoire tas.
 
-| Signal Group | Pins | Driver |
+### Protocole de sauvegarde/restauration d'Otadata
+Le bootloader sauvegarde `otadata` dans un secteur brut de la flash à l'adresse `0xB000` (entre la fin du bootloader et la table de partitions, en dehors de toutes les entrées de partition) et le marque avec le mot magique `0xAA55AA55`. L'application d'usine lit cette sauvegarde au démarrage et restaure `otadata` avant toute autre opération. Deux invariants sont maintenus :
+- **Sécurité en cas de coupure d'alimentation :** une coupure d'alimentation pendant la restauration ramène à la partition OTA correcte, car `otadata` est restaurée dans les premières lignes de `app_main`
+- **Restauration unique :** après la restauration, le secteur de sauvegarde est immédiatement effacé afin qu'un démarrage à froid ultérieur de l'application d'usine ne déclenche pas une double restauration
+
+> ⚠️ `OTADATA_BACKUP_OFFSET` (`0xB000`) doit être **identique** dans `main.c` et `hooks.c`. Lors du portage vers une nouvelle carte, recalculez cette valeur en fonction de la taille du nouveau bootloader et mettez à jour les deux fichiers ensemble.
+
+### Drapeau de sécurité de la flash
+`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` doit être défini dans le `sdkconfig` d'usine. L'application d'usine efface le secteur de sauvegarde `0xB000` — une adresse située sous la première entrée de partition — ce qu'ESP-IDF refuse par défaut. C'est intentionnel : l'application d'usine est un outil de restauration privilégié qui gère la flash directement.
+
+### Capture d'instantané (`ENABLE_SNAPSHOT`)
+Lorsqu'il est compilé avec `ENABLE_SNAPSHOT`, appuyer sur GPIO0 (le bouton BOOT physique) capture l'état actuel de l'écran dans un fichier `.raw` sur la carte SD. La couche `gfx.c` écrit tous les appels de dessin à la fois vers l'affichage et vers le fichier de capture ouvert (ligne par ligne au fur et à mesure du dessin), ce qui permet de capturer des écrans en cours d'opération de flash. L'outil Python compagnon `snap2png.py` convertit `.raw` → `.png` pour consultation. Voir [pibot_pendant_v1_0_factory_app_display.md](pibot_pendant_v1_0_factory_app_display.md) pour les détails du format de fichier.
+
+### Programmation du firmware par blocs de 1 KB
+La lecture et l'écriture de la flash se font par blocs statiques de 1024 octets (`uint8_t buf[1024]`). Cela limite l'utilisation de la pile, évite d'atteindre les limites de transfert unique du DMA SPI et permet un affichage progressif de l'avancement.
+
+---
+
+## Référence du mappage des broches matérielles
+
+Toutes les affectations de broches sont définies dans `hw_config.h` (spécifique à la carte, référencé par chaque pilote). Affectations principales pour le PiBot Pendant v1.0 :
+
+| Groupe de signaux | Broches | Pilote |
 |---|---|---|
 | TFT SPI (ILI9341) | `TFT_MOSI`, `TFT_CLK`, `TFT_CS`, `TFT_DC`, `TFT_LED` | `ili9341.c` |
 | SD card SPI | `SD_MOSI`, `SD_MISO`, `SD_CLK`, `SD_CS` | `sdcard.c` |
-| Rotary encoder | `ENCODER_A_PIN`, `ENCODER_B_PIN` | `encoder.c` (PCNT) |
-| Push buttons | `BUTTON_1_PIN`, `BUTTON_2_PIN`, `BUTTON_3_PIN` | `buttons.c` (active-low, pull-up) |
-| Touch I²C | `TOUCH_SDA_PIN`, `TOUCH_SCL_PIN` | `touch.c` (FT6336U, polling) |
-| Buzzer | `BUZZER_PIN` | `buzzer.c` (bit-bang square wave) |
-| Snapshot trigger | `GPIO_NUM_0` (BOOT button) | `main.c` (`ENABLE_SNAPSHOT` only) |
+| Encodeur rotatif | `ENCODER_A_PIN`, `ENCODER_B_PIN` | `encoder.c` (PCNT) |
+| Boutons-poussoirs | `BUTTON_1_PIN`, `BUTTON_2_PIN`, `BUTTON_3_PIN` | `buttons.c` (actif bas, pull-up) |
+| Toucher I²C | `TOUCH_SDA_PIN`, `TOUCH_SCL_PIN` | `touch.c` (FT6336U, interrogation) |
+| Buzzer | `BUZZER_PIN` | `buzzer.c` (onde carrée en bit-bang) |
+| Déclenchement d'instantané | `GPIO_NUM_0` (bouton BOOT) | `main.c` (`ENABLE_SNAPSHOT` uniquement) |
 
 ---
 
-## Component Dependency Graph
+## Graphe de dépendance des composants
 
 ```mermaid
 graph TD

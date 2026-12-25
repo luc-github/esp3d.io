@@ -3,6 +3,211 @@ title: "Sponsoring"
 description: "Les sponsors de l'écosystème ESP3D"
 ---
 
-import sponsoringHtml from '../../sponsoring/sponsoring.html?raw';
+import emailHtml from '../../sponsoring/contact-email.html?raw';
 
-<div set:html={sponsoringHtml} />
+<div class="sponsors-page">
+    {/* Combined Introduction and Why Support Sections */}
+    <section class="intro">
+        <h1>Soutenez le développement de l'écosystème ESP3D</h1>
+        <p class="lead">Votre soutien permet directement de créer de nouvelles fonctionnalités, d'améliorer la documentation et de renforcer la stabilité pour des milliers d'utilisateurs dans le monde.</p>
+
+        <div class="reasons-grid">
+            <div class="reason-item">
+                <h4>🚀 Stimulez l'innovation</h4>
+                <p>Votre soutien rend possibles de nouvelles fonctionnalités et des améliorations qui profitent à toute la communauté.</p>
+            </div>
+            <div class="reason-item">
+                <h4>🌟 Gagnez en visibilité</h4>
+                <p>Faites connaître votre marque auprès de milliers de makers et d'ingénieurs dans le monde.</p>
+            </div>
+            <div class="reason-item">
+                <h4>🤝 Rejoignez notre communauté</h4>
+                <p>Intégrez un réseau grandissant de personnes et d'entreprises qui construisent l'avenir d'ESP3D.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ecosystem">
+        <h2>Dépôts de l'écosystème ESP3D</h2>
+        <div class="repo-grid">
+            <a href="https://github.com/luc-github/ESP3D" target="_blank" class="repo-card">
+                <h3>ESP3D</h3>
+                <p>Firmware principal qui apporte le WiFi à votre imprimante 3D, votre CNC ou votre graveur laser. Prend en charge de nombreuses cartes contrôleur et plusieurs protocoles de communication avec les firmwares.</p>
+                <span class="repo-link">github.com/luc-github/ESP3D</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3DLib" target="_blank" class="repo-card">
+                <h3>ESP3DLib</h3>
+                <p>Bibliothèque pour Marlin qui fournit les fonctions WiFi et réseau aux cartes ESP32.</p>
+                <span class="repo-link">github.com/luc-github/ESP3DLib</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3D-WEBUI" target="_blank" class="repo-card">
+                <h3>ESP3D-WEBUI</h3>
+                <p>Interface web pour contrôler et surveiller votre machine. Elle offre un tableau de bord intuitif, la gestion des fichiers et l'affichage de l'état en temps réel. Utilisée dans tous les projets ESP3D.</p>
+                <span class="repo-link">github.com/luc-github/ESP3D-WEBUI</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3D-TFT" target="_blank" class="repo-card">
+                <h3>ESP3D-TFT</h3>
+                <p>Interface pour écrans tactiles TFT à base d'ESP32. Permet le contrôle et la surveillance en local depuis l'écran TFT.</p>
+                <span class="repo-link">github.com/luc-github/ESP3D-TFT</span>
+            </a>
+        </div>
+    </section>
+
+    {/* How to Support */}
+    <section class="support-process">
+        <h2>Comment soutenir l'écosystème ESP3D</h2>
+        <div class="support-options">
+            <p>Soutenir l'écosystème ESP3D est simple et sécurisé grâce à PayPal :</p>
+            <div class="paypal-button">
+                <a class="donate-cta" href="https://esp3d.io/donate/" target="_blank" rel="noopener">❤️ Envoyer de bonnes ondes</a>
+            </div>
+            <ul class="benefits">
+                <li>✓ Paiements sécurisés dans le monde entier</li>
+                <li>✓ Dons ponctuels, sans abonnement</li>
+                <li>✓ Principales cartes bancaires acceptées</li>
+                <li>✓ Aucun compte requis</li>
+            </ul>
+            <p class="note">Les niveaux de sponsoring sont annuels : un seul don couvre toute l'année. Les paiements récurrents ne sont pas disponibles : il suffit de renouveler votre don à la fin de l'année.</p>
+            <p class="note">Vous souhaitez rester anonyme ? Indiquez-le simplement dans le message qui accompagne votre don.</p>
+        </div>
+    </section>
+
+    {/* Sponsorship Tiers */}
+    <section class="sponsorship-tiers">
+        <h2>Niveaux de sponsoring</h2>
+
+        <div class="tier-group financial">
+            <h3>Niveaux de soutien financier</h3>
+
+            <div class="tier-card basic">
+                <h4>🤝 Soutien de base</h4>
+                <p class="price">Tout montant inférieur à 60 $/an</p>
+                <ul>
+                    <li>Mention dans all-contributors avec le badge financier</li>
+                    <li>Notre sincère gratitude</li>
+                </ul>
+            </div>
+
+            <div class="tier-card silver">
+                <h4>🥈 Sponsor Argent</h4>
+                <p class="price">60 $/an</p>
+                <ul>
+                    <li>Badge de contributeur spécial sur un dépôt de l'écosystème ESP3D</li>
+                    <li>Mention dans notre section des contributeurs</li>
+                    <li>Mention pendant toute l'année</li>
+                </ul>
+            </div>
+
+            <div class="tier-card gold">
+                <h4>🥇 Sponsor Or</h4>
+                <p class="price">240 $/an</p>
+                <ul>
+                    <li>Logo/avatar dans notre README</li>
+                    <li>Lien personnalisé vers votre site web</li>
+                    <li>Badge de soutien Or sur un dépôt de l'écosystème ESP3D</li>
+                    <li>Mention pendant toute l'année</li>
+                </ul>
+            </div>
+
+            <div class="tier-card platinum">
+                <h4>🏅 Sponsor Platine</h4>
+                <p class="price">600 $/an</p>
+                <ul>
+                    <li>Logo/avatar mis en avant dans notre README</li>
+                    <li>Lien personnalisé vers votre site web</li>
+                    <li>Badge de soutien Platine sur tous les dépôts de l'écosystème ESP3D</li>
+                    <li>Mention spéciale sur Discord et rôle Platine</li>
+                    <li>Accès au support prioritaire</li>
+                    <li>Mention pendant toute l'année</li>
+                </ul>
+            </div>
+
+            <div class="tier-card diamond">
+                <h4>💎 Sponsor Diamant</h4>
+                <p class="price">1200 $/an</p>
+                <ul>
+                    <li>Logo/avatar affiché en bonne place dans notre README</li>
+                    <li>Emplacement privilégié sur le site esp3d.io</li>
+                    <li>Lien personnalisé vers votre site web</li>
+                    <li>Badge de soutien Diamant sur tous les dépôts de l'écosystème ESP3D</li>
+                    <li>Mention spéciale sur Discord avec le rôle Diamant et une présentation dans le Hall of Fame</li>
+                    <li>Accès au support avec la priorité la plus élevée</li>
+                    <li>Mention pendant toute l'année</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tier-group hardware">
+            <h3>Niveaux de soutien matériel</h3>
+
+            <div class="tier-card">
+                <h4>🛠️ Contributeur matériel</h4>
+                <p class="price">Valeur de 50 $ ou plus</p>
+                <ul>
+                    <li>Badge de contributeur matériel sur un dépôt de l'écosystème ESP3D</li>
+                    <li>Mention dans notre section des contributeurs</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>🥇 + 🛠️ Partenaire matériel Or</h4>
+                <p class="price">Valeur de 200 $ ou plus</p>
+                <ul>
+                    <li>Logo/avatar dans notre README</li>
+                    <li>Badge matériel Or sur un dépôt de l'écosystème ESP3D</li>
+                    <li>Mention dans notre documentation</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>🏅 + 🛠️ Partenaire matériel Platine</h4>
+                <p class="price">Valeur de 500 $ ou plus</p>
+                <ul>
+                    <li>Mention en tant que partenaire matériel officiel</li>
+                    <li>Logo/avatar dans notre README et sur le site esp3d.io</li>
+                    <li>Badge matériel Platine sur tous les dépôts de l'écosystème ESP3D</li>
+                    <li>Mention spéciale sur Discord</li>
+                    <li>Mise en avant dans notre documentation</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>💎 + 🛠️ Partenaire matériel Diamant</h4>
+                <p class="price">Système complet (valeur de 1000 $ ou plus)</p>
+                <ul>
+                    <li>Mention en tant que partenaire matériel premium</li>
+                    <li>Logo/avatar affiché en bonne place dans notre README et sur le site esp3d.io</li>
+                    <li>Badge matériel Diamant sur tous les dépôts de l'écosystème ESP3D</li>
+                    <li>Mention spéciale sur Discord avec le rôle matériel Diamant</li>
+                    <li>Présentation mise en avant dans notre documentation</li>
+                    <li>Système présenté dans nos exemples et tutoriels</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    {/* Current Sponsors Showcase */}
+    <section class="current-sponsors">
+        <h2>💎 Nos sponsors Diamant</h2>
+        <div class="sponsor-showcase">
+            <div class="sponsor-card">
+                <span>Votre logo</span>
+                <h3>Votre nom</h3>
+                <p>Soutient le développement de l'écosystème ESP3D depuis 2024</p>
+            </div>
+        </div>
+    </section>
+
+    {/* Contact Info */}
+    <section class="contact-info">
+        <h2>Des questions ?</h2>
+        <p>Contactez-nous :</p>
+        <ul>
+            <li><p><a href="https://discord.gg/3B3Yzav28V" rel="nofollow"><img src="/img/discord.png" alt="Discord" class="img-small" /></a></p></li>
+            <li set:html={emailHtml} />
+        </ul>
+    </section>
+</div>

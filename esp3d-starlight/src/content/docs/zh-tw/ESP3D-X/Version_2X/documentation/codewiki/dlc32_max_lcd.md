@@ -75,29 +75,29 @@ graph TD
     BI --> LOG
 ```
 
-The BSP is the only layer that is board-specific. Everything above it (UIManager, screens, GCode host, communication transports) is shared across all boards. `board_init()` is the single entry point called by `ESP3DX::begin()` before the UI task starts.
+BSP 是唯一與開發板專屬的層級。其上的所有內容（UIManager、螢幕、GCode 主機、通訊傳輸）皆在所有開發板之間共用。`board_init()` 是由 `ESP3DX::begin()` 在 UI 任務啟動前呼叫的單一進入點。
 
 ---
 
 ## 2. 硬體規格
 
-| Component | Detail |
+| 元件 | 詳細內容 |
 |---|---|
-| **SoC** | ESP32-WROOM-32U-N8 (Xtensa LX6 dual-core, 240 MHz) |
-| **Flash** | 8 MB (no PSRAM) |
-| **Display** | 3.5″ 320 × 480 SPI TFT, used in fixed portrait — ST7796 |
-| **Touch** | FT6336U capacitive controller, I2C |
-| **Backlight** | GPIO 5, active-low (inverted), PWM dimming |
-| **CNC serial** | UART2 (hardware) |
-| **Physical inputs** | 1 physical button (GPIO 35); 3 virtual buttons via touch UI |
-| **SD card** | None (disabled in board config) |
-| **Buzzer** | GPIO 22 footprint — disabled by default |
-| **Encoder** | Not fitted |
-| **Potentiometer** | Not fitted |
+| **SoC** | ESP32-WROOM-32U-N8（Xtensa LX6 雙核心，240 MHz） |
+| **快閃記憶體** | 8 MB（無 PSRAM） |
+| **螢幕** | 3.5″ 320 × 480 SPI TFT，固定直向使用 — ST7796 |
+| **觸控** | FT6336U 電容式控制器，I2C |
+| **背光** | GPIO 5，低電位啟用（反向），PWM 調光 |
+| **CNC 序列** | UART2（硬體） |
+| **實體輸入** | 1 個實體按鈕（GPIO 35）；透過觸控介面的 3 個虛擬按鈕 |
+| **SD 卡** | 無（在開發板設定中停用） |
+| **蜂鳴器** | GPIO 22 腳位 — 預設停用 |
+| **編碼器** | 未安裝 |
+| **電位器** | 未安裝 |
 
 ### GPIO Pinout
 
-| Function | GPIO | Notes |
+| 功能 | GPIO | 備註 |
 |---|---|---|
 | LCD MOSI (SDA) | 23 | SPI3_HOST |
 | LCD MISO (SDO) | 19 | SPI3_HOST |
@@ -105,15 +105,15 @@ The BSP is the only layer that is board-specific. Everything above it (UIManager
 | LCD CS | 25 | |
 | LCD DC/RS | 33 | |
 | LCD RST | 27 | |
-| Backlight | 5 | Active-low (inverted), LEDC PWM 5 kHz |
+| 背光 | 5 | 低電壓有效（反相），LEDC PWM 5 kHz |
 | Touch SDA | 0 | I2C0 |
 | Touch SCL | 4 | I2C0 |
 | Touch INT | 21 | |
 | Touch RST | 14 | |
-| UART2 RX | 16 | CNC serial in |
-| UART2 TX | 17 | CNC serial out |
-| Physical button | 35 | Input only, no pull-up |
-| Buzzer | 22 | GPIO placeholder, not enabled |
+| UART2 RX | 16 | CNC 序列輸入 |
+| UART2 TX | 17 | CNC 序列輸出 |
+| 實體按鈕 | 35 | 僅供輸入，無上拉電阻 |
+| 蜂鳴器 | 22 | GPIO 佔位，未啟用 |
 
 ---
 
@@ -150,13 +150,13 @@ boards/dlc32_max_lcd/
         └── bt_ble_def.h            # BLE config instance
 ```
 
-The `*_def.h` files hold `const` driver configuration structs instantiated directly from the constants in `board_config.h`. This pattern avoids dynamic configuration and keeps all hardware constants in one place.
+`*_def.h` 檔案內含 `const` 驅動程式設定結構體，直接由 `board_config.h` 中的常數實體化。此模式可避免動態設定，並將所有硬體常數集中在同一處。
 
 ---
 
 ## 4. 開發板初始化順序
 
-`board_init()` runs once on Core 0 before the LVGL task is created. It initialises hardware in strict dependency order.
+`board_init()` 在建立 LVGL 任務之前於 Core 0 上執行一次。它會嚴格按照依賴順序初始化硬體。
 
 ```mermaid
 sequenceDiagram
@@ -243,11 +243,11 @@ graph LR
     READY --> LVGL
 ```
 
-The board uses a **single** partial-render buffer (8 scan lines of 320 px, 5 120 bytes). Double buffering is explicitly disabled (`DISPLAY_USE_DOUBLE_BUFFER_FLAG = 0`) to conserve heap on the no-PSRAM ESP32. The `notify_lvgl_flush_ready` callback fires from the SPI DMA completion ISR and releases LVGL to start the next render cycle.
+開發板使用**單一**部分繪圖緩衝區（8 條掃描線、每條 320 px，共 5 120 位元組）。此處明確停用了雙緩衝（`DISPLAY_USE_DOUBLE_BUFFER_FLAG = 0`），以節省無 PSRAM 之 ESP32 的堆積記憶體。`notify_lvgl_flush_ready` 回呼由 SPI DMA 完成 ISR 觸發，並釋放 LVGL 以開始下一個繪圖週期。
 
 ### 快照整合
 
-When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb` intercepts each DMA transfer and streams the raw pixel data to a file before forwarding it to the panel, enabling full-screen captures without a separate frame buffer.
+啟用 `ESP3D_SNAPSHOT_FEATURE` 時，`lvgl_flush_cb` 會攔截每次 DMA 傳輸，並在將原始像素資料轉送至面板之前，先將其串流輸出到檔案，藉此無需獨立影格緩衝區即可進行全螢幕擷取。
 
 ---
 
@@ -255,7 +255,7 @@ When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb` intercepts each DMA tr
 
 ### 驅動程式設定
 
-| Parameter | Value |
+| 參數 | 數值 |
 |---|---|
 | Controller | FT6336U |
 | Interface | I2C0 |
@@ -264,13 +264,13 @@ When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb` intercepts each DMA tr
 | SDA / SCL | GPIO 0 / GPIO 4 |
 | INT | GPIO 21 |
 | RST | GPIO 14 |
-| Swap XY | No |
-| Mirror X/Y | No |
-| Poll period | 10 ms |
+| 交換 XY | 否 |
+| 鏡像 X/Y | 否 |
+| 輪詢週期 | 10 ms |
 
 ### 喚醒觸控耗電量
 
-The `touch_read_cb` implements a **touch-consumed-for-wakeup** pattern to prevent the first press after screen inactivity from accidentally triggering a UI action:
+`touch_read_cb` 實作了**觸控消耗以喚醒**的模式，可避免螢幕閒置後的第一次觸控意外觸發 UI 動作：
 
 ```mermaid
 stateDiagram-v2
@@ -349,26 +349,26 @@ graph LR
     end
 ```
 
-| Task | Core | Priority | Stack |
+| 任務 | 核心 | 優先權 | 堆疊 |
 |---|---|---|---|
 | Network (`tftNetwork`) | 0 | 0 | 4 096 B |
 | Serial RX | 0 | 10 | 4 096 B |
-| Socket client RX | 0 | 5 | 8 192 B |
-| Socket server RX | 0 | 5 | 4 096 B |
+| Socket 客戶端 RX | 0 | 5 | 8 192 B |
+| Socket 伺服器端 RX | 0 | 5 | 4 096 B |
 | LVGL UI (`tftUI`) | 1 | 15 | 12 288 B |
 | GCode host | 1 | 14 | 4 096 B |
 | Rendering RX | 1 | 5 | 4 096 B |
 | Stream (`tftStream`) | 1 | 0 | 8 192 B |
 
-> **Important:** LVGL runs exclusively on Core 1 at the highest priority. All `lv_obj_*` calls must originate from the UI task (or under `lvgl_api_lock`). See the [Screens Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) documentation for safe patterns.
+> **重要：** LVGL 單獨在核心 1 上以最高優先權執行。所有 `lv_obj_*` 呼叫都必須來自 UI 任務（或在 `lvgl_api_lock` 之下）。安全的模式請參閱 [Screens Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) 文件。
 
-No PSRAM is fitted; `STREAM_CHUNK_SIZE` falls to 1 024 B (the `< 2 MB` branch in `tasks_def.h`).
+未安裝 PSRAM；`STREAM_CHUNK_SIZE` 會降為 1 024 B（`tasks_def.h` 中的 `< 2 MB` 分支）。
 
 ---
 
 ## 9. Flash 分割區配置
 
-The partition table is custom, with the table itself relocated to `0xC000` (from the standard `0x8000`) to accommodate a larger bootloader area (~44 KB vs. 32 KB standard).
+分割區表為自訂，且表格本身已重新配置到 `0xC000`（標準為 `0x8000`），以容納較大的 bootloader 區域（約 44 KB，標準為 32 KB）。
 
 ```
 位址       名稱          類型   子類型    大小        備註
@@ -383,9 +383,9 @@ The partition table is custom, with the table itself relocated to `0xC000` (from
 0x695000   flashfs       data   spiffs     1.42 MB    LittleFS 使用者檔案系統
 ```
 
-> **No factory partition** — there is no SD card and therefore no recovery mechanism for a bricked firmware. Dual OTA (`app0` / `app1`) is the only recovery path. Flash the initial firmware with the full esptool command; subsequent updates go through the OTA mechanism.
+> **無出廠分割區** — 沒有 SD 卡，因此韌體燒錄失敗（變磚）時沒有復原機制。雙 OTA（`app0` / `app1`）是唯一的復原途徑。請使用完整的 esptool 指令燒錄初始韌體；後續更新則透過 OTA 機制進行。
 
-The `ui_resources` partition is managed by the [UI Resources build pipeline](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md). The `flashfs` partition stores user configuration, macros, and language packs.
+`ui_resources` 分割區由 [UI Resources build pipeline](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) 管理。`flashfs` 分割區儲存使用者設定、巨集與語言套件。
 
 ---
 

@@ -60,7 +60,7 @@ graph TD
     GR -->|enveloppe| LVGL
 ```
 
-### Key Data Flows
+### Flux de données clés
 
 ```mermaid
 flowchart LR
@@ -189,16 +189,16 @@ sequenceDiagram
 
 ---
 
-## Relationship to Other Modules
+## Relation avec les autres modules
 
-- **Board Support Packages**: Each board under `boards/*/build_scripts/` provides `variants.py`, `common.py`, and `build_one.py` — consumed and orchestrated by `build_mgr.py`. See the board-specific documentation for per-board variant definitions.
-- **UI Framework & Screens**: The C headers produced by `generate_resources.py` (`esp3d_ui_offsets.h`, `esp3d_theme_palettes.h`, `esp3d_lang_packs.h`) are compiled directly into the firmware and consumed by `main/display/esp3d_resources.cpp`. See the [UI Framework & Screens](UI_Framework_and_Screens.md) module for how those resources are loaded at runtime.
-- **Storage & Configuration**: The `ui_resources` partition binary is written to flash by `ESP3DUpdateService` (see `main/modules/update/esp3d_update_service.cpp`) when an SD card update is triggered. See the [Storage & Configuration](Storage_and_Configuration.md) module for the update service.
-- **[Tools — UI Studio](tools_ui_studio.md)**: UI Studio uses the same `resources_config.py` and resource pipeline for live preview and export.
+- **Paquets de support de carte** : Chaque carte sous `boards/*/build_scripts/` fournit `variants.py`, `common.py` et `build_one.py` — utilisés et orchestrés par `build_mgr.py`. Consultez la documentation propre à chaque carte pour les définitions de variantes par carte.
+- **UI Framework & Screens** : Les en-têtes C produits par `generate_resources.py` (`esp3d_ui_offsets.h`, `esp3d_theme_palettes.h`, `esp3d_lang_packs.h`) sont compilés directement dans le firmware et utilisés par `main/display/esp3d_resources.cpp`. Consultez le module [UI Framework & Screens](UI_Framework_and_Screens.md) pour savoir comment ces ressources sont chargées à l'exécution.
+- **Stockage & configuration** : Le binaire de la partition `ui_resources` est écrit dans la flash par `ESP3DUpdateService` (voir `main/modules/update/esp3d_update_service.cpp`) lorsqu'une mise à jour par carte SD est déclenchée. Consultez le module [Storage & Configuration](Storage_and_Configuration.md) pour le service de mise à jour.
+- **[Tools — UI Studio](tools_ui_studio.md)** : UI Studio utilise le même `resources_config.py` et le même pipeline de ressources pour l'aperçu en direct et l'export.
 
 ---
 
-## Common Invocations
+## Invocations courantes
 
 ```bash
 # Interactive build (prompts for board, variant, action)

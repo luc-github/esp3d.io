@@ -12,13 +12,13 @@ Scripts du système de build pour la carte **PiBot CNC Pendant v1.0**. Ce module
 
 1. [Emplacement du module et carte des fichiers](#1-emplacement-du-module-et-carte-des-fichiers)
 2. [Aperçu de l'architecture](#2-aperçu-de-larchitecture)
-3. [Système de variantes](#3-variant-system)
-4. [Pipeline de build](#4-build-pipeline)
+3. [Système de variantes](#3-système-de-variantes)
+4. [Pipeline de build](#4-chaîne-de-construction)
 5. [Gestion des artefacts d'usine](#5-gestion-des-artefacts-dusine)
 6. [Structure de sortie de l'installateur](#6-structure-de-sortie-de-linstallateur)
-7. [Référence de la disposition des partitions](#7-partition-layout-reference)
-8. [Constantes de configuration de la carte](#8-board-configuration-constants)
-9. [Intégration des outils](#9-tool-integration)
+7. [Référence de la disposition des partitions](#7-référence-de-la-disposition-des-partitions)
+8. [Constantes de configuration de la carte](#8-constantes-de-configuration-de-la-carte)
+9. [Intégration des outils](#9-intégration-des-outils)
 10. [Référence d'utilisation](#10-référence-dutilisation)
 11. [Relations entre les composants](#11-relations-entre-les-composants)
 
@@ -97,22 +97,22 @@ graph TD
 
 ---
 
-## 3. Variant System
+## 3. Système de variantes
 
-### 3.1 Variant Structure
+### 3.1 Structure d'une variante
 
-Every variant is a Python dictionary with four keys:
+Chaque variante est un dictionnaire Python comportant quatre clés :
 
-| Key | Type | Description |
+| Clé | Type | Description |
 |-----|------|-------------|
-| `name` | `str` | Unique variant identifier (also the CLI argument) |
-| `cmake` | `list[str]` | Flat list of `-D flag=value` arguments passed to `idf.py` |
-| `cwd` | `str` | Working directory for `idf.py` (`REPO_ROOT` for regular, `FACTORY_DIR` for factory) |
-| `build_dir` | `str` | Absolute path to the isolated build directory |
+| `name` | `str` | Identifiant unique de la variante (également l'argument en ligne de commande) |
+| `cmake` | `list[str]` | Liste plate d'arguments `-D flag=value` passés à `idf.py` |
+| `cwd` | `str` | Répertoire de travail pour `idf.py` (`REPO_ROOT` pour les variantes classiques, `FACTORY_DIR` pour la variante d'usine) |
+| `build_dir` | `str` | Chemin absolu vers le répertoire de compilation isolé |
 
-### 3.2 Flag Composition — `make_variant_args()`
+### 3.2 Composition des drapeaux — `make_variant_args()`
 
-`variants.py` defines `ROOT_CMAKE_OPTIONS`: a master list of every CMake option the project recognises. `DEFAULT_OFF_CMAKE_ARGS` is generated from this list with every flag set to `OFF`. `make_variant_args(*on_flags)` copies that baseline and enables only the listed flags:
+`variants.py` définit `ROOT_CMAKE_OPTIONS` : une liste maîtresse de toutes les options CMake reconnues par le projet. `DEFAULT_OFF_CMAKE_ARGS` est générée à partir de cette liste avec chaque drapeau réglé sur `OFF`. `make_variant_args(*on_flags)` copie cette base et n'active que les drapeaux listés :
 
 ```python
 # Result is a clean, deterministic cmake arg list with no stale options
@@ -160,9 +160,9 @@ graph LR
     end
 ```
 
-#### Feature flags per variant category
+#### Drapeaux de fonctionnalité par catégorie de variante
 
-| Flag | 4MB WiFi | 4MB Serial | 4MB BT-SPP | 4MB BT-BLE | 8MB WiFi | 8MB Serial | 8MB BT |
+| Drapeau | 4MB WiFi | 4MB série | 4MB BT-SPP | 4MB BT-BLE | 8MB WiFi | 8MB série | 8MB BT |
 |------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | `SERIAL_SERVICE` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `UART_EXT_SERVICE` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -179,18 +179,18 @@ graph LR
 | `BT_SERIAL_SERVICE` | — | — | ✓ | — | — | — | ✓² |
 | `BT_BLE_SERVICE` | — | — | — | ✓ | — | — | ✓² |
 
-> ¹ WiFi variants use `SOCKET_CLIENT_SERVICE` (CNC over TCP) + `MDNS_SERVICE`. This matches the WiFi-as-CNC-transport model described in [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).  
-> ² `BT_SERIAL_SERVICE` and `BT_BLE_SERVICE` are mutually exclusive — never both `ON`.
+> ¹ Les variantes WiFi utilisent `SOCKET_CLIENT_SERVICE` (CNC sur TCP) + `MDNS_SERVICE`. Cela correspond au modèle WiFi comme transport CNC décrit dans [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
+> ² `BT_SERIAL_SERVICE` et `BT_BLE_SERVICE` sont mutuellement exclusifs — jamais les deux à `ON`.
 
-### 3.4 Variant Naming Convention
+### 3.4 Convention de nommage des variantes
 
-The installer output directory name is derived by `build_config_name()`:
+Le nom du répertoire de sortie de l'installateur est dérivé par `build_config_name()` :
 
 ```
 ESP32_PIBOT_CNC_PENDANT_V1_{MEMORY}{radio}_{firmware}
 ```
 
-| Component | Values |
+| Composant | Valeurs |
 |-----------|--------|
 | `{MEMORY}` | `4MB`, `8MB` |
 | `{radio}` | `_wifi`, `_serial`, `_bt_serial`, `_bt_ble`, `_bt` |
@@ -204,19 +204,19 @@ ESP32_PIBOT_CNC_PENDANT_V1_4MB_bt_serial_fluidnc
 ESP32_PIBOT_CNC_PENDANT_V1_8MB_serial_grblhal
 ```
 
-The **resource variant string** (used by `generate_resources.py`) uses a shorter form:
+La **chaîne de variante de ressources** (utilisée par `generate_resources.py`) utilise une forme plus courte :
 
 ```
 {N}mb_{transport}_{firmware}          p. ex.  8mb_wifi_fluidnc
 ```
 
-Factory variants produce no resource variant string — they carry no `ui_resources` partition.
+Les variantes d'usine ne produisent aucune chaîne de variante de ressources — elles ne comportent aucune partition `ui_resources`.
 
 ---
 
-## 4. Build Pipeline
+## 4. Chaîne de construction
 
-### 4.1 Full Sequence — `build_variant(config)`
+### 4.1 Séquence complète — `build_variant(config)`
 
 ```mermaid
 flowchart TD
@@ -284,9 +284,9 @@ graph LR
     RADIO -->|aucune| SR["sdkconfig.Nmb.serial"]
 ```
 
-### 4.5 Parallel Builds
+### 4.5 Compilations parallèles
 
-Parallel compilation is controlled via the `CMAKE_BUILD_PARALLEL_LEVEL` environment variable (`idf.py` has no `-j` CLI option). Pass `--jobs=N` through `build_mgr.py`:
+La compilation parallèle est contrôlée via la variable d'environnement `CMAKE_BUILD_PARALLEL_LEVEL` (`idf.py` n'a pas d'option `-j` en ligne de commande). Passez `--jobs=N` via `build_mgr.py` :
 
 ```bash
 python tools/build_scripts/build_mgr.py --build_board pibot_pendant_v1_0 --jobs=8
@@ -373,51 +373,51 @@ graph LR
 
 ---
 
-## 7. Partition Layout Reference
+## 7. Référence de la disposition des partitions
 
-Both layouts use a custom bootloader that requires `CONFIG_PARTITION_TABLE_OFFSET=0xC000` (44 KB bootloader, vs the ESP-IDF default 32 KB). The `ui_resources` partition (custom subtype `0x42`) is the UI resource store — see [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
+Les deux dispositions utilisent un bootloader personnalisé qui nécessite `CONFIG_PARTITION_TABLE_OFFSET=0xC000` (bootloader de 44 KB, contre les 32 KB par défaut d'ESP-IDF). La partition `ui_resources` (sous-type personnalisé `0x42`) est le magasin de ressources de l'interface — voir [ui_resources/development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
 
-### 4 MB layout — single OTA slot
+### Disposition 4 MB — un seul slot OTA
 
-| Partition | Type | Offset | Size | Notes |
+| Partition | Type | Offset | Taille | Remarques |
 |-----------|------|--------|------|-------|
-| `nvs` | data/nvs | `0xD000` | 12 KB | NVS-backed settings (`ESP3DSettings`) |
-| `otadata` | data/ota | `0x10000` | 8 KB | OTA slot selector |
-| `app0` | app/ota_0 | `0x20000` | 2,560 KB | Single app slot — OTA overwrites in place |
-| `ui_resources` | data/`0x42` | `0x2A0000` | 256 KB | UI icons, fonts, theme colors, language packs, sounds |
-| `flashfs` | data/spiffs | `0x2E0000` | 768 KB | LittleFS user file storage |
-| *(factory)* | app/factory | `0x3A0000` | 384 KB | Commented out in the CSV; the factory image is flashed there |
+| `nvs` | data/nvs | `0xD000` | 12 KB | Réglages basés sur NVS (`ESP3DSettings`) |
+| `otadata` | data/ota | `0x10000` | 8 KB | Sélecteur de slot OTA |
+| `app0` | app/ota_0 | `0x20000` | 2,560 KB | Slot d'application unique — l'OTA écrase en place |
+| `ui_resources` | data/`0x42` | `0x2A0000` | 256 KB | Icônes de l'interface, polices, couleurs du thème, packs de langue, sons |
+| `flashfs` | data/spiffs | `0x2E0000` | 768 KB | Stockage des fichiers utilisateur en LittleFS |
+| *(factory)* | app/factory | `0x3A0000` | 384 KB | Ligne commentée dans le CSV ; l'image d'usine y est flashée |
 
-### 8 MB layout — dual OTA (A/B)
+### Disposition 8 MB — double OTA (A/B)
 
-| Partition | Type | Offset | Size | Notes |
+| Partition | Type | Offset | Taille | Remarques |
 |-----------|------|--------|------|-------|
-| `nvs` | data/nvs | `0xD000` | 12 KB | NVS-backed settings |
-| `otadata` | data/ota | `0x10000` | 8 KB | OTA slot selector |
-| `app0` | app/ota_0 | `0x20000` | 3,072 KB | OTA slot A |
-| `app1` | app/ota_1 | `0x320000` | 3,072 KB | OTA slot B |
-| `ui_resources` | data/`0x42` | `0x620000` | 256 KB | UI icons, fonts, theme colors, language packs, sounds |
-| `flashfs` | data/spiffs | `0x660000` | 1,152 KB | LittleFS user file storage |
-| *(factory)* | app/factory | `0x780000` | 512 KB | Commented out in the CSV; the factory image is flashed there |
+| `nvs` | data/nvs | `0xD000` | 12 KB | Réglages basés sur NVS |
+| `otadata` | data/ota | `0x10000` | 8 KB | Sélecteur de slot OTA |
+| `app0` | app/ota_0 | `0x20000` | 3,072 KB | Slot OTA A |
+| `app1` | app/ota_1 | `0x320000` | 3,072 KB | Slot OTA B |
+| `ui_resources` | data/`0x42` | `0x620000` | 256 KB | Icônes de l'interface, polices, couleurs du thème, packs de langue, sons |
+| `flashfs` | data/spiffs | `0x660000` | 1,152 KB | Stockage de fichiers utilisateur LittleFS |
+| *(factory)* | app/factory | `0x780000` | 512 KB | Commentée dans le CSV ; l'image d'usine y est flashée |
 
-> **4 MB vs 8 MB**: The 4 MB layout has a single app slot — OTA overwrites it in place. The 8 MB layout adds a full `app1` slot for true atomic A/B OTA. Both use 256 KB for `ui_resources` (layout redesigned 2026-10-21; a full `ui_resources` is expected, since the font slots absorb the free space). The factory partition line is commented out in both CSVs: the factory app sits at the end of the flash, outside the table.
+> **4 MB vs 8 MB** : La disposition 4 MB comporte un seul slot d'application — l'OTA l'écrase sur place. La disposition 8 MB ajoute un slot `app1` complet pour un OTA A/B véritablement atomique. Les deux utilisent 256 KB pour `ui_resources` (disposition repensée le 2026-10-21 ; un `ui_resources` complet est attendu, puisque les slots de polices absorbent l'espace libre). La ligne de partition d'usine est commentée dans les deux CSV : l'application d'usine se trouve à la fin de la flash, hors du tableau.
 
-## a14 Build Changes
+## a14 Changements de build
 
-- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure.
-- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name` (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)); `copy_factory_artifacts(cmake_args, build_dir)` uses the CMake installer name.
+- Le nom du répertoire d'installation provient de CMake (`cmake/build_config_name.cmake`, qui ajoute le niveau de log `_LOG_<LEVEL>`) : `installer_config_name(cmake_args, build_dir)` lit `<build_dir>/build_config_name.txt` et se rabat sur `build_config_name()` avant toute étape de configuration.
+- `build_config_name()` (sans suffixe de log) est passé à `generate_resources.py` comme `--build-name` (trailer de build, voir [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)) ; `copy_factory_artifacts(cmake_args, build_dir)` utilise le nom d'installateur CMake.
 
 ---
 
-## 8. Board Configuration Constants
+## 8. Constantes de configuration de la carte
 
-Defined across `common.py` and `board_config.cmake`:
+Définies dans `common.py` et `board_config.cmake` :
 
-| Constant | Value | Where set |
+| Constante | Valeur | Où est-elle définie |
 |----------|-------|-----------|
 | `EXPECTED_IDF_TARGET` | `esp32` | `common.py` |
 | `RESOLUTION` | `res_320_240` | `common.py` → `board_config.cmake` |
-| `IDF_PATH` default | `C:\Users\luc\esp\v5.4.3\esp-idf` | `common.py` (override via `IDF_PATH` env var) |
+| `IDF_PATH` par défaut | `C:\Users\luc\esp\v5.4.3\esp-idf` | `common.py` (remplacement via la variable d'environnement `IDF_PATH`) |
 | `TFT_TARGET` | `ESP32_PIBOT_CNC_PENDANT_V1` | `board_config.cmake` |
 | `DEFAULT_ORIENTATION` | `PORTRAIT` | `board_config.cmake` |
 | `DYNAMIC_ROTATION_FEATURE` | `OFF` | `board_config.cmake` |
@@ -429,25 +429,22 @@ Defined across `common.py` and `board_config.cmake`:
 | `TFT_BRIGHTNESS_CONTROL` | `ON` | `board_config.cmake` |
 | `SHOW_MENU_FACTORY` | `OFF` | `board_config.cmake` |
 | `ESP3D_HOSTNAME` | `PIBOT-CNC-PENDANT` | `board_config.cmake` |
-| `ESP3D_FALLBACK_MODE` | `1` (stay in WiFi STA on failure) | `board_config.cmake` |
-| Flash chip | `esp32`, `dio`, `80 MHz` | `flash_params.json` |
+| `ESP3D_FALLBACK_MODE` | `1` (rester en WiFi STA en cas d'échec) | `board_config.cmake` |
+| Puce flash | `esp32`, `dio`, `80 MHz` | `flash_params.json` |
 
-**Why `FIXED_UI=ON`?**  
-The physical buttons, encoder, selector switch, and potentiometer are wired to fixed positions on the PCB enclosure. Unlike touch-only boards where the UI layout can be rotated freely, the on-screen virtual controls must mirror the physical controls' positions, so runtime orientation change is disabled.
+**Pourquoi `FIXED_UI=ON` ?** Les boutons physiques, l'encodeur, le sélecteur et le potentiomètre sont câblés à des positions fixes sur le boîtier du PCB. Contrairement aux cartes uniquement tactiles où la disposition de l'interface peut être tournée librement, les commandes virtuelles à l'écran doivent refléter les positions des commandes physiques, le changement d'orientation à l'exécution est donc désactivé.
 
-**Why `SHOW_MENU_FACTORY=OFF`?**  
-Factory mode is accessible via the `[ESP400]FACTORY` command and a physical boot-button hold. The on-screen Settings menu entry that other boards rely on is redundant here and is hidden.
+**Pourquoi `SHOW_MENU_FACTORY=OFF` ?** Le mode usine est accessible via la commande `[ESP400]FACTORY` et en maintenant un bouton de démarrage physique. L'entrée de menu Paramètres à l'écran dont dépendent les autres cartes est redondante ici et est masquée.
 
-**Why `ESP3D_FALLBACK_MODE=1`?**  
-When a WiFi STA connection fails, the board stays in `wifi_sta` mode rather than falling back to AP mode. This lets the user reconnect manually via the connection status screen — appropriate for a pendant that is always within range of the machine's own network.
+**Pourquoi `ESP3D_FALLBACK_MODE=1` ?** Lorsqu'une connexion WiFi STA échoue, la carte reste en mode `wifi_sta` au lieu de basculer en mode AP. Cela permet à l'utilisateur de se reconnecter manuellement via l'écran d'état de la connexion — approprié pour un boîtier de commande qui est toujours à portée du réseau propre à la machine.
 
 ---
 
-## 9. Tool Integration
+## 9. Intégration des outils
 
 ### 9.1 `generate_resources.py`
 
-Invoked **before** `idf.py build` so the `ui_resources` partition binary and `esp3d_ui_offsets.h` header are available when the firmware compiles. This guarantees that the compiled firmware's offset constants always match the partition being flashed.
+Invoqué **avant** `idf.py build` afin que le binaire de la partition `ui_resources` et l'en-tête `esp3d_ui_offsets.h` soient disponibles lorsque le firmware compile. Cela garantit que les constantes d'offset du firmware compilé correspondent toujours à la partition qui est flashée.
 
 ```bash
 generate_resources.py

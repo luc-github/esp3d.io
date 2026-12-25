@@ -370,7 +370,7 @@ Software reset
                                                     (Next boot → OTA partition)
 ```
 
-See [pibot_pendant_v1_0_factory_app.md](pibot_pendant_v1_0_factory_app.md) for the `restore_otadata_from_backup` implementation in `main.c`.
+請參閱 [pibot_pendant_v1_0_factory_app.md](pibot_pendant_v1_0_factory_app.md)，以了解 `main.c` 中 `restore_otadata_from_backup` 的實作方式。
 
 ---
 
@@ -380,19 +380,19 @@ This module provides two directory layouts, corresponding to two ESP-IDF integra
 
 ### `bootloader_components/custom_bootloader/` (current, ESP-IDF 5.x)
 
-Placed as a **component** alongside the factory app project. ESP-IDF automatically discovers it and links the hooks into the bootloader binary at build time. Recommended for ESP-IDF 5.x projects.
+以 **元件（component）** 的形式與出廠應用程式專案並列放置。ESP-IDF 會自動探索它，並在建置時將 hook 連結進 bootloader 二進位檔。建議用於 ESP-IDF 5.x 專案。
 
 ### `custom_bootloader/` (legacy)
 
-The older ESP-IDF approach: a `custom_bootloader` directory at project root level. Used by ESP-IDF 4.x. Kept for compatibility.
+舊版 ESP-IDF 的做法：在專案根目錄層級放置 `custom_bootloader` 目錄。ESP-IDF 4.x 使用此方式。為維持相容性而保留。
 
-Both paths compile and link identically; choose based on the ESP-IDF version in use.
+兩種方式的編譯與連結結果完全相同；請依所使用的 ESP-IDF 版本來選擇。
 
 ---
 
 ## 與其他開發板 Bootloader 的比較
 
-The `ESP32_S3_WROOM_CAM` board uses a structurally identical bootloader hook pattern (`backup_and_erase_otadata`, `is_button_pressed`, `bootloader_after_init`) but without the buzzer feedback functions. The pibot_pendant_v1_0 bootloader extends this baseline with audio feedback suited to the pendant's physical buzzer.
+`ESP32_S3_WROOM_CAM` 開發板使用結構相同的 bootloader hook 模式（`backup_and_erase_otadata`、`is_button_pressed`、`bootloader_after_init`），唯無蜂鳴器回饋函式。pibot_pendant_v1_0 的 bootloader 在此基礎上新增了適合手持控制器實體蜂鳴器的聲音回饋。
 
 | Feature | ESP32_S3_WROOM_CAM | pibot_pendant_v1_0 |
 |---|---|---|
@@ -401,31 +401,30 @@ The `ESP32_S3_WROOM_CAM` board uses a structurally identical bootloader hook pat
 | `backup_and_erase_otadata` | ✅ | ✅ |
 | `is_button_pressed` | ✅ | ✅ |
 | `buzzer_tone` / `beep_*` | ❌ | ✅（GPIO26） |
-| Recovery button GPIO | board-specific | GPIO17 (BTN3) |
+| 救援按鈕 GPIO | 依開發板而定 | GPIO17 (BTN3) |
 
 ---
 
 ## 編譯注意事項
 
-- **Target**: ESP32 (Xtensa LX6 dual-core), 8 MB SPI flash
+- **目標**：ESP32（Xtensa LX6 雙核心）、8 MB SPI 記憶體
 - **ESP-IDF version**: 5.x
-- **Bootloader binary size**: ~18 816 bytes (~0x4980) — determines minimum backup sector address
-- **Partition table offset**: `CONFIG_PARTITION_TABLE_OFFSET = 0xC000`
-- **`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`** must be set in the **factory app** sdkconfig (not the bootloader sdkconfig). See `sdkconfig.8mb`.
-- Debug logging: set `ENABLE_FACTORY_DEBUG_LOG=1` in `boards/pibot_pendant_v1_0/Factory/CMakeLists.txt`
+- **Bootloader 二進位檔大小**：約 18 816 位元組（約 0x4980）——決定最小備份磁區位址
+- **分割區表偏移量**：`CONFIG_PARTITION_TABLE_OFFSET = 0xC000`
+- **`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`** 必須在**出廠應用程式**的 sdkconfig 中設定（而非 bootloader 的 sdkconfig）。請參閱 `sdkconfig.8mb`。
+- 除錯記錄：在 `boards/pibot_pendant_v1_0/Factory/CMakeLists.txt` 中設定 `ENABLE_FACTORY_DEBUG_LOG=1`
 
 ---
 
 ## 同層模組
 
-| Module | Role |
+| 模組 | 角色 |
 |---|---|
-| [pibot_pendant_v1_0_factory_app](pibot_pendant_v1_0_factory_app.md) | Factory application: restores otadata backup, provides SD update and partition management UI |
-| [pibot_pendant_v1_0_bsp](pibot_pendant_v1_0_bsp.md) | Board Support Package: LVGL, touch, encoder, button, potentiometer, switch drivers for the main firmware |
-| [pibot_pendant_v1_0_build_scripts](pibot_pendant_v1_0_build_scripts.md) | Python build automation scripts for variant builds |
+| [pibot_pendant_v1_0_factory_app](pibot_pendant_v1_0_factory_app.md) | 出廠應用程式：還原 otadata 備份，提供 SD 更新與分割區管理介面 |
+| [pibot_pendant_v1_0_bsp](pibot_pendant_v1_0_bsp.md) | 開發板支援套件：為主韌體提供 LVGL、觸控、編碼器、按鈕、電位器與開關的驅動程式 |
+| [pibot_pendant_v1_0_build_scripts](pibot_pendant_v1_0_build_scripts.md) | 用於變體建置的 Python 建置自動化腳本 |
 
-For the hardware pin map and schematics, see `docs/hardware/pibot-cnc-pendant-hardware-documentation.md`.  
-For the factory app technical constraints (dangerous-write, sdkconfig), see `docs/Factory/factory_app_technical_doc.md`.
+關於硬體引腳定義與電路圖，請參閱 `docs/hardware/pibot-cnc-pendant-hardware-documentation.md`。關於出廠應用程式的技術限制（dangerous-write、sdkconfig），請參閱 `docs/Factory/factory_app_technical_doc.md`。
 
 
 ## 設計文件（儲存庫）

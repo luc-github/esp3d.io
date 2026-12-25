@@ -47,15 +47,11 @@ graph TD
     CKC --> LVGL
 ```
 
-Both namespaces (`inputScreen`, `messageBoxScreen`) build on top of `GenericScreen`, which provides
-the base LVGL screen object, the content container, and the `VirtualButtonsComponent` row along the
-bottom. The `inputScreen` additionally instantiates a `customKeyboard` component inside the
-container. `UIManager` is used for screen registration, unregistration, theme-aware styling, and
-orientation management.
+Les deux namespaces (`inputScreen`, `messageBoxScreen`) reposent sur `GenericScreen`, qui fournit l'objet d'écran LVGL de base, le conteneur de contenu et la ligne `VirtualButtonsComponent` en bas. Le namespace `inputScreen` installe en plus un composant `customKeyboard` à l'intérieur du conteneur. `UIManager` est utilisé pour l'enregistrement et la désinscription des écrans, l'application des styles selon le thème et la gestion de l'orientation.
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 classDiagram
@@ -252,7 +248,7 @@ flowchart TD
     N -- Non --> OK
 ```
 
-### Layout Structure
+### Structure de la mise en page
 
 ```
 ┌─────────────────────────────────┐
@@ -272,25 +268,22 @@ flowchart TD
 
 ---
 
-## Message Box Screen (`messageBoxScreen`)
+## Écran de boîte de message (`messageBoxScreen`)
 
 ### Purpose
 
-`messageBoxScreen` presents a full-screen overlay with a typed title bar, a text content area, and
-up to three action buttons. Four dialog types are supported, each with distinct colour coding and
-button layout.
+`messageBoxScreen` affiche une superposition en plein écran avec une barre de titre typée, une zone de contenu textuelle et jusqu'à trois boutons d'action. Quatre types de dialogue sont pris en charge, chacun avec un code couleur et une disposition de boutons distincts.
 
-### Dialog Types
+### Types de dialogue
 
-| `MessageBoxType` | Title bar colour | Button layout | Typical use |
+| `MessageBoxType` | Couleur de la barre de titre | Disposition des boutons | Usage typique |
 |---|---|---|---|
-| `Information` | `accent_active` (blue) | Centre: OK | Notices, status messages |
-| `Confirmation` | `accent_select` (darkened) | Left: Yes, Right: No | Destructive action guard |
-| `Error` | `accent_alert` (red) + glow outline | Centre: OK | Failure conditions |
-| `InformationWithAction` | `accent_active` + glow outline | Left: Action, Centre: Middle (opt), Right: OK | Tool change, file operations |
+| `Information` | `accent_active` (bleu) | Centre : OK | Avis, messages d'état |
+| `Confirmation` | `accent_select` (assombri) | Gauche : Oui, Droite : Non | Protection contre les actions destructrices |
+| `Error` | `accent_alert` (rouge) + contour lumineux | Centre : OK | Conditions d'échec |
+| `InformationWithAction` | `accent_active` + contour lumineux | Gauche : Action, Centre : Milieu (opt), Droite : OK | Changement d'outil, opérations sur fichiers |
 
-When `return_screen == ESP3DScreenType::none`, buttons are suppressed entirely — this allows
-displaying a non-dismissible progress/status message box.
+Lorsque `return_screen == ESP3DScreenType::none`, les boutons sont entièrement supprimés — cela permet d'afficher une boîte de message de progression/d'état non refermable.
 
 ### Public API
 
@@ -361,15 +354,13 @@ sequenceDiagram
     IS->>IS: create_now() - construit les objets LVGL, s'enregistre auprès de UIManager
 ```
 
-When no caller cleanup is needed, `create_now()` is called directly without any timer.
+Lorsqu'aucun nettoyage par l'appelant n'est nécessaire, `create_now()` est appelé directement sans aucun minuteur.
 
-Shared strings (`shared_title`, `shared_placeholder`, `shared_unit`) are populated before the timers
-fire so that `const char*` pointers passed from stack-allocated caller contexts remain valid across
-the delay.
+Les chaînes partagées (`shared_title`, `shared_placeholder`, `shared_unit`) sont renseignées avant le déclenchement des minuteurs afin que les pointeurs `const char*` passés depuis des contextes d'appel alloués sur la pile restent valides pendant le délai.
 
-### Dismissal Timer Chain
+### Chaîne de minuteurs de fermeture
 
-When the user presses OK, Yes, No, Action, or Cancel, the following sequence runs:
+Lorsque l'utilisateur appuie sur OK, Yes, No, Action ou Cancel, la séquence suivante s'exécute :
 
 ```mermaid
 sequenceDiagram
@@ -440,66 +431,61 @@ flowchart LR
 
 ---
 
-## LVGL Safety Constraints
+## Contraintes de sécurité LVGL
 
-The following rules are enforced throughout both screens, consistent with the project's
-[LVGL constraints](https://github.com/luc-github/ESP3D-X/blob/main/CLAUDE.md):
+Les règles suivantes sont appliquées sur l'ensemble des deux écrans, conformément aux [contraintes LVGL](https://github.com/luc-github/ESP3D-X/blob/main/CLAUDE.md) du projet :
 
-| Rule | Implementation |
+| Règle | Implémentation |
 |---|---|
-| Never destroy LVGL objects inside event callbacks | All destruction deferred via `lv_timer_create` |
-| Change detection before updating UI | `is_prepared_for_destruction_` gate on all button handlers |
-| No blocking in LVGL task | All timers are 0 ms or `ESP3D_TRANSITION_SCREEN_DELAY_MS` — no blocking waits |
-| No dynamic allocation in hot paths | Input buffer uses `std::string`; keyboard created once per screen |
-| Guard `std::string` allocations | `std::bad_alloc` is caught in `validate_input()` custom validator path |
-| Shared string storage | `shared_title`, `shared_placeholder`, `shared_unit` survive timer gaps without dangling pointers |
-| `lv_obj_is_valid()` before use | Applied to `textarea`, `keyboard`, `container` before every LVGL call |
+| Ne jamais détruire d'objets LVGL dans les callbacks d'événement | Toute destruction est différée via `lv_timer_create` |
+| Détection des modifications avant la mise à jour de l'interface | Garde `is_prepared_for_destruction_` sur tous les gestionnaires de boutons |
+| Aucun blocage dans la tâche LVGL | Tous les minuteurs sont à 0 ms ou `ESP3D_TRANSITION_SCREEN_DELAY_MS` — aucune attente bloquante |
+| Aucune allocation dynamique dans les chemins critiques | Le tampon d'entrée utilise `std::string` ; le clavier est créé une seule fois par écran |
+| Protéger les allocations de `std::string` | `std::bad_alloc` est capturé dans le chemin de validateur personnalisé de `validate_input()` |
+| Stockage partagé des chaînes | `shared_title`, `shared_placeholder`, `shared_unit` survivent aux intervalles du timer sans pointeur invalide |
+| `lv_obj_is_valid()` avant utilisation | Appliqué à `textarea`, `keyboard`, `container` avant chaque appel LVGL |
 
 ---
 
-## Integration Points
+## Points d'intégration
 
-### Called by (consumers)
+### Appelé par (consommateurs)
 
-Both screens are invoked from a wide range of application screens. Refer to the following module
-documentation for usage context:
+Les deux écrans sont appelés depuis un large éventail d'écrans de l'application. Consultez la documentation des modules suivants pour connaître le contexte d'utilisation :
 
-- **[screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)** — overall screen hierarchy and how modal
-  dialogs fit into the navigation flow.
-- **[screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)** — the transition timer pattern and
-  `createScreen()` dispatch.
-- **[Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)** — how physical encoder and button events are routed into
-  the virtual buttons that close these screens.
+- **[screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)** — la hiérarchie générale des écrans et la manière dont les boîtes de dialogue modales s'intègrent au flux de navigation.
+- **[screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md)** — le modèle de timer de transition et l'acheminement de `createScreen()`.
+- **[Input_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/Input_system.md)** — comment les événements de l'encodeur physique et des boutons sont acheminés vers les boutons virtuels qui ferment ces écrans.
 
-Key callers include:
+Les principaux appelants incluent :
 
-| Screen | Uses `inputScreen` | Uses `messageBoxScreen` |
+| Écran | Utilise `inputScreen` | Utilise `messageBoxScreen` |
 |---|---|---|
-| `settings_list_screen` | Wi-Fi SSID/password, BT PIN, server address/port, jog feedrates, steps | Reset confirmation, forget Wi-Fi/BT |
-| `macros_screen` | Macro description edit | Confirm run / clear-all / delete |
-| `jog_screen` | Custom step value edit | — |
-| `status_screen` | Feed/spindle override values | — |
-| `files_screen` (all firmware variants) | File rename | Confirm delete, confirm job launch |
+| `settings_list_screen` | SSID/mot de passe Wi-Fi, PIN BT, adresse/port du serveur, avances de jog, pas | Confirmation de réinitialisation, oubli Wi-Fi/BT |
+| `macros_screen` | Édition de la description de macro | Confirmation d'exécution / tout effacer / supprimer |
+| `jog_screen` | Édition d'une valeur de pas personnalisée | — |
+| `status_screen` | Valeurs de correction d'avance/broche | — |
+| `files_screen` (toutes variantes de firmware) | Renommage de fichier | Confirmation de la suppression, confirmation du lancement |
 | `scan_bt_screen` | BT PIN entry | — |
-| `wifi_scan_screen` | Wi-Fi password entry | — |
-| `change_tool_screen` (all firmware variants) | Tool offset probe values | Ignore / probe choice |
+| `wifi_scan_screen` | Saisie du mot de passe Wi-Fi | — |
+| `change_tool_screen` (toutes variantes de firmware) | Valeurs de sonde de décalage d'outil | Ignorer / choix de la sonde |
 
 ### Dependencies
 
-| Dependency | Role |
+| Dépendance | Rôle |
 |---|---|
-| `GenericScreen` ([screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)) | Base screen, container, `VirtualButtonsComponent` factory |
-| `UIManager` ([ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md)) | Style application, screen registration, orientation angle |
-| `customKeyboard` | Key input, OK/Cancel events, PIN mode |
-| `ESP3DScreenType` | Enum identifying registered screens for `UIManager` |
-| `esp3d_log` / `esp3d_log_e` | Diagnostic output (verbose / error level) |
-| LVGL `lv_timer_*` | Deferred execution for safe object lifecycle |
+| `GenericScreen` ([screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)) | Écran de base, conteneur, fabrique de `VirtualButtonsComponent` |
+| `UIManager` ([ui_style_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md)) | Application du style, enregistrement des écrans, angle d'orientation |
+| `customKeyboard` | Saisie des touches, événements OK/Annuler, mode PIN |
+| `ESP3DScreenType` | Enum identifiant les écrans enregistrés pour `UIManager` |
+| `esp3d_log` / `esp3d_log_e` | Sortie de diagnostic (niveau détaillé / erreur) |
+| LVGL `lv_timer_*` | Exécution différée pour un cycle de vie des objets sûr |
 
 ---
 
-## Usage Examples
+## Exemples d'utilisation
 
-### Numeric input — integer, positive only
+### Saisie numérique — entier, positif uniquement
 
 ```cpp
 inputScreen::show_numeric_input(

@@ -78,47 +78,47 @@ graph TD
 
 ---
 
-## Sub-module Descriptions
+## 子模組說明
 
 ### BSP Component — [`esp32s3_8048_touch_lcd_7_bsp.md`](esp32s3_8048_touch_lcd_7_bsp.md)
 
-The BSP is the hardware abstraction layer consumed by the main firmware. Its entry point is `board_init()`, which orchestrates:
+BSP 是主韌體所使用的硬體抽象層。其進入點為 `board_init()`，負責協調以下事項：
 
-1. **Display initialization** via `disp_st7262_configure()` — sets up the parallel RGB panel and returns an `esp_lcd_panel_handle_t`.
-2. **VSYNC synchronization** — registers `disp_on_vsync_event()` on the RGB panel driver; the `lvgl_flush_cb` uses a binary semaphore pair (`sem_gui_ready` / `sem_vsync_end`) to ensure each LVGL frame is transferred during the safe blanking window.
-3. **Touch controller** — `init_touch_controller()` initializes the shared I2C bus, configures the CH422G IO expander (asserting SD_CS), then configures the GT911. `touch_read_cb` maps raw GT911 coordinates to LVGL display coordinates using `touch_gt911_get_x_max()`/`get_y_max()` because the GT911's reported resolution differs from the panel's physical 800×480.
-4. **LVGL initialization** — `init_lvgl()` allocates draw buffers from SPIRAM, registers the flush callback, and starts the tick timer.
-5. **FS access pixel-clock patch** — `bsp_accessFs()` / `bsp_releaseFs()` throttle the RGB pixel clock during SD/flash access to prevent memory-bus contention that could corrupt the RGB framebuffer.
-6. **Control events** — registers custom LVGL event IDs via `control_events_init()`.
+1. **顯示器初始化**透過 `disp_st7262_configure()` 完成——設定並行 RGB 面板並回傳 `esp_lcd_panel_handle_t`。
+2. **VSYNC 同步**——在 RGB 面板驅動程式上註冊 `disp_on_vsync_event()`；`lvgl_flush_cb` 使用一對二值號誌（`sem_gui_ready` / `sem_vsync_end`），確保每個 LVGL 畫面都在安全的消隱視窗內傳輸。
+3. **觸控控制器**——`init_touch_controller()` 初始化共用的 I2C 匯流排、設定 CH422G IO 擴充器（致能 SD_CS），然後設定 GT911。`touch_read_cb` 使用 `touch_gt911_get_x_max()`/`get_y_max()` 將 GT911 的原始座標對應到 LVGL 顯示座標，因為 GT911 回報的解析度與面板實際的 800×480 不同。
+4. **LVGL 初始化**——`init_lvgl()` 從 SPIRAM 配置繪圖緩衝區、註冊繪圖輸出回呼，並啟動 tick 計時器。
+5. **FS 存取的像素時脈補丁**——`bsp_accessFs()` / `bsp_releaseFs()` 在 SD／flash 存取期間限制 RGB 像素時脈，避免記憶體匯流排競爭而破壞 RGB 圖框緩衝區。
+6. **控制事件**——透過 `control_events_init()` 註冊自訂的 LVGL 事件 ID。
 
-Key distinction from SPI-display boards: the RGB driver owns a continuous DMA scan-out, so the flush callback cannot write pixels at any arbitrary time — it must wait for VSYNC.
+與 SPI 顯示器開發板的主要差異：RGB 驅動程式維持連續的 DMA 掃描輸出，因此繪圖輸出回呼無法在任意時間寫入像素——它必須等待 VSYNC。
 
 ---
 
 ### 出廠應用程式 — [`esp32s3_8048_touch_lcd_7_factory.md`](esp32s3_8048_touch_lcd_7_factory.md)
 
-The factory/recovery partition runs when the main firmware issues an `[ESP444]FACTORY` command. Because this board has no hardware boot button, **there is no custom bootloader hook** — the main firmware backs up `otadata` to a reserved flash sector (at `0xB000`) before switching the boot partition to factory; the factory app restores it on startup via `restore_otadata_from_backup()`.
+工廠／還原分割區在主韌體發出 `[ESP444]FACTORY` 命令時執行。由於此開發板沒有硬體開機按鈕，**因此沒有自訂的 bootloader 掛載點**——主韌體在切換開機分割區至工廠應用之前，會先將 `otadata` 備份到預留的快閃磁區（位於 `0xB000`）；工廠應用則在啟動時透過 `restore_otadata_from_backup()` 將其還原。
 
-The factory app implements a **touch-navigable menu** with virtual on-screen buttons (Up ↑ / Down ↓ / OK ✓) drawn using a bare-metal graphics layer (`gfx.c` over `st7262.c`). Navigation also works via rotary encoder and physical buttons, but those are wired to `GPIO_NUM_NC` on this board — the code remains portable for hardware variants that populate those parts.
+工廠應用實作了一套**可用觸控操作的選單**，使用裸機圖形層（`gfx.c` 搭配 `st7262.c`）繪製螢幕上的虛擬按鈕（上 ↑ / 下 ↓ / 確定 ✓）。導航也可透過旋轉編碼器與實體按鈕運作，但在這塊開發板上它們連到 `GPIO_NUM_NC`——程式碼仍可移植到有焊接這些零件的硬體變體。
 
 Recovery actions:
-- **Boot app0 / app1** — sets the OTA boot partition and reboots.
-- **SD → app0 / app1** — streams `esp3dfw.bin` from SD card to flash using `esp_ota_begin/write/end`.
-- **SD → resources** — erases and writes `ui_resources.bin` to the `ui_resources` partition.
+- **開機 app0 / app1**——設定 OTA 開機分割區並重新啟動。
+- **SD → app0 / app1** — 使用 `esp_ota_begin/write/end` 將 `esp3dfw.bin` 從 SD 卡串流燒錄至快閃記憶體。
+- **SD → resources** — 抹除並將 `ui_resources.bin` 寫入 `ui_resources` 分割區。
 
-An optional **snapshot feature** (`ENABLE_SNAPSHOT`) captures raw RGB565 framebuffer data to SD card for visual debugging.
+可選的**快照功能**（`ENABLE_SNAPSHOT`）會將原始 RGB565 緩衝區資料擷取到 SD 卡，以便進行視覺化除錯。
 
 ---
 
 ### 建置指令碼 — [`esp32s3_8048_touch_lcd_7_build_scripts.md`](esp32s3_8048_touch_lcd_7_build_scripts.md)
 
-The build scripts define the complete variant matrix for this board and orchestrate the full build pipeline:
+建置腳本定義了此開發板的完整變體矩陣，並協調整個建置流程：
 
-- **`variants.py`** — defines `VARIANTS` (regular firmware) and `FACTORY_VARIANTS` (recovery partition), each specifying CMake flags, working directory, and build output path. The board supports 8 MB flash only; transports include WiFi + socket-client and serial (no Bluetooth — no PSRAM-safe BT on this variant).
-- **`common.py`** — implements `build_variant()` which: generates UI resources (`generate_resources.py`), runs `idf.py build`, copies factory artifacts (bootloader, partition table), copies `ui_resources_*.bin` to the installer directory, packages the user-facing `ui_resources_kit`, and generates the flash map.
-- **`build_one.py`** — CLI entry point for building a single named variant.
+- **`variants.py`** — 定義 `VARIANTS`（一般韌體）與 `FACTORY_VARIANTS`（救援分割區），兩者各自指定 CMake 旗標、工作目錄與建置輸出路徑。此開發板僅支援 8 MB 快閃記憶體；傳輸方式包含 WiFi + socket-client 與序列（無藍牙——此變體沒有 PSRAM 安全的藍牙）。
+- **`common.py`** — 實作 `build_variant()`，其功能為：產生 UI 資源（`generate_resources.py`）、執行 `idf.py build`、複製出廠產物（開機載入程式、分割區表）、將 `ui_resources_*.bin` 複製到安裝程式目錄、打包提供給使用者的 `ui_resources_kit`，並產生燒錄映射圖。
+- **`build_one.py`** — 用於建置單一具名變體的 CLI 進入點。
 
-The `bsp_accessFs` / `bsp_releaseFs` pixel-clock patch and the absence of a custom bootloader hook are reflected in the CMake flags: `ENABLE_CUSTOM_BOOT_LOADER` is **OFF** for this board.
+`bsp_accessFs` / `bsp_releaseFs` 的像素時鐘修補程式，以及缺少自訂開機載入程式掛鉤，都反映在 CMake 旗標上：此開發板的 `ENABLE_CUSTOM_BOOT_LOADER` 為 **OFF**。
 
 ---
 

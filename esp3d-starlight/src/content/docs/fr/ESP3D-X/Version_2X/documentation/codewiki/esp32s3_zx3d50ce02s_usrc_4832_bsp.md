@@ -12,16 +12,16 @@ Le module `esp32s3_zx3d50ce02s_usrc_4832_bsp` est le package de support de carte
 
 1. [Aperçu du matériel](#1-aperçu-du-matériel)
 2. [Architecture du module](#2-architecture-du-module)
-3. [Référence des composants](#3-component-reference)
+3. [Référence des composants](#3-référence-des-composants)
    - 3.1 [board_init.c — Noyau BSP](#31-board_initc--bsp-core)
-   - 3.2 [control_event.h — Type d'événement de contrôle](#32-control_eventh--control-event-type)
+   - 3.2 [control_event.h — Type d'événement de contrôle](#32-control_eventh--type-dévénement-de-contrôle)
    - 3.3 [control_types.c — Enregistrement des événements LVGL](#33-control_typesc--enregistrement-des-événements-lvgl)
 4. [Séquence d'initialisation](#4-séquence-dinitialisation)
-5. [Sous-système d'affichage](#5-display-subsystem)
+5. [Sous-système d'affichage](#5-sous-système-daffichage)
 6. [Sous-système tactile](#6-sous-système-tactile)
 7. [Intégration de LVGL](#7-intégration-de-lvgl)
 8. [Système d'événements de contrôle](#8-système-dévénements-de-contrôle)
-9. [Application d'usine](#9-factory-application)
+9. [Application d'usine](#9-application-dusine)
 10. [Système de build et variantes](#10-système-de-build-et-variantes)
 11. [Dépendances](#11-dépendances)
 12. [Modules associés](#12-modules-liés)
@@ -87,53 +87,53 @@ graph TD
     UI -->|"get_lvgl_display()\nget_lvgl_lock()\nget_touch_indev()"| BI
 ```
 
-The BSP is the sole owner of all hardware handles (panel, touch, LVGL display, tick timer). The main application retrieves them through three accessor functions exposed by `board_init.h`:
+Le BSP est le seul propriétaire de toutes les poignées matérielles (panneau, tactile, affichage LVGL, minuterie de tick). L'application principale les récupère au moyen de trois fonctions d'accès exposées par `board_init.h` :
 
-| Accessor | Returns |
+| Accesseur | Retourne |
 |---|---|
 | `get_lvgl_display()` | `lv_display_t *` |
-| `get_lvgl_lock()` | `_lock_t *` — mutual exclusion guard for all LVGL API calls |
-| `get_touch_indev()` | `lv_indev_t *` (guarded by `ESP3D_TOUCH_FEATURE`) |
+| `get_lvgl_lock()` | `_lock_t *` — garde d'exclusion mutuelle pour tous les appels à l'API LVGL |
+| `get_touch_indev()` | `lv_indev_t *` (protégé par `ESP3D_TOUCH_FEATURE`) |
 
 ---
 
-## 3. Component Reference
+## 3. Référence des composants
 
 ### 3.1 `board_init.c` — BSP Core
 
 **Path:** `boards/esp32s3_zx3d50ce02s_usrc_4832/components/bsp/board_init.c`
 
-The single source of truth for hardware bring-up. All internal functions are `static`; only `board_init()`, `board_get_name()`, `board_get_version()`, and the three accessors are exported.
+La source unique de vérité pour l'initialisation du matériel. Toutes les fonctions internes sont `static` ; seules `board_init()`, `board_get_name()`, `board_get_version()` et les trois accesseurs sont exportées.
 
 #### Public API
 
-| Symbol | Signature | Description |
+| Symbole | Signature | Description |
 |---|---|---|
-| `board_init` | `esp_err_t board_init(void)` | Master entry point. Calls every sub-initialiser in order. Returns `ESP_OK` on success; first failure aborts and propagates the error code. |
-| `board_get_name` | `const char *board_get_name(void)` | Returns `BOARD_NAME_STR` from `board_config.h`. |
-| `board_get_version` | `const char *board_get_version(void)` | Returns `BOARD_VERSION_STR` from `board_config.h`. |
-| `get_lvgl_display` | `lv_display_t *get_lvgl_display(void)` | Returns the LVGL display handle (NULL when `ESP3D_DISPLAY_FEATURE` disabled). |
-| `get_lvgl_lock` | `_lock_t *get_lvgl_lock(void)` | Returns the LVGL API mutex pointer. |
-| `get_touch_indev` | `lv_indev_t *get_touch_indev(void)` | Returns the touch input device handle. |
+| `board_init` | `esp_err_t board_init(void)` | Point d'entrée principal. Appelle chaque sous-initialiseur dans l'ordre. Retourne `ESP_OK` en cas de succès ; le premier échec interrompt l'exécution et propage le code d'erreur. |
+| `board_get_name` | `const char *board_get_name(void)` | Retourne `BOARD_NAME_STR` depuis `board_config.h`. |
+| `board_get_version` | `const char *board_get_version(void)` | Retourne `BOARD_VERSION_STR` depuis `board_config.h`. |
+| `get_lvgl_display` | `lv_display_t *get_lvgl_display(void)` | Retourne la poignée d'affichage LVGL (NULL lorsque `ESP3D_DISPLAY_FEATURE` est désactivé). |
+| `get_lvgl_lock` | `_lock_t *get_lvgl_lock(void)` | Retourne le pointeur de mutex de l'API LVGL. |
+| `get_touch_indev` | `lv_indev_t *get_touch_indev(void)` | Renvoie le handle du périphérique d'entrée tactile. |
 
-#### Static internal functions
+#### Fonctions internes statiques
 
-| Symbol | Purpose |
+| Symbole | Rôle |
 |---|---|
-| `i80_flush_ready_cb` | ISR-context callback registered with `disp_st7796_i80_configure()`. Called when the I80 DMA transfer completes; signals LVGL via `lv_display_flush_ready()`. |
-| `lvgl_flush_cb` | LVGL flush callback. Optionally captures pixel data to the snapshot file (`ESP3D_SNAPSHOT_FEATURE`), byte-swaps RGB565 data if `DISPLAY_SWAP_COLOR_FLAG` is set, then calls `esp_lcd_panel_draw_bitmap()`. |
-| `touch_read_cb` | LVGL input-device poll callback (10 ms period). Reads `touch_ft5x06_data_t`, routes wake-up events through `activity_manager`, and suppresses the first touch of a new wake-up cycle to prevent accidental UI activation. |
-| `increase_lvgl_tick` | Periodic `esp_timer` callback; calls `lv_tick_inc(LVGL_TICK_PERIOD_MS)` to advance the LVGL time base. |
-| `init_touch_controller` | Initialises the I²C bus via `bus_i2c_init()`, then configures the FT5x06 via `touch_ft5x06_configure()`. |
-| `init_lvgl` | Full LVGL setup: `lv_init()`, display creation, DMA buffer allocation (single or double, per `DISPLAY_USE_DOUBLE_BUFFER_FLAG`), flush callback, tick timer, and touch input device registration. |
+| `i80_flush_ready_cb` | Callback en contexte d'ISR enregistré avec `disp_st7796_i80_configure()`. Appelé lorsque le transfert DMA I80 est terminé ; signale à LVGL via `lv_display_flush_ready()`. |
+| `lvgl_flush_cb` | Callback de flush LVGL. Capture éventuellement les données de pixels dans le fichier d'instantané (`ESP3D_SNAPSHOT_FEATURE`), inverse l'ordre des octets des données RGB565 si `DISPLAY_SWAP_COLOR_FLAG` est défini, puis appelle `esp_lcd_panel_draw_bitmap()`. |
+| `touch_read_cb` | Callback d'interrogation du périphérique d'entrée LVGL (période de 10 ms). Lit `touch_ft5x06_data_t`, achemine les événements de réveil via `activity_manager`, et supprime le premier toucher d'un nouveau cycle de réveil pour éviter une activation accidentelle de l'interface. |
+| `increase_lvgl_tick` | Callback `esp_timer` périodique ; appelle `lv_tick_inc(LVGL_TICK_PERIOD_MS)` pour faire avancer la base de temps LVGL. |
+| `init_touch_controller` | Initialise le bus I²C via `bus_i2c_init()`, puis configure le FT5x06 via `touch_ft5x06_configure()`. |
+| `init_lvgl` | Configuration complète de LVGL : `lv_init()`, création de l'affichage, allocation du tampon DMA (simple ou double, selon `DISPLAY_USE_DOUBLE_BUFFER_FLAG`), callback de flush, minuterie de tick et enregistrement du périphérique d'entrée tactile. |
 
 ---
 
-### 3.2 `control_event.h` — Control Event Type
+### 3.2 `control_event.h` — Type d'événement de contrôle
 
 **Path:** `boards/esp32s3_zx3d50ce02s_usrc_4832/components/bsp/control_event.h`
 
-Defines the payload carried by all custom LVGL control events dispatched from physical input devices to UI screens.
+Définit la charge utile transportée par tous les événements de contrôle LVGL personnalisés émis depuis les périphériques d'entrée physiques vers les écrans de l'interface.
 
 ```c
 typedef struct {
@@ -209,11 +209,11 @@ sequenceDiagram
     BI-->>App: ESP_OK
 ```
 
-Failure at any step returns the error immediately — subsequent steps are not attempted, preventing partial hardware state.
+Un échec à n'importe quelle étape renvoie immédiatement l'erreur — les étapes suivantes ne sont pas tentées, ce qui évite un état matériel partiel.
 
 ---
 
-## 5. Display Subsystem
+## 5. Sous-système d'affichage
 
 ```mermaid
 graph LR
@@ -259,20 +259,20 @@ graph TD
     WAKE -->|"Non → transmettre les coordonnées"| LV_DATA
 ```
 
-### Wake-up suppression logic
+### Logique de suppression du réveil
 
-The touch callback maintains two `static bool` flags:
+Le callback tactile maintient deux drapeaux `static bool` :
 
-| Flag | Purpose |
+| Drapeau | Rôle |
 |---|---|
-| `last_pressed_state` | Tracks whether a finger was down on the previous poll |
-| `touch_consumed_for_wakeup` | Set when the first press of a new wake-up cycle is consumed by `activity_process_event()` |
+| `last_pressed_state` | Indique si un doigt était appuyé lors du sondage précédent |
+| `touch_consumed_for_wakeup` | Défini lorsque la première pression d'un nouveau cycle de réveil est consommée par `activity_process_event()` |
 
-A touch event that wakes the display is **not** forwarded to LVGL — only a subsequent continuous hold or a new press after release is dispatched. This prevents accidental UI activation when the user simply wakes the screen.
+Un événement tactile qui réveille l'affichage n'est **pas** transmis à LVGL — seul un maintien continu ultérieur ou une nouvelle pression après relâchement est transmis. Cela évite une activation accidentelle de l'interface lorsque l'utilisateur se contente de réveiller l'écran.
 
-### Factory app touch
+### Tactile de l'application d'usine
 
-The factory application uses its own lightweight `touch_init()` / `touch_read()` pair (`Factory/main/touch.c`) that maps raw FT5x06 coordinates linearly to screen dimensions without the wake-up logic:
+L'application d'usine utilise sa propre paire légère `touch_init()` / `touch_read()` (`Factory/main/touch.c`) qui convertit linéairement les coordonnées brutes FT5x06 en dimensions d'écran, sans la logique de réveil :
 
 ```c
 pt.x = raw_x * SCREEN_WIDTH  / touch_ft5x06_get_x_max();
@@ -342,15 +342,15 @@ graph LR
     EVT_POT --> CE
 ```
 
-`control_event_t.family_id` (type `control_family_t`) allows UI screens to route events to the correct handler without inspecting the raw `indev` pointer. The CNC screens — jog, status, probe — subscribe to these events to react to physical controls without polling. See [UI_Framework_&_Screens](UI_Framework_and_Screens.md).
+`control_event_t.family_id` (type `control_family_t`) permet aux écrans de l'interface de router les événements vers le gestionnaire approprié sans inspecter le pointeur `indev` brut. Les écrans CNC — jog, statut, sonde — s'abonnent à ces événements pour réagir aux commandes physiques sans sondage. Voir [UI_Framework_&_Screens](UI_Framework_and_Screens.md).
 
-> **Potentiometer note:** `LV_EVENT_POTENTIOMETER_CHANGED` is registered by this BSP regardless of whether the hardware is populated. The actual ADC read and event dispatch depends on optional board-specific driver hooks.
+> **Note sur le potentiomètre :** `LV_EVENT_POTENTIOMETER_CHANGED` est enregistré par ce BSP, que le matériel soit présent ou non. La lecture ADC réelle et la transmission des événements dépendent de crochets de pilote facultatifs, spécifiques à la carte.
 
 ---
 
-## 9. Factory Application
+## 9. Application d'usine
 
-The companion factory application lives in `boards/esp32s3_zx3d50ce02s_usrc_4832/Factory/` and is a **standalone ESP-IDF project** — it is not linked against the main firmware. It provides first-boot hardware validation and firmware update facilities.
+L'application d'usine associée se trouve dans `boards/esp32s3_zx3d50ce02s_usrc_4832/Factory/` et constitue un **projet ESP-IDF autonome** — elle n'est pas liée au firmware principal. Elle fournit des moyens de validation matérielle au premier démarrage et de mise à jour du firmware.
 
 ```mermaid
 graph TD
@@ -433,16 +433,16 @@ graph TD
     BV -->|"produit"| FMAP["carte flash JSON + artefacts"]
 ```
 
-### Build scripts
+### Scripts de compilation
 
-| File | Key function | Description |
+| Fichier | Fonction clé | Description |
 |---|---|---|
-| `build_scripts/build_one.py` | `main()` | CLI entry point; parses `--clean` flag and dispatches to `build_variant()` |
-| `build_scripts/common.py` | `build_variant()` | Orchestrates the full pipeline: clean → resource generation → cmake → size report → artifact packaging |
-| `build_scripts/common.py` | `check_variant()` | Validates the requested variant name against known variants |
-| `build_scripts/variants.py` | `make_variant_args()` | Starts from `DEFAULT_OFF_CMAKE_ARGS` (all features off) and enables only the flags passed as arguments |
+| `build_scripts/build_one.py` | `main()` | Point d'entrée CLI ; analyse l'option `--clean` et transmet l'exécution à `build_variant()` |
+| `build_scripts/common.py` | `build_variant()` | Orchestre l'ensemble du pipeline : nettoyage → génération des ressources → cmake → rapport de taille → packaging des artefacts |
+| `build_scripts/common.py` | `check_variant()` | Valide le nom de variante demandé par rapport aux variantes connues |
+| `build_scripts/variants.py` | `make_variant_args()` | Part de `DEFAULT_OFF_CMAKE_ARGS` (toutes les fonctionnalités désactivées) et n'active que les drapeaux passés en arguments |
 
-### Variant pattern
+### Modèle de variante
 
 ```python
 # variants.py — shared pattern across all boards

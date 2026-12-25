@@ -1,0 +1,87 @@
+---
+title: Arduino IDE
+description: ESP3D 2.1.X 的 Arduino IDE 配置
+---
+
+## 准备开发环境
+
+- 从 https://www.arduino.cc/en/software 下载 Arduino IDE
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong>请使用旧版 IDE（1.8.X）。Arduino IDE 2.X 未经测试，此版本不支持。</p>
+</aside>
+
+- 根据目标开发板安装 ESP 核心：
+  - 如果使用 [ESP8266](https://github.com/esp8266/arduino#contents)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>警告：</strong>仅使用 `2.5.2` 或 `2.7.4` 版本。不要使用任何高于 `2.7.4` 的版本。</p>
+</aside>
+
+  - 如果使用 [ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+<aside class="warning-panel"  data-icon="alert">
+  <p><strong>警告：</strong>仅使用 `1.0.4` 版本。不要使用任何高于 `1.0.4` 的版本，并且 ESP3D 2.1.X 仅支持 ESP32 开发板。</p>
+</aside>
+
+- 将 [库目录](https://github.com/luc-github/ESP3D/tree/2.1.x/libraries) 的内容复制到你的 Arduino 库目录中。
+
+<aside class="warning-panel" >
+  <p><strong>警告：</strong>不要尝试使用所提供版本之外的其他库版本。它们可能无法正常工作。</p>
+</aside>
+
+## 在 Arduino IDE 中打开 esp3d/esp3d.ino
+
+<div class="text-center">
+  <img src="/img/installation/arduinoIde.png" alt="Arduino IDE" class="img-medium" />
+</div>
+
+## 配置 ESP3D
+
+参见[配置页面](../configuration/)。
+
+## 配置 Flash 设置
+
+### 适用于 4MB Flash 的 ESP8266
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 4M (2M SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### 适用于 1MB Flash 的 ESP8266（由于 Flash 容量有限，该开发板可能不支持 Web Update）
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 1M (128K SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### 适用于 4MB Flash 的 ESP32
+
+- Board: ESP32 Dev Module
+- Upload Speed: 115200
+- CPU frequency: 240 MHz
+- Flash Frequency: 80MHz
+- Flash Mode: QIO
+- Flash Size: 4MB
+- Partition Scheme: Default 4MB with SPIFFS
+- Core Debug Level: None
+- PSRAM: Disabled
+
+## 连接你的开发板
+
+查看[硬件章节](../hardware/)以获取更多信息。
+
+## 编译并刷写你的模块
+
+选择你的设备所连接的端口，然后在 sketch 菜单中选择 `Upload` 以编译并刷写。

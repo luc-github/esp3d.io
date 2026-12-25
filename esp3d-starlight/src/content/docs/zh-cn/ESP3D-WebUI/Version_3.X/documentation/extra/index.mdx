@@ -1,0 +1,106 @@
+---
+title: "附加内容"
+description: "附加内容文档"
+weight: 5
+---
+
+## 概述
+
+ESP3D-WebUI 提供了一整套附加内容功能，允许用户扩展 Web 界面的功能与自定义能力。这些功能使用户能够在应用中展示各种附加信息、控制项和专用界面，从而按需定制使用体验。
+
+附加内容可以通过两种方式集成到主用户界面中：在仪表盘中以面板内渲染的方式呈现，或者作为独立页面呈现。这种灵活性让用户既可以在当前上下文中直接访问补充内容，也可以在独立的、更开阔的视图中查看。
+
+支持的附加内容类型包括 HTML 内容、基于扩展的内容、图片内容以及 ESP32-CAM 快照。每种类型都有各自独特的能力和适用场景，让用户可以根据需求选择最合适的形式。
+
+## 设置附加内容
+
+### 访问设置附加内容界面
+
+* 设置附加内容的界面可以通过 ESP3D-WebUI 的 Settings/Interface 选项卡中专门的 "Extra content" 面板访问。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_setting.png)
+
+* 该面板允许用户查看、创建和管理他们的附加内容。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_list.png)
+
+### 扫描扩展、主题和语言包
+
+从 WebUI 3.1 开始，附加内容面板包含一个 **Scan** 功能，可自动发现文件系统上兼容的扩展、主题和语言包：
+
+- **Extensions** —— 扫描 `/extensions`（或根目录 `/`）下的 `esp3dext-*` 文件和目录，读取其清单文件，并按 WebUI 版本和目标系统进行筛选。
+- **Themes** —— 扫描 `/themes`（或根目录 `/`）下的 `theme-*` 文件，若存在清单文件则读取，并按版本和目标进行筛选。
+- **Language packs** —— 扫描 `/languages`（或根目录 `/`）下的 `lang-*.json` 文件，若存在则读取其 `_manifest`。
+
+扫描结果会显示每个条目的兼容性状态。你可以选择多个条目，并通过 **Add selected** 一键添加。
+
+### 附加内容的可见性与自定义
+附加内容可以设置为 "Show"，以控制面板和页面的可见性。"Visible when starting" 设置仅影响显示在仪表盘上的附加内容。
+这使用户可以根据自己的偏好和工作流程需求来管理附加内容的显示。
+
+### 创建新的附加内容
+1. 要添加新的附加内容，请在附加内容面板界面中点击 "Add content" 按钮。它会以默认设置创建一个新的附加内容。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_sample.png)
+2. 为该内容提供名称，并选择用于表示它的图标。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_icons.png)
+3. 选择内容的输出类型，可以是以下类型之一： 
+   * 面板内渲染（仪表盘）：
+     * 附加内容可以直接显示在仪表盘的面板中。
+     * 这适用于在不离开当前上下文的情况下快速访问和查看附加信息或功能。
+   * 独立页面：
+     * 附加内容也可以呈现在 Web 应用中的独立专用页面上。
+       这种方式适用于更复杂或内容更多、需要更大显示区域的附加内容。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_output.png)
+4. 定义附加内容所在的 URL 地址。    
+   注意：URL 语法取决于你要显示的内容类型。
+
+5. 选择附加内容的类型
+   ESP3D-WebUI 支持四种主要的附加内容类型：
+   * Content：
+    这种类型的附加内容以纯 HTML 内容的形式显示。
+    如果 URL 不以 "http" 开头，则说明内容存储在系统的闪存或 SD 卡上。
+    对于存储在 SD 卡上的内容，URL 应以 "/sd" 开头。
+   * Extension：
+    这种类型的附加内容同样基于 HTML，但它利用了[扩展 API](/esp3d-webui/version_3x/documentation/api/extensions/)。
+    [扩展 API](/esp3d-webui/version_3x/documentation/api/extensions/) 允许附加内容注入 CSS 样式，并通过 [扩展 API](/esp3d-webui/version_3x/documentation/api/extensions/) 与主 Web 界面交互。
+   * Image：
+    这种类型的附加内容可用于显示图片或来自远程 IP 摄像机的快照。
+    URL 可以指向本地图片文件或远程 IP 摄像机画面。
+   * ESP32-CAM Snapshot：
+    如果检测到 ESP32-CAM 设备，这种类型的附加内容可用于显示来自摄像机的实时快照。
+    URL 会自动设置为 "/snap"。   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_type.png)
+
+6. 对于某些内容，你可能需要定义内容的刷新频率。
+    这对于 esp32-cam 快照和远程 IP 摄像机画面是必需的。
+
+### 编辑附加内容
+要修改已有的附加内容，请点击你想要更新的 content 按钮。这会打开配置界面，你可以在其中修改名称、图标、输出方式、URL、类型和刷新时间。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_edit.png)
+
+### 删除附加内容
+要移除某个附加内容，请点击该附加内容旁边的 "Trash" 按钮。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_delete.png)
+
+## 使用附加内容
+
+### 从菜单访问内容
+每个以独立页面作为输出的附加内容都会作为菜单项显示在菜单栏中。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_menu.png)
+
+选择该菜单项后，内容将在一个专用页面中显示。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_content.png)
+
+### 从仪表盘访问内容
+每个以面板作为输出的附加内容都会作为面板显示在仪表盘中。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_panel_content.png)
+
+<aside class="warning-panel">
+  <strong>注意：</strong>
+
+  附加内容充当独立的内容，但当面板/页面关闭时，与内容的连接仍会保持，页面/面板内容只是被隐藏。因此当面板/页面再次显示时，内容会以关闭前的相同状态重新变为可见。
+
+</aside>
+## 结论
+通过利用附加内容功能，用户可以扩展 ESP3D-WebUI 的功能和能力，以满足其特定需求。无论是显示补充信息、自定义控制项还是专用界面，附加内容选项都提供了一个灵活且可扩展的平台来提升用户体验。随时创建、编辑和删除附加内容的能力，让用户能够在 ESP3D-WebUI 中持续优化和个性化他们的 3D 打印工作流程。

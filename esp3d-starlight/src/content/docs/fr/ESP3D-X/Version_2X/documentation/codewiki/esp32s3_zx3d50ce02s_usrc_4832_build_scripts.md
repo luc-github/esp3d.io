@@ -39,25 +39,25 @@ graph TD
     style G fill:#5a5a5a,color:#fff
 ```
 
-### File Responsibilities
+### Responsabilités des fichiers
 
-| File | Role | Key symbols |
+| Fichier | Rôle | Symboles clés |
 |---|---|---|
-| `build_one.py` | CLI entry point — resolves a variant name, delegates to helpers | `main()` |
-| `common.py` | Stateless helpers implementing the complete build pipeline | `build_variant()`, `check_variant()` |
-| `variants.py` | Declarative catalog of all valid firmware configurations for this board | `VARIANTS`, `FACTORY_VARIANTS`, `make_variant_args()` |
+| `build_one.py` | Point d'entrée CLI — résout un nom de variante, délègue aux fonctions utilitaires | `main()` |
+| `common.py` | Fonctions utilitaires sans état implémentant le pipeline de compilation complet | `build_variant()`, `check_variant()` |
+| `variants.py` | Catalogue déclaratif de toutes les configurations firmware valides pour cette carte | `VARIANTS`, `FACTORY_VARIANTS`, `make_variant_args()` |
 
 ---
 
-## Component Reference
+## Référence des composants
 
-### `variants.py` — Variant Catalog
+### `variants.py` — Catalogue de variantes
 
 #### `make_variant_args(*on_flags)`
 
-Generates a deterministic, reproducible list of CMake `-D` arguments for a single variant. The function starts from `DEFAULT_OFF_CMAKE_ARGS` — every recognized CMake option set to `OFF`, derived from the exhaustive `ROOT_CMAKE_OPTIONS` list — then appends `-D <flag>` for each explicitly requested entry in `on_flags`.
+Génère une liste déterministe et reproductible d'arguments CMake `-D` pour une seule variante. La fonction part de `DEFAULT_OFF_CMAKE_ARGS` — chaque option CMake reconnue réglée sur `OFF`, dérivée de la liste exhaustive `ROOT_CMAKE_OPTIONS` — puis ajoute `-D <flag>` pour chaque entrée explicitement demandée dans `on_flags`.
 
-This **all-OFF-then-selective-ON** approach prevents stale cache values from bleeding between variants that share a build directory, and makes each variant's configuration fully self-describing.
+Cette approche **« tout OFF puis sélectif ON »** empêche les valeurs de cache obsolètes de se propager entre les variantes qui partagent un répertoire de compilation, et rend la configuration de chaque variante entièrement auto-décrite.
 
 ```python
 # Conceptual output of make_variant_args for the wifi/FluidNC variant:
@@ -168,22 +168,22 @@ flowchart TD
 
 ---
 
-#### Pipeline Step Details
+#### Détails des étapes du pipeline
 
 ##### `prepare_build_dir(build_dir)` / `_ensure_clean_build_dir(build_dir)`
 
-Writes an `.idf_target` marker file (`esp32s3`) into the build directory. On every call it checks the cached target against `EXPECTED_IDF_TARGET = "esp32s3"`; if the directory was previously used for a different target, it is automatically wiped before the marker is refreshed. This prevents subtle CMake cache corruption when the same `build/` path is shared across board targets in the monorepo.
+Écrit un fichier marqueur `.idf_target` (`esp32s3`) dans le répertoire de build. À chaque appel, il vérifie la cible en cache par rapport à `EXPECTED_IDF_TARGET = "esp32s3"` ; si le répertoire a été utilisé précédemment pour une autre cible, il est automatiquement vidé avant que le marqueur ne soit actualisé. Cela évite une corruption subtile du cache CMake lorsque le même chemin `build/` est partagé entre plusieurs cibles de carte dans le monorepo.
 
 ##### `generate_resources(cmake_args, build_dir)`
 
 Calls `tools/build_scripts/generate_resources.py` with:
-- `--variant` set to the resource variant string (e.g. `8mb_wifi_fluidnc`) derived by `resource_variant_string()`
-- `--resolution res_480_320` — fixed board constant matching `RESOLUTION_SCREEN` in the board's CMake configuration
+- `--variant` défini sur la chaîne de variante de ressources (p. ex. `8mb_wifi_fluidnc`) dérivée par `resource_variant_string()`
+- `--resolution res_480_320` — constante fixe de la carte correspondant à `RESOLUTION_SCREEN` dans la configuration CMake de la carte
 - `--partition-csv partitions_8mb.csv`
 - `--out <build_dir>`
-- `--board-resources boards/esp32s3_zx3d50ce02s_usrc_4832/resources/` (added only when that directory exists)
+- `--board-resources boards/esp32s3_zx3d50ce02s_usrc_4832/resources/` (ajouté uniquement si ce répertoire existe)
 
-This step runs **before** the firmware compile so that `esp3d_ui_offsets.h` is present for the C++ compiler. See [display_i80_drivers](display_i80_drivers.md) for the underlying display hardware and [factory_update_actions_sd_flash](factory_update_actions_sd_flash.md) for the SD-card resource update workflow.
+Cette étape s'exécute **avant** la compilation du firmware afin que `esp3d_ui_offsets.h` soit présent pour le compilateur C++. Voir [display_i80_drivers](display_i80_drivers.md) pour le matériel d'affichage sous-jacent et [factory_update_actions_sd_flash](factory_update_actions_sd_flash.md) pour le flux de mise à jour des ressources de la carte SD.
 
 ##### `run_cmake_build(cmake_args, cwd, build_dir)`
 
@@ -293,7 +293,7 @@ flowchart LR
 
 ---
 
-## Directory Layout
+## Structure des répertoires
 
 ```
 boards/esp32s3_zx3d50ce02s_usrc_4832/
@@ -329,15 +329,15 @@ installer/                        ← Repo-root installer packages (gitignored)
 
 ---
 
-## Usage Guide
+## Guide d'utilisation
 
 ### Prerequisites
 
-- ESP-IDF v5.4.3 installed; `IDF_PATH` environment variable pointing to it (default `C:\Users\luc\esp\v5.4.3\esp-idf`).
-- Python 3.x available as `python` or `python3`.
-- The factory variant must have been built at least once before building any production variant, or `build_variant()` will trigger it automatically.
+- ESP-IDF v5.4.3 installé ; la variable d'environnement `IDF_PATH` pointe vers celui-ci (par défaut `C:\Users\luc\esp\v5.4.3\esp-idf`).
+- Python 3.x disponible sous `python` ou `python3`.
+- La variante d'usine doit avoir été compilée au moins une fois avant de compiler toute variante de production, sinon `build_variant()` la déclenchera automatiquement.
 
-### Build a single variant
+### Compiler une seule variante
 
 ```bash
 cd boards/esp32s3_zx3d50ce02s_usrc_4832/build_scripts

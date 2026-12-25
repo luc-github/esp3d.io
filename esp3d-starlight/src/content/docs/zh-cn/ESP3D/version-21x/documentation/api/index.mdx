@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: ESP3D 2.1.X API 参考文档
+---
+
+## Web 处理器 
+
+### / (GET)
+根路径是默认处理器，所有文件都由它提供。如果未指定文件，它会查找 index.html 或 index.html.gz（压缩版）。
+如果调用特定文件，它会查找 filename 和 filename.gz（压缩版）。
+如果未指定文件且不存在 index.html(.gz)，则显示内置页面。
+另一种显示内置页面的方式是 /?forcefallback=yes。
+
+
+### /files (GET/POST)
+此处理器处理文件系统（FS）的所有命令，包括上传。   
+    可能的选项/参数如下：   
+- `quiet=yes` 当你不想列出文件而只想上传文件时可以使用    
+- `path=...` 定义文件的路径    
+- `action=...` 定义要执行的操作，可以是：  
+        - `delete`   
+            删除由 `filename=...` 定义的文件，它还会使用 `path=...` 来构成完整路径    
+        - `deletedir`  
+            删除由 `filename=...` 定义的目录，它还会使用 `path=...` 来构成完整路径    
+        - `createdir`
+             创建由 `filename=...` 定义的目录，它还会使用 `path=...` 来构成完整路径  
+- `<filename>S=...` 给出名为 `<filename>` 的上传文件大小，必须在文件上传之前设置，仅支持 POST    
+
+输出是一个 JSON 对象：  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+此处理器用于使用 M28/M29 协议将文件上传到打印机 SD 卡
+
+### /command (GET)
+此处理器用于所有命令。参数为 `commandText=...`
+如果是 `[ESPXXX]` 命令，则响应为 `[ESPXXX]` 的回复
+如果不是 `[ESPXXX]` 命令，则响应为 `ESP3D says: command forwarded`，可以忽略
+
+### /login (GET/POST)
+此处理器在启用时管理身份验证。
+    可能的选项/参数如下：  
+        - `DISCONNECT=YES`
+            它会清除当前会话，移除身份验证 cookie，将状态设为 `disconnected`，响应码设为 401
+        - `SUBMIT=YES`
+            登录时还需要 `PASSWORD=...` 和 `USER=...`，成功时响应为 200，失败时为 401
+            如果用户已通过身份验证，可以使用 `NEWPASSWORD=...` 代替 `PASSWORD=...` 来修改密码，成功时返回码为 200，否则如果修改失败或密码格式无效，返回码为 500
+
+### /config (GET)
+此处理器是文本模式下 [ESP420] 命令的快捷方式，要以 json 格式输出请添加 `json=yes`
+
+### /updatefw (POST)
+此处理器用于固件上传和更新。
+
+### /description.xml (GET)
+此处理器用于 SSDP（如果启用）以呈现设备信息。   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### 强制门户绕过处理器
+为了避免重定向到 index.html（从而刷新页面），添加了一些常见的处理器；它们都指向 /。
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web 套接字 
+**仅适用于 WebUI，不适用于 bridge 数据**
+
+使用子协议 `arduino` 以及 Web 端口 +1（例如：80+1=>81）
+
+### <u>文本模式</u>
+
+预留
+WebUI / ESP 之间的消息
+格式：`<label>:<message>`
+
+-   从 ESP 到 WebUI
+
+    -   `CURRENT_ID:<id>`
+        在客户端连接时发送，它是最后使用的 ID，并成为活动 ID
+
+    -   `ACTIVE_ID:<id>`
+        广播当前活动 ID，当新客户端连接时，未收到此 `<id>` 的客户端应当关闭，ESP WS 服务器也会关闭所有已打开的 WS 连接，此连接也不例外
+
+    -   `ERROR:<code>:<message>`
+        如果上传过程中发生错误，它会通知客户端必须停止上传，因为有时无法通过 http 响应，
+        或无法取消上传，这是一种变通方法，因为当前 Web 服务器没有取消正在进行的上传的 API
+
+    -   `DHT: <value>C`
+        连接到 ESP 的 DHT 传感器，例如 DHT22
+
+
+### <u>二进制模式</u>
+
+预留
+
+-   从 ESP 到 WebUI
+    从 ESP 到 WebUI 的串口流数据
+
+-   从 WEBUI 到 ESP  
+    [未使用]

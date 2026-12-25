@@ -1,0 +1,26 @@
+---
+title : "ESP-C3-Super-Mini"
+description :  "ESP-C3-Super-Mini"
+---
+
+[规格说明](https://www.tindie.com/products/adz1122/esp32-c3-development-board-esp32-supermini/)
+
+## 规格
+* ESP32-C3（单核），配备 4MB 闪存、陶瓷天线，USB 接口为 USB 而非 UART
+
+
+![image](/img/hardware/esp_boards/esp32-c3/esp-c3-super-mini/front.jpeg)
+![image](/img/hardware/esp_boards/esp32-c3/esp-c3-super-mini/back.png)
+
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    已有反馈称该开发板存在硬件问题，请查看[论坛](https://github.com/espressif/arduino-esp32/issues/6430)了解更多信息。
+</aside>
+
+    一种变通方法是在 configuration.h 中添加或启用：
+
+    `#define ESP32_WIFI_TX_POWER WIFI_POWER_15dBm`
+
+    如果仍然无效，你可能需要降低该数值，可选的值为 `WIFI_POWER_5dBm`、`WIFI_POWER_8_5dBm`、`WIFI_POWER_15dBm`

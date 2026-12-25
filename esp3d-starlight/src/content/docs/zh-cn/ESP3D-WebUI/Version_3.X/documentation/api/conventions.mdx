@@ -1,0 +1,72 @@
+---
+title: "语法约定"
+description: "所用语言的语法约定"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  本文档是一份约定规范，其中部分内容目前尚未实现，但从现在起将会实现，当前代码会在 beta 版本之前按此更新。
+
+</aside>
+样式规范同样应当遵循
+
+## Javascript
+
+### 风格
+* 安装 prettier 扩展
+ `Prettier - 来自 Prettier 的代码格式化工具
+* 定义配置文件
+ 选择根目录下的 `.prettierrc`
+
+### 通用规则
+* 尽可能使用 DOM，不要使用 `document.getElementById` 
+* 避免使用 switch 语句，改用带有对应方法的对象
+* 原生 HTML 标签必须小写
+
+### 文件名 
+* 每个主要组件使用一个文件或目录
+* 尽可能将组件拆分为多个组件
+* 使用与组件名相同的文件名
+* 如果文件不包含组件，文件名的首字母应为小写
+* JSON 文件名 / 目录名为小写
+
+### 变量
+* 名称的第一个字符应为小写。
+* 使用大写字母作为单词分隔符
+* 任何名称都应以字母开头。
+* 名称中可以使用数字，但只能在字母之后。
+* 名称中不能使用特殊符号 / 关键字
+
+### 常量
+* 名称的第一个字符应为小写。
+* 使用大写字母作为单词分隔符
+* 任何名称都应以字母开头。
+* 名称中可以使用数字，但只能在字母之后。
+* 名称中不能使用特殊符号 / 关键字
+
+### JSON 对象
+* 名称以大写首字母开头
+* 使用大写首字母分隔单词
+* 名称中不要使用下划线 / 破折号
+
+### 组件
+* 不要使用 class / render，而使用 Fragments / Elements
+* 名称以大写首字母开头
+* 使用大写首字母分隔单词
+* 名称中不要使用下划线 / 破折号
+* 只导出必需的内容
+
+### 函数/过程
+* 如果名称多于一个字母，第一个字符应为小写，否则应为大写。
+* 使用大写字母作为单词分隔符。
+* 任何名称都应以字母开头。
+* 名称中可以使用数字，但只能在字母之后。
+* 名称中不能使用特殊符号 / 关键字
+
+灵感来源：   
+
+* [Google JavaScript Style Guide+](https://google.github.io/styleguide/jsguide.html)
+* [React JS 中的命名约定 - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

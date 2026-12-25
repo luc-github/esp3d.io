@@ -65,13 +65,13 @@ flowchart TD
     TABLE --> VALIDATION
 ```
 
-Sources: [main/core/includes/esp3d_settings.h#97-108](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L97-L108), [main/core/esp3d_settings.cpp#108-119](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L108-L119), [main/core/esp3d_settings.cpp#125-144](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L125-L144)
+來源：[main/core/includes/esp3d_settings.h#97-108](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L97-L108)、[main/core/esp3d_settings.cpp#108-119](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L108-L119)、[main/core/esp3d_settings.cpp#125-144](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L125-L144)
 
 ### UI 資源管理
 
-Icons and fonts are not compiled into the firmware but reside in a dedicated `ui_resources` flash partition. This allows for customization without full firmware reflashing.
+圖示與字型不會編譯進韌體，而是存放在專用的 `ui_resources` 燒錄分割區中。這使得客製化無須重新燒錄整個韌體。
 
-Title: UI Resource Build Flow
+標題：UI 資源建置流程
 
 ```mermaid
 flowchart LR

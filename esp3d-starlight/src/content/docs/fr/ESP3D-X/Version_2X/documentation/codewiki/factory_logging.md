@@ -28,13 +28,13 @@ graph TD
     J -->|"toujours active"| K["ESP_LOGW / ESP_LOGE<br/>avertissements et erreurs"]
 ```
 
-The module is intentionally a **single-header design**: each board copies `factory_log.h` into its own `Factory/main/` directory. There is no shared component dependency — the factory app is a standalone ESP-IDF project fully isolated from the main firmware component tree.
+Le module est volontairement conçu sur le mode **en-tête unique** : chaque carte copie `factory_log.h` dans son propre répertoire `Factory/main/`. Il n'y a aucune dépendance vis-à-vis d'un composant partagé — l'application d'usine est un projet ESP-IDF autonome entièrement isolé de l'arborescence des composants du firmware principal.
 
 ---
 
-## Module Context
+## Contexte du module
 
-The `factory_logging` module is a sub-module of the [Factory Application & Bootloader](factory_app.md). It is consumed exclusively inside the factory app and has **no dependency on the main firmware's `esp3d_log` system** (documented in `docs/guides/esp3d_log_guide.md`).
+Le module `factory_logging` est un sous-module de l'[Application d'usine & Bootloader](factory_app.md). Il est utilisé exclusivement à l'intérieur de l'application d'usine et **n'a aucune dépendance vis-à-vis du système `esp3d_log` du firmware principal** (documenté dans `docs/guides/esp3d_log_guide.md`).
 
 ```mermaid
 graph LR
@@ -206,20 +206,20 @@ sequenceDiagram
     APP->>UART: ESP_LOGW / ESP_LOGE<br/>(toujours actifs, dans les deux modes)
 ```
 
-| Layer | Mechanism | Phase | Controls |
+| Couche | Mécanisme | Phase | Contrôles |
 |---|---|---|---|
-| **Static** | `sdkconfig.prod_log` build overlay | Before `app_main()` | ESP-IDF boot banner, `spi_flash`, `esp_partition`, early FAT/SD startup logs |
-| **Dynamic** | `factory_log_silence_sd_stack()` | Inside `app_main()` | SD/FAT driver runtime chatter across all 8 driver tags |
+| **Statique** | Superposition de build `sdkconfig.prod_log` | Avant `app_main()` | Bannière de démarrage ESP-IDF, `spi_flash`, `esp_partition`, journaux de démarrage FAT/SD précoces |
+| **Dynamique** | `factory_log_silence_sd_stack()` | À l'intérieur de `app_main()` | Bavardage à l'exécution des pilotes SD/FAT sur l'ensemble des 8 tags de pilotes |
 
 ---
 
-## Build Configuration
+## Configuration de la compilation
 
-### Enabling Debug Logging
+### Activation des journaux de débogage
 
-Each board's `Factory/CMakeLists.txt` exposes an option that controls logging. When enabled, it:
-1. Defines `FACTORY_LOG_LEVEL=1` so `FACTORY_LOGD` expands to `ESP_LOGI`
-2. Selects the base `sdkconfig` (INFO ceiling) instead of the `sdkconfig.prod_log` overlay
+Le `Factory/CMakeLists.txt` de chaque carte expose une option qui contrôle la journalisation. Lorsqu'elle est activée, elle :
+1. Définit `FACTORY_LOG_LEVEL=1` afin que `FACTORY_LOGD` se développe en `ESP_LOGI`
+2. Sélectionne le `sdkconfig` de base (plafond INFO) au lieu de la superposition `sdkconfig.prod_log`
 
 ```cmake
 option(ENABLE_FACTORY_DEBUG_LOG "Enable factory debug logging" OFF)
@@ -263,20 +263,20 @@ flowchart TD
 
 ---
 
-## Relationship to Main Firmware Logging
+## Relation avec la journalisation du firmware principal
 
-The factory app's logging system is **entirely separate** from the main firmware's `esp3d_log` infrastructure. They share only the underlying ESP-IDF `esp_log.h` layer.
+Le système de journalisation de l'application d'usine est **entièrement séparé** de l'infrastructure `esp3d_log` du firmware principal. Ils ne partagent que la couche sous-jacente `esp_log.h` de l'ESP-IDF.
 
-| Aspect | Factory App (`factory_log.h`) | Main Firmware (`esp3d_log`) |
+| Aspect | Application d'usine (`factory_log.h`) | Firmware principal (`esp3d_log`) |
 |---|---|---|
-| Primary macro | `FACTORY_LOGD` | `esp3d_log` / `esp3d_log_d` |
-| Backend | `ESP_LOGI` — direct ESP-IDF call | Pluggable: serial, SD, telnet, WebSocket, UART2 |
-| Runtime hooks | None | `esp3d_log_register_hook` |
-| Verbosity control | Compile-time (`FACTORY_LOG_LEVEL`) | Two-tier: `esp3d_log` (always) / `esp3d_log_d` (debug only) |
-| Scope | Factory standalone app only | Full main firmware stack |
-| Shares code with main firmware | No | Yes — `components/esp3d_log/` |
+| Macro principale | `FACTORY_LOGD` | `esp3d_log` / `esp3d_log_d` |
+| Backend | `ESP_LOGI` — appel direct à l'ESP-IDF | Extensible : série, SD, telnet, WebSocket, UART2 |
+| Hooks d'exécution | Aucun | `esp3d_log_register_hook` |
+| Contrôle de la verbosité | À la compilation (`FACTORY_LOG_LEVEL`) | Deux niveaux : `esp3d_log` (toujours) / `esp3d_log_d` (débogage uniquement) |
+| Portée | Application d'usine autonome uniquement | Toute la pile du firmware principal |
+| Partage du code avec le firmware principal | Non | Oui — `components/esp3d_log/` |
 
-For main firmware logging details, see `docs/guides/esp3d_log_guide.md`.
+Pour plus de détails sur la journalisation du firmware principal, voir `docs/guides/esp3d_log_guide.md`.
 
 ---
 

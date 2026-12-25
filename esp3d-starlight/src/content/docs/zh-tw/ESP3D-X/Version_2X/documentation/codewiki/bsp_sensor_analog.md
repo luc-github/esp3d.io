@@ -250,27 +250,27 @@ graph TD
 
 ### 感測器類型之間的互斥
 
-`cmake/sanity_check.cmake` enforces that **exactly one** sensor type is active per build:
+`cmake/sanity_check.cmake` 強制規定每次建置**只能啟用一種**感測器類型：
 
-| CMake Option | Driver | Measures |
+| CMake 選項 | 驅動程式 | 測量項目 |
 |---|---|---|
-| `SENSOR_DHT=ON` | `sensor_dht` | Temperature + Humidity (DHT11 / DHT22, 1-wire) |
-| `SENSOR_BMP280=ON` | `sensor_bmp280` | Temperature + Pressure ± Humidity (I²C) |
-| `SENSOR_ANALOG=ON` | `sensor_analog` | Any analog voltage (ADC) |
+| `SENSOR_DHT=ON` | `sensor_dht` | 溫度 + 濕度（DHT11 / DHT22，1-wire） |
+| `SENSOR_BMP280=ON` | `sensor_bmp280` | 溫度 + 壓力 ± 濕度（I²C） |
+| `SENSOR_ANALOG=ON` | `sensor_analog` | 任何類比電壓（ADC） |
 
-If no sensor is required, all three must be `OFF` and `ESP3D_SENSOR_FEATURE` must also be `OFF`.
+若不需要任何感測器，則三者都必須設為 `OFF`，且 `ESP3D_SENSOR_FEATURE` 也必須設為 `OFF`。
 
 ---
 
 ## Customization
 
-Board- or product-specific conversion logic lives exclusively in:
+開發板或產品專屬的轉換邏輯一律位於：
 
 ```
 customizations/sensor_analog/customizations.h
 ```
 
-This file is the **only file that should be edited** to adapt `sensor_analog` to a new sensor. The default ships with a linear voltage-divider example:
+此檔案是**唯一應該編輯的檔案**，用於調整 `sensor_analog` 以適配新的感測器。預設版本附帶一個線性電壓分壓器範例：
 
 ```c
 // Unit label displayed after the value (e.g. in [ESP210] response)

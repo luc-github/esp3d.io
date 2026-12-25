@@ -57,56 +57,56 @@ graph TD
 
 ---
 
-## Module Components
+## Composants du module
 
-### File Structure
+### Structure des fichiers
 
 ```
 tools/websocket/
 └── ws_transfer_test.py     # Single-file tool — all logic self-contained
 ```
 
-### Key Functions
+### Fonctions principales
 
-| Function | Role |
+| Fonction | Rôle |
 |---|---|
-| `main` | CLI argument parser and command dispatcher |
-| `run_status` | Opens WebSocket, runs SR/RS probe, reports capability |
-| `run_list` | Opens WebSocket, sends ESP720/ESP740 text commands, parses response |
-| `run_upload` | Opens WebSocket, optionally probes, then uploads a local file |
-| `run_download` | Opens WebSocket, optionally probes, then downloads a remote file |
-| `run_roundtrip` | Upload + download in one session, then MD5 comparison |
-| `upload_file` | Core upload state machine (SU→US→UP/PU loop→EU→UE) |
-| `download_file` | Core download state machine (SD→DS→DP/PD loop→ED/DE) |
-| `abort_transfer` | Sends CM(A) abort command to interrupt an in-progress transfer |
-| `exchange_sr_rs` | Sends SR binary frame, awaits RS response, returns parsed info dict |
-| `ensure_binary_file_transfer` | Wraps `exchange_sr_rs`; raises `WsTransferError` on failure |
-| `interpret_rs` | Parses RS payload fields (state, version, progress) |
-| `make_frame` | Builds 4-byte header + payload binary frame |
-| `parse_frame` | Decodes incoming binary frame into (opcode, payload) |
-| `recv_binary` | Awaits next binary WebSocket message; skips interleaved text frames |
-| `recv_text_responses` | Collects text frames until end marker, timeout, or error stop |
-| `recv_json_document` | Accumulates text frames until valid JSON is assembled |
-| `list_files` | Sends ESP720/ESP740 command; handles JSON or legacy text response |
+| `main` | Analyseur d'arguments CLI et répartiteur de commandes |
+| `run_status` | Ouvre WebSocket, exécute la sonde SR/RS, indique les capacités |
+| `run_list` | Ouvre WebSocket, envoie les commandes texte ESP720/ESP740, analyse la réponse |
+| `run_upload` | Ouvre WebSocket, effectue éventuellement une sonde, puis téléverse un fichier local |
+| `run_download` | Ouvre WebSocket, effectue éventuellement une sonde, puis télécharge un fichier distant |
+| `run_roundtrip` | Téléversement + téléchargement en une seule session, puis comparaison MD5 |
+| `upload_file` | Machine à états principale du téléversement (SU→US→UP/PU en boucle→EU→UE) |
+| `download_file` | Machine à états principale du téléchargement (SD→DS→DP/PD en boucle→ED/DE) |
+| `abort_transfer` | Envoie la commande d'abandon CM(A) pour interrompre un transfert en cours |
+| `exchange_sr_rs` | Envoie la trame binaire SR, attend la réponse RS, renvoie le dictionnaire d'informations analysé |
+| `ensure_binary_file_transfer` | Enveloppe `exchange_sr_rs` ; lève `WsTransferError` en cas d'échec |
+| `interpret_rs` | Analyse les champs de la charge utile RS (état, version, progression) |
+| `make_frame` | Construit une trame binaire de 4 octets : en-tête + charge utile |
+| `parse_frame` | Décode une trame binaire entrante en (opcode, charge utile) |
+| `recv_binary` | Attend le prochain message binaire WebSocket ; ignore les trames de texte intercalées |
+| `recv_text_responses` | Collecte les trames de texte jusqu'au marqueur de fin, au délai d'attente ou à l'arrêt sur erreur |
+| `recv_json_document` | Accumule les trames de texte jusqu'à obtenir un JSON valide |
+| `list_files` | Envoie la commande ESP720/ESP740 ; gère une réponse JSON ou texte de l'ancien format |
 
 ---
 
-## Protocol Reference
+## Référence du protocole
 
-### Transport Layer
+### Couche de transport
 
-The tool connects using the [`websockets`](https://pypi.org/project/websockets/) Python library:
+L'outil se connecte à l'aide de la bibliothèque Python [`websockets`](https://pypi.org/project/websockets/) :
 
-| Parameter | Value |
+| Paramètre | Valeur |
 |---|---|
 | URL | `ws://<host>:<port>/wsdata` |
 | Subprotocol | `esp3d-v1` |
-| First frame | TEXT welcome message from the server |
-| Subsequent frames | Binary (V1 protocol) or TEXT (ESP command responses) |
+| Première trame | Message de bienvenue TEXT du serveur |
+| Trames suivantes | Binaire (protocole V1) ou TEXT (réponses aux commandes ESP) |
 
-### Binary Frame Format
+### Format des trames binaires
 
-Every binary message (in both directions) is a fixed 4-byte header followed by an optional payload:
+Chaque message binaire (dans les deux sens) est un en-tête fixe de 4 octets suivi d'une charge utile facultative :
 
 ```
 ┌──────────────┬──────────────────────┬─────────────────────┐
@@ -116,53 +116,53 @@ Every binary message (in both directions) is a fixed 4-byte header followed by a
 ```
 
 - **Opcode**: 2 ASCII characters (e.g., `SR`, `US`, `DP`)
-- **Payload Length**: uint16 little-endian — number of bytes in the payload
-- **Payload**: 0 to N bytes, format depends on opcode
+- **Longueur de la charge utile** : uint16 little-endian — nombre d'octets de la charge utile
+- **Charge utile** : de 0 à N octets, le format dépend de l'opcode
 
-### Opcode Table
+### Table des opcodes
 
-| Opcode | Direction | Meaning |
+| Opcode | Sens | Signification |
 |---|---|---|
-| `SR` | Client → Server | Status Request (probe) |
-| `RS` | Server → Client | Status Response |
-| `SU` | Client → Server | Start Upload |
-| `US` | Server → Client | Upload Start ACK |
-| `UP` | Client → Server | Upload Packet |
-| `PU` | Server → Client | Upload Packet ACK |
-| `EU` | Client → Server | End Upload |
-| `UE` | Server → Client | Upload End ACK |
-| `SD` | Client → Server | Start Download |
-| `DS` | Server → Client | Download Start ACK |
-| `DP` | Server → Client | Download Packet |
-| `PD` | Client → Server | Download Packet ACK |
-| `ED` | Server → Client | End Download |
-| `DE` | Client → Server | Download End ACK |
-| `NK` | Client → Server | Negative ACK (request retransmit) |
-| `CM` | Client → Server | Command (e.g., `A` = abort) |
+| `SR` | Client → Serveur | Demande d'état (sonde) |
+| `RS` | Serveur → Client | Réponse d'état |
+| `SU` | Client → Serveur | Début du téléversement |
+| `US` | Serveur → Client | Accusé de réception du début de téléversement |
+| `UP` | Client → Serveur | Paquet de téléversement |
+| `PU` | Serveur → Client | Accusé de réception du paquet de téléversement |
+| `EU` | Client → Serveur | Fin du téléversement |
+| `UE` | Serveur → Client | Accusé de réception de la fin de téléversement |
+| `SD` | Client → Serveur | Début du téléchargement |
+| `DS` | Serveur → Client | Accusé de réception du début de téléchargement |
+| `DP` | Serveur → Client | Paquet de téléchargement |
+| `PD` | Client → Serveur | Accusé de réception du paquet de téléchargement |
+| `ED` | Serveur → Client | Fin du téléchargement |
+| `DE` | Client → Serveur | Accusé de réception de la fin de téléchargement |
+| `NK` | Client → Serveur | ACK négatif (demande de retransmission) |
+| `CM` | Client → Serveur | Commande (par ex., `A` = annuler) |
 
-### Status Byte Values
+### Valeurs de l'octet de statut
 
-The first byte of most ACK payloads is a status indicator:
+Le premier octet de la plupart des charges utiles ACK est un indicateur de statut :
 
-| Byte | ASCII | Meaning |
+| Octet | ASCII | Signification |
 |---|---|---|
-| `O` (0x4F) | OK | Operation accepted / succeeded |
-| `E` (0x45) | ERROR | General I/O or path error |
-| `B` (0x42) | BUSY | Another transfer already in progress |
-| `A` (0x41) | ABORT | Transfer was aborted |
-| `U` (0x55) | UPLOAD | Server currently in an upload transfer |
-| `D` (0x44) | DLOAD | Server currently in a download transfer |
-| `L` (0x4C) | LOGIN | Login required: authentication enabled and the socket is not authenticated (a14, `S_LOGIN`) |
+| `O` (0x4F) | OK | Opération acceptée / réussie |
+| `E` (0x45) | ERROR | Erreur générale d'E/S ou de chemin |
+| `B` (0x42) | BUSY | Un autre transfert est déjà en cours |
+| `A` (0x41) | ABORT | Le transfert a été annulé |
+| `U` (0x55) | UPLOAD | Le serveur est actuellement dans un transfert d'envoi |
+| `D` (0x44) | DLOAD | Le serveur est actuellement dans un transfert de téléchargement |
+| `L` (0x4C) | LOGIN | Connexion requise : l'authentification est activée et la socket n'est pas authentifiée (a14, `S_LOGIN`) |
 
-### Packet Size
+### Taille des paquets
 
-Upload packets carry exactly `PACKET_SIZE = 1024` data bytes per `UP` frame (the last packet may be shorter). This constant must match `ESP3D_WS_TRANSFER_PACKET_SIZE` on the firmware side.
+Les paquets d'envoi transportent exactement `PACKET_SIZE = 1024` octets de données par trame `UP` (le dernier paquet peut être plus court). Cette constante doit correspondre à `ESP3D_WS_TRANSFER_PACKET_SIZE` côté firmware.
 
 ---
 
-## Data Flow Diagrams
+## Diagrammes de flux de données
 
-### (1) Connection Handshake
+### (1) Poignée de main de connexion
 
 ```mermaid
 sequenceDiagram
@@ -197,13 +197,13 @@ sequenceDiagram
     end
 ```
 
-The `RS` payload when state is `OK`:
+La charge utile `RS` lorsque l'état est `OK` :
 ```
 Byte 0    : status byte (S_OK = 'O')
 Byte 1    : protocol version (1 = V1)
 ```
 
-When state is `UPLOAD` or `DLOAD` (a resumable transfer is in progress), the RS payload carries extended progress data:
+Lorsque l'état est `UPLOAD` ou `DLOAD` (un transfert reprenable est en cours), la charge utile RS transporte des données de progression étendues :
 ```
 Byte 0    : status byte (S_UPLOAD or S_DLOAD)
 Bytes 1-4 : total bytes (uint32 LE)
@@ -211,7 +211,7 @@ Bytes 5-8 : done bytes (uint32 LE)
 Bytes 9-12: last packet ID (uint32 LE)
 ```
 
-### (3) File Upload Flow
+### (3) Flux d'envoi de fichier
 
 ```mermaid
 sequenceDiagram
@@ -268,7 +268,7 @@ sequenceDiagram
     Note over Tool: Téléchargement terminé, fichier écrit sur le disque
 ```
 
-### (5) Round-Trip Test Flow
+### (5) Flux du test aller-retour
 
 ```mermaid
 sequenceDiagram
@@ -320,7 +320,7 @@ sequenceDiagram
 
 ---
 
-## Component Interaction Diagram
+## Diagramme d'interaction des composants
 
 ```mermaid
 graph LR
@@ -485,7 +485,7 @@ stateDiagram-v2
     Failed --> [*]
 ```
 
-### Download State Machine
+### Machine à états de téléchargement
 
 ```mermaid
 stateDiagram-v2

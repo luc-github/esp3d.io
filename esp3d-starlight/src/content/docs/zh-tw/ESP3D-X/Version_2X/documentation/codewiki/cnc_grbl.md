@@ -173,13 +173,13 @@ mindmap
       0xA1 霧狀冷卻切換
 ```
 
-All constants are defined as string-literal macros (`GRBL_RT_*`) in the header and are passed directly to `sendGcode()` with `cmdType = ESP3DCommandType::realtime`.
+所有常數都在標頭檔中以字串常值巨集（`GRBL_RT_*`）定義，並直接以 `cmdType = ESP3DCommandType::realtime` 傳遞給 `sendGcode()`。
 
 ---
 
 ## 指令派送流程
 
-All commands — realtime or normal — travel through the same unified pipeline. Priority and command type are orthogonal: a realtime command can be either high-priority (e.g., emergency stop) or normal-priority (e.g., `?` status query that must respect queue order).
+所有命令——即時或一般——都透過同一條統一管線處理。優先權與命令類型是正交的：即時命令可以是高優先權（例如緊急停止），或一般優先權（例如必須遵守佇列順序的 `?` 狀態查詢）。
 
 ```mermaid
 sequenceDiagram
@@ -242,14 +242,14 @@ stateDiagram-v2
 
 **a14 changes:**
 
-- `handle()` first applies a pending controller session reset (`gcodeHostService.consumeControllerSessionReset()`) **before** any startup command of the tick is queued, so the purge can never drop the replayed startup sequence. The sequence then starts only once `server_status` is `C` (status report, welcome banner or `$I` reply), as in [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md): nothing is sent blind to a silent line, where the commands would wait forever for their `ok`.
-- **`$10=2`** (was `$10=3`): WPos plus buffer. Every reported value is rounded to 3 decimals, so a position computed from two rounded values (MPos − WCO) can be off by 0.001, for example right after `G92 X0` on a half-micron position. The work position is the one zeroed and worked with, so it is reported exactly; MPos is computed (WPos + WCO).
-- **`$13`** in the `$$` dump gives the unit of the positions in status reports (`report_unit`), independent of G20/G21. Outgoing G-code is not parsed: the UI re-sends `$G` after its own modal commands and when the jog screen opens.
-- **Grbl banner = new session:** the controller restarted (power-up or soft reset) and discarded its buffer. The handler calls `gcodeHostService.requestControllerSessionReset()` (the host drops its in-flight state and any running job; applied on the host task, purge first), then `resetStartupCommandsSent()`.
+- `handle()` 會先套用待處理的控制器工作階段重設（`gcodeHostService.consumeControllerSessionReset()`），**再**將本次 tick 的任何啟動命令排入佇列，因此清除動作絕不會遺失重新播放的啟動序列。該序列只會在 `server_status` 變為 `C`（狀態報告、歡迎橫幅或 `$I` 回覆）之後才開始，如同 [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)：不會盲目地將命令傳到沒有回應的線路上，否則命令會永遠等待其 `ok`。
+- **`$10=2`**（原為 `$10=3`）：WPos 加上緩衝區。每個回報的值都會四捨五入至 3 位小數，因此由兩個已四捨五入的值計算出的位置（MPos − WCO）可能會有 0.001 的誤差，例如在半微米位置上剛執行完 `G92 X0` 之後。工作位置是被歸零並實際使用的座標，因此會精確回報；MPos 則是計算得出的（WPos + WCO）。
+- `$$` 輸出中的 **`$13`** 會給出狀態報告中位置的單位（`report_unit`），與 G20/G21 無關。輸出的 G 程式碼不會被解析：網頁介面在其自身的模態命令之後，以及點動畫面開啟時，會重新傳送 `$G`。
+- **Grbl 橫幅＝新工作階段：**控制器已重新啟動（上電或軟體重設）並捨棄了其緩衝區。處理常式會呼叫 `gcodeHostService.requestControllerSessionReset()`（主機端會捨棄其進行中的狀態與任何正在執行的任務；在主機任務上套用，先執行清除），然後呼叫 `resetStartupCommandsSent()`。
 
 #### 執行緒安全重設（世代計數器模式）
 
-Any task (serial RX, BT connect, LVGL reconnect handler) may call `resetStartupCommandsSent()` at any time. The function only atomically increments a generation counter. The actual reset (`_startup_commands_sent = false`, `_startup_commands_phase = 0`) is applied by the host task at the **start** of `sendStartupCommands()`, between phase transitions, so the phase machine never observes a half-reset state.
+任何任務（序列接收、BT 連線、LVGL 重連處理常式）都可以在任何時間呼叫 `resetStartupCommandsSent()`。此函式只會以原子方式遞增世代計數器。實際的重設（`_startup_commands_sent = false`、`_startup_commands_phase = 0`）由主機任務在 `sendStartupCommands()` 的**開始**處、以及各階段轉換之間套用，因此階段狀態機永遠不會觀察到半重設的狀態。
 
 ```mermaid
 sequenceDiagram
@@ -340,11 +340,11 @@ flowchart TD
 
 ### 狀態報告解析（`processStatus`）
 
-A GRBL status report has the form:
+GRBL 狀態報告的形式如下：
 ```
 <State|MPos:x,y,z|WCO:x,y,z|FS:feed,spindle|Ov:fo,ro,so|Bf:blocks,bytes|Pn:pins|A:acc>
 ```
-WCO is only included periodically by GRBL; WPos is inferred when absent using stored WCO values.
+GRBL 只會週期性地附上 WCO；當 WCO 缺席時，會使用儲存的 WCO 值推導出 WPos。
 
 ```mermaid
 flowchart TD
@@ -419,29 +419,29 @@ flowchart LR
 
 ### 本模組提供的容量數值
 
-| Method | Default | Source | Updated |
+| 方法 | 預設值 | 來源 | 更新時機 |
 |---|---|---|---|
-| `getStreamMaxInFlight()` | 4 | Hardcoded | Never |
-| `getStreamPlannerBlocksFree()` | 15 | `\|Bf:blocks,…\|` | Every status report |
-| `getStreamRxBytesFree()` | 0 | `\|Bf:…,bytes\|` | Every status report |
-| `getStreamRxBufferSize()` | 128 | `[OPT:flags,blocks,rx]` | Once at startup via `$I` |
+| `getStreamMaxInFlight()` | 4 | 寫死於程式碼 | 永不更新 |
+| `getStreamPlannerBlocksFree()` | 15 | `\|Bf:blocks,…\|` | 每次狀態報告 |
+| `getStreamRxBytesFree()` | 0 | `\|Bf:…,bytes\|` | 每次狀態回報 |
+| `getStreamRxBufferSize()` | 128 | `[OPT:flags,blocks,rx]` | 開機時透過 `$I` 取得一次 |
 
-The `[OPT:]` response from `$I` (sent via `getInitCommand()`) refines the RX buffer size from the board's actual compile-time value. The flow-control gates use this as a hard ceiling regardless of what `|Bf:|` reports.
+`$I` 的 `[OPT:]` 回應（透過 `getInitCommand()` 傳送）會以開發板實際的編譯期值來微調 RX 緩衝區大小。流量控制的門檻會以此為硬性上限，無論 `|Bf:|` 回報為何。
 
 ---
 
 ## 恢復前的重設與位置精度（a14）
 
-- `requestResetBeforeResume()` arms a state machine shared with the FluidNC and grblHAL targets: while armed, a cycle start `~` sent through `sendGcode()` becomes `gcodeHostService.resetAll()` + soft reset `0x18`, so a cancelled sequence held with `!` (probe or tool change STOP) can never resume. See [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14) for the states.
-- `sendGcode()` sets `msg->realtime` from the command type it knows, so the gcode host does not re-derive it.
-- Positions (and WCO) keep the firmware report precision: 3 decimals in mm, 4 in inch (`report_unit` = `1`).
-- Target settings added in `esp3d_target_settings_defs.inc`: `esp3d_jog_show_all_axes`, `esp3d_jog_position_unit`, per-axis probe parameters `esp3d_<axis>_probe_params`, jog lists with `mm;…;in;…` sections, and `esp3d_jog_wheel_sensitivity` (encoder builds). Same keys and defaults as FluidNC: see [cnc_fluidnc.md](cnc_fluidnc.md#target-settings-a14).
+- `requestResetBeforeResume()` 會啟用一個與 FluidNC 及 grblHAL 目標共用的狀態機：啟用期間，透過 `sendGcode()` 傳送的循環啟動 `~` 會變成 `gcodeHostService.resetAll()` + 軟體重置 `0x18`，因此以 `!` 暫停（探測或換刀 STOP）而取消的序列永遠無法恢復。狀態說明請見 [cnc_fluidnc.md](cnc_fluidnc.md#reset-before-resume-a14)。
+- `sendGcode()` 會依其已知的命令類型設定 `msg->realtime`，因此 gcode 主機不必重新推導。
+- 位置（以及 WCO）保留韌體的回報精度：mm 為 3 位小數，吋為 4 位小數（`report_unit` = `1`）。
+- 在 `esp3d_target_settings_defs.inc` 中新增的目標設定：`esp3d_jog_show_all_axes`、`esp3d_jog_position_unit`、各軸探測參數 `esp3d_<axis>_probe_params`、含 `mm;…;in;…` 區段的 jog 清單，以及 `esp3d_jog_wheel_sensitivity`（編碼器版本）。鍵值與預設值與 FluidNC 相同：請見 [cnc_fluidnc.md](cnc_fluidnc.md#target-settings-a14)。
 
 ---
 
 ## 狀態輪詢
 
-GRBL does not auto-report; the pendant must poll. After startup completes, `handle()` sends a `?` command at the configured interval.
+GRBL 不會自動回報；手持控制器必須主動輪詢。啟動完成後，`handle()` 會依設定的間隔傳送 `?` 命令。
 
 ```mermaid
 sequenceDiagram
@@ -546,16 +546,16 @@ flowchart LR
     SCREEN["FirmwareStatusScreen\nLVGL Core 1"] -->|"getMessageHistory()\n在鎖下複製快照"| ADD
 ```
 
-- **Capacity**: 30 messages (oldest evicted when full)
-- **Thread safety**: `pthread_mutex_t` protects the deque. `set_value()` is called **outside** the mutex because it acquires the `ESP3DValues` mutex internally — holding both simultaneously would risk deadlock.
-- **Consumer API**: `getMessageHistory()` returns a `std::vector` snapshot (copied under lock) so callers never iterate a live deque.
-- **Out of memory (a14)**: building the string and the deque push are wrapped in `try` / `catch (std::bad_alloc)`. On OOM in the RX task the message is dropped and the previous history kept (error log with free heap and largest block), instead of `abort()` resetting the board.
+- **容量**：30 則訊息（額滿時移除最舊的一則）
+- **執行緒安全**：`pthread_mutex_t` 保護 deque。`set_value()` 在**鎖外**呼叫，因為它內部會取得 `ESP3DValues` 的互斥鎖——同時持有兩者可能導致死結。
+- **取用端 API**：`getMessageHistory()` 回傳 `std::vector` 快照（在鎖內複製），因此呼叫者永遠不會走訪仍在變動中的 deque。
+- **記憶體不足（a14）**：字串組建與 deque 推入都包在 `try` / `catch (std::bad_alloc)` 中。RX 任務發生記憶體不足時，該則訊息會被捨棄並保留先前的歷史紀錄（錯誤紀錄會列出可用堆積記憶體與最大可用區塊），而不是由 `abort()` 重置開發板。
 
 ---
 
 ## M 碼與解析器狀態工具
 
-The module provides static helpers used by the `grbl_module` UI screens:
+此模組提供供 `grbl_module` 介面畫面使用的靜態輔助函式：
 
 ```mermaid
 classDiagram

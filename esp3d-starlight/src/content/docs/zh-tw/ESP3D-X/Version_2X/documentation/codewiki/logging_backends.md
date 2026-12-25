@@ -114,27 +114,25 @@ sequenceDiagram
 
 ### Behaviour
 
-- **`write()` never blocks and never touches the SD.** It copies the whole line into a static 4 KB RAM stream buffer (`SD_LOG_BUF_SIZE`), or drops it and counts it when the buffer is full (whole line or nothing: a partial line would corrupt the file). The observer loses, never the system.
-- **A dedicated writer task drains the buffer** (`sd_log`, 4 KB static stack, priority `tskIDLE_PRIORITY + 1`, pinned to core 0, off the LVGL core). It wakes every 200 ms (`SD_LOG_FLUSH_MS`) and writes in chunks of 512 bytes: one open / append / close per flush, not per line, bounded to 8 extra chunks (`SD_LOG_MAX_CHUNKS_PER_FLUSH`) to keep the SD hold short for the other SD users. The tasks that log (serial RX, gcode host, LVGL) never wait on SD I/O.
-- **Boot lines are kept.** Lines logged before the SD is mounted stay in the buffer (up to its size) and are written as soon as the SD is available.
-- **Boot marker.** The file accumulates boots (append mode): the first flush writes `===== boot (reset reason: <reason>) =====` (`esp3d_hal::resetReason()`). After a rotation, the new file starts with `===== log continued (boot reset reason: <reason>) =====`.
-- **Dropped lines are reported** as `[log] N line(s) dropped (log buffer full)`, only when the data written so far ends a line, so the notice never lands in the middle of a line.
-- **Rotation instead of truncation.** Past `SD_LOG_MAX_SIZE` (1 MB), `/esp3dlog.txt` is renamed `/esp3dlog.old.txt` (the previous old file is replaced) and a new file starts.
-- **Shared SD.** The writer takes the SD only for the few ms of a flush, and simply retries later when `accessFS()` reports it busy (job running, shared-SD MCU).
-- **`flush()` is a no-op** (asynchronous by design). `init()` creates the stream buffer and the task, everything statically allocated (debug-only backend). If the buffer cannot be created, every `write()` is dropped.
-- **Single writer / single reader**, as FreeRTOS stream buffers require: `write()` is always called under the `esp3d_log_output()` mutex, and the writer task is the only reader.
+- **`write()` 永不阻塞，也永不存取 SD。** 它會將整行複製到靜態的 4 KB RAM 串流緩衝區（`SD_LOG_BUF_SIZE`），或在緩衝區已滿時將其丟棄並計數（要嘛整行、要嘛不寫：只寫一半的行會破壞檔案）。被犧牲的是觀察者，絕不是系統本身。
+- **由專屬的寫入任務來排空緩衝區**（`sd_log`，4 KB 靜態堆疊，優先權 `tskIDLE_PRIORITY + 1`，綁定至核心 0，離開 LVGL 所在的核心）。它每 200 ms 喚醒一次（`SD_LOG_FLUSH_MS`），並以 512 位元組為區塊寫入：每次 flush 只做一次開啟／附加／關閉，而不是每行都做，且最多額外 8 個區塊（`SD_LOG_MAX_CHUNKS_PER_FLUSH`），以縮短其他 SD 使用者被佔用的時間。會記錄日誌的任務（序列 RX、gcode 主機、LVGL）絕不會等待 SD I/O。
+- **開機行會保留。** 在 SD 掛載之前記錄的行會留在緩衝區中（最多到其容量上限），並在 SD 可用後立即寫入。
+- **開機標記。** 檔案會累積多次開機記錄（附加模式）：第一次 flush 會寫入 `===== boot (reset reason: <reason>) =====`（`esp3d_hal::resetReason()`）。輪替之後，新檔案會以 `===== log continued (boot reset reason: <reason>) =====` 開頭。
+- **被丟棄的行會回報**為 `[log] N line(s) dropped (log buffer full)`，且只有在已寫入的資料正好結束一行時才會寫入，因此這則通知絕不會出現在某行的中間。
+- **輪替而非截斷。** 超過 `SD_LOG_MAX_SIZE`（1 MB）後，`/esp3dlog.txt` 會被重新命名為 `/esp3dlog.old.txt`（原有的舊檔會被取代），並開始一個新檔案。
+- **共用 SD。** 寫入任務只在一次 flush 的幾 ms 內佔用 SD，當 `accessFS()` 回報忙碌時（工作進行中、共用 SD 的 MCU），稍後再重試即可。
+- **`flush()` 是空操作**（設計上即為非同步）。`init()` 會建立串流緩衝區與任務，全部採靜態配置（僅供除錯的後端）。若無法建立緩衝區，則每次 `write()` 都會被丟棄。
+- **單一寫入者／單一讀取者**，這是 FreeRTOS 串流緩衝區的要求：`write()` 一律在 `esp3d_log_output()` 互斥鎖之下呼叫，而寫入任務是唯一的讀取者。
 
 ### Consequence
 
-During an active job or while the SD is owned elsewhere, lines wait in the buffer instead of being lost, as long as they fit in 4 KB. See [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for the SD arbitration model.
+在工作進行中或 SD 由其他處持有時，只要行內容能放進 4 KB，就會在緩衝區中等待而不會遺失。SD 仲裁模型請見 [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md)。
 
 ---
 
 ## 後端 2 — 次要 UART
 
-**File:** `main/modules/log/uart2/esp3d_log_uart2_backend.cpp`  
-**Requires:** Board `board_config.h` must define three macros (see below). **No board in this repo currently defines them.**  
-**Dependency:** ESP-IDF `driver/uart.h`, `driver/gpio.h`
+**檔案：** `main/modules/log/uart2/esp3d_log_uart2_backend.cpp` **需求：** 開發板的 `board_config.h` 必須定義三個巨集（見下方）。**本儲存庫中目前沒有任何開發板定義了它們。** **相依性：** ESP-IDF `driver/uart.h`、`driver/gpio.h`
 
 ### 必要的開發板定義
 

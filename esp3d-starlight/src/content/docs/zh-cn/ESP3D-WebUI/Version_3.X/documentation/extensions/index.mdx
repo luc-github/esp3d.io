@@ -1,0 +1,155 @@
+---
+title: "扩展"
+description: "说明与设置"
+weight: 3
+---
+
+## 什么是扩展？
+扩展是一小段代码，可以添加到 Web 界面中以增加新功能。它可用于在 WebUI 中添加新的选项卡和新的面板。
+扩展是动态的、模块化的组件，可增强我们主应用程序的功能。它们设计灵活且易于集成，无需修改核心应用程序即可自定义和扩展功能。
+扩展的主要特性包括：
+
+* 隔离执行：扩展在各自的 iframe 中运行，确保与主应用程序保持一定程度的分离。
+* 动态加载：它们可以按需加载，提高应用程序的整体性能和灵活性。
+* 一致样式：扩展采用主应用程序的样式，保持一致的外观和体验。
+* 多样化功能：扩展可用于各种用途，从添加新功能到集成外部服务。
+* 托管生命周期：系统负责扩展的加载、显示和卸载，简化管理。
+
+通过利用扩展，我们的应用程序变得更加灵活，能够在保持核心结构稳定的同时满足广泛的用户需求。   
+
+## 扩展清单
+
+从 WebUI 3.1 开始，每个扩展**必须包含清单**，声明其兼容性和元数据。没有有效清单的扩展将显示为**不受支持**，并且不会加载。
+
+### 内嵌清单（推荐）
+
+将清单直接嵌入 HTML 中，作为 `<script>` 块：
+
+```html
+<script type="application/json" id="esp3dext-manifest">
+{
+  "name": "My Extension",
+  "target": "panel",
+  "supportedVersion": "3.*",
+  "targetSystem": "*"
+}
+</script>
+```
+
+### 外部伴随清单
+
+在 HTML 旁边放置一个同名的 JSON 文件：
+
+| 布局 | HTML 文件 | 清单文件 |
+|---|---|---|
+| 扁平 | `esp3dext-myplugin.html` | `esp3dext-myplugin.json` |
+| 扁平压缩 | `esp3dext-myplugin.html.gz` | `esp3dext-myplugin.json` |
+| 子目录 | `esp3dext-myplugin/esp3dext-myplugin.html` | `esp3dext-myplugin/esp3dext-myplugin.json` |
+
+### 清单字段
+
+| 字段 | 必需 | 说明 |
+|---|---|---|
+| `name` | 是 | 扩展列表中显示的显示名称 |
+| `target` | 是 | 放置位置：`panel`、`page` 或 `content` |
+| `supportedVersion` | 是 | WebUI 版本模式，例如 `3.*`、`3.1.*` |
+| `targetSystem` | 是 | 目标过滤器——见下文 |
+| `owner` | 否 | 作者名称 |
+| `version` | 否 | 扩展版本（semver） |
+| `github` | 否 | 仓库或主页 URL |
+| `description` | 否 | 简短说明 |
+| `icon` | 否 | Feather 图标名称（例如 `Tool`、`Terminal`、`Camera`） |
+| `refreshtime` | 否 | 自动刷新间隔，单位毫秒（`0` = 禁用） |
+
+#### `target` 值
+
+| 值 | 效果 |
+|---|---|
+| `panel` | 作为可折叠面板添加到主区域 |
+| `page` | 作为整页选项卡添加 |
+| `content` | 作为额外内容嵌入 |
+
+#### `supportedVersion` 模式
+
+| 模式 | 匹配 |
+|---|---|
+| `*` | 任意版本 |
+| `3.*` | 任意 3.x 版本 |
+| `3.1.*` | 任意 3.1.x 版本 |
+
+#### `targetSystem` 值
+
+| 值 | 目标 |
+|---|---|
+| `*` | 所有目标 |
+| `3d printer` | 所有 3D 打印机固件 |
+| `cnc` | 所有 CNC 固件 |
+| `sand table` | 沙盘 |
+| `marlin` | 专用于 Marlin |
+| `grbl` | 专用于 GRBL |
+| `grblhal` | 专用于 grblHAL |
+
+多个值：`"3d printer, cnc"`。
+
+## 文件格式与命名
+
+### 扁平文件（简单扩展）
+
+```
+esp3dext-<name>.html          plain HTML
+esp3dext-<name>.html.gz       gzip-compressed
+```
+
+文件必须以 `esp3dext-` 开头。将其上传到设备文件系统的 `extensions/` 子目录，或上传到根目录作为回退。
+
+### 子目录（带资源的扩展）
+
+当扩展需要额外文件（图像、CSS、脚本）时，请使用子目录：
+
+```
+extensions/
+  esp3dext-<name>/
+    esp3dext-<name>.html        main HTML file
+    esp3dext-<name>.json        sidecar manifest (optional)
+    assets/                     any extra files referenced by the HTML
+```
+
+目录必须以 `esp3dext-` 开头。目录内的主 HTML 必须与目录共享完全相同的基本名称。
+
+## 扫描扩展
+
+从 WebUI 3.1 开始，你可以在**设置 → 接口 → 额外内容**中使用**扫描扩展**功能。
+
+WebUI 会扫描 `/extensions`（或根目录 `/` 作为回退）中以 `esp3dext-` 开头的文件和目录。它会从每个文件中读取内嵌清单，按 WebUI 版本（`supportedVersion`）和目标（`targetSystem`）进行过滤，并以三种可能的状态显示结果：
+
+- **可用**——扩展兼容且尚未安装
+- **已安装**——扩展已添加到额外内容中
+- **不受支持**——扩展没有有效清单，或与当前版本/目标不匹配
+
+你可以选择多个扩展，并通过**添加所选**一键添加。复选框默认已勾选，以便更快导入。
+
+## 在 Web 界面中安装扩展
+
+### 手动上传
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/upload_extension.png)
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  要减小扩展的大小，你可以对其进行 minify 和 gzip 压缩，这会减小其大小，并且加载会更快。
+
+</aside>
+
+### 使用此扩展添加额外面板或页面
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/add_extension.png)
+
+它将根据你的设置显示
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/extra_extension_panel.png)
+
+## 通信 API
+
+扩展通过 `postMessage` 与 WebUI 通信。WebUI 会自动将其 CSS 和活动主题注入到每个扩展 iframe 中。
+
+有关完整的 API 文档，请参阅[扩展 API](/esp3d-webui/version_3x/documentation/api/extensions/)。

@@ -1,0 +1,57 @@
+---
+title : " Telegram 通知"
+---
+[Telegram](https://telegram.org/) 是一项免费服务
+
+假设你已经拥有 Telegram 账号，并且已经在手机/电脑上安装好了 Telegram：   
+
+你需要一个 bot token 和一个聊天/频道 id：  
+1 - 使用 [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot) 创建一个 bot
+
+* 打开 telegram 应用，并与 Botfather 开启聊天。  
+* 输入或选择 `/newbot`  
+  ![image](/img/notifications/telegram/newbot.jpg)
+* 输入 bot 的名称 (2) 和用户名 (3)  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* 完成后你会得到 bot token (4)，也就是 `T1=<bot token>` 所需要的值
+* 你可以通过查找数字 chatid，直接从你的 bot 接收通知。
+  要找到它，你需要先给你的 bot 说点什么：
+  ![image](/img/notifications/telegram/talktobot.png)
+  把这个 url 复制到浏览器中，并用你的 bot 的 token 替换它 `https://api.telegram.org/bot<TOKEN>/getUpdates?offset=-1`
+  你就可以快速找到数字 chat id `T2=<numeric chat id>`
+  ![image](/img/notifications/telegram/chatidjson.png)
+
+2 - 或者，如果你想共享你的打印机，可以创建一个公开频道。如果不是这种情况，请直接进行第 4 步。
+   
+* 在 telegram 中选择新建频道  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* 输入频道名称 (1) 和描述 (2)  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* 将频道设为公开，并创建你的 channelid/chatid
+![image](/img/notifications/telegram/create_channel_2.png)  
+* 现在你得到了不带 `@` 的 chatid
+
+3 - 将你的 bot 设为频道的管理员，以便它能使用该频道
+
+* 点击你的频道标题，顶部横幅会展开  
+![image](/img/notifications/telegram/channel.jpg)  
+* 选择管理频道
+![image](/img/notifications/telegram/create_channel_3.png)  
+* 点击管理员  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* 在搜索中查找你的 bot 并添加它  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* 确认 bot 可以访问该频道
+![image](/img/notifications/telegram/create_channel_5.png)  
+* 确认 bot 可以管理该频道
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - 将生成的 token 和 chatID 保存到 ESP3D 中，并将 Telegram 设为通知来源  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<numeric chat id>` 
+
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>`（用于频道）
+
+5 - 输入 `[ESP610]` 进行验证（T1/T2 不会显示）  
+
+6 - 尝试发送消息：  
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

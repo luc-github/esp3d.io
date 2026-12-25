@@ -526,18 +526,18 @@ graph LR
     P6 --> ST
 ```
 
-### Per-Board Notes
+### 各開發板注意事項
 
-| Board | Driver | Touch IC | SPI Bus Sharing |
+| 開發板 | 驅動程式 | 觸控 IC | SPI 匯流排共用 |
 |---|---|---|---|
-| `pibot_pendant_v1_0` | ILI9341 | XPT2046 | Shared SPI bus — display and touch on same host |
-| `esp32_2432s028r` | ILI9341 | XPT2046 | Shared SPI bus |
-| `esp32_3248s035c` | ST7796 | Capacitive (I²C) | Display on dedicated SPI bus |
-| `esp32_3248s035r` | ST7796 | XPT2046 | Shared SPI bus |
-| `esp32s3_bzm_tft35_gt911` | ST7796 | GT911 (I²C) | Display on dedicated SPI bus |
+| `pibot_pendant_v1_0` | ILI9341 | XPT2046 | 共用 SPI 匯流排——顯示與觸控在同一主機上 |
+| `esp32_2432s028r` | ILI9341 | XPT2046 | 共用 SPI 匯流排 |
+| `esp32_3248s035c` | ST7796 | 電容式（I²C） | 顯示器使用專屬 SPI 匯流排 |
+| `esp32_3248s035r` | ST7796 | XPT2046 | 共用 SPI 匯流排 |
+| `esp32s3_bzm_tft35_gt911` | ST7796 | GT911（I²C） | 顯示器使用專屬 SPI 匯流排 |
 | `dlc32_max_lcd` | ST7796 | — | — |
 
-When XPT2046 (resistive touch) shares the SPI bus with the display, `spi_bus.is_master` must be `true` for the first device to initialize the bus and `false` for subsequent devices on the same host. See [`bsp_touch_controllers.md`](bsp_touch_controllers.md) for XPT2046 SPI details.
+當 XPT2046（電阻式觸控）與顯示器共用 SPI 匯流排時，`spi_bus.is_master` 必須對第一個裝置設為 `true` 以初始化匯流排，而同一主機上的後續裝置則設為 `false`。XPT2046 的 SPI 細節請參見 [`bsp_touch_controllers.md`](bsp_touch_controllers.md)。
 
 ---
 
@@ -545,21 +545,21 @@ When XPT2046 (resistive touch) shares the SPI bus with the display, `spi_bus.is_
 
 | Aspect | ILI9341 | ST7796 |
 |---|---|---|
-| **Resolution** | 240 × 320 max | 320 × 480 max |
-| **Init entry point** | Separate `ili9341_spi_configure()` façade | Single `esp_lcd_new_panel_st7796()` factory |
-| **`DISPON` placement** | After `init`, in `_configure` via `disp_on_off(true)` | Inside `lcd_panel_init` itself |
-| **Gamma init** | Full positive + negative gamma (0xE0, 0xE1) + extensive power tuning | Positive + negative gamma via Extension Cmd2 block (0xF0 gated) |
-| **Color depth** | 16-bit RGB565 or 18-bit RGB666 | 16-bit or 18-bit |
-| **Orientation API** | `spi_ili9341_orientation_t` — named Portrait/Landscape | `esp_spi_st7796_orientation_t` / `spi_st7796_orientation_t` |
-| **Config structure style** | `spi_ili9341_config_t` (nested sub-structs) | `esp_spi_st7796_config_t` (flat + `esp_lcd` types) **or** `spi_st7796_config_t` (nested, newer) |
-| **VCOM Control 2** | Intentionally omitted — preserves NVM factory value | Not applicable |
-| **Handle accessors** | `ili9341_spi_get_panel_handle()` / `ili9341_spi_get_io_handle()` | `st7796_spi_get_panel_handle()` / `st7796_spi_get_io_handle()` |
+| **解析度** | 最高 240 × 320 | 最高 320 × 480 |
+| **初始化進入點** | 獨立的 `ili9341_spi_configure()` 外殼函式 | 單一的 `esp_lcd_new_panel_st7796()` 工廠函式 |
+| **`DISPON` 位置** | 在 `init` 之後，於 `_configure` 中透過 `disp_on_off(true)` | 在 `lcd_panel_init` 內部 |
+| **Gamma 初始化** | 完整的正＋負 Gamma（0xE0、0xE1）＋大量電源調校 | 透過 Extension Cmd2 區塊（由 0xF0 啟用）的正＋負 Gamma |
+| **色彩深度** | 16 位元 RGB565 或 18 位元 RGB666 | 16 位元或 18 位元 |
+| **方向 API** | `spi_ili9341_orientation_t` — 命名為 Portrait/Landscape | `esp_spi_st7796_orientation_t` / `spi_st7796_orientation_t` |
+| **設定結構樣式** | `spi_ili9341_config_t`（巢狀子結構） | `esp_spi_st7796_config_t`（扁平＋`esp_lcd` 型別）**或** `spi_st7796_config_t`（巢狀，較新） |
+| **VCOM Control 2** | 刻意省略 — 保留 NVM 出廠值 | 不適用 |
+| **控制代碼存取函式** | `ili9341_spi_get_panel_handle()` / `ili9341_spi_get_io_handle()` | `st7796_spi_get_panel_handle()` / `st7796_spi_get_io_handle()` |
 
 ---
 
 ## 方向與 MADCTL
 
-Both drivers use the MADCTL register (0x36) to control display orientation at runtime. The same bit semantics apply to both ICs:
+兩款驅動程式都使用 MADCTL 暫存器（0x36）在執行階段控制螢幕方向。兩顆 IC 適用的位元語意相同：
 
 ```
 MADCTL 位元佈局（D7–D0）：

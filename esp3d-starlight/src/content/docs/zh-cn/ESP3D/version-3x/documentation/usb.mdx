@@ -1,0 +1,77 @@
+---
+description : "USB Serial OTG 和 USB CDC"
+title : "关于 USB"
+weight : 10
+---
+
+在 ESP32-S2/S3（以及用于 USB CDC 的 ESP32-C3/C6）上，根据所连接设备的不同，ESP3D 可以通过两种不同的方式使用原生 USB 端口：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>模式</th>
+      <th>ESP 角色</th>
+      <th>连接到</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[USB Serial OTG](#usb-serial-otg)</td>
+      <td>USB 主机</td>
+      <td>3D 打印机 / CNC USB 端口</td>
+      <td>`USB_SERIAL_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>[USB CDC](#usb-cdc)</td>
+      <td>USB 设备</td>
+      <td>计算机</td>
+      <td>`USB_CDC_CLIENT_FEATURE`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+这两种模式不能同时使用。
+
+## USB Serial OTG
+
+在 ESP32-S2 和 ESP32-S3 上可以启用 USB Serial OTG。
+这允许将 USB OTG 端口连接到 3D 打印机/CNC 的 USB 端口，前提是该端口使用 Silicon Labs CP210x、FTDI FT23x 或 CP34x USB 转 UART 转换器。
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    注意：3D 打印机/CNC 的 USB 端口可能无法提供足够的电流为 ESP 开发板供电。因此你可能需要为 ESP3D 开发板添加外部电源。
+</aside>
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    在编译时启用 USB Serial OTG 并不会把默认输出设为 USB Serial，默认情况下它是 Serial 输出。   
+    若要允许手动配置，你需要使用 WebUI 或 [[ESP950]](../commands/esp950/) 命令启用 USB 输出
+</aside>
+
+实现细节请参阅 [模块客户端](../module-client/#usb-serial)。
+
+## USB CDC
+
+**ESP32-S2/S3/C3/C6** 的原生 USB 端口被用作串口（USB CDC 设备），就像 Wemos S2 mini 或 Waveshare ESP32-S3-Touch-LCD-1.47 上那样。
+连接到该 USB 端口的计算机可以发送 ESP3D 命令并接收打印机/CNC 的输出，就像一个串口终端。此时打印机/CNC 连接到开发板的 UART。
+
+### 配置
+
+* `configuration.h` 中的 `USB_CDC_CLIENT_FEATURE`
+* 开发板必须使用 `ARDUINO_USB_CDC_ON_BOOT=1` 编译，此时 `Serial` 为原生 USB，而 UART0 为 `Serial0`
+* 它不能与 `USB_SERIAL_FEATURE` 一起使用
+
+该客户端默认启用，可以使用 [[ESP935]](../commands/esp935/) 或通过 [[ESP401]](../commands/esp401/) 的 `service/usb_cdc/enable` 设置来启用 / 禁用。
+
+USB 端口本身永远不会被停止，因为它还被日志输出和刷写开发板所使用，只有客户端会被停止。
+
+### 日志输出
+
+日志可以通过 `configuration.h` 中的 `LOG_OUTPUT_USB_CDC` 使用原生 USB 端口，它同样需要 `ARDUINO_USB_CDC_ON_BOOT=1`。
+可以定义 `LOG_USB_CDC_WAIT_MS`，在启动时最多等待 x ms 让主机打开端口，从而不会丢失最初的日志。
+
+客户端行为请参阅 [模块客户端](../module-client/#usb-cdc-client)。

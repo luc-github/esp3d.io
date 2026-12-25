@@ -16,13 +16,13 @@ sans les abstractions utilisées par le BSP de production.
 
 1. [Objet et périmètre](#1-objet-et-périmètre)
 2. [Contexte dans l'application d'usine](#2-contexte-dans-lapplication-dusine)
-3. [Architecture du module](#3-module-architecture)
-4. [Référence des composants](#4-component-reference)
+3. [Architecture du module](#3-architecture-des-modules)
+4. [Référence des composants](#4-référence-des-composants)
    - 4.1 [Boutons](#41-buttons)
-   - 4.2 [Encodeur rotatif](#42-rotary-encoder)
-   - 4.3 [Contrôleur tactile](#43-touch-controller)
+   - 4.2 [Encodeur rotatif](#42-encodeur-rotatif)
+   - 4.3 [Contrôleur tactile](#43-contrôleur-tactile)
    - 4.4 [Buzzer](#44-buzzer)
-5. [Types de données](#5-data-types)
+5. [Types de données](#5-types-de-données)
 6. [Flux des événements d'entrée](#6-flux-des-événements-dentrée)
 7. [Mappage matériel](#7-mappage-matériel)
 8. [Décisions de conception](#8-décisions-de-conception)
@@ -93,16 +93,13 @@ graph TD
     BL_HOOKS -.->|même technique de bit-bang| BZR
 ```
 
-The factory app itself sits in `boards/pibot_pendant_v1_0/Factory/` and is built
-as a completely separate ESP-IDF project from the main pendant firmware. It shares
-**hardware pin definitions** (`hw_config.h`) with the bootloader hooks but has no
-compile-time dependency on the main firmware source tree.
+L'application d'usine elle-même se trouve dans `boards/pibot_pendant_v1_0/Factory/` et est construite comme un projet ESP-IDF totalement distinct du firmware principal du boîtier de commande. Elle partage les **définitions de broches matérielles** (`hw_config.h`) avec les hooks du bootloader, mais n'a aucune dépendance à la compilation sur l'arborescence source du firmware principal.
 
 ---
 
-## 3. Module Architecture
+## 3. Architecture des modules
 
-### 3.1 Static Structure
+### 3.1 Structure statique
 
 ```mermaid
 classDiagram
@@ -184,7 +181,7 @@ graph LR
 
 ---
 
-## 4. Component Reference
+## 4. Référence des composants
 
 ### 4.1 Buttons
 
@@ -192,9 +189,7 @@ graph LR
 
 #### Overview
 
-Manages three tactile push buttons (BTN_1, BTN_2, BTN_3). Buttons are wired
-**active-low**: the GPIO reads `0` when pressed and `1` when released. Internal
-pull-ups are enabled; no external resistors are required.
+Gère trois boutons-poussoirs tactiles (BTN_1, BTN_2, BTN_3). Les boutons sont câblés **actifs bas** : le GPIO lit `0` lorsqu'ils sont enfoncés et `1` lorsqu'ils sont relâchés. Les résistances de pull-up internes sont activées ; aucune résistance externe n'est requise.
 
 #### Initialization
 
@@ -268,24 +263,22 @@ sequenceDiagram
 
 ---
 
-### 4.2 Rotary Encoder
+### 4.2 Encodeur rotatif
 
 **File:** `boards/pibot_pendant_v1_0/Factory/main/encoder.c`
 
 #### Overview
 
-Implements quadrature decoding of the pendant's rotary encoder using the ESP32
-**PCNT** (Pulse Counter) peripheral. This is fully polled: the hardware accumulates
-counts autonomously and the application reads accumulated clicks on demand.
+Implémente le décodage quadraturaire de l'encodeur rotatif du boîtier de commande à l'aide du périphérique **PCNT** (Pulse Counter) de l'ESP32. Le tout est entièrement interrogé : le matériel accumule les comptes de manière autonome et l'application lit les clics accumulés à la demande.
 
-#### Configuration Constants
+#### Constantes de configuration
 
-| Constant | Value | Notes |
+| Constante | Valeur | Notes |
 |---|---|---|
-| `PULSES_PER_DETENT` | `4` | Adjust if rotation feels too sensitive or sluggish |
-| High limit | `1000` | PCNT saturation limit |
-| Low limit | `-1000` | PCNT saturation limit |
-| Glitch filter | `1000 ns` | Matches main firmware setting in production BSP |
+| `PULSES_PER_DETENT` | `4` | À ajuster si la rotation semble trop sensible ou trop lente |
+| Limite haute | `1000` | Limite de saturation du PCNT |
+| Limite basse | `-1000` | Limite de saturation du PCNT |
+| Filtre anti-glitch | `1000 ns` | Correspond au réglage du firmware principal dans le BSP de production |
 
 #### Initialization
 
@@ -342,17 +335,14 @@ stateDiagram-v2
 
 ---
 
-### 4.3 Touch Controller
+### 4.3 Contrôleur tactile
 
 **Files:** `boards/pibot_pendant_v1_0/Factory/main/touch.c`,  
 `boards/pibot_pendant_v1_0/Factory/main/touch.h`
 
 #### Overview
 
-Provides a minimal polling interface to the **FT6336U** capacitive touch controller
-over I2C. Interrupt mode is deliberately disabled to keep the factory app
-self-contained and interrupt-free. Coordinates are returned in screen pixel space
-with no swap or invert transformations needed for this board.
+Fournit une interface d'interrogation minimale vers le contrôleur tactile capacitif **FT6336U** via I2C. Le mode par interruption est volontairement désactivé afin que l'application d'usine reste autonome et sans interruption. Les coordonnées sont renvoyées dans l'espace des pixels de l'écran, sans transformation d'échange ni d'inversion nécessaire pour cette carte.
 
 #### Initialization
 
@@ -481,7 +471,7 @@ sequenceDiagram
 
 ---
 
-## 5. Data Types
+## 5. Types de données
 
 ### `touch_point_t`
 

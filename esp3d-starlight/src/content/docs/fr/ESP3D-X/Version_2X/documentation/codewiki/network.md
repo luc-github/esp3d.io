@@ -89,13 +89,13 @@ graph TB
 
 ---
 
-## Core Components
+## Composants principaux
 
-### `ESP3DXNetwork` — Task Launcher
+### `ESP3DXNetwork` — Lanceur de tâches
 
 **Files:** `main/modules/network/esp3d_x_network.h` / `esp3d_x_network.cpp`
 
-`ESP3DXNetwork` is the entry point called by [`ESP3DX::begin()`](Core_Platform_and_Infrastructure.md) during firmware initialisation. Its sole job is to pin-create the `networkTask` FreeRTOS task and then delegate all periodic work to `ESP3DNetwork::handle()` through the task loop.
+`ESP3DXNetwork` est le point d'entrée appelé par [`ESP3DX::begin()`](Core_Platform_and_Infrastructure.md) lors de l'initialisation du firmware. Son seul rôle est de créer la tâche FreeRTOS `networkTask` épinglée à un cœur (pin-create), puis de déléguer tout le travail périodique à `ESP3DNetwork::handle()` via la boucle de la tâche.
 
 ```cpp
 bool ESP3DXNetwork::begin() {
@@ -132,17 +132,17 @@ flowchart TD
     K --> F
 ```
 
-The mutex (`xNetworkSemaphore`) serialises concurrent access. Any other task that calls network APIs must acquire this semaphore first.
+Le mutex (`xNetworkSemaphore`) sérialise les accès concurrents. Toute autre tâche qui appelle des API réseau doit d'abord acquérir ce sémaphore.
 
 ---
 
-### `ESP3DNetwork` — Radio Orchestrator
+### `ESP3DNetwork` — Orchestrateur radio
 
 **File:** `main/modules/network/esp3d_network.h`
 
-`ESP3DNetwork` is a **final singleton** (`esp3dNetwork`) that owns the radio-mode state machine. It selects which radio back-end is active and manages all mode transitions.
+`ESP3DNetwork` est un **singleton final** (`esp3dNetwork`) qui possède la machine à états des modes radio. Il sélectionne le back-end radio actif et gère toutes les transitions de mode.
 
-#### Radio Mode Enum
+#### Enumération des modes radio
 
 ```mermaid
 stateDiagram-v2
@@ -231,7 +231,7 @@ sequenceDiagram
     SVC-->>SVC: SocketClient / WsClient begin()
 ```
 
-Deferred start state is tracked per-service with boolean flags and `int64_t` deadline timestamps:
+L'état de démarrage différé est suivi pour chaque service au moyen d'indicateurs booléens et d'horodatages `int64_t` de date limite :
 
 ```cpp
 // Excerpt from ESP3DNetworkServices private members
@@ -312,7 +312,7 @@ flowchart LR
     F -->|non| H[Définir FAIL_BIT\nstatus = ?\nretry_num = 0]
 ```
 
-`disableAutoReconnect()` is also set by `userDisconnect()` (user-initiated disconnect via UI). It is cleared on every `WIFI_EVENT_STA_START` event so that explicit mode changes and reboots work normally.
+`disableAutoReconnect()` est également défini par `userDisconnect()` (déconnexion initiée par l'utilisateur via l'interface). Il est remis à zéro à chaque événement `WIFI_EVENT_STA_START` afin que les changements de mode explicites et les redémarrages fonctionnent normalement.
 
 ### `ESP3DIpInfos` Structure
 
@@ -348,20 +348,19 @@ stateDiagram-v2
     CONNECTING --> DISCONNECTED : AUTH_FAIL / expiration du délai
 ```
 
-Key implementation details:
-- `sendInitCommand()` sent once after `STABILIZING → CONNECTED` transition
-- RX line-assembly buffer with 1 500 ms flush timeout (same as UART serial)
-- 5 000 ms throttle on init-command retries
-- `pthread_mutex_t` protection for TX queue, RX queue, RX buffer, and connection state
+Détails clés de l'implémentation :
+- `sendInitCommand()` envoyé une seule fois après la transition `STABILIZING → CONNECTED`
+- Tampon d'assemblage de lignes RX avec un délai de vidange de 1 500 ms (identique à la série UART)
+- Limitation à 5 000 ms des tentatives de commande d'init
+- Protection `pthread_mutex_t` pour la file TX, la file RX, le tampon RX et l'état de la connexion
 
 ### Bluetooth BLE — `ESP3DBTBleClient`
 
-**Files:** `main/modules/bt_ble/`  
-See [Communication Transports](Communication_Transports.md) for full transport details.
+**Fichiers :** `main/modules/bt_ble/` Voir [Communication Transports](Communication_Transports.md) pour le détail complet des transports.
 
-- Implements GATTC (client) to connect to a CNC controller advertising a UART-over-BLE service
-- MTU negotiation (default 23 bytes, max 247 bytes for BTT modules)
-- Identical auto-reconnect pattern and init-command protocol to BT Serial
+- Met en œuvre GATTC (client) pour se connecter à un contrôleur CNC diffusant un service UART-over-BLE
+- Négociation de la MTU (23 octets par défaut, 247 octets maximum pour les modules BTT)
+- Schéma de reconnexion automatique et protocole de commande d'init identiques à ceux de la série BT
 
 ---
 
@@ -369,29 +368,29 @@ See [Communication Transports](Communication_Transports.md) for full transport d
 
 **Files:** `main/modules/http/`
 
-`ESP3DHttpService` (global `esp3dHttpService`) is an ESP-IDF `httpd`-based server that serves the embedded WebUI, exposes the REST command interface, and hosts WebSocket upgrades for both UI and data channels.
+`ESP3DHttpService` (globale `esp3dHttpService`) est un serveur basé sur `httpd` d'ESP-IDF qui sert l'interface web intégrée, expose l'interface de commandes REST et héberge les mises à niveau WebSocket pour les canaux d'interface et de données.
 
-### Registered URL Handlers
+### Gestionnaires d'URL enregistrés
 
-| Path | Method(s) | Description |
+| Chemin | Méthode(s) | Description |
 |---|---|---|
-| `/` | GET | Root redirect to WebUI index |
-| `/command` | GET / POST | ESP3D command execution |
-| `/config` | GET | JSON configuration export |
-| `/login` | POST | Session login (auth enabled) |
-| `/files` | GET / POST | Flash filesystem browse & upload |
-| `/sdfiles` | GET / POST | SD card browse & upload |
-| `/updatefw` | POST | OTA firmware / raw partition update |
-| `/description.xml` | GET | SSDP UPnP schema (SSDP enabled) |
-| `/favicon.ico` | GET | Browser favicon |
-| `/ws` | WS Upgrade | WebSocket — WebUI channel |
-| `/wsdata` | WS Upgrade | WebSocket — binary data channel |
-| `/webdav/*` | DAV verbs | WebDAV file access (WebDAV enabled) |
-| `/snap` | GET | Camera snapshot (camera enabled) |
+| `/` | GET | Redirection de la racine vers l'index de l'interface web |
+| `/command` | GET / POST | Exécution de commandes ESP3D |
+| `/config` | GET | Export de la configuration JSON |
+| `/login` | POST | Connexion de session (auth activée) |
+| `/files` | GET / POST | Navigation et téléversement dans le système de fichiers flash |
+| `/sdfiles` | GET / POST | Navigation et téléversement sur la carte SD |
+| `/updatefw` | POST | Mise à jour OTA du firmware / de la partition brute |
+| `/description.xml` | GET | Schéma SSDP UPnP (SSDP activé) |
+| `/favicon.ico` | GET | Favicon du navigateur |
+| `/ws` | WS Upgrade | WebSocket — canal WebUI |
+| `/wsdata` | WS Upgrade | WebSocket — canal de données binaires |
+| `/webdav/*` | Verbes DAV | Accès aux fichiers WebDAV (WebDAV activé) |
+| `/snap` | GET | Capture de la caméra (caméra activée) |
 
-### File Upload Contexts
+### Contextes de téléversement de fichiers
 
-Multi-part uploads are routed through `PostUploadContext` structs — one per upload destination — allowing each destination to supply its own writer and completion handler:
+Les téléversements multi-parties sont acheminés via des structures `PostUploadContext` — une par destination de téléversement — ce qui permet à chaque destination de fournir son propre écrivain et son gestionnaire de fin de traitement :
 
 ```cpp
 struct PostUploadContext {
@@ -418,7 +417,7 @@ flowchart LR
     B -->|non| D[Diffuser depuis le\nsystème de fichiers flash]
 ```
 
-The cache is rebuilt on service start and after flash writes (uploads, WebDAV); `invalidate()` drops one stale entry (WebSocket upload, `preferences.json`).
+Le cache est reconstruit au démarrage du service et après les écritures en flash (téléversements, WebDAV) ; `invalidate()` supprime une entrée obsolète (téléversement WebSocket, `preferences.json`).
 
 ---
 
@@ -426,18 +425,18 @@ The cache is rebuilt on service start and after flash writes (uploads, WebDAV); 
 
 **Files:** `main/modules/websocket_server/`
 
-Two WebSocket services are registered as handlers on the HTTP server, differentiated by path.
+Deux services WebSocket sont enregistrés comme gestionnaires sur le serveur HTTP, différenciés par chemin.
 
 ### `ESP3DWebUiService` — WebUI Channel (`/ws`)
 
-Inherits `ESP3DWsService`. Handles the real-time command/status channel consumed by the embedded browser interface:
-- Pushes JSON notifications to connected WebUI clients via `pushNotification()`
-- Processes text-format ESP3D commands from browser → CNC pipeline
-- Validates authentication sessions on WebSocket open
+Hérite de `ESP3DWsService`. Gère le canal de commandes/statuts en temps réel consommé par l'interface de navigateur intégrée :
+- Envoie des notifications JSON aux clients WebUI connectés via `pushNotification()`
+- Traite les commandes ESP3D au format texte de la chaîne navigateur → CNC
+- Valide les sessions d'authentification à l'ouverture du WebSocket
 
-### `ESP3DWsDataService` — Binary Data Channel (`/wsdata`)
+### `ESP3DWsDataService` — Canal de données binaires (`/wsdata`)
 
-Inherits `ESP3DWsService`. Implements the V1 binary wire protocol for file transfers:
+Hérite de `ESP3DWsService`. Implémente le protocole binaire V1 pour les transferts de fichiers :
 
 ```mermaid
 sequenceDiagram
@@ -506,35 +505,35 @@ sequenceDiagram
 
 Key methods:
 
-| Method | Description |
+| Méthode | Description |
 |---|---|
-| `begin()` | Initialises mDNS and registers all services |
-| `refreshAnnouncements()` | Re-registers after a service restart |
-| `servicesScan(service, proto)` | Scans for `_esp3d._tcp` peers |
-| `getRecord(pos)` | Returns one scan result by index |
-| `freeServiceScan()` | Releases scan result memory |
+| `begin()` | Initialise mDNS et enregistre tous les services |
+| `refreshAnnouncements()` | Ré-enregistre après un redémarrage du service |
+| `servicesScan(service, proto)` | Recherche les pairs `_esp3d._tcp` |
+| `getRecord(pos)` | Retourne un résultat de scan par index |
+| `freeServiceScan()` | Libère la mémoire des résultats de scan |
 
-For the full TXT record reference, see [`docs/features/mdns.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md).
+Pour la référence complète de l'enregistrement TXT, voir [`docs/features/mdns.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/mdns.md).
 
 ### SSDP — `ESP3Dssdp`
 
 **Files:** `main/modules/ssdp/esp3d_ssdp.h`, `components/SSDP_IDF/`
 
-Implements UPnP Simple Service Discovery Protocol. Responds to M-SEARCH multicast UDP packets on `239.255.255.255:1900` and serves the device description XML via the HTTP `/description.xml` endpoint.
+Implémente le protocole UPnP Simple Service Discovery Protocol. Répond aux paquets UDP multicast M-SEARCH sur `239.255.255.255:1900` et sert la description XML de l'appareil via le point de terminaison HTTP `/description.xml`.
 
-The SSDP task is configured via `ssdp_config_t` with fields for UPnP UUID, friendly name, model, manufacturer, presentation URL, and service descriptions.
+La tâche SSDP est configurée via `ssdp_config_t` avec des champs pour l'UUID UPnP, le nom amical, le modèle, le fabricant, l'URL de présentation et les descriptions de service.
 
-> ⚠️ **Build constraint:** `SSDP_SERVICE` is **forbidden** when `SOCKET_CLIENT_SERVICE` is ON. See `cmake/sanity_check.cmake` and [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
+> ⚠️ **Contrainte de build :** `SSDP_SERVICE` est **interdit** lorsque `SOCKET_CLIENT_SERVICE` est activé. Voir `cmake/sanity_check.cmake` et [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
 
 ---
 
-## Authentication Service
+## Service d'authentification
 
 **Files:** `main/modules/authentication/`
 
-`ESP3DAuthenticationService` manages session-based authentication across all connected clients (HTTP, WebSocket, socket server).
+`ESP3DAuthenticationService` gère l'authentification par session pour tous les clients connectés (HTTP, WebSocket, serveur socket).
 
-### Session Record
+### Enregistrement de session
 
 ```cpp
 struct ESP3DAuthenticationRecord {
@@ -562,17 +561,17 @@ flowchart TD
     J --> K["clearSession\n(socket_id + client_type)"]
 ```
 
-Sessions are protected by `pthread_mutex_t _sessions_mutex` because the list is accessed concurrently from httpd worker threads, the socket server task, the WebSocket service, and `handle()`.
+Les sessions sont protégées par `pthread_mutex_t _sessions_mutex` car la liste est accédée simultanément par les threads workers d'httpd, la tâche du serveur socket, le service WebSocket et `handle()`.
 
-For detailed authentication flows, see [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md).
+Pour les flux d'authentification détaillés, voir [`docs/architecture/authentication_lifecycle.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/authentication_lifecycle.md).
 
 ---
 
-## Time Service
+## Service d'heure
 
 **File:** `main/modules/time/esp3d_time_service.h`
 
-`TimeService` (global `esp3dTimeService`) configures lwIP SNTP synchronisation and manages the device clock. Supports up to `CONFIG_LWIP_SNTP_MAX_SERVERS` NTP servers and a configurable POSIX timezone string.
+`TimeService` (global `esp3dTimeService`) configure la synchronisation SNTP de lwIP et gère l'horloge de l'appareil. Prend en charge jusqu'à `CONFIG_LWIP_SNTP_MAX_SERVERS` serveurs NTP et une chaîne de fuseau horaire POSIX configurable.
 
 ```mermaid
 sequenceDiagram
@@ -639,29 +638,28 @@ flowchart LR
 ```
 
 Notable features:
-- Self-healing retry loop inside the RX task (no external supervision needed)
-- `stopAutoConnect()` prevents reconnect when WiFi SSID/password changes
-- Backoff counter for consecutive ECONNRESET errors to give Telnet server time to clear stale sessions
-- `_requires_explicit_connect` flag gating auto-start
+- Boucle de nouvelle tentative auto-réparatrice dans la tâche RX (aucune supervision externe nécessaire)
+- `stopAutoConnect()` empêche la reconnexion lorsque le SSID/le mot de passe WiFi change
+- Compteur de backoff pour les erreurs ECONNRESET consécutives afin de laisser au serveur Telnet le temps de supprimer les sessions obsolètes
+- Indicateur `_requires_explicit_connect` qui conditionne le démarrage automatique
 
 ### WebSocket CNC Client — `ESP3DWebsocketClient`
 
-**File:** `main/modules/websocket_client/esp3d_websocket_client.h`  
-See [Communication Transports](Communication_Transports.md) for full details.
+**Fichier :** `main/modules/websocket_client/esp3d_websocket_client.h` Voir [Communication Transports](Communication_Transports.md) pour plus de détails.
 
-- Connects to a WebSocket endpoint on the CNC controller (configurable host, port, path)
-- Uses the `esp_websocket_client` IDF component with configurable subprotocol
-- Internal `_chunk_queue` bridges the IDF event callback to the RX task safely
-- Shares the same init-command (`$I\n`) and inactivity ping patterns as the socket client
-- `stopAutoConnect()` / `_requires_explicit_connect` flag mirrors the socket client API
+- Se connecte à un point de terminaison WebSocket sur le contrôleur CNC (hôte, port et chemin configurables)
+- Utilise le composant IDF `esp_websocket_client` avec un sous-protocole configurable
+- La file interne `_chunk_queue` fait le lien en toute sécurité entre le callback d'événement IDF et la tâche RX
+- Partage les mêmes schémas de commande d'initialisation (`$I\n`) et de ping d'inactivité que le client socket
+- `stopAutoConnect()` / l'indicateur `_requires_explicit_connect` reproduit l'API du client socket
 
-> ⚠️ **Build constraint:** `WS_CLIENT_SERVICE` and `SOCKET_CLIENT_SERVICE` cannot coexist with `WEBUI_SERVER`, `WS_SERVER_SERVICE`, or `SSDP_SERVICE`. See `cmake/sanity_check.cmake`.
+> ⚠️ **Contrainte de compilation :** `WS_CLIENT_SERVICE` et `SOCKET_CLIENT_SERVICE` ne peuvent pas coexister avec `WEBUI_SERVER`, `WS_SERVER_SERVICE` ou `SSDP_SERVICE`. Voir `cmake/sanity_check.cmake`.
 
 ---
 
-## Data Flow
+## Flux de données
 
-### UI → Network → CNC (Command Path)
+### UI → Réseau → CNC (chemin de commande)
 
 ```mermaid
 sequenceDiagram
@@ -722,7 +720,7 @@ sequenceDiagram
 
 ---
 
-## Component Interaction Diagram
+## Diagramme d'interaction des composants
 
 ```mermaid
 graph LR

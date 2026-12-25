@@ -1,0 +1,24 @@
+---
+title: "ESP500"
+---
+
+# [ESP500]
+
+**语法：**
+- `[ESP500] json=<no> pwd=<user/admin password>` - 显示当前级别 / 进行身份验证
+- `[ESP500]LOGOUT json=<no>` - 注销
+
+**说明：** 获取身份验证状态，对数据流客户端（Telnet、WebSocket 数据 `/wsdata`、USB CDC）进行身份验证或注销
+
+* `pwd=<用户或管理员密码>` - 对客户端进行身份验证；任何带 `pwd=` 的 ESPXXX 命令都起同样作用，但推荐使用 `[ESP500]`，因为它会返回结果级别。密码错误时，命令返回 `Wrong password`，客户端保持其当前级别。
+* `LOGOUT` - 仅清除该客户端的会话：连接保持打开，客户端重新变为 `guest`（在执行下一条受保护命令之前，它必须发送 `pwd=`）。该客户端在 `/wsdata` 上发起的文件传输会被中止。
+
+**输出：**
+
+- 纯文本：`admin`、`user`、`guest`、`Wrong password`，`LOGOUT` 时为 `ok`
+- json：`{"cmd":"500","status":"ok","data":"admin"}`、`{"cmd":"500","status":"error","data":"Wrong password"}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，命令细节可能会发生变化。</p>
+</aside>

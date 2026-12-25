@@ -49,7 +49,7 @@ graph TD
     ESP3DX --> NETWORK
 ```
 
-`app_main()` is called once by the ESP-IDF scheduler on **Core 0** after all hardware peripherals are ready. It is a `C`-linkage symbol (`extern "C"`) because the ESP-IDF startup code is C, while the firmware is C++.
+`app_main()` 由 ESP-IDF 排程器在所有硬體週邊就緒後，於**核心 0** 上呼叫一次。它是 `C` 連結符號（`extern "C"`），因為 ESP-IDF 的啟動程式碼是 C，而韌體是 C++。
 
 ---
 
@@ -151,21 +151,21 @@ sequenceDiagram
 
 ### 關鍵觀察
 
-| Step | Notes |
+| 步驟 | 說明 |
 |---|---|
-| `esp3d_log_init()` | Called in the `ESP3DX` **constructor**, before `begin()`. The serial log backend is active from the very first line. |
-| `board_init()` | BSP-specific. Initializes the display panel, touch controller, LVGL tick timer, and any board-specific GPIO. See [Board Support Packages documentation](Board_Support_Packages.md). |
-| NVS validation | If NVS is corrupt or version-mismatched, `ESP3DSettings::reset()` is called to restore factory defaults before anything else reads from settings. |
-| `esp3dXValues.initialize()` | Always runs regardless of the display feature flag. Network and CNC code may call `set_value` / `get_value` even on headless builds. |
-| `esp3dXui.begin()` | Returns immediately after spawning `tft_ui_task`. The UI runs independently on **Core 1**. The calling task only blocks when an update is pending. |
-| Update path | If an update is detected, `begin()` waits for the update screen to become visible (`waitFirstFrameRendered`), applies the update, then **returns `false`**. The system reboots. The normal boot path never executes. |
-| `esp3dXnetwork.begin()` | Spawns `networkTask`, which initializes the TCP/IP stack (`esp_netif_init`) and starts WiFi or Bluetooth depending on build configuration. WiFi and Bluetooth are mutually exclusive (hardware constraint). |
+| `esp3d_log_init()` | 在 `ESP3DX` 的**建構子**中呼叫，位於 `begin()` 之前。序列記錄後端從第一行起即已啟用。 |
+| `board_init()` | 屬於 BSP 專屬。初始化顯示面板、觸控控制器、LVGL tick 計時器，以及任何開發板專屬的 GPIO。請參閱[開發板支援套件文件](Board_Support_Packages.md)。 |
+| NVS 驗證 | 若 NVS 已損毀或版本不符，則會呼叫 `ESP3DSettings::reset()`，在其他任何項目從設定讀取之前先還原為出廠預設值。 |
+| `esp3dXValues.initialize()` | 無論顯示功能旗標為何一律會執行。網路與 CNC 程式碼即使在無頭（headless）建置中也可能呼叫 `set_value` / `get_value`。 |
+| `esp3dXui.begin()` | 在產生 `tft_ui_task` 後立即返回。UI 在**核心 1** 上獨立執行。呼叫端工作僅在有更新待處理時才會阻塞。 |
+| 更新路徑 | 若偵測到更新，`begin()` 會等待更新畫面可見（`waitFirstFrameRendered`）、套用更新，然後**返回 `false`**。系統會重新啟動。正常啟動路徑永不執行。 |
+| `esp3dXnetwork.begin()` | 產生 `networkTask`，其會初始化 TCP/IP 通訊協定堆疊（`esp_netif_init`），並依建置組態啟動 WiFi 或藍牙。WiFi 與藍牙互斥（硬體限制）。 |
 
 ---
 
-## Feature-Gate Summary
+## 功能旗標總覽
 
-The entry point's behavior changes significantly depending on compile-time flags set in `CMakeLists.txt`:
+進入點的行為會依據 `CMakeLists.txt` 中設定的編譯時期旗標而大幅改變：
 
 ```mermaid
 graph TD
@@ -234,13 +234,13 @@ graph LR
     UI_TASK <--> SETTINGS_SYS
 ```
 
-> ⚠️ **Critical constraint**: LVGL is single-threaded and runs exclusively on **Core 1** inside `tft_ui_task`. All other tasks must never call LVGL APIs directly. Shared data is exchanged through `ESP3DValues` (observable, mutex-protected). See [UI Framework & Screens documentation](UI_Framework_and_Screens.md) for the full LVGL threading model.
+> ⚠️ **重要限制**：LVGL 是單執行緒的，且僅在 `tft_ui_task` 內於**核心 1** 上執行。所有其他工作絕不可直接呼叫 LVGL API。共用資料透過 `ESP3DValues`（可觀察、以互斥鎖保護）交換。完整的 LVGL 執行緒模型請參閱[UI 框架與畫面文件](UI_Framework_and_Screens.md)。
 
 ---
 
 ## 開機路徑更新細節
 
-When a firmware or resource update is detected on the SD card, the boot sequence diverges from normal operation:
+當在 SD 卡上偵測到韌體或資源更新時，開機程序會偏離正常運作：
 
 ```mermaid
 flowchart TD

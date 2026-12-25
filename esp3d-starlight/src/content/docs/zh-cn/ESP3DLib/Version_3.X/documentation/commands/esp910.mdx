@@ -1,0 +1,45 @@
+---
+title: "[ESP910]"
+description: "获取 / 设置蜂鸣器状态"
+---
+
+获取状态 / 设置启用 / 禁用蜂鸣器
+
+## 输入
+`[ESP910](state) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* state
+  * 如果 state 为空，则显示当前状态
+  * 如果 state 不为空，则设置该状态
+  目前仅支持以下状态：
+    - ENABLE
+    - DISABLE
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+## 输出
+
+- 采用 JSON 格式
+
+```json
+{
+   "cmd":"910",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `910`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前状态
+
+ - 纯文本格式
+
+```Text
+ENABLED
+```

@@ -1,0 +1,71 @@
+---
+title: "宏"
+description: "宏文档"
+weight: 6
+---
+
+## 概述
+宏是一项强大的功能，可让用户在应用中自动完成并简化常见的任务或工作流程。宏是一个可自定义的按钮或快捷键，可配置为执行一组特定的操作，例如执行 G 代码命令、从存储器加载文件，或触发远程设备。
+
+可用的宏类型取决于目标系统及其能力。本文档适用于使用 ESP3D-webUI 作为用户界面的应用，例如 ESP3D、ESP3DLib、ESP3D-TFT 或 GrblHAL。
+
+## 设置宏
+
+### 访问设置宏界面
+
+* 设置宏界面可通过 ESP3D-WebUI 的 Settings/Interface 选项卡中专门的“Macros”（宏）面板访问。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/settings.png)
+
+* 该面板允许用户查看、创建和管理自定义宏。
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/MacroList.png)
+
+### 宏的可见性与自定义
+宏面板可设置为“Show”（显示）或“Visible when starting”（启动时可见），以控制宏的可见性。
+这使用户能够根据自己的偏好和工作流程需求来管理宏的显示。
+
+### 创建新宏
+1. 要添加新宏，请在宏界面中点击“Add macro”（添加宏）按钮。它将使用默认设置创建一个新宏。
+2. 为宏提供名称，并选择用于表示它的图标。   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroicons.png)
+3. 配置宏的操作，可以是以下类型之一：   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrotypes.png)
+   * GCODE Command（GCODE 命令）：输入单条 G 代码命令，或用分号分隔的命令序列。如果有多条命令，建议改用文件类型。    
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macro.png)
+   * Flash File（闪存文件）：指定存储在系统闪存存储器中的文件，该文件将被发送到目标设备。   
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroflash.png)
+   * SD Card File（SD 卡文件）：选择存储在系统 SD 卡上的文件，发送到目标设备。由于闪存空间有限，这是比使用闪存存储器更推荐的方式。    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrosd.png)
+   * URL Address（URL 地址）：输入在宏被触发时访问的 URL。    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrourl.png)
+
+4 . 可选：分配一个键盘快捷键（例如“Shift+H”），以便快速执行该宏。
+
+### 编辑宏
+要修改已有的宏，请点击你想要更新的宏按钮。这将打开宏配置界面，你可以在其中修改宏的名称、图标、操作和键盘快捷键。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroedit.png)
+
+### 删除宏
+要移除某个宏，请点击要删除的宏旁边的“Trash”（垃圾桶）按钮。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodelete.png)
+
+## 使用宏
+
+### 从主面板访问宏
+宏设置完成后，它们将作为按钮显示在应用的主面板上。
+用户只需点击宏按钮即可触发相应的操作。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodashboard.png)
+
+在移动端视图中，为节省界面空间，可能不会显示宏名称，而只显示图标。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/themobileview.png)
+
+### 使用键盘快捷键执行宏
+如果已为某个宏分配了键盘快捷键，用户可以按下指定的组合键来快速执行该宏。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroshortcuts.png)
+
+系统提供帮助，可显示可用快捷键的列表，其中包括宏的快捷键。    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/shortcutshelp.png)
+
+## 结论
+借助宏功能，用户可以简化与应用的交互，自动完成重复性任务，只需几次点击或按键即可访问常用的命令或功能。配置各种类型宏的灵活性确保用户能够根据具体需求定制系统，并全面提升工作效率。

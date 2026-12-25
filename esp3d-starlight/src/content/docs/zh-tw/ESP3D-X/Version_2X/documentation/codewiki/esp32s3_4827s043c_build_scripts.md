@@ -98,24 +98,24 @@ graph TD
 
 ### 4.1 `variants.py`
 
-Defines **what** to build. No build logic lives here — it is pure data.
+定義要建置**什麼**。這裡不包含任何建置邏輯——它只是純資料。
 
 #### `ROOT_CMAKE_OPTIONS`
 
-A master list of every CMake `OPTION()` that the root `CMakeLists.txt` exposes, covering:
+根目錄 `CMakeLists.txt` 所公開之所有 CMake `OPTION()` 的總清單，涵蓋：
 
-| Category | Options |
+| 類別 | 選項 |
 |---|---|
-| Board selection | `ESP32S3_4827S043C`, `ESP32S3_8048S043C`, `ESP32_PIBOT_CNC_PENDANT_V1`, … (16 boards total) |
+| 開發板選擇 | `ESP32S3_4827S043C`、`ESP32S3_8048S043C`、`ESP32_PIBOT_CNC_PENDANT_V1`、…（共 16 塊開發板） |
 | Memory | `MEMORY_4_MB`, `MEMORY_8_MB`, `MEMORY_16_MB` |
 | PSRAM | `PSRAM_NONE`, `PSRAM_2_MB`, `PSRAM_4_MB`, `PSRAM_8_MB` |
-| Firmware target | `TARGET_FW_FLUIDNC`, `TARGET_FW_GRBLHAL`, `TARGET_FW_GRBL`, `TARGET_FW_MARLIN`, … |
+| 韌體目標 | `TARGET_FW_FLUIDNC`、`TARGET_FW_GRBLHAL`、`TARGET_FW_GRBL`、`TARGET_FW_MARLIN`、… |
 | Transports | `SERIAL_SERVICE`, `WIFI_SERVICE`, `BT_SERVICE`, `BT_SERIAL_SERVICE`, `BT_BLE_SERVICE`, `SOCKET_CLIENT_SERVICE`, … |
 | Features | `TFT_UI_SERVICE`, `MDNS_SERVICE`, `UPDATE_SERVICE`, `LUA_INTERPRETER_SERVICE`, `SD_CARD_SERVICE`, … |
 
 #### `DEFAULT_OFF_CMAKE_ARGS`
 
-Auto-generated from `ROOT_CMAKE_OPTIONS`: a flat list of `-D OPTION=OFF` pairs covering **every** option. This ensures no stale CMake cache value from a previous build in the same directory can accidentally activate a feature not intended for the current variant.
+由 `ROOT_CMAKE_OPTIONS` 自動產生：一個扁平的 `-D OPTION=OFF` 配對清單，涵蓋**每一個**選項。這可確保同一目錄中先前建置所留下的過期 CMake 快取值，不會意外啟用目前變體並不打算使用的功能。
 
 #### `make_variant_args(*on_flags)`
 
@@ -244,7 +244,7 @@ flowchart TD
     G -- 否 --> I["build_variant(all_variants[name])\n以回傳碼結束"]
 ```
 
-The merged lookup (`{**FACTORY_VARIANTS, **VARIANTS}`) ensures factory and regular variants share the same CLI namespace — `python build_one.py factory_16mb` works the same as `python build_one.py 16mb_wifi_fluidnc`.
+合併後的查詢（`{**FACTORY_VARIANTS, **VARIANTS}`）確保出廠變體與一般變體共用相同的 CLI 命名空間——`python build_one.py factory_16mb` 與 `python build_one.py 16mb_wifi_fluidnc` 的作用相同。
 
 ---
 
@@ -318,25 +318,25 @@ flowchart TD
 
 ### 步驟摘要
 
-| Step | Tool invoked | Primary output |
+| 步驟 | 呼叫的工具 | 主要輸出 |
 |---|---|---|
-| UI resource generation | `tools/build_scripts/generate_resources.py` | `ui_resources_<variant>.bin`, `ui_resources_manifest_<variant>.json`, `esp3d_ui_offsets.h` |
-| Firmware compilation | `idf.py build` | `<variant>.elf`, `<variant>.bin`, `bootloader.bin`, `partitions.bin` |
-| Size report | `idf.py size` | Stdout only |
-| Factory staging | internal `shutil.copy2` | `bootloader_16MB.bin`, `partitions_16MB.bin`, factory bin → `installer/<config>/` |
-| UI resource staging | internal `shutil.copy2` | `ui_resources_<variant>.bin` → `installer/<config>/` |
-| User kit packaging | `tools/build_scripts/package_user_resources_kit.py` | `installer/<config>/ui_resources_kit/` |
-| Provenance logging | internal | `installer/<config>/installer_history.log` (append) |
-| Flash map generation | `tools/flash_scripts/flash_mgr.py --generate` | `installer/<config>/<config>.json` |
+| UI 資源產生 | `tools/build_scripts/generate_resources.py` | `ui_resources_<variant>.bin`、`ui_resources_manifest_<variant>.json`、`esp3d_ui_offsets.h` |
+| 韌體編譯 | `idf.py build` | `<variant>.elf`、`<variant>.bin`、`bootloader.bin`、`partitions.bin` |
+| 大小報告 | `idf.py size` | 僅標準輸出 |
+| 出廠檔案暫存 | 內部 `shutil.copy2` | `bootloader_16MB.bin`、`partitions_16MB.bin`、出廠 bin → `installer/<config>/` |
+| UI 資源暫存 | 內部 `shutil.copy2` | `ui_resources_<variant>.bin` → `installer/<config>/` |
+| 使用者套件封裝 | `tools/build_scripts/package_user_resources_kit.py` | `installer/<config>/ui_resources_kit/` |
+| 來源記錄 | 內部 | `installer/<config>/installer_history.log`（附加） |
+| 燒錄映射表產生 | `tools/flash_scripts/flash_mgr.py --generate` | `installer/<config>/<config>.json` |
 
 ---
 
 ## a14 組建變更
 
-- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
-- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
-- New `16mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
-- `components/bsp/lv_conf.h` is regenerated for LVGL 9.6 (see [Board_Support_Packages.md](Board_Support_Packages.md)).
+- 安裝程式目錄名稱來自 CMake（`cmake/build_config_name.cmake`，其會附加記錄層級 `_LOG_<LEVEL>`）：`installer_config_name(cmake_args, build_dir)` 會讀取 `<build_dir>/build_config_name.txt`，並在進行任何設定之前退回使用 `build_config_name()`；`copy_factory_artifacts(cmake_args, build_dir)` 也同樣使用它。
+- `build_config_name()`（無記錄字尾）會以 `--build-name` 傳遞給 `generate_resources.py`，因此資源二進位檔可套用於有或無記錄的變體（建置尾端資訊，請參閱 [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)）。
+- 新增 `16mb_serial_marlin` 變體（Marlin 基礎準備，`TARGET_FW_MARLIN=ON`）。
+- `components/bsp/lv_conf.h` 已針對 LVGL 9.6 重新產生（請參閱 [Board_Support_Packages.md](Board_Support_Packages.md)）。
 
 ---
 

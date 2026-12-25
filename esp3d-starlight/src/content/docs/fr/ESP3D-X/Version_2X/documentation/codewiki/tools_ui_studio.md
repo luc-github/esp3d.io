@@ -88,7 +88,7 @@ graph TB
 
 ---
 
-## Module Structure
+## Structure du module
 
 ```
 tools/ui_studio/
@@ -108,31 +108,27 @@ tools/ui_studio/
 
 ---
 
-## Component Details
+## Détails des composants
 
-### `app.py` — Main Application + Colors Backend
+### `app.py` — Application principale + backend des couleurs
 
-The Flask application root. Handles:
+La racine de l'application Flask. Elle gère :
 
-1. **Page rendering** (`GET /`) — Reads `docs/ui_resources/theme-1.ini` as the default palette,
-   passes the 26 token definitions and their default values into the Jinja2 template.
+1. **Rendu des pages** (`GET /`) — Lit `docs/ui_resources/theme-1.ini` comme palette par défaut, transmet les 26 définitions de jetons et leurs valeurs par défaut au modèle Jinja2.
 
-2. **Static asset serving** for the live preview:
+2. **Service des ressources statiques** pour l'aperçu en direct :
    - `GET /preview/<filename>` → `tools/ui_studio/standalone/` (hosts `esp3d_ui_simulator.html`)
-   - `GET /resources/<filename>` → `repo/resources/` (the repository's TTF assets referenced by the simulator)
+   - `GET /resources/<filename>` → `repo/resources/` (les ressources TTF du dépôt utilisées par le simulateur)
 
 3. **Colors API**:
-   - `POST /api/colors/import` — Accepts an uploaded `esp3dtheme.ini`, parses it with
-     `configparser`, returns the token dict and detected theme number as JSON.
-   - `POST /api/export` — Accepts a JSON body `{ tokens: {...}, theme: 1..4 }`, validates all
-     26 tokens, normalizes each to `0xRRGGBBAA` format, and streams back an `esp3dtheme.ini`
-     file attachment.
+   - `POST /api/colors/import` — Accepte un fichier `esp3dtheme.ini` téléversé, l'analyse avec `configparser`, renvoie le dictionnaire de jetons et le numéro de thème détecté au format JSON.
+   - `POST /api/export` — Accepte un corps JSON `{ tokens: {...}, theme: 1..4 }`, valide les 26 jetons, normalise chacun au format `0xRRGGBBAA` et renvoie en flux un fichier joint `esp3dtheme.ini`.
 
-4. **Jinja2 filters**: `csshex` (→ `#rrggbb`) and `alphapct` (→ `0-100`) for template use.
+4. **Filtres Jinja2** : `csshex` (→ `#rrggbb`) et `alphapct` (→ `0-100`) pour l'usage dans les modèles.
 
-#### Token Groups
+#### Groupes de jetons
 
-The 26 semantic tokens are organized into 8 named groups matching `esp3dtheme.ini.example`:
+Les 26 jetons sémantiques sont organisés en 8 groupes nommés correspondant à `esp3dtheme.ini.example` :
 
 ```mermaid
 graph LR
@@ -218,36 +214,33 @@ sequenceDiagram
     KitBar->>User: Téléchargement dans le navigateur
 ```
 
-**Startup behavior**: On page load, `initKitBar()` calls `GET /api/kit/last`. If a remembered
-path exists it auto-loads silently (errors are logged, not alerted — the remembered path may
-have been deleted or moved since last session).
+**Comportement au démarrage** : Au chargement de la page, `initKitBar()` appelle `GET /api/kit/last`. Si un chemin mémorisé existe, il est chargé automatiquement et silencieusement (les erreurs sont journalisées et non signalées — le chemin mémorisé a peut-être été supprimé ou déplacé depuis la dernière session).
 
 ---
 
-### `static/js/main.js` — Colors Tab
+### `static/js/main.js` — Onglet Couleurs
 
-Manages the 26-token color editor. Three synchronized controls per token:
+Gère l'éditeur de couleurs à 26 jetons. Trois contrôles synchronisés par jeton :
 
 ```
 [color picker]  ↔  [alpha % input]  ↔  [hex input (0xRRGGBBAA)]
                                               ↑ source of truth on export
 ```
 
-#### Color Format Conversion Functions
+#### Fonctions de conversion de format de couleur
 
-| Function | Purpose |
+| Fonction | Objectif |
 |---|---|
 | `iniHexToCssHex(iniHex)` | `0xRRGGBB[AA]` → `#rrggbb` for `<input type=color>` |
-| `cssHexToIniHex(cssHex)` | `#rrggbb` → `0xRRGGBB` (RGB part only) |
-| `alphaPercentFromIniHex(iniHex)` | Extract alpha byte as 0–100% |
-| `setHexAlphaPercent(hexInput, percent)` | Overwrite alpha byte in a hex input |
-| `buildIniHex(rgb6, alpha)` | Combine RGB + alpha byte → `0xRRGGBBAA` |
-| `parseIniHex(iniHex)` | Parse to `{ rgb, alpha }` — tolerates missing alpha (treats as FF) |
+| `cssHexToIniHex(cssHex)` | `#rrggbb` → `0xRRGGBB` (partie RGB uniquement) |
+| `alphaPercentFromIniHex(iniHex)` | Extrait l'octet alpha en 0–100 % |
+| `setHexAlphaPercent(hexInput, percent)` | Remplace l'octet alpha dans une saisie hexadécimale |
+| `buildIniHex(rgb6, alpha)` | Combine RGB + octet alpha → `0xRRGGBBAA` |
+| `parseIniHex(iniHex)` | Analyse en `{ rgb, alpha }` — tolère un alpha manquant (considéré comme FF) |
 
-#### Live Preview
+#### Aperçu en direct
 
-An `<iframe>` embeds `esp3d_ui_simulator.html` from `tools/ui_studio/standalone/`. Token
-changes are pushed into the iframe via `postMessage`:
+Un `<iframe>` intègre `esp3d_ui_simulator.html` provenant de `tools/ui_studio/standalone/`. Les modifications de jetons sont transmises à l'iframe via `postMessage` :
 
 ```javascript
 previewFrame.contentWindow.postMessage({ type: "esp3d-preview-update", tokens }, "*");
@@ -281,8 +274,7 @@ Chaque carte affiche :
 - **"Générer le patch (.bin)"** — appelle `POST /api/kit/generate_one` et déclenche le
   téléchargement dans le navigateur du fichier patch `.bin` obtenu
 
-On upload, the preview thumbnail is immediately replaced using `URL.createObjectURL()` so the
-user sees the change before generating the patch.
+Au téléversement, la miniature d'aperçu est immédiatement remplacée à l'aide de `URL.createObjectURL()` afin que l'utilisateur voie le changement avant la génération du patch.
 
 ---
 
@@ -349,7 +341,7 @@ flowchart TD
     J --> K([Palette mise en attente pour Generate all])
 ```
 
-### Images Tab: Override → Patch
+### Onglet Images : Override → Patch
 
 ```mermaid
 flowchart TD
@@ -389,7 +381,7 @@ flowchart TD
     L --> M[statut : Default]
 ```
 
-### Full Rebuild Flow
+### Flux de reconstruction complète
 
 ```mermaid
 flowchart TD
@@ -484,13 +476,11 @@ graph LR
     B -- "slot_size = 0" --> E["Manifeste pré-slot :\ncorrespondance exacte requise"]
 ```
 
-The `slot_size` field comes from the manifest JSON. A value of `0` means the kit was built
-before slot-based patchability was introduced; in that case, the blob must exactly match the
-stored `data_size`.
+Le champ `slot_size` provient du manifeste JSON. Une valeur de `0` signifie que le kit a été construit avant l'introduction de la patchabilité par slot ; dans ce cas, le blob doit correspondre exactement au `data_size` stocké.
 
 ---
 
-## Running UI Studio
+## Exécution de UI Studio
 
 ```bash
 # From the repo root

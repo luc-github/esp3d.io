@@ -1,0 +1,40 @@
+---
+title : "[ESP212]"
+description : "输出 ESP3D 屏幕状态"
+---
+输出到 ESP 屏幕的状态
+
+## Input
+`[ESP212](Text) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+* Text
+  * 如果 Text 不为空，则设置该 Text
+  * 如果 Text 为空，则清除当前的 Text
+
+  该文本还可以包含以下变量：
+  * %ESP_IP% ：ESP 的 IP 地址
+  * %ESP_NAME% ：ESP 的名称
+  * %ESP_DATETIME% ：当前的日期和时间
+
+## Output
+
+- JSON 格式
+
+```json
+{
+   "cmd":"212",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `212`
+* `status` 命令的状态，应为 `ok`
+* `data` 响应的内容，此处为 `ok`

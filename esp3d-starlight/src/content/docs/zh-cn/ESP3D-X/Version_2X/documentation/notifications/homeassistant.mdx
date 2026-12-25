@@ -1,0 +1,33 @@
+---
+title: "Home Assistant"
+---
+
+# Home Assistant
+
+从 ESP3D-X 调用 [Home Assistant](https://www.home-assistant.io/) 的 REST API 服务，例如在任务结束时开关灯或运行某个自动化流程。
+
+## 配置
+
+1. 在 Home Assistant 中创建一个**长期访问令牌**（你的个人资料 → 安全性）。
+2. 设置通知类型、令牌以及 Home Assistant 地址（`server:port`，本地网络中使用纯 HTTP）：
+
+`[ESP610]type=HOMEASSISTANT T1=<long-lived token> TS=192.168.1.10:8123`
+
+| 参数 | 含义 |
+|---|---|
+| `T1` | 长期访问令牌（以 `Authorization: Bearer <token>` 形式发送） |
+| `T2` | 未使用 |
+| `TS` | Home Assistant 的 `server:port` |
+
+## 消息格式
+
+消息格式为 `<api path>#<json body>`：ESP3D-X 会发送 `POST http://<server>:<port><api path>` 并附带该 JSON 主体。例如：
+
+`[ESP600]/api/services/light/turn_on#{"entity_id":"light.workshop"}`
+
+不含 `#` 的消息会被拒绝。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预发布版文档</h4>
+  <p>ESP3D-X 仍在积极开发中，细节可能会发生变化。</p>
+</aside>

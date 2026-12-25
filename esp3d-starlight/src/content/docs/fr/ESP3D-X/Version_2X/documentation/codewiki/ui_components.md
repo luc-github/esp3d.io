@@ -73,7 +73,7 @@ graph TD
 
 ---
 
-## Component Hierarchy
+## Hiérarchie des composants
 
 ```mermaid
 classDiagram
@@ -241,16 +241,16 @@ sequenceDiagram
 
 **File:** `main/display/components/circular_menu_component.h`
 
-A radial section-based menu rendered on a circular canvas. Sections are evenly distributed around the ring; a highlighted arc and centre label indicate the current selection. Supports both hardware encoder navigation and — when `ESP3D_HARDWARE_ENCODER_FEATURE` is not set — an angular drag-handle for touch-only boards.
+Un menu radial basé sur des sections, rendu sur un canevas circulaire. Les sections sont réparties uniformément autour de l'anneau ; un arc en surbrillance et une étiquette centrale indiquent la sélection actuelle. Prend en charge à la fois la navigation par encodeur matériel et — lorsque `ESP3D_HARDWARE_ENCODER_FEATURE` n'est pas défini — une poignée de glissement angulaire pour les cartes tactiles uniquement.
 
 **Configuration macros:**
 
 | Macro | Description |
 |---|---|
-| `TRANSLATABLE_SECTION(icon, label, press_cb, release_cb, lockable)` | Section using `ESP3DLabel` translation |
-| `RAW_TEXT_SECTION(icon, text, press_cb, release_cb, lockable)` | Section using a raw string label |
-| `TRANSLATABLE_CUSTOM_SECTION(...)` | Translatable section with custom colour and colour mode |
-| `RAW_TEXT_CUSTOM_SECTION(...)` | Raw-text section with custom colour and colour mode |
+| `TRANSLATABLE_SECTION(icon, label, press_cb, release_cb, lockable)` | Section utilisant la traduction `ESP3DLabel` |
+| `RAW_TEXT_SECTION(icon, text, press_cb, release_cb, lockable)` | Section utilisant une étiquette en chaîne brute |
+| `TRANSLATABLE_CUSTOM_SECTION(...)` | Section traduisible avec couleur et mode de couleur personnalisés |
+| `RAW_TEXT_CUSTOM_SECTION(...)` | Section en texte brut avec couleur et mode de couleur personnalisés |
 
 **Key types:**
 
@@ -343,7 +343,7 @@ graph LR
 └──────────────────────────────────┘
 ```
 
-**Display and click callbacks:**
+**Callbacks d'affichage et de clic :**
 
 ```c
 // Renders one item into a list node container
@@ -409,10 +409,10 @@ stateDiagram-v2
 
 **a14 changes:**
 
-- `setFocusedItem(item_id, silent = false)`: `silent = true` skips the focus-change beep. Screens use it when they restore the focus at creation, after `addItem()` auto-focused the first item (jog screen, probe screens).
-- The last rendered focus and mode (`last_rendered_focus_id_`, `last_rendered_mode_`) are per-instance members. They used to be function-level `static` values shared by every panel; since item ids restart at 0 in each panel, the first focus render of a new panel could be skipped.
-- Re-enabling an item re-applies its current style (default, focused or active). Disabling had forced the label to the disabled color, and nothing restored it until the focus changed.
-- If the focus is lost (for example every item was disabled at once), navigation falls back to the first enabled item, so the encoder recovers instead of going dead.
+- `setFocusedItem(item_id, silent = false)` : `silent = true` saute le bip de changement de focus. Les écrans l'utilisent lorsqu'ils restaurent le focus à la création, après qu'`addItem()` a mis automatiquement le focus sur le premier élément (écran de jog, écrans de sonde).
+- Le dernier focus et le dernier mode rendus (`last_rendered_focus_id_`, `last_rendered_mode_`) sont des membres propres à chaque instance. Ils étaient auparavant des valeurs `static` au niveau de la fonction, partagées par tous les panneaux ; comme les identifiants d'éléments recommencent à 0 dans chaque panneau, le premier rendu du focus d'un nouveau panneau pouvait être ignoré.
+- Réactiver un élément réapplique son style actuel (par défaut, focalisé ou actif). La désactivation forçait l'étiquette vers la couleur désactivée, et rien ne la restaurant tant que le focus ne changeait pas.
+- Si le focus est perdu (par exemple si tous les éléments ont été désactivés en même temps), la navigation revient au premier élément activé, de sorte que l'encodeur se rétablit au lieu de rester inactif.
 
 ---
 
@@ -420,37 +420,37 @@ stateDiagram-v2
 
 **File:** `main/display/components/virtual_buttons_component.h`
 
-Renders `BUTTONS_NB` on-screen buttons (defined per-board in `board_config.h`) that mirror their hardware counterparts. Also acts as the gateway for touch-only emulation of hardware features absent on lower-end boards.
+Affiche `BUTTONS_NB` boutons à l'écran (définis par carte dans `board_config.h`) qui reproduisent leurs homologues matériels. Sert aussi de passerelle pour l'émulation tactile des fonctions matérielles absentes des cartes d'entrée de gamme.
 
 **Configuration macros:**
 
-| Macro | Position | HW button ID |
+| Macro | Position | ID du bouton HW |
 |---|---|---|
 | `BUTTON_1(icon, press_cb, release_cb, lockable)` | Left (`ESP3D_BOTTOM_BUTTON_POSITION_LEFT`) | 0 |
 | `BUTTON_2(icon, press_cb, release_cb, lockable)` | Centre (`ESP3D_BOTTOM_BUTTON_POSITION_CENTER`) | 1 |
 | `BUTTON_3(icon, press_cb, release_cb, lockable)` | Right (`ESP3D_BOTTOM_BUTTON_POSITION_RIGHT`) | 2 |
-| `BUTTON_1_OK(press_cb, release_cb)` | Left | 0 — pre-wired OK icon |
-| `BUTTON_x_EMPTY()` | Any | -1 (no HW mapping) |
+| `BUTTON_1_OK(press_cb, release_cb)` | Gauche | 0 — icône OK pré-câblée |
+| `BUTTON_x_EMPTY()` | N'importe laquelle | -1 (aucun mappage HW) |
 
 **Colour modes:**
 
 | `ButtonColorType` | Description |
 |---|---|
-| `Theme` | Uses `ESP3D_MENU_ICON_COLOR` theme token |
-| `CustomDarker` | Custom RGB; pressed = darker shade |
-| `CustomFilled` | Custom RGB with filled background |
+| `Theme` | Utilise le jeton de thème `ESP3D_MENU_ICON_COLOR` |
+| `CustomDarker` | RGB personnalisé ; pressé = teinte plus foncée |
+| `CustomFilled` | RGB personnalisé avec fond rempli |
 
-**Touch-only emulation static helpers:**
+**Aides statiques d'émulation tactile exclusive :**
 
-| Method | Purpose |
+| Méthode | Objectif |
 |---|---|
-| `attachSwitchEmulation(target, cycle_count, affordance)` | Makes any LVGL object tap-to-cycle the virtual switch. No-op when `ESP3D_HARDWARE_SWITCH_FEATURE` is set. |
-| `emitEncoderStep(steps)` | Injects a synthetic encoder step event — used by value-edit screens on touch-only hardware |
-| `resetEncoderSteps()` | Resets the accumulated step counter |
-| `getSwitchPosition()` | Returns current switch position (HW or emulated) |
-| `getPotValue()` | Returns current potentiometer ADC value (HW or emulated) |
+| `attachSwitchEmulation(target, cycle_count, affordance)` | Fait basculer par appui n'importe quel objet LVGL pour parcourir l'interrupteur virtuel. Sans effet lorsque `ESP3D_HARDWARE_SWITCH_FEATURE` est défini. |
+| `emitEncoderStep(steps)` | Injecte un événement de pas d'encodeur synthétique — utilisé par les écrans d'édition de valeur sur matériel tactile seul |
+| `resetEncoderSteps()` | Réinitialise le compteur de pas accumulé |
+| `getSwitchPosition()` | Retourne la position actuelle du commutateur (matériel ou émulé) |
+| `getPotValue()` | Retourne la valeur ADC actuelle du potentiomètre (matériel ou émulé) |
 
-**Hardware button event flow:**
+**Flux des événements des boutons matériels :**
 
 ```mermaid
 sequenceDiagram
@@ -524,36 +524,36 @@ stateDiagram-v2
     Num --> abc: "[abc]" pressée
 ```
 
-**Button visual classes:**
+**Classes visuelles des boutons :**
 
-| Class | Background | Text colour | When applied |
+| Classe | Arrière-plan | Couleur du texte | Quand elle est appliquée |
 |---|---|---|---|
-| Normal character | `ESP3D_SCREEN_BACKGROUND_COLOR` (dark) | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (light) | Default state |
-| System button | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (light) | `ESP3D_SCREEN_BACKGROUND_COLOR` (dark) | Backspace, arrows, `ABC`, `abc`, `1#`, space, `;`, `mm`, `in` |
-| Pressed (any) | `ESP3D_ACCENT_SELECT_COLOR` | Light | `LV_STATE_PRESSED` |
+| Caractère normal | `ESP3D_SCREEN_BACKGROUND_COLOR` (sombre) | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (clair) | État par défaut |
+| Bouton système | `ESP3D_SCREEN_BACKGROUND_TEXT_COLOR` (clair) | `ESP3D_SCREEN_BACKGROUND_COLOR` (sombre) | Retour arrière, flèches, `ABC`, `abc`, `1#`, espace, `;`, `mm`, `in` |
+| Appuyé (tous) | `ESP3D_ACCENT_SELECT_COLOR` | Clair | `LV_STATE_PRESSED` |
 
-**Numeric input validation (`validate_numeric_input`) — rules applied in order after each keystroke:**
+**Validation de la saisie numérique (`validate_numeric_input`) — règles appliquées dans l'ordre après chaque frappe :**
 
-1. Empty input → `"0"` (unless PIN mode / `allow_leading_zeros`)
-2. Remove duplicate decimal points (keep first)
-3. Leading `.` → prefix with `"0"` (e.g. `"."` → `"0."`)
-4. Leading `"-."` → change to `"-0."`
-5. Strip leading zeros unless preceding `.` or in PIN mode (e.g. `"01"` → `"1"`, `"0.5"` stays)
+1. Saisie vide → `"0"` (sauf mode PIN / `allow_leading_zeros`)
+2. Supprimer les points décimaux en double (garder le premier)
+3. `.` en tête → préfixer par `"0"` (p. ex. `"."` → `"0."`)
+4. Préfixe `"-."` → changer en `"-0."`
+5. Supprimer les zéros de tête sauf s'ils précèdent un `.` ou en mode PIN (p. ex. `"01"` → `"1"`, `"0.5"` reste inchangé)
 6. `"-"` alone → `"-0"`
 
-**`finalize_numeric_input(textarea, allow_leading_zeros)` — normalises edge cases on OK press:**
+**`finalize_numeric_input(textarea, allow_leading_zeros)` — normalise les cas limites lors de l'appui sur OK :**
 
-| Input | Output |
+| Entrée | Sortie |
 |---|---|
 | `""`, `"."`, `"-."` | `"0"` |
 | `"-0"`, `"-0."`, `"0."` | `"0"` |
-| `"-0.000…"` (all zeros, negative) | `"0"` |
-| `"123."` (trailing decimal point) | `"123"` |
-| Any value in PIN mode (`allow_leading_zeros=true`) | No change |
+| `"-0.000…"` (que des zéros, négatif) | `"0"` |
+| `"123."` (point décimal en fin de chaîne) | `"123"` |
+| Toute valeur en mode PIN (`allow_leading_zeros=true`) | Aucune modification |
 
 ---
 
-## Data Flow: Encoder Event to UI Update
+## Flux de données : de l'événement de l'encodeur à la mise à jour de l'interface
 
 ```mermaid
 flowchart TD
@@ -594,13 +594,13 @@ sequenceDiagram
     Comp->>Comp: Libération de la mémoire allouée\n(sections, nœuds, éléments, etc.)
 ```
 
-> ⚠️ **Never destroy component objects directly inside LVGL event callbacks.** Always use a `cleanup_timer_cb` — see [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) for the canonical pattern used by all screens.
+> ⚠️ **Ne détruisez jamais directement les objets de composants à l'intérieur des callbacks LVGL.** Utilisez toujours un `cleanup_timer_cb` — voir [`screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md) pour le modèle de référence utilisé par tous les écrans.
 
-The `is_valid_` flag guards against operating on partially-constructed components in case the constructor throws (e.g. allocation failure on a fragmented heap).
+L'indicateur `is_valid_` empêche d'agir sur des composants partiellement construits si le constructeur lève une exception (p. ex. échec d'allocation sur un tas fragmenté).
 
 ---
 
-## Integration Pattern: Multiple Components on One Screen
+## Pattern d'intégration : plusieurs composants sur un seul écran
 
 ```mermaid
 graph TD

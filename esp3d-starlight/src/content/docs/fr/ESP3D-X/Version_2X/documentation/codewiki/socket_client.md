@@ -67,7 +67,7 @@ graph TD
     VALUES -->|mise à jour de l'UI| UI["UI / Écrans"]
 ```
 
-### Component Relationships
+### Relations entre les composants
 
 ```mermaid
 classDiagram
@@ -188,9 +188,9 @@ stateDiagram-v2
 
 ---
 
-## Data Flow
+## Flux de données
 
-### RX Path: CNC Controller → Pendant
+### Chemin RX : contrôleur CNC → boîtier de commande
 
 ```mermaid
 sequenceDiagram
@@ -244,9 +244,9 @@ sequenceDiagram
 
 ---
 
-## Self-Healing Connection Loop
+## Boucle de connexion auto-réparatrice
 
-The RX task (`esp3d_socket_client_rx_task`) never exits unless `end()` is called. It implements all retry and reconnect logic internally, requiring no external orchestration.
+La tâche RX (`esp3d_socket_client_rx_task`) ne se termine jamais tant que `end()` n'est pas appelée. Elle implémente en interne toute la logique de nouvelle tentative et de reconnexion, sans orchestration externe.
 
 ```mermaid
 flowchart TD
@@ -292,9 +292,9 @@ flowchart TD
 
 ---
 
-## Keep-Alive and Inactivity Detection
+## Keep-Alive et détection d'inactivité
 
-The module maintains a two-tier watchdog to detect dead TCP connections that the lwIP stack cannot detect on its own (e.g. silent power cuts where no TCP FIN/RST is sent):
+Le module maintient un watchdog à deux niveaux pour détecter les connexions TCP mortes que la pile lwIP ne peut pas détecter seule (par exemple des coupures d'alimentation silencieuses où aucun FIN/RST TCP n'est envoyé) :
 
 ```mermaid
 timeline
@@ -388,25 +388,25 @@ flowchart TD
     CLEANUP([libérer _data\nlibérer _buffer\nréinitialiser port / host / state])
 ```
 
-> **Mutex safety:** Mutexes are initialised **once** in the constructor and destroyed only in the destructor. `begin()` and `end()` must not re-initialise or destroy them — the RX task may hold a mutex while `end()` runs from another context, and `pthread_mutex_destroy()` on a held mutex causes a deadlock (Interrupt WDT on CPU1).
+> **Sécurité des mutex :** Les mutex sont initialisées **une seule fois** dans le constructeur et détruites uniquement dans le destructeur. `begin()` et `end()` ne doivent pas les réinitialiser ni les détruire — la tâche RX peut détenir un mutex pendant qu'`end()` est exécutée depuis un autre contexte, et `pthread_mutex_destroy()` sur un mutex détenu provoque un interblocage (Interrupt WDT sur CPU1).
 
 ---
 
-## Message Routing
+## Routage des messages
 
-Received bytes are assembled into lines, wrapped in `ESP3DMessage`, and routed according to whether the socket client is the configured output transport:
+Les octets reçus sont assemblés en lignes, encapsulés dans `ESP3DMessage`, puis routés selon que le client de socket est ou non le transport de sortie configuré :
 
-| Condition | `target` field | Effect |
+| Condition | Champ `target` | Effet |
 |---|---|---|
-| Socket client IS the output client | `ESP3DClientType::all_clients` | Broadcasts the response to all consumers (serial terminal, WebUI, etc.) — mirrors the serial client's behaviour |
-| Socket client is NOT the output client | `ESP3DClientType::stream` | Routes only to the GCode host, avoiding duplicate forwarding |
+| Le client de socket EST le client de sortie | `ESP3DClientType::all_clients` | Diffuse la réponse à tous les consommateurs (terminal série, interface web, etc.) — reproduit le comportement du client série |
+| Le client socket n'est PAS le client de sortie | `ESP3DClientType::stream` | Acheminé uniquement vers l'hôte GCode, ce qui évite le transfert en double |
 
-- **Authentication level:** set to `admin` — WiFi LAN is treated as a trusted network.
-- **`request_id.id`:** set to the socket file descriptor so the command router can correlate replies.
+- **Niveau d'authentification :** défini sur `admin` — le WiFi LAN est traité comme un réseau de confiance.
+- **`request_id.id` :** défini sur le descripteur de fichier du socket afin que le routeur de commandes puisse corréler les réponses.
 
-### RX Queue Eviction Policy
+### Politique d'éviction de la file RX
 
-When the RX queue is full, the module evicts (processes) old messages to make room rather than silently dropping incoming data:
+Lorsque la file RX est pleine, le module évince (traite) les anciens messages pour faire de la place plutôt que de supprimer silencieusement les données entrantes :
 
 ```mermaid
 flowchart LR

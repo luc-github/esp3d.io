@@ -92,7 +92,7 @@ graph TD
 
 ### 共用傳輸契約
 
-All transports implement the same lifecycle interface inherited from `ESP3DClient`:
+所有傳輸方式都實作自 `ESP3DClient` 繼承而來的相同生命週期介面：
 
 ```mermaid
 classDiagram

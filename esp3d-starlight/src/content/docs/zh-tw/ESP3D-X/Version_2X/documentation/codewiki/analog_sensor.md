@@ -404,13 +404,13 @@ flowchart TD
     G --> H
 ```
 
-| CMake flag | Effect |
+| CMake 旗標 | 效果 |
 |---|---|
-| `SENSOR_SERVICE OFF` *(default for all boards)* | Entire sensor subsystem excluded; `sensor_analog` not compiled |
-| `SENSOR_SERVICE ON` + `SENSOR_ANALOG ON` | `sensor_analog` component included; `ESP3D_SENSOR_ANALOG_FEATURE` defined |
-| Multiple sensor type flags `ON` simultaneously | Build error raised by `cmake/sanity_check.cmake` lines 186–201 |
+| `SENSOR_SERVICE OFF` *(所有開發板的預設值)* | 整個感測子系統被排除；`sensor_analog` 不會被編譯 |
+| `SENSOR_SERVICE ON` + `SENSOR_ANALOG ON` | 納入 `sensor_analog` 元件；定義 `ESP3D_SENSOR_ANALOG_FEATURE` |
+| 同時將多個感測器類型旗標設為 `ON` | 由 `cmake/sanity_check.cmake` 第 186–201 行引發建置錯誤 |
 
-**NVS polling interval:** `esp3d_sensor_interval` (default 30 000 ms, defined at `main/core/includes/esp3d_settings_defs.inc` lines 717–722). Adjustable live via `[ESP401]` without reflashing.
+**NVS 輪詢間隔：**`esp3d_sensor_interval`（預設 30 000 ms，定義於 `main/core/includes/esp3d_settings_defs.inc` 第 717–722 行）。可透過 `[ESP401]` 即時調整，無需重新燒錄。
 
 ---
 
@@ -418,7 +418,7 @@ flowchart TD
 
 ### 單一靜態實體
 
-`sensor_analog.c` uses three module-level statics:
+`sensor_analog.c` 使用三個模組層級的靜態變數：
 
 ```c
 static sensor_analog_config_t _config;

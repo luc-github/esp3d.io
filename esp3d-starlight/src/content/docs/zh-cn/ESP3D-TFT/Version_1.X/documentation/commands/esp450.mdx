@@ -1,0 +1,50 @@
+---
+title: "[ESP450]"
+description: "列出可用的 ESP3D 模块/附近的 ESP3D 相关设备"
+---
+
+列出可用的 ESP3D 模块/附近的 ESP3D 相关设备
+
+## 输入
+`[ESP450] json=<no> pwd=<admin password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"450",
+   "status":"ok",
+   "data":[
+      {
+         "Hostname":"esp3d-tft",
+         "IP":"192.168.1.108",
+         "port":"80",
+         "TxT":[
+            {"key":"version","value":"1.0.0.a18"},
+            {"key":"firmware","value":"ESP3D-TFT"}
+         ]
+      }
+   ]
+}
+```
+
+* `cmd` 所请求命令的 ID，应为 `450`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为检测到的模块列表，包含主机名、IP、端口和 TXT 记录
+
+ - 纯文本格式
+
+```Text
+Start Scan
+esp3d-tft (192.168.1.108:80) version=1.0.0.a18,firmware=ESP3D-TFT
+End Scan
+```

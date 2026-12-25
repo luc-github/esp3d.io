@@ -46,7 +46,7 @@ graph TD
 
 ---
 
-## Component Diagram
+## Diagramme des composants
 
 ```mermaid
 classDiagram
@@ -147,25 +147,25 @@ stateDiagram-v2
     Started --> Uninitialized : end()
 ```
 
-#### Method Reference
+#### Référence des méthodes
 
-| Method | Description |
+| Méthode | Description |
 |---|---|
-| `begin()` | Reads polling interval from `ESP3DSettings` (NVS key `esp3d_sensor_interval`, default 30 000 ms). The low-level driver **must** already be configured by `board_init`. Returns `true` on success. |
-| `end()` | Stops polling, resets internal state. |
-| `handle()` | Non-blocking, interval-gated poll. Called from the network service tick. Calls `doRead()` if the interval has elapsed, then fires the callback synchronously. |
-| `readNow()` | Triggers an immediate read outside the normal interval schedule. Returns `true` on success. |
-| `getData()` | Returns a `const` reference to the last cached `ESP3DSensorData`. |
-| `getDataString()` | Formats data as an ESP210-compatible string (e.g. `"24.5[C] 65.2[%]"`). Returns pointer to an internal 128-byte static buffer — valid until the next call. |
-| `setCallback(cb, ctx)` | Register a callback invoked after every successful read. Pass `nullptr` to unregister. |
-| `setInterval(ms)` | Change polling interval at runtime. `0` disables automatic polling (use `readNow()` manually). |
-| `getModelString()` | **Static.** Compile-time branched. Returns `"DHT11"`, `"DHT22"`, `"BMP280"`, `"BME280"`, or `"ANALOG"`. |
-| `started()` | Returns `true` if active. |
-| `interval()` | Returns the current polling interval in milliseconds. |
+| `begin()` | Lit l'intervalle d'interrogation dans `ESP3DSettings` (clé NVS `esp3d_sensor_interval`, 30 000 ms par défaut). Le pilote de bas niveau **doit** déjà avoir été configuré par `board_init`. Retourne `true` en cas de succès. |
+| `end()` | Arrête l'interrogation et réinitialise l'état interne. |
+| `handle()` | Interrogation non bloquante, soumise à l'intervalle. Appelée par le tick du service réseau. Appelle `doRead()` si l'intervalle est écoulé, puis déclenche le callback de façon synchrone. |
+| `readNow()` | Déclenche une lecture immédiate en dehors du calendrier normal des intervalles. Retourne `true` en cas de succès. |
+| `getData()` | Retourne une référence `const` vers le dernier `ESP3DSensorData` en cache. |
+| `getDataString()` | Formate les données sous forme de chaîne compatible ESP210 (par ex. `"24.5[C] 65.2[%]"`). Retourne un pointeur vers un tampon statique interne de 128 octets — valide jusqu'à l'appel suivant. |
+| `setCallback(cb, ctx)` | Enregistre un callback invoqué après chaque lecture réussie. Passez `nullptr` pour le désenregistrer. |
+| `setInterval(ms)` | Change l'intervalle d'interrogation à l'exécution. `0` désactive l'interrogation automatique (utilisez `readNow()` manuellement). |
+| `getModelString()` | **Statique.** Ramifiée à la compilation. Retourne `"DHT11"`, `"DHT22"`, `"BMP280"`, `"BME280"` ou `"ANALOG"`. |
+| `started()` | Renvoie `true` si actif. |
+| `interval()` | Renvoie l'intervalle d'interrogation actuel en millisecondes. |
 
 ---
 
-### `esp3d_sensor_cb_t` — Data Callback Type
+### `esp3d_sensor_cb_t` — Type de callback de données
 
 ```c
 typedef void (*esp3d_sensor_cb_t)(const ESP3DSensorData &data, void *user_ctx);
@@ -189,9 +189,9 @@ graph LR
     D3 --> C3[sensor_analog_converter_fn_t\ncustomizations/sensor_analog]
 ```
 
-Exactly **one** driver is compiled per build. `SENSOR_SERVICE` requires selecting exactly one of `SENSOR_DHT`, `SENSOR_BMP280`, or `SENSOR_ANALOG` — enforced in `cmake/sanity_check.cmake:186-201`.
+Exactement **un** pilote est compilé par build. `SENSOR_SERVICE` exige de sélectionner exactement un parmi `SENSOR_DHT`, `SENSOR_BMP280` ou `SENSOR_ANALOG` — vérification assurée dans `cmake/sanity_check.cmake:186-201`.
 
-| CMake flag | Feature define | Driver path | Data populated |
+| Option CMake | Define de fonctionnalité | Chemin du pilote | Données renseignées |
 |---|---|---|---|
 | `SENSOR_DHT` | `ESP3D_SENSOR_DHT_FEATURE` | `hardware/common/drivers/sensor_dht/` | `temperature`, `humidity` |
 | `SENSOR_BMP280` | `ESP3D_SENSOR_BMP280_FEATURE` | `hardware/common/drivers/sensor_bmp280/` | `temperature`, `pressure`, `humidity` (BME280 only) |
@@ -199,32 +199,32 @@ Exactly **one** driver is compiled per build. `SENSOR_SERVICE` requires selectin
 
 ### DHT Driver (`sensor_dht`)
 
-Bit-banged one-wire protocol on a single GPIO (`sensor_dht_config_t::data_pin`). Requires an external 4.7 kΩ–10 kΩ pull-up resistor. `sensor_dht_read()` is **blocking (~4–5 ms)** and uses a FreeRTOS critical section (`portMUX`) for the timing-sensitive bit read.
+Protocole one-wire implémenté par logiciel (bit-banging) sur un seul GPIO (`sensor_dht_config_t::data_pin`). Nécessite une résistance de pull-up externe de 4,7 kΩ–10 kΩ. `sensor_dht_read()` est **bloquant (~4–5 ms)** et utilise une section critique FreeRTOS (`portMUX`) pour la lecture des bits sensible au timing.
 
-> **Minimum re-read interval:** 1 s for DHT11, 2 s for DHT22. Faster polling returns stale data or read errors.
+> **Intervalle de relecture minimal :** 1 s pour DHT11, 2 s pour DHT22. Une interrogation plus rapide renvoie des données obsolètes ou des erreurs de lecture.
 
 ### BMP280 / BME280 Driver (`sensor_bmp280`)
 
-I²C sensor. `sensor_bmp280_configure()` probes the bus, reads the chip ID to auto-detect BMP280 vs BME280, and loads calibration data. **Requires the I²C bus to be initialized** (e.g. via `bus_i2c_init()`) before calling. Humidity is only populated for BME280 — `ESP3DSensorData::humidity_valid` remains `false` on plain BMP280.
+Capteur I²C. `sensor_bmp280_configure()` sonde le bus, lit l'ID de la puce pour détecter automatiquement BMP280 ou BME280, et charge les données de calibration. **Nécessite que le bus I²C soit initialisé** (par ex. via `bus_i2c_init()`) avant l'appel. L'humidité n'est renseignée que pour le BME280 — `ESP3DSensorData::humidity_valid` reste `false` sur un simple BMP280.
 
-### Analog Driver (`sensor_analog`)
+### Pilote analogique (`sensor_analog`)
 
-ADC oneshot read via ESP-IDF `esp_adc/adc_oneshot.h`. Configurable unit, channel, attenuation, and bit width. An optional `sensor_analog_converter_fn_t` function pointer converts the raw ADC integer to a physical unit. The `unit` field in `sensor_analog_config_t` is a display string used in `getDataString()`.
+Lecture ADC one-shot via `esp_adc/adc_oneshot.h` d'ESP-IDF. Unité, canal, atténuation et largeur de bits configurables. Un pointeur de fonction optionnel `sensor_analog_converter_fn_t` convertit l'entier ADC brut en une unité physique. Le champ `unit` dans `sensor_analog_config_t` est une chaîne d'affichage utilisée dans `getDataString()`.
 
-For the full analog driver API, see [analog_sensor.md](analog_sensor.md).
+Pour l'API complète du pilote analogique, voir [analog_sensor.md](analog_sensor.md).
 
 #### `sensor_analog_config_t`
 
-| Field | Type | Description |
+| Champ | Type | Description |
 |---|---|---|
 | `adc_unit` | `adc_unit_t` | `ADC_UNIT_1` or `ADC_UNIT_2` |
-| `adc_channel` | `adc_channel_t` | ADC channel connected to the sensor pin |
-| `adc_atten` | `adc_atten_t` | Input attenuation (affects measurable voltage range) |
-| `adc_bitwidth` | `adc_bitwidth_t` | ADC resolution (typically 12-bit on ESP32-S3) |
-| `converter` | `sensor_analog_converter_fn_t` | `raw int → float`. Pass `NULL` for raw value passthrough. |
-| `unit` | `const char*` | Display unit label, e.g. `"V"`, `"C"`, `"%"` |
+| `adc_channel` | `adc_channel_t` | Canal ADC connecté à la broche du capteur |
+| `adc_atten` | `adc_atten_t` | Atténuation de l'entrée (affecte la plage de tension mesurable) |
+| `adc_bitwidth` | `adc_bitwidth_t` | Résolution de l'ADC (généralement 12 bits sur ESP32-S3) |
+| `converter` | `sensor_analog_converter_fn_t` | `raw int → float`. Passez `NULL` pour transmettre la valeur brute telle quelle. |
+| `unit` | `const char*` | Libellé de l'unité affichée, par ex. `"V"`, `"C"`, `"%"` |
 
-#### Default Converter (`customizations/sensor_analog/customizations.h`)
+#### Convertisseur par défaut (`customizations/sensor_analog/customizations.h`)
 
 ```c
 static inline float sensor_analog_converter(int raw_value) {
@@ -289,23 +289,23 @@ sequenceDiagram
 
 ## `ESP3DValuesIndex` / `esp3d_values` Integration
 
-**None by default.** Unlike most other subsystems (WiFi status, connection status, etc.), the sensor module does **not** register an `ESP3DValuesIndex` observable. There is no `sensor_*` entry in the values system, and no UI screen or LVGL widget currently subscribes to sensor data.
+**Aucun par défaut.** Contrairement à la plupart des autres sous-systèmes (état du WiFi, état de la connexion, etc.), le module de capteur n'enregistre **pas** d'observable `ESP3DValuesIndex`. Il n'existe aucune entrée `sensor_*` dans le système de valeurs, et aucun écran de l'interface web ni aucun widget LVGL ne s'abonne actuellement aux données du capteur.
 
-Sensor data is currently exposed only through ESP commands and mDNS:
+Les données du capteur sont actuellement exposées uniquement par les commandes ESP et mDNS :
 
-| Exposure point | Detail |
+| Point d'exposition | Détail |
 |---|---|
-| `[ESP210]` | Get/set polling interval (admin-only to set); returns type + interval + current formatted value as plain text or JSON (`main/core/commands/esp210.cpp:32`) |
-| `[ESP400]` | Lists `esp3d_sensor_interval` among general settings (`esp400.cpp:549`) |
-| `[ESP401]` | Generic settings-write; on writing `esp3d_sensor_interval` also calls `esp3d_sensor.setInterval(value32)` live (`esp401.cpp:229-230`) |
-| `[ESP420]` | Includes current sensor reading (or `"OFF"` if not started) in the device info dump (`esp420.cpp:868`) |
-| mDNS `sensor` TXT record | Advertises the compiled model name — see [Network & Web Services](Network_and_Web_Services.md) |
+| `[ESP210]` | Obtenir/définir l'intervalle d'interrogation (définition réservée à l'administrateur) ; renvoie le type + l'intervalle + la valeur formatée actuelle en texte brut ou JSON (`main/core/commands/esp210.cpp:32`) |
+| `[ESP400]` | Liste `esp3d_sensor_interval` parmi les paramètres généraux (`esp400.cpp:549`) |
+| `[ESP401]` | Écriture générique des paramètres ; lors de l'écriture de `esp3d_sensor_interval`, appelle aussi `esp3d_sensor.setInterval(value32)` en direct (`esp401.cpp:229-230`) |
+| `[ESP420]` | Inclut la lecture du capteur de courant (ou `"OFF"` s'il n'est pas démarré) dans le dump des informations de l'appareil (`esp420.cpp:868`) |
+| Enregistrement TXT mDNS `sensor` | Diffuse le nom du modèle compilé — voir [Network & Web Services](Network_and_Web_Services.md) |
 
-Any future UI integration (e.g. a status screen tile) would require adding a new `ESP3DValuesIndex` entry and pushing callback data into `esp3d_values` — that plumbing does not exist today. See [values.md](values.md) for the observable system API.
+Toute intégration future à l'interface (par ex. une tuile d'écran d'état) nécessiterait l'ajout d'une nouvelle entrée `ESP3DValuesIndex` et l'envoi de données de rappel vers `esp3d_values` — cette mécanique de connexion n'existe pas aujourd'hui. Voir [values.md](values.md) pour l'API système observable.
 
 ---
 
-## Build Configuration
+## Configuration de compilation
 
 ```mermaid
 flowchart LR

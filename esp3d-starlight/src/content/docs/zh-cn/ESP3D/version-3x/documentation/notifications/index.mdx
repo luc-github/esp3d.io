@@ -1,0 +1,61 @@
+---
+title : "通知"
+description : "设置与配置"
+weight : 3
+---
+
+以下通知类型只能使用其中一种：
+
+### [Pushover](https://pushover.net/)   
+付费服务
+
+更多信息请参阅此[链接](pushover/)，了解如何设置 pushover 通知服务
+
+### 使用 SMTP 和 HTTPS 的电子邮件
+
+更多信息请参阅此[链接](email_and_smtp/)，了解如何设置电子邮件通知服务
+
+### [IFTTT webhook](https://ifttt.com)   
+免费服务，最多 5 个 applet
+
+更多信息请参阅此[链接](ifttt/)，了解如何设置 iftt 推送服务
+
+### [Telegram](https://telegram.org/)    
+免费服务
+
+更多信息请参阅此[链接](telegram/)，了解如何设置 telegram 通知服务
+
+### [使用 callmebot 的 What's App ](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+免费服务
+
+更多信息请参阅此[链接](whatsapp/)，了解如何设置 what's app 通知服务
+
+通知也会发送到 WebUi
+
+### [Home Assistant](https://developers.home-assistant.io/docs/api/rest//)    
+直接与本地的 home assistant 通信
+
+更多信息请参阅此[链接](home-assistant/)，了解如何设置 Home Assistant 通知服务
+
+### 如何发送消息？  
+只需在切片软件的结束脚本中添加以下命令，或手动添加到 GCODE 文件中：   
+`[ESP600]msg pwd=<admin password>`
+
+### 如何要求打印机发送从 SD 卡运行的文件中的命令？
+* 在 Repetier 上   
+`M118 [ESP600]msg`
+
+* 在 Marlin 上   
+`M118 P0 [ESP600]msg`
+
+* 在 Smoothieware 上   
+`echo [ESP600]msg`
+
+<aside class="info-panel">
+  <p><strong>信息：</strong></p>
+    消息中还可以包含以下变量：
+
+    * %ESP_IP%：ESP 的 IP 地址
+    * %ESP_NAME%：ESP 的名称
+    * %ESP_DATETIME%：当前的日期和时间
+</aside>

@@ -48,7 +48,7 @@ graph TD
     HOST -- "esp3dGcodeHandler.*" --> H_NONE
 ```
 
-CMake links **exactly one** flow implementation and **exactly one** handler per build:
+CMake lie **exactement une** implémentation de flux et **exactement un** handler par build :
 
 ```
 TARGET_FW_NONE  →  target/none/modules/gcode_host/   (flow stubs)
@@ -61,7 +61,7 @@ TARGET_FW_GRBL / GRBLHAL / FLUIDNC
 
 ---
 
-## Source files
+## Fichiers sources
 
 ```
 main/target/none/
@@ -72,11 +72,11 @@ main/target/none/
 
 ---
 
-## `esp3d_gcode_handler_service.h` — Handler stub
+## `esp3d_gcode_handler_service.h` — Stub de handler
 
 ### Enums
 
-Both enums are declared here and must also exist in every real handler header so call sites compile identically regardless of the selected target.
+Les deux énumérations sont déclarées ici et doivent également exister dans chaque en-tête de handler réel afin que les sites d'appel se compilent de manière identique, quelle que soit la cible sélectionnée.
 
 #### `FW_GCodeCommand`
 

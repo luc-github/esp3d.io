@@ -52,7 +52,7 @@ sequenceDiagram
 
 ---
 
-## Module Architecture
+## Architecture du module
 
 ```mermaid
 graph TD
@@ -157,15 +157,15 @@ flowchart TD
     N --> O[Le minuteur se déclenche : lv_timer_delete\ncreateScreen NEXT_SCREEN]
 ```
 
-### Lifecycle Callbacks
+### Callbacks du cycle de vie
 
-| Callback | Trigger | Action |
+| Callback | Déclencheur | Action |
 |---|---|---|
-| `onDestroy` | `LV_EVENT_DELETE` on the screen object | Logs heap free size; calls `ui_manager.debugPrintAllInstances()` in debug builds. Does **not** perform any resource cleanup — no subscriptions or heap allocations are made by this screen. |
+| `onDestroy` | `LV_EVENT_DELETE` sur l'objet de l'écran | Journalise la taille libre du tas ; appelle `ui_manager.debugPrintAllInstances()` dans les builds de débogage. N'effectue **aucun** nettoyage de ressources — aucun abonnement ni allocation dans le tas n'est effectué par cet écran. |
 
-### Timer Safety
+### Sécurité des timers
 
-The module guards against re-entrant timer creation:
+Le module se protège contre la création de timers réentrants :
 
 ```cpp
 if (transition_timer) {
@@ -236,9 +236,9 @@ stateDiagram-v2
     WaitingUser --> Rebooting : "l'utilisateur appuie sur OK\nonOkButtonRelease()\nesp_restart()"
 ```
 
-### Progress Callback Chain
+### Chaîne de callbacks de progression
 
-External callers (`ESP3DUpdateService`, running on Core 0 / the boot task) report progress via `updateCallbackWithDisplay`. The update screen never touches LVGL objects directly from Core 0 — all mutations are routed through the `ESP3DValues` queue and executed on Core 1 by the LVGL task.
+Les appelants externes (`ESP3DUpdateService`, exécuté sur le Core 0 / la tâche de démarrage) rapportent la progression via `updateCallbackWithDisplay`. L'écran de mise à jour ne touche jamais directement aux objets LVGL depuis le Core 0 — toutes les mutations sont acheminées par la file `ESP3DValues` et exécutées sur le Core 1 par la tâche LVGL.
 
 ```mermaid
 sequenceDiagram

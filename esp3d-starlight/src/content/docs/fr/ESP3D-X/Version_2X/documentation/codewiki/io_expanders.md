@@ -61,56 +61,54 @@ graph TD
     TCA9554_HW --> LR
 ```
 
-### Key design constraints
+### Contraintes de conception principales
 
-| Constraint | Impact |
+| Contrainte | Impact |
 |---|---|
-| I²C timeout fixed at **50 ms** | Short enough to avoid blocking LVGL polling on Core 1 during a flush cycle |
-| **No dynamic allocation** | Both drivers use file-scope static variables exclusively — safe on a fragmented heap |
-| **Singleton per chip type** | Each driver manages exactly one device instance; boards that need two expanders of the same type must use a different driver or extend the state |
-| **All functions are C** | Headers are wrapped in `extern "C"` so BSP code written in C++ can include them without mangling issues |
+| Délai d'expiration I²C fixé à **50 ms** | Assez court pour éviter de bloquer l'interrogation LVGL sur le Core 1 pendant un cycle de vidange |
+| **Aucune allocation dynamique** | Les deux pilotes utilisent exclusivement des variables statiques de portée fichier — sûr sur un tas fragmenté |
+| **Singleton par type de puce** | Chaque pilote gère exactement une instance de périphérique ; les cartes qui nécessitent deux expanders du même type doivent utiliser un pilote différent ou étendre l'état |
+| **Toutes les fonctions sont en C** | Les en-têtes sont encapsulés dans `extern "C"` afin que le code BSP écrit en C++ puisse les inclure sans problèmes de mangled names |
 
 ---
 
-## Component Descriptions
+## Description des composants
 
-### CH422G — Output-Only Expander
+### CH422G — Expander en sortie seule
 
 **Files:** `hardware/common/drivers/io_ch422g/io_ch422g.c` · `io_ch422g.h` · `io_ch422g_config.h`
 
-The CH422G is an 8-bit I²C GPIO expander with an unusual addressing model: instead of a single I²C device address with a register-select byte, it exposes each functional register at its own **fixed bus address**:
+Le CH422G est un expander GPIO I²C 8 bits avec un modèle d'adressage inhabituel : au lieu d'une seule adresse de périphérique I²C avec un octet de sélection de registre, il expose chaque registre fonctionnel à sa propre **adresse de bus fixe** :
 
-| Register | I²C address | Purpose |
+| Registre | Adresse I²C | Rôle |
 |---|---|---|
-| System / Mode | `0x24` | Write `0x01` to enable push-pull output mode on EXIO0–7 |
-| Output data | `0x38` | Per-bit output value for EXIO0–7 |
+| Système / Mode | `0x24` | Écrire `0x01` pour activer le mode de sortie push-pull sur EXIO0–7 |
+| Données de sortie | `0x38` | Valeur de sortie par bit pour EXIO0–7 |
 
-This means the chip supports **output only** — there is no readable input register, and direction is not configurable by the application. The driver reflects this constraint by offering only `io_ch422g_write_output_pins()`.
+Cela signifie que la puce ne prend en charge que la **sortie** — il n'y a pas de registre d'entrée lisible, et la direction n'est pas configurable par l'application. Le pilote traduit cette contrainte en n'offrant que `io_ch422g_write_output_pins()`.
 
-**Board usage:** `esp32s3_8048_touch_lcd_7`  
-On that board the SD card chip-select (`SD_CS`) is not connected to any ESP32 GPIO; it is routed through EXIO3 of the CH422G instead. Since the SPI2_HOST bus has no other device, `SD_CS` is driven low once at boot and never needs to toggle per-transaction.
+**Utilisation sur carte :** `esp32s3_8048_touch_lcd_7` Sur cette carte, le chip-select de la carte SD (`SD_CS`) n'est connecté à aucune GPIO de l'ESP32 ; il est acheminé via EXIO3 du CH422G à la place. Comme le bus SPI2_HOST ne comporte aucun autre appareil, `SD_CS` est mis à l'état bas une seule fois au démarrage et n'a jamais besoin de basculer à chaque transaction.
 
-### TCA9554 — Bidirectional Expander
+### TCA9554 — Extenseur bidirectionnel
 
 **Files:** `hardware/common/drivers/io_tca9554/io_tca9554.c` · `io_tca9554.h` · `io_tca9554_config.h`
 
-The TCA9554 is a standard 8-bit I²C GPIO expander that follows the conventional register-offset model: all registers are accessed through a **single device address** with a register-select byte prepended to each transaction.
+Le TCA9554 est un extenseur GPIO I²C 8 bits standard qui suit le modèle conventionnel des décalages de registre : tous les registres sont accessibles via une **adresse d'appareil unique**, avec un octet de sélection de registre placé au début de chaque transaction.
 
-| Register | Offset | Purpose |
+| Registre | Décalage | Rôle |
 |---|---|---|
-| Input port | `0x00` | Read current logic state of all pins (bypasses output latch) |
-| Output port | `0x01` | Latch value driven on output-configured pins |
-| Polarity inversion | `0x02` | Per-bit: `1` = invert the reported input state |
-| Configuration | `0x03` | Per-bit direction: `1` = input, `0` = output |
+| Port d'entrée | `0x00` | Lire l'état logique courant de toutes les broches (ignore la bascule de sortie) |
+| Port de sortie | `0x01` | Valeur de la bascule appliquée sur les broches configurées en sortie |
+| Inversion de polarité | `0x02` | Par bit : `1` = inverser l'état d'entrée rapporté |
+| Configuration | `0x03` | Direction par bit : `1` = entrée, `0` = sortie |
 
-The driver supports **address probing**: the board supplies up to three candidate addresses (zero-terminated array in `io_tca9554_config_t`). During `io_tca9554_configure()` the driver iterates the list and stops at the first address that ACKs a configuration register write. This accommodates boards where the hardware address pins (`A0`–`A2`) may be wired in different ways across revisions.
+Le pilote prend en charge le **sondage d'adresses** : la carte fournit jusqu'à trois adresses candidates (tableau terminé par zéro dans `io_tca9554_config_t`). Pendant `io_tca9554_configure()`, le pilote parcourt la liste et s'arrête à la première adresse qui acquitte une écriture dans un registre de configuration. Cela permet de prendre en charge les cartes dont les broches d'adresse matériel (`A0`–`A2`) peuvent être câblées différemment selon les révisions.
 
-**Board usage:** `esp32s3_hmi43v3`  
-On that board both the display backlight enable and the touch reset line are routed through the TCA9554, so the expander must be initialized *before* both the display driver and the touch controller.
+**Utilisation sur carte :** `esp32s3_hmi43v3` Sur cette carte, l'activation du rétroéclairage de l'affichage et la ligne de réinitialisation du tactile sont acheminées via le TCA9554, l'extenseur doit donc être initialisé *avant* le pilote d'affichage et le contrôleur tactile.
 
 ---
 
-## Configuration Structures
+## Structures de configuration
 
 ### `io_ch422g_config_t`
 
@@ -336,9 +334,9 @@ sequenceDiagram
 
 ---
 
-## I²C Communication Models
+## Modèles de communication I²C
 
-The two drivers use fundamentally different I²C transaction patterns, reflecting the different chip architectures:
+Les deux pilotes utilisent des schémas de transaction I²C fondamentalement différents, reflétant les architectures de puces distinctes :
 
 ```mermaid
 graph LR
@@ -379,24 +377,24 @@ flowchart LR
     IC --> PIN["La broche GPIO change d'état"]
 ```
 
-The 50 ms timeout is intentionally short. If the I²C bus is locked or the device is absent, the call returns an error without stalling the LVGL task.
+Le délai d'expiration de 50 ms est volontairement court. Si le bus I²C est bloqué ou que le périphérique est absent, l'appel renvoie une erreur sans bloquer la tâche LVGL.
 
 ---
 
-## Board × Expander Matrix
+## Matrice carte × extenseur
 
-| Board | Expander | Signals routed through expander |
+| Carte | Extenseur | Signaux acheminés via l'extenseur |
 |---|---|---|
-| `esp32s3_8048_touch_lcd_7` | CH422G | SD_CS (EXIO3 active-low), Touch Reset (EXIO2), LCD Reset (EXIO1), EXIO5 held high |
-| `esp32s3_hmi43v3` | TCA9554 | Backlight enable, Touch reset |
+| `esp32s3_8048_touch_lcd_7` | CH422G | SD_CS (EXIO3 actif-bas), Réinitialisation tactile (EXIO2), Réinitialisation LCD (EXIO1), EXIO5 maintenu à l'état haut |
+| `esp32s3_hmi43v3` | TCA9554 | Activation du rétroéclairage, Réinitialisation tactile |
 
-Boards not listed manage all required signals through direct ESP32 GPIOs and do not link these drivers.
+Les cartes non listées gèrent tous les signaux nécessaires par des GPIO ESP32 directs et n'associent pas ces pilotes.
 
 ---
 
-## Usage Pattern (BSP Perspective)
+## Schéma d'utilisation (perspective BSP)
 
-The following shows the canonical sequence for integrating an IO expander in a board's `board_init.c`:
+Le texte suivant présente la séquence canonique pour intégrer un extenseur d'E/S dans le `board_init.c` d'une carte :
 
 ```c
 // 1. Initialize the shared I²C bus first (see bus_drivers module)

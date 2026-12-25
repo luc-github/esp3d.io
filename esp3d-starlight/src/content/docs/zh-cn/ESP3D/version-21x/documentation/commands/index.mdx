@@ -1,0 +1,170 @@
+---
+title: ESP3D 命令
+description: ESP3D 2.1.X 命令参考
+---
+
+### 约定
+
+请注意，所有命令都采用 `[ESPxx]` 格式。前面的方括号 `[]` 不是可选的。  
+大多数情况下，不提供参数将返回当前配置。如果启用了身份验证，某些命令需要管理员密码。这类命令可通过命令行中的可选参数 `pwd=<admin password>` 识别。
+
+### 命令
+
+* 获取/更改 STA SSID   
+`[ESP100] <SSID> pwd=<admin password>`
+
+* 更改 STA 密码   
+`[ESP101] <Password> pwd=<admin password>`
+
+* 获取/更改主机名   
+`[ESP102] <hostname> pwd=<admin password>`
+
+* 获取/更改 WiFi 模式（STA/AP）   
+`[ESP103] <mode> pwd=<admin password>`
+
+* 获取/更改 STA IP 模式（DHCP/STATIC）   
+`[ESP104] <mode> pwd=<admin password>`
+
+* 获取/更改 AP SSID   
+`[ESP105] <SSID> pwd=<admin password>`
+
+* 更改 AP 密码   
+`[ESP106] <Password> pwd=<admin password>`
+
+* 获取/更改 AP IP 模式（DHCP/STATIC）   
+`[ESP107] <mode> pwd=<admin password>`
+
+* 获取/更改 WiFi 状态（开/关）   
+`[ESP110] <state> pwd=<admin password>`
+
+* 获取当前 IP   
+`[ESP111]`
+
+* 获取/更改主机名   
+`[ESP112] <hostname>`
+
+* 获取/设置引脚值   
+`[ESP201] P<pin> V<value> PULLUP=<YES/NO> RAW=<YES/NO> ANALOG=<NO/YES> ANALOG_RANGE=[255/1024] CLEARCHANNELS=<NO/YES> pwd=<admin password>`  
+如果没有 `V<value>`，则获取 `P<pin>` 的值  
+如果 `V<value>` 为 0/1，则设置 INPUT_PULLUP 值，但对 GPIO16 为 INPUT_PULLDOWN_16
+GPIO1 和 GPIO3 不能使用，因为它们用于串口  
+如果 PULLUP=YES 则设置输入上拉，否则设置为输入  
+如果 RAW=YES 则不设置引脚模式，只读取值
+
+* 输出到 OLED 的 C 列和 L 行   
+`[ESP210] C=<col> L=<line> T=<Text>`
+
+* 输出到 OLED 第 1 行   
+`[ESP211] <Text>`
+
+* 输出到 OLED 第 2 行   
+`[ESP212] <Text>`
+
+* 输出到 OLED 第 3 行   
+`[ESP213] <Text>`
+
+* 输出到 OLED 第 4 行   
+`[ESP214] <Text>`
+
+* 延时   
+`[ESP290] <delayMs> pwd=<admin password>`
+
+* 获取 EEPROM 映射版本   
+`[ESP300]`
+
+* 获取完整的 EEPROM 设置内容    
+但不会给出任何密码
+如果只需要 WiFi 或打印机，可以进行过滤
+`[ESP400] <network/printer>`
+
+* 设置 EEPROM 设置项   
+`[ESP401] P=<position> T={B | I | S | A} V=<value> pwd=<user/admin password>`  
+`T` 类型：B（字节）、I（整数/长整数）、S（字符串）、A（IP 地址/掩码）  
+`P` 位置：EEPROM 中的地址  
+
+```cpp
+     Description:        Positions: 
+    EP_WIFI_MODE             0    //1 byte = flag
+    EP_STA_SSID              1    //33 bytes 32+1 = string  ; warning does not support multibyte char like chinese
+    EP_STA_PASSWORD          34   //65 bytes 64 +1 = string ;warning does not support multibyte char like chinese
+    EP_STA_IP_MODE           99   //1 byte = flag
+    EP_STA_IP_VALUE          100  //4  bytes xxx.xxx.xxx.xxx
+    EP_STA_MASK_VALUE        104  //4  bytes xxx.xxx.xxx.xxx
+    EP_STA_GATEWAY_VALUE     108  //4  bytes xxx.xxx.xxx.xxx
+    EP_BAUD_RATE             112  //4  bytes = int
+    EP_STA_PHY_MODE          116  //1 byte = flag
+    EP_SLEEP_MODE            117  //1 byte = flag
+    EP_CHANNEL               118   //1 byte = flag
+    EP_AUTH_TYPE             119  //1 byte = flag
+    EP_SSID_VISIBLE          120  //1 byte = flag
+    EP_WEB_PORT              121  //4  bytes = int
+    EP_DATA_PORT             125  //4  bytes = int
+    EP_OUTPUT_FLAG           129  //1  bytes = flag
+    EP_HOSTNAME              130  //33 bytes 32+1 = string  ; warning does  not support multibyte char like chinese
+    EP_DHT_INTERVAL          164  //4  bytes = int
+    EP_FREE_INT2             168  //4  bytes = int
+    EP_FREE_INT3             172  //4  bytes = int
+    EP_ADMIN_PWD             176  //21  bytes 20+1 = string  ; warning does  not support multibyte char like chinese
+    EP_USER_PWD              197  //21  bytes 20+1 = string  ; warning does not support multibyte char like chinese
+    EP_AP_SSID               218  //33 bytes 32+1 = string  ; warning does not support multibyte char like chinese
+    EP_AP_PASSWORD           251  //65 bytes 64 +1 = string ;warning does not support multibyte char like chinese
+    EP_AP_IP_VALUE           316  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_MASK_VALUE         320  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_GATEWAY_VALUE      324  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_IP_MODE            329  //1 byte = flag
+    EP_AP_PHY_MODE           330  //1 byte = flag
+    EP_FREE_STRING1          331  //129 bytes 128+1 = string  ; warning does not support multibyte char like chinese
+    EP_DHT_TYPE              460  //1  bytes = flag
+    EP_TARGET_FW             461  //1  bytes = flag
+```
+
+* 获取可用 AP 列表（最多 30 个）    
+`[ESP410]<plain>`  
+输出为 JSON 或纯文本，取决于该参数   
+
+* 获取 ESP3D 的当前设置   
+`[ESP420]<plain>`  
+输出为 JSON 或纯文本，取决于该参数   
+
+* 获取/设置 ESP 模式（RESET、SAFEMODE、CONFIG、RESTART）   
+`[ESP444] <mode> pwd=<admin password>`  
+如果启用了身份验证，RESET、RESTART 和 SAFEMODE 需要管理员密码  
+
+* 发送 GCode，并缓存正确的行号校验和   
+`[ESP500] <gcode>`
+
+* 发送行校验和   
+`[ESP501] <line>`
+
+* 更改/重置密码   
+`[ESP550] <password> pwd=<admin password>`  
+如果未设置密码，则使用默认密码
+
+* 更改/重置用户密码   
+`[ESP555] <password> pwd=<admin/user password>`  
+如果未设置密码，则使用默认密码
+
+* 发送通知    
+`[ESP600] <message> pwd=<admin password>`
+
+* 设置/获取通知设置（类型可以是 NONE、PUSHOVER、EMAIL、WHATSAPP）   
+`[ESP610] type=<type> T1=<token1> T2=<token2> TS=<Settings> pwd=<admin password>`
+获取时只返回类型和设置，不返回受保护的 T1/T2
+
+* 读取 SPIFFS 文件并将每一行发送到串口   
+`[ESP700] <filename>`
+
+* 格式化 SPIFFS   
+`[ESP710] FORMAT pwd=<admin password>`
+
+* 获取 SPIFFS 总大小和已用大小   
+`[ESP720]`
+
+* 获取固件版本和基本信息   
+`[ESP800]`
+
+* 获取固件目标   
+`[ESP801]`
+
+* 获取状态 / 启用/禁用串口通信（状态：`{ENABLE, DISABLE}`）   
+`[ESP900] <state>`

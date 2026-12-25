@@ -124,19 +124,19 @@ flowchart TD
     TXM -.-> TXQ
 ```
 
-Sources:[main/core/esp3d_client.cpp#34-247](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L34-L247)[docs/architecture/connection_management.md#52-58](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md?plain=1#L52-L58)
+來源：[main/core/esp3d_client.cpp#34-247](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L34-L247)[docs/architecture/connection_management.md#52-58](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md?plain=1#L52-L58)
 
 ### 檢查佇列狀態
 
-To debug communication lag or "stuck" commands, developers can inspect the queue sizes and memory usage using `getRxMsgsCount()` and `getTxMsgsCount()`[main/core/esp3d_client.cpp#114-147](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L114-L147)
+若要除錯通訊延遲或「卡住」的指令，開發人員可使用 `getRxMsgsCount()` 與 `getTxMsgsCount()` 檢查佇列大小與記憶體使用情形[main/core/esp3d_client.cpp#114-147](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L114-L147)
 
 ---
 
 ## 除錯數值訂閱
 
-The `esp3dTftValues` service is a pub/sub system for real-time CNC data (positions, overrides, status).
+`esp3dTftValues` 服務是一個用於即時 CNC 資料（位置、速率覆寫、狀態）的發布／訂閱系統。
 
-Title: Value Subscription Data Flow
+標題：數值訂閱資料流
 
 ```mermaid
 flowchart LR

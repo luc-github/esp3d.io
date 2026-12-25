@@ -1,0 +1,68 @@
+---
+title : "Seeed Studio XIAO ESP32S3 Sense"
+description :  "Seeed Studio XIAO ESP32S3 Sense"
+---
+[Documentation](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html)
+
+## 规格
+* ESP32-S3，8MB 闪存，8MB PSRAM（opi），ipex 接口天线，oV2640 摄像头，数字麦克风，SD 卡读卡器
+
+
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/back.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/pinout.png)
+
+
+SD（SPI）：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CS</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>MISO</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+摄像头：CAMERA_MODEL_XIAO_ESP32S3
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    该开发板没有 USB-UART 芯片，USB 端口是 ESP32-S3 的原生 USB。它有两种用法：
+
+    * 作为计算机的串口（USB CDC 客户端）：使用 `USB_CDC_CLIENT_FEATURE` 和 `ARDUINO_USB_CDC_ON_BOOT=1` 编译，此时打印机 / CNC 连接到串口引脚（UART0 为 `Serial0`），参见 [USB](../../../../documentation/usb/#usb-cdc) 和 [[ESP935]](../../../../documentation/commands/esp935/)。
+    * 作为 USB 串口 OTG：使用 `USB_SERIAL_FEATURE` 编译，如果支持，开发板将连接到打印机/CNC 的 USB 端口，参见 [USB](../../../../documentation/usb/#usb-serial-otg)。
+</aside>
+
+<aside class="info-panel" data-icon="tip">
+  <p><strong>注意 2：</strong></p>
+
+    打印机 / CNC 的 USB 端口通常不提供任何电源，因此您可能需要为开发板供电才能使其工作。
+    </aside>

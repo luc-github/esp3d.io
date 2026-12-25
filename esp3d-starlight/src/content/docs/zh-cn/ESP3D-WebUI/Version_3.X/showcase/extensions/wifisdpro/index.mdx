@@ -1,0 +1,35 @@
+---
+title: "SD WIFI PRO"
+description: " ESP3D v3.x WebUI 扩展，用于与自定义的 SD WIFI PRO 固件交互"
+---
+
+ESP3D v3.x WebUI 扩展，用于与来自 [@levak](https://github.com/Levak) 的自定义 SD WIFI PRO 固件交互
+
+<aside class="warning-panel">
+  <strong>注意：</strong>
+
+  对于 WebUI 3.1+，扩展必须包含有效的<a href="/esp3d-webui/version_3x/documentation/extensions/#extension-manifest">清单</a>，才能被扫描功能识别。如果这个第三方扩展尚未提供清单，你可以添加一个随附的 <code>sdwifi.json</code> 文件，或者用内嵌清单将其包装起来。
+
+</aside>
+
+#### 在哪里可以找到该扩展？
+
+该扩展可在 [Levak 的 github](https://github.com/Levak/esp3d-sdwifipro-extension) 上获取。
+
+可直接使用的软件包为 [sdwifi.html](https://raw.githubusercontent.com/Levak/esp3d-sdwifipro-extension/refs/heads/main/sdwifi.html)
+
+#### 如何安装该扩展？
+
+只需按照[此处](../../../documentation/extensions/#install-an-extension-in-web-ui)的标准扩展安装说明操作即可
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  可直接使用的软件包 `sdwifi.html` 未经 gzip 压缩，为了节省空间，你可以将其压缩，然后以 `sdwifi.html.gz` 的名称上传到 ESP3D-WebUI，并在设置时把文件名设为 `sdwifi.html`；即使文件已压缩，也不要在名称中添加 `.gz` 扩展名。
+
+</aside>
+#### 如何使用该扩展？
+
+主界面：
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/wifisdpro/screenshot.png)

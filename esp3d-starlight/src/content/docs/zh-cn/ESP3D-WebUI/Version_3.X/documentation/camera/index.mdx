@@ -1,0 +1,33 @@
+---
+title: "摄像头支持"
+description: "摄像头配置"
+weight: 4
+---
+
+你可以使用额外的面板或额外的页面来显示摄像头视频流。
+
+### ESPCAM32
+如果你的开发板是 ESPCAM32 开发板，并且你已启用摄像头功能，则可以按如下方式配置：   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  不要把刷新间隔设置得低于 200ms，因为处理速度跟不上，只会多次重试后才成功
+
+</aside>
+在 Dashboard 中将会显示：   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### 外部 IP 摄像头
+任何带有 IP 地址和视频流页面的摄像头都受支持，这种情况下你不需要使用任何刷新设置。   
+* 如果你的摄像头输出 mjpg 视频流（多帧 jpeg 图像），请使用这些设置，并填写与你的摄像头对应的地址。   
+例如：   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* 如果你的摄像头有用于显示视频流输出的网页，请使用这些设置，并填写与你的摄像头对应的地址。   
+例如：   
+   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

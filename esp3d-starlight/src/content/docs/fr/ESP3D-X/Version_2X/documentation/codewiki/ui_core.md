@@ -69,18 +69,17 @@ graph TD
     UM -->|esp3d_resources_init| RES
 ```
 
-See [Core_Platform_&_Infrastructure.md](Core_Platform_and_Infrastructure.md) for `ESP3DSettings`, `ESP3DValues`, and `esp3d_log` details. See [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md) for BSP and `RenderingClient` details.
+Consultez [Core_Platform_&_Infrastructure.md](Core_Platform_and_Infrastructure.md) pour les détails sur `ESP3DSettings`, `ESP3DValues` et `esp3d_log`. Consultez [Hardware_Peripheral_Drivers.md](Hardware_Peripheral_Drivers.md) pour les détails sur le BSP et `RenderingClient`.
 
 ---
 
-## Component Detail
+## Détail du composant
 
-### 1. `ESP3DXUi` — LVGL Task Runner
+### 1. `ESP3DXUi` — Exécuteur de tâches LVGL
 
-**Files:** `esp3d_x_ui.h`, `esp3d_x_ui.cpp`  
-**Global instance:** `esp3dXui`
+**Fichiers :** `esp3d_x_ui.h`, `esp3d_x_ui.cpp` **Instance globale :** `esp3dXui`
 
-`ESP3DXUi` owns the FreeRTOS task (`tft_ui_task`) that drives LVGL on **Core 1**. Nothing in the UI runs outside this task context.
+`ESP3DXUi` possède la tâche FreeRTOS (`tft_ui_task`) qui pilote LVGL sur le **cœur 1**. Rien dans l'interface ne s'exécute en dehors de ce contexte de tâche.
 
 #### Lifecycle
 
@@ -229,7 +228,7 @@ classDiagram
     ThemeConfig --> ThemeStyles
 ```
 
-#### 2.1 Initialization Sequence
+#### 2.1 Séquence d'initialisation
 
 ```mermaid
 flowchart TD
@@ -341,13 +340,13 @@ flowchart LR
     FALLBACK -- "partition absente ou aucun blob pour ce thème" --> TOK
 ```
 
-`applyTheme()` attempts to load tokens from the partition blob first. If unavailable (old partition, absent partition, corrupted entry), it silently falls back to the compiled-in palette — the system remains fully functional. Contrast checks using BT.601 luminance are logged after loading to flag insufficient foreground/background separation.
+`applyTheme()` tente d'abord de charger les jetons depuis le bloc de la partition. S'il est indisponible (ancienne partition, partition absente, entrée corrompue), il revient silencieusement à la palette compilée — le système reste pleinement fonctionnel. Des vérifications de contraste utilisant la luminance BT.601 sont journalisées après le chargement afin de signaler une séparation insuffisante entre premier plan et arrière-plan.
 
-#### 3.3 Theme Name
+#### 3.3 Nom du thème
 
-Each partition palette blob may append an optional 24-byte display name after the 104-byte color block. `loadThemeNames()` reads these once at `initialize()`. If absent, `getThemeName()` returns `"Theme 1"` … `"Theme 4"`.
+Chaque bloc de palette de partition peut comporter, après le bloc de couleurs de 104 octets, un nom d'affichage optionnel de 24 octets. `loadThemeNames()` les lit une seule fois lors de `initialize()`. S'ils sont absents, `getThemeName()` renvoie `"Theme 1"` … `"Theme 4"`.
 
-#### 3.4 SD-Card Theme Update
+#### 3.4 Mise à jour du thème par carte SD
 
 ```mermaid
 sequenceDiagram
@@ -385,42 +384,42 @@ flowchart TD
     INIT --> INV[lv_obj_invalidate active_screen]
 ```
 
-**Style categories and their `apply*` API:**
+**Catégories de style et leur API `apply*` :**
 
-| Category | Key methods |
+| Catégorie | Méthodes principales |
 |----------|-------------|
 | Screen | `applyScreenBackgroundStyle`, `applyScreenContainerStyle`, `applyRotaryContainerStyle`, `applyFramedContainerStyle` |
 | Buttons | `applyButtonDefaultStyle(obj, radius)`, `applyButtonSelectedStyle(obj, state)`, `applyButtonDisabledStyle(obj)` |
 | Labels | `applyLabelStyle(obj, LabelFontSize::small/medium/big)` |
 | Containers | `applyTransparentContainerStyle`, `applyFramedContainerStyle` |
-| Status indicators | `applyStatusIndicatorStyle`, `applyStatusClickableAreaStyle`, `applyStatusPressCircleStyle` |
-| Circular menu | `applyCircularMenuContainerStyle`, `applyCircularMenuOuterCircleStyle`, `applyCircularMenuInnerCircleStyle`, `applyCircularMenuCenterRingStyle`, `applyCircularMenuCenterLabelStyle`, `applyCircularMenuOuterArcStyle`, `applyCircularMenuInnerArcStyle`, `applyCircularMenuClickZoneStyle`, `applyCircularMenuHandleStyle` |
-| Panel items | `applyPanelItemStyle(obj, PanelItemStyleState::Default/Focused/Active)` |
-| List menu | `applyListContainerStyle`, `applyListHeaderStyle`, `applyListNodeStyle(obj, selected)`, `tagListNodeStatusColor`, `tagListNodeNonSelectable` |
-| Jog / Probe | `applyAxisButtonStyle(obj, active)`, `applyPinLabelStyle(obj, inverted)`, `applyProgressBarStyle`, `applyPotentiometerBarStyle` |
-| Status screen | `applySpindleButtonStyle(obj, active)`, `applyPinIndicatorStyle(obj, active)`, `applyJobProgressBarStyle` |
-| Probe screen | `applyParamButtonStyle(obj, focused)` |
-| Range editor | `applyRangeArcStyle(obj)` (arc track, value indicator, knob) |
-| Generic / modal | `applyTitleSectionStyle`, `applyMessageListStyle`, `applyContentBoxStyle`, `applyTextareaInputStyle`, `applyTextareaCursorStyle`, `applySpinnerStyle`, `applyMessageBoxStyle` |
+| Indicateurs d'état | `applyStatusIndicatorStyle`, `applyStatusClickableAreaStyle`, `applyStatusPressCircleStyle` |
+| Menu circulaire | `applyCircularMenuContainerStyle`, `applyCircularMenuOuterCircleStyle`, `applyCircularMenuInnerCircleStyle`, `applyCircularMenuCenterRingStyle`, `applyCircularMenuCenterLabelStyle`, `applyCircularMenuOuterArcStyle`, `applyCircularMenuInnerArcStyle`, `applyCircularMenuClickZoneStyle`, `applyCircularMenuHandleStyle` |
+| Éléments de panneau | `applyPanelItemStyle(obj, PanelItemStyleState::Default/Focused/Active)` |
+| Menu en liste | `applyListContainerStyle`, `applyListHeaderStyle`, `applyListNodeStyle(obj, selected)`, `tagListNodeStatusColor`, `tagListNodeNonSelectable` |
+| Déplacement / Sonde | `applyAxisButtonStyle(obj, active)`, `applyPinLabelStyle(obj, inverted)`, `applyProgressBarStyle`, `applyPotentiometerBarStyle` |
+| Écran d'état | `applySpindleButtonStyle(obj, active)`, `applyPinIndicatorStyle(obj, active)`, `applyJobProgressBarStyle` |
+| Écran de sonde | `applyParamButtonStyle(obj, focused)` |
+| Éditeur de plage | `applyRangeArcStyle(obj)` (piste d'arc, indicateur de valeur, bouton rotatif) |
+| Générique / modal | `applyTitleSectionStyle`, `applyMessageListStyle`, `applyContentBoxStyle`, `applyTextareaInputStyle`, `applyTextareaCursorStyle`, `applySpinnerStyle`, `applyMessageBoxStyle` |
 
-> **Style sharing rule:** Styles are shared objects — do **not** call `lv_obj_remove_style_all()` on a styled widget. Use `lv_obj_remove_style(obj, &style, part)` to remove a specific style while leaving others intact.
+> **Règle de partage des styles :** Les styles sont des objets partagés — n'appelez **pas** `lv_obj_remove_style_all()` sur un widget stylé. Utilisez `lv_obj_remove_style(obj, &style, part)` pour supprimer un style précis tout en laissant les autres intacts.
 
-For the full per-screen style inventory, visual review checklist, and design decisions see [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
+Pour l'inventaire complet des styles par écran, la liste de vérification visuelle et les décisions de conception, voir [`docs/ui_resources/ui_style_guide.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
 
-#### 3.6 `applyListNodeStyle` — Special Propagation Logic
+#### 3.6 `applyListNodeStyle` — Logique de propagation spéciale
 
-`applyListNodeStyle()` handles a LVGL inheritance edge case: class styles block token inheritance through child labels. The method directly sets `text_on_active` (selected node) or `text_primary` (unselected) on child label objects. Two LVGL user flags gate per-node behavior:
+`applyListNodeStyle()` gère un cas limite d'héritage de LVGL : les styles de classe bloquent l'héritage des tokens à travers les labels enfants. La méthode définit directement `text_on_active` (nœud sélectionné) ou `text_primary` (non sélectionné) sur les objets label enfants. Deux indicateurs utilisateur de LVGL conditionnent le comportement par nœud :
 
-| Flag | Meaning |
+| Indicateur | Signification |
 |------|---------|
-| `LV_OBJ_FLAG_USER_1` | Node uses status color (e.g. indicator) — skip text recolor |
-| `LV_OBJ_FLAG_USER_2` | Node is non-selectable — skip selected styling |
+| `LV_OBJ_FLAG_USER_1` | Le nœud utilise une couleur d'état (p. ex. indicateur) — ignorer le recoloriage du texte |
+| `LV_OBJ_FLAG_USER_2` | Le nœud n'est pas sélectionnable — ignorer le style de sélection |
 
-#### 3.7 UI Sounds and Sound State During Operations
+#### 3.7 Sons de l'interface et état des sons pendant les opérations
 
-`esp3d_ui.h` maps the UI sound macros to semantic events of the sound module (`main/modules/buzzer/`, see [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md)); the tones themselves are defined by the sound module (compiled defaults, overridable from `ui_resources` / `/esp3dsound.ini`), not in the UI:
+`esp3d_ui.h` associe les macros de sons de l'interface aux événements sémantiques du module de son (`main/modules/buzzer/`, voir [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md)) ; les tons eux-mêmes sont définis par le module de son (valeurs par défaut compilées, remplaçables depuis `ui_resources` / `/esp3dsound.ini`), et non dans l'interface :
 
-| Macro | Event |
+| Macro | Événement |
 |---|---|
 | `ESP3D_SELECTION_BEEP` | `ESP3DSoundEvent::selection` |
 | `ESP3D_MOVEMENT_BACKWARD_BEEP` / `_FORWARD_BEEP` | `backward` / `forward` |
@@ -431,9 +430,9 @@ For the full per-screen style inventory, visual review checklist, and design dec
 | `ESP3D_LOCK_BEEP` / `ESP3D_UNLOCK_BEEP` | `lock` / `unlock` |
 | `ESP3D_WAKEUP_SOUND` / `ESP3D_SUCCESS_SOUND` / `ESP3D_STARTING_SOUND` | `wakeup` / `success` / `startup` |
 
-Without `ESP3D_BUZZER_FEATURE` the macros are empty. `ESP3D_TICK_BEEP` no longer exists.
+Sans `ESP3D_BUZZER_FEATURE`, les macros sont vides. `ESP3D_TICK_BEEP` n'existe plus.
 
-`ESP3D_SAVE_SOUND_STATE_AND_DISABLE` / `ESP3D_RESTORE_SOUND_STATE` call `esp3d_sound.muteAndSave()` / `esp3d_sound.restoreMute()` to suppress sounds during silent operations. A counter (`mute_count`) allows nested calls; the saved enabled state is restored when it returns to 0:
+`ESP3D_SAVE_SOUND_STATE_AND_DISABLE` / `ESP3D_RESTORE_SOUND_STATE` appellent `esp3d_sound.muteAndSave()` / `esp3d_sound.restoreMute()` pour supprimer les sons pendant les opérations silencieuses. Un compteur (`mute_count`) permet les appels imbriqués ; l'état activé enregistré est restauré lorsqu'il revient à 0 :
 
 ```cpp
 ESP3D_SAVE_SOUND_STATE_AND_DISABLE   // → esp3d_sound.muteAndSave()
@@ -504,28 +503,28 @@ flowchart LR
     SHADOW -->|dsc pointer| LV["lv_font_t\nget_glyph_dsc → flash\nget_glyph_bitmap → flash"]
 ```
 
-`ESP3D_FONT_MAX_CMAPS = 5` is tuned to the medium font's 5 cmap ranges. `load_font()` validates every table offset against `font_size` before constructing any pointer — a corrupt blob with a valid magic is rejected rather than producing an out-of-bounds flash read at render time.
+`ESP3D_FONT_MAX_CMAPS = 5` est calé sur les 5 plages cmap de la police moyenne. `load_font()` valide chaque décalage de table par rapport à `font_size` avant de construire le moindre pointeur — un bloc corrompu doté d'une magic valide est rejeté plutôt que de provoquer une lecture hors limites de la flash au moment du rendu.
 
-Two `static_assert` guards validate layout assumptions:
-- `LV_FONT_FMT_TXT_LARGE == 0` — required for cmap/kern binary layout
-- `sizeof(lv_font_fmt_txt_glyph_dsc_t) == 8` — required for glyph descriptor array stride
+Deux gardes `static_assert` valident les hypothèses de disposition :
+- `LV_FONT_FMT_TXT_LARGE == 0` — requis pour la disposition binaire cmap/kern
+- `sizeof(lv_font_fmt_txt_glyph_dsc_t) == 8` — requis pour le pas du tableau descripteur de glyphes
 
-#### 4.4 Blob Access (Theme Palettes)
+#### 4.4 Accès aux blobs (palettes de thème)
 
-Theme palette blobs are stored in `FontDirEntry` slots, sharing the same directory and ID namespace as fonts. `esp3d_resources_get_blob(id, &size)` returns a const pointer directly into the mmapped partition — valid as long as the partition is mapped and no `esp3d_resources_write_blob()` call has invalidated it.
+Les blobs de palette de thème sont stockés dans des emplacements `FontDirEntry`, partageant le même répertoire et le même espace de noms d'ID que les polices. `esp3d_resources_get_blob(id, &size)` renvoie un pointeur const directement dans la partition mappée en mémoire — valide tant que la partition est mappée et qu'aucun appel à `esp3d_resources_write_blob()` ne l'a invalidée.
 
-#### 4.5 Fallback Strategy
+#### 4.5 Stratégie de repli
 
-| Resource | Fallback when partition is unavailable |
+| Ressource | Repli lorsque la partition est indisponible |
 |----------|----------------------------------------|
-| Image not in directory | `g_fallback_img_dsc` — build-resolution L8 grayscale placeholder |
-| Font not in directory | `lv_font_montserrat_14` (built into LVGL) |
-| Theme palette blob absent | `THEME_PALETTES[]` compiled-in FLASH defaults (400 bytes `.rodata`) |
-| Partition absent or wrong variant | All images/fonts stay at fallback; system remains functional |
+| Image absente du répertoire | `g_fallback_img_dsc` — image de substitution en niveaux de gris L8 à la résolution de compilation |
+| Police absente du répertoire | `lv_font_montserrat_14` (incluse dans LVGL) |
+| Blob de palette de thème absent | valeurs par défaut `THEME_PALETTES[]` compilées en FLASH (400 octets `.rodata`) |
+| Partition absente ou variante incorrecte | Toutes les images/polices restent sur le repli ; le système reste fonctionnel |
 
-#### 4.6 SD Patch Mechanism
+#### 4.6 Mécanisme de patch SD
 
-Individual resource overrides can be applied without a full firmware reflash via files placed in `/esp3dres/` on the SD card:
+Des remplacements individuels de ressources peuvent être appliqués sans reflash complet du firmware, au moyen de fichiers placés dans `/esp3dres/` sur la carte SD :
 
 ```mermaid
 sequenceDiagram
@@ -626,7 +625,7 @@ flowchart TD
     CA --> SPLASH --> SEM
 ```
 
-### Theme Change Flow
+### Flux de changement de thème
 
 ```mermaid
 sequenceDiagram

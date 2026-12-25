@@ -1,0 +1,16 @@
+---
+title : "SOnOff"
+description : "SOnOff"
+---
+
+## 规格
+* ESP8266，4MB 闪存，陶瓷天线
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-1.png)
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.jpeg)
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-2.png)
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.png)
+继电器由 GPIO12 控制，可以使用 ESP201 命令来操作：
+
+因此 `[ESP201]P=12 V=0` 应关闭，`[ESP201]P=12 V=1` 应打开

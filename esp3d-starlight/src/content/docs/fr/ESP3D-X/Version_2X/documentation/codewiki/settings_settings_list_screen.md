@@ -44,7 +44,7 @@ graph TD
     style LIST fill:#2a4a7a,color:#fff,stroke:#5588cc
 ```
 
-### Component Relationship Diagram
+### Diagramme de relations entre composants
 
 ```mermaid
 classDiagram
@@ -207,47 +207,47 @@ graph LR
     WHEEL --> RANGE_SCR["range_editor_screen - 0..100"]
 ```
 
-**Wheel sensitivity (a14, `ESP3D_HARDWARE_ENCODER_FEATURE`):** `onWheelSensitivityClick()` opens the [range editor](settings_selection_screens.md) on `esp3d_jog_wheel_sensitivity` (0–100, step 1), returning to `settings_list`. The description under the arc is Off (0), Low (1–33), Medium (34–66) or High (67–100); `on_set` writes the byte to NVS. The jog screen reads it at entry: 0 = classic handwheel jog, 1–100 = feed follows the wheel speed and the next step is used above a speed threshold (see [handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)).
+**Sensibilité de la molette (a14, `ESP3D_HARDWARE_ENCODER_FEATURE`) :** `onWheelSensitivityClick()` ouvre l'[éditeur de plage](settings_selection_screens.md) sur `esp3d_jog_wheel_sensitivity` (0–100, pas de 1), puis revient à `settings_list`. La description sous l'arc indique Désactivé (0), Faible (1–33), Moyen (34–66) ou Élevé (67–100) ; `on_set` écrit l'octet dans la NVS. L'écran de jog la lit à l'entrée : 0 = jog classique à la manivelle, 1–100 = l'avance suit la vitesse de la molette et le pas suivant est utilisé au-dessus d'un seuil de vitesse (voir [handwheel_jog.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/handwheel_jog.md)).
 
-### 2 — Toggle Settings (in-place boolean flip)
+### 2 — Réglages à bascule (bascule booléenne sur place)
 
-| Label | NVS Key | Condition |
+| Libellé | Clé NVS | Condition |
 |---|---|---|
-| Macros | `esp3d_macros_enabled` | Always shown |
-| Probe | `esp3d_probe_enabled` | Always shown |
-| Tool Change | `esp3d_change_tool_enabled` | Hidden on GRBL |
-| Bypass Safety Focus | `esp3d_bypass_safety_focus` | Always shown |
-| Show All Axes | `esp3d_jog_show_all_axes` | Always shown, above the jog axis rows |
-| Commands in position unit | `esp3d_jog_position_unit` | Toggle, always shown, right after Show All Axes |
-| MPG Mode | `esp3d_mpg_enabled` | grblHAL only; hidden over Telnet/WebSocket transport |
-| Swap RX/TX | `esp3d_swap_rx_tx` / `esp3d_uart_ext_swap_rxtx` | Serial or UART ext transport only |
+| Macros | `esp3d_macros_enabled` | Toujours affiché |
+| Sonde | `esp3d_probe_enabled` | Toujours affiché |
+| Changement d'outil | `esp3d_change_tool_enabled` | Masqué sur GRBL |
+| Ignorer le focus sécurité | `esp3d_bypass_safety_focus` | Toujours affiché |
+| Afficher tous les axes | `esp3d_jog_show_all_axes` | Toujours affiché, au-dessus des lignes d'axes de jog |
+| Commandes en unité de position | `esp3d_jog_position_unit` | Bascule, toujours affiché, juste après Afficher tous les axes |
+| Mode MPG | `esp3d_mpg_enabled` | grblHAL uniquement ; masqué sur le transport Telnet/WebSocket |
+| Inverser RX/TX | `esp3d_swap_rx_tx` / `esp3d_uart_ext_swap_rxtx` | Transport série ou UART ext uniquement |
 
-When a toggle is flipped, `toggleSetting()` immediately:
-1. Reads the current NVS byte.
-2. Inverts it and writes it back.
-3. Applies item-specific side effects (see table below).
-4. Calls `refresh_visible_items()` to redraw visible rows (updates ✓/✗ symbol without a full screen reload).
+Lorsqu'une bascule est actionnée, `toggleSetting()` agit immédiatement :
+1. Lit l'octet NVS actuel.
+2. L'inverse et le réécrit.
+3. Applique les effets secondaires propres à l'élément (voir le tableau ci-dessous).
+4. Appelle `refresh_visible_items()` pour redessiner les lignes visibles (met à jour le symbole ✓/✗ sans rechargement complet de l'écran).
 
-Side effects per toggle:
+Effets secondaires par bascule :
 
-| Toggle | Side Effect |
+| Bascule | Effet secondaire |
 |---|---|
-| **Macros enabled** | `macroManager::loadFromFile()` |
-| **Macros disabled** | `macroManager::clearAllMacros()` + `markClean()` |
-| **MPG mode** (grblHAL) | `esp3dGcodeHandler.requestMpgModeReload()`: applied at once by the host task, no restart (since 2026-12-03) |
-| **Swap RX/TX** | Calls `serialClient.swap_rx_tx()` or `uartExtClient.swap_rx_tx()` hot |
-| **Show All Axes** | Rebuilds the list (`initializeSettingItems()` + `updateItemList()`) in a 0 ms one-shot timer — rows are never deleted inside their own event callback — keeping the view: same first visible row, same selected row (`move_to_index()` on the former last visible row, then on the selection) |
+| **Macros activées** | `macroManager::loadFromFile()` |
+| **Macros désactivées** | `macroManager::clearAllMacros()` + `markClean()` |
+| **Mode MPG** (grblHAL) | `esp3dGcodeHandler.requestMpgModeReload()` : appliqué immédiatement par la tâche hôte, sans redémarrage (depuis le 2026-12-03) |
+| **Inversion RX/TX** | Appelle à chaud `serialClient.swap_rx_tx()` ou `uartExtClient.swap_rx_tx()` |
+| **Afficher tous les axes** | Reconstruit la liste (`initializeSettingItems()` + `updateItemList()`) dans un timer one-shot de 0 ms — les lignes ne sont jamais supprimées dans leur propre callback d'événement — en conservant la vue : même première ligne visible, même ligne sélectionnée (`move_to_index()` sur l'ancienne dernière ligne visible, puis sur la sélection) |
 
-### 3 — Jog Settings (per-axis navigation to input)
+### 3 — Réglages du jog (navigation par axe vers la saisie)
 
-Six axes × two parameters = up to 12 jog entries. **Show All Axes** off (default): only the rows of the detected axes are kept (`axis_count`, "3" before connection, clamped to 3..6); on: the 6 axes. Each opens an `input_screen` with a specialised keyboard type:
+Six axes × deux paramètres = jusqu'à 12 entrées de jog. **Show All Axes** désactivé (par défaut) : seules les lignes des axes détectés sont conservées (`axis_count`, « 3 » avant connexion, borné à 3..6) ; activé : les 6 axes. Chacune ouvre un `input_screen` avec un type de clavier spécialisé :
 
-| Entry | Keyboard Type | NVS Key |
+| Entrée | Type de clavier | Clé NVS |
 |---|---|---|
 | `<Axis>` Steps | `NumericListFloat` | `esp3d_<axis>_jog_steps` |
 | `<Axis>` Feedrates | `NumericListInt` | `esp3d_<axis>_jog_feedrates` |
 
-**Unit sections (a14):** for the linear axes (X, Y, Z) the lists hold one section per unit (`mm;…;in;…`). The editor is opened with `unit_sections = true` and a mm/in toggle key on the keyboard; it opens on the section of the current jog unit (`isMachineInInches()`: the report unit when `esp3d_jog_position_unit` is on, otherwise the G20/G21 work unit). The unit labels are `mm` / `in` for steps and `mm/min` / `in/min` for feedrates. The title and labels are copied into local buffers, because `translate()` returns a shared buffer. Rotary axes (A, B, C) are in degrees, with no sections. See [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md).
+**Sections d'unités (a14) :** pour les axes linéaires (X, Y, Z), les listes contiennent une section par unité (`mm;…;in;…`). L'éditeur est ouvert avec `unit_sections = true` et une touche de bascule mm/in sur le clavier ; il s'ouvre sur la section de l'unité de jog courante (`isMachineInInches()` : l'unité de rapport lorsque `esp3d_jog_position_unit` est activé, sinon l'unité de travail G20/G21). Les libellés d'unités sont `mm` / `in` pour les pas et `mm/min` / `in/min` pour les avances. Le titre et les libellés sont copiées dans des tampons locaux, car `translate()` renvoie un tampon partagé. Les axes rotatifs (A, B, C) sont en degrés, sans sections. Voir [jog_unit_lists.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/jog_unit_lists.md).
 
 ```mermaid
 graph TD
@@ -329,7 +329,7 @@ flowchart TD
     SWAP --> REFRESH
 ```
 
-### Navigation Setting Interaction
+### Interaction des réglages de navigation
 
 ```mermaid
 flowchart TD
@@ -358,65 +358,65 @@ flowchart LR
 
 ---
 
-## Build-Time Conditional Summary
+## Résumé des conditions de compilation
 
-The complete item list is gated by preprocessor flags evaluated at compile time and transport checks evaluated at screen creation time.
+La liste complète des éléments est conditionnée par des drapeaux de préprocesseur évalués à la compilation et par des vérifications de transport évaluées à la création de l'écran.
 
-| Setting Item | Guard |
+| Élément de réglage | Garde |
 |---|---|
-| Screen Timeout | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` |
-| File Extensions | `!TARGET_IS_GRBLHAL` |
-| BT PIN / BLE Passkey | `ESP3D_BT_SERIAL_FEATURE` or `ESP3D_BT_BLE_FEATURE` + active transport match |
-| Forget BT Host | `ESP3D_BT_SERIAL_FEATURE` or `ESP3D_BT_BLE_FEATURE` + active transport match |
-| WiFi SSID / Password / Forget | `ESP3D_WIFI_FEATURE` |
-| Server Address / Port | `ESP3D_IP_CNC_CLIENT_FEATURE` |
+| Délai d'écran | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` |
+| Extensions de fichiers | `!TARGET_IS_GRBLHAL` |
+| PIN BT / code de passage BLE | `ESP3D_BT_SERIAL_FEATURE` ou `ESP3D_BT_BLE_FEATURE` + correspondance de transport active |
+| Oublier l'hôte BT | `ESP3D_BT_SERIAL_FEATURE` ou `ESP3D_BT_BLE_FEATURE` + correspondance de transport active |
+| WiFi SSID / Mot de passe / Oublier | `ESP3D_WIFI_FEATURE` |
+| Adresse du serveur / Port | `ESP3D_IP_CNC_CLIENT_FEATURE` |
 | WebSocket Path | `ESP3D_WS_CLIENT_SERVICE_FEATURE` |
-| Tool Change toggle | `!TARGET_IS_GRBL` |
-| MPG Mode toggle | `TARGET_IS_GRBLHAL` + serial or uart_ext transport (runtime check) |
-| Swap RX/TX toggle | serial or `ESP3D_UART_EXT_FEATURE` transport (runtime check) |
+| Option Tool Change | `!TARGET_IS_GRBL` |
+| Option Mode MPG | `TARGET_IS_GRBLHAL` + transport série ou uart_ext (vérification à l'exécution) |
+| Option Swap RX/TX | transport série ou `ESP3D_UART_EXT_FEATURE` (vérification à l'exécution) |
 
 ---
 
-## Key Functions Reference
+## Référence des fonctions clés
 
 ### `create()`
-Entry point called by `settings_screen` when the user selects the Settings Editor section. Resets all transition guards, calls `initializeSettingItems()`, allocates the `ListMenuScreen` with `std::nothrow`, registers the screen with `UIManager`, attaches the `LV_EVENT_DELETE` cleanup callback, applies rotation, and restores the previously saved selection index. Protected against double-instantiation via an explicit existence check that throws `std::runtime_error`.
+Point d'entrée appelé par `settings_screen` lorsque l'utilisateur sélectionne la section Settings Editor. Réinitialise toutes les gardes de transition, appelle `initializeSettingItems()`, alloue le `ListMenuScreen` avec `std::nothrow`, enregistre l'écran auprès de `UIManager`, attache le callback de nettoyage `LV_EVENT_DELETE`, applique la rotation et restaure l'index de sélection précédemment enregistré. Protégé contre la double instanciation par une vérification d'existence explicite qui lève une `std::runtime_error`.
 
 ### `initializeSettingItems()`
-Clears and rebuilds the file-scope `setting_items_` vector in dependency order. All conditional items are evaluated here against compile-time flags and the runtime active transport. The entire body is wrapped in `try/catch(std::exception)` to catch `std::bad_alloc` on a fragmented heap — a partial list is preferable to a board reset.
+Vide et reconstruit le vecteur `setting_items_` de portée fichier dans l'ordre des dépendances. Tous les éléments conditionnels sont évalués ici par rapport aux drapeaux de compilation et au transport actif à l'exécution. Tout le corps est enveloppé dans `try/catch(std::exception)` pour capturer `std::bad_alloc` sur un tas fragmenté — une liste partielle est préférable à un redémarrage de la carte.
 
 ### `displaySettingItem(container, item, screen_instance, user_data)`
-LVGL display callback invoked by `ListMenuComponent` for each visible row during rendering or after `refresh_visible_items()`.
+Callback d'affichage LVGL appelé par `ListMenuComponent` pour chaque ligne visible lors du rendu ou après `refresh_visible_items()`.
 
-- **Toggle rows**: renders a ✓ (`ESP3D_INDICATOR_SUCCESS_COLOR`) or ✗ (`ESP3D_INDICATOR_ERROR_COLOR`) symbol read live from NVS, followed by the translated label. The colour is tagged with `ui_manager.tagListNodeStatusColor()` so `applyListNodeStyle()` correctly restores it when the row loses selection highlight.
-- **Navigation rows**: renders the translated label; for jog entries the `%c` axis-letter placeholder is filled by `getAxisLetter(axis_index)`.
+- **Lignes à bascule** : affiche un symbole ✓ (`ESP3D_INDICATOR_SUCCESS_COLOR`) ou ✗ (`ESP3D_INDICATOR_ERROR_COLOR`) lu en direct depuis la NVS, suivi de l'étiquette traduite. La couleur est marquée avec `ui_manager.tagListNodeStatusColor()` afin que `applyListNodeStyle()` la restaure correctement lorsque la ligne perd son surlignage de sélection.
+- **Lignes de navigation** : affiche l'étiquette traduite ; pour les entrées de jog, l'espace réservé `%c` de la lettre de l'axe est rempli par `getAxisLetter(axis_index)`.
 
 ### `onSettingItemClick(item, screen_instance, user_data)`
-Unified click handler called by both the OK button release path and a direct list-tap event:
-1. Plays the active-item beep.
-2. For **Toggle** items: calls `toggleSetting()`.
-3. For **Navigation** items: calls `on_click()`.
+Gestionnaire de clic unifié appelé à la fois par le chemin de relâchement du bouton OK et par un événement de touche directe sur la liste :
+1. Joue le bip de l'élément actif.
+2. Pour les éléments **Toggle** : appelle `toggleSetting()`.
+3. Pour les éléments **Navigation** : appelle `on_click()`.
 
 ### `toggleSetting(index, label)`
-Reads the byte at `index` from NVS, inverts it, writes it back, applies any item-specific side effects, then calls `refresh_visible_items()` on the active `ListMenuComponent` to redraw only the visible rows without recreating the screen.
+Lit l'octet situé à `index` dans la NVS, l'inverse, le réécrit, applique les effets secondaires propres à l'élément, puis appelle `refresh_visible_items()` sur le `ListMenuComponent` actif pour redessiner uniquement les lignes visibles sans recréer l'écran.
 
 ### `getAxisLetter(axis_idx)`
-Resolves the display letter for a jog axis row. Reads `ESP3DValuesIndex::axis_names` from the observable system; falls back to `jog_axis_configs[axis_idx].axis_letter` when the observable is empty or shorter than `axis_idx`. This makes grblHAL UVW naming transparent across the entire settings UI.
+Résout la lettre affichée pour une ligne d'axe de déplacement. Lit `ESP3DValuesIndex::axis_names` dans le système observable ; revient à `jog_axis_configs[axis_idx].axis_letter` lorsque l'observable est vide ou plus court que `axis_idx`. Cela rend la dénomination UVW de grblHAL transparente dans toute l'interface de réglages.
 
 ### `openJogStepsEditor(axis_idx)` / `openJogFeedrateEditor(axis_idx)`
-Generic helpers used by the six per-axis click callbacks (`onXStepsClick`, …, `onCFeedrateClick`). They save `last_selected_index`, read the current NVS value into a stack buffer, then build and pass an `InputScreenData` struct to `inputScreen::create()`, encoding the axis index as `user_data` (via `reinterpret_cast<intptr_t>`) for the save callback.
+Aides génériques utilisées par les six callbacks de clic par axe (`onXStepsClick`, …, `onCFeedrateClick`). Ils enregistrent `last_selected_index`, lisent la valeur NVS actuelle dans un tampon de pile, puis construisent et transmettent une structure `InputScreenData` à `inputScreen::create()`, en encodant l'index de l'axe comme `user_data` (via `reinterpret_cast<intptr_t>`) pour le callback de sauvegarde.
 
 ### `cleanup_timer_cb` / `transition_timer_cb`
-Standard two-stage deferred transition used throughout the CNC UI layer. `cleanup_timer_cb` calls `prepareForDestruction()` to disable input and stop LVGL updates on the outgoing screen; `transition_timer_cb` then calls `createScreen(next_screen_target)`. See [Screen Transitions Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the full pattern.
+Transition différée à deux étapes standard utilisée dans toute la couche UI CNC. `cleanup_timer_cb` appelle `prepareForDestruction()` pour désactiver les entrées et arrêter les mises à jour LVGL sur l'écran sortant ; `transition_timer_cb` appelle ensuite `createScreen(next_screen_target)`. Voir [Screen Transitions Architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) pour le modèle complet.
 
 ### `onScreenDestroy(e)`
-`LV_EVENT_DELETE` handler attached to the LVGL screen object. Calls `prepareForDestruction()` as a safety net if the normal transition path has not already done so, then calls `ui_manager.unregisterScreen()` and `delete`s the `ListMenuScreen` C++ object.
+Gestionnaire `LV_EVENT_DELETE` attaché à l'objet écran LVGL. Appelle `prepareForDestruction()` comme filet de sécurité si le chemin de transition normal ne l'a pas déjà fait, puis appelle `ui_manager.unregisterScreen()` et exécute un `delete` sur l'objet C++ `ListMenuScreen`.
 
 ---
 
-## Network Authentication Sub-Flow
+## Sous-flux d'authentification réseau
 
-When the active transport is BT Serial or BT BLE, `onNetworkAuthClick()` reads the active transport from `esp3dCommands.getOutputClient()` and dispatches to the appropriate handler:
+Lorsque le transport actif est BT Serial ou BT BLE, `onNetworkAuthClick()` lit le transport actif depuis `esp3dCommands.getOutputClient()` et transmet au gestionnaire approprié :
 
 ```mermaid
 flowchart TD

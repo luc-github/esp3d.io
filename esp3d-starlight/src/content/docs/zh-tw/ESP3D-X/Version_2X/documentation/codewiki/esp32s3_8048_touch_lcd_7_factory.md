@@ -62,30 +62,30 @@ graph TD
     esp32s3_8048_touch_lcd_7 --> esp32s3_8048_touch_lcd_7_build
 ```
 
-The factory app is **separate from the main firmware**. It resides in the ESP32-S3's `factory` OTA partition and is entered only via the software `[ESP444]FACTORY` trigger issued by the main firmware (see `esp444.cpp`). There is no custom bootloader hook on this board — the board has no physical button to hold during power-on, so `ENABLE_CUSTOM_BOOT_LOADER` is `OFF` in `CMakeLists.txt`.
+出廠應用程式與**主韌體是分開的**。它位於 ESP32-S3 的 `factory` OTA 分割區中，且只能透過主韌體發出的軟體 `[ESP444]FACTORY` 觸發進入（請參見 `esp444.cpp`）。此開發板上沒有自訂開機載入程式的鉤子——開發板上沒有可在開機時按住的實體按鈕，因此 `CMakeLists.txt` 中的 `ENABLE_CUSTOM_BOOT_LOADER` 為 `OFF`。
 
-Contrast with boards that **do** have a custom bootloader hook (e.g. `pibot_pendant_v1_0`, `ESP32_S3_WROOM_CAM`), where the user can hold a physical button at power-on to enter recovery — see [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md).
+對照具有自訂開機載入程式鉤子的開發板（例如 `pibot_pendant_v1_0`、`ESP32_S3_WROOM_CAM`），使用者可以在開機時按住實體按鈕進入救援模式——請參見 [pibot_pendant_v1_0_bootloader.md](pibot_pendant_v1_0_bootloader.md)。
 
 ---
 
 ## 2. 硬體脈絡
 
-| Feature | Value |
+| 功能 | 數值 |
 |---------|-------|
-| SoC | ESP32-S3 (dual-core Xtensa LX7, 240 MHz) |
-| Display panel | ST7262-compatible, 800×480, 16-bit RGB565 parallel, 7 inch |
-| Logical canvas | **800×480 landscape** (native, no rotation in factory app) |
-| Touch IC | Goodix GT911 (capacitive, I2C at 0x5D or 0x14) |
-| IO Expander | CH422G (I2C, same bus as GT911) — SD card CS and backlight |
-| Physical buttons | **None** — `BUTTON_1/2/3_PIN` all `GPIO_NUM_NC` |
-| Rotary encoder | **None** — `ENCODER_A/B_PIN` all `GPIO_NUM_NC` |
-| Buzzer | **None** — `BUZZER_PIN` is `GPIO_NUM_NC` |
-| SD card CS | **Not a raw GPIO** — asserted via CH422G EXIO3 |
-| PSRAM | Yes (used only by main firmware LVGL buffers, not factory app) |
+| SoC | ESP32-S3（雙核心 Xtensa LX7，240 MHz） |
+| 顯示面板 | 相容於 ST7262，800×480，16 位元 RGB565 並行介面，7 吋 |
+| 邏輯畫布 | **800×480 橫向**（原生解析度，出廠應用程式中不旋轉） |
+| 觸控 IC | Goodix GT911（電容式，I2C 位址 0x5D 或 0x14） |
+| IO 擴充器 | CH422G（I2C，與 GT911 共用同一條匯流排）— SD 卡 CS 與背光 |
+| 實體按鈕 | **無** — `BUTTON_1/2/3_PIN` 皆為 `GPIO_NUM_NC` |
+| 旋轉編碼器 | **無** — `ENCODER_A/B_PIN` 皆為 `GPIO_NUM_NC` |
+| 蜂鳴器 | **無** — `BUZZER_PIN` 為 `GPIO_NUM_NC` |
+| SD 卡 CS | **非原生 GPIO** — 由 CH422G EXIO3 觸發 |
+| PSRAM | 是（僅由主韌體的 LVGL 緩衝區使用，出廠應用程式不使用） |
 
-The factory app uses the panel in **native 800×480 landscape orientation** — no `swap_xy` / `mirror` flags are set, no physical/logical resolution split is needed. This differs from some sibling boards (e.g. `esp32s3_bzm_tft35_gt911`) that are mounted rotated in the pendant enclosure.
+出廠應用程式以**原生 800×480 橫向方向**使用面板——未設定任何 `swap_xy` / `mirror` 旗標，也不需要區分實體／邏輯解析度。這與某些同系列開發板（例如 `esp32s3_bzm_tft35_gt911`）不同，該些開發板在手持控制器外殼內是以旋轉方式安裝的。
 
-> **Note on GT911 coordinate reporting:** The GT911 on this board self-reports `x_max` / `y_max` values that do **not** match the physical 800×480 panel resolution. Raw coordinates must be rescaled using `touch_gt911_get_x_max()` / `touch_gt911_get_y_max()` — a step that the shared `touch_gt911` driver's internal flags do not handle automatically. See §6.1 for details.
+> **關於 GT911 座標回報的注意事項：** 此開發板上的 GT911 會自行回報與實體 800×480 面板解析度**不相符**的 `x_max` / `y_max` 值。原始座標必須使用 `touch_gt911_get_x_max()` / `touch_gt911_get_y_max()` 重新換算——共用 `touch_gt911` 驅動程式的內部旗標並不會自動處理此步驟。詳細說明請參閱 §6.1。
 
 ---
 
@@ -174,13 +174,13 @@ flowchart TD
     Q --> R["主事件迴圈"]
 ```
 
-**Critical ordering constraint:** `touch_init()` initialises the shared I2C bus (`bus_i2c_init()`) as a side effect. `io_ch422g_configure()` **must follow** `touch_init()` — it uses the same I2C bus and will fail if called before the bus is up. Similarly, `probe_sd_files()` must follow `io_ch422g_configure()`, which permanently asserts the SD card CS low via CH422G EXIO3.
+**關鍵的順序限制：** `touch_init()` 會附帶初始化共用的 I2C 匯流排（`bus_i2c_init()`）。`io_ch422g_configure()` **必須在** `touch_init()` **之後**執行——它使用相同的 I2C 匯流排，若在匯流排啟用之前呼叫就會失敗。同樣地，`probe_sd_files()` 必須在 `io_ch422g_configure()` 之後執行，該函式會透過 CH422G EXIO3 永久將 SD 卡的 CS 拉低。
 
 ### 4.2 OTA 備份還原
 
-The main firmware (see `esp444.cpp`) writes a backup of the two OTA data entries to a reserved 4 KB sector **before** switching the boot partition to `factory`. This backup lives at `OTADATA_BACKUP_OFFSET = 0xB000`, safely between the bootloader end and the partition table at `0xC000`. A 32-bit magic word (`0xAA55AA55`) at `+0x40` within the backup sector marks a valid backup.
+主韌體（請參閱 `esp444.cpp`）會**在**將開機分割區切換為 `factory` **之前**，先將兩筆 OTA 資料的備份寫入保留的 4 KB 磁區。此備份位於 `OTADATA_BACKUP_OFFSET = 0xB000`，安全地處於開機程式結束處與 `0xC000` 的分割區表之間。備份磁區內 `+0x40` 處的 32 位元魔術數字（`0xAA55AA55`）即代表有效的備份。
 
-`restore_otadata_from_backup()` runs at the very start of `app_main()`, before any display or peripheral initialization. The algorithm is:
+`restore_otadata_from_backup()` 在 `app_main()` 的最開始執行，早於任何顯示器或周邊裝置的初始化。演算法如下：
 
 ```mermaid
 flowchart TD
@@ -305,19 +305,19 @@ sequenceDiagram
     ML->>Dispatch: dispatch_button(vbtn)
 ```
 
-`dispatch_button()` is the single unified handler for both physical and virtual inputs:
+`dispatch_button()` 是實體與虛擬輸入共用的單一統一處理常式：
 
-| Button | Action |
+| 按鈕 | 動作 |
 |--------|--------|
-| `BTN_1` | `menu_move(-1)` — scroll up |
-| `BTN_2` | `menu_move(+1)` — scroll down |
+| `BTN_1` | `menu_move(-1)`——向上捲動 |
+| `BTN_2` | `menu_move(+1)`——向下捲動 |
 | `BTN_3` | `execute_selected_action()` — confirm |
 
-The encoder is also polled each loop iteration: CW rotation → `menu_move(-1)`, CCW → `menu_move(+1)`. On this board the encoder is NC so `encoder_read()` always returns 0.
+編碼器也會在每次迴圈迭代時被輪詢：順時針旋轉 → `menu_move(-1)`，逆時針 → `menu_move(+1)`。在此開發板上編碼器為 NC（未連接），因此 `encoder_read()` 一律回傳 0。
 
 ### 4.5 韌體燒錄動作
 
-`action_sd_update(target_label)` flashes `esp3dfw.bin` from the SD card to the named OTA partition using the standard ESP-IDF OTA API:
+`action_sd_update(target_label)` 使用標準的 ESP-IDF OTA API，將 `esp3dfw.bin` 從 SD 卡燒錄至指定的 OTA 分割區：
 
 ```mermaid
 flowchart TD
@@ -382,12 +382,12 @@ flowchart TD
 ```
 
 `snapshot_check()` is called:
-- Once per main loop iteration (menu state)
-- Once at the start of each flash action (before progress loop)
-- Once per changed progress percent inside the flash loop (`s_snap_in_flash = true`)
-- Once after `draw_result()` (final state)
+- 每次主迴圈迭代執行一次（選單狀態）
+- 每次燒錄動作開始時執行一次（於進度迴圈之前）
+- 在燒錄迴圈內，每當進度百分比改變時執行一次（`s_snap_in_flash = true`）
+- 在 `draw_result()` 之後執行一次（最終狀態）
 
-The raw file format is identical across all boards that support this feature:
+所有支援此功能的開發板，其原始 raw 檔案格式皆相同：
 
 ```
 偏移    大小    內容
@@ -396,15 +396,15 @@ The raw file format is identical across all boards that support this feature:
 0x0008    W×H×2  RGB565 像素，row-major，原生位元組序
 ```
 
-For this board: `8 + 800 × 480 × 2 = 768 008` bytes per snapshot.
+以此開發板為例：每個快照為 `8 + 800 × 480 × 2 = 768 008` 位元組。
 
-> Convert `.raw` files to PNG using `tools/images_converter/raw2png.py`. The companion `snap2png.py` tool used by sibling boards (`esp32s3_8048s070c`, `pibot_pendant_v1_0`) is not currently shipped in this board's `Factory/tools/` directory, but accepts the same file format.
+> 使用 `tools/images_converter/raw2png.py` 將 `.raw` 檔案轉換為 PNG。其他開發板（`esp32s3_8048s070c`、`pibot_pendant_v1_0`）所使用的附帶工具 `snap2png.py` 目前未包含在此開發板的 `Factory/tools/` 目錄中，但它接受相同的檔案格式。
 
 ---
 
 ## 5. 圖形層（`gfx.c`）
 
-The GFX layer is a lightweight, stateless drawing API that operates on a single `uint16_t line_buf[SCREEN_WIDTH]` static buffer (1600 bytes at 800 px width). All drawing is done line-by-line to minimise stack and heap usage on the memory-constrained ESP32-S3. There is no in-memory framebuffer.
+GFX 圖層是一個輕量、無狀態的繪圖 API，它僅操作單一的 `uint16_t line_buf[SCREEN_WIDTH]` 靜態緩衝區（在 800 px 寬度下為 1600 位元組）。所有繪圖皆逐行進行，以減少在記憶體受限的 ESP32-S3 上對堆疊與堆積（heap）的使用。記憶體中不存在畫面緩衝區（framebuffer）。
 
 ```mermaid
 graph LR
@@ -561,42 +561,42 @@ flowchart TD
     artifacts --> flash_map["generate_flash_map()"]
 ```
 
-`make_variant_args()` in `variants.py` constructs the list of CMake `-D` flags from `DEFAULT_OFF_CMAKE_ARGS` (all features disabled by default) plus any variant-specific feature flags — such as `ENABLE_SNAPSHOT`, `ENABLE_FACTORY_DEBUG_LOG`, or transport selection flags.
+`variants.py` 中的 `make_variant_args()` 會由 `DEFAULT_OFF_CMAKE_ARGS`（預設停用所有功能）加上任何變體專屬的功能旗標（例如 `ENABLE_SNAPSHOT`、`ENABLE_FACTORY_DEBUG_LOG`，或傳輸方式選取旗標）來建構 CMake `-D` 旗標清單。
 
-Key CMake flags for the factory variant:
+factory 變體的關鍵 CMake 旗標：
 
-| Flag | Value | Effect |
+| 旗標 | 值 | 效果 |
 |------|-------|--------|
-| `ENABLE_CUSTOM_BOOT_LOADER` | OFF | No bootloader hook — board has no physical button |
-| `ENABLE_FACTORY_DEBUG_LOG` | OFF (default) | Enables `FACTORY_LOGD` when ON |
-| `ENABLE_SNAPSHOT` | OFF (default) | Enables GPIO0 snapshot trigger when ON |
-| `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED` | y (sdkconfig) | Required for OTA backup restore |
+| `ENABLE_CUSTOM_BOOT_LOADER` | OFF | 無開機載入程式（bootloader）勾點 — 開發板沒有實體按鈕 |
+| `ENABLE_FACTORY_DEBUG_LOG` | OFF（預設） | 設為 ON 時啟用 `FACTORY_LOGD` |
+| `ENABLE_SNAPSHOT` | OFF（預設） | 設為 ON 時啟用 GPIO0 快照觸發 |
+| `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED` | y（sdkconfig） | OTA 備份還原所需 |
 
 ---
 
 ## 9. Flash 對應表與 OTA 配置
 
-The factory app and the main firmware share a common flash map. Critical addresses:
+工廠應用程式與主韌體共用相同的燒錄位址對應表。關鍵位址：
 
-| Region | Offset | Notes |
+| 區域 | 偏移量 | 備註 |
 |--------|--------|-------|
-| Bootloader | `0x0000` | Standard IDF bootloader — no custom hook |
-| OTA data backup | `0xB000` | Written by main firmware before switching to factory |
-| Partition table | `0xC000` | Standard IDF partition table |
-| NVS | `0xD000` | First partition |
-| OTA data (`otadata`) | `0x10000` | Two 4 KB sectors (entries at `+0x0000` and `+0x1000`) |
-| `factory` partition | per table | This recovery app |
-| `app0` partition | per table | Primary main firmware OTA slot |
-| `app1` partition | per table | Secondary slot (if present) |
-| `ui_resources` | per table | Raw data partition for UI images, fonts, and themes |
+| 開機程式 | `0x0000` | 標準 IDF 開機程式——無自訂掛鉤 |
+| OTA 資料備份 | `0xB000` | 由主韌體在切換至工廠應用程式前寫入 |
+| 分割區表 | `0xC000` | 標準 IDF 分割區表 |
+| NVS | `0xD000` | 第一個分割區 |
+| OTA 資料（`otadata`） | `0x10000` | 兩個 4 KB 磁區（項目位於 `+0x0000` 與 `+0x1000`） |
+| `factory` 分割區 | 依表格 | 此救援應用程式 |
+| `app0` 分割區 | 依表格 | 主韌體的主要 OTA 槽位 |
+| `app1` 分割區 | 依表格 | 次要槽（若存在的話） |
+| `ui_resources` | 依表格 | 供 UI 圖片、字型與主題使用的原始資料分割區 |
 
-The OTA backup sector at `0xB000` satisfies all constraints:
-- After bootloader end
-- Before the partition table (`0xC000`)
-- Does not overlap any partition (NVS starts at `0xD000`)
+`0xB000` 位置的 OTA 備份磁區符合所有限制條件：
+- 位於開機程式結束之後
+- 位於分割區表格（`0xC000`）之前
+- 不會與任何分割區重疊（NVS 從 `0xD000` 開始）
 - 4 KB-aligned
 
-> **Porting note:** If the bootloader size changes (e.g. when enabling a custom bootloader on a derived board), `OTADATA_BACKUP_OFFSET` must be recalculated and the new value applied **identically** in both `Factory/main/main.c` (factory app) and `esp444.cpp` (main firmware).
+> **移植注意事項：** 若開機程式大小改變（例如在衍生的開發板上啟用自訂開機程式），必須重新計算 `OTADATA_BACKUP_OFFSET`，並在 `Factory/main/main.c`（出廠應用程式）與 `esp444.cpp`（主韌體）中以**完全相同**的方式套用新值。
 
 ---
 

@@ -434,13 +434,13 @@ Two WebSocket services are registered as handlers on the HTTP server, distinguis
 ### `ESP3DWebUiService` — WebUI Channel (`/ws`)
 
 Inherits `ESP3DWsService`. Handles the real-time command/status channel used by the embedded browser interface:
-- Pushes JSON notifications to connected WebUI clients via `pushNotification()`
+- 透過 `pushNotification()` 將 JSON 通知推送至已連線的 WebUI 用戶端
 - Processes text-format ESP3D commands from the browser → CNC pipeline
 - Validates authentication sessions when the WebSocket is opened
 
 ### `ESP3DWsDataService` — 二進位資料通道（`/wsdata`）
 
-Inherits `ESP3DWsService`. Implements the V1 binary wire protocol for file transfers:
+繼承 `ESP3DWsService`。實作用於檔案傳輸的 V1 二進位線路通訊協定：
 
 ```mermaid
 sequenceDiagram

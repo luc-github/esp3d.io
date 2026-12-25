@@ -1,0 +1,36 @@
+---
+title: "[ESP112]"
+description: "设置 / 显示主机名"
+---
+
+设置 / 显示主机名
+
+## 输入
+`[ESP112](hostname) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+* hostname
+  * 如果 hostname 为空，则显示当前主机名
+  * 如果 hostname 不为空，则设置主机名
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` 所请求命令的编号，应为 `112`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为主机名

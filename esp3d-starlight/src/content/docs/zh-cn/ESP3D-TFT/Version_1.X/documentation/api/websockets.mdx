@@ -1,0 +1,384 @@
+---
+title: "Web Sockets"
+description: "Web Sockets 的说明、消息与参数"
+---
+
+有两个 WebSocket 服务器：
+
+-   终端 WebSocket
+    用于向 WebUI 流式传输数据并交换内部数据
+
+-   数据 WebSocket
+    用于与外部客户端交换数据（WebUI 不使用）
+
+## 终端 WebSocket
+
+使用子协议 `webui-v3`，端口与 web 端口相同，但地址为 `/ws`
+ 
+### <u>文本模式</u>
+
+保留
+WebUI / ESP 之间的消息
+格式：`<label>:<message>`
+
+-   从 ESP 到 WebUI
+
+    -   `currentID:<id>`
+        在客户端连接时发送，它是最后使用的 ID，并成为活动 ID
+
+    -   `activeID:<id>`
+        广播当前活动 ID；当新客户端连接时，没有该 `<id>` 的客户端应关闭，ESP WS 服务器也会关闭除该连接之外的所有已打开的 WS 连接
+
+    -   `PING:<time left>:<time out>`
+        这是对客户端 PING 的响应，用于告知在没有活动时剩余的时间（见下文）
+
+    -   `ERROR:<code>:<message>`
+        如果在上传过程中发生错误，它会通知客户端必须停止上传，因为有时无法通过 http 应答，
+        或者无法取消上传，这是一种变通方法，因为当前的 web 服务器没有取消活动上传的 API
+
+    -   `NOTIFICATION:<message>`
+        将 [ESP600] 发送的消息转发给 webUI 的 toast 系统
+
+    -   `SENSOR: <value>[<unit>] <value2>[<unit2>] ...`
+        连接到 ESP 的传感器，例如 DHT22
+
+-   从 WebUI 到 ESP
+    -   `PING:<current cookiesessionID / none >` 如果有则为当前 cookie 会话 ID，否则为 "none"
+
+### <u>二进制模式</u>
+
+保留
+
+-   从 ESP 到 WebUI
+    从 ESP 向 WebUI 流式传输数据
+
+-   从 WEBUI 到 ESP  
+    [-> 从 WebUI 向 ESP 传输文件：尚未实现]
+
+## 数据 WebSocket
+
+使用子协议 `arduino`，端口与 web 端口相同，但地址为 `/wsdata`
+
+### <u>文本模式</u>
+
+此模式用于传输来自打印机/CNC 的所有 G-code 命令及其响应。
+
+### <u>二进制模式</u>
+
+此模式用于向 ESP 开发板传输文件以及从 ESP 开发板接收文件。
+
+它使用 1024 字节的帧，测试后可以增大。
+
+帧格式为：
+ 2 字节：帧类型
+ 2 字节：帧大小，用于校验完整性，目前由于已作为帧的一部分，未使用校验和
+ x 字节：根据帧类型确定的额外数据
+
+## 帧类型
+
+### 查询状态帧  
+  type: client -> esp
+  状态请求：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+十六进制值为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x53</td><td>0x52</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+ 
+
+ 响应帧使用反转的头部：
+响应状态： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+
+十六进制值为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x52</td><td>0x53</td><td>0</td><td>1</td><td>0x41</td></tr>
+</tbody>
+</table>
+</div>
+
+响应的第一个字节表示状态：   
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>十六进制</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`B`</td>
+      <td>0x42</td>
+      <td>忙</td>
+    </tr>
+    <tr>
+      <td>`O`</td>
+      <td>0x4F</td>
+      <td>空闲/正常</td>
+    </tr>
+    <tr>
+      <td>`E`</td>
+      <td>0x45</td>
+      <td>错误</td>
+    </tr>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|`D` | 0x44|下载进行中
+|`U` | 0x55|上传进行中
+
+可以添加额外数据：
+
+#### 对于错误：
+错误代码和字符串， 
+1 字节：错误代码：0->255
+1 字节：字符串大小 0->255
+XX 字节为字符串
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`C`</td><td>4</td><td>X</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+#### 对于上传：
+上传信息： 
+1 字节：路径大小 0->255
+XX 字节：路径字符串
+1 字节：文件名大小 0->255
+xx 字节：文件名字符串
+4 字节：文件总大小
+4 字节：当前已处理的字节数
+4 字节：最后处理的数据包 ID
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`U`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+#### 对于下载：
+下载信息：
+1 字节：路径大小 0->255
+XX 字节：路径字符串
+1 字节：文件名大小 0->255
+xx 字节：文件名字符串
+4 字节：文件总大小
+4 字节：当前已处理的字节数
+4 字节：最后处理的数据包 ID 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+### 开始上传帧
+头部为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+内容如下： 
+1 字节：路径大小 0->255
+XX 字节：路径字符串
+1 字节：文件名大小 0->255
+xx 字节：文件名字符串
+4 字节：文件总大小 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+如果应答为：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+表示可以开始传输。
+
+### 传输上传帧
+头部为：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 字节为数据包 ID
+XXXX 字节为数据
+
+如果收到数据包，应答为：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### 开始下载帧
+头部为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+内容如下： 
+1 字节：路径大小 0->255
+XX 字节：路径字符串
+1 字节：文件名大小 0->255
+xx 字节：文件名字符串
+4 字节：文件总大小 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+如果应答为：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+表示可以开始传输。
+
+### 传输下载帧
+头部为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 字节为数据包 ID
+XXXX 字节为数据
+
+如果收到数据包，应答为：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### 命令帧
+头部为： 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+命令： 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>十六进制</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+中止命令帧
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>

@@ -76,11 +76,11 @@ graph TD
 
 **File:** `boards/esp32s3_8048s070c/Factory/main/gfx.c`
 
-The public drawing surface for the Factory application. All draw calls follow the same pattern:
+Factory 應用程式的公開繪圖介面。所有繪圖呼叫都遵循相同的模式：
 
-1. Apply screen clipping.
-2. Build a row of big-endian RGB565 pixels into a static 800-pixel line buffer.
-3. Call the internal `gfx_flush()` wrapper, which forwards to `ek9716_flush()` and, when snapshot capture is active, also calls `snap_write()`.
+1. 套用螢幕裁剪。
+2. 將一整列大端序的 RGB565 像素組入靜態的 800 像素行緩衝區。
+3. 呼叫內部的 `gfx_flush()` 封裝函式，它會轉發至 `ek9716_flush()`，並在快照擷取啟用時一併呼叫 `snap_write()`。
 
 **Static resources:**
 
@@ -209,7 +209,7 @@ sequenceDiagram
 
 ## 色彩管線與位元組交換慣例
 
-Two byte-swap operations traverse the full stack. They cancel each other out for the display path, but each serves a distinct architectural purpose:
+有兩次位元組交換操作遍歷整個呼叫堆疊。它們在顯示路徑上互相抵消，但各自服務於不同的架構目的：
 
 ```mermaid
 graph LR

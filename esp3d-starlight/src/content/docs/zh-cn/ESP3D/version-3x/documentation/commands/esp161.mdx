@@ -1,0 +1,35 @@
+---
+title : "[ESP161]"
+description : "获取/设置 WebSocket 端口"
+---
+获取/设置 WebSocket 端口
+
+## 输入
+`[ESP161]<port> json=<no> pwd=<admin/user password>`  
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+* port
+  * 如果端口为空，则显示当前端口
+  * 如果端口不为空，则设置该端口
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `161`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为端口

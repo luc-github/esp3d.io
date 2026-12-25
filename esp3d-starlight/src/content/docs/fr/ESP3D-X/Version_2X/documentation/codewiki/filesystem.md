@@ -11,10 +11,10 @@ Le module système de fichiers fournit une abstraction de stockage unifiée, bas
 ## Table des matières
 
 1. [Vue d'ensemble de l'architecture](#vue-densemble-de-larchitecture)
-2. [Niveau 1 — Routeur global (`ESP3DGlobalFileSystem`)](#tier-1--global-router-esp3dglobalfilesystem)
+2. [Niveau 1 — Routeur global (`ESP3DGlobalFileSystem`)](#niveau-1--routeur-global-esp3dglobalfilesystem)
 3. [Niveau 2 — Pilotes backend](#niveau-2--pilotes-backend)
    - [Pilote flash (`ESP3DFlash`)](#pilote-flash-esp3dflash)
-   - [Pilote carte SD (`ESP3DSd`)](#sd-card-driver-esp3dsd)
+   - [Pilote carte SD (`ESP3DSd`)](#pilote-de-carte-sd-esp3dsd)
 4. [Niveau 3 — Implémentations plateforme](#niveau-3--implémentations-plateforme)
    - [Flash : FatFS](#flash--fatfs-esp_flash_fatfscpp)
    - [Flash : LittleFS](#flash--littlefs-esp_flash_littlefscpp)
@@ -25,7 +25,7 @@ Le module système de fichiers fournit une abstraction de stockage unifiée, bas
 7. [Configuration de la carte SD](#configuration-de-la-carte-sd)
 8. [Contrôle d'accès et concurrence](#contrôle-daccès-et-concurrence)
 9. [SD partagée (facultatif)](#sd-partagée-facultatif)
-10. [Diagrammes de flux de données](#data-flow-diagrams)
+10. [Diagrammes de flux de données](#diagrammes-de-flux-de-données)
 11. [Instances globales](#instances-globales)
 12. [Référence de l'API](#référence-de-lapi)
 13. [Consommateurs](#consommateurs)
@@ -72,28 +72,27 @@ graph TD
     SD --> SDIO
 ```
 
-The module follows a strict separation of concerns:
+Le module suit une stricte séparation des responsabilités :
 
-| Tier | Class | File | Responsibility |
+| Niveau | Classe | Fichier | Responsabilité |
 |------|-------|------|----------------|
-| 1 | `ESP3DGlobalFileSystem` | `esp3d_globalfs.h/.cpp` | Inspect path prefix, route to correct backend |
-| 2a | `ESP3DFlash` | `esp3d_flash.h` | Flash lifecycle, state, POSIX API |
-| 2b | `ESP3DSd` | `esp3d_sd.h` | SD lifecycle, state, watchdog, POSIX API |
-| 3a | *(FatFS impl)* | `flash/esp_flash_fatFs.cpp` | Mount/unmount/ops via `esp_vfs_fat` + wear leveling |
-| 3a | *(LittleFS impl)* | `flash/esp_flash_littleFs.cpp` | Mount/unmount/ops via `esp_littlefs` |
-| 3b | *(SPI impl)* | `sd/esp_sd_spi.cpp` | SD via `sdspi` + `esp_vfs_fat` |
-| 3b | *(SDIO impl)* | `sd/esp_sd_sdio.cpp` | SD via `sdmmc` + `esp_vfs_fat` |
+| 1 | `ESP3DGlobalFileSystem` | `esp3d_globalfs.h/.cpp` | Inspecte le préfixe du chemin, achemine vers le backend correct |
+| 2a | `ESP3DFlash` | `esp3d_flash.h` | Cycle de vie de la flash, état, API POSIX |
+| 2b | `ESP3DSd` | `esp3d_sd.h` | Cycle de vie de la SD, état, watchdog, API POSIX |
+| 3a | *(impl. FatFS)* | `flash/esp_flash_fatFs.cpp` | Montage/démontage/opérations via `esp_vfs_fat` + wear leveling |
+| 3a | *(impl. LittleFS)* | `flash/esp_flash_littleFs.cpp` | Montage/démontage/opérations via `esp_littlefs` |
+| 3b | *(impl. SPI)* | `sd/esp_sd_spi.cpp` | SD via `sdspi` + `esp_vfs_fat` |
+| 3b | *(impl. SDIO)* | `sd/esp_sd_sdio.cpp` | SD via `sdmmc` + `esp_vfs_fat` |
 
 ---
 
-## Tier 1 — Global Router (`ESP3DGlobalFileSystem`)
+## Niveau 1 — Routeur global (`ESP3DGlobalFileSystem`)
 
-**File:** `main/modules/filesystem/esp3d_globalfs.h` / `esp3d_globalfs.cpp`  
-**Global instance:** `globalFs`
+**Fichier :** `main/modules/filesystem/esp3d_globalfs.h` / `esp3d_globalfs.cpp` **Instance globale :** `globalFs`
 
-`ESP3DGlobalFileSystem` is a thin path-routing layer. It exposes the same POSIX-like API as the backend drivers but resolves each call to the correct backend by inspecting the path prefix.
+`ESP3DGlobalFileSystem` est une fine couche d'acheminement des chemins. Elle expose la même API de type POSIX que les pilotes backend, mais résout chaque appel vers le backend correct en inspectant le préfixe du chemin.
 
-### Path Resolution
+### Résolution de chemin
 
 ```mermaid
 flowchart LR
@@ -155,36 +154,33 @@ stateDiagram-v2
     unknown --> idle: nouvelle tentative de mount()
 ```
 
-| State | Meaning |
+| État | Signification |
 |---|---|
-| `idle` | Mounted, no active accessor |
-| `busy` | One or more callers inside `accessFS()` / `releaseFS()` block |
-| `unknown` | Initialization failed |
+| `idle` | Monté, aucun accesseur actif |
+| `busy` | Un ou plusieurs appelants bloquent dans `accessFS()` / `releaseFS()` |
+| `unknown` | Échec de l'initialisation |
 
-`_access_nesting` is a `uint16_t` counter that permits nested `accessFS()` calls from the same subsystem. `releaseFS()` decrements it; the filesystem transitions back to `idle` only when the counter reaches zero.
+`_access_nesting` est un compteur `uint16_t` qui permet des appels imbriqués à `accessFS()` depuis le même sous-système. `releaseFS()` le décrémente ; le système de fichiers revient à `idle` uniquement lorsque le compteur atteint zéro.
 
-#### Key Methods
+#### Méthodes principales
 
-| Method | Description |
+| Méthode | Description |
 |---|---|
-| `begin()` | Mounts and caches space info; idempotent |
-| `mount()` | Calls the compile-time-selected VFS backend |
-| `unmount()` | Calls `onBeforeUnmount()` then unregisters VFS |
-| `format()` | Unmounts, formats partition, remounts |
-| `accessFS()` | Increments `_access_nesting`; blocks concurrent unmount |
+| `begin()` | Monte et met en cache les informations d'espace ; idempotent |
+| `mount()` | Appelle le backend VFS sélectionné à la compilation |
+| `unmount()` | Appelle `onBeforeUnmount()` puis désenregistre le VFS |
+| `format()` | Démonte, formate la partition, remonte |
+| `accessFS()` | Incrémente `_access_nesting` ; bloque le démontage concurrent |
 | `releaseFS()` | Decrements `_access_nesting` |
-| `getSpaceInfo()` | Returns total/used/free bytes; caches result unless `refreshStats=true` |
+| `getSpaceInfo()` | Retourne les octets total/utilisés/libres ; met le résultat en cache sauf si `refreshStats=true` |
 
 ---
 
-### SD Card Driver (`ESP3DSd`)
+### Pilote de carte SD (`ESP3DSd`)
 
-**File:** `main/modules/filesystem/esp3d_sd.h`  
-**Global instance:** `sd`  
-**Mount point:** `/sd`  
-**Format:** FAT (via `esp_vfs_fat`)
+**Fichier :** `main/modules/filesystem/esp3d_sd.h` **Instance globale :** `sd` **Point de montage :** `/sd` **Format :** FAT (via `esp_vfs_fat`)
 
-#### State Machine
+#### Machine à états
 
 ```mermaid
 stateDiagram-v2
@@ -371,9 +367,9 @@ sequenceDiagram
     B->>F: releaseFS()  → _access_nesting = 0 (idle)
 ```
 
-Flash uses a `uint16_t _access_nesting` counter rather than a mutex. The assumption is that flash VFS operations are individually atomic at the POSIX layer and that callers coordinate at a higher level.
+La flash utilise un compteur `uint16_t _access_nesting` plutôt qu'un mutex. L'hypothèse est que les opérations VFS de la flash sont atomiques individuellement au niveau POSIX et que les appelants se coordonnent à un niveau supérieur.
 
-### SD Access (Mutex + Watchdog)
+### Accès SD (mutex + watchdog)
 
 ```mermaid
 sequenceDiagram
@@ -406,21 +402,21 @@ stateDiagram-v2
     ESP_OWNS --> MCU_OWNS: releaseFS() - MCU a remonté
 ```
 
-| Shared State | Description |
+| État partagé | Description |
 |---|---|
-| `MCU_OWNS` | External MCU has bus ownership; ESP32 must wait |
-| `ACQUIRING` | Handoff in progress; waiting for MCU acknowledgement |
-| `ESP_OWNS` | ESP32 has exclusive SD access |
+| `MCU_OWNS` | Le MCU externe possède le bus ; l'ESP32 doit attendre |
+| `ACQUIRING` | Transfert en cours ; en attente de l'accusé de réception du MCU |
+| `ESP_OWNS` | L'ESP32 a un accès exclusif à la carte SD |
 
-The BSP registers three callbacks via `setMCUBusyCallback()`, `setMCUReleaseCallback()`, and `setMCURemountCallback()` so the driver can poll the MCU and coordinate the handoff before accessing the bus.
+Le BSP enregistre trois callbacks via `setMCUBusyCallback()`, `setMCUReleaseCallback()` et `setMCURemountCallback()` afin que le pilote puisse interroger le MCU et coordonner le transfert avant d'accéder au bus.
 
-For the full protocol specification see the `shared_sd_mechanism` document referenced in [esp3d.io/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
+Pour la spécification complète du protocole, consultez le document `shared_sd_mechanism` référencé dans [esp3d.io/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
 
 ---
 
-## Data Flow Diagrams
+## Diagrammes de flux de données
 
-### File Read (e.g. streaming a GCode job from SD)
+### Lecture de fichier (par ex. streaming d'un travail GCode depuis la SD)
 
 ```mermaid
 sequenceDiagram

@@ -1,0 +1,40 @@
+---
+title : "[ESP750]"
+description : "对 SD 卡执行一些操作：rmdir / remove / mkdir / exists / create"
+---
+对 SD 卡执行一些操作：rmdir / remove / mkdir / exists / create
+
+## 输入
+`[ESP750]<action>=<path> json=<no> pwd=<admin password>`
+
+* json=no
+输出格式可以是 JSON 或纯文本
+
+* action
+  * 如果 action 不为空，则设置该操作
+  目前仅支持以下操作：
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+   
+
+* path
+   要处理的路径，必须是 /SD 上一个有效的文件或目录
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"750",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `750`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，操作完成时为 `ok`

@@ -1,0 +1,182 @@
+---
+title: NetNeighbor
+description: 发现并监控本地网络上的设备 —— 适用于 Windows、Linux 和 macOS（Apple Silicon 与 Intel）的免费桌面应用程序。
+---
+
+import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+
+**发现并监控本地网络上的设备。**
+
+NetNeighbor 是一款免费的桌面应用程序，可自动查找网络上的所有设备，
+并以图标或列表形式显示它们 —— 打印机、NAS 驱动器、摄像头、路由器、
+3D 打印机等等。
+
+![NetNeighbor 主窗口](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+---
+
+## 功能特性
+
+<CardGrid>
+  <Card title="即时显示" icon="rocket">
+    此前发现过的设备在启动时会立即从本地缓存中显示 —— 无需
+    等待发现过程完成。
+  </Card>
+  <Card title="自动发现" icon="magnifier">
+    无需任何配置或主动端口扫描即可发现设备（SSDP、mDNS、
+    WS-Discovery、NetBIOS）。
+  </Card>
+  <Card title="一键连接" icon="external">
+    双击即可打开 HTTP、HTTPS、SMB、SSH、FTP、SFTP 和 Telnet。
+    可按设备和按协议分别配置。
+  </Card>
+  <Card title="图标包" icon="seti:image">
+    在图标主题之间切换。可安装社区图标包或创建自己的图标包。
+    可通过可视化选择器为单个设备覆盖图标。
+  </Card>
+  <Card title="设备管理" icon="setting">
+    重命名设备、按位置标记、分配自定义图标或类型。设置保存在
+    本地，重启后仍然有效。
+  </Card>
+  <Card title="系统托盘" icon="laptop">
+    在后台静默运行。可选择在登录时自动启动并最小化到托盘。
+  </Card>
+  <Card title="跨平台" icon="puzzle">
+    可在 Windows、Linux 和 macOS 上运行。在 Windows 上使用原生 SMB 凭据对话框。
+  </Card>
+  <Card title="本地化" icon="translate">
+    法语、西班牙语、德语、意大利语、荷兰语、日语、简体中文和
+    繁体中文。
+  </Card>
+</CardGrid>
+
+---
+
+## 屏幕截图
+
+### 主窗口 —— 图标网格
+
+![NetNeighbor 图标网格视图](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+图标网格按类型对设备进行分组。可从 **View** 菜单切换到不排序视图或列表视图。
+
+### 带侧边栏的设备列表
+
+![带侧边栏的设备列表](../../../../tools/discovery/netneighbor/main-list.png)
+
+侧边栏按类型或位置对设备进行分组。在列表视图中可按任意列排序。
+
+### 右键菜单
+
+![右键上下文菜单](../../../../tools/discovery/netneighbor/context-menu.png)
+
+右键单击任意设备即可打开它、查看其详细信息、重命名、更改类型、
+分配位置或运行自定义命令。
+
+### 偏好设置 —— 常规
+
+![偏好设置常规选项卡](../../../../tools/discovery/netneighbor/preferences-general.png)
+
+切换图标包，选择浅色/深色/自动主题，并管理会话自动启动。
+
+### 系统托盘
+
+![系统托盘菜单](../../../../tools/discovery/netneighbor/tray-menu.png)
+
+NetNeighbor 可以最小化到系统托盘，并在登录时静默启动。
+
+---
+
+## 下载
+
+<Badge text="最新版本：2.0.0" variant="success" />
+
+<CardGrid>
+  <Card title="Windows 安装程序" icon="seti:windows">
+    **推荐**用于 Windows 10/11。作为标准应用程序安装。
+
+    ```
+    NetNeighbor-2.0.0-win64-setup.exe
+    ```
+
+    > 未经代码签名 —— SmartScreen 可能会发出警告：点击 **More info** → **Run anyway**。
+  </Card>
+  <Card title="macOS DMG" icon="apple">
+    将 NetNeighbor 拖到 Applications 文件夹并启动。
+
+    - `NetNeighbor-2.0.0-macos-arm64.dmg` —— Apple Silicon（macOS 12 及以上）
+    - `NetNeighbor-2.0.0-macos-intel.dmg` —— Intel（macOS 11 及以上）
+
+    > 未经公证 —— 如果 Gatekeeper 阻止它：右键单击 → **Open** → **Open**，或在终端中运行 `xattr -cr /Applications/NetNeighbor.app`。
+  </Card>
+  <Card title=".deb 软件包" icon="linux">
+    **推荐**用于 Ubuntu、Linux Mint 和 Debian。
+    依赖项会自动安装。
+
+    ```bash
+    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    ```
+  </Card>
+  <Card title="AppImage" icon="puzzle">
+    可在任何 Linux 发行版上运行。
+
+    ```bash
+    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
+    ./NetNeighbor-2.0.0-x86_64.AppImage
+    ```
+  </Card>
+  <Card title="从源码运行" icon="github">
+    Windows、Linux 和 macOS。
+
+    ```bash
+    pip install -r requirements.txt
+    python main.py
+    ```
+  </Card>
+</CardGrid>
+
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases/latest" icon="github" variant="primary">
+  从 GitHub Releases 下载
+</LinkButton>
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases" icon="list-format" variant="minimal">
+  所有版本与校验和
+</LinkButton>
+
+---
+
+## 要求
+
+| 平台 | 要求 |
+|----------|-------------|
+| **Windows** | Windows 10 或更高版本 |
+| **Linux** | Ubuntu 22.04+、Linux Mint 21+、Debian 12+ 或同等版本 |
+| **macOS（Apple Silicon）** | macOS 12（Monterey）或更高版本 |
+| **macOS（Intel）** | macOS 11（Big Sur）或更高版本 |
+| **从源码** | Python 3.10+ · PySide6 6.5+ |
+
+在 Linux 上进行 **NetBIOS 名称解析**（Windows 设备名称）：
+```bash
+sudo apt install samba-common-bin
+```
+
+---
+
+## 文档
+
+<CardGrid>
+  <Card title="用户文档" icon="open-book">
+    涵盖所有功能、对话框、偏好设置和故障排除的详细指南。
+
+    [阅读 USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+  </Card>
+  <Card title="图标包" icon="seti:image">
+    如何安装社区图标包或创建自己的图标包。
+
+    [阅读 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+  </Card>
+  <Card title="源代码" icon="github">
+    LGPL-3.0，欢迎贡献。
+
+    [github.com/luc-github/NetNeighbor →](https://github.com/luc-github/NetNeighbor)
+  </Card>
+</CardGrid>

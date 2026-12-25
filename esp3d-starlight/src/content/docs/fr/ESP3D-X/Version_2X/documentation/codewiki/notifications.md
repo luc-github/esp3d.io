@@ -44,7 +44,7 @@ graph TD
 
 ---
 
-## Component Hierarchy
+## Hiérarchie des composants
 
 ```mermaid
 classDiagram
@@ -192,7 +192,7 @@ flowchart LR
 
 ---
 
-## Data Flow — sendMSG()
+## Flux de données — sendMSG()
 
 ```mermaid
 flowchart TD
@@ -270,14 +270,14 @@ flowchart TD
 
 ---
 
-## Email SMTP Sequence (mbedTLS)
+## Séquence SMTP par e-mail (mbedTLS)
 
-Unlike HTTP-based providers, `EmailNotificationProvider` implements a full SMTP conversation over mbedTLS directly, bypassing `esp_http_client`.
+Contrairement aux fournisseurs basés sur HTTP, `EmailNotificationProvider` met en œuvre une conversation SMTP complète directement via mbedTLS, en contournant `esp_http_client`.
 
 **TLS fixes (a14):**
 
-- **Certificate bundle actually used.** `mbedtls_ssl_config_defaults()` is now called **before** `esp_crt_bundle_attach()` (canonical ESP-IDF order). `esp_crt_bundle_attach()` installs its CA verify callback into the config, and the later `mbedtls_ssl_config_defaults()` call used to reset the config and silently wipe the bundle. The unused empty `cacert` chain was removed.
-- **Verification failure is fatal.** With `VERIFY_REQUIRED`, a non-zero verification result means the server could not be authenticated: the session is aborted (`MBEDTLS_ERR_X509_CERT_VERIFY_FAILED`, error log with the verification info) instead of continuing with a warning, which would silently expose the SMTP credentials to a man-in-the-middle.
+- **Paquet de certificats réellement utilisé.** `mbedtls_ssl_config_defaults()` est désormais appelé **avant** `esp_crt_bundle_attach()` (ordre canonique de l'ESP-IDF). `esp_crt_bundle_attach()` installe son callback de vérification du CA dans la configuration, et l'appel ultérieur à `mbedtls_ssl_config_defaults()` réinitialisait la configuration et effaçait silencieusement le bundle. La chaîne `cacert` vide non utilisée a été supprimée.
+- **L'échec de la vérification est fatal.** Avec `VERIFY_REQUIRED`, un résultat de vérification non nul signifie que le serveur n'a pas pu être authentifié : la session est interrompue (`MBEDTLS_ERR_X509_CERT_VERIFY_FAILED`, journal d'erreurs avec les informations de vérification) au lieu de continuer avec un simple avertissement, ce qui exposerait silencieusement les identifiants SMTP à un homme du milieu.
 
 ```mermaid
 sequenceDiagram
@@ -358,11 +358,11 @@ sequenceDiagram
     BASE->>HTTPC: esp_http_client_cleanup()
 ```
 
-> `TelegramProvider` overrides `mapStatusCode()`: HTTP 401 → `invalid_token1`, 400 → `invalid_token2`, 404 → `invalid_url`. All other providers use the default mapping (non-200 → `invalid_data`).
+> `TelegramProvider` remplace `mapStatusCode()` : HTTP 401 → `invalid_token1`, 400 → `invalid_token2`, 404 → `invalid_url`. Tous les autres fournisseurs utilisent le mappage par défaut (non-200 → `invalid_data`).
 
 ---
 
-## Integration Points
+## Points d'intégration
 
 ```mermaid
 graph LR
@@ -412,13 +412,13 @@ graph TD
     E7["error - Échec réseau ou TLS"]
 ```
 
-`ESP3DNotificationsService::getLastError()` delegates to `_provider->getLastError()` when a provider is active; it falls back to its own `_lastError` (e.g. `empty_message`) when no provider exists. `[ESP600]` reports the numeric error value on send failure.
+`ESP3DNotificationsService::getLastError()` délègue à `_provider->getLastError()` lorsqu'un fournisseur est actif ; il revient à son propre `_lastError` (p. ex. `empty_message`) lorsqu'aucun fournisseur n'existe. `[ESP600]` signale la valeur numérique de l'erreur en cas d'échec d'envoi.
 
 ---
 
 ## Customization
 
-Auto-notification message templates are defined per-board in `customizations/notifications/customizations.h` (overridable per board under `boards/<board>/customizations/notifications/`):
+Les modèles de messages d'auto-notification sont définis par carte dans `customizations/notifications/customizations.h` (surchargeables par carte dans `boards/<board>/customizations/notifications/`) :
 
 ```c
 // Default (customizations/notifications/customizations.h)

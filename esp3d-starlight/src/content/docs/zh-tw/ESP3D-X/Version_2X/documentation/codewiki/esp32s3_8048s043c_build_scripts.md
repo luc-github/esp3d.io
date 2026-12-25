@@ -95,7 +95,7 @@ graph TD
     PK -->|"ui_resources_kit/"| INS
 ```
 
-### 2.2 Script-Level Dependencies
+### 2.2 腳本層級相依性
 
 ```mermaid
 graph LR
@@ -391,8 +391,8 @@ python tools/build_scripts/package_user_resources_kit.py \
 | 名稱 | 記憶體 | 無線通訊 | CNC 韌體 | 額外服務 | 建置目錄 |
 |---|---|---|---|---|---|
 | `16mb_wifi_fluidnc` | 16 MB | WiFi | FluidNC | Serial、mDNS、Socket Client、Lua、Update | `build/esp32s3_8048s043c_16mb_wifi_fluidnc/` |
-| `16mb_serial_fluidnc` | 16 MB | Serial | FluidNC | Update | `build/esp32s3_8048s043c_16mb_serial_fluidnc/` |
-| `16mb_serial_grbl` | 16 MB | Serial | GRBL | Update | `build/esp32s3_8048s043c_16mb_serial_grbl/` |
+| `16mb_serial_fluidnc` | 16 MB | 序列 | FluidNC | 更新 | `build/esp32s3_8048s043c_16mb_serial_fluidnc/` |
+| `16mb_serial_grbl` | 16 MB | 序列 | GRBL | 更新 | `build/esp32s3_8048s043c_16mb_serial_grbl/` |
 | `16mb_wifi_grblhal` | 16 MB | WiFi | grblHAL | Serial、mDNS、Socket Client、Lua、Update | `build/esp32s3_8048s043c_16mb_wifi_grblhal/` |
 
 所有一般變體皆啟用 `TFT_UI_SERVICE=ON` 與 `TFT_TOUCH_SERVICE=ON`。
@@ -544,7 +544,7 @@ graph TD
     BSP -->|"由 idf.py 編入韌體"| ESPIDF
 ```
 
-**Relationship with `build_mgr.py`**: The higher-level [Build,_Resource_&_Development_Toolchain.md](Build_and_Development_Tools.md) `build_mgr.py` script coordinates multi-board, multi-variant batch builds by calling each board's `build_one.py` as a subprocess, passing `--jobs=N` for parallel compilation. This module is designed to be invoked either directly by a developer or as a subprocess of `build_mgr.py`.
+**與 `build_mgr.py` 的關係**：更高階的 [Build,_Resource_&_Development_Toolchain.md](Build_and_Development_Tools.md) `build_mgr.py` 腳本會將各開發板的 `build_one.py` 作為子程序呼叫，並傳遞 `--jobs=N` 以進行平行編譯，藉此協調多開發板、多變體的批次建置。本模組設計為可由開發者直接呼叫，或作為 `build_mgr.py` 的子程序來呼叫。
 
 ---
 

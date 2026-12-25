@@ -70,7 +70,7 @@ graph TB
 
 ---
 
-## Directory Structure
+## Structure des répertoires
 
 ```
 hardware/drivers_usb_otg/usb_serial/
@@ -91,11 +91,11 @@ hardware/drivers_usb_otg/usb_serial/
     └── vcp_stm32.h
 ```
 
-> FT23x, CP210x, and CH34x are handled by the ESP-IDF `usb_host` component's built-in VCP drivers. No custom `.c` file is needed for those chipsets.
+> Les FT23x, CP210x et CH34x sont gérés par les pilotes VCP intégrés au composant `usb_host` de ESP-IDF. Aucun fichier `.c` personnalisé n'est nécessaire pour ces chipsets.
 
 ---
 
-## Component Relationships
+## Relations entre composants
 
 ```mermaid
 graph LR
@@ -235,9 +235,9 @@ sequenceDiagram
 
 ---
 
-## VCP Driver Interface
+## Interface du pilote VCP
 
-Each VCP driver plugs into the CDC-ACM framework by overwriting three function pointers on the `cdc_acm_dev_hdl_t` handle after successfully calling `cdc_acm_host_open()`:
+Chaque pilote VCP se branche sur le framework CDC-ACM en remplaçant trois pointeurs de fonction de la poignée `cdc_acm_dev_hdl_t` après avoir appelé `cdc_acm_host_open()` avec succès :
 
 ```c
 cdc_hdl->intf_func.line_coding_set        = <driver>_line_coding_set;
@@ -412,19 +412,19 @@ sequenceDiagram
 
 ---
 
-## FreeRTOS Task Summary
+## Résumé des tâches FreeRTOS
 
-| Task name | Function | Stack constant | Priority constant | Core constant |
+| Nom de la tâche | Fonction | Constante de pile | Constante de priorité | Constante de cœur |
 |---|---|---|---|---|
 | `usb_lib` | `usb_lib_task` | `ESP3D_USB_LIB_TASK_SIZE` | `ESP3D_USB_LIB_TASK_PRIORITY` | `ESP3D_USB_LIB_TASK_CORE` |
 
-All three constants are defined in `usb_serial_def.h`. The task runs for the entire lifetime of the USB serial service. It must not be starved — being blocked delays device enumeration, disconnection detection, and resource cleanup.
+Les trois constantes sont définies dans `usb_serial_def.h`. La tâche s'exécute pendant toute la durée de vie du service série USB. Elle ne doit pas être privée de temps CPU — être bloquée retarde l'énumération des périphériques, la détection des déconnexions et le nettoyage des ressources.
 
-For a full view of the concurrent task topology see [Communication Transports](Communication_Transports.md).
+Pour une vue complète de la topologie des tâches concurrentes, consultez [Transports de communication](Communication_Transports.md).
 
 ---
 
-## Dependency Graph
+## Graphe de dépendances
 
 ```mermaid
 graph TD

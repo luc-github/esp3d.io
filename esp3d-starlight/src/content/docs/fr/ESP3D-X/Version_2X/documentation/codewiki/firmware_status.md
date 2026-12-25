@@ -61,7 +61,7 @@ graph TD
 
 ### Purpose
 
-`FirmwareStatusComponent` is a reusable LVGL widget that host screens embed to give operators a persistent, at-a-glance view of the CNC firmware state. It is a clickable icon: tapping it transitions to `FirmwareStatusScreen`.
+`FirmwareStatusComponent` est un widget LVGL réutilisable que les écrans hôtes intègrent pour offrir aux opérateurs un aperçu permanent et instantané de l'état du firmware CNC. Il s'agit d'une icône cliquable : un appui dessus lance la transition vers `FirmwareStatusScreen`.
 
 ### Configuration
 
@@ -138,9 +138,9 @@ sequenceDiagram
     FSScreen-->>Operator: Vue en plein écran affichée
 ```
 
-The timer indirection keeps the LVGL event callback short and non-blocking (LVGL constraint: no heavy work inside event callbacks; no screen destruction from within an event). Once the timer is created, the component calls `ui_manager.beginScreenTransition()`: the global transition signal tells code outside the screen flow (the critical alert) that a transition is pending (see [ui_core.md](ui_core.md)).
+L'indirection par timer garde le callback d'événement LVGL court et non bloquant (contrainte LVGL : aucun traitement lourd dans les callbacks d'événement ; aucune destruction d'écran depuis un événement). Une fois le timer créé, le composant appelle `ui_manager.beginScreenTransition()` : le signal global de transition indique au code situé hors du flux de l'écran (l'alerte critique) qu'une transition est en attente (voir [ui_core.md](ui_core.md)).
 
-### Static Position Helpers
+### Utilitaires de positionnement statique
 
 ```cpp
 static int32_t    get_x_position(bool get_orientation = true);
@@ -300,15 +300,15 @@ flowchart LR
     SysMsg -->|"get_history()"| GL
 ```
 
-### Sticky-Scroll Anti-Churn
+### Anti-churn du défilement collant
 
-`refreshMessageList()` only rebuilds the LVGL child list when the view is already scrolled to the top (newest messages). If the operator has scrolled down to review older messages, incoming update notifications are silently skipped until the operator scrolls back to the top. This prevents a rapid stream of incoming firmware messages from fighting the operator's scroll position.
+`refreshMessageList()` ne reconstruit la liste des enfants LVGL que lorsque la vue est déjà défilée jusqu'en haut (messages les plus récents). Si l'opérateur a fait défiler vers le bas pour consulter des messages plus anciens, les notifications de mise à jour entrantes sont ignorées silencieusement jusqu'à ce qu'il revienne en haut. Cela empêche un flux rapide de messages firmware entrants de lutter contre la position de défilement de l'opérateur.
 
 ---
 
-## Message Source Toggle
+## Basculement de la source des messages
 
-The source toggle bar lets the operator switch the message list between two sources at runtime without leaving the screen:
+La barre de basculement permet à l'opérateur de passer la liste des messages d'une source à l'autre à l'exécution, sans quitter l'écran :
 
 ```
 Remote  (default) → esp3dGcodeHandler.getMessageHistory()
@@ -323,20 +323,20 @@ Local             → esp3d_system_message_get_history()
                     Info:    ESP3D_INDICATOR_INFO_COLOR
 ```
 
-`onMessageHistoryUpdate()` compares the incoming notification index against the currently visible source and only redraws when they match, avoiding unnecessary LVGL work for the hidden source.
+`onMessageHistoryUpdate()` compare l'index de la notification entrante à la source actuellement visible et ne redessine que s'ils correspondent, évitant ainsi un travail LVGL inutile pour la source masquée.
 
 ---
 
-## Encoder / Scroll Interaction
+## Interaction encodeur / défilement
 
-### Hardware Encoder (`ESP3D_HARDWARE_ENCODER_FEATURE` defined)
+### Encodeur matériel (`ESP3D_HARDWARE_ENCODER_FEATURE` défini)
 
-The screen registers `onEncoderEvent()` on `LV_EVENT_KEY`. On each encoder step:
-1. Checks scroll limits (`lv_obj_get_scroll_top` / `lv_obj_get_scroll_bottom`).
-2. Plays a directional beep (`ESP3D_MOVEMENT_FORWARD_BEEP` / `ESP3D_MOVEMENT_BACKWARD_BEEP`).
-3. Scrolls by `ENCODER_SCROLL_STEP` (15 px) via `lv_obj_scroll_by(..., LV_ANIM_ON)`.
+L'écran enregistre `onEncoderEvent()` sur `LV_EVENT_KEY`. À chaque pas de l'encodeur :
+1. Vérifie les limites de défilement (`lv_obj_get_scroll_top` / `lv_obj_get_scroll_bottom`).
+2. Joue un bip directionnel (`ESP3D_MOVEMENT_FORWARD_BEEP` / `ESP3D_MOVEMENT_BACKWARD_BEEP`).
+3. Fait défiler de `ENCODER_SCROLL_STEP` (15 px) via `lv_obj_scroll_by(..., LV_ANIM_ON)`.
 
-### Virtual Buttons (no hardware encoder)
+### Boutons virtuels (aucun encodeur matériel)
 
 ```mermaid
 stateDiagram-v2
@@ -386,11 +386,11 @@ sequenceDiagram
     FSS->>FSS: delete screen_instance_
 ```
 
-Key lifecycle rules (consistent with the project-wide screen transition pattern):
+Règles clés du cycle de vie (cohérentes avec le schéma de transition d'écran utilisé dans tout le projet) :
 
-- **No direct screen destruction inside event callbacks.** All transitions go through one-shot LVGL timers (`cleanup_timer_cb` → `prepareForDestruction` → `transition_timer_cb`).
-- `prepareForDestruction()` is idempotent (guarded by `is_prepared_for_destruction_`). `LV_EVENT_DELETE` safely calls it a second time if the timer path already ran.
-- After unsubscribing, all static UI pointers (`title_label_`, `message_list_`, etc.) are set to `nullptr` so stale subscription callbacks cannot access freed LVGL objects.
+- **Aucune destruction directe de l'écran dans les callbacks d'événement.** Toutes les transitions passent par des timers LVGL à usage unique (`cleanup_timer_cb` → `prepareForDestruction` → `transition_timer_cb`).
+- `prepareForDestruction()` est idempotent (protégé par `is_prepared_for_destruction_`). `LV_EVENT_DELETE` l'appelle en toute sécurité une seconde fois si le chemin du timer s'est déjà exécuté.
+- Après le désabonnement, tous les pointeurs d'interface statiques (`title_label_`, `message_list_`, etc.) sont mis à `nullptr` afin que d'anciens callbacks d'abonnement ne puissent pas accéder à des objets LVGL déjà libérés.
 
 ---
 

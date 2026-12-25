@@ -88,9 +88,9 @@ graph TD
 
 ---
 
-## Factory Partition Entry Paths
+## Chemins d'entrée de la partition d'usine
 
-How the device reaches `app_main` in the factory partition differs between the pibot board and all others:
+La façon dont l'appareil atteint `app_main` dans la partition d'usine diffère entre la carte pibot et toutes les autres :
 
 ```mermaid
 flowchart LR
@@ -155,26 +155,26 @@ flowchart TD
     K --> L
 ```
 
-### OTA Constants (identical across all five boards)
+### Constantes OTA (identiques sur les cinq cartes)
 
-| Constant | Value | Purpose |
+| Constante | Valeur | Rôle |
 |---|---|---|
-| `OTADATA_OFFSET` | `0x10000` | Active otadata flash address |
-| `OTADATA_SECTOR_SIZE` | `0x1000` | 4 KB sector size |
-| `OTADATA_ENTRY_SIZE` | `32` | Bytes per OTA slot descriptor |
-| `OTADATA_BACKUP_OFFSET` | `0xB000` | Backup sector address |
-| `BACKUP_MAGIC_OFFSET` | `0x40` | Offset of magic word within backup sector |
-| `BACKUP_MAGIC` | `0xAA55AA55` | Sentinel confirming a valid backup exists |
+| `OTADATA_OFFSET` | `0x10000` | Adresse flash otadata active |
+| `OTADATA_SECTOR_SIZE` | `0x1000` | Taille de secteur de 4 KB |
+| `OTADATA_ENTRY_SIZE` | `32` | Octets par descripteur d'emplacement OTA |
+| `OTADATA_BACKUP_OFFSET` | `0xB000` | Adresse du secteur de sauvegarde |
+| `BACKUP_MAGIC_OFFSET` | `0x40` | Décalage du mot magique dans le secteur de sauvegarde |
+| `BACKUP_MAGIC` | `0xAA55AA55` | Sentinelle confirmant l'existence d'une sauvegarde valide |
 
-> These constants **must match exactly** the values used in the main firmware's `esp444.cpp` (all boards except pibot) or `hooks.c` (pibot).
+> Ces constantes **doivent correspondre exactement** aux valeurs utilisées dans `esp444.cpp` du firmware principal (toutes les cartes sauf pibot) ou dans `hooks.c` (pibot).
 
 ---
 
-## Hardware Initialization Sequence
+## Séquence d'initialisation matérielle
 
-`app_main` initializes hardware in strict order. Deviating from this order causes invisible failures (blank display, unresponsive touch).
+`app_main` initialise le matériel dans un ordre strict. S'écarter de cet ordre provoque des défaillances invisibles (écran noir, tactile non réactif).
 
-### Shared Sequence (All Boards)
+### Séquence partagée (toutes les cartes)
 
 ```mermaid
 sequenceDiagram
@@ -226,13 +226,13 @@ graph LR
     end
 ```
 
-**hmi43v3 rationale:** The TCA9554 IO expander controls both the LCD backlight enable bit and the touch controller's hardware reset line. The expander must be configured before display init (or the display is invisible) and before `touch_init()` (or the touch IC stays in reset).
+**Raison du hmi43v3 :** L'extension d'E/S TCA9554 contrôle à la fois le bit d'activation du rétroéclairage LCD et la ligne de réinitialisation matérielle du contrôleur tactile. L'extension doit être configurée avant l'initialisation de l'afficheur (sinon l'affichage est invisible) et avant `touch_init()` (sinon le CIR tactile reste en réinitialisation).
 
-**zx3d50ce02s_usrc_4832 rationale:** The display panel and the FT6336U touch controller share a single physical `TFT_RST_PIN`. The `st7796_i80_init()` routine issues a reset pulse that simultaneously releases the touch IC from reset. Calling `touch_init()` before display init would conflict with this reset sequence.
+**Raison du zx3d50ce02s_usrc_4832 :** Le panneau d'affichage et le contrôleur tactile FT6336U partagent un unique `TFT_RST_PIN` physique. La routine `st7796_i80_init()` émet une impulsion de réinitialisation qui libère simultanément le CIR tactile de la réinitialisation. Appeler `touch_init()` avant l'initialisation de l'afficheur entrerait en conflit avec cette séquence de réinitialisation.
 
 ---
 
-## Startup Flow
+## Flux de démarrage
 
 ```mermaid
 flowchart TD
@@ -310,28 +310,28 @@ flowchart TD
     TWP["touch_was_pressed = touch.pressed"] --> LOOP
 ```
 
-### Input Sources Unified by `dispatch_button`
+### Sources d'entrée unifiées par `dispatch_button`
 
-All three input sources resolve to `dispatch_button(button_id_t)`:
+Les trois sources d'entrée aboutissent toutes à `dispatch_button(button_id_t)` :
 
-| Input source | Condition | Maps to |
+| Source d'entrée | Condition | Correspond à |
 |---|---|---|
-| Physical `BTN_1` | press | `menu_move(-1)` — scroll up |
-| Physical `BTN_2` | press | `menu_move(+1)` — scroll down |
-| Physical `BTN_3` | press | `execute_selected_action()` — confirm |
-| Encoder CW step | `encoder_read() > 0` | `menu_move(-1)` |
-| Encoder CCW step | `encoder_read() < 0` | `menu_move(+1)` |
-| Touch BTN_1 zone | tap | `menu_move(-1)` |
-| Touch BTN_2 zone | tap | `menu_move(+1)` |
-| Touch BTN_3 zone | tap | `execute_selected_action()` |
+| `BTN_1` physique | appui | `menu_move(-1)` — défiler vers le haut |
+| `BTN_2` physique | appui | `menu_move(+1)` — défiler vers le bas |
+| `BTN_3` physique | appui | `execute_selected_action()` — confirmer |
+| Pas horaire de l'encodeur | `encoder_read() > 0` | `menu_move(-1)` |
+| Pas encodeur CCW | `encoder_read() < 0` | `menu_move(+1)` |
+| Zone tactile BTN_1 | appui | `menu_move(-1)` |
+| Zone tactile BTN_2 | appui | `menu_move(+1)` |
+| Zone tactile BTN_3 | appui | `execute_selected_action()` |
 
-On ESP32-S3 boards without physical hardware, `BUTTON_n_PIN` and `ENCODER_n_PIN` are `GPIO_NUM_NC`. The corresponding init and read calls silently no-op; touch is the only operational input.
+Sur les cartes ESP32-S3 sans matériel physique, `BUTTON_n_PIN` et `ENCODER_n_PIN` valent `GPIO_NUM_NC`. Les appels d'init et de lecture correspondants sont silencieusement sans effet ; le tactile est la seule entrée opérationnelle.
 
-For dispatch implementation details see [factory_input_dispatch.md](factory_input_dispatch.md).
+Pour les détails d'implémentation de la répartition, voir [factory_input_dispatch.md](factory_input_dispatch.md).
 
-### Touch Debounce
+### Anti-rebond tactile
 
-A rising-edge detector prevents repeat-triggering while a finger is held:
+Un détecteur de front montant empêche les déclenchements répétés tant que le doigt reste appuyé :
 
 ```c
 touch_point_t touch = touch_read();
@@ -380,39 +380,39 @@ flowchart LR
     RM --> GE
 ```
 
-For full detail see [factory_snapshot.md](factory_snapshot.md).
+Pour tous les détails, voir [factory_snapshot.md](factory_snapshot.md).
 
 ---
 
-## SD File Naming Convention
+## Convention de nommage des fichiers SD
 
-| Path | Meaning |
+| Chemin | Signification |
 |---|---|
-| `/sdcard/esp3dfw.bin` | Firmware image to flash |
-| `/sdcard/esp3dfw.ok` | Renamed from `.bin` after successful flash |
-| `/sdcard/esp3dfw.bad` | Renamed from `.bin` after failed flash |
-| `/sdcard/ui_resources.bin` | UI resources partition image |
-| `/sdcard/ui_resources.ok` | Renamed after successful flash |
-| `/sdcard/ui_resources.bad` | Renamed after failed flash |
-| `/sdcard/snap000.raw` … | Debug screen snapshots (`ENABLE_SNAPSHOT` builds only) |
+| `/sdcard/esp3dfw.bin` | Image firmware à flasher |
+| `/sdcard/esp3dfw.ok` | Renommé depuis `.bin` après un flashage réussi |
+| `/sdcard/esp3dfw.bad` | Renommé depuis `.bin` après un flashage échoué |
+| `/sdcard/ui_resources.bin` | Image de la partition des ressources de l'interface |
+| `/sdcard/ui_resources.ok` | Renommé après un flashage réussi |
+| `/sdcard/ui_resources.bad` | Renommé après un flashage échoué |
+| `/sdcard/snap000.raw` … | Captures d'écran de débogage (builds `ENABLE_SNAPSHOT` uniquement) |
 
 ---
 
-## Porting to a New Board
+## Portage vers une nouvelle carte
 
-When adding a new board:
+Lors de l'ajout d'une nouvelle carte :
 
-1. **Copy** the closest existing `main.c` (match on display bus type: SPI, i80, or RGB).
-2. **Replace** the display include and init call (`<board>_init()`, `<board>_backlight()`).
-3. **Check reset sharing:** if display and touch share a reset pin, `touch_init()` **must** follow display init (see `zx3d50ce02s_usrc_4832`).
-4. **Check IO expander:** if any expander gates backlight or touch reset, add bus + expander init before display init (see `hmi43v3`).
-5. **Keep `OTADATA_BACKUP_OFFSET` in sync** with the value in the main firmware's `esp444.cpp` (or `hooks.c` for bootloader-based boards). Recalculate if the new board's bootloader extends past `0xB000`.
-6. **Ensure** the factory `sdkconfig` sets `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`.
-7. **Scale layout constants** (`MENU_START_Y`, `MENU_ITEM_H`, `FONT_WIDTH`, `BTN_CIRCLE_R`, touch column boundaries) for the target resolution. In-source comments in the existing files document the scaling ratios used.
+1. **Copiez** le `main.c` existant le plus proche (correspondance sur le type de bus d'affichage : SPI, i80 ou RGB).
+2. **Remplacez** l'inclusion de l'affichage et l'appel d'init (`<board>_init()`, `<board>_backlight()`).
+3. **Vérifiez le partage du reset :** si l'affichage et le tactile partagent une broche de reset, `touch_init()` **doit** suivre l'init de l'affichage (voir `zx3d50ce02s_usrc_4832`).
+4. **Vérifiez l'extenseur d'E/S :** si un extenseur commande le rétroéclairage ou le reset du tactile, ajoutez l'init du bus + de l'extenseur avant l'init de l'affichage (voir `hmi43v3`).
+5. **Gardez `OTADATA_BACKUP_OFFSET` synchronisé** avec la valeur dans `esp444.cpp` du firmware principal (ou `hooks.c` pour les cartes à bootloader). Recalculez-le si le bootloader de la nouvelle carte s'étend au-delà de `0xB000`.
+6. **Assurez-vous** que le `sdkconfig` d'usine définit `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`.
+7. **Adaptez les constantes de mise en page** (`MENU_START_Y`, `MENU_ITEM_H`, `FONT_WIDTH`, `BTN_CIRCLE_R`, limites des colonnes tactiles) à la résolution cible. Les commentaires dans le code source des fichiers existants documentent les ratios de mise à l'échelle utilisés.
 
 ---
 
-## Component Dependency Graph
+## Graphe de dépendance des composants
 
 ```mermaid
 graph TD

@@ -51,25 +51,25 @@ graph TD
     BTG   --> PYSERIAL_G --> COM_PORT  --> SPP_FW
 ```
 
-### Design Principles Shared by All Three Tools
+### Principes de conception communs aux trois outils
 
-- **Single-window Tkinter GUI** — no external UI framework required; runs anywhere Python 3 is installed.
-- **Non-blocking I/O** — receive work runs in a daemon thread (SPP tools) or in a dedicated asyncio event loop thread (BLE tool); the Tkinter main thread is never blocked.
-- **Colour-coded log** — cyan TX, green RX, dim grey for pendant internal log lines starting with `[`, yellow info, red errors.
-- **Timestamped entries** — every log line is prefixed with `HH:MM:SS`.
-- **CLI pre-seeding** — all tools accept optional positional arguments to pre-fill connection fields so they can be launched straight into a known configuration.
-- **Graceful dependency check** — missing Python packages are caught at import time and displayed as a native dialog before exit; no cryptic tracebacks for the user.
+- **Interface Tkinter à fenêtre unique** — aucun framework d'interface externe requis ; fonctionne partout où Python 3 est installé.
+- **E/S non bloquantes** — la réception s'exécute dans un thread daemon (outils SPP) ou dans un thread dédié à une boucle asyncio (outil BLE) ; le thread principal Tkinter n'est jamais bloqué.
+- **Journal codé par couleurs** — cyan pour TX, vert pour RX, gris atténué pour les lignes internes du journal du boîtier de commande commençant par `[`, jaune pour les informations, rouge pour les erreurs.
+- **Entrées horodatées** — chaque ligne du journal est précédée de `HH:MM:SS`.
+- **Pré-remplissage en CLI** — tous les outils acceptent des arguments positionnels facultatifs pour pré-remplir les champs de connexion afin de pouvoir être lancés directement dans une configuration connue.
+- **Vérification élégante des dépendances** — les paquets Python manquants sont détectés au moment de l'import et affichés dans une boîte de dialogue native avant la sortie ; pas de tracebacks cryptiques pour l'utilisateur.
 
 ---
 
-## Module Components
+## Composants du module
 
-### 1. `FluidNcBle` — BLE GATT Client for FluidNC (`fluidnc_ble.py`)
+### 1. `FluidNcBle` — client GATT BLE pour FluidNC (`fluidnc_ble.py`)
 
 #### Purpose
-Connects to the pendant's BLE transport (`ESP3DBTBleClient`) and exercises the full FluidNC startup flow over BLE. Useful for verifying GATT notification delivery, write-without-response chunking, and service discovery from a PC.
+Se connecte au transport BLE du boîtier de commande (`ESP3DBTBleClient`) et teste l'ensemble du flux de démarrage de FluidNC via BLE. Utile pour vérifier la remise des notifications GATT, le découpage en écriture sans réponse et la découverte de services depuis un PC.
 
-#### BLE Service & Characteristic Map
+#### Carte des services et caractéristiques BLE
 
 ```mermaid
 graph LR
@@ -110,12 +110,12 @@ sequenceDiagram
     BLE->>Radio: write_gatt_char(TX_CHAR_UUID, bloc 20-40 octets)
 ```
 
-- The BLE asyncio loop runs permanently in a daemon thread (`_ble_thread`), started once at construction.
-- All BLE coroutines are submitted from the UI thread via `_schedule()` → `asyncio.run_coroutine_threadsafe`.
-- All UI updates from the BLE thread use `root.after(0, …)` to marshal back to the Tkinter thread safely.
+- La boucle asyncio BLE s'exécute en permanence dans un thread daemon (`_ble_thread`), démarré une seule fois à la construction.
+- Toutes les coroutines BLE sont soumises depuis le thread de l'interface via `_schedule()` → `asyncio.run_coroutine_threadsafe`.
+- Toutes les mises à jour de l'interface provenant du thread BLE utilisent `root.after(0, …)` pour revenir au thread Tkinter en toute sécurité.
 
-#### MTU-Aware Write Chunking
-BLE write-without-response is bounded by the negotiated ATT MTU. `FluidNcBle` uses a conservative **20-byte default** (the minimum guaranteed payload by the BLE spec) and splits every write:
+#### Découpage des écritures tenant compte du MTU
+L'écriture BLE sans réponse est limitée par le MTU ATT négocié. `FluidNcBle` utilise une **valeur par défaut conservatrice de 20 octets** (la charge utile minimale garantie par la spécification BLE) et découpe chaque écriture :
 
 ```python
 mtu = 20  # safe BLE default
@@ -137,30 +137,30 @@ flowchart TD
     F --> G["Remplir la Combobox\nPrésélectionner le premier appareil étoilé"]
 ```
 
-#### Key Methods
+#### Méthodes principales
 
-| Method | Description |
+| Méthode | Description |
 |---|---|
-| `_start_scan` / `_do_scan` | Passive+active BLE scan, name resolution, service filtering |
-| `_query_device_name` | Briefly connects and reads GATT Device Name (0x2A00) for unnamed devices |
-| `_toggle_connect` / `_do_connect` | Connect with `disconnected_callback`; starts notify on RX char |
-| `_do_disconnect` | Graceful disconnect; clears `_client` reference |
-| `_on_notify` | BLE notification handler; accumulates bytes in `_rx_buf`, flushes on `\n` |
-| `_do_write` | Async write with 20-byte MTU chunking |
-| `_send_raw` | Sends pre-built `bytes` (used for real-time single-byte commands) |
-| `_send_text_direct` | Sends a named UTF-8 text command appended with `\n` |
-| `_send_text` | Reads the command entry field and sends as text + `\n` |
-| `_send_full_sequence` | Replays `INIT_COMMANDS` in a daemon thread with 300 ms gaps |
-| `_send_hex` | Parses space-separated hex tokens and calls `_send_raw` |
+| `_start_scan` / `_do_scan` | Scan BLE passif+actif, résolution des noms, filtrage des services |
+| `_query_device_name` | Se connecte brièvement et lit le GATT Device Name (0x2A00) pour les appareils sans nom |
+| `_toggle_connect` / `_do_connect` | Connexion avec `disconnected_callback` ; démarre la notification sur le caractère RX |
+| `_do_disconnect` | Déconnexion propre ; efface la référence `_client` |
+| `_on_notify` | Gestionnaire de notification BLE ; accumule les octets dans `_rx_buf`, vide le tampon sur `\n` |
+| `_do_write` | Écriture asynchrone avec découpage en 20 octets selon le MTU |
+| `_send_raw` | Envoie des `bytes` préconstruits (utilisé pour les commandes mono-octet en temps réel) |
+| `_send_text_direct` | Envoie une commande texte UTF-8 nommée à laquelle est ajouté `\n` |
+| `_send_text` | Lit le champ de saisie de la commande et l'envoie en texte + `\n` |
+| `_send_full_sequence` | Rejoue `INIT_COMMANDS` dans un thread daemon avec des intervalles de 300 ms |
+| `_send_hex` | Analyse des jetons hexadécimaux séparés par des espaces et appelle `_send_raw` |
 
 ---
 
-### 2. `FluidNcBt` — BT Classic SPP Client for FluidNC (`fluidnc_bt.py`)
+### 2. `FluidNcBt` — Client SPP BT Classic pour FluidNC (`fluidnc_bt.py`)
 
 #### Purpose
-Connects to the pendant's BT Serial transport (`ESP3DBTSerialClient`) via the OS COM port created when a Classic Bluetooth SPP device is paired. Reproduces the pendant startup sequence to validate the full FluidNC handshake over SPP.
+Se connecte au transport série BT du boîtier de commande (`ESP3DBTSerialClient`) via le port COM créé par le système d'exploitation lorsqu'un appareil SPP Bluetooth Classic est appairé. Reproduit la séquence de démarrage du boîtier de commande afin de valider l'établissement complet de la connexion FluidNC sur SPP.
 
-#### Threading Model
+#### Modèle de gestion des threads
 
 ```mermaid
 sequenceDiagram
@@ -367,13 +367,13 @@ graph LR
     PYSERIAL --> TKINTER
 ```
 
-| Tool | Install command | Minimum Python |
+| Outil | Commande d'installation | Python minimum |
 |---|---|---|
 | `fluidnc_ble.py` | `pip install bleak` | 3.8 |
 | `fluidnc_bt.py` | `pip install pyserial` | 3.6 |
 | `grblhal_bt.py` | `pip install pyserial` | 3.6 |
 
-`tkinter` is part of the Python standard library. On Debian/Ubuntu Linux it may need a separate package: `sudo apt install python3-tk`.
+`tkinter` fait partie de la bibliothèque standard de Python. Sous Linux Debian/Ubuntu, un paquet distinct peut être nécessaire : `sudo apt install python3-tk`.
 
 ---
 

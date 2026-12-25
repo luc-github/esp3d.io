@@ -63,11 +63,11 @@ graph TD
     BSP_CB --> ACT
 ```
 
-The drivers sit between the raw bus layer and LVGL. The BSP owns the bus (I²C or SPI) and the LVGL input-device registration; the driver owns the chip-level protocol, GPIO interrupt wiring, and coordinate transforms.
+Les pilotes se situent entre la couche brute du bus et LVGL. Le BSP gère le bus (I²C ou SPI) et l'enregistrement du périphérique d'entrée LVGL ; le pilote gère le protocole au niveau de la puce, le câblage des interruptions GPIO et les transformations de coordonnées.
 
 ---
 
-## Source Layout
+## Disposition des sources
 
 ```
 hardware/common/drivers/
@@ -101,7 +101,7 @@ boards/<board>/components/bsp/
 
 ## Unified API
 
-All drivers implement the same conceptual API. Types are driver-prefixed but structurally identical (AXS5106L: the config carries an `i2c_master_bus_handle_t` created by the BSP instead of a port number, see below).
+Tous les pilotes implémentent la même API conceptuelle. Les types sont préfixés par le nom du pilote mais structurellement identiques (AXS5106L : la configuration contient un `i2c_master_bus_handle_t` créé par le BSP au lieu d'un numéro de port, voir ci-dessous).
 
 ### Configuration
 
@@ -241,15 +241,15 @@ sequenceDiagram
     end
 ```
 
-**Interrupt strategy:** ISR sets `_touch_active = true` (IRAM-safe, volatile). `read()` skips the I²C transaction when the flag is clear and an INT pin is wired. The flag is cleared at the start of each read cycle.
+**Stratégie d'interruption :** l'ISR met `_touch_active = true` (sûr en IRAM, volatile). `read()` saute la transaction I²C lorsque le drapeau est à zéro et qu'une broche INT est câblée. Le drapeau est remis à zéro au début de chaque cycle de lecture.
 
-**Address probing:** up to three candidate addresses are tried in order. The driver writes FT5x06 vendor threshold registers during probing; the first address that acknowledges all writes is adopted.
+**Sondage des adresses :** jusqu'à trois adresses candidates sont essayées dans l'ordre. Le pilote écrit les registres de seuil constructeur FT5x06 pendant le sondage ; la première adresse qui acquitte toutes les écritures est retenue.
 
-**Auto-detection of limits:** if `x_max` or `y_max` is `0` in the config, the driver switches the chip into `TEST_STATE` (register `0x00 = 0x40`), reads the hardware limits from registers `0x0C–0x0F`, then returns to `OP_STATE`.
+**Détection automatique des limites :** si `x_max` ou `y_max` vaut `0` dans la configuration, le pilote bascule la puce en `TEST_STATE` (registre `0x00 = 0x40`), lit les limites matérielles dans les registres `0x0C–0x0F`, puis revient à `OP_STATE`.
 
 ---
 
-### FT6336U (Capacitive, I²C, 8-bit register addresses)
+### FT6336U (capacitif, I²C, adresses de registres sur 8 bits)
 
 ```mermaid
 sequenceDiagram
@@ -357,48 +357,48 @@ sequenceDiagram
     end
 ```
 
-**SPI ownership:** the XPT2046 shares the display SPI bus on all known boards. The driver cannot own the bus because the SPI host must be time-multiplexed. Instead, the board defines a `touch_xpt2046_spi_read_reg12` inline function in `touch_xpt2046_def.h` and passes it as `read_reg12_fn` in the config.
+**Propriété du SPI :** le XPT2046 partage le bus SPI de l'afficheur sur toutes les cartes connues. Le pilote ne peut pas posséder le bus car l'hôte SPI doit être multiplexé dans le temps. À la place, la carte définit une fonction inline `touch_xpt2046_spi_read_reg12` dans `touch_xpt2046_def.h` et la passe comme `read_reg12_fn` dans la configuration.
 
-**Two SPI strategies across boards:**
-- `esp32_2432s028r`: the XPT2046 is on its own bit-banged (software) SPI bus — the callback delegates to `bus_sw_spi_read_reg16`.
-- `esp32_3248s035r`: the XPT2046 shares a hardware SPI bus with the display — the callback issues a raw `spi_device_transmit`.
+**Deux stratégies SPI selon les cartes :**
+- `esp32_2432s028r` : le XPT2046 est sur son propre bus SPI bit-bangé (logiciel) — le callback délègue à `bus_sw_spi_read_reg16`.
+- `esp32_3248s035r` : le XPT2046 partage un bus SPI matériel avec l'afficheur — le callback émet un `spi_device_transmit` brut.
 
-**Raw ADC coordinates:** unlike the I²C drivers, XPT2046 returns raw 12-bit ADC values (0–4095). The BSP's `touch_read_cb` applies a linear calibration mapping (`TOUCH_CALIBRATION_X_MIN/MAX`) to convert these to display pixel coordinates.
+**Coordonnées ADC brutes :** contrairement aux pilotes I²C, le XPT2046 renvoie des valeurs ADC brutes sur 12 bits (0–4095). Le `touch_read_cb` du BSP applique un mappage de calibration linéaire (`TOUCH_CALIBRATION_X_MIN/MAX`) pour les convertir en coordonnées de pixels de l'afficheur.
 
 ---
 
-### AXS5106L (Capacitive, I²C, new I²C master API) — a14
+### AXS5106L (Capacitif, I²C, nouvelle API maître I²C) — a14
 
-Used by the [ESP32-S3-Touch-LCD-1.47](esp32_s3_touch_lcd_1_47.md). Register usage comes from the Waveshare 1.47" demo (`esp_lcd_touch_axs5106`): no init sequence and no firmware upload, only a reset pulse, then block reads.
+Utilisé par le [ESP32-S3-Touch-LCD-1.47](esp32_s3_touch_lcd_1_47.md). L'utilisation des registres provient de la démo Waveshare 1.47" (`esp_lcd_touch_axs5106`) : aucune séquence d'initialisation et aucun téléversement de firmware, seulement une impulsion de reset, puis des lectures par blocs.
 
-**Different from the other I²C drivers:**
+**Différent des autres pilotes I²C :**
 
-- It uses the **new** `driver/i2c_master.h` API (component requires `esp_driver_i2c`), not the legacy API through `bus_i2c`. The BSP creates the bus with `i2c_new_master_bus()` and passes the handle in `touch_axs5106_config_t.i2c_bus`; the driver only adds its device (`i2c_master_bus_add_device()`, 7-bit address, `i2c_clk_speed`). Legacy and new APIs cannot be linked in the same firmware (IDF aborts at boot), see [i2c_new_api_migration.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/i2c_new_api_migration.md).
-- **No repeated start**: a register read is a write of the register address, a STOP, then a separate read (`i2c_master_transmit()` + `i2c_master_receive()`). `i2c_master_transmit_receive()` did not work on hardware, as in the Waveshare reference.
-- **No interrupt**: the INT pin is not used; every `touch_axs5106_read()` reads the controller (I²C timeout 50 ms to keep LVGL polling short).
+- Il utilise la **nouvelle** API `driver/i2c_master.h` (le composant nécessite `esp_driver_i2c`), et non l'ancienne API via `bus_i2c`. Le BSP crée le bus avec `i2c_new_master_bus()` et transmet le handle dans `touch_axs5106_config_t.i2c_bus` ; le pilote ajoute seulement son périphérique (`i2c_master_bus_add_device()`, adresse sur 7 bits, `i2c_clk_speed`). Les API ancienne et nouvelle ne peuvent pas être liées dans le même firmware (IDF s'arrête au démarrage), voir [i2c_new_api_migration.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/i2c_new_api_migration.md).
+- **Pas de repeated start** : une lecture de registre consiste en une écriture de l'adresse du registre, un STOP, puis une lecture séparée (`i2c_master_transmit()` + `i2c_master_receive()`). `i2c_master_transmit_receive()` ne fonctionnait pas sur le matériel, comme dans la référence Waveshare.
+- **Pas d'interruption** : la broche INT n'est pas utilisée ; chaque `touch_axs5106_read()` lit le contrôleur (timeout I²C de 50 ms pour que le polling LVGL reste court).
 
 `touch_axs5106_configure()`:
 
-1. Already initialized → `ESP_OK`. `config == NULL` or no `i2c_bus` → `ESP_ERR_INVALID_ARG`.
-2. Reset **before any I²C access** (the device only answers once out of reset): RST low 10 ms, high, then 50 ms (the reference waits 10 ms; 50 ms is a margin before the probe).
-3. `i2c_master_probe()` at the configured address (default `TOUCH_AXS5106_I2C_ADDR_DEFAULT` = `0x63`), 100 ms.
-4. Add the device on the bus.
+1. Déjà initialisé → `ESP_OK`. `config == NULL` ou pas de `i2c_bus` → `ESP_ERR_INVALID_ARG`.
+2. Reset **avant tout accès I²C** (le périphérique ne répond qu'une fois sorti de reset) : RST bas 10 ms, haut, puis 50 ms (la référence attend 10 ms ; 50 ms est une marge avant la sonde).
+3. `i2c_master_probe()` à l'adresse configurée (par défaut `TOUCH_AXS5106_I2C_ADDR_DEFAULT` = `0x63`), 100 ms.
+4. Ajouter le périphérique sur le bus.
 
-`touch_axs5106_read()` reads 14 bytes from register `0x01` (length kept from the reference, 2 points; only point 1 is used):
+`touch_axs5106_read()` lit 14 octets depuis le registre `0x01` (longueur conservée de la référence, 2 points ; seul le point 1 est utilisé) :
 
-| Byte | Content |
+| Octet | Contenu |
 |---|---|
-| `buf[1]` low nibble | number of touch points (1–2 = pressed) |
-| `buf[2]` low nibble, `buf[3]` | point 1 X (12 bits) |
-| `buf[4]` low nibble, `buf[5]` | point 1 Y (12 bits) |
+| `buf[1]` demi-octet de poids faible | nombre de points de contact (1–2 = pressé) |
+| demi-octet de poids faible de `buf[2]`, `buf[3]` | point 1 X (12 bits) |
+| demi-octet de poids faible de `buf[4]`, `buf[5]` | point 1 Y (12 bits) |
 
-Then the common transform chain (swap, `x = x_max - x`, `y = y_max - y`). A read error returns `{is_pressed = false, x = -1, y = -1}`. `touch_axs5106_deinit()` removes the device from the bus (the bus belongs to the BSP).
+Puis la chaîne de transformation commune (échange, `x = x_max - x`, `y = y_max - y`). Une erreur de lecture renvoie `{is_pressed = false, x = -1, y = -1}`. `touch_axs5106_deinit()` retire le périphérique du bus (le bus appartient au BSP).
 
 ---
 
-## Coordinate Transform Pipeline
+## Chaîne de transformation des coordonnées
 
-All drivers apply the same optional transform chain internally, in this order:
+Tous les pilotes appliquent en interne la même chaîne de transformation facultative, dans cet ordre :
 
 ```mermaid
 flowchart LR

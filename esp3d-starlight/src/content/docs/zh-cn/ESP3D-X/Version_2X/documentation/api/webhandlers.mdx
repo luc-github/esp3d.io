@@ -1,0 +1,89 @@
+---
+title: "Web 处理器"
+---
+
+# Web 处理器
+
+内置 HTTP 服务器提供以下端点。所有路径都相对于设备 IP（例如 `http://192.168.1.100/`）。
+
+## 静态与系统
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/` | 提供内置 WebUI（`index.html.gz`） |
+| GET | `/favicon.ico` | 设备图标（favicon） |
+| GET | `/description.xml` | SSDP 描述 XML |
+
+## 命令与配置
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | 执行 ESP 命令（例如 `[ESP100]`） |
+| GET | `/config` | 从闪存提供原始的 `esp3dcnf.ini` |
+
+## 文件系统
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | 列出闪存文件系统 |
+| POST | `/files` | 上传文件到闪存（multipart） |
+| GET | `/sdfiles?action=list&path=<path>` | 列出 SD 卡 |
+| POST | `/sdfiles` | 上传文件到 SD 卡（multipart） |
+
+`/files` 和 `/sdfiles` 支持的操作：
+- `list` — 列出目录内容
+- `delete` — 删除文件
+- `deletedir` — 删除目录
+- `createdir` — 创建目录
+
+## 身份验证
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| POST | `/login` | 使用 `USER` + `PASSWORD` + `SUBMIT=yes` 登录 |
+
+## 摄像头
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/snap` | 捕获摄像头画面帧（JPEG） |
+
+## 固件更新
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| POST | `/updatefw` | 上传固件二进制文件以进行 OTA 更新 |
+
+## WebSocket
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/ws` | 终端/WebUI WebSocket（子协议 `webui-v3`） |
+| GET | `/wsdata` | 数据/工具 WebSocket（子协议 `esp3d-v1`） |
+
+## WebDAV
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| GET | `/webdav/?*` | 读取文件/目录 |
+| PUT | `/webdav/?*` | 写入文件 |
+| DELETE | `/webdav/?*` | 删除文件/目录 |
+| MKCOL | `/webdav/?*` | 创建目录 |
+| PROPFIND | `/webdav/?*` | 列出属性 |
+| OPTIONS | `/webdav/?*` | CORS/选项 |
+| HEAD | `/webdav/?*` | 检查是否存在 |
+
+## 错误处理
+
+- **404** — `file_not_found` 处理器返回通用错误页面
+- **401** — `not_authenticated` 处理器触发登录流程
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 阶段文档</h4>
+  <p>处理器的可用性取决于构建配置（CMake 特性）。某些处理器只有在对应服务被编译进来时才会存在。</p>
+</aside>
+
+
+:::tip[技术内幕]
+关于实现细节——架构、数据流、源码引用——请参阅 CodeWiki 深入解析：[HTTP 服务模块](/esp3d-x/version_2x/documentation/codewiki/http_service/)。
+:::

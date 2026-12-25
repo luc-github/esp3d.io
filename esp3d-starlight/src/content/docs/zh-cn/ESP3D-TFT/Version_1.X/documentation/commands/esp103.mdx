@@ -1,0 +1,53 @@
+---
+title: "[ESP103]"
+description: "设置 / 显示站点 IP 地址"
+---
+
+设置 / 显示站点 IP 地址
+
+## 输入
+`[ESP103]IP=<IP> MSK=<IP> GW=<IP> DNS=<IP> json=<no> pwd=<admin/user password>`
+
+* json=no
+输出格式   
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+* IP
+  * 如果 IP 为空，则显示已定义的 IP
+  * 如果 IP 不为空，则设置该 IP
+
+* MSK
+    * 如果 MSK 为空，则显示已定义的网络掩码
+    * 如果 MSK 不为空，则设置网络掩码
+
+* GW
+    * 如果 GW 为空，则显示已定义的网关
+    * 如果 GW 不为空，则设置网关
+
+* DNS
+    * 如果 DNS 为空，则显示已定义的 DNS
+    * 如果 DNS 不为空，则设置 DNS
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+ "cmd": "103",
+ "status": "ok",
+ "data": {
+  "ip": "192.168.0.1",
+  "gw": "192.168.0.1",
+  "msk": "255.255.255.0",
+  "dns": "192.168.0.1"
+ }
+}
+```
+
+* `cmd` 所请求命令的编号，应为 `103`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 IP、GW、MSK 和 DNS

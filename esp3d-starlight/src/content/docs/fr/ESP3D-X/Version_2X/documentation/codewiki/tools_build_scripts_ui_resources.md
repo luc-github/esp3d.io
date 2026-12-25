@@ -12,8 +12,8 @@ Le module **UI Resources Build Scripts** est la chaîne d'outils complète qui c
 
 1. [Vue d'ensemble](#1-vue-densemble)
 2. [Architecture](#2-architecture)
-3. [Référence des composants](#3-component-reference)
-   - 3.1 [resources_config.py — Registre des ressources](#31-resources_configpy--asset-registry)
+3. [Référence des composants](#3-référence-des-composants)
+   - 3.1 [resources_config.py — Registre des ressources](#31-resources_configpy--registre-des-ressources)
    - 3.2 [generate_resources.py — Générateur de partition à la compilation](#32-generate_resourcespy--générateur-de-partition-à-la-compilation)
    - 3.3 [generate_user_resources.py — Constructeur de mise à jour complète par carte SD](#33-generate_user_resourcespy--constructeur-de-mise-à-jour-complète-par-carte-sd)
    - 3.4 [generate_single_resource.py — Correcteur de slot individuel](#34-generate_single_resourcepy--correcteur-de-slot-individuel)
@@ -21,11 +21,11 @@ Le module **UI Resources Build Scripts** est la chaîne d'outils complète qui c
    - 3.6 [package_user_resources_kit.py — Emballeur de kit](#36-package_user_resources_kitpy--emballeur-de-kit)
 4. [Format binaire de la partition](#4-format-binaire-de-la-partition)
 5. [Système de groupes de ressources](#5-système-de-groupes-de-ressources)
-6. [Système d'ID de ressources](#6-resource-id-system)
+6. [Système d'ID de ressources](#6-système-did-de-ressources)
 7. [Système de substitution par carte](#7-système-de-surcharge-de-carte)
 8. [Flux de données : pipeline de compilation](#8-flux-de-données--pipeline-de-build)
 9. [Flux de données : mécanismes de mise à jour SD](#9-flux-de-données--mécanismes-de-mise-à-jour-sd)
-10. [Algorithme d'agencement de la partition](#10-partition-layout-algorithm)
+10. [Algorithme d'agencement de la partition](#10-algorithme-de-disposition-de-la-partition)
 11. [En-têtes C générés](#11-en-têtes-c-générés)
 12. [Référence d'utilisation](#12-référence-dutilisation)
 13. [Dépendances et relations](#13-dépendances-et-relations)
@@ -96,15 +96,15 @@ graph TD
 
 ---
 
-## 3. Component Reference
+## 3. Référence des composants
 
-### 3.1 `resources_config.py` — Asset Registry
+### 3.1 `resources_config.py` — Registre des ressources
 
 **File:** `tools/build_scripts/resources_config.py`
 
-**Purpose:** Single source of truth for every image and font asset in the `ui_resources` partition. Defines which assets exist, where their sources live, what LVGL format they use, and which firmware/transport group controls their inclusion.
+**Objectif :** Source unique et faisant foi pour chaque image et chaque police de la partition `ui_resources`. Définit quelles ressources existent, où se trouvent leurs sources, quel format LVGL elles utilisent et quel groupe firmware/transport contrôle leur inclusion.
 
-#### Data Structures
+#### Structures de données
 
 **`ImageConfig`**
 
@@ -308,28 +308,28 @@ flowchart LR
     DEF --> PICK2["Utiliser la valeur par défaut du dépôt"]
 ```
 
-#### Override Types
+#### Types de surcharge
 
-| Asset Type | Override Format | Lookup Key |
+| Type de ressource | Format de surcharge | Clé de recherche |
 |------------|----------------|------------|
-| Image | `.png` | `source_file` from `ImageConfig` |
-| Font | `.fnt` (pre-serialized blob) | `<stem>.fnt` — tried first |
-| Font | `.c` (lv_font_conv) | `source_file` from `FontConfig` |
-| Theme | `esp3dtheme.ini` | Fixed filename; partial overlay merged onto defaults |
-| Language | `*.lng` | Matched by target slot number |
-| Sounds | `esp3dsound.ini` | Fixed filename; partial overlay merged onto `resources/sounds/sounds_default.ini` |
+| Image | `.png` | `source_file` de `ImageConfig` |
+| Police | `.fnt` (bloc pré-sérialisé) | `<stem>.fnt` — essayée en premier |
+| Police | `.c` (lv_font_conv) | `source_file` de `FontConfig` |
+| Thème | `esp3dtheme.ini` | Nom de fichier fixe ; superposition partielle fusionnée avec les valeurs par défaut |
+| Langue | `*.lng` | Associée par numéro de slot cible |
+| Sons | `esp3dsound.ini` | Nom de fichier fixe ; superposition partielle fusionnée avec `resources/sounds/sounds_default.ini` |
 
-#### Key Differences from `generate_resources.py`
+#### Principales différences avec `generate_resources.py`
 
 | Aspect | `generate_resources.py` | `generate_user_resources.py` |
 |--------|------------------------|------------------------------|
-| Source resolution | `resources/` tree only | `--overrides/` first, then `resources/` |
-| Partition size | From `--partition-csv` (required) | From `--partition-csv` (required) |
-| Build name | `--build-name` (required with `--partition-csv`) | `--build-name` (required): the variant flashed on the device |
-| Output name | `ui_resources_{mem}MB_{transport}_{fw}.bin` | Always `ui_resources.bin` |
-| C headers | Written + copied to `main/display/` | Not written |
-| JSON manifest | Written | Not written |
-| Board overrides | `--board-resources` flag | N/A (user's `--overrides` serves this role) |
+| Résolution des sources | Arborescence `resources/` uniquement | `--overrides/` d'abord, puis `resources/` |
+| Taille de partition | À partir de `--partition-csv` (requis) | À partir de `--partition-csv` (requis) |
+| Nom de build | `--build-name` (requis avec `--partition-csv`) | `--build-name` (requis) : la variante flashée sur l'appareil |
+| Nom de sortie | `ui_resources_{mem}MB_{transport}_{fw}.bin` | Toujours `ui_resources.bin` |
+| En-têtes C | Écrits + copiés dans `main/display/` | Non écrits |
+| Manifeste JSON | Écrit | Non écrit |
+| Surcharges de carte | Indicateur `--board-resources` | N/A (le `--overrides` de l'utilisateur remplit ce rôle) |
 
 #### `symbol_name(name)` Helper
 
@@ -568,7 +568,7 @@ flowchart TD
 
 #### TTF Discovery
 
-The packager inspects each default font `.c` file's `Opts:` comment (via `font_opts.py`) to discover which source TTF/WOFF files were used, then copies those files from `resources/fonts/ttf/` or LVGL's built-in font directory into `defaults/`. This allows kit users to regenerate any font at a different size or merge in an icon font without resupplying files the kit already contains.
+Le packager inspecte le commentaire `Opts:` de chaque fichier `.c` de police par défaut (via `font_opts.py`) pour déterminer quels fichiers source TTF/WOFF ont été utilisés, puis copie ces fichiers depuis `resources/fonts/ttf/` ou depuis le répertoire de polices intégré de LVGL vers `defaults/`. Cela permet aux utilisateurs du kit de régénérer n'importe quelle police dans une autre taille ou d'y fusionner une police d'icônes sans avoir à fournir à nouveau des fichiers que le kit contient déjà.
 
 #### CLI Usage
 
@@ -678,26 +678,26 @@ graph TD
     MERGE --> RESULT["Ensemble final de groupes\n→ IMAGES + FONTS filtrés"]
 ```
 
-### Group Definitions
+### Définitions des groupes
 
-| Group | When Included | Notes |
+| Groupe | Quand il est inclus | Notes |
 |-------|--------------|-------|
-| `shared` | Always | Generic UI elements (buttons, icons, navigation) |
-| `cnc` | Any CNC firmware | CNC-specific status icons, jog, alarm, probe |
-| `fluidnc` | `fw == "fluidnc"` | FluidNC logo; FluidNC-specific icons |
-| `grblhal` | `fw == "grblhal"` | grblHAL logo; read-only status icon |
-| `grbl` | `fw == "grbl"` | GRBL legacy logo |
-| `wifi` | Transport is `wifi` | WiFi status, scan, and telnet connect icons |
-| `bt` | Transport is any BT type | Bluetooth classic and BLE icons |
-| `sound` | Always | Built unconditionally; firmware gates via `#ifdef BUZZER_SERVICE` |
-| `light` | Always | Built unconditionally; firmware gates via `#ifdef TFT_BRIGHTNESS_CONTROL` |
-| `emulation` | Always | Built unconditionally; firmware gates via `#ifdef EMULATE_INPUT_HARDWARE` |
+| `shared` | Toujours | Éléments d'interface génériques (boutons, icônes, navigation) |
+| `cnc` | Tout firmware CNC | Icônes d'état spécifiques CNC, jog, alarme, sonde |
+| `fluidnc` | `fw == "fluidnc"` | Logo FluidNC ; icônes spécifiques à FluidNC |
+| `grblhal` | `fw == "grblhal"` | Logo grblHAL ; icône d'état en lecture seule |
+| `grbl` | `fw == "grbl"` | Ancien logo GRBL |
+| `wifi` | Le transport est `wifi` | Icônes d'état WiFi, de scan et de connexion telnet |
+| `bt` | Le transport est de type BT quelconque | Icônes Bluetooth classique et BLE |
+| `sound` | Toujours | Compilé inconditionnellement ; le firmware le conditionne via `#ifdef BUZZER_SERVICE` |
+| `light` | Toujours | Compilé inconditionnellement ; le firmware le conditionne via `#ifdef TFT_BRIGHTNESS_CONTROL` |
+| `emulation` | Toujours | Compilé inconditionnellement ; le firmware le conditionne via `#ifdef EMULATE_INPUT_HARDWARE` |
 
 ---
 
-## 6. Resource ID System
+## 6. Système d'ID de ressources
 
-Every image and font is identified at runtime by a stable 16-bit ID derived from its name using the djb2 hash. The firmware resolves resources by ID — partition positions and sizes are read from the directory at boot, not compiled in.
+Chaque image et chaque police est identifiée à l'exécution par un ID 16 bits stable dérivé de son nom à l'aide du hash djb2. Le firmware résout les ressources par ID — les positions et les tailles des partitions sont lues depuis l'annuaire au démarrage, et non compilées.
 
 ```python
 def djb2_id(name: str) -> int:
@@ -751,16 +751,16 @@ flowchart LR
     PICKT["apply_overrides():\nfusionne l'ini partiel sur les valeurs par défaut de base"]
 ```
 
-### Override Path Scoping
+### Portée des chemins de substitution
 
-The `rel_path` passed to `resolve_board_source()` carries the resolution and subdir components:
+Le `rel_path` passé à `resolve_board_source()` contient les composantes de résolution et de sous-répertoire :
 
 ```
 <resolution>/<resource_subdir>/<source_file>
 p. ex.  res_320_240/logo_fluidnc/logo.png
 ```
 
-So `boards/pibot_pendant_v1_0/resources/res_320_240/logo_fluidnc/logo.png` overrides the FluidNC logo only at the 320×240 resolution and only for the FluidNC subdir. No other variant or resolution is affected.
+Ainsi `boards/pibot_pendant_v1_0/resources/res_320_240/logo_fluidnc/logo.png` remplace le logo FluidNC uniquement à la résolution 320×240 et uniquement pour le sous-répertoire FluidNC. Aucune autre variante ni aucune autre résolution n'est affectée.
 
 ### CLI Flag
 
@@ -857,23 +857,23 @@ flowchart TD
     end
 ```
 
-### Update Path Comparison
+### Comparaison des chemins de mise à jour
 
-| Path | Scope | Requires Repo | Binary Format | Validation |
+| Chemin | Portée | Nécessite le dépôt | Format binaire | Validation |
 |------|-------|---------------|---------------|------------|
-| `generate_user_resources.py` | Entire partition | Yes | Full partition binary | Partition size check; firmware checks the build trailer |
-| `build_ui_resources_from_manifest.py` | Entire partition | No (kit only) | Full partition binary | Dimension + bpp + size checks; firmware checks the build trailer |
-| `generate_single_resource.py` | Single slot | Manifest only | `ESPI`/`ESPF` patch file | ID + slot_size check |
-| `esp3dtheme.ini` on SD | Palette slots only | No | INI text file | Token key validation |
-| `esp3dsound.ini` on SD | Sounds slot only | No | INI text file | Event name and limit checks |
+| `generate_user_resources.py` | Partition entière | Oui | Binaire de partition complète | Vérification de la taille de la partition ; le firmware vérifie le trailer de build |
+| `build_ui_resources_from_manifest.py` | Partition entière | Non (kit uniquement) | Binaire de partition complète | Vérifications des dimensions + bpp + taille ; le firmware vérifie le trailer de build |
+| `generate_single_resource.py` | Emplacement unique | Manifeste uniquement | Fichier patch `ESPI`/`ESPF` | Vérification ID + slot_size |
+| `esp3dtheme.ini` sur SD | Emplacements de palette uniquement | Non | Fichier texte INI | Validation des clés de jeton |
+| `esp3dsound.ini` sur SD | Emplacement de sons uniquement | Non | Fichier texte INI | Vérifications du nom d'événement et de la limite |
 
-The sounds update (`/esp3dsound.ini`) is described in [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) and [buzzer.md](buzzer.md).
+La mise à jour des sons (`/esp3dsound.ini`) est décrite dans [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) et [buzzer.md](buzzer.md).
 
 ---
 
-## 10. Partition Layout Algorithm
+## 10. Algorithme de disposition de la partition
 
-The layout algorithm is **identical** across `generate_resources.py`, `generate_user_resources.py`, and `build_ui_resources_from_manifest.py`. This guarantees that a no-overrides user build produces a byte-for-byte identical partition to the firmware build's output.
+L'algorithme de disposition est **identique** dans `generate_resources.py`, `generate_user_resources.py` et `build_ui_resources_from_manifest.py`. Cela garantit qu'une build utilisateur sans surcharges produit une partition identique octet par octet à celle produite par la build du firmware.
 
 ```mermaid
 flowchart TD

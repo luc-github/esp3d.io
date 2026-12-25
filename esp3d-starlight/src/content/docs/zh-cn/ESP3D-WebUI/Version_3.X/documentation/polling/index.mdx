@@ -1,0 +1,273 @@
+---
+title: "轮询命令"
+description: "轮询命令列表"
+weight: 2
+---
+
+WebUI 支持自动报告，但如果需要按需获取某些信息，可以使用轮询命令。
+
+轮询命令是一条 GCode 命令，它会被发送给打印机，其响应会被解析并每隔 xxxxms 显示在 WebUI 中。
+
+刷新时间通常设为 3000ms 就足够了，由于网络延迟，过短的轮询命令刷新时间可能无法被正确处理。
+
+多个使用相同刷新时间的轮询命令可以一次性添加，用 `;` 分隔。
+
+注意：刷新时间为 0 表示轮询仅在 WebUI 启动时执行一次。
+
+以下是各固件类型可用的轮询命令列表：
+
+## Marlin
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>获取温度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>获取当前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>获取 SD 打印状态</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>获取当前文件名</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>获取进给速度</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>获取流量率</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>获取风扇转速</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>获取打印机能力</td>
+    </tr>
+    <tr>
+      <td>M31</td>
+      <td>获取打印时间</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>获取当前流式传输状态</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Repetier
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>获取温度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>获取当前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>获取 SD 打印状态</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>获取当前文件名</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>获取进给速度</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>获取流量率</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>获取风扇转速</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>获取打印机能力</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>获取当前流式传输状态</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Smoothieware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>获取温度</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>获取当前位置</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>获取 SD 打印状态</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>获取进给速度</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>获取流量率</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>获取打印机能力</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>获取当前流式传输状态</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Grbl
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>获取当前状态</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>查看 GCode 解析器状态</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>查看 GCode 参数</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>获取当前流式传输状态</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## grblHAL
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>获取当前状态</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>查看 GCode 解析器状态</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>查看 GCode 参数</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## ESP3D-TFT
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>获取当前流式传输状态</td>
+    </tr>
+  </tbody>
+</table>
+</div>

@@ -42,23 +42,23 @@ graph TD
     BID --> DSP_RGB
 ```
 
-See [bsp_board_initialization.md](bsp_board_initialization.md) for the full board initialisation sequence that calls into this module.
+請參閱 [bsp_board_initialization.md](bsp_board_initialization.md)，以了解呼叫此模組的完整開發板初始化序列。
 
 ---
 
 ## 支援的開發板與顯示介面
 
-Each board in scope uses a different physical bus to drive its panel controller. The bus type determines which flush-ready signalling mechanism is used.
+適用範圍內的每個開發板都使用不同的實體匯流排來驅動其面板控制器。匯流排類型會決定使用哪一種 flush-ready 訊號機制。
 
-| Board | Panel Controller | Bus Type | Flush-Ready Signal |
+| 開發板 | 面板控制器 | 匯流排類型 | Flush-Ready 訊號 |
 |---|---|---|---|
-| `esp32s3_8048s070c` | EK9716 | RGB Parallel | `disp_on_vsync_event` (VSYNC ISR semaphore) |
+| `esp32s3_8048s070c` | EK9716 | RGB 並行 | `disp_on_vsync_event`（VSYNC ISR 號誌） |
 | `esp32s3_bzm_tft35_gt911` | ST7796 | SPI | `notify_lvgl_flush_ready` (`on_color_trans_done`) |
-| `esp32s3_hmi43v3` | RM68120 | Intel 8080 (I80) | `i80_flush_ready_cb` (driver callback) |
-| `esp32s3_zx3d50ce02s_usrc_4832` | ST7796 i80 | Intel 8080 (I80) | `i80_flush_ready_cb` (driver callback) |
+| `esp32s3_hmi43v3` | RM68120 | Intel 8080（I80） | `i80_flush_ready_cb`（驅動程式回呼） |
+| `esp32s3_zx3d50ce02s_usrc_4832` | ST7796 i80 | Intel 8080（I80） | `i80_flush_ready_cb`（驅動程式回呼） |
 | `pibot_pendant_v1_0` | ILI9341 | SPI | `notify_lvgl_flush_ready` (`on_color_trans_done`) |
 
-For hardware-level driver details (panel init commands, SPI clock, RGB timing) see:
+如需硬體層級的驅動程式詳細資訊（面板初始化命令、SPI 時鐘、RGB 時序），請參見：
 - [bsp_display_drivers_spi.md](bsp_display_drivers_spi.md)
 - [bsp_display_drivers_i80.md](bsp_display_drivers_i80.md)
 - [bsp_display_drivers_rgb.md](bsp_display_drivers_rgb.md)
@@ -67,7 +67,7 @@ For hardware-level driver details (panel init commands, SPI clock, RGB timing) s
 
 ## 架構：三種 Flush 管線變體
 
-All five boards share a single logical flush pipeline — they differ only in how the hardware signals "transfer complete" back to LVGL.
+所有五塊開發板共用單一邏輯 flush 管線——它們的差異僅在於硬體如何向 LVGL 回報「傳輸完成」。
 
 ```mermaid
 graph LR
@@ -324,16 +324,16 @@ flowchart TD
 ```
 
 **Key constraints**:
-- The mutex is taken **non-blocking** (`timeout = 0`) to guarantee the LVGL task is never stalled waiting for snapshot state.
-- File writes use fixed 120-byte chunks to stay within ESP32 safe stack and heap allocation patterns (see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)).
-- On error, both `g_snapshot.error` and `g_snapshot.ongoing` are set to stop the capture without crashing.
-- Pixel size is determined at runtime from `sizeof(lv_color_t)` (2 bytes for RGB565, 4 bytes for ARGB8888).
+- 互斥鎖以**非阻塞**方式取得（`timeout = 0`），以確保 LVGL 任務不會因等待快照狀態而停滯。
+- 檔案寫入使用固定的 120 位元組區塊，以符合 ESP32 安全的堆疊與堆積配置模式（請參閱 [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)）。
+- 發生錯誤時，會同時設定 `g_snapshot.error` 與 `g_snapshot.ongoing`，以便在不當機的情況下停止擷取。
+- 像素大小是在執行階段由 `sizeof(lv_color_t)` 決定（RGB565 為 2 位元組，ARGB8888 為 4 位元組）。
 
 ---
 
 ## RGB FS-Access 修補流程
 
-This flow applies only to boards using the RGB parallel interface (`esp32s3_8048s070c`) when `ESP3D_PATCH_FS_ACCESS_RELEASE` is defined.
+此流程僅適用於使用 RGB 平行介面（`esp32s3_8048s070c`）且已定義 `ESP3D_PATCH_FS_ACCESS_RELEASE` 的開發板。
 
 ```mermaid
 sequenceDiagram

@@ -1,0 +1,89 @@
+---
+description : "Lua 解释器"
+title : "关于 Lua 解释器"
+weight : 11
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## 关于 Lua 解释器
+
+ESP3D 内置了一个 Lua 解释器，可用于执行 Lua 脚本。
+
+Lua 是一种轻量级、高级、多范式的编程语言，专为嵌入式用途而设计。更多信息请参阅 [Lua](https://www.lua.org/)。
+
+除了标准的 Lua 解释器命令之外，ESP3D 还提供了一些额外的函数，可用于与 ESP3D 交互。
+
+## ESP3D 函数
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead >
+    <tr>
+      <th>名称</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>设置引脚的模式</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>设置引脚的值</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>读取引脚的值</td>
+    </tr>
+    <tr>
+      <td><code>analogRead(pin)</code></td>
+      <td>读取模拟引脚的值</td>
+    </tr>
+    <tr>
+      <td><code>analogWrite(pin, value)</code></td>
+      <td>设置模拟引脚的值</td>
+    </tr>
+    <tr>
+      <td><code>print(text)</code></td>
+      <td>在 ESP3D 的输出上打印文本，请别忘了在文本末尾添加 <code>\n</code></td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>返回 ESP3D 启动以来的毫秒数</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>延迟若干毫秒</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>将脚本的执行权让给 ESP3D</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>返回 ESP3D 某个输入上可用的命令数量</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>从 ESP3D 的某个输入读取一条命令</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+<Aside type="caution">
+  Lua 解释器在 ESP8266/ESP8285 固件中不可用
+</Aside>
+
+<Aside type="note">
+  由于脚本是在 ESP3D 的独立任务中执行的，请务必使用 `delay(ms)` 或 `yield()` 函数，以避免在执行长时间脚本 / 长循环时触发 ESP32 的看门狗。
+</Aside>

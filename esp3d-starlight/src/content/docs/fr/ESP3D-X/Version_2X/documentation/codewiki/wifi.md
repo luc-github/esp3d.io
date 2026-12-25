@@ -73,21 +73,21 @@ graph TD
 
 ---
 
-## Key Files
+## Fichiers clés
 
-| File | Purpose |
+| Fichier | Rôle |
 |------|---------|
-| `main/modules/wifi/esp3d_wifi_client.h` | Class declaration: `ESP3DWifiClient`, `ESP3DIpInfos`, `ESP3DIpMode` |
-| `main/modules/wifi/esp3d_wifi_sta.cpp` | STA event handler, `connect()`, `disconnect()`, `deinit()` |
-| `main/modules/wifi/esp3d_wifi_ap.cpp` | AP event handler, `startAP()`, `stopAP()` |
+| `main/modules/wifi/esp3d_wifi_client.h` | Déclaration de classe : `ESP3DWifiClient`, `ESP3DIpInfos`, `ESP3DIpMode` |
+| `main/modules/wifi/esp3d_wifi_sta.cpp` | Gestionnaire d'événements STA, `connect()`, `disconnect()`, `deinit()` |
+| `main/modules/wifi/esp3d_wifi_ap.cpp` | Gestionnaire d'événements AP, `startAP()`, `stopAP()` |
 
-All three files compile only when `ESP3D_WIFI_FEATURE` is enabled in the build configuration.
+Les trois fichiers ne compilent que si `ESP3D_WIFI_FEATURE` est activé dans la configuration de compilation.
 
 ---
 
-## Class Reference: `ESP3DWifiClient`
+## Référence de classe : `ESP3DWifiClient`
 
-A `final` singleton class exposed as `extern ESP3DWifiClient esp3dWifiClient`. It manages both the STA and AP netifs and the underlying ESP-IDF WiFi driver.
+Une classe singleton `final` exposée sous la forme `extern ESP3DWifiClient esp3dWifiClient`. Elle gère les deux netifs STA et AP ainsi que le pilote WiFi ESP-IDF sous-jacent.
 
 ```mermaid
 classDiagram
@@ -191,9 +191,9 @@ flowchart TD
     V --> X([return true])
 ```
 
-### Retry and Reconnect State Machine
+### Machine à états de nouvelle tentative et de reconnexion
 
-The STA event handler (`wifi_sta_event_handler`) implements a layered retry strategy coordinated through a FreeRTOS `EventGroupHandle_t`.
+Le gestionnaire d'événements STA (`wifi_sta_event_handler`) met en œuvre une stratégie de nouvelle tentative par couches, coordonnée au moyen d'un `EventGroupHandle_t` FreeRTOS.
 
 ```mermaid
 stateDiagram-v2
@@ -279,25 +279,25 @@ flowchart TD
 
 **`configMode` vs normal AP:**
 
-| Flag | Gateway in netif | Use case |
+| Drapeau | Passerelle dans le netif | Cas d'usage |
 |------|-----------------|---------|
-| `configMode = true` | Same as AP IP | Configuration portal — AP acts as default gateway |
-| `configMode = false` | `0` (none) | Standard AP — clients get IP but no routing |
+| `configMode = true` | Identique à l'IP de l'AP | Portail de configuration — l'AP agit comme passerelle par défaut |
+| `configMode = false` | `0` (aucun) | AP standard — les clients obtiennent une IP mais aucun routage |
 
-**`limited = true`:** AP starts but `NetworkServices.begin()` is suppressed. Used when only the WiFi PHY is required without starting the full HTTP/mDNS/SSDP stack.
+**`limited = true`:** l'AP démarre mais `NetworkServices.begin()` est désactivé. Utilisé lorsque seule la couche PHY WiFi est nécessaire, sans démarrer la pile HTTP/mDNS/SSDP complète.
 
-**Open vs secured AP:**
+**AP ouvert vs sécurisé :**
 
-| Password | Auth mode |
+| Mot de passe | Mode d'authentification |
 |----------|-----------|
-| Empty string | `WIFI_AUTH_OPEN` |
+| Chaîne vide | `WIFI_AUTH_OPEN` |
 | Non-empty | `WIFI_AUTH_WPA_WPA2_PSK` |
 
 ---
 
-## Driver Lifecycle: Soft vs Full Teardown
+## Cycle de vie du pilote : arrêt partiel vs arrêt complet
 
-The WiFi driver (`esp_wifi_init` / `esp_wifi_deinit`) is **not** called on every `disconnect()` or `stopAP()`. Reusing the initialized driver avoids repeated heap fragmentation and startup latency across reconnect cycles.
+Le pilote WiFi (`esp_wifi_init` / `esp_wifi_deinit`) n'est **pas** appelé à chaque `disconnect()` ou `stopAP()`. Réutiliser le pilote déjà initialisé évite une fragmentation répétée du tas et une latence de démarrage à chaque cycle de reconnexion.
 
 ```mermaid
 sequenceDiagram
@@ -419,7 +419,7 @@ sequenceDiagram
     Note over SVC: Démarre HTTP, mDNS, SSDP,\nclient/serveur socket selon la configuration
 ```
 
-## Data Flow: AP Start
+## Flux de données : démarrage de l'AP
 
 ```mermaid
 sequenceDiagram
@@ -463,32 +463,32 @@ graph LR
 ```
 
 `ESP3DXNetwork::handle()` also monitors:
-- `ESP3DWifiClient::hasLostIp()` — triggers AP fallback when configured
-- `ESP3DWifiClient::needServicesRestart()` — restarts network services after IP re-acquired during auto-reconnect
+- `ESP3DWifiClient::hasLostIp()` — déclenche le repli sur l'AP lorsqu'il est configuré
+- `ESP3DWifiClient::needServicesRestart()` — redémarre les services réseau après la reacquisition de l'IP lors de la reconnexion automatique
 
 ---
 
-## ESP Command Integration
+## Intégration des commandes ESP
 
-WiFi settings are exposed through the `[ESP...]` command system dispatched via `ESP3DCommands`.
+Les réglages WiFi sont exposés via le système de commandes `[ESP...]` acheminé par `ESP3DCommands`.
 
-| Command | Action |
+| Commande | Action |
 |---------|--------|
-| `ESP100` | Get/set STA SSID |
-| `ESP101` | Get/set STA password |
-| `ESP102` | Get/set STA IP mode (DHCP / static) |
-| `ESP103` | Get/set STA static IP |
-| `ESP104` | Get/set STA static gateway |
-| `ESP105` | Get/set STA static netmask |
-| `ESP106` | Get/set STA static DNS |
-| `ESP107` | Get/set AP SSID |
-| `ESP108` | Get/set AP password |
-| `ESP111` | Get current local IP address |
-| `ESP410` | Scan available WiFi networks (used by WiFi scan screen) |
+| `ESP100` | Obtenir/définir le SSID STA |
+| `ESP101` | Obtenir/définir le mot de passe STA |
+| `ESP102` | Obtenir/définir le mode IP STA (DHCP / statique) |
+| `ESP103` | Obtenir/définir l'IP statique STA |
+| `ESP104` | Obtenir/définir la passerelle statique STA |
+| `ESP105` | Obtenir/définir le masque réseau statique STA |
+| `ESP106` | Obtenir/définir le DNS statique STA |
+| `ESP107` | Obtenir/définir le SSID AP |
+| `ESP108` | Obtenir/définir le mot de passe AP |
+| `ESP111` | Obtenir l'adresse IP locale actuelle |
+| `ESP410` | Analyser les réseaux WiFi disponibles (utilisé par l'écran de scan WiFi) |
 
 ---
 
-## Build Constraints
+## Contraintes de compilation
 
 ```mermaid
 graph TB

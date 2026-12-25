@@ -102,9 +102,9 @@ graph TD
 
 ---
 
-## Startup Sequence
+## Séquence de démarrage
 
-`app_main()` runs a strict initialization sequence. The order is critical due to the shared reset line between display and touch.
+`app_main()` exécute une séquence d'initialisation stricte. L'ordre est critique en raison de la ligne de réinitialisation partagée entre l'écran et le tactile.
 
 ```mermaid
 sequenceDiagram
@@ -167,26 +167,26 @@ flowchart TD
     CLEAR_BACKUP --> DONE
 ```
 
-**Flash layout constants** — must match `esp444.cpp` in the main firmware exactly:
+**Constantes de mise en page de la flash** — doivent correspondre exactement à `esp444.cpp` dans le firmware principal :
 
-| Constant | Value | Description |
+| Constante | Valeur | Description |
 |---|---|---|
-| `OTADATA_OFFSET` | `0x10000` | Live OTA data region start |
-| `OTADATA_SECTOR_SIZE` | `0x1000` | 4 KB per OTA entry sector |
-| `OTADATA_ENTRY_SIZE` | `32` | Bytes per OTA entry |
-| `OTADATA_BACKUP_OFFSET` | `0xB000` | Backup region (pre-partition space, below `0xC000`) |
-| `BACKUP_MAGIC_OFFSET` | `0x40` | Byte offset of magic word within backup sector |
-| `BACKUP_MAGIC` | `0xAA55AA55` | Presence sentinel value |
+| `OTADATA_OFFSET` | `0x10000` | Début de la région de données OTA active |
+| `OTADATA_SECTOR_SIZE` | `0x1000` | 4 Ko par secteur d'entrée OTA |
+| `OTADATA_ENTRY_SIZE` | `32` | Octets par entrée OTA |
+| `OTADATA_BACKUP_OFFSET` | `0xB000` | Région de sauvegarde (espace pré-partition, sous `0xC000`) |
+| `BACKUP_MAGIC_OFFSET` | `0x40` | Décalage en octets du mot magique dans le secteur de sauvegarde |
+| `BACKUP_MAGIC` | `0xAA55AA55` | Valeur sentinelle de présence |
 
-> ⚠️ **`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` is required** in the factory sdkconfig. Erasing `0xB000` (below the first partition at `0xD000`) is aborted by default. The factory app is a privileged recovery tool that manages flash directly, making this opt-in intentional.
+> ⚠️ **`CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` est requis** dans le sdkconfig d'usine. L'effacement de `0xB000` (sous la première partition à `0xD000`) est interrompu par défaut. L'application d'usine est un outil de récupération privilégié qui gère la flash directement, ce qui rend ce choix volontaire tout à fait intentionnel.
 
 ---
 
-## Recovery Menu System
+## Système de menu de récupération
 
-The menu is a simple indexed list with selection highlight, rendered directly via the GFX layer — no LVGL, no FreeRTOS scheduler dependency beyond `vTaskDelay`. All menu state is stored in module-level globals.
+Le menu est une liste indexée simple avec surlignage de la sélection, rendue directement via la couche GFX — pas de LVGL, aucune dépendance au planificateur FreeRTOS au-delà de `vTaskDelay`. Tout l'état du menu est stocké dans des variables globales au niveau du module.
 
-### Menu Data Model
+### Modèle de données du menu
 
 ```c
 typedef struct {
@@ -357,22 +357,22 @@ sequenceDiagram
     end
 ```
 
-**SD file naming conventions:**
+**Conventions de nommage des fichiers SD :**
 
-| File | Role |
+| Fichier | Rôle |
 |---|---|
-| `/sdcard/esp3dfw.bin` | Input — firmware binary to flash |
-| `/sdcard/esp3dfw.ok` | Output — renamed from `.bin` on success |
-| `/sdcard/esp3dfw.bad` | Output — renamed from `.bin` on failure |
-| `/sdcard/ui_resources.bin` | Input — UI resources binary to flash |
-| `/sdcard/ui_resources.ok` | Output — renamed from `.bin` on success |
-| `/sdcard/ui_resources.bad` | Output — renamed from `.bin` on failure |
+| `/sdcard/esp3dfw.bin` | Entrée — binaire firmware à flasher |
+| `/sdcard/esp3dfw.ok` | Sortie — renommé depuis `.bin` en cas de succès |
+| `/sdcard/esp3dfw.bad` | Sortie — renommé depuis `.bin` en cas d'échec |
+| `/sdcard/ui_resources.bin` | Entrée — binaire de ressources d'interface à flasher |
+| `/sdcard/ui_resources.ok` | Sortie — renommé depuis `.bin` en cas de succès |
+| `/sdcard/ui_resources.bad` | Sortie — renommé depuis `.bin` en cas d'échec |
 
 ---
 
-## SD Card Resource Flash Flow
+## Flux de flashage des ressources de la carte SD
 
-`action_sd_update_res()` flashes `/sdcard/ui_resources.bin` into the `ui_resources` data partition using direct partition erase + write (not the OTA API, since this is a data partition).
+`action_sd_update_res()` flash `/sdcard/ui_resources.bin` dans la partition de données `ui_resources` en utilisant un effacement + une écriture directs de la partition (et non l'API OTA, puisqu'il s'agit d'une partition de données).
 
 ```mermaid
 sequenceDiagram
@@ -426,9 +426,9 @@ flowchart LR
 
 ---
 
-## SD Probe & Status Indicators
+## Sondage SD et indicateurs d'état
 
-Before rendering the initial menu, `probe_sd_files()` mounts the SD card, checks for both firmware and resource binaries, then unmounts. Two global flags store the result:
+`probe_sd_files()` monte la carte SD avant d'afficher le menu initial, vérifie la présence des binaires du firmware et des ressources, puis la démonte. Deux indicateurs globaux stockent le résultat :
 
 ```c
 static bool sd_has_fw  = false;   // /sdcard/esp3dfw.bin exists
@@ -470,13 +470,13 @@ flowchart TD
     TAKE --> SD_MOUNT --> FIND_N --> GFX_BEGIN --> REDRAW --> GFX_END
 ```
 
-**Raw file format**: 4-byte LE width + 4-byte LE height + `width × height × 2` bytes of RGB565 pixel data in row-major order (no compression; 480×320 = 300 KB per file).
+**Format brut de fichier** : largeur sur 4 octets LE + hauteur sur 4 octets LE + `width × height × 2` octets de données de pixels RGB565 en ordre ligne par ligne (aucune compression ; 480×320 = 300 Ko par fichier).
 
 ---
 
-## Debug Logging System
+## Système de journalisation de débogage
 
-`factory_log.h` provides a two-level logging system with independent compile-time and runtime controls.
+`factory_log.h` fournit un système de journalisation à deux niveaux avec des contrôles indépendants à la compilation et à l'exécution.
 
 ```mermaid
 flowchart LR

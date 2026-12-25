@@ -61,27 +61,27 @@ graph TD
     touch_cb --> activity
 ```
 
-`bsp_board_initialization_touch` is a child of [`bsp_board_initialization`](bsp_board_initialization.md). Its sibling sub-modules are:
+`bsp_board_initialization_touch` 是 [`bsp_board_initialization`](bsp_board_initialization.md) 的子模組。其同層子模組為：
 
-| Sibling module | Responsibility |
+| 同層模組 | 職責 |
 |---|---|
-| [`bsp_board_initialization_lvgl`](bsp_board_initialization_lvgl.md) | LVGL library init, tick timer, draw buffers |
-| [`bsp_board_initialization_display`](bsp_board_initialization_display.md) | `lvgl_flush_cb`, VSYNC/i80 flush-ready callbacks |
-| [`bsp_board_initialization_inputs`](bsp_board_initialization_inputs.md) | Buttons, encoder, switch, potentiometer (pibot only) |
+| [`bsp_board_initialization_lvgl`](bsp_board_initialization_lvgl.md) | LVGL 函式庫初始化、tick 計時器、繪圖緩衝區 |
+| [`bsp_board_initialization_display`](bsp_board_initialization_display.md) | `lvgl_flush_cb`、VSYNC/i80 緩衝區就緒回呼 |
+| [`bsp_board_initialization_inputs`](bsp_board_initialization_inputs.md) | 按鈕、編碼器、開關、電位器（僅 pibot） |
 
 ---
 
 ## 支援的開發板與觸控控制器
 
-| Board | Source file | Touch IC | I2C bus setup | Coordinate scaling |
+| 開發板 | 原始檔 | 觸控 IC | I2C 匯流排設定 | 座標縮放 |
 |---|---|---|---|---|
-| `esp32s3_8048s070c` | `boards/esp32s3_8048s070c/components/bsp/board_init.c` | **GT911** | Dedicated port | **Yes** — GT911 native resolution → display pixels |
-| `esp32s3_bzm_tft35_gt911` | `boards/esp32s3_bzm_tft35_gt911/components/bsp/board_init.c` | **GT911** | Dedicated port | No |
-| `esp32s3_hmi43v3` | `boards/esp32s3_hmi43v3/components/bsp/board_init.c` | **FT5x06** | Shared with TCA9554 IO expander | No |
-| `esp32s3_zx3d50ce02s_usrc_4832` | `boards/esp32s3_zx3d50ce02s_usrc_4832/components/bsp/board_init.c` | **FT5x06** | Dedicated port | No |
-| `pibot_pendant_v1_0` | `boards/pibot_pendant_v1_0/components/bsp/board_init.c` | **FT6336U** | Dedicated port | No |
+| `esp32s3_8048s070c` | `boards/esp32s3_8048s070c/components/bsp/board_init.c` | **GT911** | 專用連接埠 | **是** — GT911 原生解析度 → 顯示器像素 |
+| `esp32s3_bzm_tft35_gt911` | `boards/esp32s3_bzm_tft35_gt911/components/bsp/board_init.c` | **GT911** | 專用連接埠 | 否 |
+| `esp32s3_hmi43v3` | `boards/esp32s3_hmi43v3/components/bsp/board_init.c` | **FT5x06** | 與 TCA9554 IO 擴充器共用 | 否 |
+| `esp32s3_zx3d50ce02s_usrc_4832` | `boards/esp32s3_zx3d50ce02s_usrc_4832/components/bsp/board_init.c` | **FT5x06** | 專用連接埠 | 否 |
+| `pibot_pendant_v1_0` | `boards/pibot_pendant_v1_0/components/bsp/board_init.c` | **FT6336U** | 專用連接埠 | 否 |
 
-Driver details for GT911, FT5x06, and FT6336U are documented in [`bsp_touch_controllers`](bsp_touch_controllers.md).
+GT911、FT5x06 與 FT6336U 的驅動程式細節記錄於 [`bsp_touch_controllers`](bsp_touch_controllers.md)。
 
 ---
 
@@ -159,7 +159,7 @@ flowchart TD
 
 **Special case — `esp32s3_hmi43v3`:**
 
-On this board the I2C bus is shared between the TCA9554 IO expander (backlight enable, touch reset) and the FT5x06. The bus is therefore initialized in `init_io_expander()`, which runs before `init_touch_controller()` in `board_init()`. Consequently, `init_touch_controller()` on hmi43v3 **only** calls `touch_ft5x06_configure()` — no `bus_i2c_init()` call is made.
+在此開發板上，I2C 匯流排由 TCA9554 IO 擴充器（背光致能、觸控重設）與 FT5x06 共用。因此該匯流排是在 `init_io_expander()` 中初始化，而此函式在 `board_init()` 中會於 `init_touch_controller()` 之前執行。因此，hmi43v3 上的 `init_touch_controller()` **只會**呼叫 `touch_ft5x06_configure()`——不會進行 `bus_i2c_init()` 呼叫。
 
 ```mermaid
 sequenceDiagram
@@ -241,14 +241,14 @@ stateDiagram-v2
 
 **Rule summary:**
 
-| Condition | `data->state` delivered to LVGL | Activity notified |
+| 狀態 | 傳遞給 LVGL 的 `data->state` | 是否通知活動 |
 |---|---|---|
-| Transition released→pressed, system active | `LV_INDEV_STATE_PRESSED` | Yes (returns `true`) |
-| Transition released→pressed, system sleeping | `LV_INDEV_STATE_RELEASED` | Yes (returns `false`, system wakes) |
-| Sustained press, not a wake-up press | `LV_INDEV_STATE_PRESSED` | No |
-| Sustained press, was a wake-up press | `LV_INDEV_STATE_RELEASED` | No |
-| Transition pressed→released, normal | `LV_INDEV_STATE_RELEASED` | Yes |
-| Transition pressed→released, was wake-up | `LV_INDEV_STATE_RELEASED` | No (release silently ignored) |
+| released→pressed 轉換，系統為啟用狀態 | `LV_INDEV_STATE_PRESSED` | 是（回傳 `true`） |
+| released→pressed 轉換，系統為休眠狀態 | `LV_INDEV_STATE_RELEASED` | 是（回傳 `false`，系統會喚醒） |
+| 持續按壓，非喚醒按壓 | `LV_INDEV_STATE_PRESSED` | 否 |
+| 持續按壓，且為喚醒按壓 | `LV_INDEV_STATE_RELEASED` | 否 |
+| pressed→released 轉換，正常情況 | `LV_INDEV_STATE_RELEASED` | 是 |
+| pressed→released 轉換，屬於喚醒時 | `LV_INDEV_STATE_RELEASED` | 否（放開動作被靜默忽略） |
 
 ---
 

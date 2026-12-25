@@ -48,7 +48,7 @@ graph TD
     HOST -- "esp3dGcodeHandler.*" --> H_NONE
 ```
 
-CMake links **exactly one** flow implementation and **exactly one** handler per build:
+CMake 在每次建置時會連結**剛好一個**流程實作與**剛好一個**處理常式：
 
 ```
 TARGET_FW_NONE  →  target/none/modules/gcode_host/   (flow stubs)
@@ -76,7 +76,7 @@ main/target/none/
 
 ### Enums
 
-Both enums are declared here and must also exist in every real handler header so call sites compile identically regardless of the selected target.
+這兩個列舉皆在此宣告，且必須存在於每個實際的處理常式標頭檔中，如此無論選取哪個目標，呼叫點都能以相同方式編譯。
 
 #### `FW_GCodeCommand`
 

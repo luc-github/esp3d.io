@@ -66,43 +66,43 @@ graph TD
 
 ---
 
-## Component Structure
+## Structure du composant
 
 ### `ESP3DSocketInfos` (struct)
 
-Defined in `esp3d_socket_server.h`. One instance exists **per client slot** in the `_clients[]` array.
+Défini dans `esp3d_socket_server.h`. Une instance existe **par emplacement client** dans le tableau `_clients[]`.
 
-| Field | Type | Description |
+| Champ | Type | Description |
 |---|---|---|
-| `socket_id` | `int` | lwIP socket file descriptor; `FREE_SOCKET_HANDLE` (-1) when the slot is empty |
-| `source_addr` | `struct sockaddr_storage` | Client IP address and port captured at `accept()` time |
-| `session_id` | `char[25]` | Authentication session token *(only present when `ESP3D_AUTHENTICATION_FEATURE` is enabled)* |
+| `socket_id` | `int` | Descripteur de fichier de la socket lwIP ; `FREE_SOCKET_HANDLE` (-1) lorsque l'emplacement est vide |
+| `source_addr` | `struct sockaddr_storage` | Adresse IP et port du client capturés lors de l'appel à `accept()` |
+| `session_id` | `char[25]` | Jeton de session d'authentification *(présent uniquement lorsque `ESP3D_AUTHENTICATION_FEATURE` est activé)* |
 
 ### `ESP3DSocketServer` (class)
 
-Extends [`ESP3DClient`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) which provides the dual-deque (RX/TX) message queuing infrastructure.
+Étend [`ESP3DClient`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) qui fournit l'infrastructure de mise en file des messages à double file (RX/TX).
 
 **Capacity constants:**
 
-| Constant | Value | Meaning |
+| Constante | Valeur | Signification |
 |---|---|---|
-| `ESP3D_MAX_SOCKET_CLIENTS` | `2` | Maximum simultaneous TCP clients |
-| `RX_FLUSH_TIME_OUT` | `1500 ms` | Force-flush partial line if no newline arrives within this window |
-| `SEND_EAGAIN_TIMEOUT_MS` | `5000 ms` | Maximum time to retry a blocked `send()` before giving up |
+| `ESP3D_MAX_SOCKET_CLIENTS` | `2` | Nombre maximal de clients TCP simultanés |
+| `RX_FLUSH_TIME_OUT` | `1500 ms` | Vide partiel forcé de la ligne si aucun saut de ligne n'arrive dans cette fenêtre |
+| `SEND_EAGAIN_TIMEOUT_MS` | `5000 ms` | Temps maximal de nouvelle tentative d'un `send()` bloqué avant d'abandonner |
 
-**Key private members:**
+**Membres privés principaux :**
 
-| Member | Type | Description |
+| Membre | Type | Description |
 |---|---|---|
-| `_listen_socket` | `int` | Main server socket (non-blocking); -1 when closed |
-| `_clients[2]` | `ESP3DSocketInfos[]` | Client slot array |
-| `_data` | `char*` | Shared raw receive buffer (`ESP3D_SOCKET_RX_BUFFER_SIZE + 1` bytes) |
-| `_buffer` | `char**` | Per-client line-assembly buffers (2 x `ESP3D_SOCKET_RX_BUFFER_SIZE + 1`) |
-| `_port` | `uint32_t` | TCP port read from NVS settings on `begin()` |
-| `_started` | `bool` | True after `begin()` succeeds and the task is running |
-| `_isRunning` | `bool` | Controls the RX task main loop; set to `false` by `end()` |
-| `_xHandle` | `TaskHandle_t` | FreeRTOS task handle; `NULL` when the task has exited |
-| `_tx_mutex` / `_rx_mutex` | `pthread_mutex_t` | Queue protection mutexes (created in `begin()`, destroyed in `end()`) |
+| `_listen_socket` | `int` | Socket principal du serveur (non bloquant) ; -1 lorsqu'il est fermé |
+| `_clients[2]` | `ESP3DSocketInfos[]` | Tableau des emplacements clients |
+| `_data` | `char*` | Tampon de réception brut partagé (`ESP3D_SOCKET_RX_BUFFER_SIZE + 1` octets) |
+| `_buffer` | `char**` | Tampons d'assemblage de ligne par client (2 x `ESP3D_SOCKET_RX_BUFFER_SIZE + 1`) |
+| `_port` | `uint32_t` | Port TCP lu dans les paramètres NVS lors de `begin()` |
+| `_started` | `bool` | Vrai une fois `begin()` réussi et tant que la tâche est active |
+| `_isRunning` | `bool` | Contrôle la boucle principale de la tâche RX ; mis à `false` par `end()` |
+| `_xHandle` | `TaskHandle_t` | Handle de la tâche FreeRTOS ; `NULL` lorsque la tâche s'est terminée |
+| `_tx_mutex` / `_rx_mutex` | `pthread_mutex_t` | Mutex de protection des files (créés dans `begin()`, détruits dans `end()`) |
 
 ---
 
@@ -169,14 +169,14 @@ flowchart TD
 ```
 
 **`startSocketServer()`** performs:
-- `socket(AF_INET, SOCK_STREAM, IPPROTO_IP)` — creates the TCP socket
-- `fcntl(O_NONBLOCK)` — non-blocking so `accept()` never stalls the loop
+- `socket(AF_INET, SOCK_STREAM, IPPROTO_IP)` — crée le socket TCP
+- `fcntl(O_NONBLOCK)` — non bloquant, donc `accept()` ne bloque jamais la boucle
 - `bind()` to `INADDR_ANY : _port`
 - `listen()` with backlog 1
 
 ---
 
-## Client Connection Flow
+## Flux de connexion client
 
 ```mermaid
 sequenceDiagram
@@ -260,9 +260,9 @@ flowchart LR
     POP --> CMD
 ```
 
-**Line framing:** Characters accumulate in `_buffer[s]` until `'\n'` or `'\r'` is detected (`isEndChar()`) or the buffer is full (`ESP3D_SOCKET_RX_BUFFER_SIZE`). A 1500 ms idle timeout also triggers a flush, ensuring partial commands are not lost.
+**Framing de ligne :** Les caractères s'accumulent dans `_buffer[s]` jusqu'à ce que `'\n'` ou `'\r'` soit détecté (`isEndChar()`) ou que le tampon soit plein (`ESP3D_SOCKET_RX_BUFFER_SIZE`). Un délai d'inactivité de 1500 ms déclenche également un vidage, ce qui garantit que les commandes partielles ne sont pas perdues.
 
-### TX Path (Response to Send)
+### Chemin TX (réponse à envoyer)
 
 ```mermaid
 flowchart LR
@@ -329,18 +329,18 @@ graph LR
     BT[BT_SERIAL / BT_BLE] -->|mutuellement exclusif avec| WiFi[WiFi / SOCKET_SERVER_SERVICE]
 ```
 
-- **`SOCKET_SERVER_SERVICE` + `SOCKET_CLIENT_SERVICE`** — two concurrent WiFi TCP transports exceed available DRAM on this board.
-- **WiFi + Bluetooth** — hardware restriction; no PSRAM on the target board.
+- **`SOCKET_SERVER_SERVICE` + `SOCKET_CLIENT_SERVICE`** — deux transports TCP WiFi concurrents dépassent la DRAM disponible sur cette carte.
+- **WiFi + Bluetooth** — restriction matérielle ; pas de PSRAM sur la carte cible.
 
-For the default PiBot CNC pendant build, `SOCKET_SERVER_SERVICE` is **OFF** (WebUI + SSDP are active instead). Enable it only when using the pendant as a telnet endpoint without a web interface.
+Pour la compilation par défaut du boîtier de commande PiBot CNC, `SOCKET_SERVER_SERVICE` est **OFF** (WebUI + SSDP sont actifs à la place). Ne l'activez que lorsque vous utilisez le boîtier de commande comme point de terminaison telnet sans interface web.
 
-See `docs/features/feature_resource_matrix.md` for the full compatibility matrix.
+Consultez `docs/features/feature_resource_matrix.md` pour la matrice de compatibilité complète.
 
 ---
 
-## Memory Layout
+## Disposition mémoire
 
-All buffers are heap-allocated in `begin()` and freed in `end()` with full rollback on any partial failure.
+Tous les tampons sont alloués dans le tas dans `begin()` et libérés dans `end()`, avec un retour arrière complet en cas d'échec partiel.
 
 ```
 _data                 ->  char[ESP3D_SOCKET_RX_BUFFER_SIZE + 1]   (shared raw recv buffer)
@@ -352,11 +352,11 @@ _tx_mutex             ->  pthread_mutex_t  (stack, initialized in begin())
 _clients[0..1]        ->  ESP3DSocketInfos (stack, zeroed in constructor)
 ```
 
-`calloc` is used for the `_buffer` pointer array specifically so that the rollback loop in `begin()` can safely call `free(_buffer[s])` on un-initialized slots (they are guaranteed to be `NULL`). For ESP32 memory constraint guidance, see `docs/guides/esp32_memory_constraints.md`.
+`calloc` est utilisé spécifiquement pour le tableau de pointeurs `_buffer` afin que la boucle de retour arrière dans `begin()` puisse appeler en toute sécurité `free(_buffer[s])` sur les emplacements non initialisés (ils sont garantis à `NULL`). Pour des conseils sur les contraintes mémoire de l'ESP32, consultez `docs/guides/esp32_memory_constraints.md`.
 
 ---
 
-## Concurrency Model
+## Modèle de concurrence
 
 ```mermaid
 graph TD

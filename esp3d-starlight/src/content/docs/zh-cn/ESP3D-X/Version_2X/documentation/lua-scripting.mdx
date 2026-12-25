@@ -1,0 +1,180 @@
+---
+title: "Lua 脚本编程"
+description: "ESP3D-X 的 Lua 解释器与脚本编程 API"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## 关于 Lua 解释器
+
+ESP3D-X 内置了 **Lua 5.4** 脚本引擎，可以直接在设备上执行 Lua 脚本。脚本在专用任务中异步运行，并可通过 ESP3D-X 消息总线与所连接的机器（FluidNC、grblHAL 等）通信。
+
+Lua 是一种专为嵌入式用途设计的轻量级、高级、多范式编程语言。有关该语言本身的更多信息，请参阅 [Lua](https://www.lua.org/)。
+
+除标准 Lua 库之外，ESP3D-X 还提供了一些额外的函数和常量，使脚本能够与机器以及开发板的 GPIO 交互。
+
+## ESP3D-X 函数
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>名称</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>print(...)</code></td>
+      <td>向机器输出发送文本。请不要忘记在命令行末尾添加 <code>\n</code>。</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>返回等待读取的传入消息数量。</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>读取下一条传入消息（返回字符串，若没有则返回 <code>nil</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>等待若干毫秒（等待期间会检查暂停/停止）。</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>让出执行权，使系统得以运行。</td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>返回开发板启动以来的毫秒数。</td>
+    </tr>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>配置 GPIO 引脚的模式。</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>设置 GPIO 引脚的电平。</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>读取 GPIO 引脚的电平。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 常量
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>常量</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HIGH</code></td><td>1</td></tr>
+    <tr><td><code>LOW</code></td><td>0</td></tr>
+    <tr><td><code>INPUT</code></td><td>浮空输入</td></tr>
+    <tr><td><code>OUTPUT</code></td><td>输出</td></tr>
+    <tr><td><code>INPUT_PULLUP</code></td><td>上拉输入</td></tr>
+    <tr><td><code>INPUT_PULLDOWN</code></td><td>下拉输入</td></tr>
+  </tbody>
+</table>
+</div>
+
+## 标准 Lua 库
+
+脚本可以使用以下标准 Lua 库：
+
+`base`、`table`、`string`、`math`、`utf8`。
+
+<Aside type="caution">
+  出于安全和内存方面的考虑，`io`、`os`、`package`、`debug` 和 `coroutine` 库**不会**被加载。
+</Aside>
+
+## 运行脚本
+
+使用 ESP3D 命令从文件系统执行脚本：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>命令</th>
+      <th>描述</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>[ESP300]&lt;path&gt;</code></td>
+      <td>执行位于 <code>&lt;path&gt;</code> 的脚本（例如 <code>[ESP300]/fs/script.lua</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]</code></td>
+      <td>查询解释器状态（<code>idle</code> / <code>running</code> / <code>paused</code> / <code>error</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=PAUSE</code></td>
+      <td>在下一个检查点暂停正在运行的脚本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=RESUME</code></td>
+      <td>恢复已暂停的脚本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=ABORT</code></td>
+      <td>立即停止正在运行的脚本。</td>
+    </tr>
+    <tr>
+      <td><code>[ESP420]</code></td>
+      <td>系统状态——显示 <code>lua: idle</code> 或 <code>lua: running (&lt;path&gt;)</code>。</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 自动启动
+
+脚本可以在启动时自动运行。这在构建时通过 `customizations/lua/customizations.h` 定义：
+
+```c
+#define ESP3D_LUA_AUTOSTART_SCRIPT "/fs/init.lua"
+```
+
+自动启动的脚本异步运行，不会阻塞启动流程。
+
+## 限制
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>约束</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>并发脚本数</td><td>1（已有脚本处于活动状态时，新的运行请求会被拒绝）</td></tr>
+    <tr><td>脚本文件最大尺寸</td><td>2048 字节</td></tr>
+    <tr><td>传入消息最大尺寸</td><td>128 字节（更长的消息会被截断）</td></tr>
+    <tr><td><code>analogWrite</code></td><td>未实现（与蜂鸣器存在 LEDC 冲突）</td></tr>
+    <tr><td><code>analogRead</code></td><td>未实现</td></tr>
+  </tbody>
+</table>
+</div>
+
+<Aside type="note">
+  由于脚本在独立的任务中运行，请在较长的循环中使用 `delay(ms)` 或 `yield()`，以避免触发 ESP32 看门狗。
+</Aside>
+
+<Aside type="caution">
+  Lua 解释器需要在构建时启用 `LUA_INTERPRETER_SERVICE` 特性。在仅支持蓝牙的构建版本中，可用内存有限——请谨慎使用脚本功能。
+</Aside>
+
+
+:::tip[技术内幕]
+有关实现细节——架构、数据流、源码引用——请参阅 CodeWiki 深入解析：[Lua 引擎](/esp3d-x/version_2x/documentation/codewiki/lua_engine/)。
+:::

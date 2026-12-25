@@ -16,7 +16,7 @@ import Mermaid from '../../../../../../../components/Mermaid.astro';
 - [Types de trames](#types-de-trames)
 - [Sonde de capacités](#sondage-des-capacités)
 - [Résumé du flux de transfert](#résumé-du-flux-de-transfert)
-- [Guide d'implémentation côté serveur](#server-implementation-guide)
+- [Guide d'implémentation côté serveur](#guide-dimplémentation-du-serveur)
 - [Tests](#testing)
 - [Implémentation de référence](#implémentation-de-référence)
 
@@ -390,8 +390,7 @@ Après l'octet de statut : 1 octet de code d'erreur, 1 octet de longueur de cha�
 </div>
 **Téléversement en cours :**
 
-After the status byte: path size (1 byte), path, filename size (1 byte), filename,  
-total file size (uint32_t LE), processed bytes (uint32_t LE), last packet ID (uint32_t LE).
+Après l'octet d'état : taille du chemin (1 octet), chemin, taille du nom de fichier (1 octet), nom de fichier, taille totale du fichier (uint32_t LE), octets traités (uint32_t LE), ID du dernier paquet (uint32_t LE).
 
 
 <div class="rounded-table">
@@ -733,26 +732,26 @@ sequenceDiagram
 
 ---
 
-## Server implementation guide
+## Guide d'implémentation du serveur
 
 **Connection:**
 
--   Path: `/wsdata` (distinct from `/ws`).
--   Subprotocol: negotiate `esp3d-v1`. Reject clients offering only `webui-v3` for this URI.
--   Send one TEXT welcome frame immediately after accept.
+-   Chemin : `/wsdata` (distinct de `/ws`).
+-   Sous-protocole : négocier `esp3d-v1`. Rejeter les clients n'offrant que `webui-v3` pour cette URI.
+-   Envoyer une trame TEXT de bienvenue immédiatement après l'accept.
 
 **Minimum V1 behavior:**
 
-1.  **SR → RS** — idle: `O` + version `1` (2-byte payload). Upload/download in progress: state byte + path + filename + sizes.
-2.  **Upload sequence** — accept **SU**, **UP**, **EU**; reply **US**, **PU** (5-byte payload), **UE**.
-3.  **Download sequence** — accept **SD**; reply **DS** with file size, then **DP** / **ED**; client sends **PD** / **DE**.
-4.  **Concurrency** — one active transfer per connection; return `B` on **US**/**DS** if busy.
-5.  **Text channel** — same socket carries TEXT frames for `[ESP720]`/`[ESP740]` and G-code.
+1.  **SR → RS** — au repos : `O` + version `1` (charge utile de 2 octets). Téléversement/téléchargement en cours : octet d'état + chemin + nom de fichier + tailles.
+2.  **Séquence de téléversement** — accepter **SU**, **UP**, **EU** ; répondre **US**, **PU** (charge utile de 5 octets), **UE**.
+3.  **Séquence de téléchargement** — accepter **SD** ; répondre **DS** avec la taille du fichier, puis **DP** / **ED** ; le client envoie **PD** / **DE**.
+4.  **Concurrence** — un seul transfert actif par connexion ; renvoyer `B` sur **US**/**DS** si l'occupation l'empêche.
+5.  **Canal texte** — la même socket transporte les trames TEXT pour `[ESP720]`/`[ESP740]` et le G-code.
 
 **Error handling:**
 
--   Invalid opcode: log/drop; optional TEXT error is product-specific.
--   Payload too short: respond with `E` on the relevant ACK if the protocol defines one for that step.
+-   Opcode invalide : journaliser/défausser ; l'erreur TEXT facultative est spécifique au produit.
+-   Charge utile trop courte : répondre avec `E` sur l'ACK concerné si le protocole en définit un pour cette étape.
 
 ---
 

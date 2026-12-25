@@ -1,0 +1,37 @@
+---
+title: "安装"
+---
+
+Web UI 由一个文件表示：index.html.gz   
+针对目标系统的 index.html.gz 可在[此处](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/dist)获取。   
+
+请根据你的系统类型（CNC/3D 打印机/...）和系统固件（GRBL/Repetier...）选择对应的文件。   
+
+默认语言为英语，之后可以单独添加其他语言包。
+
+### 上传 index.html.gz
+
+#### 使用内置上传器
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/embedded_fs.png)
+
+如果内置上传器不可见，你可以随时通过以下方式访问它：
+`http://your_IP_address?forcefallback=yes`
+
+#### 使用 Web UI
+* 你可以使用 Web UI 的文件面板上传文件
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/spiffs_access.png)
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/spiffs_modal.png)
+
+* 你也可以直接使用 Web UI 的更新按钮更新 index.html.gz
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/webui_update.png)
+
+### 完成更新
+
+刷新页面至 `http://your_IP` 以显示更新后的 Web 界面。
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/full.png)
+
+注意：你也可以上传自定义的 `favicon.ico`

@@ -1,0 +1,26 @@
+---
+title : "Wemos S2 mini"
+description :  "Wemos S2 mini"
+---
+[文档](https://www.wemos.cc/en/latest/s2/s2_mini.html)
+
+## 规格
+* ESP32-S2（单核），4MB 闪存，2MB PSRAM，陶瓷天线
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    该开发板没有 USB-UART 芯片，USB 端口是 ESP32-S2 的原生 USB。
+
+    * 在 PlatformIO 环境 `wemos_s2_mini` 下，USB 端口被计算机用作串口（USB CDC 客户端，参见 [USB](../../../../documentation/usb/#usb-cdc)），打印机 / CNC 则使用串口引脚 RX=GPIO37 / TX=GPIO39，因为该开发板上没有引出默认的 UART0 引脚（43/44）。
+    * 若改用 `USB_SERIAL_FEATURE`，USB 端口即为 USB Serial OTG，因此在支持的情况下可以连接到打印机/CNC 的 USB 端口，参见 [USB](../../../../documentation/usb/#usb-serial-otg)。
+</aside>
+<aside class="info-panel">
+  <p><strong>注意 2：</strong></p>
+
+    打印机 / CNC 的 USB 端口通常不提供任何电源，因此你可能需要为开发板单独供电才能使其正常工作。
+
+</aside>
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/back.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/pinout.jpg)

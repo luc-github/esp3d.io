@@ -1,0 +1,45 @@
+---
+title : "[ESP930]"
+description : "获取 / 设置 Serial Bridge 状态"
+---
+设置 Serial Bridge 状态，其值可以是 ON、OFF、CLOSE
+
+## 输入
+`[ESP930](state) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+
+* state
+  * 如果 state 为空，则显示当前状态
+  * 如果 state 不为空，则设置该状态
+  目前仅支持以下状态：
+    - ENABLE
+    - DISABLE
+    - CLOSE
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+
+## 输出
+
+- json 格式
+
+```json
+{
+   "cmd":"930",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `930`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前状态
+
+ - 纯文本格式
+
+```Text
+ENABLED
+```

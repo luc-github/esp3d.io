@@ -1,0 +1,68 @@
+---
+title: "ESP3DLib"
+---
+
+### 什么是 ESP3DLib？
+
+ESP3DLib 是一个用于使用 Marlin 2.x 的 ESP32 开发板的 Marlin 库，它可以启用 ESP3D 的功能，例如 WiFi 和 WebUI。
+可用功能取决于所安装的 ESP3DLib 版本。
+
+Marlin 使用 arduino 框架和 platformio 系统
+
+### 已测试的开发板
+
+1.0 的列表在[这里](./Version_1.X/hardware/)，3.0 的列表在[这里](./Version_3.X/hardware/)
+
+关于各开发板的具体配置，请参考 Marlin 文档以获取更多信息。
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3DLib-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3DLib?style=flat-square)](https://github.com/luc-github/ESP3DLib/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3dlib?style=flat-square)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="warning-panel">
+  <strong>警告：</strong>
+
+  这不适用于把 esp8266、esp8285、esp32 开发板作为子板连接到你的主板的情况。
+
+</aside>
+
+有一个生产版本和一个开发版本。
+
+### 网络安全问题
+
+<aside class="info-panel">
+  <h4>网络安全</h4>
+
+  <p>如果你打算从私有网络之外访问你的 ESP，那么你需要应用一些基本的安全规则，以避免任何人都能访问你的 ESP。</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>免责声明</h4>
+
+  <p>此内容仅供参考??你需对自己的开发板和互联网网络负责；我们对你任何网络设备的损坏不承担责任。</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>建议</h4>
+
+  <p>在你的 ESP 可从公共互联网访问之前，必须完成以下步骤：</p>
+  <ul>
+    <li>在刷写之前在配置文件中启用身份验证</li>
+    <li>修改默认用户和密码（可通过命令或 Web 界面完成）</li>
+  </ul>
+
+  <p>同时强烈建议：</p>
+  <ul>
+    <li>使用强密码</li>
+    <li>使用唯一的密码，不要与其他账户的密码相同</li>
+    <li>定期修改密码</li>
+    <li>配置你的盒子，将除 80 之外的其他端口重定向到 ESP 的 80 端口</li>
+    <li>使用你盒子的 DMZ 功能</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>其他提示</h4>
+
+  <p>请记住该 Web 服务器不是 HTTPS，这意味着服务器永远不会完全安全。特别要注意，避免从不属于你的任何公共网络连接到你的打印机。请使用你的 4G 网络或其他安全的地方，以避免 MITM 攻击。</p>
+</aside>

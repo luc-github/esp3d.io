@@ -40,11 +40,11 @@ graph TD
     style TOOLS fill:#e8f5e9,stroke:#388e3c
 ```
 
-The tools module is **decoupled from the embedded code at runtime** — it operates only at build-time and during factory/development workflows on the host machine.
+Le module d'outils est **détaché du code embarqué à l'exécution** — il n'intervient qu'au moment de la compilation et lors des flux de travail de fabrication/de développement sur la machine hôte.
 
 ---
 
-## Architecture Overview
+## Aperçu de l'architecture
 
 ```mermaid
 graph LR
@@ -132,23 +132,23 @@ flowchart TD
     style FwOnly fill:#f3e5f5
 ```
 
-### Flash Address Map
+### Cartographie des adresses de flash
 
-| Region | Offset | File |
+| Région | Décalage | Fichier |
 |---|---|---|
 | Bootloader | `0x1000` | `installer/bootloader.bin` |
-| Partition table | `0xC000` | `installer/partitions.bin` |
-| OTA data | `0x10000` | _(not directly flashed by this tool)_ |
-| app0 (main firmware) | `0x20000` | user-supplied `fw.bin` |
-| Factory app | auto-detected | `installer/factory.bin` (typically `0x780000` for the 8 MB layout since a14) |
+| Table de partitions | `0xC000` | `installer/partitions.bin` |
+| Données OTA | `0x10000` | _(non gravées directement par cet outil)_ |
+| app0 (firmware principal) | `0x20000` | `fw.bin` fourni par l'utilisateur |
+| App usine | détectée automatiquement | `installer/factory.bin` (généralement `0x780000` pour la disposition 8 Mo depuis a14) |
 
-> The factory partition offset is **not hardcoded**. `find_factory_offset()` reads the first matching `partitions*.csv` in the project tree and extracts the offset from the row where the subtype column equals `factory`. The default fallback is `0x780000` (8 MB layout; the scripts said `0x7A0000` before a14). The reference comments in `flash_all.py` give `FLASHFS_OFFSET` 0x660000 (8 MB) / 0x2E0000 (4 MB) and `FACTORY_OFFSET` 0x780000 (8 MB).
+> Le décalage de la partition usine n'est **pas codé en dur**. `find_factory_offset()` lit le premier `partitions*.csv` correspondant dans l'arborescence du projet et extrait le décalage de la ligne où la colonne du sous-type vaut `factory`. Le repli par défaut est `0x780000` (disposition 8 Mo ; les scripts indiquaient `0x7A0000` avant a14). Les commentaires de référence dans `flash_all.py` donnent `FLASHFS_OFFSET` 0x660000 (8 Mo) / 0x2E0000 (4 Mo) et `FACTORY_OFFSET` 0x780000 (8 Mo).
 
-### Port Auto-Detection Logic
+### Logique de détection automatique du port
 
-`find_esp32_port()` iterates `serial.tools.list_ports.comports()` and matches description strings against known USB-UART chip keywords: `CP210`, `CH340`, `CH910`, `FTDI`, `USB Serial`, `USB-SERIAL`. If no keyword matches, it falls back to the first available port.
+`find_esp32_port()` parcourt `serial.tools.list_ports.comports()` et compare les chaînes de description aux mots-clés connus des puces USB-UART : `CP210`, `CH340`, `CH910`, `FTDI`, `USB Serial`, `USB-SERIAL`. Si aucun mot-clé ne correspond, elle utilise le premier port disponible.
 
-### Usage Examples
+### Exemples d'utilisation
 
 ```bash
 # First-time factory setup (bootloader + partitions + factory only)
@@ -205,9 +205,9 @@ flowchart TD
     Flash --> Done([Terminé])
 ```
 
-### CSV Search Patterns
+### Motifs de recherche CSV
 
-`flash_factory.py` searches for the partition CSV in a broader set of patterns than `flash_all.py`:
+`flash_factory.py` recherche le CSV de partition dans un ensemble de motifs plus large que `flash_all.py` :
 
 ```python
 PARTITION_CSV_PATTERNS = [
@@ -280,9 +280,9 @@ flowchart LR
     GenC --> CC
 ```
 
-### Vertical Alignment Strategy
+### Stratégie d'alignement vertical
 
-Rather than using hard-coded baseline constants, the tool scans all 95 glyphs to determine the global bounding box, then centers the entire glyph set vertically within the target cell:
+Au lieu d'utiliser des constantes de ligne de base codées en dur, l'outil analyse les 95 glyphes afin de déterminer la boîte englobante globale, puis centre verticalement l'ensemble des glyphes dans la cellule cible :
 
 ```
 max_top    = min(bbox.top)    across all glyphs   (most negative y)
@@ -291,7 +291,7 @@ total_height = max_bottom - max_top
 y_offset = max(0, (target_h - total_height) / 2) - max_top
 ```
 
-This produces consistent baselines across different TTF files and point sizes.
+Cela produit des lignes de base cohérentes entre différents fichiers TTF et différentes tailles de points.
 
 ### Generated API
 
@@ -402,7 +402,7 @@ flowchart LR
     PillowImg --> SavePNG["Sortie .png\n(même nom de base ou remplacement par -o)"]
 ```
 
-### Usage Examples
+### Exemples d'utilisation
 
 ```bash
 # Single file — output: snap000.png
@@ -465,25 +465,25 @@ sequenceDiagram
 
 ---
 
-## Dependencies and Prerequisites
+## Dépendances et prérequis
 
-| Dependency | Required By | Install |
+| Dépendance | Requise par | Installation |
 |---|---|---|
-| Python ≥ 3.8 | All tools | System Python or virtual environment |
+| Python ≥ 3.8 | Tous les outils | Python système ou environnement virtuel |
 | `esptool` | `flash_all.py`, `flash_factory.py` | `pip install esptool` |
 | `pyserial` | `flash_all.py`, `flash_factory.py` | `pip install pyserial` |
 | `Pillow` | `generate_font.py`, `snap2png.py` | `pip install pillow` |
-| A TTF monospace font | `generate_font.py` | System-provided or manual download |
+| Une police monospace TTF | `generate_font.py` | Fournie par le système ou téléchargée manuellement |
 
-> **Recommended font** for `generate_font.py`: *Perfect DOS VGA 437* by Zeh Fernando (free, full CP437 coverage).  
+> **Police recommandée** pour `generate_font.py` : *Perfect DOS VGA 437* de Zeh Fernando (gratuite, couverture complète du CP437).
 > Download: https://www.dafont.com/perfect-dos-vga-437.font  
-> Best results at multiples of 8 px height: `8x16`, `16x32`.
+> De meilleurs résultats avec des hauteurs multiples de 8 px : `8x16`, `16x32`.
 
 ---
 
-## Installer Directory Layout
+## Structure du répertoire d'installation
 
-The flash scripts expect pre-built binaries in an `installer/` subdirectory relative to the script location:
+Les scripts de flashage attendent des binaires précompilés dans un sous-répertoire `installer/` relatif à l'emplacement du script :
 
 ```
 boards/pibot_pendant_v1_0/Factory/tools/

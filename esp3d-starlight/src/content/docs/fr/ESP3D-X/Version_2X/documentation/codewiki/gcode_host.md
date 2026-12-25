@@ -53,9 +53,9 @@ graph TB
 
 ---
 
-## 2. High-Level Architecture
+## 2. Architecture de haut niveau
 
-The module is split into a **target-independent core** and a **per-firmware-family flow implementation**. The split is fixed at compile time by CMake — there is no runtime polymorphism.
+Le module est divisé en un **cœur indépendant de la cible** et une **implémentation de flux par famille de firmware**. La séparation est figée à la compilation par CMake — il n'y a pas de polymorphisme à l'exécution.
 
 ```mermaid
 graph LR
@@ -189,21 +189,21 @@ graph TB
     SEL --> ACT
 ```
 
-**Selection rules (evaluated every `handle()` tick):**
+**Règles de sélection (évaluées à chaque tick de `handle()`) :**
 
-1. If `_scripts` is non-empty, its front entry becomes the active stream.
-2. If `_scripts` is empty and `_streams` has an entry, it becomes active.
-3. Only file streams (`fs_stream`, `sd_stream`) can be **preempted** by an incoming script; command streams run to completion uninterrupted.
-4. A file stream can only be preempted while in `ready_to_read_cursor` or `paused` state.
-5. When all scripts drain and a paused main stream has `_resume_pending` set, stream selection triggers the job restart (`start` state) automatically.
+1. Si `_scripts` n'est pas vide, son entrée en tête devient le flux actif.
+2. Si `_scripts` est vide et que `_streams` contient une entrée, elle devient active.
+3. Seuls les flux de fichiers (`fs_stream`, `sd_stream`) peuvent être **interrompus** par un script entrant ; les flux de commandes s'exécutent jusqu'au terme sans interruption.
+4. Un flux de fichier ne peut être interrompu que lorsqu'il est dans l'état `ready_to_read_cursor` ou `paused`.
+5. Lorsque tous les scripts sont épuisés et qu'un flux principal en pause a `_resume_pending` défini, la sélection de flux déclenche automatiquement la reprise du travail (état `start`).
 
-Maximum queue depth: **50 entries** (`ESP3D_MAX_STREAM_SIZE`) per queue independently; excess additions are dropped with a rate-limited error log (at most once per 2 s).
+Profondeur maximale de file : **50 entrées** (`ESP3D_MAX_STREAM_SIZE`) par file, indépendamment ; les ajouts excédentaires sont rejetés avec un journal d'erreur limité en fréquence (au plus une fois par 2 s).
 
 ---
 
-## 6. Stream State Machine
+## 6. Machine à états des flux
 
-Each `ESP3DGcodeStream` advances through the following states, driven by `_handle_stream_states()` up to **4 steps per `handle()` tick** (configurable via `ESP3D_GCODE_HOST_MAX_STATE_STEPS_PER_HANDLE`):
+Chaque `ESP3DGcodeStream` progresse à travers les états suivants, piloté par `_handle_stream_states()` jusqu'à **4 étapes par tick de `handle()`** (configurable via `ESP3D_GCODE_HOST_MAX_STATE_STEPS_PER_HANDLE`) :
 
 ```mermaid
 stateDiagram-v2
@@ -306,47 +306,47 @@ flowchart TD
     C4 -- Oui --> OK
 ```
 
-| Gate | Mechanism | Threshold |
+| Porte | Mécanisme | Seuil |
 |------|-----------|-----------|
-| **ok credit** | `pending_ok` counter (lines sent minus oks received) | `getStreamMaxInFlight()` — 4 on FluidNC / grblHAL |
-| **Planner buffer** | `|Bf:blocks|` from status report cache | ≤ 5 blocks → blocked |
-| **RX window (hard)** | Local ring of in-flight wire-byte lengths; pushed on send, popped on ok or error | `getStreamRxBufferSize()` — grblHAL: 1024 B, FluidNC: 256 B |
-| **RX bytes snapshot** | Last `|Bf:bytes|` value from status report | Line must fit; gate inactive until first report received |
+| **crédit ok** | compteur `pending_ok` (lignes envoyées moins les ok reçus) | `getStreamMaxInFlight()` — 4 sur FluidNC / grblHAL |
+| **Tampon du planner** | `|Bf:blocks|` issu du cache de rapport d'état | ≤ 5 blocs → bloqué |
+| **Fenêtre RX (limite stricte)** | Anneau local des longueurs d'octets en vol sur la ligne ; empilé à l'envoi, dépile à la réception d'un ok ou d'une erreur | `getStreamRxBufferSize()` — grblHAL : 1024 o, FluidNC : 256 o |
+| **Instantané des octets RX** | Dernière valeur `|Bf:bytes|` du rapport d'état | La ligne doit tenir ; la porte est inactive jusqu'à la réception du premier rapport |
 
-### Flow API (one implementation compiled per build)
+### API de flux (une seule implémentation compilée par build)
 
-| Function | Called when |
+| Fonction | Appelée quand |
 |----------|-------------|
-| `gcodeHostFlowReset()` | Stream start, abort, clear-all, error |
-| `gcodeHostFlowCanSendLine(len)` | Before TX in `send_gcode_command` state |
-| `gcodeHostFlowOnLineSent(cmd)` | After successful dispatch — increments `pending_ok`, pushes RX ring |
-| `gcodeHostFlowOnAck()` | On RX `ok` — decrements `pending_ok`, pops RX ring |
-| `gcodeHostFlowOnNack()` | On RX `error:N` — decrements `pending_ok`, pops RX ring |
-| `gcodeHostFlowAtInFlightCap()` | After send — decides whether to enter `wait_for_ack` |
-| `gcodeHostFlowPendingOk()` | Query current in-flight credit count |
+| `gcodeHostFlowReset()` | Début du flux, abandon, tout effacer, erreur |
+| `gcodeHostFlowCanSendLine(len)` | Avant l'envoi TX dans l'état `send_gcode_command` |
+| `gcodeHostFlowOnLineSent(cmd)` | Après une distribution réussie — incrémente `pending_ok`, empile dans l'anneau RX |
+| `gcodeHostFlowOnAck()` | À la réception d'un `ok` en RX — décrémente `pending_ok`, dépile l'anneau RX |
+| `gcodeHostFlowOnNack()` | À la réception d'un `error:N` en RX — décrémente `pending_ok`, dépile l'anneau RX |
+| `gcodeHostFlowAtInFlightCap()` | Après l'envoi — décide s'il faut entrer dans `wait_for_ack` |
+| `gcodeHostFlowPendingOk()` | Interroge le nombre de crédits en vol actuel |
 
-### Flow-Gate Yield (Livelock Prevention)
+### Cession du flow-gate (prévention de l'interblocage)
 
-When the gate refuses a line in `send_gcode_command`, the stream **does not park** there — that state is non-interruptible, so queued scripts (the GRBL `?` status poller that refreshes `|Bf:|`) would never run and the planner gauge would never reopen the gate. Instead:
+Lorsque le flow-gate refuse une ligne dans `send_gcode_command`, le flux **ne s'y arrête pas** — cet état est non interruptible, de sorte que les scripts en file (le sondage d'état `?` de GRBL qui actualise `|Bf:|`) ne seraient jamais exécutés et la jauge du planificateur ne rouvrirait jamais le flow-gate. Au lieu de cela :
 
-1. The already-read line is saved: `_flow_pending_line`, `_flow_pending_stream`, `_flow_pending_cursor`.
-2. The stream yields back to `ready_to_read_cursor` (interruptible — scripts can run).
-3. On re-entry to `read_cursor`, the saved line is restored and the stream jumps directly back to `send_gcode_command` without re-reading from file.
-4. On pause/abort while a line is pending, `cursorPos` is rewound to `_flow_pending_cursor` so that resume re-reads the line correctly (consistent with `_openFile` / `fseek` on resume).
+1. La ligne déjà lue est sauvegardée : `_flow_pending_line`, `_flow_pending_stream`, `_flow_pending_cursor`.
+2. Le flux cède la main à `ready_to_read_cursor` (interruptible — les scripts peuvent s'exécuter).
+3. Lors de la nouvelle entrée dans `read_cursor`, la ligne sauvegardée est restaurée et le flux revient directement à `send_gcode_command` sans relire le fichier.
+4. En cas de pause/abandon alors qu'une ligne est en attente, `cursorPos` est ramené à `_flow_pending_cursor` afin que la reprise relise correctement la ligne (cohérent avec `_openFile` / `fseek` à la reprise).
 
-### Keepalive / Link Watchdog
+### Keepalive / Watchdog de liaison
 
-Both `wait_for_ack` and flow-gate-closed states share the same watchdog rule, independent of the user-set polling interval:
+Les états `wait_for_ack` et flow-gate fermé partagent la même règle de watchdog, indépendamment de l'intervalle de sondage défini par l'utilisateur :
 
-- After **`ESP3D_WAIT_ACK_KEEPALIVE_MS`** (2 s) of silence: a realtime `?` is sent at **high priority** (no flow credit consumed) — a live controller always answers `?` even in Hold or dwell.
-- After **`ESP3D_COMMAND_TIMEOUT`** (10 s) total silence: flow reset, stream set to `error` state (`time_out`), `communication_lost` displayed on the status bar.
-- **Status reports reset the timeout (a14).** CNC `<…>` reports are typed `response`, not `status`; they are now recognised (same test as the handlers' `isStatus()`) and reset the timeout, otherwise a command holding its `ok` for more than 10 s (`$H` homing, long `G4`, feed hold) still ended in `time_out` although the keepalive `?` was answered.
+- Après **`ESP3D_WAIT_ACK_KEEPALIVE_MS`** (2 s) de silence : un `?` temps réel est envoyé en **haute priorité** (aucun crédit de flux consommé) — un contrôleur actif répond toujours à `?`, même en Hold ou en dwell.
+- Après **`ESP3D_COMMAND_TIMEOUT`** (10 s) de silence total : réinitialisation du flux, passage du flux à l'état `error` (`time_out`), `communication_lost` affiché dans la barre d'état.
+- **Les rapports d'état réinitialisent le timeout (a14).** Les rapports CNC `<…>` sont typés `response`, et non `status` ; ils sont désormais reconnus (même test que `isStatus()` des gestionnaires) et réinitialisent le timeout, sinon une commande qui retient son `ok` pendant plus de 10 s (`$H` homing, `G4` long, feed hold) se terminait quand même en `time_out` bien que le `?` de keepalive ait reçu une réponse.
 
 ---
 
-## 9. Priority and Urgent Bypass
+## 9. Priorité et contournement urgent
 
-The service routes messages based on `ESP3DMessagePriority` immediately inside `process()`:
+Le service achemine les messages en fonction de `ESP3DMessagePriority` immédiatement dans `process()` :
 
 ```mermaid
 flowchart LR
@@ -407,21 +407,21 @@ sequenceDiagram
 
 **Key invariants:**
 
-| Rule | Reason |
+| Règle | Raison |
 |------|--------|
-| Pending pause/abort deferred while a **script** is active | Prevents trapping a `?` polling script in `pause` state (re-injecting `_pause_script` every tick) |
-| `_resume_pending` delays job restart until `_scripts` drains | Prevents job lines going out before the resume script (e.g. motion before spindle restart) |
-| Stale requests discarded when main stream ends | Must not fire on the next job |
-| Second resume while `_resume_pending` ignored | No double script injection |
-| Pause while already paused is ignored | No re-queuing of pause scripts |
-| Pause during resume script cancels `_resume_pending` | Job stays paused instead of bouncing |
-| `abortAll()` drops all queued `_streams` entries behind the current job | Scripts are kept (stop script must still run) |
+| Pause/abandon en attente différée tant qu'un **script** est actif | Empêche de bloquer un script d'interrogation `?` en état `pause` (ré-injection de `_pause_script` à chaque tick) |
+| `_resume_pending` retarde la reprise du travail jusqu'à ce que `_scripts` soit vidé | Empêche les lignes de travail de partir avant le script de reprise (par ex. un mouvement avant la remise en route de la broche) |
+| Requêtes périmées supprimées quand le flux principal se termine | Elles ne doivent pas s'exécuter sur le travail suivant |
+| Seconde reprise ignorée tant que `_resume_pending` | Pas de double injection de script |
+| Pause déjà en cours ignorée | Pas de remise en file des scripts de pause |
+| Une pause pendant le script de reprise annule `_resume_pending` | Le travail reste en pause au lieu d'alterner |
+| `abortAll()` supprime toutes les entrées `_streams` en file derrière le travail en cours | Les scripts sont conservés (le script d'arrêt doit toujours s'exécuter) |
 
 ---
 
 ## 11. Purge API
 
-The purge functions atomically clear queued commands and optionally inject a high-priority command afterward. They gate the host task using `_emergency_stopping` + `_waitHandleIdle(timeout)` (50 ms for the purges, 500 ms for `resetAll()`) before mutating the queues. On timeout the purge is **refused**, never forced: the lists stay untouched and only the command after the purge is sent. See [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md), "Purges from another task":
+Les fonctions de purge vident de manière atomique les commandes en file puis éventuellement injectent une commande de haute priorité. Elles bloquent la tâche hôte à l'aide de `_emergency_stopping` + `_waitHandleIdle(timeout)` (50 ms pour les purges, 500 ms pour `resetAll()`) avant de modifier les files. Si le délai est dépassé, la purge est **refusée**, jamais forcée : les listes restent intactes et seule la commande suivant la purge est envoyée. Voir [gcode_host_streaming_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md), « Purges depuis une autre tâche » :
 
 ```mermaid
 sequenceDiagram
@@ -497,88 +497,88 @@ flowchart TD
     READ -->|usb_cdc_device| CDC
 ```
 
-The USB CDC device client (a14) is started here as the CNC link whatever `[ESP935]` says (that setting is for the command-channel role); it runs its own task, so `handle()` does not poll it.
+Le client de périphérique USB CDC (a14) est démarré ici comme lien CNC, quel que soit ce que indique `[ESP935]` (ce réglage concerne le rôle du canal de commandes) ; il s'exécute dans sa propre tâche, donc `handle()` ne l'interroge pas.
 
-`handle()` in `ESP3DXStream` polls all active transport clients once per tick (except `esp3dSocketClient`, which is driven entirely by its own RX task to avoid interleaved writes on the TCP wire).
+`handle()` dans `ESP3DXStream` interroge tous les clients de transport actifs une fois par tick (sauf `esp3dSocketClient`, qui est entièrement piloté par sa propre tâche RX afin d'éviter les écritures entrelacées sur le fil TCP).
 
-See [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for transport lifecycle details.
+Voir [`connection_management.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) pour les détails du cycle de vie du transport.
 
 ---
 
-## 13. ACK, Timeout, and Error Handling
+## 13. ACK, délais d'attente et gestion des erreurs
 
-Firmware responses are classified by `esp3dGcodeHandler.getType()` in `_parseResponse()`:
+Les réponses du firmware sont classées par `esp3dGcodeHandler.getType()` dans `_parseResponse()` :
 
-| Response class | Action in host |
+| Classe de réponse | Action dans l'hôte |
 |----------------|----------------|
-| `ack` (`ok`) | `gcodeHostFlowOnAck()` — release one credit; exit `wait_for_ack` when credits are free; end `single_command` when `pending_ok == 0`. Only a command already sent (`wait_for_ack`) can be ended by an ack (a14): an unexpected `ok` (for example the reply to the transport's `$I`) used to end the next single command before it was sent, which was then lost |
-| `status` (`<...>`, typed `response`) | Refresh timeout; handler updates planner/RX cache from `\|Bf:\|` |
-| `error` (`error:N`) | `gcodeHostFlowOnNack()` — release one credit; set current stream **and** main stream to `error` (`command_rejected`); no automatic resend |
-| Other | Ignored by gcode host (logged as "useless response") |
+| `ack` (`ok`) | `gcodeHostFlowOnAck()` — libère un crédit ; sort de `wait_for_ack` lorsque des crédits sont libres ; termine `single_command` lorsque `pending_ok == 0`. Seule une commande déjà envoyée (`wait_for_ack`) peut être terminée par un ack (a14) : un `ok` inattendu (par exemple la réponse au `$I` du transport) servait à terminer la commande unique suivante avant même qu'elle ne soit envoyée, ce qui la faisait perdre |
+| `status` (`<...>`, typé `response`) | Réinitialise le délai d'attente ; le gestionnaire met à jour le cache planner/RX à partir de `\|Bf:\|` |
+| `error` (`error:N`) | `gcodeHostFlowOnNack()` — libère un crédit ; place le flux courant **et** le flux principal en `error` (`command_rejected`) ; aucun renvoi automatique |
+| Autre | Ignoré par l'hôte gcode (journalisé comme "useless response") |
 
-An `error:` with no credits pending (out-of-query) is shown on the status bar only and does not affect stream state.
-
----
-
-### Realtime Classification of Client Input (a14)
-
-Text received from a client (serial console, telnet, WebUI…) carries no command type; the host classifies it once, and the type is then carried by `stream->realtime`, never re-derived. A single byte is realtime when it is a known realtime command **or any byte in 0x80–0xFF**: the grbl 1.1 protocol (also grblHAL and FluidNC) reserves the extended-ASCII range for realtime commands and the controller throws away the unknown ones. Sent with a `\n`, the controller would strip the byte and answer the empty line with an `ok` the host takes for its own pending command (desync, S20; seen with a parasitic `0xFE` on the USB serial console at boot). Control characters 0x00–0x1F are not reclassified (firmware-specific meaning). A realtime command queued with normal priority (for example the socket client `?` ping) also goes out bare, with no line credit and no ack wait.
+Un `error:` sans crédit en attente (hors requête) n'est affiché que dans la barre d'état et n'affecte pas l'état du flux.
 
 ---
 
-## 14. Command Escaping Convention
+### Classification en temps réel des entrées client (a14)
 
-For `single_command` and `multiple_commands` types, commands are separated by an unescaped `;` or `\n`. Characters that must appear literally are escaped before reaching `_add_stream()`:
+Le texte reçu d'un client (console série, telnet, WebUI…) ne porte aucun type de commande ; l'hôte le classifie une seule fois, puis le type est porté par `stream->realtime` et jamais recalculé. Un octet unique est temps réel lorsqu'il s'agit d'une commande temps réel connue **ou de n'importe quel octet dans 0x80–0xFF** : le protocole grbl 1.1 (ainsi que grblHAL et FluidNC) réserve la plage ASCII étendue aux commandes temps réel et le contrôleur jette les inconnues. Envoyé avec un `\n`, le contrôleur retirerait l'octet et répondrait à la ligne vide par un `ok` que l'hôte prendrait pour sa propre commande en attente (désynchronisation, S20 ; observé avec un `0xFE` parasitaire sur la console série USB au démarrage). Les caractères de contrôle 0x00–0x1F ne sont pas reclassés (signification propre au firmware). Une commande temps réel mise en file avec une priorité normale (par exemple le ping `?` du client socket) sort également brute, sans crédit de ligne et sans attente d'ack.
 
-| To send literally | Write in the command string |
+---
+
+## 14. Convention d'échappement des commandes
+
+Pour les types `single_command` et `multiple_commands`, les commandes sont séparées par un `;` ou `\n` non échappé. Les caractères qui doivent apparaître littéralement sont échappés avant d'atteindre `_add_stream()` :
+
+| À envoyer littéralement | À écrire dans la chaîne de commande |
 |-------------------|-----------------------------|
 | `;` | `\;` |
 | `\` | `\\` |
-| `\;` (two chars) | `\\\;` |
+| `\;` (deux caractères) | `\\\;` |
 
-Any other `\x` sequence is kept verbatim (backslash preserved). Escapes are resolved once in `_add_stream()` before the string is stored in `dataStream`. File paths (`fs_stream`, `sd_stream`) are never escaped or split.
+Toute autre séquence `\x` est conservée telle quelle (barre oblique inversée préservée). Les échappements sont résolus une seule fois dans `_add_stream()` avant que la chaîne ne soit stockée dans `dataStream`. Les chemins de fichiers (`fs_stream`, `sd_stream`) ne sont jamais échappés ni découpés.
 
 ---
 
-## 15. Key Tuneable Constants
+## 15. Principales constantes réglables
 
-All constants are overridable per-board in `bsp/tasks_def.h`:
+Toutes les constantes peuvent être redéfinies par carte dans `bsp/tasks_def.h` :
 
-| Constant | Default | Effect |
+| Constante | Valeur par défaut | Effet |
 |----------|---------|--------|
-| `ESP3D_GCODE_HOST_TASK_TICK_MS` | 10 ms | Delay between `handle()` calls. **Do not lower below the FreeRTOS tick period** (`CONFIG_FREERTOS_HZ=100` → 10 ms minimum; lower values round to `vTaskDelay(0)`, turning the priority-14 host task into a busy loop that starves LVGL on Core 1) |
-| `ESP3D_GCODE_HOST_MAX_STATE_STEPS_PER_HANDLE` | 4 | State machine steps per tick. **Preferred throughput lever** — 4 ≈ 100 lines/s; 8 ≈ 200 lines/s at no extra wakeup cost |
-| `ESP3D_COMMAND_TIMEOUT` | 10 000 ms | No-response timeout → stream `error` + `communication_lost`. grblHAL only: the homing timeout setting (`esp3d_homing_timeout`, seconds, default 120, read through `esp3dGcodeHandler.getHomingTimeoutMs()`) instead while `firmware_status` is `HOME` (grblHAL is silent during a homing cycle and answers `$H` only at the end), see `ack_timeout_ms()` → `linkSilenceTimeoutMs()` (public, also used by the serial / USB serial / USB CDC inactivity timeout) |
-| `ESP3D_WAIT_ACK_KEEPALIVE_MS` | 2 000 ms | Silence before sending keepalive `?` (both in `wait_for_ack` and flow-gate-closed) |
-| `ESP3D_MAX_STREAM_SIZE` | 50 | Maximum entries per queue (`_scripts` and `_streams` independently) |
-| `STREAM_CHUNK_SIZE` | Board-specific | File read buffer size — PSRAM (`heap_caps_malloc(MALLOC_CAP_SPIRAM)`) when `ESP3D_PSRAM_FEATURE` is set, otherwise DRAM |
+| `ESP3D_GCODE_HOST_TASK_TICK_MS` | 10 ms | Délai entre les appels à `handle()`. **Ne descendez pas en dessous de la période de tick de FreeRTOS** (`CONFIG_FREERTOS_HZ=100` → 10 ms minimum ; des valeurs plus faibles sont arrondies à `vTaskDelay(0)`, ce qui transforme la tâche hôte de priorité 14 en boucle active qui affame LVGL sur le cœur 1) |
+| `ESP3D_GCODE_HOST_MAX_STATE_STEPS_PER_HANDLE` | 4 | Étapes de la machine à états par tick. **Levier de débit préféré** — 4 ≈ 100 lignes/s ; 8 ≈ 200 lignes/s sans coût de réveil supplémentaire |
+| `ESP3D_COMMAND_TIMEOUT` | 10 000 ms | Délai d'expiration sans réponse → `error` + `communication_lost` du flux. Uniquement pour grblHAL : le réglage du délai de retour à l'origine (`esp3d_homing_timeout`, en secondes, 120 par défaut, lu via `esp3dGcodeHandler.getHomingTimeoutMs()`) est utilisé à la place tant que `firmware_status` vaut `HOME` (grblHAL reste silencieux pendant un cycle de retour à l'origine et ne répond à `$H` qu'à la fin), voir `ack_timeout_ms()` → `linkSilenceTimeoutMs()` (publique, également utilisée par le délai d'inactivité série / série USB / USB CDC) |
+| `ESP3D_WAIT_ACK_KEEPALIVE_MS` | 2 000 ms | Silence avant l'envoi du keepalive `?` (à la fois dans `wait_for_ack` et lorsque la vanne de flux est fermée) |
+| `ESP3D_MAX_STREAM_SIZE` | 50 | Nombre maximal d'entrées par file (`_scripts` et `_streams` indépendamment) |
+| `STREAM_CHUNK_SIZE` | Spécifique à la carte | Taille du tampon de lecture de fichier — PSRAM (`heap_caps_malloc(MALLOC_CAP_SPIRAM)`) lorsque `ESP3D_PSRAM_FEATURE` est défini, sinon DRAM |
 
 ---
 
-## 16. Error Codes (`ESP3DGcodeHostError`)
+## 16. Codes d'erreur (`ESP3DGcodeHostError`)
 
-| Code | Name | Cause |
+| Code | Nom | Cause |
 |------|------|-------|
 | 0 | `no_error` | — |
-| 1 | `time_out` | No firmware response within `ESP3D_COMMAND_TIMEOUT` |
-| 2 | `data_send` | Transport send failure |
-| 4 | `ack_number` | ACK sequence mismatch |
+| 1 | `time_out` | Aucune réponse du firmware dans le délai `ESP3D_COMMAND_TIMEOUT` |
+| 2 | `data_send` | Échec d'envoi du transport |
+| 4 | `ack_number` | Séquence ACK non correspondante |
 | 5 | `memory_allocation` | `malloc` returned `nullptr` |
-| 10 | `unknow` | Unclassified error |
-| 11 | `file_not_found` | File does not exist in filesystem |
-| 12 | `file_system` | Filesystem access or stat error |
-| 13 | `empty_file` | File size reported as 0 |
-| 14 | `access_denied` | File open denied |
-| 15 | `cursor_out_of_range` | `fseek` to cursor position failed |
-| 16 | `list_full` | Queue at `ESP3D_MAX_STREAM_SIZE` capacity |
-| 17 | `aborted` | Stream aborted by user request |
-| 18 | `command_too_long` | Line exceeds 255 bytes |
-| 19 | `no_connection` | No output client configured at send time |
-| 20 | `command_rejected` | Firmware returned `error:N` (negative ack of one line) |
+| 10 | `unknow` | Erreur non classée |
+| 11 | `file_not_found` | Le fichier n'existe pas dans le système de fichiers |
+| 12 | `file_system` | Erreur d'accès au système de fichiers ou erreur de stat |
+| 13 | `empty_file` | Taille du fichier indiquée comme 0 |
+| 14 | `access_denied` | Ouverture du fichier refusée |
+| 15 | `cursor_out_of_range` | Échec de `fseek` vers la position du curseur |
+| 16 | `list_full` | File d'attente à la capacité de `ESP3D_MAX_STREAM_SIZE` |
+| 17 | `aborted` | Flux interrompu à la demande de l'utilisateur |
+| 18 | `command_too_long` | La ligne dépasse 255 octets |
+| 19 | `no_connection` | Aucun client de sortie configuré au moment de l'envoi |
+| 20 | `command_rejected` | Le firmware a renvoyé `error:N` (ack négatif d'une ligne) |
 
 ---
 
-## 17. Component Interaction Summary
+## 17. Résumé de l'interaction entre les composants
 
 ```mermaid
 graph TB

@@ -53,7 +53,7 @@ graph TD
 
 ---
 
-## Module File Layout
+## Structure des fichiers du module
 
 ```
 components/esp3d_log/
@@ -79,9 +79,9 @@ main/modules/log/                       # App-dependent backends (added by main/
 
 ---
 
-## Log Macros
+## Macros de journalisation
 
-Four macros are the complete public API for logging:
+Quatre macros constituent l'API publique complète pour la journalisation :
 
 ```c
 esp3d_log(format, ...)     // verbose  — level ALL     (4)
@@ -117,15 +117,15 @@ graph LR
     L0["ESP3D_LOG=0 (NONE)"]   --> A4["esp3d_log ✗"]   & B4["esp3d_log_d ✗"]   & C4["esp3d_log_w ✗"]   & D4["esp3d_log_e ✗"]
 ```
 
-### Project Convention (see also `CLAUDE.md`)
+### Convention du projet (voir aussi `CLAUDE.md`)
 
-- **`esp3d_log(...)`** — always left in the codebase for long-term trace, but dormant unless `ESP3D_LOG=4`. Do not remove these calls.
-- **`esp3d_log_d(...)`** — debug-only, temporary. When investigating a specific area, rename the relevant `esp3d_log(` calls to `esp3d_log_d(` (or add new `_d` calls) so they appear at level 3. Rename back to `esp3d_log(` once done.
-- **`esp3d_log_w` / `esp3d_log_e`** — real warnings/failures, always compiled in both shipped profiles.
+- **`esp3d_log(...)`** — toujours laissé dans la base de code pour la traçabilité à long terme, mais inactif sauf si `ESP3D_LOG=4`. Ne supprimez pas ces appels.
+- **`esp3d_log_d(...)`** — réservé au débogage, temporaire. Lorsque vous investigatez un domaine précis, renommez les appels `esp3d_log(` concernés en `esp3d_log_d(` (ou ajoutez de nouveaux appels `_d`) afin qu'ils apparaissent au niveau 3. Remettez-les en `esp3d_log(` une fois terminé.
+- **`esp3d_log_w` / `esp3d_log_e`** — avertissements/échecs réels, toujours compilés dans les deux profils livrés.
 
-### Braces Rule (Critical)
+### Règle des accolades (critique)
 
-Because the macros can compile to nothing, using them without braces in a conditional creates a dangling `if` when logging is stripped:
+Comme les macros peuvent compiler à rien, les utiliser sans accolades dans une conditionnelle crée un `if` suspendu lorsque la journalisation est retirée :
 
 ```c
 // WRONG — becomes "if (cond) ;" in production
@@ -416,9 +416,9 @@ sequenceDiagram
     Hist->>Values: esp3dXValues.set_value(local_message_history, ...)
 ```
 
-### Reference Consumer: `esp3d_system_message_history`
+### Consommateur de référence : `esp3d_system_message_history`
 
-`main/core/esp3d_system_message_history.cpp` registers a hook that captures error-level messages into a small volatile history (RAM only, max 20 entries, cleared on reboot) displayed on the firmware status screen's **Local** message list:
+`main/core/esp3d_system_message_history.cpp` enregistre un hook qui capture les messages de niveau erreur dans un petit historique volatile (RAM uniquement, 20 entrées maximum, vidé au redémarrage) affiché dans la liste de messages **Local** de l'écran d'état du firmware :
 
 ```c
 // main/core/esp3d_system_message_history.cpp
@@ -461,7 +461,7 @@ flowchart LR
 
 ---
 
-## Data Flow
+## Flux de données
 
 ```mermaid
 flowchart TD

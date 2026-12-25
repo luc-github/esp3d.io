@@ -1,0 +1,253 @@
+---
+title: "自定义"
+---
+
+# 自定义
+
+手持控制器的外观和声音可以**无需重新刷写固件**即可个性化：主题颜色、声音、显示语言、图标、徽标和字体。所有内容都在开机时从 SD 卡应用。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 文档</h4>
+  <p>ESP3D-X 正在积极开发中。自定义的细节可能会变化。</p>
+</aside>
+
+## 概述
+
+| 项目 | SD 卡根目录中的文件 | 需要 PC 吗？ |
+|:-----|:----------------------------|:------------|
+| [主题颜色](#主题颜色) | `esp3dtheme.ini` | 否 —— 纯文本文件 |
+| [声音](#声音) | `esp3dsound.ini` | 否 —— 纯文本文件 |
+| [显示语言](#显示语言) | `ui_<code>.lng`（例如 `ui_de.lng`） | 否 —— 纯文本文件 |
+| [图标、徽标、字体](#图标徽标和字体) | `ui_resources.bin`，或 `esp3dres/` 文件夹中的单个补丁 | 是 —— Python + 自定义工具包 |
+
+**SD 卡更新的工作流程：**
+
+1. 将文件复制到 SD 卡的**根目录**（不要放在子文件夹中），并保持文件名完全一致。
+2. 插入卡并给手持控制器开机。
+3. 更新界面出现，写入更改，然后手持控制器**自动重启**。
+4. 文件会被重命名，以免再次执行：一切正常时为 `.ok`，被拒绝时为 `.bad`（这种情况下不会有任何更改）。
+
+:::note[每次启动只应用一个更新]
+如果卡上有多个更新文件，它们会在每次重启时应用一个，顺序如下：固件（`esp3dfw.bin`）、设置（`esp3dcnf.ini`）、`ui_resources.bin`、`esp3dtheme.ini`、语言包、`esp3dsound.ini`，最后是 `esp3dres/` 补丁。只需把卡留在里面：手持控制器会自动依次重启。
+:::
+
+所有这些自定义内容都存储在手持控制器的 `ui_resources` 区域中，与设置分开。它们可以在从 SD 卡进行的固件更新后保留，但在 `ui_resources` 被重新刷写时会重置（例如使用 [Web Installer](/esp3d-x/version_2x/installation/) 进行完整安装时）。
+
+自定义仅适用于带 SD 卡槽的手持控制器。声音仅适用于带蜂鸣器的手持控制器。
+
+---
+
+## 主题颜色
+
+手持控制器有 4 个主题（“主题 1”到“主题 4”，在[设置 → 主题](/esp3d-x/version_2x/user-guide/#theme-selection)中选择），并且**每个主题都可以自定义**。
+
+创建一个名为 `esp3dtheme.ini` 的文本文件，为每个要更改的主题写一个节，并且只写要更改的颜色 —— 未提及的内容都会保持当前值：
+
+```ini
+[theme2]
+accent_active = 0x00FF88
+text_primary  = 0xDDDDDD
+
+[theme4]
+bg_main = 0x101020
+```
+
+- 节：`[theme1]` 到 `[theme4]`。
+- 颜色为十六进制 `0xRRGGBB`。可以在最后一个字节添加可选的不透明度，即 `0xRRGGBBAA`（例如 `0x00FF004C` = 30% 不透明度的绿色）。
+- 可选的 `name = My Theme` 键可为主题指定自定义显示名称。
+
+26 个颜色名称：
+
+| 分组 | 名称 |
+|:------|:------|
+| 背景 | `bg_main`、`bg_panel`、`bg_overlay`、`bg_disabled` |
+| 文本和图标 | `text_primary`、`text_secondary`、`text_disabled`、`icon_idle` |
+| 边框 | `border_idle`、`border_focus` |
+| 强调色（按钮状态） | `accent_select`、`accent_active`、`accent_alert`、`accent_action` |
+| 强调色周围的光晕 | `glow_select`、`glow_active`、`glow_alert`、`glow_action` |
+| 绘制在强调色上的文本 | `text_on_select`、`text_on_active`、`text_on_alert`、`text_on_action` |
+| 状态指示器 | `indicator_success`、`indicator_info`、`indicator_error`、`indicator_warning` |
+
+:::tip
+请为每个 `text_on_*` 颜色明确设置值，以确保与对应的 `accent_*` 背景形成良好对比。所有主题的默认值都在自定义工具包的 `defaults/themes_default.ini` 中 —— 可以从那里复制一个节作为起点，或用于恢复某个主题。
+:::
+
+---
+
+## 声音
+
+在带蜂鸣器的手持控制器上，每个声音都可以单独更改或静音。全局的声音开关（[设置 → 声音](/esp3d-x/version_2x/user-guide/#sound-control)）仍然在其之上生效。
+
+创建一个名为 `esp3dsound.ini` 的文本文件，为每个要更改的声音写一个节 —— 未提及的声音都会保持当前值：
+
+```ini
+# Triple beep on error
+[error]
+notes = 200:100, 0:50, 200:100, 0:50, 200:100
+
+# Silent encoder in one direction
+[forward]
+notes = off
+
+# New startup melody
+[startup]
+notes = C5:100, E5:100, G5:100, C6:300
+```
+
+`notes` 的写法：
+
+- 用逗号分隔的 `frequency:duration` 对列表；时长以毫秒为单位。
+- 频率以 Hz 为单位（100 到 5000），也可以是 `C3` 到 `B8` 的音名，用 `#` 表示升号（`C#5`）。`0` 表示静音。
+- `notes = off` 会静音该声音。
+- 每行最多 127 个字符。对于较长的旋律，可以在同一个节中添加更多 `notes =` 行：它们会追加到第一行之后。
+- 注释必须单独占一行（`#` 同时也是升号）。
+
+各种声音及其限制（超出部分会被固件截断，因此声音永远不会让屏幕卡死）：
+
+| 节 | 播放时机 | 上限 |
+|:--------|:--------------|:----|
+| `forward`、`backward` | 编码器步进，每个方向 | 1 个音，40 ms |
+| `selection` | 按下按钮 / 确认 | 2 个音，150 ms |
+| `back` | 离开屏幕 | 2 个音，150 ms |
+| `active_item` | 在列表中选择值 | 2 个音，150 ms |
+| `response_no` | 对话框中的“否”/ 取消 | 2 个音，150 ms |
+| `error` | 错误（命令被拒绝、报警、故障） | 5 个音，800 ms |
+| `lock` | 锁定生效，或操作被锁定阻止 | 5 个音，800 ms |
+| `unlock` | 锁定解除 | 5 个音，800 ms |
+| `wakeup` | 屏幕唤醒 | 5 个音，1 s |
+| `success` | 更新完成 | 5 个音，1 s |
+| `startup` | 开机旋律 | 16 个音，3 s |
+
+默认声音：
+
+```ini
+[selection]
+notes = C5:50
+[forward]
+notes = 500:20
+[backward]
+notes = 600:20
+[active_item]
+notes = 600:100
+[back]
+notes = 300:50
+[response_no]
+notes = C4:100
+[error]
+notes = 100:200
+[lock]
+notes = 150:80, 0:40, 150:80
+[unlock]
+notes = 150:80, 0:40, 300:80
+[wakeup]
+notes = C5:50, E5:50, G5:80
+[success]
+notes = C5:100, E5:100, G5:200
+[startup]
+notes = E5:150, E5:150, 0:75, E5:150, 0:75, C5:150, E5:300, G5:300
+```
+
+:::tip
+如果想在写入之前先试听某个频率，可以向手持控制器发送 [`[ESP250]F=<Hz> D=<ms>`](/esp3d-x/version_2x/documentation/commands/esp250/)（一次一个音）。要恢复所有默认声音，请把上面的内容块放入 `esp3dsound.ini`。
+:::
+
+---
+
+## 显示语言
+
+屏幕**默认以英语显示** —— 内置在固件中，始终可用。手持控制器上最多可存储 **3 种额外语言**（默认自带法语、西班牙语和意大利语），并在[设置 → 语言](/esp3d-x/version_2x/user-guide/#languages-screen)中选择。
+
+**安装或替换语言：**
+
+1. 获取一个 `ui_<code>.lng` 文件，例如德语的 `ui_de.lng`。
+2. 将它复制到 SD 卡根目录，插入卡并开机。
+3. 自动重启后，该文件会被重命名为 `ui_de.ok`（如果被拒绝则为 `ui_de.bad`）。
+4. 在**设置 → 语言**中选择新语言。
+
+每个语言包都会声明它使用 3 个槽位中的哪一个（`target_slot`）：安装语言包会**替换**该槽位中当前的语言。英语永远不会受影响。一次最多可以安装 3 个 `.lng` 文件（每个槽位一个）。
+
+**编写你自己的翻译** —— `.lng` 文件是纯文本：
+
+```ini
+[info]
+code=de
+name=Deutsch
+target_slot=1
+
+[translations]
+l_0=Deutsch
+l_1=Einstellungen
+```
+
+- `code` 是文件名中使用的语言短代码（`ui_<code>.lng`），`name` 显示在语言列表中，`target_slot` 为 1、2 或 3（默认值：法语 = 1，西班牙语 = 2，意大利语 = 3）。
+- 从固件仓库中的模板 `tools/language_packs/template.lng` 开始：它列出了所有文本（约 170 条）及其英语默认值。任何未填写的行都会回退为英语。
+- 保持 `%d`、`%s`、`%c` 占位符与英文文本中完全一致。
+- 仅支持拉丁字符（ASCII、法语/西班牙语/德语/意大利语/葡萄牙语中使用的带重音字母、`°`、`¡`、`¿`）。请避免使用弯引号、`«»`、`œ`/`æ` 以及非拉丁文字。
+- 保持翻译简短：在小屏幕上，过长的文本会用 `...` 截断。
+- 每个语言包限制为 8 KB。
+
+---
+
+## 图标、徽标和字体
+
+图像和字体需要在 PC 上使用**自定义工具包**（`ui_resources_kit`）进行转换，该工具包随每个固件版本一起提供（每个固件变体对应一个工具包）。工具包包含一个清单文件、Python 脚本，以及一个 `defaults/` 文件夹，其中有你的固件所使用的全部图像、字体、主题和声音。它需要 Python 3（`pip install -r requirements.txt`），不需要固件源码。
+
+:::caution
+务必使用与**当前已安装**固件相匹配的工具包（相同版本、相同连接类型、相同 CNC 固件），否则图标可能显示不正确。
+:::
+
+### 完整重建
+
+1. 创建一个文件夹，例如 `my_files/`，并把替换文件放进去，文件名要与 `defaults/` 中的原始文件**完全一致**：
+   - 图像：PNG，尺寸要与原始文件**完全一致**；
+   - 字体：使用 [lv_font_conv](https://github.com/lvgl/lv_font_conv) 生成的 `.c` 文件（使用原始 `.c` 文件顶部列出的选项），或由工具包的 `ttf_to_fnt.py` 生成的 `.fnt` 文件（无需 Node.js）；
+   - 可选：你的 `esp3dtheme.ini` 和 `esp3dsound.ini`，它们也会被一并打包进去。
+2. 在工具包文件夹中运行：
+
+   ```bash
+   python build_ui_resources_from_manifest.py --manifest ui_resources_manifest_XXXXX.json --defaults defaults/ --overrides my_files/ --out ui_resources.bin
+   ```
+
+   脚本会检查每个文件（尺寸、格式），如果有不匹配的地方就不会写入任何内容。加上 `--dry-run` 可以只做检查。
+3. 将 `ui_resources.bin` 复制到 SD 卡根目录，插入卡并开机。
+
+### 单个图标或字体
+
+如果只想更改一个图像（例如徽标）而不做完整重建：
+
+```bash
+python generate_single_resource.py image --name logo --png my_logo.png --manifest ui_resources_manifest_XXXXX.json --out logo.bin
+```
+
+将结果复制到 SD 卡根目录下名为 `esp3dres` 的文件夹中（可以同时应用多个文件）。`python generate_single_resource.py list --manifest ...` 会列出可用的名称。
+
+工具包自带的 `README.md` 详细说明了每个图像（名称、尺寸、使用位置）以及字体选项。
+
+---
+
+## 恢复默认值
+
+| 项目 | 方法 |
+|:-----|:----|
+| 单个主题 | 从工具包的 `defaults/themes_default.ini` 中把对应的节复制到 `esp3dtheme.ini` |
+| 声音 | 把[默认声音](#声音)内容块放入 `esp3dsound.ini` |
+| 某种语言 | 重新安装原始的 `ui_fr.lng` / `ui_es.lng` / `ui_it.lng` |
+| 全部内容 | 使用工具包重建 `ui_resources.bin`，**不加** `--overrides`，或重新刷写 `ui_resources` 区域 |
+
+---
+
+## 故障排除
+
+| 现象 | 可能原因 | 解决方法 |
+|:--------|:-------------|:---------|
+| 开机时没有任何反应 | 文件不在 SD 卡根目录，或名称不对 | 检查确切的名称（`esp3dtheme.ini`、`esp3dsound.ini`、`ui_<code>.lng`、`ui_resources.bin`）和位置 |
+| `esp3dsound.bad` | 语法错误（缺少 `:`、音名未知、超过 16 个音、行长超过 127 个字符），或 `ui_resources` 区域早于声音自定义功能 | 修正文件并改回 `.ini`；如果仍然失败，请更新 `ui_resources`（完整安装，或使用当前工具包生成的 `ui_resources.bin`） |
+| `esp3dtheme.bad` | 文件无效 | 检查节名（`[theme1]`…`[theme4]`）和颜色值 |
+| `ui_<code>.bad` | 缺少 `target_slot` 或其值不是 1–3，缺少 `code`/`name`，或文件大于 8 KB | 补全 `[info]` 节，缩短文件 |
+| 工具包脚本拒绝构建 | 某个图像尺寸与原始文件不一致，或字体的颜色格式不正确 | 调整图像尺寸 / 使用原始选项重新生成字体 |
+| 更新后图标显示异常 | 工具包与已安装的固件不匹配 | 使用**你的**固件版本对应的工具包 |
+| 某个声音比写入的更短 | 它超出了[限制](#声音) | 缩短它 |
+
+:::tip[技术内幕]
+关于实现细节，请参阅 CodeWiki：[更新服务](/esp3d-x/version_2x/documentation/codewiki/update_service/)、[蜂鸣器](/esp3d-x/version_2x/documentation/codewiki/buzzer/)、[翻译](/esp3d-x/version_2x/documentation/codewiki/translations/)、[UI 资源工具](/esp3d-x/version_2x/documentation/codewiki/tools_build_scripts_ui_resources/)。
+:::

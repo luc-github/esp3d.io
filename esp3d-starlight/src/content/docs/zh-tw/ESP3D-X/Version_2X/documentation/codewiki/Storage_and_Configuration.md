@@ -59,7 +59,7 @@ graph TD
 
 ---
 
-## Sub-module Detail
+## 子模組細節
 
 ### 1. 檔案系統 — 三層路徑路由器
 
@@ -99,28 +99,28 @@ flowchart LR
     P1 --> P2 --> P3 --> P4 --> P5 --> P6
 ```
 
-After each update the source file is renamed to `.ok` (success, with secrets scrambled for config) or `.bad` (failure), and the device reboots. Progress is pushed to the LVGL Update Screen via `ESP3DValues`.
+每次更新後，來源檔案會被重新命名為 `.ok`（成功，設定檔中的密鑰會被攪亂）或 `.bad`（失敗），接著裝置重新啟動。進度會透過 `ESP3DValues` 推送至 LVGL 更新畫面。
 
 ---
 
 ### 3. 設定檔 — INI 解析器
 
-`ESP3DConfigFile` (`esp3d_config_file.h`) is a lightweight INI parser operating entirely on fixed-size stack buffers (no heap allocation). Used by:
+`ESP3DConfigFile`（`esp3d_config_file.h`）是一個輕量級 INI 剖析器，完全在固定大小的堆疊緩衝區上運作（不使用堆積配置）。使用於：
 
-| Caller | File | Action |
+| 呼叫者 | 檔案 | 動作 |
 |---|---|---|
-| Update Service | `/sd/esp3dcnf.ini` | Parse all settings → NVS; revoke with secrets masked |
-| Translation Service | `/fs/*.lng` | Parse language key/value pairs |
-| UIManager | `/sd/esp3dtheme.ini` | Parse theme token overrides |
-| Macro Manager | `/fs/macros.ini` | Parse stored GCode macro list |
+| 更新服務 | `/sd/esp3dcnf.ini` | 剖析所有設定 → NVS；撤銷時遮蔽密鑰 |
+| 翻譯服務 | `/fs/*.lng` | 剖析語言鍵／值配對 |
+| UIManager | `/sd/esp3dtheme.ini` | 剖析主題語彙基元覆寫 |
+| 巨集管理員 | `/fs/macros.ini` | 剖析已儲存的 GCode 巨集清單 |
 
-Two modes: **full-scan with callback** (`processingFunction_t`) or **single-key lookup** (`processFile(section, key, buf, size)`). `revokeFile()` atomically replaces the original with a sanitized copy masking protected keys (passwords, tokens, PINs).
+兩種模式：**含回呼的完整掃描**（`processingFunction_t`）或**單一鍵查詢**（`processFile(section, key, buf, size)`）。`revokeFile()` 會以原子方式，用一份已清洗並遮蔽受保護鍵（密碼、權杖、PIN）的副本取代原始檔案。
 
 ---
 
 ### 4. 感測器（休眠）
 
-`ESP3DSensor` (`esp3d_sensor.h`) manages periodic polling of one compile-time-selected hardware sensor — DHT11/22, BMP280/BME280, or ADC analog. Results are normalized into `ESP3DSensorData` and exposed via `[ESP210]` command and mDNS. **No board currently enables `SENSOR_SERVICE`**; this is reserved groundwork for future SKUs.
+`ESP3DSensor`（`esp3d_sensor.h`）負責定期輪詢一個於編譯時期選定的硬體感測器——DHT11/22、BMP280/BME280 或 ADC 類比感測器。結果會正規化為 `ESP3DSensorData`，並透過 `[ESP210]` 指令與 mDNS 對外提供。**目前沒有任何開發板啟用 `SENSOR_SERVICE`**；這是為未來 SKU 機型預留的基礎建設。
 
 ---
 

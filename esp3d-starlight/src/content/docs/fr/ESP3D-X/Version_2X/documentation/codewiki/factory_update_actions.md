@@ -72,37 +72,37 @@ flowchart TD
 
 ## Sub-modules
 
-The module is divided into three functional areas, each documented in full detail separately.
+Le module est divisé en trois zones fonctionnelles, chacune documentée en détail séparément.
 
-### 1. [OTA Data Backup & Restore](factory_update_actions_otadata.md)
+### 1. [Sauvegarde et restauration des données OTA](factory_update_actions_otadata.md)
 
-Implements **`restore_otadata_from_backup`**. Called once at startup — before display, SD, or menu initialization — it reads a backup copy of the ESP32 OTA data sector from a reserved pre-partition-table flash address (`0xB000`), validates it with a 32-bit magic number (`0xAA55AA55`), and writes it back to the real OTA data location (`0x10000`/`0x11000`). This ensures that power-cycling from within the recovery environment resumes the correct main application slot without user intervention.
+Met en œuvre **`restore_otadata_from_backup`**. Appelée une seule fois au démarrage — avant l'initialisation de l'affichage, de la carte SD ou du menu — elle lit une copie de sauvegarde du secteur de données OTA de l'ESP32 depuis une adresse flash réservée située avant la table de partitionnement (`0xB000`), la valide à l'aide d'un nombre magique 32 bits (`0xAA55AA55`), puis la réécrit à l'emplacement réel des données OTA (`0x10000`/`0x11000`). Cela garantit qu'une coupure d'alimentation depuis l'environnement de récupération reprend le bon slot d'application principale sans intervention de l'utilisateur.
 
 Key highlights:
-- The backup is **written by the main firmware** (in `esp444.cpp`) before it switches the boot partition to `factory`.
-- Requires `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` because `0xB000` is below the first partition table entry.
-- After a successful restore, the backup sector is immediately erased to prevent repeated restores on subsequent boots.
-- Returns `false` (no-op) when no valid backup is present — normal cold boots skip silently.
+- La sauvegarde est **écrite par le firmware principal** (dans `esp444.cpp`) avant qu'il ne bascule la partition de démarrage sur `factory`.
+- Nécessite `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` car `0xB000` se trouve sous la première entrée de la table de partitionnement.
+- Après une restauration réussie, le secteur de sauvegarde est immédiatement effacé pour empêcher des restaurations répétées lors des démarrages suivants.
+- Retourne `false` (aucune action) lorsqu'aucune sauvegarde valide n'est présente — les démarrages à froid ordinaires passent silencieusement.
 
-### 2. [SD Card Flash Operations](factory_update_actions_sd_flash.md)
+### 2. [Opérations flash de la carte SD](factory_update_actions_sd_flash.md)
 
 Implements **`probe_sd_files`**, **`action_sd_update`**, and **`action_sd_update_res`**.
 
-- **`probe_sd_files`** — Mounts the SD card and checks for `esp3dfw.bin` and `ui_resources.bin`. Sets `sd_has_fw` and `sd_has_res` boolean flags that the menu uses to show/hide SD-availability indicators. Called on startup and after returning from any failed update.
+- **`probe_sd_files`** — Monte la carte SD et vérifie la présence de `esp3dfw.bin` et `ui_resources.bin`. Définit les drapeaux booléens `sd_has_fw` et `sd_has_res` que le menu utilise pour afficher ou masquer les indicateurs de disponibilité de la SD. Appelée au démarrage et après le retour d'une mise à jour échouée.
 
-- **`action_sd_update(target_label)`** — Full OTA firmware flash: opens `esp3dfw.bin`, validates the file size against the target partition, calls `esp_ota_begin` → loops `esp_ota_write` in 1 KB chunks (updating `draw_progress` each iteration) → calls `esp_ota_end`, sets the boot partition, renames the file to `esp3dfw.ok`, and restarts. On any failure, aborts via `esp_ota_abort` and renames to `esp3dfw.bad`.
+- **`action_sd_update(target_label)`** — Flash OTA complet du firmware : ouvre `esp3dfw.bin`, valide la taille du fichier par rapport à la partition cible, appelle `esp_ota_begin` → boucle sur `esp_ota_write` par blocs de 1 Ko (en mettant `draw_progress` à jour à chaque itération) → appelle `esp_ota_end`, définit la partition de démarrage, renomme le fichier en `esp3dfw.ok`, puis redémarre. En cas d'échec, interrompt via `esp_ota_abort` et renomme en `esp3dfw.bad`.
 
-- **`action_sd_update_res`** — Resources partition flash: opens `ui_resources.bin`, reads its 16-byte build header (`"ESP3"` + 12-char variant string) for variant mismatch logging, erases the entire `ui_resources` data partition, then writes in 1 KB chunks via `esp_partition_write`. On success renames to `ui_resources.ok` and restarts; on failure renames to `ui_resources.bad`.
+- **`action_sd_update_res`** — Flash de la partition de ressources : ouvre `ui_resources.bin`, lit son en-tête de build de 16 octets (`"ESP3"` + une chaîne de variante de 12 caractères) afin de journaliser les divergences de variante, efface l'intégralité de la partition de données `ui_resources`, puis écrit par blocs de 1 Ko via `esp_partition_write`. En cas de succès, renomme en `ui_resources.ok` et redémarre ; en cas d'échec, renomme en `ui_resources.bad`.
 
-### 3. [Boot Partition & Action Dispatch](factory_update_actions_dispatch.md)
+### 3. [Partition de démarrage et aiguillage des actions](factory_update_actions_dispatch.md)
 
 Implements **`boot_partition`**, **`action_boot_partition`**, and **`execute_selected_action`**.
 
-- **`boot_partition(label)`** — Low-level helper: locates a partition by label with `esp_partition_find_first`, calls `esp_ota_set_boot_partition`, then `esp_restart`.
+- **`boot_partition(label)`** — Utilitaire de bas niveau : localise une partition par libellé avec `esp_partition_find_first`, appelle `esp_ota_set_boot_partition`, puis `esp_restart`.
 
-- **`action_boot_partition(label)`** — UI wrapper: shows a status line (e.g. "Booting app0…"), calls `boot_partition`, and shows an error via `show_status` if the partition was not found.
+- **`action_boot_partition(label)`** — Enveloppe d'interface : affiche une ligne d'état (par ex. « Booting app0… »), appelle `boot_partition`, et affiche une erreur via `show_status` si la partition n'est pas trouvée.
 
-- **`execute_selected_action`** — The central dispatch switch: reads the selected menu item's `menu_action_t` value and routes to the correct action function.
+- **`execute_selected_action`** — Le switch de dispatch central : lit la valeur `menu_action_t` de l'élément de menu sélectionné et transmet à la fonction d'action correspondante.
 
 ---
 
@@ -182,7 +182,7 @@ sequenceDiagram
     D->>OTA: esp_restart()
 ```
 
-### Resources Flash (`action_sd_update_res`)
+### Ressources Flash (`action_sd_update_res`)
 
 ```mermaid
 sequenceDiagram

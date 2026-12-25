@@ -548,23 +548,23 @@ FluidNC signale les erreurs sous la forme `error:N` et les alarmes sous la forme
 
 | Code | Texte |
 |---|---|
-| 1 | Expected command letter |
-| 8 | Command requires idle state |
+| 1 | Lettre de commande attendue |
+| 8 | La commande exige un état inactif |
 | 9 | G-code lock |
-| 60 | Failed to mount device |
-| 110 | Authentication failed |
-| 130 | Jog cancelled |
-| 152 | Configuration is invalid |
+| 60 | Échec du montage du périphérique |
+| 110 | Échec de l'authentification |
+| 130 | Déplacement manuel annulé |
+| 152 | La configuration est invalide |
 
 **Codes d'alarme :**
 
 | Code | Texte |
 |---|---|
-| 1 | Hard limit triggered |
-| 3 | Reset while in motion |
-| 4 | Probe fail (initial state) |
-| 6 | Homing fail (reset) |
-| 9 | Homing fail (no limit switch) |
+| 1 | Limite matérielle déclenchée |
+| 3 | Réinitialisation en cours de mouvement |
+| 4 | Échec de la sonde (état initial) |
+| 6 | Échec du retour à zéro (réinitialisation) |
+| 9 | Échec du retour à zéro (aucune fin de course) |
 | 14 | Unhomed |
 
 Les tables complètes se trouvent dans le fichier `.cpp`. Les codes non reconnus retombent sur `"Unknown error"` / `"Unknown alarm"`.

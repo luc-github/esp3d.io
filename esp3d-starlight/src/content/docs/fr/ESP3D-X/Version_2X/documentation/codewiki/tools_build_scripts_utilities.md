@@ -50,7 +50,7 @@ graph TD
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 graph LR
@@ -219,19 +219,15 @@ sequenceDiagram
     end
 ```
 
-#### Key Functions
+#### Fonctions principales
 
-**`crc32(data: bytes) → int`**
-Implements the standard Ethernet CRC32 (polynomial `0xEDB88320`) used by ESP-IDF's OTA integrity check. Pure Python; no external dependencies.
+**`crc32(data: bytes) → int`** Implémente le CRC32 Ethernet standard (polynôme `0xEDB88320`) utilisé par la vérification d'intégrité OTA d'ESP-IDF. Python pur ; aucune dépendance externe.
 
-**`make_ota_entry(seq: int) → bytes`**
-Builds the 32-byte `esp_ota_select_entry_t` struct. Sets `ota_state` to `0xFFFFFFFF` (`OTA_IMG_VALID`) and appends the CRC of the first 28 bytes.
+**`make_ota_entry(seq: int) → bytes`** Construit la structure `esp_ota_select_entry_t` de 32 octets. Définit `ota_state` à `0xFFFFFFFF` (`OTA_IMG_VALID`) et ajoute le CRC des 28 premiers octets.
 
-**`generate_ota_initial(output_path: str)`**
-Assembles the two 4 KB sectors and writes the resulting 8192-byte binary. Creates missing parent directories automatically.
+**`generate_ota_initial(output_path: str)`** Assemble les deux secteurs de 4 Ko et écrit le binaire de 8192 octets obtenu. Crée automatiquement les répertoires parents manquants.
 
-**`main()`**
-CLI entry point. Accepts `--output`/`-o` (required) and an optional `--template`/`-t` path. The template path is useful when a board vendor supplies a pre-validated `otadata` image that should be used verbatim instead of a generated one.
+**`main()`** Point d'entrée de la CLI. Accepte `--output`/`-o` (requis) et un chemin `--template`/`-t` facultatif. Le chemin du modèle est utile lorsqu'un fabricant de carte fournit une image `otadata` pré-validée qui doit être utilisée telle quelle au lieu d'une image générée.
 
 #### Usage
 
@@ -292,7 +288,7 @@ flowchart LR
     CONV --> LVGL["LVGLImage.py<br/>(sous-processus)"]
 ```
 
-#### Directory Layout Produced
+#### Arborescence produite
 
 ```
 main/display/
@@ -395,9 +391,9 @@ graph TD
 
 ---
 
-## Process Flows
+## Flux de traitement
 
-### DLC32 Config Split Flow
+### Flux de fractionnement de la configuration DLC32
 
 ```mermaid
 sequenceDiagram
@@ -441,7 +437,7 @@ flowchart TD
     COPY --> DONE
 ```
 
-### PNG-to-LVGL Batch Conversion Flow
+### Flux de conversion par lots PNG vers LVGL
 
 ```mermaid
 flowchart TD

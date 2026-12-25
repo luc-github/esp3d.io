@@ -14,8 +14,8 @@ Il fait partie de la famille plus large des [outils de build et de développemen
 
 1. [Objectif et périmètre](#1-objectif-et-périmètre)
 2. [Architecture des modules](#2-architecture-des-modules)
-3. [Aperçu des fichiers](#3-file-overview)
-4. [Point d'entrée – `fw_simulator.py`](#4-entry-point--fw_simulatorpy)
+3. [Aperçu des fichiers](#3-aperçu-des-fichiers)
+4. [Point d'entrée – `fw_simulator.py`](#4-point-dentrée--fw_simulatorpy)
 5. [Utilitaires communs – `esp3d_common.py`](#5-utilitaires-communs--esp3d_commonpy)
 6. [Modules de firmware](#6-modules-de-firmware)
    - 6.1 [FluidNC (`fluidnc.py`)](#61-fluidnc-fluidncpy)
@@ -25,9 +25,9 @@ Il fait partie de la famille plus large des [outils de build et de développemen
 7. [Couverture des commandes GCode](#7-couverture-des-commandes-gcode)
 8. [Flux de données](#8-flux-de-données)
 9. [Gestion de l'état](#9-gestion-de-létat)
-10. [Modèle de simulation de température](#10-temperature-simulation-model)
+10. [Modèle de simulation de température](#10-modèle-de-simulation-de-température)
 11. [Rotation des rapports d'état de FluidNC](#11-rotation-du-rapport-détat-fluidnc)
-12. [Ajouter un nouveau module de firmware](#12-adding-a-new-firmware-module)
+12. [Ajouter un nouveau module de firmware](#12-ajout-dun-nouveau-module-firmware)
 13. [Utilisation](#13-utilisation)
 14. [Relation avec les autres modules](#14-relation-avec-les-autres-modules)
 
@@ -74,24 +74,24 @@ graph TD
     ESP32["Boîtier de commande ESP32\n(serial_client / usb_serial_client)"] <-->|UART| SERIAL
 ```
 
-Each **firmware module** is a self-contained plugin. The dispatcher (`fw_simulator.py`) owns the serial port and the read loop; firmware modules only implement command processing and state logic.
+Chaque **module firmware** est un plugin autonome. Le dispatcher (`fw_simulator.py`) gère le port série et la boucle de lecture ; les modules firmware n'implémentent que le traitement des commandes et la logique d'état.
 
 ---
 
-## 3. File Overview
+## 3. Aperçu des fichiers
 
-| File | Role |
+| Fichier | Rôle |
 |---|---|
-| `fw_simulator.py` | CLI entry point. Scans serial ports, opens the connection, selects the firmware plugin, and runs the main read loop. |
-| `esp3d_common.py` | Shared ANSI-color helpers, millisecond timer, and `send_echo()` / `wait()` utilities used by all firmware modules. |
-| `fluidnc.py` | Simulates **FluidNC** (CNC, 6-axis). Implements `processLine()` and the full Grbl-compatible status report format. |
-| `marlin.py` | Simulates **Marlin** (3D printing). Implements `processLine()` plus temperature physics for extruder and heated bed. |
-| `repetier.py` | Simulates **Repetier** (3D printing). Structurally identical to `marlin.py`; same GCode surface. |
-| `smoothieware.py` | Simulates **Smoothieware** (3D printing). Structurally identical to `marlin.py`; same GCode surface. |
+| `fw_simulator.py` | Point d'entrée CLI. Analyse les ports série, ouvre la connexion, sélectionne le plugin firmware et exécute la boucle de lecture principale. |
+| `esp3d_common.py` | Helpers partagés pour les couleurs ANSI, minuteur en millisecondes et utilitaires `send_echo()` / `wait()` utilisés par tous les modules firmware. |
+| `fluidnc.py` | Simule **FluidNC** (CNC, 6 axes). Implémente `processLine()` et le format complet de rapport d'état compatible Grbl. |
+| `marlin.py` | Simule **Marlin** (impression 3D). Implémente `processLine()` ainsi que la physique des températures pour l'extrudeur et le plateau chauffant. |
+| `repetier.py` | Simule **Repetier** (impression 3D). Structurellement identique à `marlin.py` ; même surface GCode. |
+| `smoothieware.py` | Simule **Smoothieware** (impression 3D). Structurellement identique à `marlin.py` ; même surface GCode. |
 
 ---
 
-## 4. Entry Point – `fw_simulator.py`
+## 4. Point d'entrée – `fw_simulator.py`
 
 ### `main()`
 
@@ -99,7 +99,7 @@ Each **firmware module** is a self-contained plugin. The dispatcher (`fw_simulat
 python fw_simulator.py <firmware>
 ```
 
-where `<firmware>` is one of: `marlin`, `repetier`, `smoothieware`, `grbl`, `fluidnc`.
+où `<firmware>` est l'un des suivants : `marlin`, `repetier`, `smoothieware`, `grbl`, `fluidnc`.
 
 **Startup sequence:**
 
@@ -318,12 +318,12 @@ sequenceDiagram
     end
 ```
 
-### Busy / blocking commands
+### Commandes occupé / bloquantes
 
-Some commands (homing, bed leveling, wait-for-temperature) block until a condition is met. During the wait loop the module:
-1. Calls `send_busy(ser, n)` which sends periodic `echo:busy: processing` messages.
-2. Drains incoming serial bytes so the pendant heartbeat is not missed.
-3. For M109/M190: checks for `M108` cancel commands received during the wait.
+Certaines commandes (retour à zéro, nivellement du plateau, attente de température) bloquent jusqu'à ce qu'une condition soit remplie. Pendant la boucle d'attente, le module :
+1. Appelle `send_busy(ser, n)` qui envoie des messages `echo:busy: processing` périodiques.
+2. Vide les octets entrants du port série afin de ne pas manquer le signal de vie (heartbeat) du boîtier de commande.
+3. Pour M109/M190 : vérifie la présence de commandes d'annulation `M108` reçues pendant l'attente.
 
 ```mermaid
 sequenceDiagram
@@ -385,13 +385,13 @@ classDiagram
     Marlin3DState "1" *-- "2" TemperatureChannel : E0 extrudeur + B plateau
 ```
 
-> **Note:** State is global per Python process. Restarting the simulator resets all positions to 0 and temperatures to room temperature.
+> **Note :** L'état est global par processus Python. Redémarrer le simulateur réinitialise toutes les positions à 0 et les températures à la température ambiante.
 
 ---
 
-## 10. Temperature Simulation Model
+## 10. Modèle de simulation de température
 
-The three 3D-printer modules (Marlin, Repetier, Smoothieware) share identical temperature physics implemented in `updateTemperatures(entry, timestp)`:
+Les trois modules d'imprimante 3D (Marlin, Repetier, Smoothieware) partagent une physique de température identique implémentée dans `updateTemperatures(entry, timestp)` :
 
 ```mermaid
 flowchart LR
@@ -441,7 +441,7 @@ stateDiagram-v2
     Count4to10 : report_counter = 4 à 10\nchamps A et Pn ajoutés\nA S et Pn P
 ```
 
-**Full status response anatomy:**
+**Anatomie de la réponse d'état complète :**
 
 ```
 <Idle|MPos:0.000,0.000,0.000,0.000,0.000,0.000|FS:0,0|Bf:15,128|WCO:...|Ov:...|A:S|Pn:P>
@@ -453,11 +453,11 @@ stateDiagram-v2
 
 ---
 
-## 12. Adding a New Firmware Module
+## 12. Ajout d'un nouveau module firmware
 
-To add support for a new firmware (e.g. `grblhal`):
+Pour ajouter le support d'un nouveau firmware (par ex. `grblhal`) :
 
-**1.** Create `tools/fw_simulator/grblhal.py` and import the common module:
+**1.** Créez `tools/fw_simulator/grblhal.py` et importez le module commun :
 
 ```python
 import esp3d_common as common

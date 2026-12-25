@@ -66,29 +66,29 @@ graph TD
     CSS -->|"導覽至\n(驗證失敗時)"| IS
 ```
 
-The screen follows the same lifecycle patterns as `firmware_status_screen` — static module-level state, timer-based transitions, `prepareForDestruction()` guard, and UIManager registration — so developers already familiar with that screen can navigate this one immediately. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for the general screen system description.
+此螢幕遵循與 `firmware_status_screen` 相同的生命週期模式——靜態的模組層級狀態、以計時器為基礎的狀態轉換、`prepareForDestruction()` 防護檢查，以及 UIManager 註冊——因此已熟悉該螢幕的開發人員可以立即上手此螢幕。螢幕系統的一般說明請參閱 [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md)。
 
 ---
 
 ## 狀態字元通訊協定
 
-The connection model uses a single `char` per logical layer, published through `ESP3DValues`. See [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) for the full protocol definition.
+連線模型每個邏輯層級僅使用單一 `char`，並透過 `ESP3DValues` 發布。完整的通訊協定定義請參閱 [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)。
 
-| Char | Meaning | Title bar color token |
+| 字元 | 意義 | 標題列色彩語彙 |
 |------|---------|-----------------------|
-| `C`  | Connected (transport or server fully established) | `ESP3D_ACCENT_SELECT_COLOR` (green) |
-| `R`  | Read-only / Passive (connected but CNC control limited) | `ESP3D_ACCENT_ACTION_COLOR` (orange) |
-| `T`  | Connecting (in progress, spinner shown) | `ESP3D_ACCENT_ACTIVE_COLOR` (blue) |
-| `A`  | Authentication failed (wrong PIN / password) | `ESP3D_ACCENT_ACTION_COLOR` (orange) |
-| `.`  | Radio/transport off (not attempting to connect) | `ESP3D_DISABLED_COLOR` (grey) |
-| `?`  | Disconnected / unknown | `ESP3D_ACCENT_ALERT_COLOR` (red) |
+| `C`  | 已連線（傳輸層或伺服器已完全建立） | `ESP3D_ACCENT_SELECT_COLOR`（綠色） |
+| `R`  | 唯讀／被動（已連線但 CNC 控制受限） | `ESP3D_ACCENT_ACTION_COLOR`（橘色） |
+| `T`  | 連線中（進行中，顯示載入指示器） | `ESP3D_ACCENT_ACTIVE_COLOR`（藍色） |
+| `A`  | 驗證失敗（PIN／密碼錯誤） | `ESP3D_ACCENT_ACTION_COLOR`（橘色） |
+| `.`  | 無線／傳輸關閉（未嘗試連線） | `ESP3D_DISABLED_COLOR`（灰色） |
+| `?`  | 未連線／未知 | `ESP3D_ACCENT_ALERT_COLOR`（紅色） |
 
-Two independent status indices are tracked simultaneously:
+系統會同時追蹤兩個獨立的狀態指標：
 
-- **`connection_status`** → `transport_char_`: state of the *transport layer* (WiFi association, BT link, Serial readiness).
-- **`server_status`** → `server_char_`: state of the *CNC server* connection on top of that transport (TCP socket peer, WebSocket handshake). Only meaningful when the output client is a socket or WebSocket client.
+- **`connection_status`** → `transport_char_`：*傳輸層*的狀態（WiFi 關聯、BT 連線、序列就緒）。
+- **`server_status`** → `server_char_`：在此傳輸之上之*CNC 伺服器*連線的狀態（TCP socket 對端、WebSocket 交握）。僅當輸出端為 socket 或 WebSocket 用戶端時，此狀態才有意義。
 
-The **displayed** status character is computed by `computeDisplayChar()`, which mirrors the same logic used by the embedded `ConnectionStatusComponent::compute_display_state()`:
+顯示的狀態字元由 `computeDisplayChar()` 計算，其邏輯與內嵌的 `ConnectionStatusComponent::compute_display_state()` 相同：
 
 ```mermaid
 flowchart LR
@@ -133,17 +133,17 @@ graph TD
     Container --> VButtons
 ```
 
-The content area uses LVGL `LV_FLEX_FLOW_COLUMN` with center alignment. The spinner is always created in the column but hidden via `LV_OBJ_FLAG_HIDDEN` when not in connecting state, avoiding object creation/deletion overhead inside callbacks.
+內容區域使用 LVGL 的 `LV_FLEX_FLOW_COLUMN` 並採置中對齊。載入動畫一律建立在該欄中，但非連線中狀態時會透過 `LV_OBJ_FLAG_HIDDEN` 隱藏，避免在回呼內建立／刪除物件所帶來的額外開銷。
 
 ---
 
 ## 按鈕佈局與狀態機
 
-The three virtual buttons are positioned **left / center / right** and their icon and enabled state are recalculated on every subscription callback via `updateButtonsForStatus()`.
+三個虛擬按鈕分別位於**左／中／右**，其圖示與啟用狀態會在每次訂閱回呼時透過 `updateButtonsForStatus()` 重新計算。
 
 ### 按鈕 0 — 傳輸動作（左）
 
-Controls the *transport layer*: WiFi association, BT link, Serial open/close.
+控制*傳輸層*：WiFi 關聯、BT 連線、序列埠的開啟／關閉。
 
 ```mermaid
 stateDiagram-v2
@@ -238,7 +238,7 @@ sequenceDiagram
     Screen->>LVGL: vb->update_button(0, &no_wifi_s, true)
 ```
 
-> **Thread safety**: All `lv_obj_*` calls happen on the LVGL task (Core 1) because `ESP3DValues::handle()` is called from the LVGL tick timer and subscription callbacks are invoked synchronously from `handle()`. Transport tasks on Core 0 only call `set_value()`, which enqueues the update into a thread-safe ring buffer without touching LVGL objects.
+> **執行緒安全**：所有 `lv_obj_*` 呼叫都發生在 LVGL 任務（Core 1）上，因為 `ESP3DValues::handle()` 是由 LVGL tick 計時器呼叫，而訂閱回呼則是在 `handle()` 中同步呼叫。Core 0 上的傳輸任務只會呼叫 `set_value()`，它會將更新放入執行緒安全的環形緩衝區，而不直接操作 LVGL 物件。
 
 ---
 
@@ -295,7 +295,7 @@ sequenceDiagram
 
 ### 藍牙 PIN / BLE 通行密鑰失敗（`transport_char_ == 'A'`）
 
-The `openBTPinInput()` helper selects the correct PIN length (4 digits for BT Classic HC-06, 6 digits for BLE passkey) and NVS setting index based on the active output client. Passing `allow_empty=true` permits an empty PIN, which means no authentication (SEC_NONE).
+`openBTPinInput()` 輔助函式會依目前作用的輸出端，選擇正確的 PIN 長度（BT Classic HC-06 為 4 位數，BLE passkey 為 6 位數）與 NVS 設定索引。傳入 `allow_empty=true` 可允許空的 PIN，代表不需驗證（SEC_NONE）。
 
 ```mermaid
 sequenceDiagram

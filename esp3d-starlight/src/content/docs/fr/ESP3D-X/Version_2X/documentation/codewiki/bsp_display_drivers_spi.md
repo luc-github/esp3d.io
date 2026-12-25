@@ -209,15 +209,15 @@ Le champ `madctl_val` est le miroir en temps réel du registre MADCTL (0x36) de 
 Le pilote fournit une table `ili9341_init_cmd_t` intégrée qui couvre :
 
 - Power Control A/B (0xCB, 0xCF)
-- Driver Timing Control A/B (0xE8, 0xEA)
-- Power On Sequence Control (0xED)
-- Pump Ratio Control (0xF7)
+- Contrôle du timing du pilote A/B (0xE8, 0xEA)
+- Contrôle de la séquence de mise sous tension (0xED)
+- Contrôle du ratio de pompe (0xF7)
 - Power Control 1 & 2 (0xC0, 0xC1)
 - VCOM Control 1 (0xC5) — réglé pour corriger le halo blanc en bordure au démarrage ; VCOM Control 2 volontairement omis pour préserver la valeur d'usine NVM
-- Frame Rate Control at 70 Hz (0xB1)
-- Display Function Control (0xB6)
+- Contrôle de la fréquence d'images à 70 Hz (0xB1)
+- Contrôle des fonctions d'affichage (0xB6)
 - 3-Gamma disable (0xF2)
-- Positive & Negative Gamma Correction (0xE0, 0xE1)
+- Correction gamma positive et négative (0xE0, 0xE1)
 
 La table se termine par une entrée sentinelle avec `data_bytes == 0xFF`. MADCTL, COLMOD, SLPOUT et DISPON sont envoyés après la table, dans un ordre contrôlé.
 
@@ -577,9 +577,9 @@ MADCTL bit layout (D7–D0):
 | Orientation | swap_xy | mirror_x | mirror_y | Bits MADCTL résultants |
 |---|---|---|---|---|
 | Portrait (0°) | false | true | false | MX |
-| Landscape (90°) | true | true | true | MX + MY + MV |
-| Portrait Inverted (180°) | false | false | true | MY |
-| Landscape Inverted (270°) | true | false | false | MV |
+| Paysage (90°) | true | true | true | MX + MY + MV |
+| Portrait inversé (180°) | false | false | true | MY |
+| Paysage inversé (270°) | true | false | false | MV |
 
 Les opérations `mirror` et `swap_xy` mettent à jour l'ombre `madctl_val` en direct et émettent immédiatement une écriture MADCTL — il n'y a aucune étape d'application différée.
 

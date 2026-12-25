@@ -489,7 +489,7 @@ graph TD
     style CURRENT fill:#f0f4ff,stroke:#4a6cf7,stroke-width:2px
 ```
 
-Board-specific differences are limited to:
+開發板專屬的差異僅限於：
 - **出廠分割區偏移量** — 由各開發板自己的 `partitions*.csv` 解析決定。
 - **晶片目標字串** — `flash_all.py` 會傳入 `--chip esp32`；esptool 的自動偵測即可透明地處理 ESP32-S3，不需要針對開發板別做覆寫。
 

@@ -1,0 +1,129 @@
+---
+title: "变量"
+---
+
+# 变量与设置
+
+ESP3D-X 通过 `[ESP400]` 命令（读取全部）和 `[ESP401]` 命令（写入单个）公开其内部设置。每个设置都有一个**位置**（`P`）、一个**类型**（`T`）和一个**值**（`V`）。
+
+## 设置结构
+
+设置由 `[ESP400]json=yes` 以 JSON 数组形式返回。每个条目包含：
+- `P` — 位置（索引）
+- `T` — 类型（`B`=字节，`S`=字符串，`A`=IP 地址，`I`=整数）
+- `V` — 当前值
+- `H` — 人类可读标签
+- `O` — 选项列表（用于枚举值）
+- `M` — 最小值
+- `X` — 最大值
+- `MS` — 最小字符串长度
+- `MX` — 最大字符串长度
+
+## 设置列表
+
+### 系统
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| output | 输出客户端 | B | 串口 (1)、USB 端口 (2) |
+| baud | 波特率 | B | 9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000 |
+| usb-serial baud | USB 串口波特率 | B | 与波特率相同 |
+| targetfw | 目标固件 | B | Unknown(0), Grbl(10), Marlin(20), Smoothieware(40), Repetier(50), grblHAL(80), HP_GL(90), FluidNC(100) |
+| language | 界面语言 | B | 取决于内置语言包 |
+
+### 网络
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| radio mode | 无线模式 | B | none(0), sta(1), ap(2), setup(3), bt_serial(4), bt_ble(5) |
+| radio_boot | 无线启动模式 | B | no(0), yes(1) |
+| hostname | 主机名 | S | 1–32 个字符 |
+| SSID | STA SSID | S | 1–32 个字符 |
+| pwd | STA 密码 | S | 0–64 个字符 |
+| ip mode | STA IP 模式 | B | dhcp(0), static(1) |
+| sta fallback mode | STA 回退 | B | none(0), setup(3) |
+| ip | STA 静态 IP | A | IP 地址 |
+| msk | STA 静态掩码 | A | IP 掩码 |
+| gw | STA 静态网关 | A | IP 网关 |
+| DNS | STA 静态 DNS | A | IP DNS |
+| SSID | AP SSID | S | 1–32 个字符 |
+| pwd | AP 密码 | S | 8–64 个字符 |
+| ip | AP 静态 IP | A | IP 地址 |
+| channel | AP 信道 | B | 1–14 |
+
+### 安全
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| session timeout | 会话超时 | B | 0–255 分钟 |
+| admin pwd | 管理员密码 | S | 0–16 个字符 |
+| user pwd | 用户密码 | S | 0–16 个字符 |
+
+### 服务
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| enable | HTTP 服务 | B | no(0), yes(1) |
+| port | HTTP 端口 | I | 1–65535 |
+| port | HTTPS 端口 | I | 1–65535 |
+| enable | WebDAV | B | no(0), yes(1) |
+| enable | Telnet/Socket | B | no(0), yes(1) |
+| port | Telnet/Socket 端口 | I | 1–65535 |
+| enable | WebSocket 服务器 | B | no(0), yes(1) |
+| notification | 通知类型 | B | none(0), pushover(1), email(2), telegram(3), ifttt(4), whatsapp(5), homeassistant(6) |
+| auto notif | 自动通知 | B | no(0), yes(1) |
+| t1 | 通知令牌 1 | S | 0–63 个字符 |
+| t2 | 通知令牌 2 | S | 0–63 个字符 |
+| ts | 通知令牌设置 | S | 0–63 个字符 |
+
+### G 代码主机
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| pause_script | 暂停脚本 | S | 0–255 个字符 |
+| resume_script | 恢复脚本 | S | 0–255 个字符 |
+| stop_script | 停止脚本 | S | 0–255 个字符 |
+
+### 设备
+
+| 位置 | 标签 | 类型 | 值 / 范围 |
+|----------|-------|------|----------------|
+| speedx | SPI 分频器 (SD) | B | 1, 2, 4, 6, 8, 16, 32 |
+| SD updater | 检查 SD 更新 | B | no(0), yes(1) |
+| theme | 显示主题 | B | Blue(0), Green(1), Red(2), Orange(3), Yellow(4), Purple(5), Pink(6), Gray(7), White(8) |
+| orientation | 显示方向 | B | portrait(0), landscape(1), portrait_inverted(2), landscape_inverted(3) |
+| lockUI | 锁定界面 | B | no(0), yes(1) |
+| HidelockUI | 隐藏锁定界面 | B | no(0), yes(1) |
+| brightness | 亮度 | I | 0–100 |
+| buzzer | 蜂鸣器 | B | no(0), yes(1) |
+| interval | 传感器间隔 | I | 0–3600000 毫秒 |
+| i-time | 互联网时间 | B | no(0), yes(1) |
+| tzone | 时区 | S | 从支持的列表中选择 |
+| t-server | 时间服务器 1–3 | S | 0–255 个字符 |
+
+## 读取设置
+
+```
+[ESP400]json=yes
+```
+
+## 写入设置
+
+```
+[ESP401]P=<position> T=<type> V=<value>
+```
+
+示例：
+```
+[ESP401]P=baud T=B V=115200
+```
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预 alpha 版文档</h4>
+  <p>设置的位置和可用性取决于构建配置（CMake 特性）。某些设置只有在编译进相应服务时才会存在。</p>
+</aside>
+
+
+:::tip[技术内幕]
+有关实现细节——架构、数据流、源码引用——请参阅 CodeWiki 深入解析：[设置模块](/esp3d-x/version_2x/documentation/codewiki/settings/)。
+:::

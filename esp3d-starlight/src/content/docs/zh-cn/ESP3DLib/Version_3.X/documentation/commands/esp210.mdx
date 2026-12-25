@@ -1,0 +1,40 @@
+---
+title: "[ESP210]"
+description: "获取/设置传感器数值 / 类型"
+---
+
+获取传感器数值 / 类型 / 设置传感器类型
+
+## 输入
+`[ESP210](type=NONE/xxx) (interval=XXX in millisec) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+  * type
+      * 如果 type 为空，则显示当前类型
+      * 如果 type 不为空，则设置类型
+
+  * interval
+      * 如果 interval 为空，则显示当前间隔
+      * 如果 interval 不为空，则设置间隔
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"210",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `210`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `ok`

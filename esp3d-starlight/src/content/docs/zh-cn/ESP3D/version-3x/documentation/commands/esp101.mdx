@@ -1,0 +1,65 @@
+---
+title : "[ESP101]"
+description : "设置站点密码"
+prev:
+  link: /esp3d/version-3x/documentation/commands/esp100/
+  label: ESP100
+next:
+  link: /esp3d/version-3x/documentation/commands/esp102/
+  label: ESP102
+---
+设置站点密码
+
+## 输入
+`[ESP101]<password> <NOPASSWORD> json=<no> pwd=<admin/user password>`
+
+* json=no
+输出格式   
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+* password
+  * 如果密码不为空，则设置该密码
+
+* NOPASSWORD
+  * 如果存在 NOPASSWORD，则移除密码
+
+* 如果密码为空且不存在 NOPASSWORD，则会报错：`Password not displayable``
+
+## 输出
+
+- JSON 格式：   
+
+
+```json
+{
+   "cmd":"101",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `101`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `ok`
+
+如果出错：    
+
+- JSON 格式：
+
+    
+```json
+{
+"cmd":"101",
+"status":"error",
+"data":"Password not displayable"
+}
+```
+
+- 纯文本： 
+
+```Text
+error: Password not displayable
+```

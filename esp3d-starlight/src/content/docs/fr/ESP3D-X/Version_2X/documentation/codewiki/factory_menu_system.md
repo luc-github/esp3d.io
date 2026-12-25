@@ -41,9 +41,9 @@ graph TD
 
 ---
 
-## Component Reference
+## Référence des composants
 
-### Data Structure — `menu_item_t`
+### Structure de données — `menu_item_t`
 
 ```c
 typedef struct {
@@ -129,25 +129,25 @@ graph LR
 
 #### `draw_header()`
 
-Clears the screen to black, draws a double-pixel white border around the full canvas, then centers the title `"Recovery <VERSION>"` in cyan, followed by a gray horizontal separator line.
+Efface l'écran en noir, dessine une bordure blanche de deux pixels autour de tout le canevas, puis centre le titre `"Recovery <VERSION>"` en cyan, suivi d'une ligne de séparation horizontale grise.
 
 #### `draw_menu_item(int index)`
 
-Renders a single list row at `y = MENU_START_Y + index * MENU_ITEM_H`. For the selected item, a **double-border highlight box** (`MENU_HIGHLIGHT` = dark blue) is drawn first, then the label is rendered in `MENU_HIGHLIGHT_TXT` (bright blue). Unselected items use `menu_items[index].color`.
+Affiche une seule ligne de liste à `y = MENU_START_Y + index * MENU_ITEM_H`. Pour l'élément sélectionné, une **boîte de surbrillance à double bordure** (`MENU_HIGHLIGHT` = bleu foncé) est dessinée d'abord, puis l'étiquette est affichée en `MENU_HIGHLIGHT_TXT` (bleu clair). Les éléments non sélectionnés utilisent `menu_items[index].color`.
 
 #### `draw_footer_zone()`
 
-Renders the status/footer band above the button hint bar. Shows `last_status_msg` if set (in `last_status_color`), or the dim grey fallback text `"Power off to cancel"`.
+Affiche la bande de statut/pied de page au-dessus de la barre d'indication des boutons. Affiche `last_status_msg` si elle est définie (en `last_status_color`), ou le texte de repli gris pâle `"Power off to cancel"`.
 
 #### `show_status(const char *msg, uint16_t color)` / `clear_status()`
 
-Update `last_status_msg` and `last_status_color`, then call `draw_footer_zone()` directly. `clear_status()` zeroes the message buffer and redraws the footer with the default text.
+Mettez à jour `last_status_msg` et `last_status_color`, puis appelez directement `draw_footer_zone()`. `clear_status()` remet le tampon de message à zéro et redessine le pied de page avec le texte par défaut.
 
 ---
 
-### Button Hint Bar
+### Barre d'indices des boutons
 
-The bottom strip of the display shows three touchable circular icons that act as virtual buttons for boards without physical controls.
+La bande inférieure de l'affichage présente trois icônes circulaires tactiles qui servent de boutons virtuels pour les cartes dépourvues de commandes physiques.
 
 ```
 ┌──────────────────────────────────────────────────┐
@@ -160,35 +160,35 @@ The bottom strip of the display shows three touchable circular icons that act as
 └──────────────────────────────────────────────────┘
 ```
 
-**Geometry constants** (board-specific, see [Per-Board Layout Adaptation](#adaptation-de-la-mise-en-page-par-carte)):
+**Constantes de géométrie** (spécifiques à la carte, voir [Adaptation de la mise en page par carte](#adaptation-de-la-mise-en-page-par-carte)) :
 
-| Constant           | Role                                             |
+| Constante          | Rôle                                             |
 |--------------------|--------------------------------------------------|
-| `BTN_CIRCLE_R`     | Circle radius in px                              |
-| `BTN_HINT_H`       | Total height of hint bar (2·R + 9 px padding)   |
-| `BTN_HINT_BASE_Y`  | Y coordinate where the hint bar begins           |
-| `BTN_HINT_CY`      | Y center of all three circles                    |
-| `BTN_HINT_CX1/2/3` | X centers of the three circles                  |
+| `BTN_CIRCLE_R`     | Rayon du cercle en px                            |
+| `BTN_HINT_H`       | Hauteur totale de la barre d'indices (2·R + 9 px de marge interne) |
+| `BTN_HINT_BASE_Y`  | Coordonnée Y où commence la barre d'indices      |
+| `BTN_HINT_CY`      | Centre Y des trois cercles                       |
+| `BTN_HINT_CX1/2/3` | Centres X des trois cercles                      |
 
 #### `draw_button_hint_at(cx, cy, btn, color)`
 
-Draws two concentric circle outlines (radius `R` and `R-1`, for a 2-px thick ring) using Bresenham's midpoint algorithm, then overlays the appropriate icon — `draw_up_arrow()`, `draw_down_arrow()`, or `draw_check_mark()` — using horizontal scanline calls into the `gfx` layer.
+Dessine deux contours de cercles concentriques (rayon `R` et `R-1`, pour un anneau de 2 px d'épaisseur) à l'aide de l'algorithme du point médian de Bresenham, puis superpose l'icône appropriée — `draw_up_arrow()`, `draw_down_arrow()` ou `draw_check_mark()` — au moyen d'appels de balayage horizontal vers la couche `gfx`.
 
 #### `draw_button_hint_pressed(btn)`
 
-Redraws a single button icon in `BTN_PRESSED_COLOR` (violet) to give immediate visual press feedback. The caller restores normal colors by calling `draw_button_hints()` shortly after.
+Redessine une seule icône de bouton en `BTN_PRESSED_COLOR` (violet) pour fournir un retour visuel immédiat de l'appui. L'appelant rétablit les couleurs normales en appelant `draw_button_hints()` juste après.
 
 ---
 
-### Touch Hit-Testing — `touch_hint_hit_test(x, y)`
+### Tests de collision tactiles — `touch_hint_hit_test(x, y)`
 
-Returns `BTN_NONE` if `y < BTN_HINT_BASE_Y` (tap is in the menu area, not the button bar).
+Renvoie `BTN_NONE` si `y < BTN_HINT_BASE_Y` (l'appui se trouve dans la zone du menu, et non dans la barre de boutons).
 
-For taps in the button bar, the function determines which of the three virtual buttons was hit. **Two strategies are used** depending on the display form-factor:
+Pour les appuis dans la barre de boutons, la fonction détermine lequel des trois boutons virtuels a été touché. **Deux stratégies sont utilisées** selon le format de l'écran :
 
-**Portrait displays** (narrow canvases, e.g. 240×320, 320×480):
+**Écrans portrait** (toiles étroites, p. ex. 240×320, 320×480) :
 
-The three icons are evenly distributed across the full width, so the screen is split into equal thirds:
+Les trois icônes sont réparties uniformément sur toute la largeur, l'écran est donc divisé en tiers égaux :
 
 ```
 x < SCREEN_WIDTH / 3             → BTN_1
@@ -196,9 +196,9 @@ SCREEN_WIDTH/3 ≤ x < 2W/3       → BTN_2
 x ≥ 2W/3                          → BTN_3
 ```
 
-**Wide / landscape-rotated displays** (e.g. 800×480 glass rotated to 480×800 logical canvas):
+**Écrans larges / pivotés en paysage** (p. ex. dalle 800×480 pivotée vers une toile logique de 480×800) :
 
-The icons cluster around the horizontal center (`BTN_HINT_CX1/2/3` all lie near `SCREEN_WIDTH/2`), so splitting by thirds would map the outer buttons into the middle column. Instead, column boundaries use midpoints between adjacent icon centers:
+Les icônes se regroupent autour du centre horizontal (`BTN_HINT_CX1/2/3` se situent toutes près de `SCREEN_WIDTH/2`), de sorte qu'une division en tiers ferait tomber les boutons extérieurs dans la colonne centrale. Les limites de colonnes utilisent plutôt les points médians entre les centres d'icônes adjacents :
 
 ```
 boundary_1_2 = (BTN_HINT_CX1 + BTN_HINT_CX2) / 2
@@ -209,11 +209,11 @@ boundary_1_2 ≤ x < boundary_2_3  → BTN_2
 x ≥ boundary_2_3                  → BTN_3
 ```
 
-This gives generous, non-overlapping hit targets without mismapping icons on wide canvases.
+Cela donne des zones de clic généreuses et non chevauchantes, sans mauvaise correspondance des icônes sur les canevas larges.
 
 ---
 
-## Data and Control Flow
+## Flux de données et de contrôle
 
 ```mermaid
 sequenceDiagram
@@ -337,23 +337,23 @@ graph LR
     FID --> FBUZ["factory_buzzer"]
 ```
 
-| Dependency                                          | What is used from it                                                           |
+| Dépendance                                          | Ce qui est utilisé de sa part                                                  |
 |-----------------------------------------------------|--------------------------------------------------------------------------------|
-| [factory_graphics](factory_graphics.md)             | All pixel output: `gfx_clear`, `gfx_rect`, `gfx_fill_rect`, `gfx_hline`, `gfx_draw_string` |
-| [factory_input_dispatch](factory_input_dispatch.md) | `dispatch_button()`, unified routing from physical BTN / encoder / touch       |
-| [factory_visual_feedback](factory_visual_feedback.md)| `draw_flashing_screen()`, `draw_progress()`, `draw_result()` during OTA flash |
+| [factory_graphics](factory_graphics.md)             | Toute la sortie pixel : `gfx_clear`, `gfx_rect`, `gfx_fill_rect`, `gfx_hline`, `gfx_draw_string` |
+| [factory_input_dispatch](factory_input_dispatch.md) | `dispatch_button()`, aiguillage unifié depuis BTN physique / encodeur / tactile |
+| [factory_visual_feedback](factory_visual_feedback.md)| `draw_flashing_screen()`, `draw_progress()`, `draw_result()` pendant le flashage OTA |
 | [factory_update_actions](factory_update_actions.md) | `execute_selected_action()`, `probe_sd_files()`, `boot_partition()`            |
-| [factory_sdcard](factory_sdcard.md)                 | `sdcard_mount()` / `sdcard_unmount()` called by `probe_sd_files()`             |
-| [factory_buttons](factory_buttons.md)               | `button_wait_press()` — physical button polling                                |
-| [factory_touch](factory_touch.md)                   | `touch_read()` — raw touch point polling                                       |
-| [factory_encoder](factory_encoder.md)               | `encoder_read()` — rotary encoder delta                                        |
-| [factory_buzzer](factory_buzzer.md)                 | `buzzer_beep_short()` — tactile feedback on virtual button tap                 |
+| [factory_sdcard](factory_sdcard.md)                 | `sdcard_mount()` / `sdcard_unmount()` appelés par `probe_sd_files()`          |
+| [factory_buttons](factory_buttons.md)               | `button_wait_press()` — interrogation du bouton physique                      |
+| [factory_touch](factory_touch.md)                   | `touch_read()` — interrogation du point tactile brut                          |
+| [factory_encoder](factory_encoder.md)               | `encoder_read()` — delta de l'encodeur rotatif                                |
+| [factory_buzzer](factory_buzzer.md)                 | `buzzer_beep_short()` — retour tactile sur appui d'un bouton virtuel          |
 
 ---
 
-## Integration in the Factory Application
+## Intégration dans l'application Factory
 
-The factory menu system is initialised and driven directly from `app_main()` in [factory_app_entry](factory_app_entry.md):
+Le système de menu d'usine est initialisé et piloté directement depuis `app_main()` dans [factory_app_entry](factory_app_entry.md) :
 
 ```mermaid
 flowchart TD

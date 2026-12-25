@@ -54,7 +54,7 @@ graph TD
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 graph LR
@@ -129,69 +129,69 @@ sequenceDiagram
 
 ## Sub-modules
 
-| Sub-module | File | Base Class | Purpose |
+| Sous-module | Fichier | Classe de base | Rôle |
 |---|---|---|---|
-| [Settings Screen](settings_settings_screen.md) | `settings_screen.cpp` | `CircularMenuScreen` | Radial menu hub — UI preferences, theme, output routing |
-| [Settings List Screen](settings_settings_list_screen.md) | `settings_list_screen.cpp` | `ListMenuScreen` | Scrollable list editor — jog tuning, network credentials, feature toggles |
+| [Settings Screen](settings_settings_screen.md) | `settings_screen.cpp` | `CircularMenuScreen` | Point central du menu radial — préférences de l'interface, thème, routage des sorties |
+| [Settings List Screen](settings_settings_list_screen.md) | `settings_list_screen.cpp` | `ListMenuScreen` | Éditeur de liste défilante — réglage du jog, identifiants réseau, activation des fonctionnalités |
 
 ---
 
-## Settings Screen — High-Level Summary
+## Settings Screen — Résumé de haut niveau
 
-The **Settings Screen** (`settingsScreen` namespace) is the primary entry point from the Main Screen. It presents a `CircularMenuScreen` (radial icon menu) whose sections are conditionally compiled based on build features.
+Le **Settings Screen** (espace de noms `settingsScreen`) est le point d'entrée principal depuis l'écran principal. Il présente un `CircularMenuScreen` (menu radial d'icônes) dont les sections sont compilées conditionnellement selon les fonctionnalités de compilation.
 
-### Menu Sections (compile-time conditional)
+### Sections du menu (conditionnelles à la compilation)
 
-| Section | Feature Guard | Action |
+| Section | Garde de fonctionnalité | Action |
 |---|---|---|
-| Lock UI | — | Toggles pendant lock button visibility |
-| Sound | `ESP3D_BUZZER_FEATURE` | Toggles buzzer on/off |
-| Rotation | `ESP3D_DYNAMIC_ROTATION_FEATURE` | Encoder adjusts screen orientation (0°/90°/180°/270°) |
-| Backlight | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | Encoder adjusts brightness 0–100% |
-| Language | — | Navigates to Languages Screen |
-| Theme | — | Encoder cycles through available UI themes (live preview) |
-| Reset Settings | — | Confirmation → `esp3dXsettings.reset()` → restart |
-| Factory Reboot | `ESP3D_FACTORY_FEATURE` | Confirmation → boot factory partition → restart |
-| Settings Editor | — | Navigates to Settings List Screen |
-| Output Selection | BT/WiFi/UART Ext builds | Navigates to Output Selection Screen |
-| Output Configuration | — | Context-sensitive: baud rate / WiFi scan / BT scan |
-| Server Scan | `ESP3D_IP_CNC_CLIENT_FEATURE` | Navigates to Server Scan Screen |
+| Lock UI | — | Active ou désactive la visibilité du bouton de verrouillage du boîtier de commande |
+| Sound | `ESP3D_BUZZER_FEATURE` | Active ou désactive le buzzer |
+| Rotation | `ESP3D_DYNAMIC_ROTATION_FEATURE` | Le codeur ajuste l'orientation de l'écran (0°/90°/180°/270°) |
+| Backlight | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | Le codeur ajuste la luminosité de 0 à 100 % |
+| Langue | — | Navigue vers l'écran des langues |
+| Thème | — | L'encodeur parcourt les thèmes d'interface web disponibles (aperçu en direct) |
+| Réinitialiser les paramètres | — | Confirmation → `esp3dXsettings.reset()` → redémarrage |
+| Redémarrage usine | `ESP3D_FACTORY_FEATURE` | Confirmation → démarrage de la partition d'usine → redémarrage |
+| Éditeur de paramètres | — | Navigue vers l'écran de la liste des paramètres |
+| Sélection de la sortie | builds BT/WiFi/UART Ext | Navigue vers l'écran de sélection de la sortie |
+| Configuration de la sortie | — | Selon le contexte : débit en bauds / scan WiFi / scan BT |
+| Scan du serveur | `ESP3D_IP_CNC_CLIENT_FEATURE` | Navigue vers l'écran de scan du serveur |
 
-### Encoder Modes
+### Modes de l'encodeur
 
-The circular menu supports three special encoder sub-modes beyond normal section navigation:
+Le menu circulaire prend en charge trois sous-modes spéciaux de l'encodeur en plus de la navigation normale entre les sections :
 
-- `ESP3D_ENCODER_THEME` — cycles themes; live-previews colors before confirming
-- `ESP3D_ENCODER_ROTATION` — rotates `pending_orientation_` ±90° steps; confirmed or cancelled on Back/OK
-- `ESP3D_ENCODER_BACKLIGHT` — adjusts brightness in 5% increments; saved to NVS on confirm
+- `ESP3D_ENCODER_THEME` — parcourt les thèmes ; aperçu en direct des couleurs avant confirmation
+- `ESP3D_ENCODER_ROTATION` — fait pivoter `pending_orientation_` par pas de ±90° ; confirmé ou annulé sur Back/OK
+- `ESP3D_ENCODER_BACKLIGHT` — ajuste la luminosité par incréments de 5 % ; enregistré dans la NVS lors de la confirmation
 
-See [Settings Screen](settings_settings_screen.md) for full details.
-
----
-
-## Settings List Screen — High-Level Summary
-
-The **Settings List Screen** (`settingsListScreen` namespace) is a scrollable `ListMenuScreen` reached from the Settings Editor section. It exposes two categories of settings:
-
-### Navigation Settings (open a sub-screen or dialog)
-
-- Polling interval, Screen timeout, File extensions
-- Network credentials: WiFi SSID / Password / Forget, BT PIN / BLE passkey / Forget BT Host
-- IP/WebSocket transport: Server address, Server port, WebSocket path
-- Per-axis Jog steps and Jog feedrates (X/Y/Z/A/B/C)
-
-### Toggle Settings (checked on/off in place)
-
-- Macros enabled, Probe enabled, Tool Change enabled
-- Bypass Safety Focus, MPG Mode (grblHAL only), Swap RX/TX
-
-The list preserves scroll position across navigations via `last_selected_index`. Axis names respect the grblHAL `$376` UVW naming observable (`axis_names`).
-
-See [Settings List Screen](settings_settings_list_screen.md) for full details.
+Voir [Settings Screen](settings_settings_screen.md) pour tous les détails.
 
 ---
 
-## Data Flow
+## Settings List Screen — Résumé général
+
+Le **Settings List Screen** (espace de noms `settingsListScreen`) est un `ListMenuScreen` défilant accessible depuis la section Settings Editor. Il expose deux catégories de paramètres :
+
+### Paramètres de navigation (ouvrent un sous-écran ou une boîte de dialogue)
+
+- Intervalle d'interrogation, Minuterie d'écran, Extensions de fichiers
+- Identifiants réseau : WiFi SSID / Mot de passe / Oublier, BT PIN / clé BLE / Oublier l'hôte BT
+- Transport IP/WebSocket : Adresse du serveur, Port du serveur, Chemin WebSocket
+- Pas de jog et avances de jog par axe (X/Y/Z/A/B/C)
+
+### Paramètres à bascule (activés/désactivés sur place)
+
+- Macros activées, Sonde activée, Changement d'outil activé
+- Bypass Safety Focus, Mode MPG (grblHAL uniquement), Échange RX/TX
+
+La liste conserve la position de défilement lors des navigations via `last_selected_index`. Les noms d'axes respectent l'observable de dénomination UVW grblHAL `$376` (`axis_names`).
+
+Voir [Settings List Screen](settings_settings_list_screen.md) pour tous les détails.
+
+---
+
+## Flux de données
 
 ```mermaid
 flowchart TD

@@ -52,8 +52,8 @@ graph TD
     end
 ```
 
-- **Wrapper layer** — Creates the i80 bus, panel IO, and panel objects. Installs the ISR callback that routes the DMA transfer-complete interrupt to LVGL's flush-ready signal. Exposes `_get_panel_handle()` and `_get_io_handle()` accessors for the BSP `init_lvgl` function.
-- **Panel layer** — Implements the standard `esp_lcd_panel_t` virtual-dispatch interface (`init`, `reset`, `draw_bitmap`, `mirror`, `swap_xy`, `set_gap`, `invert_color`, `disp_on_off`, `del`). Each function sends the appropriate controller commands over the i80 IO handle.
+- **封裝層** — 建立 i80 匯流排、面板 IO 與面板物件。安裝 ISR 回呼，將 DMA 傳輸完成中斷導向 LVGL 的 flush-ready 訊號。並為 BSP 的 `init_lvgl` 函式提供 `_get_panel_handle()` 與 `_get_io_handle()` 存取子。
+- **面板層** — 實作標準的 `esp_lcd_panel_t` 虛擬分派介面（`init`、`reset`、`draw_bitmap`、`mirror`、`swap_xy`、`set_gap`、`invert_color`、`disp_on_off`、`del`）。每個函式都會透過 i80 IO 控制代碼傳送對應的控制器命令。
 
 ---
 
@@ -236,20 +236,20 @@ sequenceDiagram
 ```
 
 **Key points:**
-- `on_color_trans_done` fires from **ISR context** (i80 bus DMA interrupt). The stored `flush_ready_cb` must be ISR-safe. `lv_display_flush_ready` is ISR-safe in LVGL v9.
-- `esp_lcd_panel_draw_bitmap` blocks while sending the CASET/RASET command parameters, then starts the DMA pixel transfer asynchronously and returns.
-- LVGL must **not** modify `px_map` until `lv_display_flush_ready` is received.
-- When the snapshot feature is enabled, `lvgl_flush_cb` intercepts `px_map` before the draw call to capture raw pixel data to a file on the filesystem.
+- `on_color_trans_done` 由 **ISR 環境**（i80 匯流排 DMA 中斷）觸發。儲存的 `flush_ready_cb` 必須是 ISR 安全的。在 LVGL v9 中 `lv_display_flush_ready` 是 ISR 安全的。
+- `esp_lcd_panel_draw_bitmap` 在傳送 CASET/RASET 命令參數時會阻塞，之後以非同步方式啟動 DMA 像素傳輸並返回。
+- LVGL **不得**修改 `px_map`，直到收到 `lv_display_flush_ready` 為止。
+- 啟用快照功能時，`lvgl_flush_cb` 會在繪圖呼叫前攔截 `px_map`，將原始像素資料擷取到檔案系統上的檔案。
 
 ---
 
 ## 指令編碼差異
 
-The two controllers differ fundamentally in how commands are addressed over the i80 bus:
+這兩種控制器在 i80 匯流排上定址命令的方式有根本上的差異：
 
 ### RM68120——16 位元位址編碼
 
-The RM68120 uses a **16-bit command word** where the high byte is the register address and the low byte is the sub-index for multi-byte registers. Commands are constructed with the `<< 8` shift pattern:
+RM68120 使用 **16 位元命令字組**，其中高位元組為暫存器位址，低位元組為多餘元組暫存器的子索引。命令以 `<< 8` 位移模式建構：
 
 ```c
 // CASET split into 4 separate single-byte writes (MSB first)
@@ -303,26 +303,26 @@ flowchart TD
     N --> O[DISPON]
 ```
 
-`rm68120_reg_config` sends approximately 200 register writes across multiple vendor pages:
+`rm68120_reg_config` 會跨多個廠商頁面傳送約 200 次暫存器寫入：
 
-| Register range | Purpose |
+| 暫存器範圍 | 用途 |
 |---|---|
-| `F000–F004` | Page enable (unlock vendor registers) |
-| `D1xx–D6xx` | 6-channel gamma correction curves (52 points each, R/G/B positive and negative) |
-| `B0xx–B2xx` | AVDD voltage setting |
-| `B1xx` | AVEE voltage setting |
+| `F000–F004` | 頁面啟用（解鎖廠商暫存器） |
+| `D1xx–D6xx` | 6 通道伽瑪校正曲線（各 52 個點，R/G/B 正極與負極） |
+| `B0xx–B2xx` | AVDD 電壓設定 |
+| `B1xx` | AVEE 電壓設定 |
 | `B6xx–B9xx` | AVDD / AVEE / VCL boosting |
 | `BAxx` | VGLX voltage |
-| `BCxx–BDxx` | Gamma reference voltages (VGMP / VGMN) |
+| `BCxx–BDxx` | Gamma 參考電壓（VGMP / VGMN） |
 | `BE01` | VCOM level |
-| `B700, C80x` | Gate EQ control and display timing |
-| `3500` | TE (tearing effect) signal enable |
-| `3A00` | COLMOD (pixel format) |
-| `3600` | Memory Data Access Control (MADCTL) |
+| `B700, C80x` | Gate EQ 控制與顯示時序 |
+| `3500` | TE（撕裂效果）訊號啟用 |
+| `3A00` | COLMOD（像素格式） |
+| `3600` | 記憶體資料存取控制（MADCTL） |
 
 ### ST7796 i80 Initialization
 
-The ST7796 uses a minimal sequence, identical in structure to its SPI counterpart:
+ST7796 使用最精簡的指令序列，其結構與 SPI 版本相同：
 
 ```mermaid
 flowchart TD
@@ -442,7 +442,7 @@ graph TD
 
 ### DMA Buffers
 
-LVGL draw buffers must be allocated with `MALLOC_CAP_DMA` because the i80 DMA engine reads directly from them:
+LVGL 的繪圖緩衝區必須使用 `MALLOC_CAP_DMA` 配置，因為 i80 DMA 引擎會直接從其讀取：
 
 ```c
 lvgl_buf1 = heap_caps_malloc(draw_buf_size, MALLOC_CAP_DMA);

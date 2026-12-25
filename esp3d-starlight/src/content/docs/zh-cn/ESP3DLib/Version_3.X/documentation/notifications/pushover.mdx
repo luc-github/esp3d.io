@@ -1,0 +1,27 @@
+---
+title: " Pushover 通知"
+---
+
+[Pushover](https://pushover.net/) 是一项付费服务
+
+假设你已经拥有 pushover 账户（试用账户也可以），并且已经在手机/PC 上安装了 pushover 客户端：  
+
+1 - 访问 (https://pushover.net/)，使用电子邮件和密码登录  
+![image](/img/notifications/pushover/logon.png)
+
+2 - 登录后，你就可以获取令牌 1，即用户令牌  
+![image](/img/notifications/pushover/token1.png)
+
+3 - 你还需要生成一个应用程序令牌，即令牌 2  
+![image](/img/notifications/pushover/token2.png)
+
+4 - 令牌 2 的生成：
+![image](/img/notifications/pushover/token2b.png)
+
+5 - 将生成的令牌 1 和令牌 2 保存到 ESP3D 中，并将 PUSHOVER 设置为通知供应方  
+`[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`  
+
+6 - 输入 `[ESP610]` 进行验证（T1 和 T2 不会显示出来）  
+
+7 - 尝试发送消息：  
+`[ESP600]Hi there, test from ESP3D`

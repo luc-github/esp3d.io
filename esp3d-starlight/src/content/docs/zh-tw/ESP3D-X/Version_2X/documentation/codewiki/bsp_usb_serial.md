@@ -57,12 +57,12 @@ graph TB
 
 ### 檔案結構
 
-| File | Role |
+| 檔案 | 角色 |
 |------|------|
-| `hardware/drivers_usb_otg/usb_serial/usb_serial.cpp` | Host init/deinit, USB lib task, VCP driver registration |
-| `hardware/drivers_usb_otg/usb_serial/ch9102/usb_host_ch9102_vcp.c` | Custom VCP driver — WCH CH9102(F/X) |
-| `hardware/drivers_usb_otg/usb_serial/pl2303/usb_host_pl2303_vcp.c` | Custom VCP driver — Prolific PL2303 |
-| `hardware/drivers_usb_otg/usb_serial/stm32/usb_host_stm32_vcp.c` | Custom VCP driver — STM32 native USB VCP |
+| `hardware/drivers_usb_otg/usb_serial/usb_serial.cpp` | 主機模式初始化／解除初始化、USB 函式庫任務、VCP 驅動程式註冊 |
+| `hardware/drivers_usb_otg/usb_serial/ch9102/usb_host_ch9102_vcp.c` | 自訂 VCP 驅動程式 — WCH CH9102(F/X) |
+| `hardware/drivers_usb_otg/usb_serial/pl2303/usb_host_pl2303_vcp.c` | 自訂 VCP 驅動程式 — Prolific PL2303 |
+| `hardware/drivers_usb_otg/usb_serial/stm32/usb_host_stm32_vcp.c` | 自訂 VCP 驅動程式 — STM32 原生 USB VCP |
 
 ---
 
@@ -72,37 +72,37 @@ graph TB
 
 #### `usb_serial_init()`
 
-Initializes the internal USB OTG PHY in host mode then installs the ESP-IDF USB host library.
+以主機模式初始化內部 USB OTG PHY，然後安裝 ESP-IDF USB 主機函式庫。
 
 ```
 usb_new_phy()          — USB_PHY_CTRL_OTG, USB_PHY_TARGET_INT, USB_OTG_MODE_HOST
 usb_host_install()     — skip_phy_setup=true, ESP_INTR_FLAG_LEVEL1
 ```
 
-Must be called before `usb_serial_create_task()`. Returns `ESP_FAIL` if the host cannot be installed.
+必須在 `usb_serial_create_task()` 之前呼叫。若無法安裝主機函式庫則回傳 `ESP_FAIL`。
 
 #### `usb_serial_create_task()`
 
-Creates the `usb_lib` FreeRTOS task and performs full CDC+VCP stack bringup:
+建立 `usb_lib` FreeRTOS 任務，並完成 CDC+VCP 通訊協定堆疊的完整啟動：
 
-1. Pins the `usb_lib_task` to the configured core at `ESP3D_USB_LIB_TASK_PRIORITY` / `ESP3D_USB_LIB_TASK_SIZE`.
+1. 將 `usb_lib_task` 綁定至設定的核心，並使用 `ESP3D_USB_LIB_TASK_PRIORITY` / `ESP3D_USB_LIB_TASK_SIZE`。
 2. Calls `cdc_acm_host_install(NULL)`.
 3. Registers all six VCP drivers (see [VCP Driver Registration](#vcp-驅動程式註冊) below).
 
-Returns `ESP_FAIL` if the task cannot be created or CDC-ACM install fails.
+若無法建立任務或 CDC-ACM 安裝失敗，則回傳 `ESP_FAIL`。
 
 #### `usb_lib_task(void *arg)`
 
-Permanent FreeRTOS task (runs on `ESP3D_USB_LIB_TASK_CORE`). Calls `usb_host_lib_handle_events()` in a blocking loop — wrapped in `try/catch` to absorb spurious exceptions that can occur on device disconnect. Reacts to two event flags:
+常駐 FreeRTOS 任務（執行於 `ESP3D_USB_LIB_TASK_CORE`）。以封鎖迴圈呼叫 `usb_host_lib_handle_events()` — 外層包了 `try/catch`，以吸收裝置中斷時可能發生的非預期例外。會回應兩種事件旗標：
 
-| Flag | Action |
+| 旗標 | 動作 |
 |------|--------|
 | `USB_HOST_LIB_EVENT_FLAGS_NO_CLIENTS` | Calls `usb_host_device_free_all()` |
-| `USB_HOST_LIB_EVENT_FLAGS_ALL_FREE` | Logs, continues (supports reconnection) |
+| `USB_HOST_LIB_EVENT_FLAGS_ALL_FREE` | 記錄訊息並繼續（支援重新連線） |
 
 #### `usb_serial_deinit()`
 
-Tears down the stack in reverse order:
+以相反順序拆除堆疊：
 
 ```
 usb_serial_delete_task()   →  cdc_acm_host_uninstall / vTaskDelete
@@ -111,17 +111,17 @@ usb_host_uninstall()
 usb_del_phy()
 ```
 
-> **Note:** `usb_host_uninstall()` returns `ESP_ERR_INVALID_STATE` if a device is still connected; the error is logged but deinit continues.
+> **注意：**若裝置仍處於連線狀態，`usb_host_uninstall()` 會傳回 `ESP_ERR_INVALID_STATE`；此錯誤會被記錄下來，但 deinit 仍會繼續執行。
 
 #### `usb_serial_delete_task()`
 
-Attempts `cdc_acm_host_uninstall()` first. If that fails, force-deletes the task handle and returns `ESP_OK` to allow the caller to proceed with teardown regardless.
+會先嘗試 `cdc_acm_host_uninstall()`。若失敗，則強制刪除任務控制代碼並傳回 `ESP_OK`，讓呼叫端無論如何都能繼續進行拆除作業。
 
 ---
 
 ### VCP 驅動程式註冊
 
-All six drivers are registered during `usb_serial_create_task()` via the `esp_usb::VCP::register_driver<T>()` template:
+全部六個驅動程式都是在 `usb_serial_create_task()` 期間，透過 `esp_usb::VCP::register_driver<T>()` 模板註冊：
 
 ```mermaid
 graph LR

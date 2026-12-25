@@ -1,0 +1,41 @@
+---
+title : "[ESP500]"
+description : "获取认证状态 / 登录 / 登出"
+---
+获取认证状态、登录或登出
+
+## 输入
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(user/admin password)`
+登录：客户端获取该密码的级别（user 或 admin），并在其会话中保持该级别。密码错误时会返回 `Wrong password`，级别不会改变。对于流式客户端（telnet、WebSocket、蓝牙、USB CDC、串口桥接），这就是认证的方式，参见 [认证](../../authentication/)
+
+* LOGOUT
+客户端回退到 guest 级别。从 Web 界面操作时，它还会关闭 Web 会话和终端 WebSocket。未受保护的串口链路仍保持 admin
+
+## 输出
+
+- json 格式
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `500`
+* `status` 命令状态，应为 `ok`
+* `data` 该客户端当前的级别：`admin`、`user`、`guest` 或 `Not authenticated`
+
+ - 纯文本格式
+
+```Text
+admin
+```

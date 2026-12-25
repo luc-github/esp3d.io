@@ -27,20 +27,20 @@ graph TD
     E -->|"Écrit"| G["installer/size_summary.txt"]
 ```
 
-### Component Roles
+### Rôles des composants
 
-| Script | Role |
+| Script | Rôle |
 |---|---|
-| `build_mgr.py` | Top-level orchestrator: CLI and interactive mode, variant discovery, build dispatch, summary generation |
-| `validate_build_scripts.py` | Pre-build guard: verifies `ROOT_CMAKE_OPTIONS` in every board's `variants.py` is consistent with root `CMakeLists.txt` |
-| `size_report.py` | Post-build helper: runs `idf.py size`, parses results (JSON with text fallback), writes per-variant reports |
-| `aggregate_size_summary.py` | Standalone aggregator: re-reads all `size_report.txt` files from disk and writes a unified `size_summary.txt` |
+| `build_mgr.py` | Orchestrateur de haut niveau : CLI et mode interactif, découverte des variantes, répartition des builds, génération du résumé |
+| `validate_build_scripts.py` | Garde avant build : vérifie que le `ROOT_CMAKE_OPTIONS` du `variants.py` de chaque carte est cohérent avec le `CMakeLists.txt` racine |
+| `size_report.py` | Utilitaire post-build : exécute `idf.py size`, analyse les résultats (JSON avec repli sur le texte), écrit des rapports par variante |
+| `aggregate_size_summary.py` | Agrégateur autonome : relit tous les fichiers `size_report.txt` depuis le disque et écrit un `size_summary.txt` unifié |
 
 ---
 
-## Variant Discovery
+## Découverte des variantes
 
-Board variants are **not hardcoded** in `build_mgr.py`. The manager discovers them dynamically by scanning the `boards/` directory for each board's `build_scripts/variants.py`. This keeps the orchestrator decoupled from board-specific details.
+Les variantes de carte ne sont **pas codées en dur** dans `build_mgr.py`. Le gestionnaire les découvre dynamiquement en parcourant le répertoire `boards/` à la recherche du `build_scripts/variants.py` de chaque carte. Cela garde l'orchestrateur découplé des détails propres à chaque carte.
 
 ```mermaid
 flowchart TD
@@ -128,9 +128,9 @@ sequenceDiagram
     build_mgr-->>User: Tableau récapitulatif des compilations et code de sortie du processus
 ```
 
-### Variant Sort Order
+### Ordre de tri des variantes
 
-`run_all()` sorts selected targets so that **factory variants are always built before normal variants**. This ensures bootloader, partition table, and OTA initial-image artifacts exist before any normal installer attempts to bundle them.
+`run_all()` trie les cibles sélectionnées de sorte que **les variantes d'usine soient toujours construites avant les variantes normales**. Cela garantit que les artefacts du bootloader, de la table de partition et de l'image initiale OTA existent avant que n'importe quel installateur normal tente de les inclure.
 
 ```python
 # Sort key in run_all(): factory variants → 0, others → 1; then board name, then variant name
@@ -162,23 +162,23 @@ flowchart TD
     K --> Return(["return 0"])
 ```
 
-**Validation exclusions**: `PROD_BUILD` is excluded from the check. It is managed directly by `build_mgr.py` itself (injected at dispatch time, not via board `ROOT_CMAKE_OPTIONS`).
+**Exclusions de la validation** : `PROD_BUILD` est exclu de la vérification. Il est géré directement par `build_mgr.py` lui-même (injecté au moment de la répartition, et non via le `ROOT_CMAKE_OPTIONS` de la carte).
 
-### What Is Validated
+### Ce qui est validé
 
-| Check | Source A | Source B | Error Condition |
+| Vérification | Source A | Source B | Condition d'erreur |
 |---|---|---|---|
-| Option completeness | `CMakeLists.txt` `OPTION(...)` names | `ROOT_CMAKE_OPTIONS` lists in all `variants.py` | Option in CMake but not in any board list |
-| Option staleness | `ROOT_CMAKE_OPTIONS` in `variants.py` | `CMakeLists.txt` `OPTION(...)` names | Option in board list but removed from CMake |
-| Script correctness | `-D<OPTION>=` used in any `*.py` build script | `ROOT_CMAKE_OPTIONS` union set | Script uses an option not declared in CMake |
+| Complétude des options | Noms `OPTION(...)` de `CMakeLists.txt` | Listes `ROOT_CMAKE_OPTIONS` dans tous les `variants.py` | Option présente dans CMake mais absente de toute liste de carte |
+| Options obsolètes | `ROOT_CMAKE_OPTIONS` dans `variants.py` | Noms `OPTION(...)` de `CMakeLists.txt` | Option présente dans la liste de carte mais supprimée de CMake |
+| Correction des scripts | `-D<OPTION>=` utilisé dans un script de build `*.py` | Ensemble union de `ROOT_CMAKE_OPTIONS` | Le script utilise une option non déclarée dans CMake |
 
 ---
 
-## Size Reporting
+## Rapport de taille
 
-After each successful build, `build_mgr.py` collects memory and flash usage metrics via `size_report.py` and writes a human-readable report.
+Après chaque build réussi, `build_mgr.py` collecte les métriques d'utilisation de la mémoire et de la flash via `size_report.py` et écrit un rapport lisible par un humain.
 
-### Metrics Collection Flow
+### Flux de collecte des métriques
 
 ```mermaid
 flowchart TD
@@ -287,9 +287,9 @@ flowchart TD
     L --> M(["run_all(selected, do_clean, do_check,\ndev_mode, stop_on_error)"])
 ```
 
-Preferences are stored at `tools/build_scripts/.build_mgr_prefs.json`. The file is created automatically on first interactive run and is gitignored.
+Les préférences sont stockées dans `tools/build_scripts/.build_mgr_prefs.json`. Le fichier est créé automatiquement lors de la première exécution interactive et est ignoré par git.
 
-**Wizard (a14):** the prompts are now steps of `_run_wizard()`, like `flash_mgr.py`: every step after the first has a `B) Back` entry, and a summary is always shown last (Enter starts, a number changes that step only, `B` goes back to the last step, `Q` quits). Changing a step re-asks the later steps it made invalid (for example the variant after a board change). For a build, a **Clean first** step (yes / no, saved as `clean_first`) cleans before building, i.e. builds without cache.
+**Assistant (a14) :** les invites sont désormais des étapes de `_run_wizard()`, comme dans `flash_mgr.py` : chaque étape après la première comporte une entrée `B) Back`, et un résumé est toujours affiché en dernier (Entrée lance, un chiffre ne modifie que cette étape, `B` revient à l'étape précédente, `Q` quitte). Modifier une étape repose les étapes ultérieures qu'elle a rendues invalides (par exemple la variante après un changement de carte). Pour une compilation, une étape **Clean first** (oui / non, enregistrée sous `clean_first`) nettoie avant de compiler, c'est-à-dire compile sans cache.
 
 ---
 

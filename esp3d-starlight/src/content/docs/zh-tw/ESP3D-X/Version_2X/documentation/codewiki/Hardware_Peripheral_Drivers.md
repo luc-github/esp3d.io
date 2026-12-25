@@ -78,11 +78,11 @@ graph TD
 
 ---
 
-## Sub-Module Architecture
+## 子模組架構
 
 ### 顯示驅動程式堆疊
 
-Three parallel-bus families are supported. Each implements the standard `esp_lcd_panel_t` vtable, allowing LVGL and the BSP to call the same uniform panel API regardless of the underlying controller.
+支援三種並列匯流排家族。每一家族都實作了標準的 `esp_lcd_panel_t` vtable，讓 LVGL 與 BSP 不論底層控制器為何，都能呼叫相同且一致的面板 API。
 
 ```mermaid
 graph LR

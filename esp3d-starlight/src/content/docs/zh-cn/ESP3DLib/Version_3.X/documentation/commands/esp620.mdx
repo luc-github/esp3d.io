@@ -1,0 +1,33 @@
+---
+title: "[ESP620]"
+description: "使用编码后的 URL 发送通知"
+---
+
+使用编码后的 URL 发送通知
+
+## 输入
+`[ESP620](url) json=(no) pwd=(admin password)`
+* json=no
+输出格式可以是 JSON 或纯文本
+
+* pwd=(admin password)
+启用身份验证时的管理员密码
+
+* url
+  要发送的 URL，最多 128 个字符，必须经过编码
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"620",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `620`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，通知发送成功时为 `ok`

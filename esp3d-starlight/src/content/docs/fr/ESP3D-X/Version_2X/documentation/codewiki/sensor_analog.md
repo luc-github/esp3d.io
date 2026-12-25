@@ -16,11 +16,11 @@ Emplacement : `hardware/common/drivers/sensor_analog/`
 
 1. [Objectif et périmètre](#1-objectif-et-périmètre)
 2. [Architecture du module](#2-architecture-du-module)
-3. [Structure des fichiers](#3-file-structure)
+3. [Structure des fichiers](#3-structure-des-fichiers)
 4. [Structures de données](#4-structures-de-données)
 5. [API publique](#5-api-publique)
 6. [Flux de données](#6-flux-de-données)
-7. [Interaction entre composants](#7-component-interaction)
+7. [Interaction entre composants](#7-interaction-entre-les-composants)
 8. [Intégration : façade ESP3DSensor](#8-intégration--façade-esp3dsensor)
 9. [sensor_analog vs phy_potentiometer](#9-sensor_analog-vs-phy_potentiometer)
 10. [Intégration à la compilation et indicateurs de fonctionnalité](#10-câblage-de-la-compilation-et-indicateurs-de-fonctionnalité)
@@ -88,7 +88,7 @@ graph TD
 
 ---
 
-## 3. File Structure
+## 3. Structure des fichiers
 
 ```
 hardware/common/drivers/sensor_analog/
@@ -283,7 +283,7 @@ sequenceDiagram
 
 ---
 
-## 7. Component Interaction
+## 7. Interaction entre les composants
 
 ```mermaid
 graph LR
@@ -404,21 +404,21 @@ flowchart TD
     G --> H
 ```
 
-| CMake flag | Effect |
+| Drapeau CMake | Effet |
 |---|---|
-| `SENSOR_SERVICE OFF` *(default for all boards)* | Entire sensor subsystem excluded; `sensor_analog` not compiled |
-| `SENSOR_SERVICE ON` + `SENSOR_ANALOG ON` | `sensor_analog` component included; `ESP3D_SENSOR_ANALOG_FEATURE` defined |
-| Multiple sensor type flags `ON` simultaneously | Build error raised by `cmake/sanity_check.cmake` lines 186–201 |
+| `SENSOR_SERVICE OFF` *(par défaut pour toutes les cartes)* | Sous-système de capteurs entièrement exclu ; `sensor_analog` non compilé |
+| `SENSOR_SERVICE ON` + `SENSOR_ANALOG ON` | Composant `sensor_analog` inclus ; `ESP3D_SENSOR_ANALOG_FEATURE` défini |
+| Plusieurs drapeaux de type de capteur `ON` simultanément | Erreur de compilation levée par `cmake/sanity_check.cmake` lignes 186–201 |
 
-**NVS polling interval:** `esp3d_sensor_interval` (default 30 000 ms, defined at `main/core/includes/esp3d_settings_defs.inc` lines 717–722). Adjustable live via `[ESP401]` without reflashing.
+**Intervalle d'interrogation NVS :** `esp3d_sensor_interval` (par défaut 30 000 ms, défini aux lignes 717–722 de `main/core/includes/esp3d_settings_defs.inc`). Ajustable en direct via `[ESP401]` sans nouveau flashage.
 
 ---
 
 ## 11. ESP32 Constraints
 
-### Single static instance
+### Instance statique unique
 
-`sensor_analog.c` uses three module-level statics:
+`sensor_analog.c` utilise trois variables statiques au niveau du module :
 
 ```c
 static sensor_analog_config_t _config;

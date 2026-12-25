@@ -52,9 +52,9 @@ graph TD
 
 ---
 
-## Component Descriptions
+## Descriptions des composants
 
-### `MacroEntry` (data structure)
+### `MacroEntry` (structure de données)
 
 Defined in `macro_manager.h`.
 
@@ -189,11 +189,11 @@ sequenceDiagram
     filesScreen->>filesScreen: Rafraîchir les éléments visibles
 ```
 
-`toggleMacro()` is called identically from the files screens of all three CNC firmware targets — see [fluidnc_module_files.md](fluidnc_module_files.md), [grbl_module_files.md](grbl_module_files.md), and [grblhal_module_files.md](grblhal_module_files.md). The list is written to disk the next time `saveToFile()` is triggered — when the Macros screen is exited or after a structural change inside that screen.
+`toggleMacro()` est appelé de manière identique depuis les fichiers d'écran des trois cibles de firmware CNC — voir [fluidnc_module_files.md](fluidnc_module_files.md), [grbl_module_files.md](grbl_module_files.md) et [grblhal_module_files.md](grblhal_module_files.md). La liste est écrite sur le disque la prochaine fois que `saveToFile()` est déclenché — lorsque l'écran Macros est quitté ou après un changement structurel à l'intérieur de cet écran.
 
 ---
 
-### 2 — Running a Macro
+### 2 — Exécution d'une macro
 
 ```mermaid
 sequenceDiagram
@@ -249,7 +249,7 @@ sequenceDiagram
 
 ---
 
-### 4 — Reorder Flow
+### 4 — Flux de réordonnancement
 
 ```mermaid
 stateDiagram-v2

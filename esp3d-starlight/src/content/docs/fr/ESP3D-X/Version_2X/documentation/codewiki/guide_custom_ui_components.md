@@ -59,7 +59,7 @@ flowchart LR
     GENERIC --> UIMGR
 ```
 
-Component Architecture Hierarchy
+Hiérarchie de l'architecture des composants
 
 Sources:
 
@@ -69,15 +69,15 @@ Sources:
 
 ---
 
-## Component Types and Their Roles
+## Types de composants et leurs rôles
 
-| Component Type | Base Class | Purpose | Registration Required |
+| Type de composant | Classe de base | Rôle | Enregistrement requis |
 | --- | --- | --- | --- |
-| `VirtualButtonsComponent` | None | 3-button interface with hardware/virtual input | Yes |
-| `CircularMenuComponent` | `RotaryBaseComponent` | Radial navigation menu with encoder | Yes |
-| `PanelComponent` | `RotaryBaseComponent` | Grid/List of items with focus and edit modes | Yes |
-| `FirmwareStatusComponent` | None | Status indicator with click handler | Yes |
-| `GenericScreen` | None | Base class providing standard container and button layout | Yes |
+| `VirtualButtonsComponent` | Aucun | Interface à 3 boutons avec entrée matérielle/virtuelle | Oui |
+| `CircularMenuComponent` | `RotaryBaseComponent` | Menu de navigation radial avec encodeur | Oui |
+| `PanelComponent` | `RotaryBaseComponent` | Grille/Liste d'éléments avec modes focus et édition | Oui |
+| `FirmwareStatusComponent` | Aucun | Indicateur d'état avec gestionnaire de clic | Oui |
+| `GenericScreen` | Aucun | Classe de base fournissant une disposition standard de conteneur et de boutons | Oui |
 
 Sources:
 
@@ -87,9 +87,9 @@ Sources:
 
 ---
 
-## Component Lifecycle Pattern
+## Pattern de cycle de vie des composants
 
-All components follow a standardized two-phase destruction lifecycle to ensure safe cleanup in the face of asynchronous events and screen transitions.
+Tous les composants suivent un cycle de vie de destruction standardisé en deux phases afin de garantir un nettoyage sûr face aux événements asynchrones et aux transitions d'écran.
 
 ```mermaid
 stateDiagram-v2
@@ -177,7 +177,7 @@ flowchart LR
     PANEL --> PROCESS
 ```
 
-Encoder Component Architecture
+Architecture du composant Encodeur
 
 Sources:
 
@@ -186,7 +186,7 @@ Sources:
 
 ### Implementing processEncoderStep
 
-The implementation must override `processEncoderStep` to define how clockwise/counter-clockwise rotations affect the component state. `PanelComponent` uses two modes: `PANEL_NAVIGATION_MODE` for switching items and `PANEL_EDITING_MODE` for changing values [main/display/components/panel_component.h#34-35](https://github.com/luc-github/ESP3D-X/blob/main/main/display/components/panel_component.h#L34-L35)
+L'implémentation doit surcharger `processEncoderStep` pour définir comment les rotations horaire/antihoraire influent sur l'état du composant. `PanelComponent` utilise deux modes : `PANEL_NAVIGATION_MODE` pour changer d'élément et `PANEL_EDITING_MODE` pour modifier des valeurs [main/display/components/panel_component.h#34-35](https://github.com/luc-github/ESP3D-X/blob/main/main/display/components/panel_component.h#L34-L35)
 
 Sources:
 
@@ -194,9 +194,9 @@ Sources:
 
 ---
 
-## Integration with GenericScreen
+## Intégration avec GenericScreen
 
-`GenericScreen` provides a base for screens that require a standard 3-button layout at the bottom, managed by `VirtualButtonsComponent`. It also creates a standard `container_` for the main UI content.
+`GenericScreen` fournit une base pour les écrans qui nécessitent une disposition standard à 3 boutons en bas, gérée par `VirtualButtonsComponent`. Cette classe crée également un `container_` standard pour le contenu principal de l'interface.
 
 ```mermaid
 sequenceDiagram

@@ -77,36 +77,36 @@ graph TD
 
 ### `build_one.py` — CLI 進入點
 
-Single-variant entry point used both by developers directly and by [`build_mgr.py`](tools_build_scripts.md) when targeting this specific board.
+單一變體進入點，開發者可直接使用，[`build_mgr.py`](tools_build_scripts.md) 在針對此特定開發板時也會使用。
 
 ```
 python build_one.py <variant_name> [--clean] [--check]
 ```
 
-| Flag | Behaviour |
+| 旗標 | 行為 |
 |---|---|
-| *(none)* | Build the named variant end-to-end |
-| `--clean` | Wipe build dir + installer dir; do **not** rebuild |
-| `--check` | Run CMake `reconfigure` only — no compilation |
+| *(無)* | 完整建置指定的變體 |
+| `--clean` | 清除建置目錄與安裝程式目錄；**不**重新建置 |
+| `--check` | 僅執行 CMake `reconfigure` — 不進行編譯 |
 
-The script merges `FACTORY_VARIANTS` and `VARIANTS` from `variants.py` into a single lookup table so factory and firmware variants share the same CLI interface.
+此指令碼會將 `variants.py` 中的 `FACTORY_VARIANTS` 與 `VARIANTS` 合併為單一查詢表格，讓工廠變體與韌體變體共用相同的 CLI 介面。
 
-**Exit codes:** `0` = success, `1` = error — suitable for CI pipelines and `build_mgr.py` error aggregation.
+**結束代碼：** `0` = 成功，`1` = 錯誤 — 適用於 CI 流程與 `build_mgr.py` 的錯誤彙整。
 
 ---
 
 ### `variants.py` — 變體註冊表
 
-Defines every build configuration for the board. Two dictionaries are exported:
+定義此開發板的所有建置設定。會匯出兩個字典：
 
-| Dictionary | Purpose |
+| 字典 | 用途 |
 |---|---|
-| `VARIANTS` | Releasable firmware images |
-| `FACTORY_VARIANTS` | Recovery/factory-reset images (different `cwd`) |
+| `VARIANTS` | 可發布的韌體映像檔 |
+| `FACTORY_VARIANTS` | 復原／出廠重設映像檔（不同的 `cwd`） |
 
 #### `make_variant_args(*on_flags)` — 旗標規範
 
-Every CMake option the build system knows about is listed in `ROOT_CMAKE_OPTIONS` and **forced to `OFF`** first. Only the flags explicitly passed to `make_variant_args` are turned `ON`. This prevents stale values from a previous CMakeCache leaking into a different variant's build directory.
+建置系統所知的所有 CMake 選項都列在 `ROOT_CMAKE_OPTIONS` 中，並會先**強制設為 `OFF`**。只有明確傳遞給 `make_variant_args` 的旗標才會被設為 `ON`。這樣可避免先前 CMakeCache 的殘留數值洩漏到其他變體的建置目錄。
 
 ```python
 DEFAULT_OFF_CMAKE_ARGS = ["-D", "OPTION_A=OFF", "-D", "OPTION_B=OFF", ...]
@@ -181,27 +181,27 @@ flowchart TD
 
 #### `check_variant(config)` — 僅供 CMake 驗證
 
-Runs `idf.py reconfigure` (the CMake configure step, no compilation). Used by `build_mgr.py --check_*` commands and `build_one.py --check` to catch CMake errors in CI without a full compile.
+執行 `idf.py reconfigure`（CMake 設定步驟，不會進行編譯）。供 `build_mgr.py --check_*` 指令與 `build_one.py --check` 使用，可在 CI 中於不進行完整編譯的情況下偵測 CMake 錯誤。
 
 ---
 
 ## 主要輔助函式
 
-| Function | File | Purpose |
+| 函式 | 檔案 | 用途 |
 |---|---|---|
-| `make_variant_args(*on_flags)` | variants.py | Build CMake flag list with safe all-OFF baseline |
-| `build_config_name(cmake_args)` | common.py | Derive deterministic installer directory name from flags |
-| `resource_variant_string(cmake_args)` | common.py | Map CMake flags → `generate_resources.py --variant` string (e.g. `16mb_wifi_fluidnc`) |
-| `installer_dir_for(config)` | common.py | Compute installer output path for any variant |
-| `generate_resources(cmake_args, build_dir)` | common.py | Invoke `generate_resources.py` for the UI partition binary |
-| `copy_factory_artifacts(cmake_args)` | common.py | Stage bootloader/partitions from `Factory/installer/` into the firmware installer dir; triggers an auto-rebuild of the factory variant if artifacts are absent or incomplete |
-| `prepare_build_dir(build_dir)` | common.py | Create build dir and write `.idf_target` marker; wipes the dir if the marker shows a different target (prevents cross-target CMakeCache corruption) |
-| `run_cmake_build(cmake_args, cwd, build_dir)` | common.py | Execute `idf.py build`; honours `--jobs=N` via `CMAKE_BUILD_PARALLEL_LEVEL` |
-| `run_cmake_check(cmake_args, cwd, build_dir)` | common.py | Execute `idf.py reconfigure` only (no build) |
-| `_package_user_resources_kit(...)` | common.py | Assemble SD-card self-contained UI resource kit under `installer/<variant>/ui_resources_kit/` |
-| `generate_flash_map(config)` | common.py | Call `flash_mgr.py --generate` to write `flash_map.json` |
-| `_log_firmware_artifacts(...)` | common.py | Append timestamped record to `installer_history.log` |
-| `_factory_artifacts_complete(source_dir)` | common.py | Check that `Factory/installer/` contains at least one `bootloader_*.bin` (empty dir = incomplete) |
+| `make_variant_args(*on_flags)` | variants.py | 以安全的全 OFF 基準建立 CMake 旗標清單 |
+| `build_config_name(cmake_args)` | common.py | 依旗標推導出具決定性的安裝程式目錄名稱 |
+| `resource_variant_string(cmake_args)` | common.py | 將 CMake 旗標對應為 `generate_resources.py --variant` 字串（例如 `16mb_wifi_fluidnc`） |
+| `installer_dir_for(config)` | common.py | 計算任何變體的安裝程式輸出路徑 |
+| `generate_resources(cmake_args, build_dir)` | common.py | 叫用 `generate_resources.py` 產出 UI 分割區二進位檔 |
+| `copy_factory_artifacts(cmake_args)` | common.py | 將 bootloader／分割區從 `Factory/installer/` 暫存到韌體安裝程式目錄；若產物缺失或不完整，則自動重新建置 factory 變體 |
+| `prepare_build_dir(build_dir)` | common.py | 建立建置目錄並寫入 `.idf_target` 標記；若標記顯示不同目標則清空該目錄（避免跨目標的 CMakeCache 損毀） |
+| `run_cmake_build(cmake_args, cwd, build_dir)` | common.py | 執行 `idf.py build`；透過 `CMAKE_BUILD_PARALLEL_LEVEL` 套用 `--jobs=N` |
+| `run_cmake_check(cmake_args, cwd, build_dir)` | common.py | 僅執行 `idf.py reconfigure`（不進行建置） |
+| `_package_user_resources_kit(...)` | common.py | 在 `installer/<variant>/ui_resources_kit/` 下組裝供 SD 卡使用的獨立完整 UI 資源包 |
+| `generate_flash_map(config)` | common.py | 呼叫 `flash_mgr.py --generate` 以寫入 `flash_map.json` |
+| `_log_firmware_artifacts(...)` | common.py | 將含時間戳記的記錄附加至 `installer_history.log` |
+| `_factory_artifacts_complete(source_dir)` | common.py | 檢查 `Factory/installer/` 是否至少包含一個 `bootloader_*.bin`（空目錄＝不完整） |
 
 ---
 
@@ -354,15 +354,15 @@ sequenceDiagram
     CM-->>Dev: OK
 ```
 
-> **Completeness check:** `_factory_artifacts_complete` verifies that the factory installer directory contains at least one `bootloader_*.bin` file. A directory that exists but is empty (created by CMake's `file(MAKE_DIRECTORY)` at configure time but never successfully built) is treated the same as a missing directory and triggers an automatic factory rebuild.
+> **完整性檢查：** `_factory_artifacts_complete` 會驗證出廠安裝程式目錄至少包含一個 `bootloader_*.bin` 檔案。若目錄存在但為空（在設定階段由 CMake 的 `file(MAKE_DIRECTORY)` 建立，但從未成功建置），則與目錄缺失視為相同，並會觸發自動的出廠重建。
 
-> **`--clean` depth:** When `--clean` is applied to the factory variant, `build_variant` also wipes any legacy `CMakeCache.txt` found in the *parent* of `build_dir` (e.g. `Factory/build/`), covering old builds that ran `idf.py` without the `-B <subdir>` flag and left artifacts in the wrong place.
+> **`--clean` 的清除深度：** 當 `--clean` 套用在出廠變體上時，`build_variant` 也會一併清除 `build_dir` 的*上層目錄*中任何舊版的 `CMakeCache.txt`（例如 `Factory/build/`），以涵蓋那些未使用 `-B <subdir>` 旗標執行 `idf.py`、而將產物留在錯誤位置的舊建置。
 
 ---
 
 ## IDF 目標隔離
 
-`prepare_build_dir` writes a `.idf_target` marker file inside each build directory to record that it was configured for `esp32s3`. If a subsequent build detects a mismatch — e.g. because the directory was previously used for a different chip — it clears the directory entirely before proceeding, preventing CMakeCache cross-contamination.
+`prepare_build_dir` 會在每個建置目錄內寫入 `.idf_target` 標記檔案，記錄該目錄是針對 `esp32s3` 所設定。若後續建置偵測到不符——例如該目錄先前曾用於不同的晶片——就會先將目錄完全清空再繼續，以防止 CMakeCache 交互污染。
 
 ```
 build/esp32s3_8048s070c_16mb_wifi_fluidnc/
@@ -371,27 +371,27 @@ build/esp32s3_8048s070c_16mb_wifi_fluidnc/
 
 ---
 
-## Board-Specific Context
+## 開發板專屬內容
 
-| Property | Value |
+| 屬性 | 值 |
 |---|---|
 | MCU | ESP32-S3 |
-| Display | 800 × 480, RGB parallel |
-| Touch | Capacitive (`c` suffix in board name) |
-| Flash | 16 MB (all variants) |
-| IDF target | `esp32s3` (enforced via `.idf_target` marker) |
-| Partition table | `boards/esp32s3_8048s070c/partitions_16mb.csv` |
-| UI resolution string | `res_800_480` (must match `RESOLUTION_SCREEN` in `board_config.cmake`) |
-| sdkconfig overlays | `sdkconfig.16mb.wifi`, `sdkconfig.16mb.serial` |
+| 螢幕 | 800 × 480，RGB 並行 |
+| 觸控 | 電容式（開發板名稱中的 `c` 後綴） |
+| 快閃記憶體 | 16 MB（所有變體） |
+| IDF 目標 | `esp32s3`（透過 `.idf_target` 標記強制執行） |
+| 分割區表 | `boards/esp32s3_8048s070c/partitions_16mb.csv` |
+| 網頁介面解析度字串 | `res_800_480`（必須與 `board_config.cmake` 中的 `RESOLUTION_SCREEN` 相符） |
+| sdkconfig 覆疊 | `sdkconfig.16mb.wifi`、`sdkconfig.16mb.serial` |
 | BSP component | `boards/esp32s3_8048s070c/components/bsp/` |
 
-The `RESOLUTION` constant (`res_800_480`) is used by `generate_resources.py` to select the correct image and font assets from the shared `resources/` tree.
+`RESOLUTION` 常數（`res_800_480`）由 `generate_resources.py` 使用，以便從共用的 `resources/` 目錄樹中選取正確的圖片與字型資源。
 
 ---
 
 ## 與 `build_mgr.py` 的整合
 
-[`build_mgr.py`](tools_build_scripts.md) discovers this board's variants by scanning all `boards/*/build_scripts/variants.py` files across the repository. It delegates individual variant execution to `build_one.py` via subprocess, passing through `--clean`, `--check`, `--dev`, and `--jobs=N` flags.
+[`build_mgr.py`](tools_build_scripts.md) 會掃描整個儲存庫中所有的 `boards/*/build_scripts/variants.py` 檔案，藉此探索此開發板的各種變體。它會透過子程序將單一變體的執行委派給 `build_one.py`，並轉入 `--clean`、`--check`、`--dev` 與 `--jobs=N` 等旗標。
 
 ```bash
 # Build all variants for this board

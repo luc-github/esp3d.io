@@ -1,0 +1,78 @@
+---
+title : "功能特性"
+
+---
+V3.X 的功能特性如下：  
+
+* 内置维护页面（终端 / 本地文件系统更新 / ESP3D 固件更新）
+* WebUI 支持
+    * 注意：内置 Web 服务器**不**提供 Brotli 压缩（`.br`）资源。Brotli 需要 HTTPS 以及有效（非自签名）证书和额外内存，而 ESP3D 目前不具备这些条件：
+        * **ESP8266 / ESP8285**：内存不足以支持 HTTPS → 不支持
+        * **ESP32**：目前尚未实现 HTTPS 服务器 → 将来可能添加
+* ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 支持
+* Wifi / 以太网支持
+* 原始 TCP / 串口桥接支持（轻量 telnet）
+* 启动延迟配置
+* Websocket / 串口桥接支持
+* 串口 / 串口桥接支持
+* 蓝牙串口桥接支持（在支持 BT 的情况下）
+* WebSocket 文件传输支持（`/wsdata` 上的二进制 V1 协议）
+* MKS 串口协议支持
+* 串口命令配置
+* 身份验证支持（管理员 / 用户）
+* FTP 支持（同时最多限制为 1 个连接）
+* WebDav 支持
+* 本地文件系统支持：
+    * Little FS
+    * Fat（仅 ESP32）
+* SD 支持
+    * 文件格式
+      * 原生 SPI
+      * 原生 SDIO（仅 ESP32）
+      * SDFat 2.x
+    * 连接
+      * 直接连接
+        * 例如：ESP32cam
+      * 使用硬件开关共享连接（V2.2 机制）
+        * 例如：Panucatt Wifi Backpack / Azteeg X5 WiFi
+        * FYSETC WiFi SD
+      * MKS 通过串口快速上传
+    * 不再支持
+        * M28/M29 文件传输协议
+    * 使用 `/wsdata` 上的 V1 二进制协议进行 WebSocket 文件传输
+* USB 支持（仅 ESP32-S2/S3）
+    * USB 串口：ESP 作为 USB 主机，打印机连接到 OTG 端口，参见 [USB](../documentation/usb/#usb-serial-otg)
+    * USB CDC 客户端：ESP 作为 USB 设备，连接到其原生 USB 端口的计算机可以发送命令（ESP32-S2/S3/C3/C6），参见 [USB](../documentation/usb/#usb-cdc)
+* FTP / Webdav 下的全局文件系统：SD 与本地文件系统位于同一目录
+* 蜂鸣器支持
+* 恢复引脚支持
+* 通过命令控制引脚
+* ESP32 摄像头支持（仅带 PSRAM 时）
+* 基本 OLED 屏幕支持
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* 基本 TFT 屏幕支持
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* 时间同步支持（手动 / 互联网服务器）
+* Lua 解释器支持（开发中）
+* 通知支持
+    * WebUI
+    * TFT/OLED
+    * 电子邮件
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+    * Home Assistant
+* 传感器支持
+    * DHT 11/22
+    * 模拟量
+    * BMX280
+* 启动时自动脚本支持
+* 用于本地文件系统上托管的宏的基本主机 GCODE 流（开发中）
+* 更新
+    * 使用 SD 上的 ini 文件配置 ESP3D
+    * 使用 SD 上的二进制文件更新 ESP3D
+    * OTA 支持
+    * 通过 WebUI 更新

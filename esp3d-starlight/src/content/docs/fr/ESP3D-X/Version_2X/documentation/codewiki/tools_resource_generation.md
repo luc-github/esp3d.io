@@ -119,32 +119,24 @@ graph TD
 
 ---
 
-## Component Groups
+## Groupes de composants
 
-### 1. Font Tools (`tools/fonts/`)
+### 1. Outils de polices (`tools/fonts/`)
 
-Produce `.fnt` binary blobs that are registered in the `ui_resources`
-partition and loaded at runtime by `esp3d_resources.cpp`.
-See [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) for the blob format specification and
-[ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) for the end-to-end workflow.
+Produisent des blobs binaires `.fnt` qui sont enregistrés dans la partition `ui_resources` et chargés à l'exécution par `esp3d_resources.cpp`. Voir [development.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md) pour la spécification du format du blob et [ui_resources_guide.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/ui_resources_guide.md) pour le flux de travail complet.
 
-Both tools share the same output format via the shared library pair from
-[tools_build_scripts.md](tools_build_scripts.md):
+Les deux outils partagent le même format de sortie grâce à la paire de bibliothèques partagée de [tools_build_scripts.md](tools_build_scripts.md) :
 
-| Shared lib | Role |
+| Bibliothèque partagée | Rôle |
 |------------|------|
-| `lv_font_c_parser.py` | Parses `lv_font_conv`-generated `.c` files into a `ParsedFont` struct |
-| `font_blob.py` | Serialises a `ParsedFont` into the binary `.fnt` blob |
+| `lv_font_c_parser.py` | Analyse les fichiers `.c` générés par `lv_font_conv` et les convertit en une structure `ParsedFont` |
+| `font_blob.py` | Sérialise un `ParsedFont` en blob binaire `.fnt` |
 
-The tools locate these files automatically: first looking in
-`tools/build_scripts/`, then falling back to the same directory (flat
-`ui_resources_kit` layout produced by `package_user_resources_kit.py`).
+Les outils localisent ces fichiers automatiquement : ils cherchent d'abord dans `tools/build_scripts/`, puis se rabattent sur le même répertoire (structure plate `ui_resources_kit` produite par `package_user_resources_kit.py`).
 
 #### `font_c_to_fnt.py` — LVGL C → .fnt
 
-Converts an existing `lv_font_conv`-generated `.c` file **directly** to a
-`.fnt` blob without a manifest entry or Node.js toolchain. Its primary use
-is as a **cross-check reference** against `ttf_to_fnt.py`.
+Convertit un fichier `.c` existant généré par `lv_font_conv` **directement** en blob `.fnt`, sans entrée de manifeste ni chaîne d'outils Node.js. Son utilisation principale est de servir de **référence de vérification croisée** par rapport à `ttf_to_fnt.py`.
 
 ```bash
 python font_c_to_fnt.py --c orbitron_10.c --out orbitron_10.fnt
@@ -162,10 +154,7 @@ flowchart LR
 
 #### `ttf_to_fnt.py` — TTF/OTF → .fnt
 
-Pure-Python TTF/OTF/WOFF → `.fnt` converter using **FreeType** for
-rasterisation and **fontTools** for GPOS kerning. No Node.js or
-`lv_font_conv` required. Supports merging multiple source fonts into a single
-output (e.g. Orbitron for text glyphs + FontAwesome for icon glyphs).
+Convertisseur TTF/OTF/WOFF → `.fnt` en Python pur, utilisant **FreeType** pour la rasterisation et **fontTools** pour le kerning GPOS. Node.js ou `lv_font_conv` non requis. Prend en charge la fusion de plusieurs polices sources en une seule sortie (par ex. Orbitron pour les glyphes de texte + FontAwesome pour les glyphes d'icônes).
 
 ```bash
 # Single font
@@ -210,14 +199,11 @@ flowchart TD
 
 ---
 
-### 2. Image Tools (`tools/images/`)
+### 2. Outils d'images (`tools/images/`)
 
 #### `image_c_to_bin.py` — LVGL image .c → .bin
 
-Converts an LVGL `lv_image_dsc_t` `.c` file into the 12-byte header + raw
-pixel payload `.bin` that `LVGLImage.py --ofmt BIN` would produce. Use case:
-**diff-check** a committed `.c` icon against its source PNG without
-re-running the full icon pipeline.
+Convertit un fichier `.c` LVGL `lv_image_dsc_t` en `.bin` constitué d'un en-tête de 12 octets + de la charge utile de pixels bruts, tel que le produirait `LVGLImage.py --ofmt BIN`. Cas d'usage : **vérifier par diff** une icône `.c` présente dans le dépôt par rapport à son PNG source, sans relancer tout le pipeline d'icônes.
 
 ```bash
 python image_c_to_bin.py --c back_b.c --out back_b.bin
@@ -286,10 +272,9 @@ flowchart LR
     D --> E["Image PIL\n→ PNG"]
 ```
 
-#### `raws2pngs.py` — Batch processor
+#### `raws2pngs.py` — Traitement par lots
 
-`BatchRawProcessor` invokes `raw2png.py` as a subprocess for each `.raw` file
-found in the configured input directory.
+`BatchRawProcessor` appelle `raw2png.py` en tant que processus enfant pour chaque fichier `.raw` trouvé dans le répertoire d'entrée configuré.
 
 ```bash
 python raws2pngs.py                            # convert raw/ → png/
@@ -439,7 +424,7 @@ flowchart TD
 
 ---
 
-## Dependency Map
+## Carte des dépendances
 
 ```mermaid
 graph LR
@@ -507,7 +492,7 @@ sequenceDiagram
     gen-->>fw: ui_resources.bin (flashé sur l'appareil)
 ```
 
-For language packs:
+Pour les packs de langue :
 
 ```mermaid
 sequenceDiagram

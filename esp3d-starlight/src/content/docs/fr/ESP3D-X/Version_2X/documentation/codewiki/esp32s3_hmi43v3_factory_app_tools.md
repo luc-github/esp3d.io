@@ -20,9 +20,9 @@ Outils de développement Python côté hôte pour l'application d'usine de l'**E
    - [snap2png.py — Convertisseur de captures](#44-snap2pngpy--convertisseur-de-captures-décran)
 5. [Flux de données et de processus](#5-flux-de-données-et-de-processus)
    - [Flux de travail de flash](#51-flux-de-travail-de-flashage)
-   - [Pipeline de génération de police](#52-font-generation-pipeline)
+   - [Pipeline de génération de police](#52-chaîne-de-génération-des-polices)
    - [Flux de travail de débogage par capture](#53-flux-de-travail-de-débogage-par-capture-décran)
-6. [Prérequis et installation](#6-prerequisites--installation)
+6. [Prérequis et installation](#6-prérequis-et-installation)
 7. [Exemples d'utilisation](#7-exemples-dutilisation)
 8. [Modèle inter-cartes](#8-pattern-inter-cartes)
 
@@ -120,9 +120,9 @@ graph TD
     S2P -->|produit| PNG[screenshot.png]
 ```
 
-### 3.2 Flash Address Map
+### 3.2 Carte des adresses de flash
 
-The factory partition offset is **not hard-coded** in the scripts — it is discovered by parsing `partitions*.csv`. The constant `0x7A0000` is used only as a last-resort fallback.
+L'offset de la partition factory n'est **pas codé en dur** dans les scripts — il est découvert en analysant `partitions*.csv`. La constante `0x7A0000` n'est utilisée qu'en dernier recours.
 
 ```
 ESP32-S3 Flash (8 MB layout)
@@ -137,7 +137,7 @@ ESP32-S3 Flash (8 MB layout)
 ────────────────────────────────────────────────────
 ```
 
-### 3.3 Component Interaction Overview
+### 3.3 Aperçu des interactions entre composants
 
 ```mermaid
 graph LR
@@ -405,7 +405,7 @@ flowchart TD
     RESET --> END([Carte avec le nouveau firmware])
 ```
 
-### 5.2 Font Generation Pipeline
+### 5.2 Chaîne de génération des polices
 
 ```mermaid
 flowchart LR
@@ -462,9 +462,9 @@ sequenceDiagram
 
 ---
 
-## 6. Prerequisites & Installation
+## 6. Prérequis et installation
 
-All tools require **Python 3.7+**. Install the required packages:
+Tous les outils nécessitent **Python 3.7+**. Installez les paquets requis :
 
 ```bash
 pip install esptool pyserial Pillow

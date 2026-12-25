@@ -42,7 +42,7 @@ graph TD
 
 ## Architecture
 
-### Component Relationships
+### Relations entre les composants
 
 ```mermaid
 graph LR
@@ -151,9 +151,9 @@ stateDiagram-v2
 
 ---
 
-## Data Flow
+## Flux de données
 
-### Firmware / Resource Flash via SD Card
+### Firmware / Flash de ressources via carte SD
 
 ```mermaid
 sequenceDiagram
@@ -215,7 +215,7 @@ sequenceDiagram
     Note over MAIN: Menu items coloured by sd_has_fw / sd_has_res
 ```
 
-### Screen Snapshot to SD Card (optional `ENABLE_SNAPSHOT`)
+### Capture d'écran vers la carte SD (`ENABLE_SNAPSHOT` facultatif)
 
 ```mermaid
 sequenceDiagram

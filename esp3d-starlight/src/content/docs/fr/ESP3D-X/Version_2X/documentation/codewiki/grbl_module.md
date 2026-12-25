@@ -76,58 +76,58 @@ graph TD
     router --> ui_mgr
 ```
 
-### Key Architectural Constraints
+### Contraintes architecturales clés
 
-| Constraint | Detail |
+| Contrainte | Détail |
 |---|---|
-| **LVGL single-thread** | All UI operations run on Core 1. No LVGL calls from FreeRTOS scan tasks. |
-| **Screen transitions via timer** | Destruction and creation use `lv_timer_create` to avoid destroying objects inside event callbacks (`ESP3D_TRANSITION_TIMER_BODY` macro). |
-| **Value updates via subscriptions** | Screens subscribe to `ESP3DValues` observables; callbacks are dispatched by the GRBL GCode handler on the LVGL thread. |
-| **Memory safety** | All heap allocations use `std::nothrow` with explicit `nullptr` checks. Probe parameters stored in `std::map` with static per-screen guard. |
-| **Cooperative cancellation** | The async SD scan task checks a `scan_cancel_requested` flag inside its `readdir` loop — never force-killed. |
+| **LVGL mono-thread** | Toutes les opérations de l'interface s'exécutent sur le Core 1. Aucun appel LVGL depuis les tâches de scan FreeRTOS. |
+| **Transitions d'écran via timer** | La destruction et la création utilisent `lv_timer_create` afin d'éviter de détruire des objets à l'intérieur des callbacks d'événements (macro `ESP3D_TRANSITION_TIMER_BODY`). |
+| **Mise à jour des valeurs via abonnements** | Les écrans s'abonnent aux observables `ESP3DValues` ; les callbacks sont dispatchés par le gestionnaire GCode GRBL sur le thread LVGL. |
+| **Sécurité mémoire** | Toutes les allocations de tas utilisent `std::nothrow` avec des vérifications explicites de `nullptr`. Les paramètres de sonde sont stockés dans une `std::map` avec un garde statique par écran. |
+| **Annulation coopérative** | La tâche de scan SD asynchrone vérifie un drapeau `scan_cancel_requested` dans sa boucle `readdir` — elle n'est jamais tuée de force. |
 
 ---
 
-## Module Components
+## Composants du module
 
-### 1. Screen Router
+### 1. Routeur d'écran
 
 **File:** `main/display/cnc/grbl/screens/esp3d_screen_type.cpp`
 
-Single `createScreen(ESP3DScreenType)` dispatcher that maps every `ESP3DScreenType` enum value to the corresponding `create()` function. It is the **only entry point** for screen navigation within the GRBL module, and applies compile-time feature guards (`ESP3D_WIFI_FEATURE`, `ESP3D_BT_SERIAL_FEATURE`, etc.) so unused screen types are excluded from the binary.
+Un unique dispatcher `createScreen(ESP3DScreenType)` qui associe chaque valeur de l'enum `ESP3DScreenType` à la fonction `create()` correspondante. C'est le **seul point d'entrée** pour la navigation entre les écrans au sein du module GRBL, et il applique des gardes de fonctionnalité à la compilation (`ESP3D_WIFI_FEATURE`, `ESP3D_BT_SERIAL_FEATURE`, etc.) afin que les types d'écran non utilisés soient exclus du binaire.
 
 → See [grbl_module_screen_router.md](grbl_module_screen_router.md)
 
 ---
 
-### 2. Connection Status Component
+### 2. Composant d'état de connexion
 
 **File:** `main/display/cnc/grbl/components/connection_status.h`
 
-A lightweight LVGL overlay widget placed in the top-right corner of any screen that needs connection-state feedback. It subscribes to `server_status` and `transport_status` observables, derives a visual icon from the two-character status codes, and opens the `connection_status_screen` on click.
+Un widget LVGL léger en superposition, placé dans le coin supérieur droit de tout écran ayant besoin d'un retour sur l'état de la connexion. Il s'abonne aux observables `server_status` et `transport_status`, déduit une icône visuelle des codes de statut à deux caractères, et ouvre `connection_status_screen` au clic.
 
-| Char | Meaning |
+| Caractère | Signification |
 |---|---|
-| `?` | Disconnected / not connected |
-| `A` | Authentication failed |
-| `T` | Connecting (transport or server handshake) |
-| `C` | Connected — full CNC control active |
-| `.` | Radio off |
+| `?` | Déconnecté / non connecté |
+| `A` | Échec de l'authentification |
+| `T` | Connexion (transport ou poignée de main serveur) |
+| `C` | Connecté — contrôle CNC complet actif |
+| `.` | Radio désactivée |
 
 → See [grbl_module_connection_status.md](grbl_module_connection_status.md)
 
 ---
 
-### 3. Change Tool Screen
+### 3. Écran de changement d'outil
 
 **File:** `main/display/cnc/grbl/screens/change_tool_screen.cpp`
 
-Operator interface for CNC tool changes. Supports two modes:
+Interface opérateur pour les changements d'outils CNC. Prend en charge deux modes :
 
-- **SET mode (M61Q)** — immediately sets the current tool number in firmware without movement.
-- **CHANGE mode (M6T)** — full automated tool change via FluidNC `atc_manual` macro (moves to change position → pauses for operator to install the tool → slow-feed probe).
+- **Mode SET (M61Q)** — définit immédiatement le numéro d'outil courant dans le firmware, sans mouvement.
+- **Mode CHANGE (M6T)** — changement d'outil entièrement automatisé via la macro FluidNC `atc_manual` (déplacement vers la position de changement → pause permettant à l'opérateur d'installer l'outil → sonde en avance lente).
 
-After an M61Q, the operator is offered an optional probe step via an integrated **Probe** button that hands off to the probe screen and returns the result.
+Après un M61Q, l'opérateur peut effectuer une étape de sonde optionnelle grâce à un bouton **Probe** intégré qui transmet la main à l'écran de sonde puis renvoie le résultat.
 
 State machine: `IDLE → MOVING_TO_CHANGE → WAITING_USER → PROBING → SUCCESS / FAILED / CANCELLED`
 
@@ -135,37 +135,37 @@ State machine: `IDLE → MOVING_TO_CHANGE → WAITING_USER → PROBING → SUCCE
 
 ---
 
-### 4. Files Screen
+### 4. Écran Fichiers
 
 **File:** `main/display/cnc/grbl/screens/files_screen.cpp`
 
-File browser for the **local pendant SD card** (GRBL has no firmware-side SD). Key features:
+Navigateur de fichiers pour la **carte SD du boîtier de commande local** (GRBL n'a pas de SD côté firmware). Fonctions principales :
 
-- **Async directory scan** (FreeRTOS task) keeps the LVGL spinner animated while the SD card is read — zero LVGL calls in the task, zero filesystem calls in the LVGL thread.
-- **Four file action modes** (Process/Macro/Rename/Delete) cycled via hardware switch or touch tap on the footer.
-- **Job streaming** via `gcodeHostService.addStream()` — the GCode host sends lines using `ok` flow-control to the connected GRBL controller.
-- Supports file extension filtering, macro tagging via `MacroManager`, rename, and delete.
-- Redirect mechanism: after launching a job, the screen transitions to the Status screen via a deferred timer.
+- **Analyse de répertoire asynchrone** (tâche FreeRTOS) qui maintient l'animation du spinner LVGL pendant la lecture de la carte SD — aucun appel LVGL dans la tâche, aucun appel au système de fichiers dans le thread LVGL.
+- **Quatre modes d'action sur les fichiers** (Process/Macro/Rename/Delete) alternés via un interrupteur matériel ou un appui tactile sur le pied de page.
+- **Streaming de travaux** via `gcodeHostService.addStream()` — l'hôte GCode envoie les lignes en utilisant le contrôle de flux `ok` au contrôleur GRBL connecté.
+- Prend en charge le filtrage par extension de fichier, le marquage de macros via `MacroManager`, le renommage et la suppression.
+- Mécanisme de redirection : après le lancement d'un travail, l'écran passe à l'écran État via un minuteur différé.
 
 → See [grbl_module_files.md](grbl_module_files.md)
 
 ---
 
-### 5. Probe Screen
+### 5. Écran de sonde
 
 **File:** `main/display/cnc/grbl/screens/probe_screen.cpp`
 
-CNC probe interface with a **four-step state machine**:
+Interface de sonde CNC avec une **machine à états en quatre étapes** :
 
 `PRE_CHECK → SEEK → RETRACT → FEED → APPLY_OFFSET`
 
-Operator-configurable parameters per axis (offset, max-travel, retract distance, feedrate) are stored in a static `std::map` persisted across screen re-creations and edited via the shared `inputScreen`. Supports up to 6 axes (X Y Z A B C), grblHAL `|Pn:O` probe-disconnected detection, real-time pin indicators, and dynamic timeout calculation.
+Les paramètres configurables par l'opérateur pour chaque axe (décalage, course maximale, distance de rétractation, vitesse d'avance) sont stockés dans un `std::map` statique persistant à travers les recréations de l'écran et édités via l'`inputScreen` partagé. Prend en charge jusqu'à 6 axes (X Y Z A B C), la détection de déconnexion de la sonde grblHAL `|Pn:O`, des indicateurs de broche en temps réel et un calcul dynamique des délais d'attente.
 
 → See [grbl_module_probe.md](grbl_module_probe.md)
 
 ---
 
-## Data Flow: Screen Lifecycle
+## Flux de données : cycle de vie de l'écran
 
 ```mermaid
 sequenceDiagram
@@ -214,9 +214,9 @@ flowchart TD
 
 ---
 
-## Async SD Scan Pattern (Files Screen)
+## Modèle d'analyse SD asynchrone (écran Fichiers)
 
-The files screen uses a strict two-layer ownership model to maintain thread safety between the FreeRTOS scan task and the LVGL UI thread:
+L'écran Fichiers utilise un modèle de propriété à deux couches strict afin de maintenir la sécurité des threads entre la tâche d'analyse FreeRTOS et le thread UI LVGL :
 
 ```mermaid
 sequenceDiagram

@@ -41,11 +41,11 @@ graph TD
     style TOOLS fill:#f0f4ff,stroke:#4a6cf7,stroke-width:2px
 ```
 
-The flash tools are the **deployment mechanism** for everything the other sibling modules produce. The compiled binaries from the display, input, and recovery sub-modules are bundled into `factory.bin` and written to the device by these scripts.
+Les outils de flashage sont le **mécanisme de déploiement** de tout ce que produisent les autres modules frères. Les binaires compilés des sous-modules d'affichage, d'entrée et de récupération sont regroupés dans `factory.bin` puis écrits sur l'appareil par ces scripts.
 
 ---
 
-## File Structure
+## Structure des fichiers
 
 ```
 boards/esp32s3_zx3d50ce02s_usrc_4832/Factory/tools/
@@ -57,13 +57,13 @@ boards/esp32s3_zx3d50ce02s_usrc_4832/Factory/tools/
     └── factory.bin
 ```
 
-> **`installer/` directory**: This directory is not committed to the repository. It is populated by the build pipeline (see [esp32s3_zx3d50ce02s_usrc_4832_build.md](esp32s3_zx3d50ce02s_usrc_4832_build_scripts.md)) before the flash tools are invoked.
+> **Répertoire `installer/`** : Ce répertoire n'est pas versionné dans le dépôt. Il est rempli par le pipeline de compilation (voir [esp32s3_zx3d50ce02s_usrc_4832_build.md](esp32s3_zx3d50ce02s_usrc_4832_build_scripts.md)) avant l'exécution des outils de flashage.
 
 ---
 
-## Flash Memory Map
+## Cartographie de la mémoire flash
 
-The scripts write to fixed addresses that must align with the partition table built into `partitions.bin`. The layout targets 8 MB flash:
+Les scripts écrivent à des adresses fixes qui doivent être alignées avec la table de partition intégrée à `partitions.bin`. La disposition cible une flash de 8 MB :
 
 ```mermaid
 block-beta
@@ -116,7 +116,7 @@ graph TD
     style FLASH fill:#e8f4fd,stroke:#2196F3
 ```
 
-#### Operation Mode Decision Flow
+#### Arbre de décision du mode de fonctionnement
 
 ```mermaid
 flowchart TD
@@ -190,23 +190,23 @@ graph TD
     style MAIN2 fill:#e8f4fd,stroke:#2196F3
 ```
 
-#### Key Differences from `flash_all.py`
+#### Principales différences avec `flash_all.py`
 
 | Feature | `flash_all.py` | `flash_factory.py` |
 |---------|----------------|-------------------|
-| **Modes** | `--recovery` / `--full` / `--fw` | Single mode (factory only) |
-| **Chip flag** | `--chip esp32` (hardcoded) | None (esptool auto-detects) |
-| **Reset sequence** | `--before default_reset --after hard_reset` | Not specified (esptool defaults) |
-| **Manual offset** | Not supported | `--offset` override supported |
-| **CSV search depth** | 2-level glob | 3-level glob (wider search) |
-| **Multiple files** | Supports N offset+binary pairs | Single file only |
-| **Fallback offset** | Returns `0x7A0000` | Returns `None` → exits with error |
+| **Modes** | `--recovery` / `--full` / `--fw` | Mode unique (usine uniquement) |
+| **Indicateur de puce** | `--chip esp32` (codé en dur) | Aucun (esptool détecte automatiquement) |
+| **Séquence de réinitialisation** | `--before default_reset --after hard_reset` | Non spécifiée (valeurs par défaut d'esptool) |
+| **Décalage manuel** | Non pris en charge | Remplacement par `--offset` pris en charge |
+| **Profondeur de recherche CSV** | Glob à 2 niveaux | Glob à 3 niveaux (recherche plus large) |
+| **Fichiers multiples** | Prend en charge N paires offset+binaire | Fichier unique uniquement |
+| **Offset de secours** | Retourne `0x7A0000` | Retourne `None` → se termine avec une erreur |
 
 ---
 
-## Port Auto-Detection
+## Détection automatique du port
 
-Both scripts share the same `find_esp32_port()` logic for discovering the device's serial port:
+Les deux scripts partagent la même logique `find_esp32_port()` pour découvrir le port série de l'appareil :
 
 ```mermaid
 flowchart LR
@@ -256,7 +256,7 @@ flowchart TD
 
 ---
 
-## External Dependencies
+## Dépendances externes
 
 ```mermaid
 graph LR

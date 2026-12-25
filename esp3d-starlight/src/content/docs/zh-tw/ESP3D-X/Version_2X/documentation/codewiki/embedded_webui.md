@@ -43,61 +43,61 @@ flowchart LR
 
 ## 原始碼結構
 
-| Path | Role |
+| 路徑 | 角色 |
 |------|------|
-| `embedded/src/index.html` | HTML shell — panels, login modal, element IDs used by the JS |
-| `embedded/src/index.js` | **All runtime behavior** (987 lines, bundled by webpack) |
-| `embedded/src/menu.js` | Top-menu external links (firmware repo, WebUI repo, wiki) |
-| `embedded/src/style.css` | Styles, extracted and inlined at build time |
-| `embedded/config/webpack.prod.js` | Production build → single inlined HTML → `dist/index.html.gz` |
-| `embedded/config/webpack.dev.js` | Dev server config (`npm run dev`) |
-| `embedded/config/server.js` | Local dev backend (express + express-ws, mocks the firmware API) |
-| `embedded/config/buildassets.js` | Post-build: gzips favicon, copies `index.html.gz` into `main/embedded/` |
-| `embedded/tools/format_sources.py` | Source formatting helper |
+| `embedded/src/index.html` | HTML 外殼 — 面板、登入彈窗、供 JS 使用的元素 ID |
+| `embedded/src/index.js` | **所有執行期行為**（987 行，由 webpack 打包） |
+| `embedded/src/menu.js` | 選單列外部連結（韌體儲存庫、WebUI 儲存庫、wiki） |
+| `embedded/src/style.css` | 樣式，於建置時抽出並內嵌 |
+| `embedded/config/webpack.prod.js` | 正式版建置 → 單一內嵌 HTML → `dist/index.html.gz` |
+| `embedded/config/webpack.dev.js` | 開發伺服器設定（`npm run dev`） |
+| `embedded/config/server.js` | 本機開發後端（express + express-ws，模擬韌體 API） |
+| `embedded/config/buildassets.js` | 建置後：將 favicon 壓縮為 gzip，並把 `index.html.gz` 複製到 `main/embedded/` |
+| `embedded/tools/format_sources.py` | 原始碼格式化輔助工具 |
 
 ---
 
 ## 啟動順序（`[ESP800]` 探索）
 
-1. `window.onload` wires all event listeners, then calls `getFWData()`.
+1. `window.onload` 會接上所有事件監聽器，然後呼叫 `getFWData()`。
 2. `getFWData()` issues `GET /command?cmd=[ESP800]json=YES version=3.0.0.a6 time=<PC time>`.
-3. `processFWJson()` validates the `{status, cmd, data}` envelope, then configures the UI from `json.data`:
-   - `Authentication == "Enabled"` → show login link
-   - `FWVersion` → version label (click opens `/config`)
-   - `FlashFileSystem` / `SDConnection` → show file panel (falls back to `/sdfiles` when no flash FS)
-   - `WebUpdate` → show firmware update panel; `WebUpdateResources` → show the UI-resources target selector
-   - `HostPath`, `Hostname` (→ `document.title`), `RadioMode` (captive-portal detection → "limited environment" warning)
-4. WebSocket bootstrap (see below), then `SendFileCommand("list", "all")` populates the file browser.
+3. `processFWJson()` 會驗證 `{status, cmd, data}` 封套格式，然後依 `json.data` 設定網頁介面：
+   - `Authentication == "Enabled"` → 顯示登入連結
+   - `FWVersion` → 版本標籤（點擊會開啟 `/config`）
+   - `FlashFileSystem` / `SDConnection` → 顯示檔案面板（若無燒錄檔案系統則退回 `/sdfiles`）
+   - `WebUpdate` → 顯示韌體更新面板；`WebUpdateResources` → 顯示 UI 資源目標選取器
+   - `HostPath`、`Hostname`（→ `document.title`）、`RadioMode`（強制入口偵測 → 「環境受限」警告）
+4. WebSocket 初始化（如下所述），接著由 `SendFileCommand("list", "all")` 填入檔案瀏覽器。
 
 ---
 
 ## 功能區域
 
 ### 終端機主控台
-- Collapsible panel; input `GET /command?cmd=<text>`; response rendered via `processCmdJson` (JSON pretty-printed, raw text otherwise; `ESP3D says: command forwarded` is filtered out).
-- Ring buffer of the last **300 lines**, optional auto-scroll.
+- 可收合的面板；輸入 `GET /command?cmd=<text>`；回應透過 `processCmdJson` 轉譯（JSON 會格式化顯示，其餘為原始文字；`ESP3D says: command forwarded` 會被過濾掉）。
+- 最近 **300 行**的環形緩衝區，可選自動捲動。
 
 ### 檔案瀏覽器
-- Endpoint: `GET <fspath>?action=<list|delete|createdir|deletedir>&filename=...&path=...` where `fspath` is `/files` (flash) or `/sdfiles` (SD fallback).
-- Renders status bar (total/used/occupation meter), directories (size `-1`) then files, sorted case-insensitively; navigation via `currentPath`, "Up.." entry, per-item delete with confirm.
-- Clicking a file opens it in a new tab. If `index.html(.gz)` is detected at `HostPath`, the **WebUI link** is revealed (gateway to the full ESP3D-WEBUI).
-- Multi-file upload: `POST <fspath>` with `FormData` — each file is preceded by a `<path><name>S` field carrying its size so the firmware can verify completeness; progress bar via `upload.progress`.
+- 端點：`GET <fspath>?action=<list|delete|createdir|deletedir>&filename=...&path=...`，其中 `fspath` 為 `/files`（燒錄）或 `/sdfiles`（SD 備援）。
+- 轉譯狀態列（總量／已用／佔用率）、目錄（大小 `-1`）再接檔案，以不區分大小寫的方式排序；透過 `currentPath` 導覽、"Up.." 項目，以及需確認的單項刪除。
+- 點擊檔案會在新分頁中開啟。若在 `HostPath` 偵測到 `index.html(.gz)`，則會顯示 **WebUI 連結**（通往完整 ESP3D-WEBUI 的入口）。
+- 多檔案上傳：以 `FormData` 送出 `POST <fspath>` — 每個檔案前面都有一個 `<path><name>S` 欄位帶有其大小，讓韌體能檢查完整性；進度條透過 `upload.progress` 顯示。
 
 ### 韌體與 UI 資源更新
-- `POST /updatefw` (firmware OTA) or `POST /updatefw?partition=ui_resources` (resources partition), with the same size-prefix `FormData` contract.
-- Firmware success → countdown (40 s) then page reload; resources success → "Please restart device".
+- `POST /updatefw`（韌體 OTA）或 `POST /updatefw?partition=ui_resources`（資源分割區），使用相同的大小前置 `FormData` 契約。
+- 韌體成功 → 倒數（40 秒）後重新載入頁面；資源成功 → "Please restart device"。
 
 ### Authentication
-- Modal login: `POST /login` with `USER` / `PASSWORD` / `SUBMIT=yes` form fields; HTTP **401** anywhere triggers `handle401()` (re-shows modal, hides all panels). See [authentication](authentication.md).
+- 模態登入：`POST /login`，表單欄位為 `USER` / `PASSWORD` / `SUBMIT=yes`；任何位置出現 HTTP **401** 都會觸發 `handle401()`（重新顯示模態視窗、隱藏所有面板）。請參閱[身分驗證](authentication.md)。
 
 ### WebSocket channel
-- **Asynchronous mode** (default): `ws(s)://<same host>/ws`, sub-protocol `webui-v3` — handled by [websocket_server](websocket_server.md).
-- **Synchronous (legacy) mode**: `ws://<WebSocketIP>:<WebSocketPort>` from the `[ESP800]` fields.
-- Binary frames are decoded to text and appended to the console; text control messages: `currentID` (session id), `activeID` (kicks the page if another client took over), `ERROR` (aborts an ongoing upload).
-- Unclean close / error → `finalizeServerDisconnect()` (hides UI, marks title "(disconnected)"); clean close → reconnect attempt after 3 s.
+- **非同步模式**（預設）：`ws(s)://<same host>/ws`，子通訊協定 `webui-v3` — 由 [websocket_server](websocket_server.md) 處理。
+- **同步（舊版）模式**：`ws://<WebSocketIP>:<WebSocketPort>`，取自 `[ESP800]` 欄位。
+- 二元訊框會解碼為文字並附加至主控台；文字控制訊息：`currentID`（工作階段 ID）、`activeID`（若其他使用者端接管則將頁面踢出）、`ERROR`（中止進行中的上傳）。
+- 未乾淨關閉／錯誤 → `finalizeServerDisconnect()`（隱藏 UI，將標題標記為 "(disconnected)"）；乾淨關閉 → 3 秒後嘗試重新連線。
 
-### Captive-portal detection
-`isLimitedEnvironment()` checks the page host against known connectivity-check domains (Android/Apple/Microsoft) when `RadioMode == "AP"` and warns the user to browse the board's real IP instead.
+### 強制入口網站偵測
+`isLimitedEnvironment()` 會在 `RadioMode == "AP"` 時，將頁面主機與已知的連線檢查網域（Android/Apple/Microsoft）進行比對，並提醒使用者改用開發板的實際 IP 來瀏覽。
 
 ---
 

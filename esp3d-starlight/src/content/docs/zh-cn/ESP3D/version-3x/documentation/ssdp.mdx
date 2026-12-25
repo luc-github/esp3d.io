@@ -1,0 +1,100 @@
+---
+description : "SSDP 发现"
+title : "SSDP"
+weight : 9
+---
+
+## 关于 SSDP
+
+SSDP（Simple Service Discovery Protocol，简单服务发现协议）是 UPnP 的发现协议。它在 Windows 上开箱即用：开发板会显示在文件资源管理器的 `Network` 部分中，双击即可打开 Web 界面。
+
+它需要在 `configuration.h` 中启用 `SSDP_FEATURE`、`MDNS_FEATURE` 和 `HTTP_FEATURE`。
+SSDP 仅在站点模式下、且 HTTP 服务器正在运行时启动（WiFi 客户端或以太网），在接入点模式下不会启动。
+
+要从计算机上找到你的开发板，请参见 [SSDP 发现](/tools/discovery/ssdp/)。
+
+它的状态由 [[ESP420]](../commands/esp420/) 以 `SSDP`（仅 ESP32）报告，并附带所使用的 IP 地址；mDNS 则以 `ssdp` TXT 记录报告，参见 [mDNS](../mdns/)。
+
+## 设备描述
+
+开发板以 `upnp:rootdevice` 响应 SSDP 搜索请求，设备描述可在 `http://(board ip)/description.xml` 获取。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>友好名称</td>
+      <td>主机名</td>
+    </tr>
+    <tr>
+      <td>序列号</td>
+      <td>芯片 ID</td>
+    </tr>
+    <tr>
+      <td>呈现 URL</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>型号名称</td>
+      <td>`ESP_MODEL_NAME`</td>
+    </tr>
+    <tr>
+      <td>型号编号</td>
+      <td>`ESP_MODEL_NUMBER`</td>
+    </tr>
+    <tr>
+      <td>型号 URL</td>
+      <td>`ESP_MODEL_URL`</td>
+    </tr>
+    <tr>
+      <td>型号描述</td>
+      <td>`ESP_MODEL_DESCRIPTION`（可选，Windows 不使用）</td>
+    </tr>
+    <tr>
+      <td>制造商</td>
+      <td>`ESP_MANUFACTURER_NAME`</td>
+    </tr>
+    <tr>
+      <td>制造商 URL</td>
+      <td>`ESP_MANUFACTURER_URL`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## 自定义
+
+型号和制造商字段可以在 `configuration.h` 中修改：
+
+```cpp
+/* Model name
+ * Modele name of device
+ */
+#define ESP_MODEL_NAME "ESP Board"
+
+/* Model number
+ * Modele number of device
+ */
+#define ESP_MODEL_NUMBER "ESP3D 3.0"
+
+/* Model url
+ * Modele url of device
+ */
+#define ESP_MODEL_URL "https://www.espressif.com/en/products/devkits"
+
+/* Manufacturer name
+ * Manufacturer name of device
+ */
+#define ESP_MANUFACTURER_NAME "Espressif Systems"
+
+/* Manufacturer url
+ * Manufacturer url of device
+ */
+#define ESP_MANUFACTURER_URL "https://www.espressif.com"
+```

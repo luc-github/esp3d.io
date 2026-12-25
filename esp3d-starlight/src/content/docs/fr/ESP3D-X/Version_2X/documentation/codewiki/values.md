@@ -13,15 +13,15 @@ Il met en œuvre un **pattern publish-subscribe (pub/sub)** qui découple les pr
 
 1. [Objectif](#1-objectif)
 2. [Aperçu de l'architecture](#2-aperçu-de-larchitecture)
-3. [Structures de données](#3-data-structures)
+3. [Structures de données](#3-structures-de-données)
 4. [Disposition mémoire](#4-disposition-mémoire)
-5. [Catalogue de valeurs](#5-value-catalog)
+5. [Catalogue de valeurs](#5-catalogue-de-valeurs)
 6. [Cycle de vie](#6-lifecycle)
 7. [Opérations principales](#7-opérations-principales)
 8. [Flux de mise à jour](#8-flux-de-mise-à-jour)
-9. [Modèle d'abonnement](#9-subscription-model)
+9. [Modèle d'abonnement](#9-modèle-dabonnement)
 10. [Modèle de sécurité des threads](#10-modèle-de-sûreté-des-threads)
-11. [Carte d'intégration des composants](#11-component-integration-map)
+11. [Carte d'intégration des composants](#11-carte-dintégration-des-composants)
 12. [Constantes de configuration](#12-constantes-de-configuration)
 13. [Documentation associée](#13-documentation-associée)
 
@@ -79,49 +79,49 @@ graph TB
 
 ---
 
-## 3. Data Structures
+## 3. Structures de données
 
 ### `ESP3DValuesDefinition` (Flash / RODATA)
 
-Compile-time description of each value. Stored as a `const` array in Flash — never copied to DRAM.
+Description de chaque valeur à la compilation. Stockée sous forme d'un tableau `const` en Flash — jamais copiée en DRAM.
 
-| Field | Type | Description |
+| Champ | Type | Description |
 |-------|------|-------------|
-| `index` | `ESP3DValuesIndex` | Unique identifier for this value |
-| `type` | `ESP3DValuesType` | Data type (`byte_t`, `integer_t`, `string_t`, `float_t`) |
-| `size` | `size_t` | Maximum byte length of the value string (excluding null terminator) |
-| `initial_value` | `const char*` | Pointer to a string literal in Flash used at initialisation and `clear()` |
+| `index` | `ESP3DValuesIndex` | Identifiant unique de cette valeur |
+| `type` | `ESP3DValuesType` | Type de données (`byte_t`, `integer_t`, `string_t`, `float_t`) |
+| `size` | `size_t` | Longueur maximale en octets de la chaîne de la valeur (terminateur nul exclu) |
+| `initial_value` | `const char*` | Pointeur vers une chaîne littérale en Flash utilisée à l'initialisation et par `clear()` |
 
 ### `ESP3DValueRuntime` (DRAM)
 
-Per-value runtime state. The `value` pointer points into the single `_buffer_pool` allocation — no per-value `malloc`.
+État d'exécution par valeur. Le pointeur `value` pointe dans l'allocation unique de `_buffer_pool` — aucun `malloc` par valeur.
 
-| Field | Type | Description |
+| Champ | Type | Description |
 |-------|------|-------------|
-| `value` | `char*` | Pointer into buffer pool; always NUL-terminated |
+| `value` | `char*` | Pointeur dans le pool de tampons; toujours terminé par NUL |
 
 ### `ESP3DValuesUpdate` (DRAM — queue)
 
-One slot in the circular update queue. At most 30 entries exist at once.
+Un emplacement dans la file de mise à jour circulaire. Il existe au maximum 30 entrées à la fois.
 
-| Field | Type | Description |
+| Champ | Type | Description |
 |-------|------|-------------|
-| `index` | `ESP3DValuesIndex` | Which value is being updated |
-| `value[128]` | `char[]` | The new value string (max `MAX_VALUE_LENGTH`) |
+| `index` | `ESP3DValuesIndex` | Quelle valeur est mise à jour |
+| `value[128]` | `char[]` | La nouvelle chaîne de valeur (max `MAX_VALUE_LENGTH`) |
 | `action` | `ESP3DValuesCbAction` | `Add`, `Delete`, `Clear`, or `Update` |
 
 ### `SubscriptionSlot` (DRAM — pool)
 
-One entry in the flat subscriber pool. Forms an intrusive singly-linked list per value.
+Une entrée du pool plat d'abonnés. Forme une liste simplement chaînée intrusive par valeur.
 
-| Field | Type | Size | Description |
+| Champ | Type | Taille | Description |
 |-------|------|------|-------------|
-| `callback` | `callbackFunctionPtr_t` | 4 B | Raw function pointer — avoids `std::function` overhead |
-| `next_slot` | `int8_t` | 1 B | Next slot in the chain for this value (`-1` = end) |
-| `in_use` | `bool` | 1 B | Pool allocation flag |
-| _(padding)_ | — | 2 B | Alignment to 8 B total |
+| `callback` | `callbackFunctionPtr_t` | 4 o | Pointeur de fonction brut — évite la surcoût de `std::function` |
+| `next_slot` | `int8_t` | 1 o | Emplacement suivant dans la chaîne pour cette valeur (`-1` = fin) |
+| `in_use` | `bool` | 1 o | Drapeau d'allocation du pool |
+| _(padding)_ | — | 2 o | Alignement sur 8 o au total |
 
-### Callback Signature
+### Signature du callback
 
 ```c
 typedef bool (*callbackFunctionPtr_t)(
@@ -151,70 +151,70 @@ block-beta
     end
 ```
 
-**Single-block pool allocation** is the critical design choice: instead of calling `malloc` once per value, `initialize()` calculates the total buffer size needed (sum of all `definition.size + 1`), allocates it in one shot, then distributes internal pointers within it. This minimises heap fragmentation on an already-tight ESP32 heap.
+**L'allocation du pool en un seul bloc** est le choix de conception critique : au lieu d'appeler `malloc` une fois par valeur, `initialize()` calcule la taille totale du tampon nécessaire (somme de tous les `definition.size + 1`), l'alloue en une seule fois, puis répartit les pointeurs internes à l'intérieur. Cela minimise la fragmentation du tas, déjà limité, d'un ESP32.
 
 ---
 
-## 5. Value Catalog
+## 5. Catalogue de valeurs
 
-Values are declared across three files using the **X-macro pattern**. The `ESP3D_VAL_DEF(name, type, size, init)` macro is redefined before each include — as an enum entry in `esp3d_values_list.h`, and as a definition-table row in `esp3d_values.cpp` — so the same `.inc` files serve both purposes without duplication.
+Les valeurs sont déclarées dans trois fichiers à l'aide du **modèle X-macro**. La macro `ESP3D_VAL_DEF(name, type, size, init)` est redéfinie avant chaque inclusion — comme entrée d'enum dans `esp3d_values_list.h`, puis comme ligne du tableau de définitions dans `esp3d_values.cpp` — afin que les mêmes fichiers `.inc` servent aux deux usages sans duplication.
 
-### 5.1 Core Values (`esp3d_values.cpp` — always present)
+### 5.1 Valeurs principales (`esp3d_values.cpp` — toujours présentes)
 
-| Index | Type | Size | Init | Description |
+| Index | Type | Taille | Init | Description |
 |-------|------|------|------|-------------|
-| `connection_status` | string | 16 | `"?"` | Transport connection state (`U`/`T`/`C`/`?`/`A`) |
-| `server_status` | string | 16 | `"?"` | CNC server reachability |
-| `firmware_status` | string | 128 | `"?"` | Raw machine state string from firmware |
-| `orientation` | string | 1 | `"0"` | Screen rotation / orientation |
-| `target_fw_info` | string | 32 | `"?"` | Target firmware version summary |
-| `local_message_history` | string | 128 | `""` | Pendant-local system messages (resource/theme warnings) |
-| `critical_alert` | string | 128 | `""` | Critical alert raised outside the UI (gcode host task): `"<kind>[:<details>]"` (for example `overflow:free=… largest=…`) opens the critical alert on top of the active screen; empty = cleared. See [firmware_status.md](firmware_status.md#alerte-critique-criticalalert) (a14) |
+| `connection_status` | string | 16 | `"?"` | État de la connexion de transport (`U`/`T`/`C`/`?`/`A`) |
+| `server_status` | string | 16 | `"?"` | Accessibilité du serveur CNC |
+| `firmware_status` | string | 128 | `"?"` | Chaîne brute d'état de la machine provenant du firmware |
+| `orientation` | string | 1 | `"0"` | Rotation / orientation de l'écran |
+| `target_fw_info` | string | 32 | `"?"` | Résumé de la version du firmware cible |
+| `local_message_history` | string | 128 | `""` | Messages système propres au boîtier de commande (avertissements de ressources/thèmes) |
+| `critical_alert` | string | 128 | `""` | Alerte critique levée en dehors de l'interface web (tâche hôte gcode) : `"<kind>[:<details>]"` (par exemple `overflow:free=… largest=…`) ouvre l'alerte critique au-dessus de l'écran actif ; vide = effacée. Voir [firmware_status.md](firmware_status.md#alerte-critique-criticalalert) (a14) |
 
-#### Conditional Core Values
+#### Valeurs principales conditionnelles
 
-| Index | Build Condition | Description |
+| Index | Condition de compilation | Description |
 |-------|-----------------|-------------|
-| `status_bar_label` | `ESP3D_HAS_STATUS_BAR` | Label shown in the status bar |
-| `current_ip` | `ESP3D_WIFI_FEATURE` | Current WiFi IP address |
-| `socket_server_status` | `ESP3D_SOCKET_SERVER_FEATURE` | Telnet server state: `S` client, `X` none, `F` auth failed, `.` stopped (size 2, init `.`). Declared in the index enum but missing from the definitions before a14, so every `set_value()` failed |
-| `update_progress` | `ESP3D_UPDATE_FEATURE` | OTA/SD update progress `0`–`100` |
-| `update_status` | `ESP3D_UPDATE_FEATURE` | Human-readable update status message |
+| `status_bar_label` | `ESP3D_HAS_STATUS_BAR` | Libellé affiché dans la barre d'état |
+| `current_ip` | `ESP3D_WIFI_FEATURE` | Adresse IP WiFi actuelle |
+| `socket_server_status` | `ESP3D_SOCKET_SERVER_FEATURE` | État du serveur Telnet : `S` client, `X` aucun, `F` authentification échouée, `.` arrêté (taille 2, init `.`). Déclaré dans l'enum de l'index mais absent des définitions avant a14, donc chaque `set_value()` échouait |
+| `update_progress` | `ESP3D_UPDATE_FEATURE` | Progression de la mise à jour OTA/SD `0`–`100` |
+| `update_status` | `ESP3D_UPDATE_FEATURE` | Message d'état de mise à jour lisible par l'humain |
 
-### 5.2 CNC System Values (`esp3d_system_values_defs.inc`)
+### 5.2 Valeurs système CNC (`esp3d_system_values_defs.inc`)
 
-Shared across **all** CNC firmware targets (grbl, grblHAL, FluidNC).
+Partagées par **toutes** les cibles firmware CNC (grbl, grblHAL, FluidNC).
 
-| Group | Indices | Notes |
+| Groupe | Indices | Notes |
 |-------|---------|-------|
-| Machine Position (MPos) | `position_mx/my/mz/ma/mb/mc` | From status report |
-| Work Position (WPos) | `position_wx/wy/wz/wa/wb/wc` | From status report |
-| Work Coord Offset (WCO) | `wco_x/y/z/a/b/c` | From status report |
-| Speeds | `feed_rate`, `spindle_speed`, `rapid_rate` | Real-time rates |
-| Overrides | `feed_override`, `rapid_override`, `spindle_override` | Percentage values |
-| Machine State | `pin_states`, `accessory_states`, `homed_state`, `tool_length_ref` | Real-time pin/accessory states |
-| Planner Buffer | `buffer_blocks`, `buffer_bytes` | Available planning capacity |
-| Parser State | `parser_state`, `current_unit` | Modal state from `$G`; `current_unit`: `"0"`=mm, `"1"`=in |
-| Job | `job_status`, `job_progress`, `job_duration`, `job_filename`, `job_total_lines`, `job_current_line` | GCode streaming progress |
-| Misc | `axis_count`, `axis_names`, `probe_status`, `last_error_status`, `message_history` | Axis config, probe result, error history |
-| Firmware Info | `fw_version`, `board_name`, `fw_has_sd`, `fw_has_mpg` | Populated from `$I` / welcome sequence at startup |
+| Position machine (MPos) | `position_mx/my/mz/ma/mb/mc` | Depuis le rapport d'état |
+| Position de travail (WPos) | `position_wx/wy/wz/wa/wb/wc` | Depuis le rapport d'état |
+| Décalage de coordonnées de travail (WCO) | `wco_x/y/z/a/b/c` | Depuis le rapport d'état |
+| Vitesses | `feed_rate`, `spindle_speed`, `rapid_rate` | Vitesses en temps réel |
+| Dépassements | `feed_override`, `rapid_override`, `spindle_override` | Valeurs en pourcentage |
+| État de la machine | `pin_states`, `accessory_states`, `homed_state`, `tool_length_ref` | États des broches/accessoires en temps réel |
+| Tampon du planificateur | `buffer_blocks`, `buffer_bytes` | Capacité de planification disponible |
+| État de l'analyseur | `parser_state`, `current_unit` | État modal provenant de `$G` ; `current_unit` : `"0"`=mm, `"1"`=in |
+| Tâche | `job_status`, `job_progress`, `job_duration`, `job_filename`, `job_total_lines`, `job_current_line` | Progression du streaming GCode |
+| Divers | `axis_count`, `axis_names`, `probe_status`, `last_error_status`, `message_history` | Configuration des axes, résultat de la sonde, historique des erreurs |
+| Informations firmware | `fw_version`, `board_name`, `fw_has_sd`, `fw_has_mpg` | Renseigné à partir de `$I` / de la séquence de bienvenue au démarrage |
 
-### 5.3 Target-Specific Values (`esp3d_target_values_defs.inc`)
+### 5.3 Valeurs spécifiques à la cible (`esp3d_target_values_defs.inc`)
 
-Each firmware target provides its own `.inc` file in `main/target/cnc/<fw>/`.
+Chaque cible firmware fournit son propre fichier `.inc` dans `main/target/cnc/<fw>/`.
 
 #### grbl / grblHAL
 
 | Index | Description |
 |-------|-------------|
-| `firmware_file_entry` | Current file entry during firmware file listing |
-| `planner_blocks` | Planner buffer depth (format differs between grbl and grblHAL) |
-| `homing_cycle_x/y/z/a/b/c` | Per-axis homing cycle capability flag |
-| `homing_single_x/y/z/a/b/c` | Per-axis single-axis homing support flag |
+| `firmware_file_entry` | Entrée de fichier actuelle lors du listage des fichiers firmware |
+| `planner_blocks` | Profondeur du tampon du planificateur (le format diffère entre grbl et grblHAL) |
+| `homing_cycle_x/y/z/a/b/c` | Indicateur de capacité de cycle de recherche d'origine par axe |
+| `homing_single_x/y/z/a/b/c` | Indicateur de support du retour à zéro mono-axe par axe |
 
 #### FluidNC / none
 
-`main/target/cnc/fluidnc/` and `main/target/none/` provide their own target-specific values via the same `.inc` mechanism.
+`main/target/cnc/fluidnc/` et `main/target/none/` fournissent leurs propres valeurs spécifiques à la cible via le même mécanisme `.inc`.
 
 ---
 
@@ -342,9 +342,9 @@ sequenceDiagram
 
 ---
 
-## 9. Subscription Model
+## 9. Modèle d'abonnement
 
-Each value index has its own **intrusive singly-linked list** of `SubscriptionSlot` entries, all drawn from a shared flat pool of 48 slots total.
+Chaque index de valeur possède sa propre **liste simplement chaînée intrusive** d'entrées `SubscriptionSlot`, toutes issues d'un pool plat partagé de 48 emplacements au total.
 
 ```mermaid
 graph LR
@@ -388,50 +388,49 @@ graph LR
     MTX --> SHARED["Pool de tampons\nFile de mise à jour\nPool d'abonnés"]
 ```
 
-| Concern | Mechanism |
+| Préoccupation | Mécanisme |
 |---------|-----------|
-| Queue write/read races | `pthread_mutex_t` guards all queue read/write operations |
-| Buffer write/read races | Mutex held during `strncpy` in `handle()` and safe `get_value()` |
-| Callback re-entrancy / deadlock | Subscriber list snapshotted **under** mutex; callbacks fired **outside** it |
-| Subscriber list ABA during notify | Snapshot taken before callbacks fire; no live traversal during invocation |
-| LVGL thread safety | `handle()` is only called from the LVGL task; all callbacks therefore run on Core 1 |
+| Concurrence en écriture/lecture de la file | `pthread_mutex_t` protège toutes les opérations de lecture/écriture de la file |
+| Concurrence en écriture/lecture du tampon | Mutex détenu pendant `strncpy` dans `handle()` et `get_value()` sûr |
+| Réentrance des callbacks / interblocage | Liste des abonnés capturée **sous** le mutex ; callbacks déclenchés **en dehors** de celui-ci |
+| Problème ABA de la liste d'abonnés pendant la notification | Capture effectuée avant le déclenchement des callbacks ; aucun parcours en direct pendant l'appel |
+| Sûreté de thread LVGL | `handle()` n'est appelé que depuis la tâche LVGL ; tous les callbacks s'exécutent donc sur le Core 1 |
 
-> ⚠️ **Critical rule**: Call `handle()` exclusively from the LVGL task. UI widget updates from subscriber callbacks are safe precisely because this invariant is maintained. Violating it will cause LVGL corruption.
+> ⚠️ **Règle critique** : appelez `handle()` exclusivement depuis la tâche LVGL. Les mises à jour de widgets de l'interface depuis les callbacks d'abonnés sont sûres précisément parce que cet invariant est respecté. Le violer provoquera une corruption de LVGL.
 
 ---
 
-## 11. Component Integration Map
+## 11. Carte d'intégration des composants
 
-### Producers — write values via `set_value()`
+### Producteurs — écrire les valeurs via `set_value()`
 
-| Component | Source Module | Values Written |
+| Composant | Module source | Valeurs écrites |
 |-----------|---------------|----------------|
-| `ESP3DGCodeHandlerService` | [CNC Firmware Integration](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | All CNC system + target values (positions, status, overrides, job progress…) |
-| `ESP3DSerialClient`, `ESP3DBTSerialClient`, `ESP3DBTBleClient`, `ESP3DSocketClient`, `ESP3DUsbSerialClient` | [Communication Transports](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `connection_status`, `server_status` |
-| `ESP3DNetwork` | [Network & Web Services](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `current_ip`, `connection_status` |
-| `ESP3DUpdateService` | Storage & Configuration | `update_progress`, `update_status` |
+| `ESP3DGCodeHandlerService` | [Intégration du firmware CNC](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_architecture.md) | Toutes les valeurs système + cibles du CNC (positions, état, overrides, progression du travail…) |
+| `ESP3DSerialClient`, `ESP3DBTSerialClient`, `ESP3DBTBleClient`, `ESP3DSocketClient`, `ESP3DUsbSerialClient` | [Transports de communication](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `connection_status`, `server_status` |
+| `ESP3DNetwork` | [Réseau et services web](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md) | `current_ip`, `connection_status` |
+| `ESP3DUpdateService` | Stockage et configuration | `update_progress`, `update_status` |
 | `UIManager` | [UI Framework](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) | `orientation`, `firmware_status`, `local_message_history` |
 
-### Consumers — register via `subscribe()`, react in callbacks
+### Consommateurs — s'enregistrer via `subscribe()`, réagir dans les callbacks
 
-| Screen / Component | Values Subscribed | Purpose |
+| Écran / Composant | Valeurs suivies par abonnement | Objectif |
 |--------------------|------------------|---------|
-| `status_screen` | positions, overrides, job status, feed/spindle, planner buffer, pins, connection | Main CNC status display |
-| `jog_screen` | positions, connection, pins, planner buffer, axis count | Jogging display and safety interlock |
-| `probe_screen` | positions, connection, firmware status, pins, probe status, axis count | Probing workflow |
-| `firmware_status_screen` | `firmware_status`, `message_history` | Raw firmware message log |
-| `connection_status_screen` | `connection_status`, `socket_server_status` | Transport/server indicator overlay |
-| `files_screen` | `firmware_status`, `firmware_file_entry` | File listing from firmware |
-| `update_screen` | `update_progress`, `update_status` | OTA/SD update progress bar |
-| `main_screen` | `connection_status` | Navigation lock indicator |
-| `information_screen` | `fw_version`, `board_name`, `axis_count`, `axis_names`, all system info | Firmware and machine info display |
-| `change_tool_screen` | `connection_status`, `firmware_status`, `parser_state` | Tool change workflow state |
-| `activity_monitoring` | `server_status` | Activity timeout tracking |
+| `status_screen` | positions, overrides, état du travail, avance/broche, tampon du planificateur, broches, connexion | Affichage principal de l'état du CNC |
+| `jog_screen` | positions, connexion, broches, tampon du planificateur, nombre d'axes | Affichage du jogging et verrouillage de sécurité |
+| `probe_screen` | positions, connexion, état du firmware, broches, état de la sonde, nombre d'axes | Séquence de sonde |
+| `firmware_status_screen` | `firmware_status`, `message_history` | Journal brut des messages du firmware |
+| `connection_status_screen` | `connection_status`, `socket_server_status` | Superposition d'indicateur de transport/serveur |
+| `files_screen` | `firmware_status`, `firmware_file_entry` | Liste des fichiers fournie par le firmware |
+| `update_screen` | `update_progress`, `update_status` | Barre de progression de la mise à jour OTA/SD |
+| `main_screen` | `connection_status` | Indicateur de verrouillage de la navigation |
+| `information_screen` | `fw_version`, `board_name`, `axis_count`, `axis_names`, toutes les informations système | Affichage des informations du firmware et de la machine |
+| `change_tool_screen` | `connection_status`, `firmware_status`, `parser_state` | État du processus de changement d'outil |
+| `activity_monitoring` | `server_status` | Suivi du délai d'inactivité |
 
-### Called by `handle()`
+### Appelé par `handle()`
 
-`handle()` is invoked by `tft_ui_task` → `UIManager::handle()` on every LVGL timer tick.  
-See [`esp3d_core.md`](esp3d_core.md) for the full UI task loop and system initialisation.
+`handle()` est appelé par `tft_ui_task` → `UIManager::handle()` à chaque tick du timer LVGL. Voir [`esp3d_core.md`](esp3d_core.md) pour la boucle complète de la tâche UI et l'initialisation du système.
 
 ```mermaid
 graph LR

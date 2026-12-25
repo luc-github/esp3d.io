@@ -1,0 +1,92 @@
+---
+title: "文档"
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## ESP3D 2.1.X 的浏览器兼容性
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>操作系统</th>
+      <th>浏览器</th>
+      <th>支持</th>
+      <th>备注</th>
+      <th>处理措施</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Win7/Win10</td>
+      <td>IE 11</td>
+      <td>受限</td>
+      <td>由于不支持网格布局，仪表板只有一列</td>
+      <td>已定义为限制</td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Safari 5.1.7 2012</td>
+      <td>低</td>
+      <td>由于不支持网格布局，仪表板只有一列 / SVG 支持不佳，因此没有 Jog 界面</td>
+      <td>已定义为限制</td>
+    </tr>
+    <tr>
+      <td>Win10</td>
+      <td>Edge</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7 /Win10</td>
+      <td>Chrome</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Opera</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Firefox</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Android</td>
+      <td>Chrome</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>OSX</td>
+      <td>Safari 11.1.2 2018</td>
+      <td>正常</td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+文档部分将为您提供以下方面的帮助：
+  
+<AutoSubpagesList directory="ESP3D-WebUI/Version_2.X/documentation" maxDepth={3} />

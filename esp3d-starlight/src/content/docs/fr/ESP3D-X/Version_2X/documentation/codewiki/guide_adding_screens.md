@@ -68,15 +68,15 @@ flowchart TD
     CREATE_FUNC --> CLEANUP
 ```
 
-Sources:[main/display/cnc/fluidnc/screens/esp3d_screen_type.h#26-103](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/fluidnc/screens/esp3d_screen_type.h#L26-L103)[main/display/cnc/fluidnc/screens/esp3d_screen_type.cpp#122-232](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/fluidnc/screens/esp3d_screen_type.cpp#L122-L232)[main/display/screens/generic_screen.h#26-54](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/generic_screen.h#L26-L54)
+Sources :[main/display/cnc/fluidnc/screens/esp3d_screen_type.h#26-103](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/fluidnc/screens/esp3d_screen_type.h#L26-L103)[main/display/cnc/fluidnc/screens/esp3d_screen_type.cpp#122-232](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/fluidnc/screens/esp3d_screen_type.cpp#L122-L232)[main/display/screens/generic_screen.h#26-54](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/generic_screen.h#L26-L54)
 
 ---
 
-## Screen Creation Sequence
+## Séquence de création d'écran
 
-The following diagram shows the complete flow from screen creation request to active screen, using actual function and variable names from the codebase:
+Le diagramme suivant montre le flux complet, de la demande de création d'écran jusqu'à l'écran actif, en utilisant les noms réels de fonctions et de variables du code source :
 
-Screen Initialization Sequence
+Séquence d'initialisation de l'écran
 
 ```mermaid
 sequenceDiagram

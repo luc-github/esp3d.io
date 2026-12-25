@@ -1,0 +1,50 @@
+---
+title : "按键"
+description : "按键示例"
+
+---
+### 检测按键
+
+本示例检测连接到引脚 4 的按键，并在按键按下时把命令发送到打印机屏幕。
+
+按键连接到引脚 4，按键按下时为 LOW 值。
+
+把这个脚本放到 ESP3D 的闪存文件系统中，并在 configuration.h 的初始化脚本里调用它。   
+`#define ESP_AUTOSTART_SCRIPT "[ESP300]/FS/detectpush.lua"`
+
+也可以在串口监视器中手动启动它，输入：  
+`[ESP300]/FS/detectpush.lua`
+
+请确保在 configure.h 中把下面这一行注释掉：   
+`#define ESP_LUA_INTERPRETER_FEATURE`
+
+```lua
+-- Setup
+-- pin 0 is connected to the push button
+local pin = 0
+-- LOW is the value when the button is pressed
+local trigger_value = LOW
+-- send ESP3D command to display current IP address to the printer screen
+local command = "[ESP212]IP:%ESP_IP%\n"
+-- variable to read the pin value
+local pinval
+local lastpush = millis()
+-- define the pin mode
+pinMode(pin, INPUT_PULLUP)
+-- Main loop
+while (true) do
+    -- read the pin value
+    pinval = digitalRead(pin)
+    -- if the pin value is `trigger_value` then send the command
+    if (pinval == trigger_value) then
+        -- do not overflow the system so only send command if at least 1 second elapsed since last one
+        if ((millis()-lastpush) > 1000) then
+            lastpush = millis()
+            -- send the command to the esp3d
+            print(command)
+        end
+    end
+    -- yield to other tasks
+    yield()
+end
+```

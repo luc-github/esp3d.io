@@ -1,0 +1,51 @@
+---
+description : "更新功能说明"
+title : "更新支持"
+weight : 5
+---
+
+import updateIniText from '../../../../../ESP3D/version-3x/documentation/update/esp3dcnf.ini?raw';
+
+你可以通过维护页面、Web UI 以及 SD 卡和 OTA 方式来更新 ESP3D。
+
+### 维护页面
+你可以更新/管理闪存文件系统的内容并更新固件。
+
+如果闪存文件系统上没有 index.html / index.html.gz，该页面会自动可用。
+另一种访问方式是在浏览器的 IP 地址后添加参数 `?forcefallback=yes`。  
+![图片](/img/documentation/update/embedded.png)
+
+### Web UI
+
+你需要启用 webupdate 功能。
+
+你可以更新/管理闪存文件系统的内容并更新固件。  
+![图片](/img/documentation/update/webui-update.png)
+
+### SD 卡  
+你需要在 `configuration.h` 中启用 sd 卡以及 sd 更新功能。
+
+#### 设置
+当开发板启动时，你可以使用 SD 卡根目录下名为 `esp3dcnf.ini` 的 ini 文件来更新所有 esp3d 设置。
+
+<pre><code className="language-ini">{updateIniText}</code></pre>
+
+更新完成后，文件中设置的所有密码都会被替换为 `********`。
+
+#### 固件
+当开发板启动时，你可以使用 SD 卡根目录下的固件二进制镜像文件 `esp3dfw.bin` 来更新 esp3d 固件。
+如果更新成功，该文件会被重命名为 `esp3dfw.ok`；如果 `esp3dfw.ok` 已存在，则会先使用某个索引对其进行重命名。
+如果更新失败，文件会被重命名为 `esp3dfw.bad`，以避免每次启动时都尝试更新。
+
+#### 闪存文件系统
+当开发板启动时，你可以使用 SD 卡根目录下的文件系统二进制镜像文件 `esp3dfs.bin` 来更新 esp3d 闪存文件系统。
+如果更新成功，该文件会被重命名为 `esp3dfs.ok`；如果 `esp3dfs.ok` 已存在，则会先使用某个索引对其进行重命名。
+如果更新失败，文件会被重命名为 `esp3dfs.bad`，以避免每次启动时都尝试更新。
+
+### OTA（Arduino IDE / PlatformIO）
+此功能需要在 `configuration.h` 中启用
+
+#### [Arduino IDE esp8266](https://arduino-esp8266.readthedocs.io/en/latest/ota_updates/readme.html#arduino-ide) 
+#### [Arduino IDE esp32](https://docs.arduino.cc/arduino-cloud/features/ota-getting-started)
+#### [PlatformIO esp8266](https://docs.platformio.org/en/latest/platforms/espressif8266.html#over-the-air-ota-update)
+#### [PlatformIO esp32](https://docs.platformio.org/en/latest/platforms/espressif32.html#over-the-air-ota-update)

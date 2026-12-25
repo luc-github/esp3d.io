@@ -78,7 +78,7 @@ graph TD
 
 ---
 
-## Component Relationships and Data Flow
+## Relations entre les composants et flux de données
 
 ```mermaid
 sequenceDiagram
@@ -123,19 +123,19 @@ stateDiagram-v2
 
 ---
 
-### 2. Change Tool Screen
+### 2. Écran de changement d'outil
 
 **File:** `main/display/cnc/fluidnc/screens/change_tool_screen.cpp`  
 **Documentation:** [fluidnc_module_change_tool.md](fluidnc_module_change_tool.md)
 
-Implements the full FluidNC tool change workflow, supporting two modes:
+Met en œuvre le flux de travail complet de changement d'outil de FluidNC, avec deux modes :
 
-| Mode | GCode | Behavior |
+| Mode | GCode | Comportement |
 |------|-------|----------|
-| **SET** (M61Q) | `M61Q<n>` | Set current tool number without movement. Fast, always allowed. |
-| **CHANGE** (M6T) | `M6T<n>` | Full ATC manual sequence: move to tool change position → HOLD pause → user installs tool → resume → ETS probe. |
+| **SET** (M61Q) | `M61Q<n>` | Définit le numéro d'outil actuel sans mouvement. Rapide, toujours autorisé. |
+| **CHANGE** (M6T) | `M6T<n>` | Séquence manuelle ATC complète : déplacement vers la position de changement d'outil → pause HOLD → l'utilisateur installe l'outil → reprise → sonde ETS. |
 
-Internal state machine:
+Machine à états interne :
 
 ```mermaid
 stateDiagram-v2
@@ -183,25 +183,25 @@ stateDiagram-v2
     Timeout --> [*]
 ```
 
-**Four file action modes** (controlled by hardware switch or touch footer toggle):
+**Quatre modes d'action sur les fichiers** (commandés par un interrupteur matériel ou par la bascule en pied d'écran tactile) :
 
-| Mode | Action on file selection |
+| Mode | Action lors de la sélection du fichier |
 |------|--------------------------|
-| Process | Launch `$SD/Run=<path>` → navigate to status screen |
-| Macro | Toggle file as macro via `macroManager` |
-| Rename | Open text input → `$SD/Rename=<old>><new>` |
-| Delete | Confirm dialog → `$SD/Delete=<path>` |
+| Processus | Lance `$SD/Run=<path>` → navigation vers l'écran d'état |
+| Macro | Bascule le fichier en macro via `macroManager` |
+| Renommer | Ouvre la saisie de texte → `$SD/Rename=<old>><new>` |
+| Supprimer | Boîte de dialogue de confirmation → `$SD/Delete=<path>` |
 
-**Memory safety:** collection halts when free heap falls below 30 KB. A 10-second watchdog timer fires if no new entries arrive.
+**Sécurité mémoire :** la collecte s'arrête lorsque le tas libre descend sous 30 Ko. Un minuteur de surveillance (watchdog) de 10 secondes se déclenche si aucune nouvelle entrée n'arrive.
 
 ---
 
-### 4. Probe Screen
+### 4. Écran de sonde
 
 **File:** `main/display/cnc/fluidnc/screens/probe_screen.cpp`  
 **Documentation:** [fluidnc_module_probe.md](fluidnc_module_probe.md)
 
-Implements a 4-step touch-probe sequence using standard G-code (G38.2, G1, G10 L20 P0). Supports all FluidNC axes (X/Y/Z/A/B/C) with per-axis parameter sets (Offset, MaxTravel, Retract, FeedRate).
+Met en œuvre une séquence de sonde de contact en 4 étapes à l'aide de G-code standard (G38.2, G1, G10 L20 P0). Prend en charge tous les axes FluidNC (X/Y/Z/A/B/C) avec des jeux de paramètres par axe (Offset, MaxTravel, Retract, FeedRate).
 
 ```mermaid
 stateDiagram-v2
@@ -271,11 +271,11 @@ sequenceDiagram
     TT->>NS: createScreen(target_type)
 ```
 
-The macros `ESP3D_TRANSITION_START`, `ESP3D_CLEANUP_TIMER_BODY`, and `ESP3D_TRANSITION_TIMER_BODY` encode this pattern consistently.
+Les macros `ESP3D_TRANSITION_START`, `ESP3D_CLEANUP_TIMER_BODY` et `ESP3D_TRANSITION_TIMER_BODY` codent ce modèle de manière cohérente.
 
-### Position Display Throttling
+### Limitation de l'affichage de la position
 
-All screens displaying machine/work position implement a 250 ms per-group throttle plus a flush timer to catch skipped values:
+Tous les écrans affichant la position machine/pièce appliquent une limitation de 250 ms par groupe ainsi qu'un minuteur de vidange pour rattraper les valeurs ignorées :
 
 ```
 Subscription rate:  ~10 Hz per axis (6 axes = 60 callbacks/s)

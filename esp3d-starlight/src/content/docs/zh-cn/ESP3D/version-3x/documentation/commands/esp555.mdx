@@ -1,0 +1,35 @@
+---
+title : "[ESP555]"
+description : "设置/修改用户密码"
+---
+设置/修改用户密码，只有经过身份验证的管理员/用户才能修改密码
+
+## 输入
+`[ESP555]<password> json=<no> pwd=<admin password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+* password
+  用户密码，限制为 20 个字符
+
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"555",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `555`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，密码修改成功时为 `ok`

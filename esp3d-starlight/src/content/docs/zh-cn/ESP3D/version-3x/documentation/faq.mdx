@@ -1,0 +1,174 @@
+---
+description : "常见问题及其解答"
+title : "常见问题"
+weight : 13
+---
+### 让启动静默
+
+每次复位时，ESP ROM 引导程序（第 1 阶段）都会在默认控制台（UART0 和/或 USB 串口/JTAG）上
+打印诊断报告。这些输出可能会干扰 ESP 与所连接控制器（3D 打印机、CNC 开发板等）之间的通信。
+
+输出内容因芯片而异，但大致如下：
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+在量产使用中，将其静默往往是必须的。
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+ROM 引导程序的输出与**第二阶段引导程序**和**应用程序**的日志输出是分开的。后者通过
+`menuconfig` 控制：
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### 在 ESP32（经典款）上
+
+只需在复位期间将 **GPIO15 拉低到 GND**，即可让 ROM 消息静默。GPIO15 带有内部上拉电阻，
+因此悬空时为高电平，ROM 会正常打印。复位时将其拉低，即可让 ROM 引导程序静默。
+
+这是一个运行时选择：去掉下拉电阻后，ROM 输出会在下次复位时恢复。这是完全可逆的。
+
+#### 在 ESP32-S2 / S3 / C3 / C6 / H2 / P4 上
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+与一种常见的误解相反，这些芯片上**没有 strapping（配置）引脚**可以让 ROM 引导程序静默。
+像 GPIO46（S2/S3）、GPIO8/GPIO9（C3/C6）或 GPIO8/GPIO27（其他型号）这样的引脚是
+**启动模式选择**引脚，而不是日志控制引脚。
+</aside>
+在这些较新的目标芯片上，让 ROM 日志静默**只能通过 eFuse** 实现。根据 ROM 打印位置的不同，
+有两个相关的 eFuse 字段：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>eFuse 字段</th>
+      <th>输出通道</th>
+      <th>可用性</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0（`U0TXD`）</td>
+      <td>S2、S3、C3、C6、H2、P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>USB 串口/JTAG 控制器</td>
+      <td>S3、C3、C6、H2、P4（不含 S2）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` 是一个 **2 位字段**（不是简单的开/关）。它的取值如下：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>值</th>
+      <th>行为</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>强制启用（默认）</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>由 GPIO 控制（复位时的引脚电平决定）</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>由 GPIO 控制（反向逻辑）</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>强制禁用（ROM 日志始终静默）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>注意：</strong></p>
+eFuse 是一次性可编程的。** 位只能从 `0` 变为 `1`，永远无法变回。一旦烧写
+`UART_PRINT_CONTROL = 0b11`（强制静默），ROM 日志就会被**永久禁用**，无法再重新启用以进行调试。
+同样，`DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` 也是不可逆的。
+
+在烧写这些 eFuse 之前，请充分测试你的固件。
+</aside>
+
+“由 GPIO 控制”的模式（`0b01` / `0b10`）提供了一种折中方案：复位时某个选定 GPIO 的电平决定
+ROM 是否打印，其思路与经典 ESP32 上的 GPIO15 类似——但引脚和极性由 eFuse 值固定，
+之后无法更改。
+
+**编程方式访问** —— ESP-IDF 提供了一个辅助函数，可在固件中设置该方案：
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+其他取值为 `ESP_EFUSE_ROM_LOG_ALWAYS_ON`、`ESP_EFUSE_ROM_LOG_ON_GPIO_LOW`
+和 `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`。
+
+**从命令行** —— `espefuse.py` 可以直接烧写这些 eFuse：
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### 使用 ESP3D
+
+ESP3D 提供了 `[ESP999]` 命令来烧写相应的 eFuse，无需 `espefuse.py` 或单独的固件：
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+在 ESP32-S2、S3、C3、C6 上受支持（后续新增的型号也会支持）。
+**此操作是永久性的** —— 适用与上文相同的不可逆规则。
+
+#### 在 ESP8266 上
+
+在 ESP8266 上**没有任何办法让 ROM 引导程序静默**。初始消息（在 GPIO1 / `U0TXD` 上以
+74880 波特率输出，应用启动后改为 115200）始终会打印，无法禁用。
+
+根据硬件设计，可以采用以下变通方法：
+- 将打印机/主机的连接接到与 UART0 **不同的 UART** 上，让 ROM 的杂散输出留在调试端口上。
+- 将 UART0 的 TX 重映射到未连接到主机的引脚（ESP8266 允许将 U0TXD 切换到 GPIO15）。
+- 接受这些噪声，并让主机固件能够容忍初始的乱码数据。

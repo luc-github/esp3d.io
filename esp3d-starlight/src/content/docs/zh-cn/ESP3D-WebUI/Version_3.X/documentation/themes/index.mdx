@@ -1,0 +1,165 @@
+---
+title: "主题"
+description: "主题说明"
+weight: 1
+---
+
+主题是存放在上传路径的 `themes/` 子目录中的文件，也可以放在根目录作为回退方案。文件名必须以 `theme-` 开头才能被识别。
+
+## 文件命名
+
+```
+theme-<name>            plain file (CSS or JSON bundle)
+theme-<name>.json       JSON bundle — explicit extension, also accepted
+theme-<name>.gz         gzip-compressed plain file
+theme-<name>.json.gz    gzip-compressed JSON bundle
+```
+
+> **重要：** `<name>` 部分不得包含点号。唯一被接受的扩展名是 `.json`（用于显式的 JSON 捆绑包）和 `.gz`（用于压缩）。任何其他扩展名都会导致扫描器忽略该文件。
+>
+> 有效：`theme-dark`、`theme-dark.json`、`theme-dark.gz`、`theme-dark.json.gz`
+> 无效：`theme-dark.css`、`theme-dark.v2`、`theme-dark.tar.gz`
+
+## 文件格式
+
+### 旧版格式（仅 CSS）
+
+普通的 CSS 文件。仍然完全受支持。直接作为 `<style>` 覆盖层应用于内置样式表之上。
+
+```css
+body, html {
+    background-color: #222;
+    color: #eee;
+}
+```
+
+### 捆绑包格式（JSON）
+
+包含所有资源的 JSON 文件。当文件能被解析为有效 JSON 时会自动识别。
+
+```json
+{
+    "manifest": {
+        "name": "Dark Blue",
+        "version": "1.0.0",
+        "owner": "ESP3D",
+        "github": "https://github.com/luc-github/ESP3D-WEBUI",
+        "description": "Dark theme with custom font and controls overrides.",
+        "supportedVersion": "3.*",
+        "targetSystem": "*"
+    },
+    "variables": {
+        "--accent": "#e8622a",
+        "--accent-hover": "#c04d1e"
+    },
+    "css": "body, html { background-color: #222; color: #eee; } .btn.btn-primary { background: var(--accent) !important; }",
+    "fonts": [
+        {
+            "family": "MyFont",
+            "data": "<base64-encoded font file>",
+            "format": "woff2",
+            "weight": "400",
+            "style": "normal",
+            "display": "swap"
+        }
+    ],
+    "scripts": ["https://cdn.jsdelivr.net/npm/animejs@3/lib/anime.min.js"],
+    "js": "console.log('theme loaded');"
+}
+```
+
+所有字段都是可选的。注入顺序：`variables` → `css` → `fonts` → `scripts`（依次加载）→ `js`。
+
+### 捆绑包字段
+
+#### `manifest`（可选对象）
+
+元数据和兼容性约束。如果缺失，主题将始终被接受。
+
+| 字段 | 必需 | 说明 |
+|---|---|---|
+| `name` | 否 | 显示名称 |
+| `version` | 否 | 主题版本（semver） |
+| `owner` | 否 | 作者 / 维护者 |
+| `github` | 否 | 仓库或主页 URL |
+| `description` | 否 | 简短说明 |
+| `supportedVersion` | 否 | WebUI 版本匹配模式（例如 `3.*`、`3.1.*`）。如果缺失 → 在任何版本上都接受 |
+| `targetSystem` | 否 | 逗号分隔的目标（例如 `*`、`3d printer`、`cnc`、`sand table`）。如果缺失 → 在任何目标上都接受 |
+
+#### `variables`（可选对象）
+
+在 CSS 之前注入到 `:root` 上的 CSS 自定义属性，形式为 `<style id="themevariables">`。键必须以 `--` 开头。
+
+```json
+"variables": {
+    "--accent": "#e8622a",
+    "--accent-hover": "#c04d1e",
+    "--font-size-base": "14px"
+}
+```
+
+#### `css`（可选字符串）
+
+作为 `<style id="themestyle">` 注入的 CSS 内容，位于 `variables` 之后。覆盖内置样式表。在需要处使用 `!important`。
+
+#### `fonts`（可选对象数组）
+
+以 `@font-face` 规则注入到 `<style id="themefonts">` 中的自定义字体。
+
+每个字体对象支持三种来源格式：
+
+| 字段 | 说明 |
+|---|---|
+| `data` | Base64 编码的字体字节（离线、自包含） |
+| `src` | 字体文件的 URL（在线系统，捆绑包更小） |
+| `sources` | `{ src, format }` 或 `{ data, format }` 对象数组，用于多格式回退 |
+
+常用字段：`family`、`format`（默认 `woff2`）、`weight`（默认 `400`）、`style`（默认 `normal`）、`display`（默认 `auto`）。
+
+#### `scripts`（可选字符串数组）
+
+在内联 `js` 字段之前依次加载的外部 JavaScript URL。
+
+#### `js`（可选字符串）
+
+在所有 `scripts` 加载完毕后，作为 `<script id="themescript">` 注入的 JavaScript。运行在主文档上下文中。
+
+> **重要：** 主题 JS 在 Preact 虚拟 DOM 之外运行。不要移除 Preact 拥有的节点 —— 请改用 `display: none`。如果你需要对 DOM 变化作出响应，请使用 `MutationObserver`。
+
+### 注入到扩展
+
+当扩展 iframe 加载时，WebUI 会自动将完整主题（variables、style、fonts、scripts、js）注入其中。扩展无需任何额外配置即可获得完整主题。
+
+## 扫描主题
+
+从 WebUI 3.1 开始，WebUI 可以扫描 `/themes` 中的主题（或回退到根目录 `/`）。如果 manifest 中存在 `supportedVersion` 和 `targetSystem`，扫描会据此筛选主题。没有 manifest 的主题始终被接受。
+
+## 如何设置新主题
+
+### 上传主题
+
+使用仪表板中的 flash 文件系统面板上传主题文件。
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/upload_theme.png)
+
+### 选择主题
+
+在界面设置中选择主题
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/select_theme_1.png)
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/select_theme_2.png)
+
+应用更改后，WebUI 会自动重启
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/black_theme.png)
+
+更多主题可在[主题作品展示](/esp3d-webui/version_3x/showcase/themes/)中找到。
+
+### 以下是几个主题示例：
+
+| 主题 | 格式 | 下载 |
+|---|---|---|
+| **Dark** | 旧版 CSS（gzip 压缩） | [theme-dark.gz](/esp3d-webui/version_3x/documentation/themes/attachments/theme-dark.gz) |
+| **MNJ** | 旧版 CSS | [theme-mnj](/esp3d-webui/version_3x/documentation/themes/attachments/theme-mnj) |
+| **Orca** | 旧版 CSS（gzip 压缩） | [theme-orca.gz](/esp3d-webui/version_3x/documentation/themes/attachments/theme-orca.gz) |
+| **Purple** | 旧版 CSS | [theme-purple](/esp3d-webui/version_3x/documentation/themes/attachments/theme-purple) |
+
+更多详情请参见 [Orca 主题作品展示页面](/esp3d-webui/version_3x/showcase/themes/orca/)。

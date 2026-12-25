@@ -54,7 +54,7 @@ graph TD
     style OTADATA fill:#3a5a3a,color:#fff
 ```
 
-### Internal Module Structure
+### Structure interne du module
 
 ```mermaid
 graph TD
@@ -113,19 +113,19 @@ sequenceDiagram
     Note over Factory,User: Une coupure d'alimentation à tout moment<br/>ramène maintenant sur le bon slot OTA
 ```
 
-> **Safety guarantee:** `restore_otadata_from_backup()` runs as the very first action in `app_main()`, before any hardware is initialised. This ensures that even an immediate power-off after entering recovery returns the device to the previously active OTA slot.
+> **Garantie de sécurité :** `restore_otadata_from_backup()` s'exécute comme toute première action dans `app_main()`, avant toute initialisation matérielle. Cela garantit qu'une coupure immédiate de l'alimentation après l'entrée en mode de récupération ramène l'appareil vers le slot OTA précédemment actif.
 
 ---
 
-## Component Reference
+## Référence des composants
 
-### `app_main` — Entry Point and Main Loop
+### `app_main` — Point d'entrée et boucle principale
 
 **File:** `boards/pibot_pendant_v1_0/Factory/main/main.c`
 
-`app_main()` is the top-level entry point called by the ESP-IDF startup task. It performs a strictly ordered initialisation sequence, builds the menu, then drives an event loop.
+`app_main()` est le point d'entrée de plus haut niveau appelé par la tâche de démarrage de l'ESP-IDF. Il exécute une séquence d'initialisation strictement ordonnée, construit le menu, puis pilote une boucle d'événements.
 
-#### Initialisation Order
+#### Ordre d'initialisation
 
 ```mermaid
 flowchart TD
@@ -162,20 +162,20 @@ flowchart LR
     TCH --> LOOP
 ```
 
-Touch events include a **visual and audible feedback** sequence before calling `dispatch_button()`:
-1. `draw_button_hint_pressed(vbtn)` — repaints the circle in violet
+Les événements tactiles incluent une séquence de **retour visuel et sonore** avant l'appel de `dispatch_button()` :
+1. `draw_button_hint_pressed(vbtn)` — repeint le cercle en violet
 2. `buzzer_beep_short()` — short tone
 3. 80 ms delay
-4. `draw_button_hints()` — restores normal colours
-5. `dispatch_button(vbtn)` — executes the action
+4. `draw_button_hints()` — rétablit les couleurs normales
+5. `dispatch_button(vbtn)` — exécute l'action
 
 ---
 
-### OTA Data Management
+### Gestion des données OTA
 
 #### `restore_otadata_from_backup`
 
-Reads the bootloader backup written to `0xB000`, validates the magic word `0xAA55AA55` at offset `0x40`, writes the two `otadata` entries back to `0x10000` / `0x11000`, then erases the backup sector so the restore does not repeat on any subsequent boot from this factory partition.
+Lit la sauvegarde du bootloader écrite en `0xB000`, valide le mot magique `0xAA55AA55` au décalage `0x40`, réécrit les deux entrées `otadata` en `0x10000` / `0x11000`, puis efface le secteur de sauvegarde afin que la restauration ne se reproduise pas lors des prochains démarrages depuis cette partition d'usine.
 
 ```c
 // Flash layout used by this function — must match bootloader hooks.c EXACTLY
@@ -294,7 +294,7 @@ graph LR
     CHECK --> HINT
 ```
 
-#### Status / Footer Management
+#### Gestion de la barre d'état / du pied de page
 
 ```c
 static char     last_status_msg[40] = "";
@@ -355,18 +355,18 @@ flowchart TD
     FAIL_FLAG --> FAIL["esp_ota_abort()\ndraw_result(false)\nrename → esp3dfw.bad\ndélai de 3 s\ndraw_menu()"]
 ```
 
-The 1 KB read/write chunk is a stack buffer — no heap allocation is needed in the hot path.
+Le bloc de lecture/écriture de 1 Ko est un tampon de pile — aucune allocation sur le tas n'est nécessaire dans le chemin critique.
 
 ---
 
-### Resource Flash Action — `action_sd_update_res`
+### Action de flashage des ressources — `action_sd_update_res`
 
-Flashes `ui_resources.bin` from SD to the `ui_resources` custom data partition using direct partition API (`esp_partition_erase_range` + `esp_partition_write`). The OTA API is not used because this is not an app partition.
+Flash `ui_resources.bin` depuis la carte SD vers la partition de données personnalisée `ui_resources` à l'aide de l'API partition directe (`esp_partition_erase_range` + `esp_partition_write`). L'API OTA n'est pas utilisée car il ne s'agit pas d'une partition d'application.
 
-Key differences from `action_sd_update`:
-- Reads a 16-byte build header (`ESP3` magic + 12-char variant string) at file offset 0 and logs it before flashing, enabling early detection of variant mismatches.
-- Uses `esp_partition_erase_range()` (full partition erase) before writing.
-- Target partition is looked up by name `"ui_resources"` and type `ESP_PARTITION_TYPE_DATA`.
+Différences clés avec `action_sd_update` :
+- Lit un en-tête de build de 16 octets (magie `ESP3` + chaîne de variante de 12 caractères) à l'offset 0 du fichier et le journalise avant le flashage, ce qui permet de détecter précocement les incompatibilités de variante.
+- Utilise `esp_partition_erase_range()` (effacement complet de la partition) avant l'écriture.
+- La partition cible est recherchée par nom `"ui_resources"` et par type `ESP_PARTITION_TYPE_DATA`.
 
 ```mermaid
 flowchart TD
@@ -422,20 +422,20 @@ flowchart TD
     WAIT --> DONE
 ```
 
-The snapshot pipeline is transparent: `gfx_flush()` mirrors every SPI pixel write to the open snapshot file via `snap_write()`, which seeks to the correct file offset for each rectangular region (`x0,y0` → `x1,y1`) and writes native-endian RGB565 pixels.
+Le pipeline d'instantané est transparent : `gfx_flush()` réplique chaque écriture de pixel SPI vers le fichier d'instantané ouvert via `snap_write()`, qui se positionne à l'offset de fichier correct pour chaque région rectangulaire (`x0,y0` → `x1,y1`) et écrit des pixels RGB565 en boutisme natif.
 
-**Raw file format:**
-- Bytes 0–3: screen width (little-endian `uint32_t`)
-- Bytes 4–7: screen height (little-endian `uint32_t`)
-- Bytes 8+: row-major RGB565 pixels (native endian), `width × height × 2` bytes total
+**Format de fichier brut :**
+- Octets 0–3 : largeur de l'écran (`uint32_t` en little-endian)
+- Octets 4–7 : hauteur de l'écran (`uint32_t` en little-endian)
+- Octets 8+ : pixels RGB565 en ordre ligne (endianness natif), `width × height × 2` octets au total
 
-Use `boards/pibot_pendant_v1_0/Factory/tools/raw2png/snap2png.py` to convert `.raw` files to PNG for inspection.
+Utilisez `boards/pibot_pendant_v1_0/Factory/tools/raw2png/snap2png.py` pour convertir les fichiers `.raw` en PNG afin de les inspecter.
 
 ---
 
 ### Logging — `factory_log.h`
 
-The `FACTORY_LOGD` macro is a compile-time gate controlled by the `ENABLE_FACTORY_DEBUG_LOG` CMake option:
+La macro `FACTORY_LOGD` est une porte d'activation à la compilation contrôlée par l'option CMake `ENABLE_FACTORY_DEBUG_LOG` :
 
 ```c
 #if FACTORY_LOG_LEVEL        // 1 when ENABLE_FACTORY_DEBUG_LOG=ON, 0 otherwise
@@ -495,28 +495,28 @@ flowchart LR
 
 ---
 
-## Key Constants Reference
+## Référence des constantes clés
 
-| Constant | Value | Purpose |
+| Constante | Valeur | Rôle |
 |---|---|---|
-| `OTADATA_OFFSET` | `0x10000` | Live OTA data flash address (sector 1) |
-| `OTADATA_BACKUP_OFFSET` | `0xB000` | Bootloader backup sector address |
-| `BACKUP_MAGIC` | `0xAA55AA55` | Sentinel validating backup presence |
-| `FW_FILENAME` | `/sdcard/esp3dfw.bin` | Firmware update source file |
-| `RES_FILENAME` | `/sdcard/ui_resources.bin` | Resource update source file |
-| `MENU_START_Y` | `83` | Y-coordinate of first menu item |
-| `MENU_ITEM_H` | `30` | Height per menu item in pixels |
-| `STATUS_Y` | `SCREEN_HEIGHT − 25 − BTN_HINT_H` | Footer status message Y-position |
-| `BTN_CIRCLE_R` | `20` | Radius of button hint circles |
-| `BTN_HINT_H` | `49` | Total height of button hint bar in pixels |
-| `MENU_MAX_ITEMS` | `8` | Maximum menu entries |
-| `BTN_HINT_CX1/CX2/CX3` | `45 / 120 / 195` | Circle X-centres for BTN1 / BTN2 / BTN3 |
+| `OTADATA_OFFSET` | `0x10000` | Adresse flash des données OTA actives (secteur 1) |
+| `OTADATA_BACKUP_OFFSET` | `0xB000` | Adresse du secteur de sauvegarde du bootloader |
+| `BACKUP_MAGIC` | `0xAA55AA55` | Sentinelle validant la présence d'une sauvegarde |
+| `FW_FILENAME` | `/sdcard/esp3dfw.bin` | Fichier source de mise à jour du firmware |
+| `RES_FILENAME` | `/sdcard/ui_resources.bin` | Fichier source de mise à jour des ressources |
+| `MENU_START_Y` | `83` | Coordonnée Y du premier élément de menu |
+| `MENU_ITEM_H` | `30` | Hauteur d'un élément de menu en pixels |
+| `STATUS_Y` | `SCREEN_HEIGHT − 25 − BTN_HINT_H` | Position Y du message d'état en pied de page |
+| `BTN_CIRCLE_R` | `20` | Rayon des cercles d'indication des boutons |
+| `BTN_HINT_H` | `49` | Hauteur totale de la barre d'indication des boutons en pixels |
+| `MENU_MAX_ITEMS` | `8` | Nombre maximum d'entrées de menu |
+| `BTN_HINT_CX1/CX2/CX3` | `45 / 120 / 195` | Centres X des cercles pour BTN1 / BTN2 / BTN3 |
 
 ---
 
-## Build & Flash
+## Compilation et flashage
 
-The factory app is built separately from the main firmware. Flash tooling lives in [pibot_pendant_v1_0_factory_app_tools](pibot_pendant_v1_0_factory_app_tools.md).
+L'application d'usine est compilée séparément du firmware principal. Les outils de flashage se trouvent dans [pibot_pendant_v1_0_factory_app_tools](pibot_pendant_v1_0_factory_app_tools.md).
 
 ```bash
 # Build the factory app

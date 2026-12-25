@@ -391,7 +391,7 @@ flowchart LR
     SSDP_CHECK -->|是| SSDP_START
 ```
 
-See [mdns.md](mdns.md) for the companion mDNS service that runs alongside SSDP. For the full network lifecycle, see [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md).
+與 SSDP 一同執行的配套 mDNS 服務請參見 [mdns.md](mdns.md)。完整的網路生命週期請參見 [connection_management.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md)。
 
 ---
 

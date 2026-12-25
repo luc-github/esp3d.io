@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "设置 / 显示站点从配置回退模式重新连接"
+---
+设置 / 显示站点从配置回退模式重新连接，其值可以为 ON 或 OFF
+
+当站点连接失败且站点回退模式为 `WIFI-SETUP` 时（参见 [[ESP104]](../esp104/)），ESP3D 会启动配置接入点。
+如果该设置为 `ON`，ESP3D 随后每 2 分钟搜索一次站点网络，但仅在没有客户端连接到配置接入点时才进行，这样正在配置开发板的用户就不会被断开连接。
+当配置的 SSID 重新可见时，ESP3D 会重启网络并重新连接。如果此次尝试失败，则会像之前一样回到配置模式。
+
+这些消息会发送给所有客户端，包括串口：
+* `Waiting for STA network`：当配置回退在此设置为 `ON` 的情况下启动时
+* `STA network found, reconnecting`：当站点网络重新可见时
+
+默认值为 `OFF`。
+
+## 输入
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+* state
+  * 如果 state 为空，则显示当前状态
+  * 如果 state 不为空，则设置状态：`ON` 或 `OFF`
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所请求命令的编号，应为 `109`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为状态

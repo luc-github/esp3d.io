@@ -103,68 +103,68 @@ graph TD
 
 ### 1. 建置管理 (`tools/build_scripts/`)
 
-The core build orchestration layer. `build_mgr.py` discovers all board/variant pairs from `boards/*/build_scripts/variants.py`, delegates to per-board `build_one.py` scripts, collects binary size metrics, and produces cross-variant summaries. `validate_build_scripts.py` enforces consistency between board build scripts and the root `CMakeLists.txt` before every build.
+核心建置編排層。`build_mgr.py` 會從 `boards/*/build_scripts/variants.py` 探索所有開發板／變體組合，委派給各開發板的 `build_one.py` 指令碼，收集二進位檔大小指標，並產出跨變體總覽。`validate_build_scripts.py` 會在每次建置前，強制檢查開發板建置指令碼與根目錄 `CMakeLists.txt` 之間的一致性。
 
-| Script | Role |
+| 指令碼 | 角色 |
 |---|---|
-| `build_mgr.py` | Top-level orchestrator; interactive and CLI modes |
-| `validate_build_scripts.py` | Cross-checks CMake option declarations |
-| `size_report.py` | Parses `idf.py size --format json` per variant |
-| `aggregate_size_summary.py` | Produces aligned DRAM/IRAM/Flash table |
+| `build_mgr.py` | 最上層編排器；支援互動模式與 CLI 模式 |
+| `validate_build_scripts.py` | 交叉核對 CMake 選項宣告 |
+| `size_report.py` | 針對每個變體解析 `idf.py size --format json` |
+| `aggregate_size_summary.py` | 產出對齊的 DRAM／IRAM／Flash 表格 |
 
 ### 2. UI 資源管線 (`tools/build_scripts/`)
 
-Generates the `ui_resources` flash partition containing LVGL-format images, serialized font blobs, theme palette data, and language packs. `resources_config.py` is the single source of truth for all assets; `generate_resources.py` runs at firmware build time and emits the C headers consumed by the firmware (`esp3d_ui_offsets.h`, `esp3d_theme_palettes.h`, `esp3d_lang_packs.h`, and since a14 `esp3d_sound_defaults.h` for the sound module). Since a14 the partition binary also ends with a 96-byte build trailer (variant + firmware version) checked by the SD-card update; see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md).
+產出 `ui_resources` 快閃分割區，內含 LVGL 格式圖片、序列化字型資料區塊、主題調色盤資料與語言包。`resources_config.py` 是所有素材的單一真實來源；`generate_resources.py` 在韌體建置時執行，並輸出供韌體使用的 C 標頭檔（`esp3d_ui_offsets.h`、`esp3d_theme_palettes.h`、`esp3d_lang_packs.h`，以及自 a14 起供音效模組使用的 `esp3d_sound_defaults.h`）。自 a14 起，分割區二進位檔末尾會附加 96 位元組的建置尾部資料（變體＋韌體版本），供 SD 卡更新時檢查；請參閱 [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)。
 
-| Script | Role |
+| 指令碼 | 角色 |
 |---|---|
-| `resources_config.py` | Declares every `ImageConfig` and `FontConfig` entry |
-| `generate_resources.py` | Converts PNGs and font `.c` files; assembles partition binary + C headers |
-| `generate_user_resources.py` | Rebuilds `ui_resources.bin` with user overrides for SD-card flashing |
-| `generate_single_resource.py` | Produces single-asset SD-card patch blobs (`.bin` / `.fnt`) |
-| `build_ui_resources_from_manifest.py` | Repo-independent standalone builder using only a manifest JSON |
-| `package_user_resources_kit.py` | Assembles a self-contained distributable `ui_resources_kit/` |
+| `resources_config.py` | 宣告每個 `ImageConfig` 與 `FontConfig` 項目 |
+| `generate_resources.py` | 轉換 PNG 與字型 `.c` 檔案；組裝分割區二進位檔與 C 標頭檔 |
+| `generate_user_resources.py` | 重新建置含使用者覆寫內容的 `ui_resources.bin`，供 SD 卡燒錄使用 |
+| `generate_single_resource.py` | 產出單一素材的 SD 卡修補資料區塊（`.bin`／`.fnt`） |
+| `build_ui_resources_from_manifest.py` | 僅需 manifest JSON 即可運作、不依賴儲存庫的獨立建置程式 |
+| `package_user_resources_kit.py` | 組裝出獨立完整、可散布的 `ui_resources_kit/` |
 
 ### 3. 輔助腳本 (`tools/build_scripts/`)
 
-| Script | Role |
+| 指令碼 | 角色 |
 |---|---|
-| `gen_dlc32_split_sdkconfig.py` | Transforms shared DLC32 sdkconfig into transport-specific variants |
-| `gen_ota_initial.py` | Generates the 8 KB `ota_data_initial.bin` for first-boot partition selection |
-| `png_to_lvgl_c.py` | Converts PNGs to LVGL v9 `.c` image sources for the statically-compiled icon set |
+| `gen_dlc32_split_sdkconfig.py` | 將共用的 DLC32 sdkconfig 轉換為各傳輸方式專用的變體 |
+| `gen_ota_initial.py` | 產生 8 KB 的 `ota_data_initial.bin`，供首次開機時選擇分割區 |
+| `png_to_lvgl_c.py` | 將 PNG 轉換為 LVGL v9 的 `.c` 圖檔原始碼，供靜態編譯的圖示集使用 |
 
 ### 3b. 燒錄管理員 (`tools/flash_scripts/`)
 
-`flash_mgr.py` generates the flash map JSON of a variant (`--generate`, called at the end of each board build) and flashes a variant from `installer/` with esptool.
+`flash_mgr.py` 會產生某個變體的燒錄對照表 JSON（`--generate`，在各開發板建置結束時呼叫），並使用 esptool 從 `installer/` 燒錄變體。
 
-| Mode | Command |
+| 模式 | 指令 |
 |---|---|
 | Interactive | `python flash_mgr.py` |
-| List variants | `python flash_mgr.py --list` |
+| 列出變體 | `python flash_mgr.py --list` |
 | Flash | `python flash_mgr.py --variant NAME --port COM17 [--baud 921600] [--erase-flash]` |
-| Generate the flash map | `python flash_mgr.py --variant NAME --generate [--flash-params PATH]` or `--variant-dir DIR --generate` |
+| 產生燒錄對照表 | `python flash_mgr.py --variant NAME --generate [--flash-params PATH]` 或 `--variant-dir DIR --generate` |
 
-- Flash offsets come from the variant's real partition table (`partitions_<N>mb.bin` parsed next to the other files); the hardcoded PiBot-layout fallbacks are only used when no table is found.
-- The bootloader offset depends on the chip (`0x1000` on ESP32 / S2, `0x0` on S3 / C3 / C6 / H2, `0x2000` on C5 / H4 / P4).
-- **Interactive wizard (a14):** variant, port, baud and erase are asked in turn, with the last saved choices as defaults (`.flash_mgr_prefs.json`). Every step after the first has a `B) Back` entry. A summary is always shown last: Enter starts, a number changes that step only, `B` goes back to the last step, `Q` quits.
-- The `.bat` helpers (`eraseflash.bat`, `flash4mb.bat`, `flash8mb.bat`, `dump.bat`, …) are local shortcuts; `eraseflash.bat` now uses `--chip auto`.
+- 燒錄位址來自該變體實際的分割區表（在其他檔案旁解析 `partitions_<N>mb.bin`）；寫死的 PiBot 版面備用值僅在找不到分割區表時才使用。
+- 開機載入程式的位址依晶片而異（ESP32 / S2 為 `0x1000`，S3 / C3 / C6 / H2 為 `0x0`，C5 / H4 / P4 為 `0x2000`）。
+- **互動精靈（a14）：**依序詢問變體、連接埠、鮑率與抹除，並以先前儲存的選擇為預設值（`.flash_mgr_prefs.json`）。第一步之後的每個步驟都有 `B) Back` 選項。最後一律顯示摘要：Enter 開始、數字僅變更該步驟、`B` 返回上一步、`Q` 結束。
+- `.bat` 輔助程式（`eraseflash.bat`、`flash4mb.bat`、`flash8mb.bat`、`dump.bat` 等）是本機捷徑；`eraseflash.bat` 現在使用 `--chip auto`。
 
 ### 4. UI Studio (`tools/ui_studio/`)
 
-A local Flask web application providing a browser-based GUI for customizing the three UI resource types: theme colors (26 semantic tokens), images (per-icon PNG overrides), and fonts (TTF conversion or `.c` replacement). Produces `esp3dtheme.ini`, individual `.bin`/`.fnt` SD patches, or a full `ui_resources.bin` rebuild by shelling out to the bundled kit scripts.
+本機 Flask 網頁應用程式，提供瀏覽器型 GUI，用於自訂三種 UI 資源類型：主題色彩（26 個語意權杖）、圖片（每個圖示的 PNG 覆寫）與字型（TTF 轉換或 `.c` 檔案取代）。會藉執行隨附工具包的指令碼，產生 `esp3dtheme.ini`、單一的 `.bin`/`.fnt` SD 補丁，或完整的 `ui_resources.bin` 重建。
 
 ### 5. 韌體模擬器 (`tools/fw_simulator/`)
 
-PC-side serial simulator that impersonates CNC and 3D-printer firmware over a physical or virtual UART, enabling end-to-end testing of the pendant's GCode dispatch and UI flows without real CNC hardware. Supports FluidNC (6-axis, Grbl real-time status), Marlin, Repetier, and Smoothieware with temperature physics simulation.
+PC 端序列模擬器，可在實體或虛擬 UART 上模擬 CNC 與 3D 印表機韌體，無需實際 CNC 硬體即可對手持控制器的 GCode 派送與 UI 流程進行端對端測試。支援 FluidNC（6 軸、Grbl 即時狀態）、Marlin、Repetier 與 Smoothieware，並具備溫度物理模擬。
 
 ### 6. 通訊用戶端 (`tools/`)
 
-Standalone debug terminals mirroring every pendant transport channel:
+獨立除錯終端機，對應手持控制器的每個傳輸通道：
 
-| Tool | Transport | Target firmware module |
+| 工具 | 傳輸方式 | 目標韌體模組 |
 |---|---|---|
-| `serial_bridge.py` | UART (two-port relay) | `ESP3DSerialClient` |
-| `fluidnc_serial.py` | UART (single port) | `ESP3DSerialClient` |
+| `serial_bridge.py` | UART（雙連接埠中繼） | `ESP3DSerialClient` |
+| `fluidnc_serial.py` | UART（單一連接埠） | `ESP3DSerialClient` |
 | `fluidnc_ble.py` | BLE GATT `0xFFF0` | `ESP3DBTBleClient` |
 | `fluidnc_bt.py` / `grblhal_bt.py` | BT Classic SPP | `ESP3DBTSerialClient` |
 | `grblhal_telnet.py` | TCP/Telnet | `ESP3DSocketClient` |
@@ -172,29 +172,29 @@ Standalone debug terminals mirroring every pendant transport channel:
 
 ### 7. 資源產生 (`tools/`)
 
-Offline conversion and auditing tools for fonts, images, and language packs:
+字型、圖片與語言包的離線轉換與稽核工具：
 
-- **`tools/fonts/`** — `ttf_to_fnt.py` (pure-Python TTF→`.fnt` via FreeType + fontTools) and `font_c_to_fnt.py` (`lv_font_conv` `.c` → `.fnt` cross-check)
-- **`tools/images/`** — `image_c_to_bin.py` (LVGL image `.c` → `.bin` reference converter)
+- **`tools/fonts/`** — `ttf_to_fnt.py`（純 Python，透過 FreeType + fontTools 將 TTF 轉為 `.fnt`）與 `font_c_to_fnt.py`（將 `lv_font_conv` 的 `.c` → `.fnt` 交叉核對）
+- **`tools/images/`** — `image_c_to_bin.py`（LVGL 圖片 `.c` → `.bin` 的參考轉換器）
 - **`tools/images_converter/`** — `raw2png.py` / `raws2pngs.py` (ESP32 screen snapshot → PNG)
-- **`tools/language_packs/`** — `build_template.py` (generate `template.lng` from `*_defs.inc` macros) and `audit_translations.py` (detect unused/undefined `ESP3DLabel::` references across the codebase)
+- **`tools/language_packs/`** — `build_template.py`（由 `*_defs.inc` 巨集產生 `template.lng`）與 `audit_translations.py`（偵測整個程式碼庫中未使用或未定義的 `ESP3DLabel::` 參照）
 
 ### 8. Lua 引擎 (`components/EspLuaEngine/`)
 
-An embedded Lua 5.4.7 runtime component with a C++ wrapper (`EspLuaEngine`) for scripting support on the ESP32. Includes a `cleanLua.py` host-side maintenance script. This is a firmware component; the host tooling aspect is limited to the maintenance script and build integration.
+內嵌的 Lua 5.4.7 執行階段元件，並提供 C++ 包裝層（`EspLuaEngine`），以便在 ESP32 上支援指令碼。內含主機端維護指令碼 `cleanLua.py`。這是韌體元件；主機端工具的部分僅限於該維護指令碼與建置整合。
 
 ---
 
 ### 9. CMake 設定 (`CMakeLists.txt`, `cmake/`) — a14 變更
 
-| File | Change |
+| 檔案 | 變更 |
 |---|---|
-| `CMakeLists.txt` | New board options `ESP32_S3_TOUCH_LCD_1_47`, `ESP32_S3_LCD_1_47B` (16 MB + 8 MB PSRAM, small status displays), `BOARD_DISPLAY_TEST` (LCD / touch bring-up without LVGL), service option `USB_CDC_DEVICE_SERVICE` (native USB CDC device command client) |
-| `cmake/build_config_name.cmake` (new) | Computes `BUILD_CONFIG_NAME` (for example `ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc`, plus `_LOG_<LEVEL>` when logs are on), used for `installer/<name>/` and compiled in as `ESP3D_BUILD_CONFIG_NAME` (reported by `[ESP420]`). Included from `features.cmake` before `project()`. It writes `<build_dir>/build_config_name.txt`, read by the board build scripts (`installer_config_name()`) |
-| `cmake/features.cmake` | `UI_TIER` from the board config: `SMALL` → `ESP3D_UI_SMALL` (self-contained dashboard `display/small_ui`, built-in LVGL fonts, no `ui_resources` partition, and **no** `ESP3D_DISPLAY_FEATURE`: the core treats the board as headless); unset → the pendant UI. Defines for `USB_CDC_DEVICE_SERVICE` and the log backend value |
-| `cmake/dev_tools.cmake` | Log backends documented 0–5 (5 = USB CDC #1). `ESP3D_LOG_BACKEND` can be overridden with `-DESP3D_LOG_BACKEND=N`. Backend 3 (telnet) is an **observer build**: it forces the telnet server ON and the WiFi CNC socket client and discovery services (mDNS, SSDP) OFF before the options become defines, so the WiFi CNC output disappears; to debug a WiFi CNC use 1 (SD) or 0 (serial) |
-| `cmake/postbuild.cmake` | Writes one empty `installer/<variant>/features/<OPTION>.tag` per root `OPTION()` that is ON in this build (list read from `CMakeLists.txt`, folder recreated every build), read by `package_user_resources_kit.py`. The app target depends on the bootloader sub-build, so the `bootloader.bin` copy can no longer run first on a clean build |
-| `cmake/sanity_check.cmake` | `USB_CDC_DEVICE_SERVICE`: ESP32-S2 / S3 only, board opt-in (`BOARD_USB_CDC_DEVICE_SUPPORTED`), exclusive with `USB_SERIAL_SERVICE`; `ESP3D_LOG_BACKEND=5` requires `USB_CDC_DEVICE_SERVICE` |
+| `CMakeLists.txt` | 新增開發板選項 `ESP32_S3_TOUCH_LCD_1_47`、`ESP32_S3_LCD_1_47B`（16 MB + 8 MB PSRAM，小型狀態顯示器）、`BOARD_DISPLAY_TEST`（不使用 LVGL 的 LCD／觸控啟動驗證）、服務選項 `USB_CDC_DEVICE_SERVICE`（原生 USB CDC 裝置命令用戶端） |
+| `cmake/build_config_name.cmake`（新增） | 計算 `BUILD_CONFIG_NAME`（例如 `ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc`，啟用記錄時再加上 `_LOG_<LEVEL>`），用於 `installer/<name>/`，並以 `ESP3D_BUILD_CONFIG_NAME` 編入程式（由 `[ESP420]` 回報）。在 `project()` 之前由 `features.cmake` 引入。它會寫入 `<build_dir>/build_config_name.txt`，供開發板建置指令碼（`installer_config_name()`）讀取 |
+| `cmake/features.cmake` | 來自開發板設定的 `UI_TIER`：`SMALL` → `ESP3D_UI_SMALL`（獨立自足的儀表板 `display/small_ui`、內建 LVGL 字型、無 `ui_resources` 分割區，且**不含** `ESP3D_DISPLAY_FEATURE`：核心會將此開發板視為無頭模式）；未設定 → 手持控制器 UI。並定義 `USB_CDC_DEVICE_SERVICE` 與記錄後端的值 |
+| `cmake/dev_tools.cmake` | 記錄後端文件化為 0–5（5 = USB CDC #1）。`ESP3D_LOG_BACKEND` 可用 `-DESP3D_LOG_BACKEND=N` 覆寫。後端 3（telnet）是**觀察者建置**：它會強制開啟 telnet 伺服器，並在這些選項成為巨集定義之前關閉 WiFi CNC 的 socket 用戶端與探索服務（mDNS、SSDP），因此 WiFi CNC 輸出會消失；若要除錯 WiFi CNC，請使用 1（SD）或 0（序列） |
+| `cmake/postbuild.cmake` | 針對本次建置中為 ON 的每個根層級 `OPTION()`，寫入一個空的 `installer/<variant>/features/<OPTION>.tag`（清單取自 `CMakeLists.txt`，資料夾每次建置都會重新建立），供 `package_user_resources_kit.py` 讀取。應用程式目標依賴開機程式子建置，因此在乾淨建置時，`bootloader.bin` 的複製已無法先執行 |
+| `cmake/sanity_check.cmake` | `USB_CDC_DEVICE_SERVICE`：僅限 ESP32-S2 / S3，需開發板明確啟用（`BOARD_USB_CDC_DEVICE_SUPPORTED`），並與 `USB_SERIAL_SERVICE` 互斥；`ESP3D_LOG_BACKEND=5` 需要 `USB_CDC_DEVICE_SERVICE` |
 
 ---
 

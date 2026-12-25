@@ -181,7 +181,7 @@ sequenceDiagram
 #define ESP3D_MANUFACTURER_URL   "https://www.espressif.com"
 ```
 
-Board-specific overrides (e.g. for `pibot_pendant_v1_0`) are placed in that board's own `customizations/ssdp/customizations.h`.
+開發板專屬的覆寫設定（例如 `pibot_pendant_v1_0` 的覆寫）會放在該開發板自己的 `customizations/ssdp/customizations.h` 中。
 
 ---
 

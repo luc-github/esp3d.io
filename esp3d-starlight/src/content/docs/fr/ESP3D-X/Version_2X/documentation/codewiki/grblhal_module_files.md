@@ -15,15 +15,15 @@ L'**écran des fichiers grblHAL** (`grblhal_module_files`) implémente le naviga
 ## Table des matières
 
 1. [Position du module dans le système](#1-position-du-module-dans-le-système)
-2. [Structure des fichiers](#2-file-structure)
-3. [Aperçu de l'architecture](#3-architecture-overview)
+2. [Structure des fichiers](#2-structure-des-fichiers)
+3. [Aperçu de l'architecture](#3-aperçu-de-larchitecture)
 4. [Structures de données principales](#4-structures-de-données-principales)
 5. [Machines à états](#5-machines-à-états)
 6. [Protocole SD grblHAL](#6-protocole-sd-grblhal)
-7. [Flux de liste des fichiers](#7-file-listing-flow)
+7. [Flux de liste des fichiers](#7-flux-de-la-liste-de-fichiers)
 8. [Navigation locale dans les répertoires](#8-navigation-locale-dans-les-répertoires)
 9. [Modes d'action sur les fichiers](#9-modes-daction-sur-les-fichiers)
-10. [Interactions entre les composants](#10-component-interactions)
+10. [Interactions entre les composants](#10-interactions-entre-les-composants)
 11. [Référence des fonctions principales](#11-référence-des-fonctions-principales)
 12. [Stratégie de sécurité mémoire](#12-stratégie-de-sécurité-mémoire)
 13. [Dépendances](#13-dépendances)
@@ -54,11 +54,11 @@ graph TD
     style FilesMod fill:#2a4a7f,color:#fff
 ```
 
-The files screen belongs to the `grblhal_module` subtree inside `UI_Framework_&_Screens`. It is created by the screen router ([grblhal_module_screen_router.md](grblhal_module_screen_router.md)) and shares common CNC infrastructure (status screen, macro manager, message box) via [cnc_shared.md](cnc_shared.md).
+L'écran files appartient au sous-arbre `grblhal_module` à l'intérieur de `UI_Framework_&_Screens`. Il est créé par le routeur d'écrans ([grblhal_module_screen_router.md](grblhal_module_screen_router.md)) et partage l'infrastructure CNC commune (écran d'état, gestionnaire de macros, boîte de messages) via [cnc_shared.md](cnc_shared.md).
 
 ---
 
-## 2. File Structure
+## 2. Structure des fichiers
 
 ```
 main/display/cnc/grblhal/screens/
@@ -72,11 +72,11 @@ main/display/cnc/grblhal/screens/
     └── compareFileEntries()  comparateur de tri
 ```
 
-Everything lives inside the **`filesScreen` namespace**, with static internal linkage. There is no public header — the screen is reached exclusively through `createScreen(ESP3DScreenType::files)` dispatched by the screen router.
+Tout se trouve dans l'espace de noms **`filesScreen`**, avec une liaison interne statique. Il n'y a pas d'en-tête public — l'écran est atteint exclusivement via `createScreen(ESP3DScreenType::files)` acheminé par le routeur d'écrans.
 
 ---
 
-## 3. Architecture Overview
+## 3. Aperçu de l'architecture
 
 ```mermaid
 graph LR
@@ -204,17 +204,17 @@ stateDiagram-v2
     Timeout --> [*] : écran détruit
 ```
 
-| State | Meaning |
+| État | Signification |
 |---|---|
-| `Idle` | Initial state, no scan started yet |
-| `Collecting` | Receiving `[FILE:...]` lines from `$F`; `listing_active = true` |
-| `Done` | Full listing received; `all_files_` is the authoritative source |
-| `Error` | SD card mount error or firmware error status received |
-| `Timeout` | Watchdog fired; no progress for 10 consecutive seconds |
+| `Idle` | État initial, aucun scan encore démarré |
+| `Collecting` | Réception des lignes `[FILE:...]` de `$F` ; `listing_active = true` |
+| `Done` | Liste complète reçue ; `all_files_` est la source faisant foi |
+| `Error` | Erreur de montage de la carte SD ou statut d'erreur du firmware reçu |
+| `Timeout` | Watchdog déclenché ; aucune progression pendant 10 secondes consécutives |
 
-### 5.2 Watchdog Timer Logic
+### 5.2 Logique du minuteur watchdog
 
-The watchdog fires every **1 second** (`WATCHDOG_INTERVAL_MS = 1000`). It compares `total_entries_processed` against `last_entry_count`. If unchanged for `MAX_STALL_COUNT = 10` consecutive ticks (10 seconds), the listing is aborted with a `Timeout` state.
+Le watchdog se déclenche toutes les **1 seconde** (`WATCHDOG_INTERVAL_MS = 1000`). Il compare `total_entries_processed` à `last_entry_count`. Si cette valeur ne change pas pendant `MAX_STALL_COUNT = 10` ticks consécutifs (10 secondes), la liste est abandonnée avec un état `Timeout`.
 
 ```mermaid
 flowchart TD
@@ -292,9 +292,9 @@ flowchart LR
 
 ---
 
-## 7. File Listing Flow
+## 7. Flux de la liste de fichiers
 
-The complete sequence from screen creation to a populated file list:
+La séquence complète, de la création de l'écran jusqu'à l'obtention d'une liste de fichiers remplie :
 
 ```mermaid
 sequenceDiagram
@@ -359,7 +359,7 @@ graph TD
     D1 -->|"l'utilisateur sélectionne le parent '..'"| ROOT
 ```
 
-There are **no controller requests** during navigation. Every directory change rebuilds `file_entries_` from `all_files_` using `build_current_view()`.
+Il n'y a **aucune requête vers la carte** pendant la navigation. Chaque changement de dossier reconstruit `file_entries_` à partir de `all_files_` au moyen de `build_current_view()`.
 
 ### 8.2 `build_current_view()` Logic
 
@@ -425,31 +425,31 @@ stateDiagram-v2
     note right of Process_file_2 : Identique à Process_file\n(aucun renommage sur grblHAL)
 ```
 
-### Action Details
+### Détail des actions
 
-| Switch Position | Icon | Action on File Select |
+| Position de l'interrupteur | Icône | Action lors de la sélection du fichier |
 |---|---|---|
-| 0 — `Process_file` | `LV_SYMBOL_DRIVE` | Show confirmation → `$F=<path>` → transition to `statusScreen` |
-| 1 — `Set_as_macro` | `ESP3D_SYMBOL_ROBOT` (or `LV_SYMBOL_FILE` if macros disabled) | Show file info / toggle macro tag via `macroManager` |
-| 2 — `Delete_file` | `LV_SYMBOL_TRASH` | Show confirmation → `$FD=<path>` → update local `all_files_` |
-| 3 — `Process_file_2` | `LV_SYMBOL_DRIVE` | Same as position 0 (grblHAL has no rename) |
+| 0 — `Process_file` | `LV_SYMBOL_DRIVE` | Afficher la confirmation → `$F=<path>` → transition vers `statusScreen` |
+| 1 — `Set_as_macro` | `ESP3D_SYMBOL_ROBOT` (ou `LV_SYMBOL_FILE` si les macros sont désactivées) | Afficher les informations du fichier / activer ou désactiver le tag macro via `macroManager` |
+| 2 — `Delete_file` | `LV_SYMBOL_TRASH` | Afficher la confirmation → `$FD=<path>` → mettre à jour `all_files_` en local |
+| 3 — `Process_file_2` | `LV_SYMBOL_DRIVE` | Identique à la position 0 (grblHAL ne gère pas le renommage) |
 
-#### Directory selection (any mode)
+#### Sélection d'un dossier (quel que soit le mode)
 
-- **Dir entry**: descend into directory (local, no network request).
-- **Parent `..` entry**: ascend to parent (local).
-- **Error / Info row**: ignored (non-selectable).
-- **Directory in Delete mode**: rejected with `ESP3D_ERROR_BEEP` — only files can be deleted.
+- **Entrée de dossier** : descendre dans le dossier (en local, aucune requête réseau).
+- **Entrée parente `..`** : remonter au dossier parent (en local).
+- **Ligne Erreur / Info** : ignorée (non sélectionnable).
+- **Dossier en mode Suppression** : rejeté avec `ESP3D_ERROR_BEEP` — seuls les fichiers peuvent être supprimés.
 
-#### Footer display
+#### Affichage du pied de page
 
-The footer bar always shows the current action mode icon and a translated label. On touch hardware the footer's left zone doubles as a mode-cycle button (3 states: Run → Macro → Delete).
+La barre de pied de page affiche toujours l'icône du mode d'action actuel et un libellé traduit. Sur le matériel tactile, la zone gauche du pied de page sert aussi de bouton de cycle de modes (3 états : Exécution → Macro → Suppression).
 
 ---
 
-## 10. Component Interactions
+## 10. Interactions entre les composants
 
-### 10.1 Interaction Diagram
+### 10.1 Diagramme d'interaction
 
 ```mermaid
 graph TD

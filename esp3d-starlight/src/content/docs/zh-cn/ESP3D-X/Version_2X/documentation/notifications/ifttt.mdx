@@ -1,0 +1,18 @@
+---
+title: "IFTTT"
+---
+
+# IFTTT
+
+通过 IFTTT Webhooks 发送通知。
+
+## 配置
+
+使用 [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)，设置 `type=IFTTT`，将 webhook 的**事件名称**作为 `T1`，将你的 webhook **密钥**作为 `T2`。标题和消息会分别作为 `value1` 和 `value2` 发送：
+
+`[ESP610]type=IFTTT T1=<event name> T2=<webhook key>`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预发布版本文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，细节可能会发生变化。</p>
+</aside>

@@ -1,0 +1,14 @@
+---
+title: "ESP950"
+---
+
+# [ESP950]
+
+**语法：** `[ESP950]<SERIAL/USB-OTG/USB-CDC/BTSERIAL/BTBLE/SOCKET/WSOCK/UARTEXT> json=<no> pwd=<admin/user password>`
+
+**说明：** 显示（用户级）/ 设置（管理员级）默认客户端输出（CNC 链路）。仅接受固件内置的客户端。`USB-OTG` 是连接到控制器 USB 端口的 USB 主机端口（在 2026-10-30 之前命名为 `USB`）。`USB-CDC` 是 ESP32-S2/S3 开发板的原生 USB 设备端口，连接到扮演控制器的计算机（主机必须置位 DTR）。输出的更改需重启后生效。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预 Alpha 文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，命令细节可能会发生变化。</p>
+</aside>

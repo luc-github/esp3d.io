@@ -36,7 +36,7 @@ graph TD
 
 ---
 
-## Module dependencies
+## Dépendances du module
 
 ```mermaid
 graph LR
@@ -167,7 +167,7 @@ graph LR
     end
 ```
 
-### Registration call sequence
+### Séquence d'appels d'enregistrement
 
 ```mermaid
 flowchart TD
@@ -338,52 +338,52 @@ sequenceDiagram
     MDNS->>IDF: mdns_query_results_free()
 ```
 
-`getRecord(pos)` also supports direct indexed access: pass a non-negative `pos` to walk the linked list by index.
+`getRecord(pos)` prend également en charge l'accès indexé direct : passez un `pos` non négatif pour parcourir la liste chaînée par index.
 
-The scan blocks for up to 3 000 ms while waiting for PTR responses. Callers must not run this from the LVGL task — use a background FreeRTOS task instead.
+L'analyse bloque jusqu'à 3 000 ms en attendant les réponses PTR. Les appelants ne doivent pas l'exécuter depuis la tâche LVGL — utilisez plutôt une tâche FreeRTOS en arrière-plan.
 
 ---
 
-## Integration with ESP commands
+## Intégration avec les commandes ESP
 
-Several ESP commands call `refreshAnnouncements()` immediately after persisting a network setting change, so the mDNS advertisement stays consistent without a full reboot.
+Plusieurs commandes ESP appellent `refreshAnnouncements()` immédiatement après avoir persisté une modification de paramètre réseau, afin que l'annonce mDNS reste cohérente sans redémarrage complet.
 
-| Command | Trigger |
+| Commande | Déclencheur |
 |---|---|
-| `[ESP120]` | WiFi mode change |
-| `[ESP121]` | HTTP port or HTTP on/off |
-| `[ESP130]` | WiFi SSID / credential change |
-| `[ESP131]` | WiFi password change |
-| `[ESP160]` | Notification type change |
-| `[ESP190]` | Factory reset / hostname change |
-| `[ESP401]` | Generic setting write (hostname, WS, HTTP, etc.) |
+| `[ESP120]` | Changement de mode WiFi |
+| `[ESP121]` | Port HTTP ou HTTP activé/désactivé |
+| `[ESP130]` | Changement de SSID / identifiants WiFi |
+| `[ESP131]` | Changement de mot de passe WiFi |
+| `[ESP160]` | Changement de type de notification |
+| `[ESP190]` | Réinitialisation d'usine / changement de nom d'hôte |
+| `[ESP401]` | Écriture générique de réglage (nom d'hôte, WS, HTTP, etc.) |
 
-`refreshAnnouncements()` is guarded by `if (esp3dmDNS.started())` in every call site — it is a no-op when mDNS is not running (e.g. during initial boot before the deferred start fires).
+`refreshAnnouncements()` est protégé par `if (esp3dmDNS.started())` dans chaque point d'appel — il ne fait rien lorsque mDNS n'est pas en cours d'exécution (p. ex. lors du démarrage initial, avant que le lancement différé ne se déclenche).
 
 ---
 
-## Memory design
+## Conception de la mémoire
 
-All TXT value buffers are **stack-allocated** inside `registerDeviceInfoService()`:
+Tous les tampons de valeurs TXT sont **alloués sur la pile** à l'intérieur de `registerDeviceInfoService()` :
 
-| Buffer | Size | Purpose |
+| Tampon | Taille | Objectif |
 |---|---|---|
-| `flash_val[16]` | 16 B | Flash chip size string |
-| `fs_val[32]` | 32 B | FS name + size string |
-| `log_val[20]` | 20 B | Log backend/level string |
-| `psram_val[16]` | 16 B | PSRAM size (conditional) |
-| `bt_val[52]` | 52 B | BT hostname + MAC (conditional) |
-| `txt[21 + CUSTOM_MAX]` | varies | `mdns_txt_item_t` pointer pairs |
+| `flash_val[16]` | 16 B | Chaîne de la taille de la puce flash |
+| `fs_val[32]` | 32 B | Chaîne nom + taille du FS |
+| `log_val[20]` | 20 B | Chaîne backend/niveau de log |
+| `psram_val[16]` | 16 B | Taille PSRAM (conditionnelle) |
+| `bt_val[52]` | 52 B | Nom d'hôte BT + MAC (conditionnel) |
+| `txt[21 + CUSTOM_MAX]` | variable | Paires de pointeurs `mdns_txt_item_t` |
 
-All buffers are consumed by `mdns_service_add()` inside the same stack frame. The ESP-IDF mDNS stack copies the strings internally before the call returns, so no heap allocation is needed and no dangling-pointer risk exists.
+Tous les tampons sont consommés par `mdns_service_add()` dans la même pile d'appels. La pile mDNS d'ESP-IDF copie les chaînes en interne avant le retour de l'appel, aucune allocation sur le tas n'est donc nécessaire et aucun risque de pointeur dangling n'existe.
 
-The maximum built-in TXT slot count is **21**. This must be incremented in the array declaration when adding new built-in records.
+Le nombre maximal d'emplacements TXT intégrés est de **21**. Cette valeur doit être incrémentée dans la déclaration du tableau lors de l'ajout de nouveaux enregistrements intégrés.
 
 ---
 
-## Relationship to SSDP
+## Relation avec SSDP
 
-mDNS and SSDP serve the same device-discovery purpose for different protocols (mDNS/DNS-SD for Bonjour/Avahi clients; SSDP/UPnP for Windows and other UPnP clients). They are always started in sequence — mDNS first, then SSDP — to avoid simultaneous heap pressure from two large network initialisations. See [Network_&_Web_Services.md](Network_and_Web_Services.md) for the network services module overview.
+mDNS et SSDP remplissent le même objectif de découverte d'appareils pour des protocoles différents (mDNS/DNS-SD pour les clients Bonjour/Avahi ; SSDP/UPnP pour Windows et les autres clients UPnP). Ils sont toujours démarrés en séquence — mDNS d'abord, puis SSDP — afin d'éviter une pression simultanée sur le tas due à deux grandes initialisations réseau. Voir [Network_&_Web_Services.md](Network_and_Web_Services.md) pour la vue d'ensemble du module des services réseau.
 
 ```mermaid
 timeline

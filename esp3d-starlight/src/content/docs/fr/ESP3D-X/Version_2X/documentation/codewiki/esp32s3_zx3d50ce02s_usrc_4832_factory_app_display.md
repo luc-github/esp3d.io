@@ -13,11 +13,11 @@ Sous-système d'affichage de l'application d'usine ESP32-S3 ZX3D50CE02S USRC 483
 1. [Vue d'ensemble du module](#1-vue-densemble-du-module)
 2. [Architecture](#2-architecture)
 3. [Composant : pilote ST7796 I80 (`st7796_i80.c`)](#3-composant--pilote-st7796-i80-st7796_i80c)
-4. [Composant : bibliothèque graphique GFX (`gfx.c`)](#4-component-gfx-graphics-library-gfxc)
+4. [Composant : bibliothèque graphique GFX (`gfx.c`)](#4-composant--bibliothèque-graphique-gfx-gfxc)
 5. [Flux de données](#5-flux-de-données)
-6. [Sous-système de snapshot](#6-snapshot-subsystem)
-7. [Référence de configuration](#7-configuration-reference)
-8. [Dépendances entre modules](#8-inter-module-dependencies)
+6. [Sous-système de snapshot](#6-sous-système-dinstantanés)
+7. [Référence de configuration](#7-référence-de-configuration)
+8. [Dépendances entre modules](#8-dépendances-entre-modules)
 9. [Comparaison avec les autres modules d'affichage](#9-comparaison-avec-les-autres-modules-daffichage)
 
 ---
@@ -64,7 +64,7 @@ graph TD
     FLASH -.->|"script de flashage"| RECOVERY
 ```
 
-### 2.2 Internal component stack
+### 2.2 Pile interne des composants
 
 ```mermaid
 graph TD
@@ -181,13 +181,13 @@ sequenceDiagram
 
 ---
 
-## 4. Component: GFX Graphics Library (`gfx.c`)
+## 4. Composant : Bibliothèque graphique GFX (`gfx.c`)
 
 ### 4.1 Responsibilities
 
-`gfx.c` is the sole drawing surface exposed to the rest of the factory application. It owns the shared row buffer, performs all clipping, handles byte-swapping at the colour-fill level, and optionally mirrors every write into a snapshot file on the SD card.
+`gfx.c` est la seule surface de dessin exposée au reste de l'application d'usine. Elle gère le tampon de lignes partagé, effectue tout l'écrêtage, traite l'inversion des octets au niveau du remplissage de couleur, et optionnellement reproduit chaque écriture dans un fichier d'instantané sur la carte SD.
 
-### 4.2 Internal state
+### 4.2 État interne
 
 ```c
 static uint16_t line_buf[SCREEN_WIDTH];   /* reused across every draw call */
@@ -341,9 +341,9 @@ flowchart LR
     E --> F
 ```
 
-> **Why the double swap?** `gfx.c` follows the big-endian convention shared by every other board's `gfx.c` in this project (originally written for SPI panels). The i80 driver reverses the swap before the DMA hand-off. This keeps the graphics layer uniform across all boards while adapting at the transport layer.
+> **Pourquoi un double échange ?** `gfx.c` suit la convention big-endian partagée par le `gfx.c` de toutes les autres cartes de ce projet (à l'origine écrit pour des panneaux SPI). Le pilote i80 annule l'échange avant le transfert au DMA. Cela garde la couche graphique uniforme sur toutes les cartes tout en s'adaptant au niveau de la couche de transport.
 
-### 5.2 Static buffer memory layout
+### 5.2 Disposition mémoire du tampon statique
 
 ```
 SRAM : line_buf[SCREEN_WIDTH]       480 × uint16_t = 960 octets  (statique dans gfx.c)
@@ -355,11 +355,11 @@ Aucune allocation dynamique dans l'ensemble du chemin de rendu.
 
 ---
 
-## 6. Snapshot Subsystem
+## 6. Sous-système d'instantanés
 
-When compiled with `-DENABLE_SNAPSHOT`, every pixel flushed to the display is also written to a raw binary file. This is used during factory testing to capture screen state without a physical camera.
+Lors de la compilation avec `-DENABLE_SNAPSHOT`, chaque pixel envoyé à l'affichage est également écrit dans un fichier binaire brut. Cela sert lors des tests en usine à capturer l'état de l'écran sans caméra physique.
 
-### 6.1 File format
+### 6.1 Format du fichier
 
 ```
 Décalage    Taille    Type          Description
@@ -370,9 +370,9 @@ Décalage    Taille    Type          Description
                                     origine en haut à gauche
 ```
 
-Total file size: `8 + 480 × 320 × 2 = 307 208 bytes` (≈ 300 KB).
+Taille totale du fichier : `8 + 480 × 320 × 2 = 307 208 bytes` (≈ 300 Ko).
 
-### 6.2 Public snapshot API
+### 6.2 API publique des instantanés
 
 ```c
 bool gfx_snapshot_begin(const char *filepath);  // open file, write header, zero-fill pixel area
@@ -422,30 +422,30 @@ sequenceDiagram
 
 ---
 
-## 7. Configuration Reference
+## 7. Référence de configuration
 
-All hardware-pin constants and display geometry are defined in `hw_config.h` (board-specific, not part of this module). The symbols consumed by this module are:
+Toutes les constantes de broches matérielles et la géométrie de l'affichage sont définies dans `hw_config.h` (spécifique à la carte, et non partie de ce module). Les symboles utilisés par ce module sont :
 
-| Symbol | Used in | Meaning |
+| Symbole | Utilisé dans | Signification |
 |---|---|---|
-| `SCREEN_WIDTH` | `gfx.c`, `st7796_i80.c` | Horizontal resolution (480) |
-| `SCREEN_HEIGHT` | `gfx.c` | Vertical resolution (320) |
-| `TFT_DC_PIN` | `st7796_i80_init()` | Data/Command select GPIO |
+| `SCREEN_WIDTH` | `gfx.c`, `st7796_i80.c` | Résolution horizontale (480) |
+| `SCREEN_HEIGHT` | `gfx.c` | Résolution verticale (320) |
+| `TFT_DC_PIN` | `st7796_i80_init()` | GPIO de sélection Données/Commande |
 | `TFT_WR_PIN` | `st7796_i80_init()` | Write-strobe GPIO |
 | `TFT_CS_PIN` | `st7796_i80_init()` | Chip-select GPIO |
 | `TFT_RST_PIN` | `st7796_i80_init()` | Reset GPIO |
-| `TFT_DATA_PIN_0..7` | `st7796_i80_init()` | 8-bit parallel data bus GPIOs |
-| `TFT_PCLK_FREQ_HZ` | `st7796_i80_init()` | i80 pixel-clock frequency |
-| `FONT_WIDTH` | `gfx.c` | Glyph width in pixels (8) |
-| `FONT_HEIGHT` | `gfx.c` | Glyph height in pixels (16) |
-| `FONT_BYTES_PER_ROW` | `gfx.c` | Bytes per glyph row (1 for an 8-wide font) |
-| `ENABLE_SNAPSHOT` | `gfx.c` (optional) | Compile-time flag to enable SD snapshot capture |
+| `TFT_DATA_PIN_0..7` | `st7796_i80_init()` | GPIO du bus de données parallèle 8 bits |
+| `TFT_PCLK_FREQ_HZ` | `st7796_i80_init()` | Fréquence de l'horloge de pixels i80 |
+| `FONT_WIDTH` | `gfx.c` | Largeur du glyphe en pixels (8) |
+| `FONT_HEIGHT` | `gfx.c` | Hauteur du glyphe en pixels (16) |
+| `FONT_BYTES_PER_ROW` | `gfx.c` | Octets par ligne de glyphe (1 pour une police de 8 de large) |
+| `ENABLE_SNAPSHOT` | `gfx.c` (facultatif) | Drapeau de compilation pour activer la capture d'instantané SD |
 
 ---
 
-## 8. Inter-Module Dependencies
+## 8. Dépendances entre modules
 
-### 8.1 Dependency diagram
+### 8.1 Diagramme de dépendances
 
 ```mermaid
 graph TD

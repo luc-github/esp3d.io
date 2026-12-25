@@ -55,17 +55,17 @@ graph TD
     BUILD -->|"flash_mgr.py --generate"| INSTALLER
 ```
 
-The sister board `esp32_3248s035c` uses an identical three-file structure; see **[esp32\_3248s035c\_build\_scripts](esp32_3248s035c_build_scripts.md)** for comparison.
+姊妹開發板 `esp32_3248s035c` 使用相同的三檔案結構；比較時請參見 **[esp32\_3248s035c\_build\_scripts](esp32_3248s035c_build_scripts.md)**。
 
 ---
 
 ## 2. 檔案總覽
 
-| File | Role |
+| 檔案 | 角色 |
 |------|------|
-| `variants.py` | Declares every named build variant as a Python dict with cmake flags, working directory, and build directory. Single source of truth for *what* can be built. |
-| `common.py` | Implements the full build pipeline — cleaning, cmake invocation, resource generation, factory artifact injection, installer assembly, and flash-map generation. |
-| `build_one.py` | Thin CLI entry-point. Parses the variant name from `sys.argv`, then delegates to `check_variant()` or `build_variant()` in `common.py`. |
+| `variants.py` | 將每個具名的建置變體宣告為 Python dict，包含 cmake 旗標、工作目錄與建置目錄。是*可建置項目*的單一事實來源。 |
+| `common.py` | 實作完整的建置流程——清理、呼叫 cmake、資源產生、出廠產物注入、安裝程式組裝，以及燒錄映射表產生。 |
+| `build_one.py` | 精簡的 CLI 進入點。從 `sys.argv` 解析變體名稱，然後委派給 `common.py` 中的 `check_variant()` 或 `build_variant()`。 |
 
 ```mermaid
 graph LR
@@ -114,22 +114,22 @@ graph TD
 
 #### 功能矩陣
 
-| Variant | Memory | Transport | Firmware | MDNS | Socket Client | WebUI |
+| 變體 | 記憶體 | 傳輸 | 韌體 | MDNS | Socket Client | WebUI |
 |---------|--------|-----------|----------|------|---------------|-------|
 | `4mb_wifi_fluidnc` | 4 MB | WiFi + Serial | FluidNC | ✓ | ✓ | — |
 | `4mb_serial_fluidnc` | 4 MB | Serial | FluidNC | — | — | — |
 | `4mb_serial_grbl` | 4 MB | Serial | GRBL | — | — | — |
 | `4mb_wifi_grblhal` | 4 MB | WiFi + Serial | grblHAL | ✓ | ✓ | — |
-| `4mb_serial_marlin` | 4 MB | Serial | Marlin (a14 groundwork, SD + Factory) | — | — | — |
-| `factory_4mb` *(special)* | 4 MB | — | Factory App | — | — | — |
+| `4mb_serial_marlin` | 4 MB | 序列 | Marlin（a14 預作準備，SD + Factory） | — | — | — |
+| `factory_4mb` *（特殊）* | 4 MB | — | Factory App | — | — | — |
 
-> **Note:** `SOCKET_CLIENT_SERVICE=ON` dedicates the WiFi radio to the CNC TCP link. `WEBUI_SERVER` and `WS_SERVER_SERVICE` are intentionally OFF — `cmake/sanity_check.cmake` enforces this when `SOCKET_CLIENT_SERVICE` is ON.
+> **注意：**`SOCKET_CLIENT_SERVICE=ON` 會將 WiFi 無線模組專屬用於 CNC TCP 連線。`WEBUI_SERVER` 與 `WS_SERVER_SERVICE` 則刻意設為 OFF——當 `SOCKET_CLIENT_SERVICE` 為 ON 時，`cmake/sanity_check.cmake` 會強制執行此規則。
 
-> **Note on Bluetooth:** No BT variants are currently defined for this board. `ROOT_CMAKE_OPTIONS` includes `BT_SERVICE`, `BT_SERIAL_SERVICE`, and `BT_BLE_SERVICE` for cross-board flag consistency, but enabling BT and WiFi simultaneously is forbidden (no PSRAM on this board; `sanity_check.cmake` enforces mutual exclusion).
+> **關於 Bluetooth 的注意事項：**目前此開發板未定義任何 BT 變體。`ROOT_CMAKE_OPTIONS` 中包含 `BT_SERVICE`、`BT_SERIAL_SERVICE` 與 `BT_BLE_SERVICE`，以維持各開發板間旗標的一致性，但同時啟用 BT 與 WiFi 是被禁止的（此開發板沒有 PSRAM；`sanity_check.cmake` 會強制互斥）。
 
 ### 3.3 `make_variant_args()` — 旗標產生
 
-`make_variant_args()` starts by setting **every** known cmake option to `OFF` (`DEFAULT_OFF_CMAKE_ARGS`), then selectively overrides specific flags to `ON`. This prevents stale cmake cache values from a previous build profile from leaking into the current one.
+`make_variant_args()` 一開始會將**所有**已知的 cmake 選項設為 `OFF`（`DEFAULT_OFF_CMAKE_ARGS`），然後再依需求將特定旗標覆寫為 `ON`。這樣可避免先前建置設定檔殘留的 cmake 快取值洩漏到目前的設定中。
 
 ```python
 # Example output fragment:
@@ -150,16 +150,16 @@ flowchart LR
     CALL --> RESULT
 ```
 
-The final list is appended to the `idf.py` command line so later `-D` entries override earlier ones for the flags being enabled.
+最終清單會附加到 `idf.py` 命令列，因此在要啟用的旗標上，後面的 `-D` 項目會覆寫前面的項目。
 
-`ROOT_CMAKE_OPTIONS` covers six categories:
+`ROOT_CMAKE_OPTIONS` 涵蓋六個類別：
 
-| Category | Examples |
+| 類別 | 範例 |
 |----------|---------|
-| Board selection | `ESP32_3248S035R`, `ESP32_3248S035C`, `ESP32S3_4827S043C`, … |
+| 開發板選擇 | `ESP32_3248S035R`、`ESP32_3248S035C`、`ESP32S3_4827S043C`、… |
 | Memory | `MEMORY_4_MB`, `MEMORY_8_MB`, `MEMORY_16_MB` |
 | PSRAM | `PSRAM_NONE`, `PSRAM_2_MB`, `PSRAM_4_MB`, `PSRAM_8_MB` |
-| Firmware target | `TARGET_FW_FLUIDNC`, `TARGET_FW_GRBLHAL`, `TARGET_FW_GRBL`, … |
+| 韌體目標 | `TARGET_FW_FLUIDNC`、`TARGET_FW_GRBLHAL`、`TARGET_FW_GRBL`、… |
 | Transports | `SERIAL_SERVICE`, `WIFI_SERVICE`, `BT_SERVICE`, `BT_SERIAL_SERVICE`, … |
 | Features | `TFT_UI_SERVICE`, `SD_CARD_SERVICE`, `MDNS_SERVICE`, `SOCKET_CLIENT_SERVICE`, … |
 
@@ -169,9 +169,9 @@ The final list is appended to the `idf.py` command line so later `-D` entries ov
 
 **a14 build changes:**
 
-- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure. `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
-- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
-- New `4mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- 安裝程式目錄名稱來自 CMake（`cmake/build_config_name.cmake`，其會附加記錄層級 `_LOG_<LEVEL>`）：`installer_config_name(cmake_args, build_dir)` 會讀取 `<build_dir>/build_config_name.txt`，並在尚未進行任何組態（configure）之前退回使用 `build_config_name()`。`copy_factory_artifacts(cmake_args, build_dir)` 也使用它。
+- `build_config_name()`（不含記錄後綴）會以 `--build-name` 傳遞給 `generate_resources.py`，因此資源二進位檔可套用於有記錄或無記錄的變體（建置尾註，請參閱 [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)）。
+- 新增 `4mb_serial_marlin` 變體（Marlin 前置準備，`TARGET_FW_MARLIN=ON`）。
 
 
 ### 4.1 `build_variant()` — 完整建置
@@ -254,11 +254,11 @@ flowchart TD
     VERIFY -- 否 --> ERROR
 ```
 
-> **Why `size_report.txt` is excluded:** The factory build writes its own `size_report.txt`. Copying it would clobber the regular variant's own size report, which `build_mgr.py` writes separately.
+> **為何排除 `size_report.txt`：** 原廠建置會寫入自己的 `size_report.txt`。若複製它，會覆蓋掉一般變體自己的大小報告，而該報告是由 `build_mgr.py` 另行寫入的。
 
 ### 4.4 IDF\_TARGET Guard
 
-`prepare_build_dir()` writes a `.idf_target` marker file and wipes the build directory if the cached target does not match `"esp32"`. This prevents a stale ESP32-S3 build directory from causing silent mis-compilation.
+`prepare_build_dir()` 會寫入 `.idf_target` 標記檔案，並在快取的目標與 `"esp32"` 不符時清空建置目錄。這可避免過期的 ESP32-S3 建置目錄導致無聲的錯誤編譯。
 
 ```mermaid
 flowchart LR
@@ -467,21 +467,21 @@ flowchart TD
     CHECKFLAG -- 否 --> BV
 ```
 
-`--clean` is not parsed in `build_one.py` — it is read directly from `sys.argv` inside `build_variant()` in `common.py`.
+`--clean` 未在 `build_one.py` 中解析——它是在 `common.py` 的 `build_variant()` 內直接從 `sys.argv` 讀取。
 
 ---
 
 ## 7. 環境與先決條件
 
-| Requirement | Details |
+| 需求 | 詳細資訊 |
 |-------------|---------|
-| Python | 3.x (invoked as `sys.executable`) |
-| ESP-IDF | v5.4.3, activated in shell (`IDF_PATH` must be set, or the default Windows path must exist) |
-| CMake | Bundled with ESP-IDF |
-| Ninja / Make | Bundled with ESP-IDF |
-| `--jobs=N` | Optional; forwarded via `CMAKE_BUILD_PARALLEL_LEVEL` to the underlying cmake build |
+| Python | 3.x（以 `sys.executable` 呼叫） |
+| ESP-IDF | v5.4.3，需在 shell 中啟用（必須設定 `IDF_PATH`，或預設的 Windows 路徑必須存在） |
+| CMake | 隨 ESP-IDF 一同提供 |
+| Ninja / Make | 隨 ESP-IDF 一同提供 |
+| `--jobs=N` | 選填；會透過 `CMAKE_BUILD_PARALLEL_LEVEL` 轉傳給底層的 cmake 建置 |
 
-Set `IDF_PATH` to override the default installation path:
+設定 `IDF_PATH` 以覆寫預設的安裝路徑：
 
 ```bash
 export IDF_PATH=/path/to/esp-idf

@@ -1,0 +1,44 @@
+---
+title: "客户端"
+description: "客户端说明、消息与参数"
+---
+
+### 流程
+
+```mermaid
+graph LR
+    A[串口]
+    B[USB]
+    C[GCode 解析器]
+    D[数据流]
+    E[命令]
+    F[系统]
+    G[Telnet]
+    H[WebUI]
+    I[WebUI WebSocket]
+    K[WebSocket]
+    M[SD 卡]
+    D-->|S|B
+    D-->|S|A
+    H-->|S|D
+    G-->|S|D
+    K-->|S|D
+    M-->|S|D
+    E-->|R|I
+    F-->|R|I
+    A-->|R|C
+    B-->|R|C
+    E-->|R|K
+    E-->|R|G
+    E-->|R|K
+    E-->|R|G
+    
+    F-->|R|K
+    F-->|R|G
+    F-->|R|K
+    F-->|R|G
+    C-->|R|D
+    C-->|R|G
+    C-->|R|I
+    C-->|R|K
+```

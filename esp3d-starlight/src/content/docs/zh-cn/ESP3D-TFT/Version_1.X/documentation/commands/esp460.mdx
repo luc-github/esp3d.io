@@ -1,0 +1,39 @@
+---
+title: "[ESP460]"
+description: " 获取/设置界面语言"
+---
+
+列出可用的 ESP3D 模块/附近的 ESP3D 相关设备
+
+## 输入
+`[ESP460]DUMP json=<no> <pwd=admin/user> <language code>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+启用身份验证时的管理员密码
+
+* DUMP
+    * 如果 DUMP 不为空，它将显示完整的语言参考
+
+* language code
+    * 如果 language code 不为空，它将设置语言代码 
+    * 如果 language code 不为空，它将显示当前的语言代码（default、fr、cn_tw 等），该代码将用于构建文件名 `ui_<language code>.lng`，其中应包含翻译后的语言参考  
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"460",
+   "status":"ok",
+   "data":"fr"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `460`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为语言代码 `fr`

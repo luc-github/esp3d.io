@@ -1,0 +1,48 @@
+---
+title : "[ESP701]"
+description : "查询和控制 ESP700 流"
+---
+查询和控制 ESP700 流
+
+## 输入
+`[ESP701]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+输出格式可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+* action
+  * 如果 action 为空，则显示当前状态
+  * 如果 action 不为空，则设置该动作
+  目前仅支持以下动作：
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * 如果存在 CLEAR_ERROR，则清除当前的错误状态
+
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"701",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myfile.gco"
+   }
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `701`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为流的当前状态

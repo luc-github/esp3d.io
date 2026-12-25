@@ -1,0 +1,29 @@
+---
+title: "常见问题"
+---
+
+# 常见问题
+
+## 通用
+
+### 什么是 ESP3D-X？
+ESP3D-X 是面向基于 ESP32、配备 TFT 屏幕的手持控制器的新一代固件，是 ESP3D-TFT 的继任者。
+
+### 支持哪些开发板？
+目前参考开发板为 PiBot CNC Pendant V1。后续将逐步增加更多开发板。
+
+### 支持哪些机器固件？
+FluidNC 和 grblHAL 已获得积极支持。Marlin 及其他固件在计划之中。
+
+## 故障排除
+
+### 构建失败
+请确保你使用的是 ESP-IDF 5.4.x，并且已运行 `idf.py set-target esp32`。
+
+### 无法连接 WiFi
+使用 [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) 和 [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) 配置 STA 凭据。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 阶段文档</h4>
+  <p>FAQ 将随着 ESP3D-X 的开发进展不断扩充。</p>
+</aside>

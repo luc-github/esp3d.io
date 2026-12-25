@@ -1,0 +1,43 @@
+---
+title: "[ESP216]"
+description: "对当前屏幕进行快照"
+---
+
+对当前屏幕进行快照并保存到 SD 卡，需要在 cmake\dev_tools.make 中启用 `LV_USE_SNAPSHOT=1` 
+
+## 输入
+
+`[ESP216]<SNAP> json=<no> pwd=<admin/user password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin/user password>`
+如果启用了身份验证，则为管理员密码
+
+* SNAP
+  * 如果设置了 SNAP，则会拍摄快照
+  * 如果未设置 SNAP，则不会拍摄快照
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"216",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `216`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `ok`
+
+此外，如果启用了快照，还会在 SD 卡中保存一个名为 `snapshot<timestamp>.raw` 的原始文件
+
+原始文件可以使用脚本 `tools/imageconv/conv.py` 转换为 png 文件    
+例如 `python conv.py snapshot<timestamp>.raw` 将生成一个文件：   
+`snapshot<timestamp>.raw.png`

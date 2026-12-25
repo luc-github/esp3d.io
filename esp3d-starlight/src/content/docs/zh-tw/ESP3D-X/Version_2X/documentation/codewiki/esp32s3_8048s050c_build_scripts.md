@@ -97,7 +97,7 @@ installer/                      ← release artefacts (git-ignored)
 
 #### `make_variant_args(*on_flags) → list[str]`
 
-The factory function for CMake argument lists. It starts by turning **every** known CMake option `OFF` (via `DEFAULT_OFF_CMAKE_ARGS`, built from `ROOT_CMAKE_OPTIONS`) and then selectively re-enables only the flags passed as arguments.
+CMake 引數清單的工廠函式。它會先將**所有**已知的 CMake 選項設為 `OFF`（透過由 `ROOT_CMAKE_OPTIONS` 建置的 `DEFAULT_OFF_CMAKE_ARGS`），然後只選擇性地重新啟用作為引數傳入的旗標。
 
 ```python
 DEFAULT_OFF_CMAKE_ARGS = []
@@ -197,11 +197,11 @@ flowchart TD
 
 #### `check_variant(config) → int`
 
-Runs `idf.py reconfigure` without compiling. Used for validating CMake configuration (flag conflicts, missing dependencies) quickly. The `--check` flag in `build_one.py` dispatches here.
+執行 `idf.py reconfigure` 而不進行編譯。用於快速驗證 CMake 設定（旗標衝突、缺少相依性）。`build_one.py` 中的 `--check` 旗標會派發到此處。
 
 #### `build_config_name(cmake_args) → str`
 
-Derives the installer subdirectory name from CMake flags. Format:
+從 CMake 旗標推導出安裝程式子目錄名稱。格式：
 
 ```
 ESP32S3_8048S050C_<MEMORY><_radio>_<firmware>
@@ -213,47 +213,47 @@ Examples:
 
 #### `resource_variant_string(cmake_args) → str | None`
 
-Derives the `--variant` string for `generate_resources.py`. Format:
+推導出 `generate_resources.py` 適用的 `--variant` 字串。格式：
 
 ```
 <mem>mb_<transport>_<fw>
 ```
 
-Examples: `16mb_wifi_fluidnc`, `16mb_serial_grbl`. Returns `None` for unrecognised combinations, which silently skips resource generation and kit packaging.
+範例：`16mb_wifi_fluidnc`、`16mb_serial_grbl`。對於無法辨識的組合會回傳 `None`，並靜默地跳過資源產生與套件打包。
 
 #### `generate_resources(cmake_args, build_dir) → int`
 
-Calls `tools/build_scripts/generate_resources.py` (see [tools_build_scripts.md](tools_build_scripts.md)) to produce:
-- `ui_resources_<variant>.bin` — the partition image
-- `esp3d_ui_offsets.h` — symbol offsets header included by the firmware
+呼叫 `tools/build_scripts/generate_resources.py`（請參閱 [tools_build_scripts.md](tools_build_scripts.md)）來產生：
+- `ui_resources_<variant>.bin` — 分割區映像檔
+- `esp3d_ui_offsets.h` — 由韌體 include 的符號偏移標頭檔
 
-If a `boards/esp32s3_8048s050c/resources/` directory exists, it is passed as `--board-resources` to inject board-specific icon/font overrides before the shared defaults. See the [ui_resources development guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md).
+若存在 `boards/esp32s3_8048s050c/resources/` 目錄，則會以 `--board-resources` 傳入，以便在共用的預設值之前注入開發板專用的圖示／字型覆寫。請參閱 [ui_resources 開發指南](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/development.md)。
 
 #### `copy_factory_artifacts(cmake_args) → int`
 
-Copies the three factory artefacts from `Factory/installer/ESP3D-FACTORY_16MB/` into the installer output directory:
+將三個出廠產物從 `Factory/installer/ESP3D-FACTORY_16MB/` 複製到安裝程式輸出目錄：
 
-| File | Description |
+| 檔案 | 說明 |
 |---|---|
-| `bootloader_16MB.bin` | Custom bootloader (may include factory hooks) |
-| `partitions_16MB.bin` | Partition table binary |
-| `factory_16MB.bin` | Factory test + OTA-recovery application |
+| `bootloader_16MB.bin` | 自訂開機程式（可能包含出廠勾點） |
+| `partitions_16MB.bin` | 分割區表二進位檔 |
+| `factory_16MB.bin` | 工廠測試 + OTA 救援應用程式 |
 
-If the factory artefacts are absent or incomplete (empty directory from a failed prior build), `_build_missing_factory()` is called to trigger a factory build automatically before continuing.
+若工廠產物缺失或不完整（先前建置失敗所留下的空目錄），則會呼叫 `_build_missing_factory()`，在繼續之前自動觸發工廠建置。
 
-`_factory_artifacts_complete()` guards against the edge case where cmake's `file(MAKE_DIRECTORY)` at configure time creates an empty directory, which would otherwise appear present but yield a broken flash image.
+`_factory_artifacts_complete()` 用於防範一種邊界情況：cmake 在設定階段透過 `file(MAKE_DIRECTORY)` 建立了空目錄，該目錄表面上看似存在，實際上卻會產生損壞的燒錄映像檔。
 
 #### `prepare_build_dir(build_dir)` / `_ensure_clean_build_dir(build_dir)`
 
-Writes a `.idf_target` marker file containing `"esp32s3"` into the build directory. On subsequent calls the marker is read back and compared; if the target changed (e.g. the same `build/` path was reused for an ESP32-C3 build), the directory is wiped automatically before proceeding.
+在建置目錄中寫入含有 `"esp32s3"` 的 `.idf_target` 標記檔。後續呼叫時會讀回並比對該標記；若目標已變更（例如同一個 `build/` 路徑被改用為 ESP32-C3 建置），則會自動清空該目錄後再繼續。
 
 #### `_package_user_resources_kit(cmake_args, build_dir, installer_dir) → int`
 
-Invokes `tools/build_scripts/package_user_resources_kit.py` (see [tools_build_scripts.md](tools_build_scripts.md)) to assemble a self-contained `ui_resources_kit/` folder inside the installer directory. End users can use this kit to customise icons and fonts without cloning the repository.
+呼叫 `tools/build_scripts/package_user_resources_kit.py`（請參閱 [tools_build_scripts.md](tools_build_scripts.md)），在建置程式目錄中組裝出獨立完整的 `ui_resources_kit/` 資料夾。終端使用者可使用此套組自訂圖示與字型，無需複製儲存庫。
 
 #### `_get_jobs_env_value() → str | None`
 
-Parses an optional `--jobs=N` argument forwarded by `build_mgr.py`. Because `idf.py` has no `-j` CLI flag, the value is injected through the `CMAKE_BUILD_PARALLEL_LEVEL` environment variable, which the underlying `cmake --build` step honours regardless of the CMake generator.
+解析由 `build_mgr.py` 轉傳的選用性 `--jobs=N` 參數。由於 `idf.py` 沒有 `-j` 命令列旗標，因此該值會透過 `CMAKE_BUILD_PARALLEL_LEVEL` 環境變數注入，無論使用何種 CMake 產生器，底層的 `cmake --build` 步驟都會遵守此設定。
 
 ---
 
@@ -276,7 +276,7 @@ Available variants (FACTORY_VARIANTS + VARIANTS):
   16mb_wifi_grblhal
 ```
 
-`build_one.py` merges `FACTORY_VARIANTS` and `VARIANTS` into a single lookup dictionary so both categories are reachable from the same command.
+`build_one.py` 會將 `FACTORY_VARIANTS` 與 `VARIANTS` 合併成單一的查詢字典，使兩種類別都能透過同一個命令存取。
 
 ---
 
@@ -344,28 +344,28 @@ graph LR
     end
 ```
 
-WiFi variants use `SOCKET_CLIENT_SERVICE` (TCP socket to the CNC controller) rather than `WEBUI_SERVER`. This is the "WiFi CNC" product model described in the project architecture — WiFi is reserved for the CNC transport link. `SSDP_SERVICE` and `WEBUI_SERVER` are **not** enabled (they conflict with `SOCKET_CLIENT_SERVICE` per `cmake/sanity_check.cmake`). See [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md).
+WiFi 變體使用 `SOCKET_CLIENT_SERVICE`（連往 CNC 控制器的 TCP socket）而非 `WEBUI_SERVER`。這就是專案架構中所述的「WiFi CNC」產品模型——WiFi 保留給 CNC 傳輸連結使用。`SSDP_SERVICE` 與 `WEBUI_SERVER` **不會**啟用（依 `cmake/sanity_check.cmake`，它們與 `SOCKET_CLIENT_SERVICE` 衝突）。請參閱 [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)。
 
 ### 序列變體（`16mb_serial_fluidnc`、`16mb_serial_grbl`）
 
-Minimal footprint: only `SERIAL_SERVICE`, `TFT_UI_SERVICE`, `TFT_TOUCH_SERVICE`, and `UPDATE_SERVICE` are enabled. No network stack initialises, maximising available DRAM for the UI and GCode host. No Lua engine either.
+最小佔用空間：僅啟用 `SERIAL_SERVICE`、`TFT_UI_SERVICE`、`TFT_TOUCH_SERVICE` 與 `UPDATE_SERVICE`。不初始化任何網路堆疊，讓可用的 DRAM 最大化提供給 UI 與 GCode 主機使用。也不含 Lua 引擎。
 
 ---
 
 ## 環境需求
 
-| Requirement | Notes |
+| 需求 | 說明 |
 |---|---|
 | **Python ≥ 3.8** | `subprocess`, f-strings, `os.path` |
-| **ESP-IDF v5.4.3** | Path from `IDF_PATH` env var; fallback default is Windows path |
-| **`IDF_TARGET`** | Set to `esp32s3` automatically by the scripts; do not override |
-| **`CMAKE_BUILD_PARALLEL_LEVEL`** | Optional; forwarded from `--jobs=N` |
+| **ESP-IDF v5.4.3** | 路徑取自 `IDF_PATH` 環境變數；備用預設值為 Windows 路徑 |
+| **`IDF_TARGET`** | 由指令碼自動設定為 `esp32s3`；請勿覆寫 |
+| **`CMAKE_BUILD_PARALLEL_LEVEL`** | 選填；由 `--jobs=N` 轉接 |
 
 ---
 
 ## 輸出安裝程式目錄
 
-After a successful build of a production variant, the installer directory contains everything needed to flash a device from scratch:
+成功建置產品版本後，安裝程式目錄會包含從頭燒錄裝置所需的一切：
 
 ```
 installer/ESP32S3_8048S050C_16MB_wifi_fluidnc/
@@ -400,16 +400,16 @@ installer/ESP32S3_8048S050C_16MB_wifi_fluidnc/
 
 ## 與其他開發版建置腳本的關係
 
-All board build script modules follow the identical three-file pattern. The ESP32S3-8048S050C scripts are most similar to those of its sibling RGB-panel boards:
+所有開發板建置指令碼模組都遵循相同的三檔案模式。ESP32S3-8048S050C 的指令碼與其同系列的 RGB 面板開發板最為相似：
 
-| Module | Display | Resolution | Key difference |
+| 模組 | 螢幕 | 解析度 | 主要差異 |
 |---|---|---|---|
-| [esp32s3_8048s043c_build_scripts.md](esp32s3_8048s043c_build_scripts.md) | 4.3" RGB | 800×480 | Smaller display, otherwise identical pipeline |
-| [esp32s3_8048s070c_build_scripts.md](esp32s3_8048s070c_build_scripts.md) | 7" RGB | 800×480 | Larger display, identical pipeline |
-| [esp32s3_8048_touch_lcd_7_build_scripts.md](esp32s3_8048_touch_lcd_7_build_scripts.md) | 7" RGB | 800×480 | Alternative 7" panel vendor |
-| [pibot_pendant_v1_0_build_scripts.md](pibot_pendant_v1_0_build_scripts.md) | 2.8" SPI | 320×240 | SPI display, ILI9341, additional Factory tools |
+| [esp32s3_8048s043c_build_scripts.md](esp32s3_8048s043c_build_scripts.md) | 4.3" RGB | 800×480 | 螢幕較小，其餘流程完全相同 |
+| [esp32s3_8048s070c_build_scripts.md](esp32s3_8048s070c_build_scripts.md) | 7" RGB | 800×480 | 螢幕較大，流程完全相同 |
+| [esp32s3_8048_touch_lcd_7_build_scripts.md](esp32s3_8048_touch_lcd_7_build_scripts.md) | 7" RGB | 800×480 | 7" 面板的另一家供應商 |
+| [pibot_pendant_v1_0_build_scripts.md](pibot_pendant_v1_0_build_scripts.md) | 2.8" SPI | 320×240 | SPI 螢幕、ILI9341，另有額外的 Factory 工具 |
 
-All of these modules call the same shared tooling in [tools_build_scripts.md](tools_build_scripts.md) (`generate_resources.py`, `package_user_resources_kit.py`) and the same `flash_mgr.py`.
+這些模組都會呼叫 [tools_build_scripts.md](tools_build_scripts.md) 中相同的共用工具（`generate_resources.py`、`package_user_resources_kit.py`）以及相同的 `flash_mgr.py`。
 
 ---
 

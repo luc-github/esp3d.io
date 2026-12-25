@@ -48,14 +48,14 @@ graph TD
 
 ## 模組檔案
 
-The module is replicated per board under `boards/<board>/components/bsp/`. All boards share an **identical structure** for `control_event_t` and `control_family_t`.
+此模組在每個開發板下都有對應副本，位於 `boards/<board>/components/bsp/`。所有開發板針對 `control_event_t` 與 `control_family_t` 都共用**完全相同的結構**。
 
-| File | Role |
+| 檔案 | 角色 |
 |------|------|
-| `control_types.h` | Type definitions: `control_family_t` enum, custom event `extern` declarations, `control_events_init()` prototype |
-| `control_types.c` | Implementation of `control_events_init()` — registers custom event IDs with LVGL |
-| `control_event.h` | Defines the unified `control_event_t` payload struct (includes `control_types.h`) |
-| `esp3d_snapshot.h` | *(pibot_pendant_v1_0 only)* Thread-safe `snapshot_state_t` for screen capture |
+| `control_types.h` | 型別定義：`control_family_t` 列舉、自訂事件的 `extern` 宣告、`control_events_init()` 原型 |
+| `control_types.c` | `control_events_init()` 的實作——向 LVGL 註冊自訂事件 ID |
+| `control_event.h` | 定義統一的 `control_event_t` 負載結構（包含 `control_types.h`） |
+| `esp3d_snapshot.h` | *（僅限 pibot_pendant_v1_0）* 用於螢幕擷取的執行緒安全 `snapshot_state_t` |
 
 ### 開發板涵蓋範圍
 
@@ -81,7 +81,7 @@ The module is replicated per board under `boards/<board>/components/bsp/`. All b
 
 ### `control_family_t` — 硬體輸入家族
 
-Defined in `control_types.h`. Classifies the physical source of a control event.
+定義於 `control_types.h`。用於分類控制事件的實體來源。
 
 ```c
 typedef enum {
@@ -196,7 +196,7 @@ sequenceDiagram
     BI-->>App: ESP_OK
 ```
 
-> ⚠️ **Critical ordering constraint:** `control_events_init()` must execute after `lv_init()`. This is enforced by the `board_init()` call sequence. Calling it before `lv_init()` will produce undefined event IDs.
+> ⚠️ **重要的順序限制：** `control_events_init()` 必須在 `lv_init()` 之後執行。這點由 `board_init()` 的呼叫順序來確保。若在 `lv_init()` 之前呼叫，會產生未定義的事件 ID。
 
 ---
 
@@ -271,13 +271,13 @@ flowchart TD
     B -->|"回傳 true\n（系統已處於活動狀態）"| D["建構 control_event_t\nlv_obj_send_event()"]
 ```
 
-The button callback additionally tracks a `button_consumed_for_wakeup[]` flag per button index to suppress the corresponding **release** event when the press was used for wake-up.
+按鈕回呼會額外針對每個按鈕索引追蹤 `button_consumed_for_wakeup[]` 旗標，以便在該次按壓是用於喚醒時，抑制對應的**放開**事件。
 
 ---
 
 ## PiBot Pendant：完整控制矩陣
 
-The `pibot_pendant_v1_0` board is the most input-rich configuration and exercises all `control_family_t` values simultaneously:
+`pibot_pendant_v1_0` 開發板是輸入最豐富的組態，會同時運用所有 `control_family_t` 值：
 
 ```mermaid
 graph LR

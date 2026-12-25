@@ -39,54 +39,54 @@ graph TD
     Router -->|"instancie avec cfg"| ConnStatus
 ```
 
-`UIManager` (see [ui_core.md](ui_core.md)) manages the active screen registry and owns the lifecycle of LVGL objects. When a transition is needed it calls `createScreen()` with a typed token; the router resolves that token to the correct `namespace::create()` function without the caller needing to know which implementation files are involved.
+`UIManager` (voir [ui_core.md](ui_core.md)) gère le registre des écrans actifs et assure le cycle de vie des objets LVGL. Lorsqu'une transition est nécessaire, il appelle `createScreen()` avec un jeton typé ; le routeur résout ce jeton vers la fonction `namespace::create()` correcte, sans que l'appelant ait besoin de savoir quels fichiers d'implémentation sont concernés.
 
 ---
 
-## Core Types
+## Types principaux
 
 ### `ESP3DScreenType` Enum
 
-Defined in `esp3d_screen_type.h`. Every navigable destination has an enumerator; several are conditionally compiled based on hardware/feature flags:
+Défini dans `esp3d_screen_type.h`. Chaque destination navigable possède un énumérateur ; plusieurs sont compilés conditionnellement en fonction des drapeaux matériels/fonctionnalités :
 
-| Enumerator | Condition | Description |
+| Énumérateur | Condition | Description |
 |---|---|---|
-| `none` | always | Sentinel / no screen |
-| `splash` | always | Boot splash |
-| `main` | always | Main CNC navigation hub |
-| `settings` | always | Settings circular menu |
-| `settings_list` | always | Flat settings list |
-| `information` | always | Firmware / device information |
-| `languages` | always | Language selection |
-| `baudrate` | always | Baud rate picker |
-| `polling` | always | Polling interval picker |
-| `status` | always | Real-time CNC status (feed, spindle, overrides) |
-| `gc_state` (a14) | always | GC state sub-screen of the status screen: parser state, WCS G54–G59, work unit G20/G21 (`gcStateScreen::create()`) |
-| `range_editor` (a14) | always | Generic bounded-value editor; in the enum but opened directly by its caller (`rangeEditorScreen::create(data)`), not through the router |
-| `jog` | always | Jogging / axis movement |
-| `files` | always | File manager (grbl-native scan) |
-| `macros` | always | Macro manager |
-| `change_tool` | always | Tool change workflow |
-| `probe` | always | Probing workflow |
-| `firmware_status` | always | Firmware message log / status |
-| `connection_status` | always | Transport + server connection status |
-| `message_box` | always | Modal message / confirmation dialog |
-| `input` | always | Generic text / numeric / PIN input |
-| `output_selection` | BT or WiFi or UART ext | Transport output selector |
-| `screen_timeout` | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | Display timeout picker |
-| `scan_bt` | `ESP3D_BT_SERIAL_FEATURE` or `ESP3D_BT_BLE_FEATURE` | Bluetooth device scan |
+| `none` | toujours | Sentinelle / aucun écran |
+| `splash` | toujours | Écran de démarrage |
+| `main` | toujours | Centre de navigation CNC principal |
+| `settings` | toujours | Menu circulaire des paramètres |
+| `settings_list` | toujours | Liste plate des paramètres |
+| `information` | toujours | Informations firmware / appareil |
+| `languages` | toujours | Sélection de la langue |
+| `baudrate` | toujours | Sélecteur de débit en bauds |
+| `polling` | toujours | Sélecteur d'intervalle d'interrogation |
+| `status` | toujours | État CNC en temps réel (avance, broche, overrides) |
+| `gc_state` (a14) | toujours | Sous-écran d'état GC de l'écran d'état : état du parseur, WCS G54–G59, unité de travail G20/G21 (`gcStateScreen::create()`) |
+| `range_editor` (a14) | toujours | Éditeur générique de valeurs bornées ; présent dans l'énumération mais ouvert directement par son appelant (`rangeEditorScreen::create(data)`), et non via le routeur |
+| `jog` | toujours | Jogging / mouvement d'axe |
+| `files` | toujours | Gestionnaire de fichiers (analyse native grbl) |
+| `macros` | toujours | Gestionnaire de macros |
+| `change_tool` | toujours | Processus de changement d'outil |
+| `probe` | toujours | Processus de sondage |
+| `firmware_status` | toujours | Journal / état des messages du firmware |
+| `connection_status` | toujours | État de connexion transport + serveur |
+| `message_box` | toujours | Dialogue modal de message / confirmation |
+| `input` | toujours | Saisie générique de texte / numérique / code PIN |
+| `output_selection` | BT ou WiFi ou UART ext | Sélecteur de sortie de transport |
+| `screen_timeout` | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | Sélecteur de délai d'extinction de l'affichage |
+| `scan_bt` | `ESP3D_BT_SERIAL_FEATURE` ou `ESP3D_BT_BLE_FEATURE` | Scan des appareils Bluetooth |
 | `wifi_scan` | `ESP3D_WIFI_FEATURE` | WiFi AP scan |
-| `server_scan` | `ESP3D_IP_CNC_CLIENT_FEATURE` | CNC-over-IP server scan |
+| `server_scan` | `ESP3D_IP_CNC_CLIENT_FEATURE` | Scan des serveurs CNC-over-IP |
 | `update` | `ESP3D_UPDATE_FEATURE` | OTA / SD update |
-| `empty` | always | Sentinel (end of enum) |
+| `empty` | toujours | Sentinelle (fin de l'enum) |
 
-> **Note:** `message_box`, `input`, and `firmware_status` appear in the enum but are not dispatched through `createScreen()`. These are modal overlays launched directly by the screens that need them (e.g. via `messageBoxScreen::show_confirmation()` or `inputScreen::show_numeric_input()`).
+> **Note :** `message_box`, `input` et `firmware_status` apparaissent dans l'enum mais ne sont pas acheminés via `createScreen()`. Il s'agit de superpositions modales lancées directement par les écrans qui en ont besoin (p. ex. via `messageBoxScreen::show_confirmation()` ou `inputScreen::show_numeric_input()`).
 
 ### `ComponentType` Enum
 
-Also defined in `esp3d_screen_type.h`. Used by `UIManager` as part of the component registry key (`screenType_componentType`):
+Également défini dans `esp3d_screen_type.h`. Utilisé par `UIManager` comme partie de la clé du registre de composants (`screenType_componentType`) :
 
-| Enumerator | LVGL Component |
+| Énumérateur | Composant LVGL |
 |---|---|
 | `generic_screen` | `GenericScreen` base |
 | `circular_menu_screen` | `CircularMenuScreen` |
@@ -96,12 +96,12 @@ Also defined in `esp3d_screen_type.h`. Used by `UIManager` as part of the compon
 | `list_menu_screen` | `ListMenuScreen` |
 | `connection_status` | `ConnectionStatusComponent` |
 | `firmware_status` | `FirmwareStatusComponent` |
-| `message_box` | Message box widget |
+| `message_box` | Widget boîte de message |
 | `panel` | `PanelComponent` |
 
-### Debug String Tables
+### Tables de chaînes de débogage
 
-When `ESP3D_LOG` is enabled the header also defines two string arrays and two helper macros:
+Lorsque `ESP3D_LOG` est activé, l'en-tête définit également deux tableaux de chaînes et deux macros utilitaires :
 
 ```cpp
 #define SCREEN_STR(index)    screen_type_names[static_cast<uint8_t>(index)]
@@ -166,7 +166,7 @@ flowchart TD
 
 ---
 
-## Component Dependencies
+## Dépendances des composants
 
 ```mermaid
 graph LR
@@ -239,13 +239,13 @@ graph LR
     BT & WIFI & UART -->|"l'un quelconque active"| SOUT["output_selection"]
 ```
 
-Feature flags are declared as `OPTION()` in `CMakeLists.txt` and converted to preprocessor defines by `cmake/features.cmake`. Mutual-exclusion constraints (e.g. Bluetooth and WiFi cannot both be active) are validated by `cmake/sanity_check.cmake`. See [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the full compatibility matrix.
+Les drapeaux de fonctionnalités sont déclarés sous la forme `OPTION()` dans `CMakeLists.txt` puis convertis en macros de préprocesseur par `cmake/features.cmake`. Les contraintes d'exclusion mutuelle (par exemple Bluetooth et WiFi ne peuvent pas être actifs tous les deux) sont validées par `cmake/sanity_check.cmake`. Voir [`docs/features/feature_resource_matrix.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) pour la matrice de compatibilité complète.
 
 ---
 
-## Screen Transition Flow
+## Flux de transition d'écran
 
-All navigation follows the timer-based deferred pattern required by the LVGL single-thread model (Core 1). `createScreen` is always the *destination* step — it never destroys the previous screen directly.
+Toute la navigation suit le pattern différé basé sur les minuteurs imposé par le modèle mono-thread de LVGL (Core 1). `createScreen` est toujours l'étape de *destination* — elle ne détruit jamais directement l'écran précédent.
 
 ```mermaid
 sequenceDiagram

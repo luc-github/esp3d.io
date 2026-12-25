@@ -61,13 +61,13 @@ flowchart LR
     TABLE --> NVS
 ```
 
-Sources:[main/core/includes/esp3d_settings.h#102-113](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L102-L113)[main/core/esp3d_settings.cpp#115-125](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L115-L125)[main/core/esp3d_settings.cpp#156-160](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L156-L160)
+Sources :[main/core/includes/esp3d_settings.h#102-113](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L102-L113)[main/core/esp3d_settings.cpp#115-125](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L115-L125)[main/core/esp3d_settings.cpp#156-160](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L156-L160)
 
 ---
 
-## Step 1: Define Your Setting
+## Étape 1 : définir votre paramètre
 
-### Setting Definition Syntax
+### Syntaxe de définition d'un paramètre
 
 ```
 ESP3D_SET_DEF(enum_name,        // Identifiant utilisé dans le code (ex. : esp3d_baud_rate)
@@ -78,9 +78,9 @@ ESP3D_SET_DEF(enum_name,        // Identifiant utilisé dans le code (ex. : esp3
               ini_info)          // INI_ENTRY("section", "key") ou NO_INI
 ```
 
-### Example: Adding a Target Feature Flag
+### Exemple : ajout d'un drapeau de fonctionnalité cible
 
-Add to [main/target/cnc/fluidnc/esp3d_target_settings_defs.inc](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc):
+Ajoutez à [main/target/cnc/fluidnc/esp3d_target_settings_defs.inc](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc) :
 
 ```
 ESP3D_SET_DEF(esp3d_new_feature_enabled,
@@ -91,23 +91,23 @@ ESP3D_SET_DEF(esp3d_new_feature_enabled,
               INI_ENTRY("pendant", "New_feature_enabled"))
 ```
 
-Sources:[main/core/includes/esp3d_settings_defs.inc#34-40](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L34-L40)[main/core/includes/esp3d_settings.h#168-178](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L168-L178)[main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#39-44](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#L39-L44)
+Sources :[main/core/includes/esp3d_settings_defs.inc#34-40](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L34-L40)[main/core/includes/esp3d_settings.h#168-178](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L168-L178)[main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#39-44](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#L39-L44)
 
 ---
 
-## Step 2: NVS Key Rules and Validation
+## Étape 2 : règles et validation des clés NVS
 
-### NVS Key Constraints
+### Contraintes des clés NVS
 
-| Rule | Requirement | Rationale |
+| Règle | Exigence | Justification |
 | --- | --- | --- |
-| Maximum length | 15 characters | ESP-IDF NVS API limitation ([main/core/esp3d_settings.cpp#158-159](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L158-L159)) |
-| Uniqueness | Must be globally unique | Prevents storage collisions |
-| Naming convention | Use prefixes | `sys_`, `net_`, `tgt_`, `jog_` ([main/core/includes/esp3d_settings_defs.inc#15](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L15-L15)[main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#15](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#L15-L15)) |
+| Longueur maximale | 15 caractères | Limitation de l'API NVS d'ESP-IDF ([main/core/esp3d_settings.cpp#158-159](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L158-L159)) |
+| Unicité | Doit être unique à l'échelle globale | Empêche les collisions de stockage |
+| Convention de nommage | Utiliser des préfixes | `sys_`, `net_`, `tgt_`, `jog_` ([main/core/includes/esp3d_settings_defs.inc#15](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L15-L15)[main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#15](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/fluidnc/esp3d_target_settings_defs.inc#L15-L15)) |
 
-### Compile-Time Validation
+### Validation à la compilation
 
-The system automatically validates NVS keys at compile time using `static_assert` within an anonymous namespace in the implementation file ([main/core/esp3d_settings.cpp#157-159](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L157-L159)):
+Le système valide automatiquement les clés NVS à la compilation à l'aide de `static_assert` dans un espace de noms anonyme du fichier d'implémentation ([main/core/esp3d_settings.cpp#157-159](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L157-L159)) :
 
 ```
 #define ESP3D_SET_DEF_VALIDATE(enum_name, nvs_key, type, size, default_val, ini_section, ini_key) \
@@ -115,33 +115,33 @@ The system automatically validates NVS keys at compile time using `static_assert
                   "NVS key '" nvs_key "' exceeds 15 character limit");
 ```
 
-Sources:[main/core/esp3d_settings.cpp#145-174](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L145-L174)[main/core/includes/esp3d_settings_defs.inc#12-16](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L12-L16)
+Sources :[main/core/esp3d_settings.cpp#145-174](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L145-L174)[main/core/includes/esp3d_settings_defs.inc#12-16](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings_defs.inc#L12-L16)
 
 ---
 
-## Step 3: Setting Types and Sizes
+## Étape 3 : Types et tailles des paramètres
 
-### Type Reference ([main/core/includes/esp3d_settings.h#151-162](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L151-L162))
+### Référence des types ([main/core/includes/esp3d_settings.h#151-162](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L151-L162))
 
-| Type | C Type | Size Field | Use Case |
+| Type | Type C | Champ de taille | Cas d'usage |
 | --- | --- | --- | --- |
-| `byte_t` | `uint8_t` | 1 | Boolean flags, small enums |
-| `integer_t` | `uint32_t` | 4 | Baud rates, ports, intervals |
-| `string_t` | `char[]` | Max length | SSIDs, passwords, hostnames |
-| `ip_t` | `uint32_t` | 4 | IPv4 addresses ([main/core/includes/esp3d_settings.h#156](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L156-L156)) |
-| `float_t` | `char[]` | 15 | Floating point values (stored as string) |
+| `byte_t` | `uint8_t` | 1 | Drapeaux booléens, petites énumérations |
+| `integer_t` | `uint32_t` | 4 | Vitesses en bauds, ports, intervalles |
+| `string_t` | `char[]` | Longueur maximale | SSID, mots de passe, noms d'hôte |
+| `ip_t` | `uint32_t` | 4 | Adresses IPv4 ([main/core/includes/esp3d_settings.h#156](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L156-L156)) |
+| `float_t` | `char[]` | 15 | Valeurs à virgule flottante (stockées sous forme de chaîne) |
 
-Sources:[main/core/includes/esp3d_settings.h#151-162](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L151-L162)[main/core/includes/esp3d_settings.h#171-173](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L171-L173)
+Sources :[main/core/includes/esp3d_settings.h#151-162](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L151-L162)[main/core/includes/esp3d_settings.h#171-173](https://github.com/luc-github/ESP3D-X/blob/main/main/core/includes/esp3d_settings.h#L171-L173)
 
 ---
 
-## Step 4: Reading and Writing Settings
+## Étape 4 : Lecture et écriture des paramètres
 
-Settings are accessed via the global `esp3dXsettings` instance ([main/core/esp3d_settings.cpp#62](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L62-L62)).
+Les paramètres sont accessibles via l'instance globale `esp3dXsettings` ([main/core/esp3d_settings.cpp#62](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_settings.cpp#L62-L62)).
 
-### Data Flow Diagram
+### Diagramme de flux de données
 
-Title: Setting Access Flow
+Titre : Flux d'accès aux paramètres
 
 ```mermaid
 flowchart LR

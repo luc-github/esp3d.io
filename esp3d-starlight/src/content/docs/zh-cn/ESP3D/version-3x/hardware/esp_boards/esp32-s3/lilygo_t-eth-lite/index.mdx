@@ -1,0 +1,92 @@
+---
+title : "Lilygo T-ETH Lite"
+description :  "Lilygo 以太网开发板"
+---
+
+来自 [Lilygo](https://www.lilygo.cc/products/t-eth-lite)
+
+[Github](https://github.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series)
+
+## 规格
+* ESP32，配备 16MB 闪存和 8MB PSRAM（OPI）、Micro SPI 读卡器、陶瓷天线、RJ45 以太网端口
+
+<aside class="info-panel">
+  <p><strong>信息：</strong></p>
+
+    网络一次只能供一个外设使用。它只支持 Wi-Fi 通信，或只支持以太网通信，或只支持蓝牙通信，不能同时全部使用。
+</aside>
+
+![image](/img/hardware/esp_boards/esp32-s3/lilygo_t-eth-lite/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/lilygo_t-eth-lite/pinout.png)
+
+SD（SPI）：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MISO</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>CS</td>
+      <td>42</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    以太网 SPI 不能与 SD 卡 SPI 共用。如果你想同时使用 SD 卡和以太网，请为以太网使用 SPI2，而将 SPI 留给 SD 卡。
+</aside>
+
+## 如何启用？
+
+在 configuration.h 中：
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_W5500
+
+//Ethernet SPI
+#define ETH_SPI_SCK 10
+#define ETH_SPI_MISO 11
+#define ETH_SPI_MOSI 12
+#define ETH_PHY_CS 9
+
+// If use SD card and ethernet at the same time, ethernet need dedicated SPI, so we use SPI2
+#define ETHERNET_SPI_USE_SPI2 1
+
+// Ethernet board INTERRUPT
+#define ETH_PHY_IRQ 13
+
+// Ethernet board RESET
+#define ETH_PHY_RST 14
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 1
+```

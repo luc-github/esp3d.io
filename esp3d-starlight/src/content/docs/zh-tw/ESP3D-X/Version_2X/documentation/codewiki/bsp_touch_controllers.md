@@ -361,8 +361,7 @@ sequenceDiagram
 
 ## 觸控讀取資料流程
 
-LVGL calls `touch_read_cb()` every 10 ms on Core 1. The callback polls the driver and
-translates the result into LVGL input device state, with a wake-up arbitration step:
+LVGL 每 10 ms 在 Core 1 上呼叫 `touch_read_cb()`。此回呼會輪詢驅動程式，並將結果轉換為 LVGL 輸入裝置狀態，其中包含一個喚醒仲裁步驟：
 
 ```mermaid
 flowchart TD
@@ -426,8 +425,7 @@ graph TD
 
 ## 座標轉換管線
 
-All drivers apply transforms in the same fixed order to guarantee consistent logical-axis
-semantics regardless of physical display orientation:
+所有驅動程式都依相同的固定順序套用轉換，以確保無論實體螢幕方向為何，邏輯軸的語意都能保持一致：
 
 ```mermaid
 flowchart LR

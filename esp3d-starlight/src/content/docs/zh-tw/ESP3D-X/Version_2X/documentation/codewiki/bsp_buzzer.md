@@ -25,14 +25,14 @@ graph TD
 
 ## 開發板常數（`board_config.h`、PiBot）
 
-| Constant | Value | Meaning |
+| 常數 | 值 | 意義 |
 |---|---|---|
 | `BUZZER_PIN` | `GPIO_NUM_26` | Buzzer GPIO |
-| `BUZZER_ACTIVE_HIGH_FLAG` | `1` | GPIO level for buzzer on |
-| `BUZZER_PWM_FREQ_HZ` | `1000` | Default PWM frequency (each note sets its own) |
-| `BUZZER_PWM_RESOLUTION_BITS` | `10` | Duty resolution |
-| `BUZZER_PWM_TIMER_IDX` / `BUZZER_PWM_CHANNEL_IDX` | `1` / `1` | LEDC timer / channel |
-| `BUZZER_PWM_DUTY_PERCENT` | `15` | Volume (1–50 %, 50 = loudest); lowered because SC8002B current peaks on fast repeated key beeps are suspected of causing BROWNOUT resets (2026-11-01, not confirmed on hardware) |
+| `BUZZER_ACTIVE_HIGH_FLAG` | `1` | 蜂鳴器開啟時的 GPIO 位準 |
+| `BUZZER_PWM_FREQ_HZ` | `1000` | 預設 PWM 頻率（每個音符會設定自己的頻率） |
+| `BUZZER_PWM_RESOLUTION_BITS` | `10` | 佔空比解析度 |
+| `BUZZER_PWM_TIMER_IDX` / `BUZZER_PWM_CHANNEL_IDX` | `1` / `1` | LEDC 計時器／通道 |
+| `BUZZER_PWM_DUTY_PERCENT` | `15` | 音量（1–50 %，50 為最大聲）；調低是因為懷疑 SC8002B 在快速重複按鍵提示聲時出現的電流峰值會造成 BROWNOUT 重置（2026-11-01，尚未在硬體上確認） |
 
 ## `buzzer_def.h`
 

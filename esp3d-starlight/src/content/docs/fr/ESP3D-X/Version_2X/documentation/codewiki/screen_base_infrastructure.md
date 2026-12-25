@@ -111,10 +111,9 @@ classDiagram
     RotaryBaseComponent <|-- ListMenuComponent
 ```
 
-### Module Position in the UI Framework
+### Position du module dans l'UI Framework
 
-This module sits at the structural bottom of `UI_Framework_&_Screens`. All other screen modules
-depend upward on it; nothing in this module depends on any concrete screen.
+Ce module se situe au niveau structurel le plus bas de `UI_Framework_&_Screens`. Tous les autres modules d'écran dépendent de lui vers le haut ; rien dans ce module ne dépend d'un écran concret.
 
 ```mermaid
 graph TD
@@ -180,18 +179,13 @@ graph LR
 
 ### Purpose
 
-`GenericScreen` owns the three fundamental LVGL objects that every screen needs:
+`GenericScreen` possède les trois objets LVGL fondamentaux dont chaque écran a besoin :
 
-- **`screen_`** — the root LVGL screen object, loaded by `lv_screen_load` (no animation) in the
-  constructor, which then deletes the previous screen synchronously.
-- **`container_`** — a full-screen child container that holds the screen's actual content and is
-  the object that gets rotated when orientation changes.
-- **`virtual_buttons_`** — a `VirtualButtonsComponent` that renders the hardware-button row (or
-  emulates hardware controls on touch-only builds) and dispatches `on_press`/`on_release`
-  callbacks to the owning screen.
+- **`screen_`** — l'objet écran LVGL racine, chargé par `lv_screen_load` (sans animation) dans le constructeur, qui supprime ensuite de manière synchrone l'écran précédent.
+- **`container_`** — un conteneur enfant plein écran qui contient le contenu réel de l'écran et qui est l'objet tourné lorsque l'orientation change.
+- **`virtual_buttons_`** — un `VirtualButtonsComponent` qui affiche la rangée de boutons matériels (ou émule les commandes matérielles sur les versions tactiles uniquement) et envoie les callbacks `on_press`/`on_release` à l'écran propriétaire.
 
-On construction the class also registers the screen with `UIManager` and subscribes to
-orientation, theme, and language change notifications via the manager's callback infrastructure.
+Lors de la construction, la classe enregistre également l'écran auprès de `UIManager` et s'abonne aux notifications de changement d'orientation, de thème et de langue via l'infrastructure de callbacks du gestionnaire.
 
 ### Constructor
 
@@ -450,7 +444,7 @@ flowchart TD
     F --> L["lv_screen_load (sans animation)\npuis lv_obj_del(old screen) - synchrone"]
 ```
 
-### Input Routing
+### Routage des entrées
 
 ```mermaid
 flowchart LR
@@ -504,10 +498,10 @@ sequenceDiagram
     LVGL->>Screen: LV_EVENT_DELETE → onScreenDestroy() → delete instance
 ```
 
-> **Critical rule:** Never call `lv_obj_del()` on a screen from inside an LVGL event callback.
-> Always defer through a timer. See [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
+> **Règle critique :** N'appelez jamais `lv_obj_del()` sur un écran depuis l'intérieur d'un callback d'événement LVGL.
+> Reportez toujours l'appel via un timer. Voir [screen_transitions_flow.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
-### CircularMenuScreen Destruction Detail
+### Détail de la destruction de CircularMenuScreen
 
 ```mermaid
 sequenceDiagram

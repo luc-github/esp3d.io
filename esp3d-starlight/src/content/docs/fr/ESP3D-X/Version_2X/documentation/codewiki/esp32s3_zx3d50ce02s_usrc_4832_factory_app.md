@@ -65,7 +65,7 @@ graph TD
     R --> V
 ```
 
-### Component Interaction Diagram
+### Diagramme d'interaction des composants
 
 ```mermaid
 graph LR
@@ -208,9 +208,9 @@ sequenceDiagram
 
 ---
 
-## Screen Layout
+## Disposition de l'écran
 
-The factory app uses the embedded 8×16 bitmap font on a 480×320 canvas divided into fixed zones:
+L'application d'usine utilise la police bitmap 8×16 intégrée sur un canvas de 480×320 divisé en zones fixes :
 
 ```
 ┌──────────────────────────────────────────────────────┐  y=0
@@ -234,11 +234,11 @@ The factory app uses the embedded 8×16 bitmap font on a 480×320 canvas divided
 └──────────────────────────────────────────────────────┘  y=320
 ```
 
-Virtual button hit zones are split at the midpoints between the three icon centers (`BTN_HINT_CX1` = center−100, `BTN_HINT_CX2` = center, `BTN_HINT_CX3` = center+100), not by equal screen-width thirds.
+Les zones de détection des boutons virtuels sont séparées aux points médians entre les trois centres d'icônes (`BTN_HINT_CX1` = centre−100, `BTN_HINT_CX2` = centre, `BTN_HINT_CX3` = centre+100), et non par tiers égaux de la largeur de l'écran.
 
 ---
 
-## Flash Memory Map (This Board)
+## Cartographie de la mémoire flash (cette carte)
 
 ```
 Offset     Size      Contents

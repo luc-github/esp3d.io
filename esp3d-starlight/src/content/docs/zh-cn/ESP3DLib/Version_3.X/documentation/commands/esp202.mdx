@@ -1,0 +1,37 @@
+---
+title: "[ESP202]"
+description: "获取/设置 SD 卡速度因子"
+---
+
+ 获取/设置 SD 卡速度因子 1 2 4 6 8 16 32
+
+## 输入
+
+`[ESP202]SPEED=(factor) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码 
+
+* SPEED=(factor)
+    * 如果 factor 为空，则显示当前因子
+    * 如果 factor 不为空，则设置该因子
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"202",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `202`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前的 SPI 因子

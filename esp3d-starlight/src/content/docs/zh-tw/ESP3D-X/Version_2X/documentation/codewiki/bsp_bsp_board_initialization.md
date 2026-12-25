@@ -227,7 +227,7 @@ flowchart TD
 
 ## 依匯流排類型劃分的顯示更新管線
 
-Each bus type uses a different mechanism to signal LVGL that the frame data has been consumed by the hardware.
+每種匯流排類型都使用不同的機制，向 LVGL 表示畫面資料已被硬體讀取完畢。
 
 ### SPI — ILI9341（pibot）與 ST7796-SPI（bzm_tft35）
 
@@ -365,11 +365,11 @@ graph LR
     TD & BD & ED & SD & PD -->|作用中畫面上的自訂事件| SCR["lv_screen_active()"]
 ```
 
-Button and switch events carry a `control_event_t` payload with `family_id` (BUTTONS / ENCODER / SWITCH / POTENTIOMETER), `btn_id`, and `steps`. Encoder events are dispatched as `LV_EVENT_KEY` with `LV_KEY_LEFT` / `LV_KEY_RIGHT`. Potentiometer events use `LV_EVENT_POTENTIOMETER_CHANGED` with `steps` = mapped value 0–100.
+按鈕與開關事件會夾帶 `control_event_t` 負載，其中包含 `family_id`（BUTTONS / ENCODER / SWITCH / POTENTIOMETER）、`btn_id` 與 `steps`。編碼器事件會以 `LV_EVENT_KEY` 派送，並搭配 `LV_KEY_LEFT` / `LV_KEY_RIGHT`。電位計事件則使用 `LV_EVENT_POTENTIOMETER_CHANGED`，其 `steps` 為對應後的數值 0–100。
 
 ### 編碼器自適應速度邏輯
 
-The encoder callback implements multi-tier rate limiting to prevent LVGL event flooding while remaining responsive to fast rotation:
+編碼器回呼實作了多層速率限制，在對快速旋轉保持反應的同時，避免 LVGL 事件淹沒：
 
 ```mermaid
 flowchart TD
@@ -432,9 +432,9 @@ flowchart TD
 
 ## 檔案系統存取的 PCLK 修補（RGB 開發板）
 
-On boards using an RGB parallel panel (`esp32s3_8048s070c` and similar), the display pixel clock and the SPI/SDIO bus for SD card access compete for the ESP32-S3 PSRAM bus. Concurrent access causes bandwidth contention and potential data corruption.
+在使用 RGB 並列面板的開發板上（`esp32s3_8048s070c` 及類似型號），顯示器像素時鐘與用於 SD 卡存取的 SPI/SDIO 匯流排會競爭 ESP32-S3 PSRAM 匯流排。並行存取會造成頻寬爭用，並可能導致資料損毀。
 
-The `bsp_accessFs()` / `bsp_releaseFs()` pair (compiled in when `ESP3D_PATCH_FS_ACCESS_RELEASE` is defined) temporarily reduces the display pixel clock before any filesystem access and restores it afterward:
+`bsp_accessFs()` / `bsp_releaseFs()` 這組函式（在定義 `ESP3D_PATCH_FS_ACCESS_RELEASE` 時編入）會在任何檔案系統存取前暫時降低顯示器像素時鐘，並於存取後還原：
 
 ```mermaid
 sequenceDiagram

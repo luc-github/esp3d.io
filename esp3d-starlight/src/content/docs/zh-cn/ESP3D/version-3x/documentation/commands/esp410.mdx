@@ -1,0 +1,44 @@
+---
+title : "[ESP410]"
+description : "列出周围检测到的所有 AP"
+---
+列出周围检测到的所有 AP，如果信号太低，则不会列出该 AP，以避免连接问题。
+
+## 输入
+`[ESP410] json=(no) pwd=(admin password)`
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"410",
+   "status":"ok",
+   "data":[
+      {"SSID":"Luc-Lab","SIGNAL":"100","IS_PROTECTED":"1"},
+      {"SSID":"CHT0573(Mesh)","SIGNAL":"100","IS_PROTECTED":"1"},
+      {"SSID":"[LG_AirPurifier]","SIGNAL":"48","IS_PROTECTED":"1"},
+   ]
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `410`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为检测到的 AP 列表，包含信号强度以及是否受保护
+
+ - 纯文本格式
+
+```text
+Start Scan
+Luc-Lab 100%    Secure
+CHT0573(Mesh)   100%    Secure
+[LG_AirPurifier]    46%     Secure
+End Scan
+```

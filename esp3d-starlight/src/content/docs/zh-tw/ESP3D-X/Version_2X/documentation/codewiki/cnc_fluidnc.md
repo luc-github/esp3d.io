@@ -76,14 +76,14 @@ graph TD
 
 ## 模組在建置中的位置
 
-CMake selects exactly one `esp3d_gcode_handler_service.cpp` per build via the `TARGET_FW_*` option. The handler contract (method names and signatures) is the same across all targets; only the parsing logic differs.
+CMake 會透過 `TARGET_FW_*` 選項，在每次建置時只選擇一個 `esp3d_gcode_handler_service.cpp`。處理常式的契約（方法名稱與簽章）在所有目標中都相同；只有解析邏輯不同。
 
-| CMake target | Handler | Firmware |
+| CMake 目標 | 處理常式 | 韌體 |
 |---|---|---|
-| `TARGET_FW_FLUIDNC` | `main/target/cnc/fluidnc/` | FluidNC (this module) |
+| `TARGET_FW_FLUIDNC` | `main/target/cnc/fluidnc/` | FluidNC（此模組） |
 | `TARGET_FW_GRBL` | `main/target/cnc/grbl/` | grbl |
 | `TARGET_FW_GRBLHAL` | `main/target/cnc/grblhal/` | grblHAL |
-| `TARGET_FW_NONE` | `main/target/none/` | Permissive passthrough |
+| `TARGET_FW_NONE` | `main/target/none/` | 寬鬆直通 |
 
 ---
 
@@ -302,42 +302,42 @@ flowchart TD
     STEP1 -->|最後一軸| DONE
 ```
 
-FluidNC builds that do not have per-axis homing settings respond with `error:3` / `[MSG:ERR: Invalid $ statement]`. The `_ignore_invalid_statement_count` window absorbs exactly `axis_count * 2` such responses (one per command, two commands per axis) without forwarding them to the UI as real errors.
+缺少每軸歸零設定的 FluidNC 建置版本會回應 `error:3` / `[MSG:ERR: Invalid $ statement]`。`_ignore_invalid_statement_count` 視窗會剛好吸收 `axis_count * 2` 個這樣的回應（每個命令一個，每個軸兩個命令），而不會把它們當成真正的錯誤轉傳給網頁介面。
 
-The `[MSG:ERR: ...]` lines sent by FluidNC when no SD card is inserted are always ignored (substring match, so any error code is covered): `sdmmc_card_init failed code 0x...`, `Failed to mount device`, `filesystem error: SD Card is inaccessible: ESP_...`. They are not firmware errors, so they neither set `firmware_status` to `ERROR:...` / `last_error_status` nor add an entry to the message history. The list is `sd_absent_errors[]` in the `[MSG:ERR:` branch of the FluidNC handler.
+未插入 SD 卡時 FluidNC 所傳送的 `[MSG:ERR: ...]` 行一律會被忽略（子字串比對，因此任何錯誤代碼都會被涵蓋）：`sdmmc_card_init failed code 0x...`、`Failed to mount device`、`filesystem error: SD Card is inaccessible: ESP_...`。它們不是韌體錯誤，因此既不會將 `firmware_status` 設為 `ERROR:...` / `last_error_status`，也不會將項目加入訊息歷史。該清單即為 FluidNC 處理常式中 `[MSG:ERR:` 分支的 `sd_absent_errors[]`。
 
 ---
 
 ## 輸入資料分類 — `getType()`
 
-`getType()` is called by the gcode host on every received line **before** `processCommand()`. It returns an `ESP3DDataType` value that governs flow-control credit release (ack → release one in-flight slot) and routing.
+gcode 主機在收到每一行時，都會在 `processCommand()` **之前**呼叫 `getType()`。它會傳回一個 `ESP3DDataType` 值，用以控制流量控制的額度釋放（ack → 釋放一個進行中的槽位）與路由。
 
-| Response pattern | `ESP3DDataType` returned |
+| 回應樣式 | 傳回的 `ESP3DDataType` |
 |---|---|
-| `<…>` (status report) | `response` |
+| `<…>`（狀態報告） | `response` |
 | `ok` (anchored) | `ack` |
 | `error:N` | `error` |
 | `ALARM:N` | `error` |
 | `[MSG:…]`, `[GC:…]`, `[PRB:…]`, `[VER:…]`, `Grbl …` | `response` |
 | `/SDCARD:…` | `response` |
 | `[DIR:…]`, `[FILE:…]`, `[/sd/…]` or `[/sd …]` | `response` |
-| `G…`, `M…`, `T…` (with numeric code) | `gcode` |
+| `G…`、`M…`、`T…`（含數字代碼） | `gcode` |
 | `$…` | `esp_command` |
-| `?`, `!`, `~`, `\x18` (single char) | `gcode` |
+| `?`、`!`、`~`、`\x18`（單一字元） | `gcode` |
 | `[ESPxxx]` | `esp_command` |
-| `!` (emergency gcode) | `emergency_command` |
+| `!`（緊急 gcode） | `emergency_command` |
 | `[ESP701]` | `emergency_command` |
 | `;`, `#`, `(` | `comment` |
-| blank line | `empty_line` |
+| 空白行 | `empty_line` |
 | otherwise | `unknown` |
 
-> **Ack anchoring:** only a line whose first two bytes are `ok` followed by whitespace, newline, or `\0` releases a flow-control credit. A substring match (e.g. a filename containing "ok") must not release a credit.
+> **Ack 錨定：**只有前兩個位元組為 `ok`，且後面接隨訪字元、換行或 `\0` 的行，才會釋放流量控制額度。子字串比對（例如檔名中含有「ok」）不得釋放額度。
 
 ---
 
 ## 輸入資料處理 — `processCommand()`
 
-`processCommand()` is called for every line that was not classified as an ack. It returns `true` if the line was recognized and consumed.
+`processCommand()` 會針對每一行未被歸類為 ack 的行呼叫。若該行已被識別並消費，則回傳 `true`。
 
 ```mermaid
 flowchart TD
@@ -426,19 +426,19 @@ flowchart TD
     RAW --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10 --> S11 --> S12 --> S13
 ```
 
-**Position precision (a14):** positions keep the firmware report precision: 3 decimals in mm, 4 in inch (`report_unit` = `1`). WCO too, since WPos is computed from it and a rounded WCO would shift WPos.
+**位置精度（a14）：**位置保留韌體回報的精度：mm 為 3 位小數，吋為 4 位小數（`report_unit` = `1`）。WCO 亦同，因為 WPos 是由 WCO 計算而來，而四捨五入後的 WCO 會使 WPos 產生偏移。
 
-**Pins (a14):** `|Pn:` is only reported while a pin is active. Without the field, `pin_states` is cleared once (not on every report), so the UI drops stale pins.
+**接腳（a14）：**`|Pn:` 僅在接腳為作用中時才會回報。若缺少此欄位，`pin_states` 會被清除一次（而非每次回報都清除），因此 UI 會捨棄已過期的接腳狀態。
 
 **Reset before resume tracking:** see [Reset Before Resume](#恢復前的重設a14) below.
 
-**WCO persistence:** FluidNC only includes `WCO:` in every N-th status report (the report mask is set by `$10=2`). When absent, `processStatus()` reloads the last stored WCO values from `ESP3DValues` and uses them to derive the missing position type. This means the UI always has both MPos and WPos even when only one is present in the raw message.
+**WCO 保存：**FluidNC 僅在第 N 次的狀態回報中才包含 `WCO:`（回報遮罩由 `$10=2` 設定）。當缺少時，`processStatus()` 會從 `ESP3DValues` 重新載入上次儲存的 WCO 值，並用以推算缺少的位置類型。這表示即使原始訊息中只出現其中一種，UI 一律同時保有 MPos 與 WPos。
 
 ---
 
 ## `sendGcode()` — 統一指令派送
 
-All outgoing commands (both realtime and normal) pass through `sendGcode()`. The method allocates a single `ESP3DMessage`, sets its priority, appends a newline for normal commands (using a fixed 256-byte stack buffer — no heap allocation), and dispatches to `esp3dCommands.dispatch()`.
+所有輸出命令（即時命令與一般命令）都會經過 `sendGcode()`。此方法會配置單一 `ESP3DMessage`、設定其優先權，並為一般命令附加換行（使用固定的 256 位元組堆疊緩衝區——不進行堆積配置），然後派發至 `esp3dCommands.dispatch()`。
 
 ```mermaid
 flowchart TD
@@ -534,50 +534,50 @@ sequenceDiagram
     UI->>UI: 重新渲染訊息清單
 ```
 
-**Thread safety:** `_message_history` is protected by `_message_history_mutex`. `addMessageToHistory()` locks the mutex for the deque mutation, then releases it before calling `set_value()` (which acquires the `ESP3DValues` mutex) to prevent lock-ordering deadlocks. `getMessageHistory()` returns a snapshot `std::vector` — callers never iterate the live deque.
+**執行緒安全：**`_message_history` 由 `_message_history_mutex` 保護。`addMessageToHistory()` 會為 deque 的變更鎖定互斥鎖，之後在呼叫 `set_value()`（其會取得 `ESP3DValues` 的互斥鎖）前先釋放，以避免鎖定順序造成的死結。`getMessageHistory()` 會回傳一份快照 `std::vector`——呼叫端永不走訪仍存活的 deque。
 
-**Out of memory (a14):** building the message string and pushing it into the deque are wrapped in `try` / `catch (std::bad_alloc)`. On OOM in the RX task the message is dropped and the previous history kept, with an error log giving the free heap and the largest free block, instead of `abort()` resetting the board.
+**記憶體不足（a14）：**組建訊息字串並將其推入 deque 的動作都包在 `try` / `catch (std::bad_alloc)` 中。若 RX 任務發生記憶體不足，則捨棄該訊息並保留先前的歷史紀錄，同時記錄一則錯誤訊息，提供可用堆積記憶體與最大可用區塊，而非以 `abort()` 重置開發板。
 
 ---
 
 ## 錯誤與警報代碼表
 
-FluidNC reports errors as `error:N` and alarms as `ALARM:N`. `processCommand()` maps numeric codes to short English text via `fluidnc_error_text()` and `fluidnc_alarm_text()` (file-scope static functions, not exported).
+FluidNC 以 `error:N` 回報錯誤、以 `ALARM:N` 回報警報。`processCommand()` 會透過 `fluidnc_error_text()` 與 `fluidnc_alarm_text()`（檔案層級的靜態函式，未對外匯出）將數字代碼對應為簡短的英文文字。
 
-**Error codes (selected):**
+**錯誤代碼（節選）：**
 
-| Code | Text |
+| 代碼 | 文字 |
 |---|---|
-| 1 | Expected command letter |
-| 8 | Command requires idle state |
+| 1 | 預期命令字母 |
+| 8 | 命令需要閒置狀態 |
 | 9 | G-code lock |
-| 60 | Failed to mount device |
-| 110 | Authentication failed |
-| 130 | Jog cancelled |
-| 152 | Configuration is invalid |
+| 60 | 掛載裝置失敗 |
+| 110 | 驗證失敗 |
+| 130 | 點動已取消 |
+| 152 | 設定無效 |
 
 **Alarm codes:**
 
-| Code | Text |
+| 代碼 | 文字 |
 |---|---|
-| 1 | Hard limit triggered |
-| 3 | Reset while in motion |
-| 4 | Probe fail (initial state) |
-| 6 | Homing fail (reset) |
-| 9 | Homing fail (no limit switch) |
+| 1 | 硬式極限已觸發 |
+| 3 | 移動中重設 |
+| 4 | 探測失敗（初始狀態） |
+| 6 | 歸零失敗（重設） |
+| 9 | 歸零失敗（無限位開關） |
 | 14 | Unhomed |
 
-Full tables are in the `.cpp` file. Unrecognized codes fall through to `"Unknown error"` / `"Unknown alarm"`.
+完整表格位於 `.cpp` 檔案中。無法識別的代碼會導向至 `"Unknown error"` / `"Unknown alarm"`。
 
 ---
 
 ## 解析器狀態工具（靜態）
 
-These helpers parse the `[GC:]` modal state string received after `$G`. They are static methods usable from any FluidNC UI screen without requiring a handler instance.
+這些輔助函式會解析在 `$G` 之後收到的 `[GC:]` 模態狀態字串。它們是靜態方法，可在任何 FluidNC UI 畫面中使用，不需要處理常式實體。
 
 ### `parseMCodes(gc_state)`
 
-Returns a `uint8_t` bitmask of active M-codes. Use with `is_mcode_set()`.
+傳回作用中 M 代碼的 `uint8_t` 位元遮罩。請與 `is_mcode_set()` 一起使用。
 
 ```cpp
 const char* ps = esp3dXValues.get_value(ESP3DValuesIndex::parser_state);

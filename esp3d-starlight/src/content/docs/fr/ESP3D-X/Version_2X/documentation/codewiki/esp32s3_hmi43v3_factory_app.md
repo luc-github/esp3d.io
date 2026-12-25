@@ -289,9 +289,7 @@ calcule un masque de broches nul et retourne sans toucher au matériel GPIO.
 et renvoie toujours `BTN_NONE`, de sorte que `dispatch_button` reste inerte. Le
 code est conservé tel quel des cartes sœurs pour des raisons de portabilité.
 
-The `pin_bit()` helper converts a `gpio_num_t` at runtime using
-`GPIO_IS_VALID_GPIO()` to avoid undefined behaviour from a negative shift on
-`GPIO_NUM_NC` (which equals `-1`).
+La fonction utilitaire `pin_bit()` convertit un `gpio_num_t` à l'exécution à l'aide de `GPIO_IS_VALID_GPIO()` afin d'éviter un comportement indéfini causé par un décalage négatif sur `GPIO_NUM_NC` (qui vaut `-1`).
 
 L'utilitaire `pin_bit()` convertit un `gpio_num_t` à l'exécution à l'aide de
 `GPIO_IS_VALID_GPIO()` afin d'éviter un comportement indéfini provoqué par un

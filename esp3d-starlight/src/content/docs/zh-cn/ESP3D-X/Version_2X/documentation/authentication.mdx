@@ -1,0 +1,49 @@
+---
+title: "认证"
+---
+
+# 认证
+
+ESP3D-X 支持可选的认证，以保护对设备的访问。
+
+## 级别
+
+- **Admin** —— 可完全访问所有命令和设置
+- **User** —— 受限访问（可查看状态，不能更改关键设置）
+- **Guest** —— 只读访问
+
+## 命令
+
+- [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) —— 设置管理员密码
+- [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) —— 设置用户密码
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) —— 显示级别、进行认证或登出（`[ESP500]LOGOUT`）
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) —— HTTP 与数据流的不活动超时（`[ESP510]HTTP=<minutes> STREAM=<minutes>`）
+
+## Web 界面（HTTP、`/ws`）
+
+WebUI 只需登录一次并保持一个会话；会话在 HTTP 超时后过期（默认 3 分钟），页面处于打开状态时会保持活动。
+
+## 数据流（telnet、WebSocket `/wsdata`、USB CDC、串口控制台）
+
+- **每一行**都会检查级别。访客只能发送 ESP 命令：它使用 `[ESP500] pwd=<password>` 进行认证（或在任意 ESP 命令上附带 `pwd=`）。
+- **密码错误**时会返回 `Wrong password`：命令不会执行，且客户端**保持其级别**。
+- `[ESP500]LOGOUT` 仅清除该客户端的会话；连接保持打开，客户端重新变为访客。
+- **不活动超时**（`[ESP510]STREAM=<minutes>`，默认 0 = 不过期）：每收到一行都会重新开始计时。一旦超时，客户端会在其下一行或下一帧收到 `session expired`，并必须重新认证。广播数据仅发送给已认证且未超时的客户端。
+- 同一时间只允许**一个 telnet 客户端和一个 `/wsdata` 客户端**：第二个客户端会收到 `error: another client is already connected` 并被关闭。
+- 当在构建时启用了串口认证，串口控制台和 USB CDC 控制台遵循相同的规则。
+
+设计参考：[esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md)。
+
+## 建议
+
+如果设备可从公共网络访问，请始终启用认证。
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，认证的细节可能会发生变化。</p>
+</aside>
+
+
+:::tip[技术细节]
+关于实现细节——架构、数据流、源码参考——请参阅 CodeWiki 深入解析：[认证模块](/esp3d-x/version_2x/documentation/codewiki/authentication/)。
+:::

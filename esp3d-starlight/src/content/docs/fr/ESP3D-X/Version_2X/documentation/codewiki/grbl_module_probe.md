@@ -105,17 +105,17 @@ graph TD
 └─────────────────────────────────────────┘
 ```
 
-- **`btnAxe`** — axis chip at top center. Tappable on touch-only builds (cycles all axes) or only on the extended-axis slot on hardware-switch builds. Becomes a `lock_b` icon when the switch is in position 3 on ≤3-axis machines.
-- **`position_big_label`** — current work position (WPos) for the selected axis, large font (22 px).
-- **`position_small_label`** — current machine position (MPos), prefixed `MPos:`, medium font (14 px).
-- **Probe parameter buttons** — 2×2 grid, each navigable via `PanelComponent` and tappable to open a numeric editor.
-- **Status bar** — left: scrolling text label; right: LVGL spinner (active) or icon (`ok_b` green / `close_b` red).
-- **Pin state indicators** — up to 8 compact squares (X Y Z A B C P O), hidden when the pin is inactive.
-- **Virtual buttons** — OK (toggle encoder mode), Play/Stop (start/abort probe), Back (return).
+- **`btnAxe`** — puce d'axe en haut au centre. Appuyable sur les versions uniquement tactiles (parcourt tous les axes) ou uniquement sur l'emplacement d'axe étendu sur les versions avec sélecteur matériel. Devient une icône `lock_b` lorsque le sélecteur est en position 3 sur les machines à ≤3 axes.
+- **`position_big_label`** — position de travail actuelle (WPos) de l'axe sélectionné, grande police (22 px).
+- **`position_small_label`** — position machine actuelle (MPos), préfixée `MPos:`, police moyenne (14 px).
+- **Boutons de paramètres de sonde** — grille 2×2, chacun navigable via `PanelComponent` et appuyable pour ouvrir un éditeur numérique.
+- **Barre d'état** — à gauche : étiquette de texte défilante ; à droite : spinner LVGL (actif) ou icône (`ok_b` vert / `close_b` rouge).
+- **Indicateurs d'état des broches** — jusqu'à 8 carrés compacts (X Y Z A B C P O), masqués lorsque la broche est inactive.
+- **Boutons virtuels** — OK (basculer le mode encodeur), Play/Stop (démarrer/interrompre la sonde), Back (retour).
 
 ---
 
-## Data Types
+## Types de données
 
 ### `ProbeResult` (public, `probe_screen.h`)
 
@@ -391,37 +391,37 @@ sequenceDiagram
 
 **Key invariants:**
 
-- `prepareForDestruction()` is guarded by `ESP3D_PREPARE_DESTRUCTION_GUARD` — idempotent; safe to call multiple times.
-- Screen C++ objects are deleted in `onScreenDestroy` (triggered by LVGL `LV_EVENT_DELETE`), not inside the cleanup timer.
-- `FirmwareStatusComponent` and `ConnectionStatusComponent` are created in a deferred timer (`ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS`) to keep `create()` fast and to avoid LVGL object contention during the screen load animation.
-- The probe timeout timer (`probe_timeout_timer`) is a one-shot `lv_timer_t`. In `probeTimeoutCallback`, the pointer is NULLed **before** calling `stopProbeSequence()` — this avoids a double-delete because `stopProbeSequence()` also tries to cancel the timer.
+- `prepareForDestruction()` est protégé par `ESP3D_PREPARE_DESTRUCTION_GUARD` — idempotent; appelable plusieurs fois sans risque.
+- Les objets C++ de l'écran sont supprimés dans `onScreenDestroy` (déclenché par `LV_EVENT_DELETE` de LVGL), et non dans le minuteur de nettoyage.
+- `FirmwareStatusComponent` et `ConnectionStatusComponent` sont créés dans un minuteur différé (`ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS`) afin de garder `create()` rapide et d'éviter la contention d'objets LVGL pendant l'animation de chargement de l'écran.
+- Le minuteur de délai d'expiration de la sonde (`probe_timeout_timer`) est un `lv_timer_t` à usage unique. Dans `probeTimeoutCallback`, le pointeur est mis à NULL **avant** l'appel à `stopProbeSequence()` — cela évite une double suppression car `stopProbeSequence()` tente également d'annuler le minuteur.
 
-### Timeout calculation
+### Calcul du timeout
 
 ```
 timeout_ms = clamp((seek + retract + feed times in min) × 60 × 1.5 + 5 s, 10 s, 300 s) × 1000   // a14
 ```
 
-Applied at `startProbeSequence()`. The 1.5× safety factor covers communication latency; the +5 s margin covers handshake delays. The 300 s ceiling (120 s before a14, too short once the half-speed FEED pass is counted) prevents indefinitely long timeouts on misconfigured parameters.
+Appliqué dans `startProbeSequence()`. Le facteur de sécurité de 1,5× couvre la latence de communication ; la marge de +5 s couvre les retards de poignée de main. Le plafond de 300 s (120 s avant a14, trop court une fois prise en compte la passe FEED à demi-vitesse) empêche des timeouts indéfiniment longs en cas de paramètres mal configurés.
 
 ---
 
-## Subscriptions Reference
+## Référence des abonnements
 
-| `ESP3DValuesIndex` | Callback | Purpose |
+| `ESP3DValuesIndex` | Callback | Rôle |
 |---|---|---|
-| `firmware_status` | `on_firmware_status_update` | Drives PRE_CHECK→SEEK→RETRACT→FEED→APPLY_OFFSET→SUCCESS/FAILED transitions on Idle/Run/Alarm |
-| `probe_status` | `on_probe_status_update` | Parses `[PRB:x,y,z:0\|1]` — contact detection for SEEK and FEED phases |
-| `last_error_status` | `on_error_status_update` | Any firmware error message during an active probe → immediate FAILED |
-| `axis_count` | `on_axis_count_update` | Re-initialises axis values map; refreshes axis label and probe parameter displays |
-| `pin_states` | `on_pins_state_update` | Limit/probe pin indicator squares; sets `probe_disconnected_` gate |
-| `position_wx` … `position_wc` | `on_positions_update` | WPos DRO (big label), throttled at 250 ms |
-| `position_mx` … `position_mc` | `on_positions_update` | MPos DRO (small label), throttled at 250 ms |
-| `server_status` | `on_connection_status_update` | System lock control; `"C"` = unlocked, anything else = locked |
+| `firmware_status` | `on_firmware_status_update` | Pilote les transitions PRE_CHECK→SEEK→RETRACT→FEED→APPLY_OFFSET→SUCCESS/FAILED selon Idle/Run/Alarm |
+| `probe_status` | `on_probe_status_update` | Analyse `[PRB:x,y,z:0\|1]` — détection de contact pour les phases SEEK et FEED |
+| `last_error_status` | `on_error_status_update` | Tout message d'erreur du firmware pendant une sonde active → FAILED immédiat |
+| `axis_count` | `on_axis_count_update` | Réinitialise la carte des valeurs d'axe ; actualise l'étiquette de l'axe et les affichages des paramètres de sonde |
+| `pin_states` | `on_pins_state_update` | Carrés indicateurs des broches de butée/sonde ; définit le verrou `probe_disconnected_` |
+| `position_wx` … `position_wc` | `on_positions_update` | DRO WPos (grande étiquette), bridé à 250 ms |
+| `position_mx` … `position_mc` | `on_positions_update` | DRO MPos (petite étiquette), bridé à 250 ms |
+| `server_status` | `on_connection_status_update` | Contrôle du verrouillage système ; `"C"` = déverrouillé, toute autre valeur = verrouillé |
 
 ---
 
-## Public API Reference
+## Référence de l'API publique
 
 **Header:** `main/display/cnc/grbl/screens/probe_screen.h`
 

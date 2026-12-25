@@ -1,0 +1,48 @@
+---
+title: " Telegram 通知"
+---
+
+[Telegram](https://telegram.org/) 是一项免费服务
+
+假设你已经拥有 Telegram 账号，并且已经在手机/电脑上安装了 Telegram：   
+
+你需要一个机器人令牌（bot token）和一个频道 ID：  
+1 - 使用 [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot) 创建一个机器人
+
+* 打开 Telegram 应用，并与 BotFather 开启聊天。  
+* 输入或选择 `/newbot`  
+  ![image]/img/notifications/telegram/newbot.jpg)
+* 输入机器人的名称（2）及其用户名（3）  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* 完成后你会得到机器人的令牌（4），在 `T1=<bot token>` 中需要使用它
+
+2 - 创建一个公开频道
+
+* 在 Telegram 中选择新建频道  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* 输入频道名称（1）和描述（2）  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* 将频道设为公开，并创建你的 channelid/chatid
+![image](/img/notifications/telegram/create_channel_2.png)  
+* 现在你得到了不含 `@` 的 chatid
+3 - 将你的机器人设为该频道的管理员，使其可以使用该频道
+* 点击频道标题，顶部横幅会展开  
+![image](/img/notifications/telegram/channel.jpg)  
+* 选择“管理频道”
+![image](/img/notifications/telegram/create_channel_3.png)  
+* 点击“管理员”  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* 在搜索中查找你的机器人并添加它  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* 确认机器人可以访问该频道
+![image](/img/notifications/telegram/create_channel_5.png)  
+* 确认机器人可以管理该频道
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - 将生成的令牌和 chatID 保存到 ESP3D 中，并将 Telegram 设为通知提供方  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>`
+
+5 - 输入 `[ESP610]` 进行验证（T1/T2 不会显示）  
+
+6 - 尝试发送消息：  
+`[ESP600]Hi there, test from ESP3D`

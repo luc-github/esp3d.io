@@ -56,11 +56,11 @@ graph TD
 
 ## 2. 檔案總覽
 
-| File | Role |
+| 檔案 | 角色 |
 |------|------|
-| `variants.py` | Declares every named build variant as a Python dict with cmake flags, working directory, and build directory. Single source of truth for *what* can be built. |
-| `common.py` | Implements the full build pipeline — cleaning, cmake invocation, resource generation, factory artifact injection, installer assembly, and flash-map generation. |
-| `build_one.py` | Thin CLI entry-point. Parses the variant name from `sys.argv`, then delegates to `check_variant()` or `build_variant()` in `common.py`. |
+| `variants.py` | 以 Python dict 宣告每個具名的建置變體，包含 cmake 旗標、工作目錄與建置目錄。是「*能建置什麼*」的單一真實來源。 |
+| `common.py` | 實作完整的建置流程——清理、呼叫 cmake、產生資源、注入 factory 產物、組裝安裝程式，以及產生燒錄映射表。 |
+| `build_one.py` | 精簡的 CLI 進入點。從 `sys.argv` 解析變體名稱，然後委派給 `common.py` 中的 `check_variant()` 或 `build_variant()`。 |
 
 ```mermaid
 graph LR
@@ -109,20 +109,20 @@ graph TD
 
 #### 功能矩陣
 
-| Variant | Memory | Transport | Firmware | MDNS | Socket Client | WebUI |
+| 變體 | 記憶體 | 傳輸 | 韌體 | MDNS | Socket Client | WebUI |
 |---------|--------|-----------|----------|------|---------------|-------|
 | `4mb_wifi_fluidnc` | 4 MB | WiFi + Serial | FluidNC | ✓ | ✓ | — |
 | `4mb_serial_fluidnc` | 4 MB | Serial | FluidNC | — | — | — |
 | `4mb_serial_grbl` | 4 MB | Serial | GRBL | — | — | — |
 | `4mb_wifi_grblhal` | 4 MB | WiFi + Serial | grblHAL | ✓ | ✓ | — |
-| `4mb_serial_marlin` | 4 MB | Serial | Marlin (a14 groundwork) | — | — | — |
-| `factory_4mb` *(special)* | 4 MB | — | Factory App | — | — | — |
+| `4mb_serial_marlin` | 4 MB | 序列 | Marlin（a14 前置作業） | — | — | — |
+| `factory_4mb` *（特殊）* | 4 MB | — | Factory App | — | — | — |
 
-> **Note:** `SOCKET_CLIENT_SERVICE=ON` is used for WiFi CNC control (TCP socket to the machine). `WEBUI_SERVER` and `WS_SERVER_SERVICE` are intentionally OFF — the WiFi radio is dedicated to the CNC link. See the [feature resource matrix](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md) for the rationale.
+> **注意：** `SOCKET_CLIENT_SERVICE=ON` 用於 WiFi CNC 控制（透過 TCP socket 連線到機器）。`WEBUI_SERVER` 與 `WS_SERVER_SERVICE` 則刻意設為 OFF——WiFi 無線模組專供 CNC 連線使用。詳細理由請參閱[功能資源矩陣](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)。
 
 ### 3.3 `make_variant_args()` — 旗標產生
 
-`make_variant_args()` starts by setting **every** known cmake option to `OFF` (`DEFAULT_OFF_CMAKE_ARGS`), then selectively overrides specific flags to `ON`. This prevents stale cmake cache values from a previous build with a different profile from leaking into the current one.
+`make_variant_args()` 一開始會將**所有**已知的 cmake 選項設為 `OFF`（`DEFAULT_OFF_CMAKE_ARGS`），之後再依需要將特定旗標覆寫為 `ON`。這樣可避免先前以不同 profile 建置時殘留的 cmake 快取值洩漏到目前的建置中。
 
 ```python
 # Example output fragment:
@@ -143,7 +143,7 @@ flowchart LR
     CALL --> RESULT
 ```
 
-The final list is appended to the `idf.py` command line so later `-D` entries override earlier ones for the flags being enabled.
+最終清單會附加到 `idf.py` 命令列，因此在要啟用的旗標上，後面的 `-D` 項目會覆寫前面的項目。
 
 ---
 
@@ -151,9 +151,9 @@ The final list is appended to the `idf.py` command line so later `-D` entries ov
 
 **a14 build changes:**
 
-- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure. `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
-- `build_config_name()` (no log suffix) is passed to `generate_resources.py` as `--build-name`, so a resources binary fits the variant with or without logs (build trailer, see [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)).
-- New `4mb_serial_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`).
+- 安裝程式目錄名稱來自 CMake（`cmake/build_config_name.cmake`，會附加日誌等級 `_LOG_<LEVEL>`）：`installer_config_name(cmake_args, build_dir)` 會讀取 `<build_dir>/build_config_name.txt`，在任何 configure 之前則退回使用 `build_config_name()`。`copy_factory_artifacts(cmake_args, build_dir)` 也使用相同方式。
+- `build_config_name()`（不含日誌後綴）會以 `--build-name` 傳遞給 `generate_resources.py`，因此資源二進位檔可對應有無日誌的變體（建置尾端資料，請參閱 [tools_build_scripts_ui_resources.md](tools_build_scripts_ui_resources.md)）。
+- 新增 `4mb_serial_marlin` 變體（Marlin 前置作業，`TARGET_FW_MARLIN=ON`）。
 
 
 ### 4.1 `build_variant()` — 完整建置
@@ -217,7 +217,7 @@ flowchart TD
 
 ### 4.3 工廠產物自動初始化
 
-Regular variants depend on bootloader and partition-table binaries compiled by the factory variant. `copy_factory_artifacts()` implements a self-healing dependency:
+一般變體依賴由 factory 變體編譯的開機程式與分割區表格二進位檔。`copy_factory_artifacts()` 實作了具自我修復能力的相依性：
 
 ```mermaid
 flowchart TD

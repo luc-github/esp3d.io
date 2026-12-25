@@ -1,0 +1,67 @@
+---
+description : "Telnet 设置"
+title : "关于 Telnet"
+weight : 9
+---
+
+## 关于 Telnet
+
+ESP 内置了一个原始 TCP 服务器，可用于执行命令。尽管它并不是真正的 telnet 协议，但它被称为 Telnet。
+它的行为类似串口，你可以发送以 `\n` 结尾的命令并接收响应。
+
+原始 TCP 协议不支持任何身份验证，但如果启用了身份验证，你必须在首次连接时使用带有相应密码的任意 ESPXXX 命令来验证连接。只有在身份验证完成之后，其他命令才会被执行。在你断开连接之前，无需为后续命令再次进行身份验证。
+
+## 设置
+
+* Telnet 服务器默认启用，并监听 23 端口。
+请确保 configuration.h 中已定义 `#define TELNET_FEATURE`
+
+* 你可以通过以下设置来配置 Telnet：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>名称</th>
+      <th>说明</th>
+      <th>设置方式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>启用 Telnet</td>
+      <td>启用或禁用 Telnet 服务器</td>
+      <td>WebUI 或 ESP 命令</td>
+    </tr>
+    <tr>
+      <td>Telnet 端口</td>
+      <td>Telnet 服务器使用的端口</td>
+      <td>WebUI 或 ESP 命令</td>
+    </tr>
+    <tr>
+      <td>Telnet 用户密码</td>
+      <td>用户级密码</td>
+      <td>WebUI 或 ESP 命令</td>
+    </tr>
+    <tr>
+      <td>Telnet 管理员密码</td>
+      <td>管理员级密码</td>
+      <td>WebUI 或 ESP 命令</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+
+* 如果欢迎消息给你的客户端应用程序带来任何问题，你也可以禁用客户端连接到 Telnet 服务器时显示的欢迎消息。
+
+    在 configuration.h 中取消注释以下行即可启用 Telnet 服务器：
+`#define DISABLE_TELNET_WELCOME_MESSAGE`

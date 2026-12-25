@@ -1,0 +1,49 @@
+---
+title: "ESP109"
+---
+
+# [ESP109]
+
+**语法：** `[ESP109](State) json=(no) pwd=(admin password)`
+
+**说明：** 显示/设置从 setup 回退模式重新加入 STA，取值为 ON 或 OFF。
+
+当该设置 `ON` 且站点连接失败并切换到 setup 接入点（[ESP104] `WIFI-SETUP`）时，ESP3D-X 会每 2 分钟搜索一次站点网络，并在该网络重新可见时进行连接。如果此次尝试失败，则会返回 setup 接入点。
+
+* 只有在没有任何客户端连接到 setup 接入点时才会执行扫描，因为扫描会改变 WiFi 信道并干扰该客户端。
+* `Waiting for STA network`（当 setup 回退以 `ON` 设置启动时）和 `STA network found, reconnecting` 会发送给所有客户端，包括串口。
+* 扫描无法检测出密码错误：网络是可见的，因此设备每 2 分钟就会离开 setup 接入点进行一次新的尝试。
+* 默认值：`OFF`。与 [ESP400] 中 `network/sta` 的 "sta fallback retry" 设置相同，也对应 `esp3dcnf.ini` 中 `[network]` 段的 `sta_fallback_retry`。
+
+## 输入
+
+* `State`
+  * 空：显示当前状态
+  * `ON` 或 `OFF`：设置该状态
+* `json=no`：输出格式，JSON 或纯文本
+* `pwd=(admin password)`：启用身份验证时的管理员密码
+
+## 访问权限
+
+| 访客 | 用户 | 管理员 |
+|---|---|---|
+| 否 | 获取 | 获取/设置 |
+
+## 输出
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd`：所请求命令的 id，应为 `109`
+* `status`：命令状态，应为 `ok`
+* `data`：响应内容，此处为状态
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预 Alpha 版文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，命令细节可能会发生变化。</p>
+</aside>

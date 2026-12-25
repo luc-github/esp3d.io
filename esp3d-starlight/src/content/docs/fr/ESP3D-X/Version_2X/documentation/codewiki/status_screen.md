@@ -174,45 +174,45 @@ flowchart TD
     Q --> R["suppression des composants, réinitialisation des statiques"]
 ```
 
-### `create()` — entry point
+### `create()` — point d'entrée
 
-1. Resets all transition-guard state.
-2. Creates `GenericScreen` (container, virtual buttons, screen object).
-3. Creates title labels (`MPos` / `WPos` / dual).
-4. Creates the positions area and action area containers plus the pot progress bar / icon row.
-5. Creates `PanelComponent` (focusable item navigation).
-6. Calls `createPositionsContentsArea()` — initialises label pointer arrays to `nullptr`; actual labels are lazy.
-7. Calls `createActionAreaViews()` — registers view containers but does not populate them; views are lazy.
-8. `initializeEventHandlers()` — registers switch, potentiometer, and encoder LVGL events; subscribes to all `ESP3DValues`.
-9. `performInitialSetup()` — reads initial axis count, potentiometer and switch positions, applies any `preset_action_view_` / `preset_buttons_mode_`, calls `showPositionsMode()` and the first `showActionView()`.
-10. `createDeferredComponents()` — schedules a 100 ms timer that creates `FirmwareStatusComponent` and `ConnectionStatusComponent`.
+1. Réinitialise tout l'état du garde de transition.
+2. Crée `GenericScreen` (conteneur, boutons virtuels, objet d'écran).
+3. Crée les étiquettes de titre (`MPos` / `WPos` / double).
+4. Crée les conteneurs de la zone de positions et de la zone d'actions ainsi que la barre de progression / la ligne d'icônes du potentiomètre.
+5. Crée `PanelComponent` (navigation entre éléments focalisables).
+6. Appelle `createPositionsContentsArea()` — initialise les tableaux de pointeurs d'étiquettes à `nullptr` ; les étiquettes réelles sont créées à la demande.
+7. Appelle `createActionAreaViews()` — enregistre les conteneurs de vues mais ne les remplit pas ; les vues sont créées à la demande.
+8. `initializeEventHandlers()` — enregistre les événements LVGL du commutateur, du potentiomètre et de l'encodeur ; s'abonne à tous les `ESP3DValues`.
+9. `performInitialSetup()` — lit le nombre d'axes initial, les positions du potentiomètre et des interrupteurs, applique tout `preset_action_view_` / `preset_buttons_mode_`, appelle `showPositionsMode()` et le premier `showActionView()`.
+10. `createDeferredComponents()` — planifie un minuteur de 100 ms qui crée `FirmwareStatusComponent` et `ConnectionStatusComponent`.
 11. Registers `onScreenDestroy` on `LV_EVENT_DELETE`.
-12. Applies display rotation.
+12. Applique la rotation de l'affichage.
 
 ### `prepareForDestruction()`
 
-Called once before the LVGL object tree is deleted. Guards via `cleanup_executed_` / `is_prepared_for_destruction_` flags.
+Appelé une fois avant que l'arborescence d'objets LVGL ne soit supprimée. Se protège via les drapeaux `cleanup_executed_` / `is_prepared_for_destruction_`.
 
 - Resets `preset_action_view_`, `preset_buttons_mode_`, `potentiometer_shift_`, `last_active_override_item_id_`.
-- Removes LVGL event callbacks from the active screen.
-- Calls `prepareForDestruction()` on `PanelComponent`, `FirmwareStatusComponent`, `ConnectionStatusComponent`, and `GenericScreen`.
-- Unsubscribes all `ESP3DValues` subscriptions.
-- Deletes `position_flush_timer` and `deferred_components_timer` if they are still live.
+- Supprime les callbacks d'événements LVGL de l'écran actif.
+- Appelle `prepareForDestruction()` sur `PanelComponent`, `FirmwareStatusComponent`, `ConnectionStatusComponent` et `GenericScreen`.
+- Désabonne tous les abonnements `ESP3DValues`.
+- Supprime `position_flush_timer` et `deferred_components_timer` s'ils sont toujours actifs.
 
 ### `onScreenDestroy()` — `LV_EVENT_DELETE`
 
-Emergency cleanup if `prepareForDestruction()` was not already called. Then:
+Nettoyage d'urgence si `prepareForDestruction()` n'a pas déjà été appelé. Ensuite :
 
 - Deletes `panel_component`, `firmware_status_component`, `connection_status_component`.
-- Unregisters the screen from `UIManager`.
+- Désenregistre l'écran de `UIManager`.
 - Deletes `status_screen_obj_instance`.
-- Resets all static pointers and value variables to safe defaults.
+- Réinitialise tous les pointeurs statiques et les variables de valeur à des valeurs par défaut sûres.
 
 ---
 
-## Lazy Loading — Positions Area
+## Chargement différé — Zone de positions
 
-Labels are **not** created at screen construction. `createPositionsContentsArea()` only zeros the pointer arrays. `showPositionsMode()` creates whichever label objects are needed for the requested mode on first call, then reuses them on subsequent calls.
+Les libellés ne sont **pas** créés lors de la construction de l'écran. `createPositionsContentsArea()` se contente de mettre les tableaux de pointeurs à zéro. `showPositionsMode()` crée, lors du premier appel, les objets libellés nécessaires au mode demandé, puis les réutilise aux appels suivants.
 
 ```mermaid
 flowchart LR
@@ -411,24 +411,24 @@ flowchart LR
     FS --> on_firmware_status_update
 ```
 
-### Callback behaviour details
+### Détails du comportement des callbacks
 
-| Callback | Key behaviour |
+| Callback | Comportement principal |
 |---|---|
-| `on_axis_count_update` | Clamps to 1–6; calls `updatePositionsAreaMode()` which re-runs `showPositionsMode()` |
-| `on_positions_update` | **Throttled**: 250 ms per group (WPos/MPos tracked separately). Pending updates flushed by `position_flush_timer`. Only updates `lv_label_set_text()` on already-visible labels; layout changes deferred to mode-change paths. |
-| `on_pins_state_update` | **Change detection**: compares against `last_known_pin_states`; skips all LVGL style operations if string is identical. Fires at up to 10 Hz from the CNC status poll; change detection prevents redundant `lv_obj_set_style_*` calls. |
-| `on_connection_status_update` | Maps `"C"` → `systemSetLockState(false)`; any other value → `systemSetLockState(true)`. Calls `updateActionAreaState()`. |
-| `on_overrides_update` | Routes by `ESP3DValuesIndex`: updates `feed_override_item_id` text (`F: X%`), `spindle_override_item_id` text (`S: X%`), `rapid_override_label`, `feed_value_label`, or `spindle_value_label`. |
-| `on_parser_state_update` | Extracts WCS (`extractWCS`), feed (`F` value), spindle (`S` value); updates respective labels; calls `updateMCodeButtonsState()`. |
-| `on_job_status_update` | Updates `job_status_label` text. |
-| `on_job_progress_update` | Updates `job_progress_label` text and `job_progress_bar` value with animation. |
-| `on_planner_buffer_update` | **Throttled**: 500 ms. Sets `planner_progress_bar` value; calls `updatePlannerProgressBarStyle()` to colour bar green/orange/red (≥73 % → green, ≥40 % → orange, <40 % → red). |
-| `on_firmware_status_update` | If `current_buttons_mode == control`, calls `updateButtonsArea()` to switch Button 2 icon between PAUSE and RESUME. |
+| `on_axis_count_update` | Borné à 1–6 ; appelle `updatePositionsAreaMode()` qui relance `showPositionsMode()` |
+| `on_positions_update` | **Limité** : 250 ms par groupe (WPos/MPos suivis séparément). Les mises à jour en attente sont vidées par `position_flush_timer`. Ne met à jour `lv_label_set_text()` que sur les libellés déjà visibles ; les changements de mise en page sont différés vers les chemins de changement de mode. |
+| `on_pins_state_update` | **Détection de changement** : compare avec `last_known_pin_states` ; ignore toutes les opérations de style LVGL si la chaîne est identique. Déclenché jusqu'à 10 Hz par l'interrogation de l'état du CNC ; la détection de changement évite les appels redondants à `lv_obj_set_style_*`. |
+| `on_connection_status_update` | Associe `"C"` → `systemSetLockState(false)` ; toute autre valeur → `systemSetLockState(true)`. Appelle `updateActionAreaState()`. |
+| `on_overrides_update` | Aiguille selon `ESP3DValuesIndex` : met à jour le texte de `feed_override_item_id` (`F: X%`), le texte de `spindle_override_item_id` (`S: X%`), `rapid_override_label`, `feed_value_label` ou `spindle_value_label`. |
+| `on_parser_state_update` | Extrait le WCS (`extractWCS`), l'avance (valeur `F`), la broche (valeur `S`) ; met à jour les libellés correspondants ; appelle `updateMCodeButtonsState()`. |
+| `on_job_status_update` | Met à jour le texte de `job_status_label`. |
+| `on_job_progress_update` | Met à jour le texte de `job_progress_label` et la valeur de `job_progress_bar` avec animation. |
+| `on_planner_buffer_update` | **Limité** : 500 ms. Définit la valeur de `planner_progress_bar` ; appelle `updatePlannerProgressBarStyle()` pour colorer la barre en vert/orange/rouge (≥ 73 % → vert, ≥ 40 % → orange, < 40 % → rouge). |
+| `on_firmware_status_update` | Si `current_buttons_mode == control`, appelle `updateButtonsArea()` pour basculer l'icône du bouton 2 entre PAUSE et RESUME. |
 
 ---
 
-## Action Area — Enable / Disable Logic
+## Zone d'actions — Logique d'activation / désactivation
 
 ```mermaid
 flowchart TD

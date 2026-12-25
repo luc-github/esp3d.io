@@ -115,7 +115,7 @@ classDiagram
 
 ## 共用生命週期模式
 
-Every screen in this module follows the same two-phase timer-based destruction pattern to comply with LVGL's single-thread constraint.
+此模組中的每個螢幕都遵循相同的兩階段、基於計時器的銷毀模式，以符合 LVGL 的單執行緒限制。
 
 ```mermaid
 sequenceDiagram

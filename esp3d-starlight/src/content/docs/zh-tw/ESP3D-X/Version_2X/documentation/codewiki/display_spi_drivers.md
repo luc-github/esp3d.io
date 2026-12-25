@@ -163,11 +163,11 @@ flowchart TD
     BL_ON --> DONE["return ESP_OK\npanel_handle 存入靜態變數"]
 ```
 
-After this call the BSP retrieves the panel handle with `ili9341_spi_get_panel_handle()` and passes it to `init_lvgl()`.
+在此呼叫之後，BSP 會使用 `ili9341_spi_get_panel_handle()` 取得面板控制代碼，並將其傳遞給 `init_lvgl()`。
 
 ### ST7796S — 呼叫端管理匯流排＋工廠建立模式
 
-The BSP must initialize the SPI bus and create the panel IO handle before calling `esp_lcd_new_panel_st7796()`, which then performs reset, init, and orientation atomically.
+BSP 必須先初始化 SPI 匯流排並建立面板 IO 控制代碼，再呼叫 `esp_lcd_new_panel_st7796()`，該函式接著會以原子方式執行重設、初始化與方向設定。
 
 ```mermaid
 flowchart TD
@@ -304,9 +304,9 @@ ILI9341 驅動程式使用 `spi_ili9341_config_t` 的 `backlight` 子結構，�
 | Draw bitmap | `panel_ili9341_draw_bitmap` | `lcd_panel_draw_bitmap` | `0x2A`、`0x2B`、`0x2C` |
 | Mirror | `panel_ili9341_mirror` | `lcd_panel_mirror` | `0x36` |
 | Swap XY | `panel_ili9341_swap_xy` | `lcd_panel_swap_xy` | `0x36` |
-| Invert color | `panel_ili9341_invert_color` | `lcd_panel_invert_color` | `0x20`/`0x21` |
+| 顏色反轉 | `panel_ili9341_invert_color` | `lcd_panel_invert_color` | `0x20`/`0x21` |
 | Set gap | `panel_ili9341_set_gap` | `lcd_panel_set_gap` | —（僅儲存，於繪圖時使用） |
-| Display on/off | `panel_ili9341_disp_on_off` | `lcd_panel_disp_on_off` | `0x28`/`0x29` |
+| 顯示器開啟／關閉 | `panel_ili9341_disp_on_off` | `lcd_panel_disp_on_off` | `0x28`/`0x29` |
 
 ---
 

@@ -1,0 +1,181 @@
+---
+title: "安装"
+---
+
+### 下载项目
+
+#### 使用 git
+* 克隆仓库   
+`git clone https://github.com/luc-github/ESP3D-TFT.git ESP3D-TFT`
+* 进入项目目录   
+`cd ESP3D-TFT`
+* 更新项目的子模块   
+`git submodule update --init --recursive`
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  如果你的网络访问受限、连接 GitHub 存在问题，建议使用 [dev sidecar](https://github.com/docmirror/dev-sidecar) 软件。
+
+</aside>
+#### 使用发布包
+
+*尚未就绪，请耐心等待*
+
+### 搭建开发环境
+
+<a href="https://code.visualstudio.com/download"><img src="/img/installation/visual_studio_code.png" width="100px"/>Visual Studio Code</a>    
+
+下载并安装 [VSCode](https://code.visualstudio.com/download)
+
+### 安装 espressif vscode 扩展
+
+[espressif 扩展](https://github.com/espressif/vscode-esp-idf-extension)可以通过扩展管理器安装。    
+
+<a href="https://github.com/espressif/vscode-esp-idf-extension"><img src="/img/installation/espressif.png" width="100px"/>Espressif 扩展</a>    
+
+请遵循[官方教程](https://github.com/espressif/vscode-esp-idf-extension/blob/master/docs/tutorial/install.md)
+
+你也可以离线安装 ESP-IDF，这特别适合下载速度较慢的用户。
+- 下载[安装程序](https://dl.espressif.cn/dl/esp-idf/)。
+- 运行安装程序进行安装。
+### 在 vscode 中安装 CMake 扩展和 CMake Tools 扩展
+
+CMake 可以自动下载 ESP3D 所需的组件，例如 camera 和 USB host。
+
+### 配置扩展
+- 选择：View->Command palette 
+- 输入：configure esp
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  目前 ESP3D-TFT 使用 IDF 的发布版本 **5.1.2**，不支持使用其他发布版本的 IDF。
+
+</aside>
+如果你离线安装 ESP-IDF，需要选择 "UseExitSetup"
+
+
+![step1](/img/installation/UseExistSetup.png)
+
+然后选择 ESP IDF 的安装路径
+
+### 打开 ESP3D-TFT 项目
+- 转到 file 并选择 open folder，打开项目所在的文件夹
+
+### 配置 CMakeLists.txt
+根据你的硬件选择[目标](/esp3d-tft/version_1x/hardware/)
+```cmake
+```txt
+# #######################################
+# 选择目标硬件
+# #######################################
+
+# With TFT:
+OPTION(ESP32S3_HMI43V3 "TFT TARGET is ESP32S3 HMI 4.3inches" OFF)
+OPTION(ESP32_ROTRICS_DEXARM35 "TFT TARGET is ESP32 Rotrics DexArm 3.5inches" OFF)
+OPTION(ESP32S3_ZX3D50CE02S_USRC_4832 "TFT TARGET is ESP32S3 Panlee ZX3D50CE02S-SRC-4832 3.5inches" ON)
+OPTION(ESP32S3_BZM_TFT35_GT911 "TFT TARGET is ESP32S3 Panlee BZM 3.5inches" OFF)
+OPTION(ESP32S3_8048S070C "TFT TARGET is ESP32S3_8048S070C - 7.0in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_8048S050C "TFT TARGET is ESP32S3_8048S050C - 5.0in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_8048S043C "TFT TARGET is ESP32S3_8048S043C - 4.3in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_4827S043C "TFT TARGET is ESP32S3_4827S043C - 4.3in. 480x272 (Capacitive)" OFF)
+OPTION(ESP32_3248S035C "TFT TARGET is ESP32_3248S035C - 3.5in. 480x320 (Capacitive)" OFF)
+OPTION(ESP32_3248S035R "TFT TARGET is ESP32_3248S035R - 3.5in. 480x320 (Resistive)" OFF)
+OPTION(ESP32_2432S028R "TFT TARGET is ESP32_2432S028R - 2.8in. 320x240 (Resistive)" OFF)
+
+# Without TFT:
+OPTION(ESP32S3_FREENOVE_1_1 "HARDWARE TARGET is ESP32S3 Freenove v1.1" OFF)
+OPTION(ESP32S3_CUSTOM "HARDWARE TARGET is ESP32S3 custom board" OFF)
+OPTION(ESP32_CUSTOM "HARDWARE TARGET is ESP32 custom board" OFF)
+
+# #######################################
+# 可选：选择已应用的硬件改装
+# #######################################
+#only for ESP32S3_8048S070C OR ESP32S3_8048S050C OR ESP32S3_8048S043C OR ESP32S3_4827S043C OR ESP32_3248S035C
+OPTION(HARDWARE_MOD_GT911_INT "Hardware Mod: GT911 INT pin" OFF)
+
+#Only for ESP32_3248S035C OR ESP32_3248S035R OR ESP32_2432S028R
+# 4MB Flash，默认无 PSRAM
+OPTION(HARDWARE_MOD_8MB_FLASH "Hardware Mod: 8MB Flash Upgrade" OFF)
+OPTION(HARDWARE_MOD_16MB_FLASH "Hardware Mod: 16MB Flash Upgrade" OFF)
+OPTION(HARDWARE_MOD_EXT_PSRAM "Hardware Mod: External PSRAM" OFF)
+
+# #######################################
+# 选择目标固件
+# #######################################
+OPTION(TARGET_FW_MARLIN "Marlin firmware" ON)
+OPTION(TARGET_FW_REPETIER "Repetier firmware" OFF)
+OPTION(TARGET_FW_SMOOTHIEWARE "Smoothieware firmware" OFF)
+OPTION(TARGET_FW_GRBL "GRBL firmware" OFF)
+
+# #######################################
+# 选择功能特性
+# #######################################
+OPTION(ESP3D_AUTHENTICATION "Authentication on all clients" OFF)
+OPTION(DISABLE_SERIAL_AUTHENTICATION "Disable Serial Authentication" ON)
+OPTION(TIME_SERVICE  "Time service" ON)
+OPTION(SSDP_SERVICE "SSDP service" ON)
+OPTION(MDNS_SERVICE "MDNS service" ON)
+OPTION(WIFI_SERVICE "WiFi service" ON)
+OPTION(BT_SERVICE "Bluetooth service" ON)
+OPTION(WEB_SERVICES "Web Services http/websocket/webdav" ON)
+OPTION(WEBDAV_SERVICES "WebDav Services" ON)
+OPTION(TELNET_SERVICE "Telnet service" ON)
+OPTION(WS_SERVICE "WebSocket data service" ON)
+OPTION(TFT_UI_SERVICE "TFT UI service" ON)
+OPTION(SD_CARD_SERVICE "SD card service" ON)
+OPTION(NOTIFICATIONS_SERVICE "Notifications service" ON)
+OPTION(UPDATE_SERVICE "Update service" ON)
+OPTION(USE_FAT_INSTEAD_OF_LITTLEFS "Use FAT instead of LittleFS" OFF)
+
+# #######################################
+# 请勿修改此行以下内容
+# #######################################
+cmake_minimum_required(VERSION 3.12.4)
+set(CMAKE_CXX_STANDARD 20)
+
+include (cmake/targets.cmake)
+
+include($ENV\{IDF_PATH\}/tools/cmake/project.cmake)
+
+include (cmake/features.cmake)
+
+project(ESP3D-TFT
+    VERSION 1.0
+    DESCRIPTION "ESP3D TFT")
+```
+```
+
+### 清理 / 编译 / 刷写
+- 选择：View->Command palette 
+    - 输入：ESP-IDF: (Clean / Build / Flash..)    
+
+或者
+
+- 也可以直接使用底部菜单执行所有命令
+
+![image](vscodeInterface.png)
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  有时 build 按钮会失败，此时你必须手动删除 build 目录
+
+</aside>
+如果编译因缺少 ssdp 或 LittleFS 之类的组件而失败，说明你没有执行 `git submodule update --init --recursive`
+
+如果编译因未声明的配置项（如 `CONFIG_FATFS_MAX_LFN`）而失败，说明你的 sdkconfig 已损坏。这发生在你更改目标 ESP 时，你可能会看到一个以 `.old` 结尾的新文件，这是扩展中的一个 bug，只需还原仓库中所做的全部更改。
+
+你可以使用命令 `git status -s` 检查仓库中是否有任何更改
+
+如果你使用 github desktop 应用，只需还原仓库中的所有更改；如果你使用 git，可以用 `git reset --hard HEAD` 还原所有更改
+你需要更新 CMakeLists.txt 以匹配你的硬件，因为还原命令删除了你最近的更改。
+
+### 连接 TFT
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  如果使用串口连接，为确保 ESP 开发板与所连接的板子能够通信，请务必让两块板使用相同的波特率。
+</aside>

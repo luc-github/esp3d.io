@@ -1,0 +1,21 @@
+---
+title: " Home Assistant"
+---
+
+[Home Assistant](https://www.home-assistant.io/) 是一个家庭自动化平台
+
+假设你已在本地网络中运行 Home Assistant：
+
+1 - 前往 [![打开你的 Home Assistant 实例并显示你的 Home Assistant 用户资料。](https://my.home-assistant.io/badges/profile.svg)](https://my.home-assistant.io/redirect/profile/)，并创建一个长期访问令牌
+
+2 - 将生成的令牌保存到 ESP3D 中，并将 HOMEASSISTANT 设置为通知提供方    
+`[ESP610]type=HOMEASSISTANT T1=xxxxxxxxxxxxx TS=homeassistant.local:8123`  
+
+3 - 输入 `[ESP610]` 进行验证（T1 不会显示）   
+
+4 - 尝试发送消息：   
+  * `[ESP600]/api/services/light/toggle#\{"entity_id":"light.wintergarten_spots"\}`
+
+5 - 在你的 gcode 末尾，你可以添加以下内容，让扫地机器人播报打印已完成：
+  * `M118 P3 [ESP600]/api/services/tts/cloud_say#\{"entity_id":"media_player.vacuum_audio","message":"3d\ print\ ready"\}`
+  * 访问 https://developers.home-assistant.io/docs/api/rest/ 了解如何提交状态和事件

@@ -1,0 +1,90 @@
+---
+title: "文件传输"
+---
+
+# 文件传输
+
+ESP3D-X 支持多种在设备与外部之间传输文件的方法。
+
+## HTTP 多部分上传（Multipart Upload）
+
+### 上传到闪存文件系统
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+表单字段：
+- `path` — 目标目录路径
+- `myfiles` — 要上传的文件
+- `<path><name>S` — 每个文件的大小字段
+
+### 上传到 SD 卡
+
+```http
+POST /sdfiles
+```
+
+与闪存上传相同的多部分（multipart）格式。
+
+### 固件更新
+
+```http
+POST /updatefw
+```
+
+上传 `.bin` 固件文件以进行 OTA 更新。
+
+## WebDAV
+
+WebDAV 通过 HTTP 方法提供标准的文件操作：
+
+| 方法 | 操作 |
+|--------|--------|
+| GET | 读取文件 / 列出目录 |
+| PUT | 写入文件 |
+| DELETE | 删除文件/目录 |
+| MKCOL | 创建目录 |
+| PROPFIND | 列出属性 |
+
+基础 URL：`http://<esp-ip>/webdav/`
+
+启用方式：`[ESP190]STATE=ON`
+
+## WebSocket V1 二进制传输
+
+`/wsdata` 端点（子协议 `esp3d-v1`）使用 ESP3D WebSocket 协议 V1 支持高速二进制文件传输。
+
+### 上传流程
+
+1. **探测** — 发送 `SR`，接收处于空闲状态的 `RS`
+2. **开始** — 发送 `SU`，附带路径 + 文件名 + 总大小 → 接收 `US`（确认）
+3. **数据包** — 发送 `UP`，附带数据包 ID + 数据 → 接收 `PU` 确认
+4. **结束** — 发送 `EU` → 接收 `UE`
+
+### 下载流程
+
+1. **探测** — 发送 `SR`，接收处于空闲状态的 `RS`
+2. **开始** — 发送 `SD`，附带路径 + 文件名 → 接收 `DS`（确认）
+3. **数据包** — 服务器发送 `DP`，附带数据包 ID + 数据 → 客户端发送 `PD` 确认
+4. **结束** — 服务器发送 `ED` → 客户端发送 `DE`
+
+完整的 V1 帧格式请参见 [WebSockets API](/esp3d-x/version_2x/documentation/api/websockets/)。
+
+## SD 工具
+
+SD 卡中的文件也可以通过 ESP 命令来管理：
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — 列出闪存文件系统
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — 列出 SD 卡文件系统
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — SD 文件操作（删除、mkdir 等）
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 文档</h4>
+  <p>ESP3D-X 仍在积极开发中，传输方式和协议细节可能会发生变化。</p>
+</aside>
+
+
+:::tip[技术内幕]
+有关实现细节——存储层级、路径路由、后端驱动——请参见 CodeWiki 深入解析：[文件系统模块](/esp3d-x/version_2x/documentation/codewiki/filesystem/)。
+:::

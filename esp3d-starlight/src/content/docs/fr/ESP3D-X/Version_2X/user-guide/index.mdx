@@ -41,7 +41,7 @@ Ce document fournit un guide complet de tous les écrans disponibles dans le fir
   - [Écran SD](#écran-sd)
   - [Écran des macros](#écran-macros)
   - [Écran de sonde](#écran-probe)
-  - [Écran de changement d'outil](#change-tool-screen)
+  - [Écran de changement d'outil](#écran-de-changement-doutil)
   - [Écran des paramètres](#écran-paramètres)
   - [Réinitialisation des paramètres](#réinitialisation-des-paramètres)
   - [Sélection du thème](#sélection-du-thème)
@@ -937,7 +937,7 @@ première valeur de la liste). Pour modifier les listes elles-mêmes, voir
 
 Lorsque le contrôle de jog est actif, faire tourner l'encodeur déplace l'axe sélectionné. Chaque cran est
 compté, même lorsqu'on tourne vite. Le comportement dépend du réglage **Wheel Sensitivity**
-(voir [Sensibilité de la molette de jog](#jog-wheel-sensitivity)) :
+(voir [Sensibilité de la molette de jog](#sensibilité-de-la-molette-de-déplacement)) :
 
 - **0 (Classic, par défaut) :** 1 cran = 1 pas à la vitesse d'avance sélectionnée. Chaque cran est
   exécuté, même si la machine ne peut pas suivre aussi vite que la molette tourne.
@@ -1320,41 +1320,35 @@ flowchart TD
 
 ---
 
-### Change Tool Screen
+### Écran de changement d'outil
 
 
 <div align="center">
 
 <img alt="Change Tool Icon" src="/img/esp3d-x/images/icons/screens/change_tool.png"/>
 
-**Change Tool Icon**
+**Icône de changement d'outil**
 
 </div>
 
 
-Guided tool change procedure compatible with FluidNC and grblHAL settings.
+Procédure guidée de changement d'outil compatible avec les réglages de FluidNC et grblHAL.
 
-**Hardware Controls:** Touch, Buttons, Encoder
+**Contrôles matériels :** Écran tactile, Boutons, Encodeur
 
 **Features:**
 
-- Current tool display and selection
-- Manual tool change guidance
-- Optional integrated probe workflow
-- No time limit while you change the tool: the 60 s timeout only starts again when the
-  sequence goes on
-- Cancel while the machine moves: the machine is stopped with a feed hold and the next
-  Resume becomes a soft reset, so the cancelled sequence never restarts (FluidNC and grbl)
-- Errors are shown with a warning icon under the message
-- **FluidNC:** the pendant reads the controller configuration (`$CD`) once per connection
-  to know whether a tool changer is configured (`atc:` or `m6_macro:` on the spindle). While
-  this is read, Start stays disabled in M6T mode; without a tool changer, M6T cannot start
-  and a message explains why (use M61Q to set the tool number). If FluidNC only updates the
-  tool number without moving, the change is reported done after 1 s idle
-- Clickable firmware status indicator (open Firmware Status screen)
-- Clickable connection indicator (open Connection Status detailed informations)
+- Affichage et sélection de l'outil actuel
+- Assistance pour le changement d'outil manuel
+- Procédure optionnelle avec la sonde intégrée
+- Aucune limite de temps pendant le changement d'outil : le délai d'attente de 60 s ne repart que lorsque la séquence continue
+- Annulation pendant les mouvements de la machine : la machine est arrêtée par un feed hold et le Resume suivant devient un soft reset, afin que la séquence annulée ne redémarre jamais (FluidNC et grbl)
+- Les erreurs sont affichées avec une icône d'avertissement sous le message
+- **FluidNC :** le boîtier de commande lit la configuration du contrôleur (`$CD`) une fois par connexion pour savoir si un changeur d'outils est configuré (`atc:` ou `m6_macro:` sur la broche). Tant que cette lecture est en cours, Start reste désactivé en mode M6T ; sans changeur d'outils, M6T ne peut pas démarrer et un message explique pourquoi (utilisez M61Q pour définir le numéro d'outil). Si FluidNC ne met à jour que le numéro d'outil sans mouvement, le changement est signalé comme terminé après 1 s d'inactivité
+- Indicateur d'état du firmware cliquable (ouvre l'écran d'état du firmware)
+- Indicateur de connexion cliquable (ouvre les informations détaillées sur l'état de la connexion)
 
-#### Tool Change Flow with Optional Probe
+#### Flux de changement d'outil avec sonde optionnelle
 
 ```mermaid
 flowchart TD
@@ -1403,7 +1397,7 @@ flowchart TD
 
 <img alt="Change Tool Screen" src="/img/esp3d-x/images/screens/change_tool_screen_change_tool.png"/>
 
-**Set Current Tool**
+**Définir l'outil actuel**
 
 </div>
 
@@ -2016,7 +2010,7 @@ Menu des options de configuration supplémentaires de l'interface et du matérie
 - Afficher/Masquer le menu Sonde
 - Afficher/Masquer le menu Changement d'outil
 - Activer/Désactiver le contournement de la mise au point de sécurité
-- Sensibilité de la molette pour le jog à la manivelle (cartes avec un encodeur, voir [Sensibilité de la molette de jog](#jog-wheel-sensitivity))
+- Sensibilité de la molette pour le jog à la manivelle (cartes avec un encodeur, voir [Sensibilité de la molette de jog](#sensibilité-de-la-molette-de-déplacement))
 - Afficher tous les axes : lister les réglages de jog des 6 axes (activé) ou seulement ceux des axes détectés (désactivé, par défaut)
 - Commandes en unité de position : jog et sonde dans l'unité des positions affichées au lieu de G20 / G21
 - Liste des pas utilisables pour le jog, par axe de X à C
@@ -2354,7 +2348,7 @@ S'il est activé, le contrôle en cours obtient automatiquement la mise au point
 **Commandes matérielles :** Tactile, Boutons
 
 ---
-### Jog Wheel Sensitivity
+### Sensibilité de la molette de déplacement
 
 *Uniquement sur les boîtiers de commande avec un encodeur matériel.*
 
@@ -2578,20 +2572,20 @@ Chaque axe (X, Y, Z, A, B, C) dispose des réglages suivants (uniquement les axe
 | SD | ✓ | ✓ | ✓ | ✓ | | |
 | Macros | ✓ | ✓ | ✓ | ✓ | | |
 | Probe | ✓ | ✓ | ✓ | ✓ | | |
-| Change Tool | ✓ | ✓ | | ✓ | | |
-| Firmware Status | ✓ | ✓ | | ✓ | | |
-| Connection Status | ✓ | ✓ | | | | |
-| Message Box | ✓ | ✓ | | | | |
-| Input Screen | ✓ | ✓ | | | | |
+| Changer d'outil | ✓ | ✓ | | ✓ | | |
+| État du firmware | ✓ | ✓ | | ✓ | | |
+| État de la connexion | ✓ | ✓ | | | | |
+| Boîte de messages | ✓ | ✓ | | | | |
+| Écran de saisie | ✓ | ✓ | | | | |
 | Languages | ✓ | ✓ | | ✓ | | |
 | WiFi Scan | ✓ | ✓ | | ✓ | | |
-| Server Scan | ✓ | ✓ | | ✓ | | |
+| Scan du serveur | ✓ | ✓ | | ✓ | | |
 | Scan Bluetooth | ✓ | ✓ | | ✓ | | |
 | Baudrate | ✓ | ✓ | | ✓ | | |
-| Output Selector | ✓ | ✓ | | ✓ | | |
-| Settings List | ✓ | ✓ | | ✓ | | |
+| Sélecteur de sortie | ✓ | ✓ | | ✓ | | |
+| Liste des paramètres | ✓ | ✓ | | ✓ | | |
 | Polling | ✓ | ✓ | | ✓ | | |
-| Time Out | ✓ | ✓ | | ✓ | | |
+| Délai d'attente | ✓ | ✓ | | ✓ | | |
 
 **Légende:**
 
@@ -2609,31 +2603,31 @@ Chaque axe (X, Y, Z, A, B, C) dispose des réglages suivants (uniquement les axe
 | Écran | Parent(s) | Écran(s) enfant(s) |
 |:-------|:----------|:----------------|
 | Update | - | - |
-| Splash | - | Main |
-| Main | Splash | Settings, Information, Status, Jog, SD, Macros, Probe, Change Tool, Message Box, Firmware Status, Connection Status |
-| Settings | Main | Message Box, Languages, Settings List, Scan Bluetooth, WiFi Scan, Server Scan, Baudrate, Output Selector, Connection Status |
-| Information | Main | - |
-| GC Status | Status | - |
-| Status | Main | GC Status, Message Box, Input Screen, Firmware Status, Connection Status |
-| Jog | Main | Message Box, Input Screen, Firmware Status, Connection Status |
-| SD | Main | Message Box, Input Screen |
-| Macros | Main | Message Box, Input Screen |
-| Probe | Main, Change Tool | Message Box, Input Screen, Firmware Status, Connection Status |
-| Change Tool | Main | Probe, Message Box, Input Screen, Firmware Status, Connection Status |
-| Firmware Status | Main, Probe, Status, Change Tool, Jog | - |
+| Splash | - | Principal |
+| Principal | Splash | Paramètres, Informations, État, Jog, SD, Macros, Sonde, Changement d'outil, Boîte de messages, État du firmware, État de la connexion |
+| Paramètres | Principal | Boîte de messages, Langues, Liste des paramètres, Scan Bluetooth, Scan WiFi, Scan du serveur, Débit série, Sélecteur de sortie, État de la connexion |
+| Informations | Principal | - |
+| État GC | État | - |
+| État | Principal | État GC, Boîte de messages, Écran de saisie, État du firmware, État de la connexion |
+| Jog | Principal | Boîte de messages, Écran de saisie, État du firmware, État de la connexion |
+| SD | Principal | Boîte de message, Écran de saisie |
+| Macros | Principal | Boîte de message, Écran de saisie |
+| Sonde | Principal, Changement d'outil | Boîte de message, Écran de saisie, État du firmware, État de la connexion |
+| Changement d'outil | Principal | Sonde, Boîte de message, Écran de saisie, État du firmware, État de la connexion |
+| État du firmware | Principal, Sonde, État, Changement d'outil, Jog | - |
 | Connection Status | Plusieurs (appui sur l'icône) | Input Screen (mot de passe WiFi), WiFi Scan (échec d'authentification), Server Scan (aucun serveur enregistré, ou serveur inaccessible) |
 | Message Box | Plusieurs | - |
 | Input Screen | Plusieurs | - |
-| Languages | Settings | - |
+| Langues | Paramètres | - |
 | WiFi Scan | Settings, Connection Status | Input Screen (mot de passe), Connection Status |
-| Server Scan | Settings, Connection Status | Connection Status |
-| Scan Bluetooth | Settings | - |
-| Baudrate | Settings | - |
-| Output Selector | Settings | Message Box |
+| Analyse du serveur | Paramètres, État de la connexion | État de la connexion |
+| Analyse Bluetooth | Paramètres | - |
+| Baudrate | Paramètres | - |
+| Sélecteur de sortie | Paramètres | Boîte de message |
 | Settings List | Settings | Polling, Time Out, Input Screen, Range Editor (sensibilité de la molette) |
-| Polling | Settings List | - |
-| Time Out | Settings List | - |
-| Range Editor | Settings List | - |
+| Interrogation | Liste des paramètres | - |
+| Délai d'attente | Liste des paramètres | - |
+| Éditeur de plage | Liste des paramètres | - |
 
 L'alerte **Débordement d'entrée** (voir [État du firmware](#icôneécran-état-du-firmware)) peut s'ouvrir au-dessus de n'importe quel écran.
 

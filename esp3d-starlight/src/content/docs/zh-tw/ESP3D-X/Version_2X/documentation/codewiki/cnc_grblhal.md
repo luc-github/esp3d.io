@@ -74,7 +74,7 @@ main/target/cnc/grblhal/
 └── esp3d_gcode_handler_service.cpp — full implementation
 ```
 
-The module exposes a single global singleton:
+模組僅提供一個全域單例：
 
 ```cpp
 extern ESP3DGCodeHandlerService esp3dGcodeHandler;
@@ -200,7 +200,7 @@ stateDiagram-v2
 
 #### Token 取得（PASSIVE 狀態）
 
-While in `PASSIVE`, `_tickMpgStateMachine()` sends `0x8B` every **300 ms** until `|MPG:1` is observed in an incoming status report. The watchdog resets to `UNKNOWN` if no response is received for `max(300 ms, 3 × reporting interval)` (a14: a fixed 300 ms fired between two `<…>` reports when the reporting interval was 500 ms or more, and re-ran the startup sequence in a loop, resending `$I` every cycle; `esp3d_polling_interval_ms` is kept current by `updateReportingInterval()`). Every line received counts as a response: `processCommand()` refreshes `_mpg_last_response` for any line, not only `<…>` reports (2026-12-02: the reports queued behind the ~20-line `$I` reply made the watchdog fire on every connection, re-running the startup sequence in a loop — status stuck on "connecting"). In `ACTIVE`, when no line has been received for half the watchdog delay, `_tickMpgStateMachine()` sends a keep-alive `?` (`sendPingCommand()`, throttled by `_mpg_ping_ts`), so the watchdog only fires if the controller does not answer a direct query either — needed when auto-reporting is off (`$481=0`) or during homing.
+處於 `PASSIVE` 時，`_tickMpgStateMachine()` 會每 **300 ms** 傳送一次 `0x8B`，直到在傳入的狀態報告中觀察到 `|MPG:1` 為止。若於 `max(300 ms, 3 × reporting interval)` 期間內未收到回應，看門狗會重設為 `UNKNOWN`（a14：當報告間隔為 500 ms 以上時，固定的 300 ms 會在兩次 `<…>` 報告之間觸發，並反覆重跑啟動序列，每個週期都重傳 `$I`；`esp3d_polling_interval_ms` 由 `updateReportingInterval()` 保持為最新值）。收到的每一行都視為回應：`processCommand()` 會為任何一行更新 `_mpg_last_response`，而不僅限於 `<…>` 報告（2026-12-02：排在約 20 行 `$I` 回覆後方的報告導致看門狗在每次連線時都觸發，反覆重跑啟動序列——狀態卡在「connecting」）。在 `ACTIVE` 中，若已超過半個看門狗延遲時間未收到任何行，`_tickMpgStateMachine()` 會傳送保持連線的 `?`（`sendPingCommand()`，由 `_mpg_ping_ts` 節流），因此只有在控制器連直接查詢也不回應時，看門狗才會觸發——自動報告關閉時（`$481=0`）或歸零過程中需要此機制。
 
 ```mermaid
 sequenceDiagram
@@ -322,17 +322,17 @@ sequenceDiagram
     end
 ```
 
-> If the polling interval NVS setting is `0`, the module does not touch `$481` or `0x8C` — the controller's own NVS configuration is authoritative.
+> 若輪詢間隔的 NVS 設定為 `0`，模組就不會更動 `$481` 或 `0x8C`——以控制器本身的 NVS 設定為準。
 
-When `|Bf:` is missing from the reports, the module sends `$10=2` once (was `$10=3`; one-shot, allowed again after a controller reset): WPos plus buffer. Reported values are rounded to 3 decimals, so WPos computed as MPos − WCO can be off by 0.001 (for example right after `G92 X0`); the work position is reported exactly and MPos is computed (WPos + WCO). The value actually sent is `$10=4098` = 2 + bit 12 (4096, "report when homing").
+當報告中缺少 `|Bf:` 時，模組會傳送一次 `$10=2`（原為 `$10=3`；僅執行一次，控制器重設後可再次允許）：WPos 加上緩衝區。報告值會四捨五入至小數 3 位，因此以 MPos − WCO 計算出的 WPos 可能會有 0.001 的誤差（例如剛執行完 `G92 X0` 之後）；工件位置會以精確值報告，而 MPos 則由計算得出（WPos + WCO）。實際傳送的值為 `$10=4098` = 2 + 第 12 位元（4096，「歸零時報告」）。
 
-Report when homing: the homing query sequence ends with a `$10` query; if the reply has bit 12 (`GRBLHAL_REPORT_WHEN_HOMING_BIT`) clear, the module writes `$10=V|4096` (other bits kept). Without it grblHAL sends one forced report on entering `Home`, then answers neither `?` nor auto-report until the cycle ends. The homing timeout setting (`esp3d_homing_timeout`) remains needed: `$H` itself is acked only at the end of the cycle, and it is the fallback if the `$10` write is refused.
+歸零時報告：歸零查詢序列最後會送出一次 `$10` 查詢；若回覆中第 12 位元（`GRBLHAL_REPORT_WHEN_HOMING_BIT`）為 0，模組會寫入 `$10=V|4096`（保留其他位元）。若無此設定，grblHAL 在进入 `Home` 時會傳送一次強制報告，之後在週期結束前既不回應 `?` 也不自動報告。歸零逾時設定（`esp3d_homing_timeout`）仍然必要：`$H` 本身要到週期結束時才會收到 ack，且若 `$10` 寫入被拒絕，它就是備援方案。
 
 ---
 
 ### 6. 命令管道（`sendGcode`）
 
-`sendGcode()` is the single entry point for all outgoing data. It applies MPG token gating, constructs an `ESP3DMessage`, and dispatches it through `ESP3DCommands`.
+`sendGcode()` 是所有輸出資料的唯一進入點。它會套用 MPG 權杖閘控、建構 `ESP3DMessage`，並透過 `ESP3DCommands` 派送出去。
 
 ```mermaid
 flowchart LR
@@ -384,13 +384,13 @@ flowchart TD
     BRACKETED -->|否| T_UNKNOWN[unknown]
 ```
 
-> **`ok` anchoring**: The check requires `ok` at position 0 followed by whitespace or null. A substring match would incorrectly classify filenames containing "ok" as acknowledgments, corrupting streaming flow-control credits.
+> **`ok` 錨定**：此檢查要求位置 0 為 `ok`，且其後為空白字元或 null。若改用子字串比對，會錯誤地將含有 "ok" 的檔案名稱判定為確認回應，進而破壞串流流量控制的額度。
 
 ---
 
 ### 8. 位置資料處理
 
-Status reports may carry `MPos`, `WPos`, and `WCO` in any combination. The module derives the missing set and dispatches all three to `ESP3DValues`.
+狀態報告可能以任何組合夾帶 `MPos`、`WPos` 與 `WCO`。模組會推導出缺少的部分，並將三者全部派送至 `ESP3DValues`。
 
 ```mermaid
 flowchart TD
@@ -430,15 +430,15 @@ sequenceDiagram
     Note over Handler: _computeHomingValues()\n將 homing_cycle_* / homing_single_* 發布到 ESP3DValues
 ```
 
-`_computeHomingValues()` derives per-axis observables:
-- **`homing_cycle_X`** = `"1"` if the axis bit appears in any `$44–$49` bitmask AND bit 0 of `$22` is set  
-- **`homing_single_X`** = `"1"` if `homing_cycle_X` is true AND bit 1 of `$22` is set
+`_computeHomingValues()` 會推導出各軸的可觀察值：
+- **`homing_cycle_X`** = `"1"`：若該軸位元出現在任一 `$44–$49` 位元遮罩中，且 `$22` 的第 0 位元已設定
+- **`homing_single_X`** = 若 `homing_cycle_X` 為 true 且 `$22` 的位元 1 已設定，則為 `"1"`
 
 ---
 
 ### 10. SD 檔案清單（`$F`）
 
-grblHAL's `$F` / `$F+` produces a **flat listing** terminated by a plain `ok` (no `[/sd/]` end marker like FluidNC). The module arms a flag on dispatch and intercepts the terminating `ok` to send a synthetic sentinel to the files screen.
+grblHAL 的 `$F` / `$F+` 會產生**平面清單**，並以單純的 `ok` 結尾（不像 FluidNC 有 `[/sd/]` 結束標記）。模組會在派送時先設定一個旗標，並攔截結尾的 `ok`，以便向檔案畫面傳送一個合成的標記值。
 
 ```mermaid
 sequenceDiagram

@@ -88,15 +88,15 @@ graph TD
 
 ---
 
-## Component Descriptions
+## Descriptions des composants
 
-### 1. `phy_buttons` — Physical Push-Buttons
+### 1. `phy_buttons` — Boutons-poussoirs physiques
 
 **Files:** `phy_buttons_config.h`, `phy_buttons.h`, `phy_buttons.c`
 
-Manages up to **3 independent push-buttons** connected to GPIO pins. The driver handles debouncing and active-level polarity internally, exposing a simple array-of-booleans read interface.
+Gère jusqu'à **3 boutons-poussoirs indépendants** connectés à des broches GPIO. Le pilote gère en interne le rebond et la polarité du niveau actif, et expose une simple interface de lecture sous forme de tableau de booléens.
 
-#### Configuration Structure
+#### Structure de configuration
 
 ```c
 typedef struct {
@@ -192,7 +192,7 @@ graph LR
     formula["4 comptages PCNT = 1 clic logique\nclics = accumulated_pulses / 4"]
 ```
 
-Every edge on either channel contributes to the count. `phy_encoder_read()` converts raw PCNT units to logical clicks:
+Chaque front sur l'un ou l'autre canal contribue au comptage. `phy_encoder_read()` convertit les unités PCNT brutes en clics logiques :
 
 ```c
 int32_t new_clicks = accumulated_pulses / 4;
@@ -356,35 +356,35 @@ graph TD
     end
 ```
 
-> ⚠️ **LVGL thread safety:** All `*_read_cb` functions run on **Core 1** within the LVGL timer task. They must never block, must never perform dynamic allocation in the hot path, and must complete quickly. The LVGL task must remain responsive at all times — see [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) for global LVGL constraints.
+> ⚠️ **Sécurité du thread LVGL :** toutes les fonctions `*_read_cb` s'exécutent sur le **cœur 1** dans la tâche timer LVGL. Elles ne doivent jamais bloquer, ne doivent jamais effectuer d'allocation dynamique dans le chemin critique et doivent se terminer rapidement. La tâche LVGL doit rester réactive en permanence — voir [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) pour les contraintes globales de LVGL.
 
-### Encoder: Adaptive Rate Limiting
+### Encodeur : limitation de débit adaptative
 
-The encoder callback applies speed-adaptive throttling before dispatching `LV_EVENT_KEY` to prevent LVGL from being overwhelmed during rapid rotation:
+Le callback de l'encodeur applique une limitation adaptative à la vitesse avant de diffuser `LV_EVENT_KEY` afin d'empêcher LVGL d'être submergé lors d'une rotation rapide :
 
-| Time since last dispatched event | Minimum dispatch interval |
+| Temps écoulé depuis le dernier événement diffusé | Intervalle de diffusion minimal |
 |---|---|
 | ≥ `ENCODER_SPEED_THRESHOLD_SLOW_MS` | 80 ms |
 | ≥ `ENCODER_SPEED_THRESHOLD_NORMAL_MS` | 40 ms |
 | ≥ `ENCODER_SPEED_THRESHOLD_FAST_MS` | 20 ms |
-| < fast threshold | 10 ms |
+| < seuil rapide | 10 ms |
 
-Additionally, events per polling tick are capped at `max_events_per_call = 5`. Direction is optionally inverted by the `ENCODER_INVERT_ROTATION` compile-time flag.
+De plus, le nombre d'événements par tick de sondage est limité à `max_events_per_call = 5`. Le sens est optionnellement inversé par l'indicateur de compilation `ENCODER_INVERT_ROTATION`.
 
-### Potentiometer: Adaptive Threshold
+### Potentiomètre : seuil adaptatif
 
-The potentiometer callback uses a hysteresis strategy to distinguish real user input from ADC noise. Raw ADC values (0–4095) are mapped linearly to 0–100 before applying the threshold:
+Le callback du potentiomètre utilise une stratégie d'hystérésis pour distinguer les entrées réelles de l'utilisateur du bruit de l'ADC. Les valeurs brutes de l'ADC (0–4095) sont mappées linéairement de 0 à 100 avant l'application du seuil :
 
-| Condition | Mapped change threshold |
+| Condition | Seuil de variation mappé |
 |---|---|
-| After `POT_INACTIVITY_THRESHOLD_MS` of silence | `POT_WAKE_THRESHOLD_MAPPED` (high) |
-| Direction reversal during active use | 1 unit |
-| Descending value during active use | 2 units |
-| Ascending value during active use | 3 units |
+| Après `POT_INACTIVITY_THRESHOLD_MS` de silence | `POT_WAKE_THRESHOLD_MAPPED` (élevé) |
+| Inversion de direction pendant l'utilisation active | 1 unité |
+| Valeur décroissante pendant l'utilisation active | 2 unités |
+| Valeur croissante pendant l'utilisation active | 3 unités |
 
-### Button: Wake-Up Consumption
+### Bouton : consommation au réveil
 
-When a button press wakes the system from display sleep, that specific press-and-release cycle is fully consumed (not forwarded to the active screen):
+Lorsqu'un appui sur un bouton réveille le système depuis la mise en veille de l'affichage, ce cycle appui-relâchement précis est entièrement consommé (non transmis à l'écran actif) :
 
 ```c
 if (activity_process_event()) {
@@ -427,42 +427,42 @@ flowchart TD
 
 ---
 
-## Board Support Matrix
+## Matrice de support des cartes
 
-The physical inputs driver code is shared across all boards via `hardware/common/drivers/`. Only `pibot_pendant_v1_0` currently enables all four physical input types through its feature flags:
+Le code du pilote des entrées physiques est partagé entre toutes les cartes via `hardware/common/drivers/`. Seule `pibot_pendant_v1_0` active actuellement les quatre types d'entrées physiques grâce à ses flags de fonctionnalité :
 
-| Board | Buttons (3×) | Encoder | Switch (4-pos) | Potentiometer |
+| Carte | Boutons (3×) | Encodeur | Interrupteur (4 positions) | Potentiomètre |
 |---|:---:|:---:|:---:|:---:|
 | `pibot_pendant_v1_0` | ✅ | ✅ | ✅ | ✅ |
 | `esp32_2432s028r` | — | — | — | — |
 | `esp32_3248s035c` | — | — | — | — |
 | `esp32_3248s035r` | — | — | — | — |
 | `esp32s3_4827s043c` | — | — | — | — |
-| `esp32s3_8048*` (touch panels) | — | — | — | — |
+| `esp32s3_8048*` (panneaux tactiles) | — | — | — | — |
 | `esp32s3_bzm_tft35_gt911` | — | — | — | — |
 | `esp32s3_hmi43v3` | — | — | — | — |
 | `esp32s3_zx3d50ce02s_usrc_4832` | — | — | — | — |
 | `dlc32_max_lcd` | — | — | — | — |
 | `fysetc_wifi_pro` | — | — | — | — |
 
-Boards without physical inputs follow the same `board_init` pattern; `phy_*_configure()` calls are absent because the corresponding feature flags are set to `OFF` in their `CMakeLists.txt`.
+Les cartes sans entrées physiques suivent le même modèle `board_init` ; les appels `phy_*_configure()` sont absents car les drapeaux de fonctionnalité correspondants sont définis sur `OFF` dans leur `CMakeLists.txt`.
 
 ---
 
-## Memory and Real-Time Constraints
+## Contraintes de mémoire et de temps réel
 
-| Driver | Heap allocation | Interrupt usage |
+| Pilote | Allocation dans le tas | Utilisation des interruptions |
 |---|---|---|
-| `phy_buttons` | None — static GPIO state only | None |
-| `phy_encoder` | `xQueueCreate(10)` once at `configure` time | `encoder_pcnt_on_reach` runs in ISR; only `xQueueSendFromISR` used |
-| `phy_potentiometer` | ADC oneshot handle once at `configure` time | None |
-| `phy_switch` | None — static GPIO state only | None |
+| `phy_buttons` | Aucune — état GPIO statique uniquement | Aucune |
+| `phy_encoder` | `xQueueCreate(10)` une seule fois lors de `configure` | `encoder_pcnt_on_reach` s'exécute en ISR ; seul `xQueueSendFromISR` est utilisé |
+| `phy_potentiometer` | Handle ADC one-shot une seule fois lors de `configure` | Aucune |
+| `phy_switch` | Aucune — état GPIO statique uniquement | Aucune |
 
-**No dynamic allocation** occurs during normal operation (after `board_init` completes). The encoder ISR exclusively uses `xQueueSendFromISR` — the only safe FreeRTOS call from ISR context. All BSP read callbacks use only stack-allocated locals and `static` variables to avoid heap fragmentation. See [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) for the platform-wide allocation policy.
+**Aucune allocation dynamique** n'a lieu pendant le fonctionnement normal (une fois `board_init` terminé). L'ISR de l'encodeur utilise exclusivement `xQueueSendFromISR` — le seul appel FreeRTOS sûr depuis un contexte ISR. Tous les callbacks de lecture du BSP utilisent uniquement des variables locales allouées sur la pile et des variables `static` afin d'éviter la fragmentation du tas. Voir [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md) pour la politique d'allocation à l'échelle de la plateforme.
 
 ---
 
-## Dependency Map
+## Carte des dépendances
 
 ```mermaid
 graph LR

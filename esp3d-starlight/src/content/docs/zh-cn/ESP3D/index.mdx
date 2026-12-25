@@ -1,0 +1,59 @@
+---
+title: 什么是 ESP3D？
+description: ESP3D 固件简介与迁移预览
+---
+
+ESP3D 是适用于乐鑫（Espressif）ESP8266 和 ESP32 开发板的固件。该固件不仅能在 WiFi 与串口之间搭建一个廉价的桥接，还提供了 Web 界面，用于配置 WiFi、监控 3D 打印机/CNC 并对其进行控制。该界面无需重新刷写固件即可完全自定义。
+
+固件的支持情况取决于目标开发板及其版本。
+
+<aside class="warning-panel">
+  <strong>警告：</strong>本内容仅适用于将 ESP8266、ESP8285、ESP32 开发板作为子板连接到主板使用的场景。
+
+  如果 ESP32 开发板是你的 3D 打印机的主板，请使用 [ESP3DLib](/ESP3DLib/)。
+</aside>
+
+<div class="badges">
+  [![GitHub ESP3D](https://img.shields.io/badge/Github-ESP3D-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D)
+[![GitHub stars](https://img.shields.io/github/stars/luc-github/ESP3D?style=flat-square)](https://github.com/luc-github/ESP3D/stargazers)
+[![GitHub contributors](https://img.shields.io/github/contributors/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D)
+[![GitHub release](https://img.shields.io/github/v/release/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases/latest)
+[![Prerelease release date](https://img.shields.io/github/release-date-pre/luc-github/esp3d?style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![GitHub release badge](https://img.shields.io/github/v/release/luc-github/esp3d?include_prereleases&sort=date&style=flat-square)](https://github.com/luc-github/ESP3D/releases)
+[![Discord ESP3D](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="info-panel">
+  <h4>网络安全</h4>
+
+  <p>如果你打算从私有网络之外访问你的 ESP，则需要遵循一些基本的安全规则，以避免任何人都能访问你的 ESP。</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>免责声明</h4>
+
+  <p>本内容仅供参考——你需要对自己的开发板和互联网网络负责；我们对你网络设备的任何损坏概不负责。</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>建议</h4>
+
+  <p>在让你的 ESP 可从公共互联网访问之前，必须完成以下步骤：</p>
+  <ul>
+    <li>在刷写之前在配置文件中启用身份验证</li>
+    <li>修改默认用户和密码（可通过命令或 Web 界面完成）</li>
+  </ul>
+
+  <p>同时强烈建议：</p>
+  <ul>
+    <li>使用强密码</li>
+    <li>使用唯一的密码，不要与其他账户相同</li>
+    <li>定期修改密码</li>
+    <li>配置你的光猫/路由器，将除 80 以外的端口重定向到 ESP 的 80 端口</li>
+    <li>使用光猫/路由器的 DMZ 功能</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>其他提示</h4>
+
+  <p>请记住，该 Web 服务器不使用 HTTPS，这意味着服务器永远不会完全安全。特别是，避免从你不拥有的任何公共网络连接到你的打印机。请使用你的 4G 网络或其他安全的地方，以避免中间人（MITM）攻击。</p>
+</aside>

@@ -1,0 +1,74 @@
+---
+title : "Olimex ESP32-Gateway"
+description :  "Olimex ESP32-Gateway"
+---
+
+来自 [Olimex](https://github.com/OLIMEX/ESP32-GATEWAY)
+
+## 规格
+* ESP32，4MB 闪存，Micro SDIO 读卡器，陶瓷天线，RJ45 以太网端口
+
+<aside class="info-panel">
+  <p><strong>信息：</strong></p>
+
+    网络一次只能提供给一个外设使用。它只支持 Wi-Fi 通信，或只支持以太网通信，或只支持蓝牙通信，不能同时支持全部。
+</aside>
+
+![image](/img/hardware/esp_boards/esp32/olimex-gateway/front.jpg)
+![image](/img/hardware/esp_boards/esp32/olimex-gateway/back.jpg)
+![image](/img/hardware/esp_boards/esp32/olimex-gateway/pinout.jpg)
+
+SD（SPIO 1bit）：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>15</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## 如何启用？
+
+在 configuration.h 中：
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_LAN8720
+
+//Ethernet board Clock mode
+#define ESP3D_ETH_CLK_MODE ETH_CLOCK_GPIO17_OUT
+
+//Pins of ethernet board
+#define ESP3D_ETH_PHY_POWER_PIN 5
+#define ESP3D_ETH_PHY_MDC_PIN 23
+#define ESP3D_ETH_PHY_MDIO_PIN 18
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 0
+```

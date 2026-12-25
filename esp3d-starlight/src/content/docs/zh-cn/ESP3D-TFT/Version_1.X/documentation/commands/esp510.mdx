@@ -1,0 +1,42 @@
+---
+title: "[ESP510]"
+description: "设置/获取会话超时"
+---
+
+设置/显示会话超时
+
+## 输入
+`[ESP510]<timeout> json=<no> pwd=<admin password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* timeout
+  * 如果 timeout 为空，则显示当前超时时间（0~255 分钟），0 表示禁用超时
+  * 如果 timeout 不为空，则设置超时时间
+
+* pwd=`<admin password>`
+启用身份验证时的管理员密码
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":"10"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `510`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前超时时间
+
+ - 纯文本格式
+
+```Text
+10
+```

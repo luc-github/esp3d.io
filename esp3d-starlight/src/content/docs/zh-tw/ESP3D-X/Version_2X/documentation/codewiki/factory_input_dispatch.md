@@ -57,7 +57,7 @@ graph TD
     style DISP fill:#2a4a7f,color:#fff,stroke:#4a7abf
 ```
 
-For the broader factory application context — including OTA update actions, SD file probing, and the menu draw pipeline — see [factory_app_entry.md](factory_app_entry.md).
+如需更廣泛的 factory 應用程式背景——包含 OTA 更新動作、SD 檔案探查以及選單繪製流程——請參閱 [factory_app_entry.md](factory_app_entry.md)。
 
 ---
 
@@ -65,7 +65,7 @@ For the broader factory application context — including OTA update actions, SD
 
 ### 輸入多工處理
 
-The factory main loop polls three input sources on every iteration. They converge at `dispatch_button()`:
+factory 主迴圈在每次迭代時都會輪詢三個輸入來源。它們會匯聚於 `dispatch_button()`：
 
 ```mermaid
 graph LR

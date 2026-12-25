@@ -59,9 +59,9 @@ graph TD
 
 ---
 
-## Module Structure
+## Structure du module
 
-Every board-level BSP and factory application is documented in [Board Support Packages](Board_Support_Packages.md). The files screen lives exclusively in the FluidNC UI target, as a sibling to the analogous screens in the grbl and grblHAL modules.
+Chaque BSP au niveau de la carte et chaque application d'usine sont documentés dans [Board Support Packages](Board_Support_Packages.md). L'écran des fichiers existe exclusivement dans la cible d'interface FluidNC, en parallèle des écrans analogues des modules grbl et grblHAL.
 
 ```
 main/display/cnc/fluidnc/
@@ -75,11 +75,11 @@ main/display/cnc/fluidnc/
 
 ---
 
-## Core Data Structures
+## Structures de données principales
 
 ### `FileEntry`
 
-Represents a single item in the SD card listing. Three constructors cover the different item categories:
+Représente un seul élément de la liste de la carte SD. Trois constructeurs couvrent les différentes catégories d'éléments :
 
 ```cpp
 struct FileEntry {
@@ -125,20 +125,20 @@ stateDiagram-v2
     Timeout --> Idle : Appel suivant de start_sd_listing()
 ```
 
-| State | Meaning |
+| État | Signification |
 |---|---|
-| `Idle` | No listing in progress |
-| `Searching` | Scanning output to find the target subdirectory header |
-| `Collecting` | Accumulating child entries at `target_depth` |
-| `Done` | Collection complete; list handed to LVGL |
-| `Error` | SD mount failure or firmware error |
-| `Timeout` | Watchdog expired — no new entries for 10 s |
+| `Idle` | Aucune liste en cours |
+| `Searching` | Analyse de la sortie pour trouver l'en-tête du sous-répertoire cible |
+| `Collecting` | Accumulation des entrées filles à `target_depth` |
+| `Done` | Collecte terminée ; liste transmise à LVGL |
+| `Error` | Échec du montage de la SD ou erreur de firmware |
+| `Timeout` | Watchdog expiré — aucune nouvelle entrée depuis 10 s |
 
 ---
 
-### `FileActionMode` — Multi-Mode File Interaction
+### `FileActionMode` — Interaction multi-modes avec les fichiers
 
-A four-position virtual switch (hardware rotary switch or touch-emulated footer toggle) selects the action triggered when the operator clicks a file:
+Un commutateur virtuel à quatre positions (commutateur rotatif matériel ou bascule de pied de page émulée par tactile) sélectionne l'action déclenchée lorsque l'opérateur clique sur un fichier :
 
 ```mermaid
 flowchart LR
@@ -206,7 +206,7 @@ sequenceDiagram
 
 ---
 
-### File Operation Flow (Process mode)
+### Flux des opérations sur les fichiers (mode Process)
 
 ```mermaid
 sequenceDiagram
@@ -262,31 +262,31 @@ sequenceDiagram
 
 ---
 
-## Key Subsystems
+## Principaux sous-systèmes
 
-### Watchdog Timer
+### Minuteur de surveillance
 
-Protects against FluidNC not responding (SD removed, firmware hang):
+Protège contre l'absence de réponse de FluidNC (carte SD retirée, blocage du firmware) :
 
-| Parameter | Value |
+| Paramètre | Valeur |
 |---|---|
-| Interval | 1 000 ms |
-| Stall threshold | 10 consecutive silent ticks → `Timeout` |
-| On timeout | Spinner destroyed, error message displayed, buttons re-shown |
+| Intervalle | 1 000 ms |
+| Seuil de blocage | 10 ticks silencieux consécutifs → `Timeout` |
+| En cas de timeout | Spinner détruit, message d'erreur affiché, boutons réaffichés |
 
-The stall counter resets whenever `total_entries_processed` increases, so any data flow — even slow — keeps the watchdog alive.
-
----
-
-### Loading Spinner
-
-A temporary `lv_spinner` widget with a status label (`"Processing: N"`) is overlaid on the list container while the listing is in progress. It is created by `create_loading_spinner()` and destroyed by `destroy_loading_spinner()` as part of the Done / Error / Timeout transitions. Both widgets use theme tokens (`ESP3D_SPINNER_*`, `ESP3D_ACCENT_ACTIVE_COLOR`) for visual consistency. See [UI Style Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
+Le compteur de blocage est réinitialisé chaque fois que `total_entries_processed` augmente, de sorte que tout flux de données — même lent — maintient le minuteur de surveillance actif.
 
 ---
 
-### Extension Filter
+### Spinner de chargement
 
-Only files whose extension (case-insensitive) appears in the `extensions` semicolon-delimited string are added to `file_entries_`. The value is read from NVS setting `esp3d_files_extensions` at screen creation time (default: `"gcode;gco;nc;tap;txt"`). Setting it to `"*"` disables filtering entirely.
+Un widget `lv_spinner` temporaire accompagné d'une étiquette d'état (`"Processing: N"`) est superposé au conteneur de liste pendant que le listage est en cours. Il est créé par `create_loading_spinner()` et détruit par `destroy_loading_spinner()` dans le cadre des transitions Done / Error / Timeout. Les deux widgets utilisent des jetons de thème (`ESP3D_SPINNER_*`, `ESP3D_ACCENT_ACTIVE_COLOR`) pour garantir la cohérence visuelle. Voir [UI Style Guide](https://github.com/luc-github/ESP3D-X/blob/main/docs/ui_resources/ui_style_guide.md).
+
+---
+
+### Filtre d'extension
+
+Seuls les fichiers dont l'extension (sans distinction de casse) figure dans la chaîne `extensions` délimitée par des points-virgules sont ajoutés à `file_entries_`. La valeur est lue depuis le paramètre NVS `esp3d_files_extensions` au moment de la création de l'écran (par défaut : `"gcode;gco;nc;tap;txt"`). La définir sur `"*"` désactive entièrement le filtrage.
 
 ```
 extensions = "gcode;gco;nc;tap;txt"
@@ -297,9 +297,9 @@ extensions = "gcode;gco;nc;tap;txt"
 
 ---
 
-### Macro Integration
+### Intégration des macros
 
-The macro system is managed by [`macroManager`](cnc_shared.md) (shared across CNC firmware targets). The files screen integrates with it as follows:
+Le système de macros est géré par [`macroManager`](cnc_shared.md) (partagé entre les cibles de firmware CNC). L'écran des fichiers s'y intègre de la manière suivante :
 
 ```mermaid
 flowchart TD
@@ -398,46 +398,46 @@ sequenceDiagram
     FS->>LMS: delete files_screen_obj_instance
 ```
 
-### Timer Pair Pattern
+### Pattern de paire de timers
 
-Like all CNC screens, the files screen uses the standard two-timer pattern to avoid modifying LVGL objects from within an event callback:
+Comme tous les écrans CNC, l'écran des fichiers utilise le pattern standard à deux timers pour éviter de modifier les objets LVGL depuis un rappel d'événement :
 
-| Timer | Purpose |
+| Timer | Rôle |
 |---|---|
-| `cleanup_timer` | Calls `prepareForDestruction()` then schedules `transition_timer` |
-| `transition_timer` | Calls `createScreen(next_screen_target)` after `ESP3D_TRANSITION_SCREEN_DELAY_MS` |
+| `cleanup_timer` | Appelle `prepareForDestruction()` puis planifie `transition_timer` |
+| `transition_timer` | Appelle `createScreen(next_screen_target)` après `ESP3D_TRANSITION_SCREEN_DELAY_MS` |
 
-For the full pattern specification see [Screen Transitions Flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
+Pour la spécification complète du pattern, voir [Screen Transitions Flow](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ---
 
-## Virtual Buttons
+## Boutons virtuels
 
-| Index | Icon | Press | Release (short) | Release (long) |
+| Index | Icône | Appui | Relâchement (court) | Relâchement (long) |
 |---|---|---|---|---|
-| 0 | `ok_b` | — | Confirm selection (same as item click) | — |
-| 1 | `refresh_b` | Selection beep | Clear list + `start_sd_listing()` | — |
-| 2 | `back_b` | Back beep | Save macros if dirty → transition to `main` screen | — |
+| 0 | `ok_b` | — | Confirmer la sélection (comme un clic sur un élément) | — |
+| 1 | `refresh_b` | Bip de sélection | Effacer la liste + `start_sd_listing()` | — |
+| 2 | `back_b` | Bip de retour | Enregistrer les macros si modifiées → transition vers l'écran `main` | — |
 
-All three buttons are **hidden** during an active SD listing and **shown** again once the listing completes (Done, Error, or Timeout).
+Les trois boutons sont **masqués** pendant un listage SD actif puis **affichés** à nouveau une fois le listage terminé (Done, Error ou Timeout).
 
 ---
 
-## FluidNC Command Reference
+## Référence des commandes FluidNC
 
-| Operation | Command sent | Response parsed |
+| Opération | Commande envoyée | Réponse analysée |
 |---|---|---|
-| List SD card | `$SD/List` | `[DIR:name]`, `[FILE:name\|SIZE:n]`, `[/sd/…]`, `[MSG:ERR:…]` |
-| Launch job | `$SD/Run=<full_path>` | Firmware status updates via `firmware_status` value |
-| Delete file | `$SD/Delete=<full_path>` | Implicitly confirmed by absence of error |
-| Rename file | `$SD/Rename=<old_path>><new_path>` | Implicitly confirmed by absence of error |
+| Lister la carte SD | `$SD/List` | `[DIR:name]`, `[FILE:name\|SIZE:n]`, `[/sd/…]`, `[MSG:ERR:…]` |
+| Lancer un travail | `$SD/Run=<full_path>` | Mises à jour de l'état du firmware via la valeur `firmware_status` |
+| Supprimer un fichier | `$SD/Delete=<full_path>` | Confirmé implicitement par l'absence d'erreur |
+| Renommer un fichier | `$SD/Rename=<old_path>><new_path>` | Confirmé implicitement par l'absence d'erreur |
 
-### Listing Output Format and Depth Parsing
+### Format de sortie du listage et analyse de la profondeur
 
-FluidNC's `$SD/List` output uses the number of spaces after `:` to encode hierarchy depth. The parsing rules are:
+La sortie de `$SD/List` de FluidNC utilise le nombre d'espaces après `:` pour coder la profondeur de la hiérarchie. Les règles d'analyse sont les suivantes :
 
-- **DIR entries**: depth = number of spaces after `:`
-- **FILE entries**: depth = (number of spaces after `:`) − 1
+- **Entrées DIR** : profondeur = nombre d'espaces après `:`
+- **Entrées FILE** : profondeur = (nombre d'espaces après `:`) − 1
 
 ```
 [DIR:subdir]                      ← depth 0  (no leading space)
@@ -446,11 +446,11 @@ FluidNC's `$SD/List` output uses the number of spaces after `:` to encode hierar
 [/sd/sd]                          ← end marker
 ```
 
-The parser sets `target_depth` to the depth of the target directory's children. When a line arrives at a depth shallower than `target_depth`, collection is considered complete.
+L'analyseur définit `target_depth` à la profondeur des enfants du répertoire cible. Lorsqu'une ligne arrive à une profondeur inférieure à `target_depth`, la collecte est considérée comme terminée.
 
 ---
 
-## Component Interactions Summary
+## Résumé des interactions entre composants
 
 ```mermaid
 graph LR

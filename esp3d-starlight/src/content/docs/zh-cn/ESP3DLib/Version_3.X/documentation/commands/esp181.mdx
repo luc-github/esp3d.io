@@ -1,0 +1,44 @@
+---
+title: "[ESP181]"
+description: "获取/设置 FTP 端口"
+---
+
+获取/设置 FTP 端口
+
+## 输入
+`ESP181]ctrl=(port) active=(port) passive=(port) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+* ctrl
+  * 如果 ctrl 为空，则显示当前的 ctrl 端口
+  * 如果 ctrl 不为空，则设置 ctrl 端口
+
+* active
+  * 如果 active 为空，则显示当前的 active 端口
+  * 如果 active 不为空，则设置 active 端口
+
+* passive
+  * 如果 passive 为空，则显示当前的 passive 端口
+  * 如果 passive 不为空，则设置 passive 端口
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

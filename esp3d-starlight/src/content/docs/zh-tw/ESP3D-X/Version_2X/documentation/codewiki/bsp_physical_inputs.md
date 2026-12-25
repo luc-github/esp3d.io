@@ -50,7 +50,7 @@ graph TD
     CE --> BINIT
 ```
 
-> **Board scope:** These drivers are used exclusively by `pibot_pendant_v1_0`. Touchscreen-only boards (e.g. `esp32s3_8048s043c`, `esp32_2432s028r`) do not instantiate any `phy_*` driver. See [bsp_board_initialization.md](bsp_board_initialization.md) for the full board-init context and [bsp_bsp_control_events.md](bsp_bsp_control_events.md) for the event routing layer.
+> **開發板範圍：**這些驅動程式僅由 `pibot_pendant_v1_0` 使用。僅具觸控螢幕的開發板（例如 `esp32s3_8048s043c`、`esp32_2432s028r`）不會實例化任何 `phy_*` 驅動程式。完整的開發板初始化背景請參見 [bsp_board_initialization.md](bsp_board_initialization.md)，事件路由層請參見 [bsp_bsp_control_events.md](bsp_bsp_control_events.md)。
 
 ---
 
@@ -177,10 +177,10 @@ sequenceDiagram
     Read-->>BSP: 增量脈數
 ```
 
-- **4X mode** — both edges of A and B are counted, giving 4 pulses per mechanical detent.
-- **Limit watch-points** (`pcnt_high_limit`, `pcnt_low_limit`) fire an ISR when the counter wraps; the ISR enqueues the event so `phy_encoder_read()` can reset the accumulator on the next poll.
-- **Glitch filter** — a 500 ns hardware filter (hardcoded, overrides `pcnt_glitch_ns`) suppresses contact bounce at the PCNT level.
-- **Interrupt priority 1** is used to keep encoder IRQ latency low without conflicting with higher-priority peripherals.
+- **4X 模式** — 計算 A 與 B 的兩個邊緣，每個機械定位段可產生 4 個脈衝。
+- **極限監視點**（`pcnt_high_limit`、`pcnt_low_limit`）會在計數器溢位時觸發 ISR；ISR 會將事件加入佇列，讓 `phy_encoder_read()` 能在下一次輪詢時重設累加器。
+- **毛刺濾波器** — 500 ns 的硬體濾波器（寫死於程式中，會覆寫 `pcnt_glitch_ns`）可在 PCNT 層級抑制接觸彈跳。
+- **中斷優先權 1** 用於將編碼器 IRQ 延遲維持在低水平，同時不會與較高優先權的週邊裝置衝突。
 
 ---
 
@@ -368,14 +368,14 @@ flowchart TD
     CHK -- 否 --> SKIP["跳過（data->state = RELEASED）"]
 ```
 
-- Maximum 5 events per callback call prevents cascading LVGL queue buildup on fast turns.
-- The `ENCODER_INVERT_ROTATION` compile-time flag negates `clicks` before direction mapping, allowing physical mounting in either orientation without driver changes.
+- 每次回呼呼叫最多處理 5 個事件，可防止快速旋轉時 LVGL 佇列發生連鎖累積。
+- `ENCODER_INVERT_ROTATION` 編譯期旗標會在方向對應前將 `clicks` 反轉，讓實體安裝可為任一方向而無需修改驅動程式。
 
 ---
 
-## Wake-up Integration
+## 喚醒整合
 
-All four BSP callbacks participate in the **activity manager** to support screen dim/sleep functionality:
+全部四個 BSP 回呼都會參與**活動管理器**，以支援螢幕調暗／休眠功能：
 
 ```mermaid
 sequenceDiagram

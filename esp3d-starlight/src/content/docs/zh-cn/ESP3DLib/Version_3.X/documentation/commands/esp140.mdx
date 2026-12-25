@@ -1,0 +1,54 @@
+---
+title: "[ESP140]"
+description: "同步 / 设置 / 获取当前时间"
+---
+
+同步 / 设置 / 获取当前时间
+
+## 输入
+`[ESP140](SYNC) (srv1=XXXXX) (srv2=XXXXX) (srv3=XXXXX) (tzone=+HH:SS) (ntp=YES/NO) (time=YYYY-MM-DDTHH:mm:ss) NOW json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+如果启用了身份验证，则为管理员密码
+
+ * srv1 / srv2 / srv3
+    * 如果 srv1 / srv2 / srv3 为空，则显示当前的 NTP 服务器
+    * 如果 srv1 / srv2 / srv3 不为空，则设置 NTP 服务器
+
+* tzone
+    * 如果 tzone 为空，则显示当前时区
+    * 如果 tzone 不为空，则设置时区
+
+* time
+    * 如果 time 为空，则显示当前时间
+    * 如果 time 不为空，则设置时间
+
+* ntp
+    * 如果 ntp 为空，则显示当前的 NTP 状态
+    * 如果 ntp 不为空，则设置 NTP 状态
+
+* SYNC
+    * 如果为 SYNC，则重启 NTP 服务以同步时间
+
+* NOW
+    * 如果为 NOW，则以带时区的 ISO 8601 格式显示当前时间
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"140",
+   "status":"ok",
+   "data":"2020-01-01T00:00:00 (+08:00)"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `140`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为时间

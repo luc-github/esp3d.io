@@ -1,0 +1,39 @@
+---
+title: PlatformIO
+description: ESP3D 2.1.X 的 PlatformIO 配置
+---
+
+## 准备开发环境
+
+- 下载并安装 [VSCode](https://code.visualstudio.com/download)
+- 将 [PlatformIO IDE 扩展](https://platformio.org/install/ide?install=vscode)添加到 VSCode
+
+## 在 VSCode 中打开 ESP3D 目录
+
+第一次打开该项目时，VSCode 需要下载所有必需的文件，请耐心等待。
+
+<div class="text-center">
+  <img src="/img/installation/open_vscode2_1.png" alt="在 VSCode 中打开 ESP3D" class="img-medium" />
+</div>
+
+## 配置 ESP3D
+
+参见[配置页面](../configuration/)。
+
+## 在 VSCode 中选择目标
+
+<div class="text-center">
+  <img src="/img/installation/vscode2_1.png" alt="PlatformIO 目标选择" class="img-medium" />
+</div>
+
+- ESP32 开发板使用 `env:esp32dev`
+- 4MB 闪存的 ESP8266 开发板使用 `env:esp8266`
+- 1MB 闪存的 ESP8266 开发板使用 `env:esp01s_160mhz-2.7.4`
+
+## 连接你的开发板
+
+更多信息请查看[硬件章节](../hardware/)。
+
+## 编译并刷写你的模块
+
+使用你所选目标环境中的 Upload 和 Monitor 来编译并刷写你的模块。

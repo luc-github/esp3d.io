@@ -222,31 +222,29 @@ flowchart TD
 
 #### 事件派送
 
-| LVGL Event | Condition |
+| LVGL 事件 | 條件 |
 |---|---|
-| `LV_EVENT_PRESSED` | Rising edge, system was already active |
-| `LV_EVENT_RELEASED` | Falling edge, press was not a wake-up |
+| `LV_EVENT_PRESSED` | 上升緣，系統已處於啟用狀態 |
+| `LV_EVENT_RELEASED` | 下降緣，此次按壓並非喚醒 |
 
 ---
 
 ### `encoder_read_cb`
 
-**Guard:** `ESP3D_HARDWARE_ENCODER_FEATURE`  
-**Manages:** Single quadrature rotary encoder (ESP32 PCNT-based)  
-**LVGL indev type:** `LV_INDEV_TYPE_ENCODER`
+**Guard：** `ESP3D_HARDWARE_ENCODER_FEATURE` **管理：** 單一模數旋轉編碼器（基於 ESP32 PCNT） **LVGL indev 類型：** `LV_INDEV_TYPE_ENCODER`
 
-The encoder driver accumulates pulse counts between polls. This callback converts the accumulated count into throttled `LV_EVENT_KEY` events using an adaptive speed system that reduces latency for fast spins while still filtering noise at slow speeds.
+編碼器驅動程式會在兩次輪詢之間累積脈衝計數。此回呼會將累積的計數轉換為節流後的 `LV_EVENT_KEY` 事件，並採用自適應速度系統，在快速旋轉時降低延遲，同時在低速時仍能過濾雜訊。
 
 #### 自適應速度閾值
 
-| `time_since_last` | Applied `min_interval` | Effect |
+| `time_since_last` | 套用的 `min_interval` | 效果 |
 |---|---|---|
-| >= `ENCODER_SPEED_THRESHOLD_SLOW_MS` | 80 ms | Slow turn — relaxed gating |
-| >= `ENCODER_SPEED_THRESHOLD_NORMAL_MS` | 40 ms | Normal turn |
-| >= `ENCODER_SPEED_THRESHOLD_FAST_MS` | 20 ms | Fast turn |
-| < `ENCODER_SPEED_THRESHOLD_FAST_MS` | 10 ms | Very fast — minimal suppression |
+| >= `ENCODER_SPEED_THRESHOLD_SLOW_MS` | 80 ms | 緩慢旋轉——放寬節流 |
+| >= `ENCODER_SPEED_THRESHOLD_NORMAL_MS` | 40 ms | 正常旋轉 |
+| >= `ENCODER_SPEED_THRESHOLD_FAST_MS` | 20 ms | 快速旋轉 |
+| < `ENCODER_SPEED_THRESHOLD_FAST_MS` | 10 ms | 極快——最少抑制 |
 
-At most **5 events** are generated per poll cycle to prevent LVGL queue saturation during rapid spins.
+每個輪詢週期最多產生 **5 個事件**，以避免快速旋轉時 LVGL 佇列飽和。
 
 #### 處理流程
 
@@ -364,18 +362,18 @@ flowchart TD
 
 #### 事件派送（執行階段註冊的自訂代碼）
 
-| LVGL Event | Registered by | `control_event_t.steps` |
+| LVGL 事件 | 註冊者 | `control_event_t.steps` |
 |---|---|---|
-| `LV_EVENT_POTENTIOMETER_CHANGED` | `control_events_init()` via `lv_event_register_id()` | Mapped value 0–100 |
+| `LV_EVENT_POTENTIOMETER_CHANGED` | 透過 `lv_event_register_id()` 的 `control_events_init()` | 對應值 0–100 |
 
 ---
 
 ## Activity Manager 整合
 
-Every callback integrates with `activity_process_event()` from the `esp3d_activity_manager` component. The function simultaneously resets the inactivity timer **and** returns a boolean that indicates whether the system was already awake:
+每個回呼都會與 `esp3d_activity_manager` 元件的 `activity_process_event()` 整合。此函式會同時重設非活動計時器，**並**回傳一個布林值，指出系統是否已經處於喚醒狀態：
 
-- `true` — system was active; process the event normally and forward it to the UI.
-- `false` — this event *caused* the wake-up; consume it silently, do not forward to the UI.
+- `true` — 系統處於活動狀態；正常處理該事件並轉傳給 UI。
+- `false` — 是這個事件*造成*了喚醒；靜默地消費它，不要轉傳給 UI。
 
 ```mermaid
 sequenceDiagram
@@ -439,7 +437,7 @@ graph LR
 
 ## 初始化序列上下文
 
-These callbacks are registered as the last hardware step inside `init_lvgl()`, which is itself called near the end of `board_init()`. `control_events_init()` must run *after* `init_lvgl()` because `lv_event_register_id()` requires LVGL to be initialised first.
+這些回呼是在 `init_lvgl()` 內作為最後一個硬體步驟註冊的，而 `init_lvgl()` 本身在接近 `board_init()` 結尾處被呼叫。`control_events_init()` 必須在 `init_lvgl()` *之後*執行，因為 `lv_event_register_id()` 需要 LVGL 先完成初始化。
 
 ```mermaid
 sequenceDiagram

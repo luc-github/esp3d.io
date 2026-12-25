@@ -52,15 +52,15 @@ graph TD
     CTC & FS & PS -->|"intègre"| CSC
 ```
 
-The component is an **embedded sub-widget** — host screens (change_tool, files, probe) instantiate it directly, passing their own `lv_obj_t*` as the parent. It is not a full screen; it lives on top of whatever screen currently has focus.
+Le composant est un **sous-widget intégré** — les écrans hôtes (change_tool, files, probe) l'instancient directement, en passant leur propre `lv_obj_t*` comme parent. Il ne s'agit pas d'un écran complet ; il se superpose à l'écran qui a actuellement le focus.
 
 ---
 
-## Component Types
+## Types de composants
 
 ### `ConnectionStatusConfig`
 
-A plain-data configuration struct passed to the component at construction (and updatable at runtime via `updateConfig()`).
+Une structure de configuration de données simples passée au composant à la construction (et modifiable à l'exécution via `updateConfig()`).
 
 ```cpp
 struct ConnectionStatusConfig {
@@ -119,16 +119,16 @@ graph TD
     cc --> pc
 ```
 
-- **`click_container_`** — an invisible, touch-sized container registered with the `LV_EVENT_CLICKED` callback. Sizing it larger than the icon ensures a comfortable touch target on small displays.
-- **`img_`** — renders the status icon image from the `ui_resources` partition.
-- **`spinner_`** — an animated LVGL spinner, made visible only when the state is **connecting** (`T`).
-- **`press_circle_`** — a translucent circle that flashes briefly when the user taps, providing tactile feedback.
+- **`click_container_`** — un conteneur invisible, dimensionné pour le tactile, enregistré auprès du callback `LV_EVENT_CLICKED`. Le dimensionner plus grand que l'icône garantit une cible tactile confortable sur les petits écrans.
+- **`img_`** — affiche l'image de l'icône d'état provenant de la partition `ui_resources`.
+- **`spinner_`** — un spinner LVGL animé, rendu visible uniquement lorsque l'état est **connecting** (`T`).
+- **`press_circle_`** — un cercle translucide qui clignote brièvement lorsque l'utilisateur appuie, fournissant un retour tactile.
 
 ---
 
-## Connection State Model
+## Modèle d'état de connexion
 
-The component tracks **two independent status characters** — one for the transport layer, one for the CNC server — and merges them into a single display state.
+Le composant suit **deux caractères d'état indépendants** — l'un pour la couche de transport, l'autre pour le serveur CNC — et les fusionne en un seul état affiché.
 
 ```mermaid
 stateDiagram-v2
@@ -186,11 +186,11 @@ sequenceDiagram
     Instance->>LVGL: update_connection_status(state)\naffiche/masque img_, spinner_, press_circle_
 ```
 
-**Why static callbacks?** `ESP3DValues::subscribe()` accepts a plain function pointer (`callbackFunctionPtr_t`). C++ non-static member function pointers are not compatible with plain function pointers. The static wrapper `static_on_status_update` holds a reference to the current instance via `host_screen_static_`, bridging the two worlds while keeping instance state private.
+**Pourquoi des callbacks statiques ?** `ESP3DValues::subscribe()` accepte un pointeur de fonction simple (`callbackFunctionPtr_t`). Les pointeurs de fonctions membres non statiques de C++ ne sont pas compatibles avec les pointeurs de fonctions simples. Le wrapper statique `static_on_status_update` détient une référence vers l'instance courante via `host_screen_static_`, faisant le lien entre les deux mondes tout en gardant l'état de l'instance privé.
 
 ---
 
-## Click → Screen Transition Flow
+## Flux de transition clic → écran
 
 ```mermaid
 sequenceDiagram

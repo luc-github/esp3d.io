@@ -3,6 +3,211 @@ title: "贊助"
 description: "ESP3D 生態系統贊助者"
 ---
 
-import sponsoringHtml from '../../sponsoring/sponsoring.html?raw';
+import emailHtml from '../../sponsoring/contact-email.html?raw';
 
-<div set:html={sponsoringHtml} />
+<div class="sponsors-page">
+    {/* Combined Introduction and Why Support Sections */}
+    <section class="intro">
+        <h1>支持 ESP3D 生態系統的開發</h1>
+        <p class="lead">您的支持將直接帶來新功能、更完善的文件，並為全球成千上萬的使用者提升穩定性。</p>
+
+        <div class="reasons-grid">
+            <div class="reason-item">
+                <h4>🚀 推動創新</h4>
+                <p>您的支持讓嘉惠整個社群的新功能與改進得以實現。</p>
+            </div>
+            <div class="reason-item">
+                <h4>🌟 獲得肯定</h4>
+                <p>讓全球成千上萬的創客與工程師看見您的品牌。</p>
+            </div>
+            <div class="reason-item">
+                <h4>🤝 加入我們的社群</h4>
+                <p>加入持續成長的支持者網路，共同塑造 ESP3D 的未來。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ecosystem">
+        <h2>ESP3D 生態系統儲存庫</h2>
+        <div class="repo-grid">
+            <a href="https://github.com/luc-github/ESP3D" target="_blank" class="repo-card">
+                <h3>ESP3D</h3>
+                <p>核心韌體，為您的 3D 印表機、CNC 或雷射雕刻機提供 WiFi 功能。支援多種控制板與韌體通訊協定。</p>
+                <span class="repo-link">github.com/luc-github/ESP3D</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3DLib" target="_blank" class="repo-card">
+                <h3>ESP3DLib</h3>
+                <p>Marlin 函式庫，為 ESP32 開發板提供 WiFi 與網路功能。</p>
+                <span class="repo-link">github.com/luc-github/ESP3DLib</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3D-WEBUI" target="_blank" class="repo-card">
+                <h3>ESP3D-WEBUI</h3>
+                <p>用於控制與監控裝置的網頁介面。提供直覺的儀表板、檔案管理與即時狀態更新。所有 ESP3D 專案皆使用它。</p>
+                <span class="repo-link">github.com/luc-github/ESP3D-WEBUI</span>
+            </a>
+
+            <a href="https://github.com/luc-github/ESP3D-TFT" target="_blank" class="repo-card">
+                <h3>ESP3D-TFT</h3>
+                <p>為採用 ESP32 的 TFT 提供觸控螢幕介面支援。可透過 TFT 顯示器進行本機控制與監控。</p>
+                <span class="repo-link">github.com/luc-github/ESP3D-TFT</span>
+            </a>
+        </div>
+    </section>
+
+    {/* How to Support */}
+    <section class="support-process">
+        <h2>如何支持 ESP3D 生態系統</h2>
+        <div class="support-options">
+            <p>透過 PayPal 支持 ESP3D 生態系統，簡單又安全：</p>
+            <div class="paypal-button">
+                <a class="donate-cta" href="https://esp3d.io/donate/" target="_blank" rel="noopener">❤️ 送上一份心意</a>
+            </div>
+            <ul class="benefits">
+                <li>✓ 全球安全付款</li>
+                <li>✓ 單次捐款，無需訂閱</li>
+                <li>✓ 接受所有主要信用卡</li>
+                <li>✓ 無需註冊帳戶</li>
+            </ul>
+            <p class="note">贊助等級以年計算：一次捐款即涵蓋全年。不提供定期自動付款，到期後再次捐款即可續期。</p>
+            <p class="note">想保持匿名嗎？只需在捐款留言中註明即可。</p>
+        </div>
+    </section>
+
+    {/* Sponsorship Tiers */}
+    <section class="sponsorship-tiers">
+        <h2>贊助等級</h2>
+
+        <div class="tier-group financial">
+            <h3>資金支持等級</h3>
+
+            <div class="tier-card basic">
+                <h4>🤝 基本支持者</h4>
+                <p class="price">每年 60 美元以下的任意金額</p>
+                <ul>
+                    <li>在 all-contributors 中致謝，並附資金支持徽章</li>
+                    <li>我們誠摯的感謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card silver">
+                <h4>🥈 白銀贊助者</h4>
+                <p class="price">60 美元/年</p>
+                <ul>
+                    <li>在一個 ESP3D 生態系統儲存庫中獲得特別貢獻者徽章</li>
+                    <li>在我們的貢獻者區段中致謝</li>
+                    <li>全年致謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card gold">
+                <h4>🥇 黃金贊助者</h4>
+                <p class="price">240 美元/年</p>
+                <ul>
+                    <li>在我們的 README 中展示標誌/頭像</li>
+                    <li>指向您網站的自訂連結</li>
+                    <li>在一個 ESP3D 生態系統儲存庫中獲得黃金支持者徽章</li>
+                    <li>全年致謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card platinum">
+                <h4>🏅 白金贊助者</h4>
+                <p class="price">600 美元/年</p>
+                <ul>
+                    <li>在我們的 README 中重點展示標誌/頭像</li>
+                    <li>指向您網站的自訂連結</li>
+                    <li>在所有 ESP3D 生態系統儲存庫中獲得白金支持者徽章</li>
+                    <li>Discord 特別致謝與白金身分組</li>
+                    <li>享有優先支援</li>
+                    <li>全年致謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card diamond">
+                <h4>💎 鑽石贊助者</h4>
+                <p class="price">1200 美元/年</p>
+                <ul>
+                    <li>在我們的 README 中以醒目位置展示標誌/頭像</li>
+                    <li>在 esp3d.io 網站上獲得優質展示位置</li>
+                    <li>指向您網站的自訂連結</li>
+                    <li>在所有 ESP3D 生態系統儲存庫中獲得鑽石支持者徽章</li>
+                    <li>Discord 特別致謝，包括鑽石身分組與名人堂展示</li>
+                    <li>享有最高優先等級支援</li>
+                    <li>全年致謝</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tier-group hardware">
+            <h3>硬體支持等級</h3>
+
+            <div class="tier-card">
+                <h4>🛠️ 硬體貢獻者</h4>
+                <p class="price">價值 50 美元以上</p>
+                <ul>
+                    <li>在一個 ESP3D 生態系統儲存庫中獲得硬體貢獻者徽章</li>
+                    <li>在我們的貢獻者區段中致謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>🥇 + 🛠️ 黃金硬體合作夥伴</h4>
+                <p class="price">價值 200 美元以上</p>
+                <ul>
+                    <li>在我們的 README 中展示標誌/頭像</li>
+                    <li>在一個 ESP3D 生態系統儲存庫中獲得黃金硬體徽章</li>
+                    <li>在我們的文件中致謝</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>🏅 + 🛠️ 白金硬體合作夥伴</h4>
+                <p class="price">價值 500 美元以上</p>
+                <ul>
+                    <li>獲認定為官方硬體合作夥伴</li>
+                    <li>在我們的 README 與 esp3d.io 網站上展示標誌/頭像</li>
+                    <li>在所有 ESP3D 生態系統儲存庫中獲得白金硬體徽章</li>
+                    <li>Discord 特別致謝</li>
+                    <li>在我們的文件中重點介紹</li>
+                </ul>
+            </div>
+
+            <div class="tier-card">
+                <h4>💎 + 🛠️ 鑽石硬體合作夥伴</h4>
+                <p class="price">完整系統（價值 1000 美元以上）</p>
+                <ul>
+                    <li>獲認定為頂級硬體合作夥伴</li>
+                    <li>在我們的 README 與 esp3d.io 網站上以醒目位置展示標誌/頭像</li>
+                    <li>在所有 ESP3D 生態系統儲存庫中獲得鑽石硬體徽章</li>
+                    <li>Discord 特別致謝與鑽石硬體身分組</li>
+                    <li>在我們的文件中專題展示</li>
+                    <li>在我們的範例與教學中展示該系統</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    {/* Current Sponsors Showcase */}
+    <section class="current-sponsors">
+        <h2>💎 我們的鑽石贊助者</h2>
+        <div class="sponsor-showcase">
+            <div class="sponsor-card">
+                <span>您的標誌</span>
+                <h3>您的名稱</h3>
+                <p>自 2024 年起支持 ESP3D 生態系統的開發</p>
+            </div>
+        </div>
+    </section>
+
+    {/* Contact Info */}
+    <section class="contact-info">
+        <h2>有疑問嗎？</h2>
+        <p>透過以下方式聯絡我們：</p>
+        <ul>
+            <li><p><a href="https://discord.gg/3B3Yzav28V" rel="nofollow"><img src="/img/discord.png" alt="Discord" class="img-small" /></a></p></li>
+            <li set:html={emailHtml} />
+        </ul>
+    </section>
+</div>

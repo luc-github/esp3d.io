@@ -90,20 +90,20 @@ graph TD
 ### 自訂 Bootloader
 
 **Paths:**
-- `boards/ESP32_S3_WROOM_CAM/Factory/bootloader_components/custom_bootloader/hooks.c` — ESP-IDF bootloader component (used by the factory project build)
-- `boards/ESP32_S3_WROOM_CAM/Factory/custom_bootloader/hooks.c` — Source copy with full function set
+- `boards/ESP32_S3_WROOM_CAM/Factory/bootloader_components/custom_bootloader/hooks.c` — ESP-IDF 開機程式元件（供出廠專案建置使用）
+- `boards/ESP32_S3_WROOM_CAM/Factory/custom_bootloader/hooks.c` — 含完整函式集合的原始碼副本
 
-The custom bootloader implements the **hardware recovery trigger** using ESP-IDF's bootloader hooks API. There is no display or audio feedback; all logging goes to the ROM debug UART.
+自訂開機程式使用 ESP-IDF 的開機程式 hooks API 實作**硬體救援觸發**。沒有螢幕或聲音回饋；所有記錄都輸出到 ROM 除錯 UART。
 
 #### 主要函式
 
-| Function | Visibility | Purpose |
+| 函式 | 能見度 | 用途 |
 |---|---|---|
-| `bootloader_hooks_include()` | Public (linker anchor) | Forces the hook object into the bootloader link |
-| `bootloader_before_init()` | Public | Reserved; currently empty |
-| `bootloader_after_init()` | Public | GPIO0 sense and recovery dispatch (main logic) |
-| `is_button_pressed(pin)` | Static | Debounced GPIO read — samples 5× over 25 ms, returns true if ≥ 3 reads are LOW |
-| `backup_and_erase_otadata()` | Static | Copies both otadata sectors to the backup flash sector, then erases otadata |
+| `bootloader_hooks_include()` | 公開（連結器錨點） | 強制將 hook 物件納入開機程式的連結 |
+| `bootloader_before_init()` | 公開 | 保留；目前為空 |
+| `bootloader_after_init()` | 公開 | GPIO0 偵測與救援分派（主要邏輯） |
+| `is_button_pressed(pin)` | 靜態 | 具去抖動的 GPIO 讀取——在 25 ms 內取樣 5 次，若 ≥ 3 次讀取為 LOW 則回傳 true |
+| `backup_and_erase_otadata()` | 靜態 | 將兩個 otadata 磁區複製到備份燒錄磁區，然後抹除 otadata |
 
 #### 救援觸發順序
 
@@ -188,15 +188,15 @@ flowchart TD
 
 #### 主要行為
 
-| Behaviour | Detail |
+| 行為 | 詳細說明 |
 |---|---|
-| otadata restore | Called first, before NVS init, to prevent the backup sector being overwritten |
-| Firmware filename | `/sdcard/esp3dfw.bin` |
-| Success marker | Renamed to `/sdcard/esp3dfw.ok` |
-| Failure marker | Renamed to `/sdcard/esp3dfw.bad` (flash error path only) |
-| Chunk size | 4 096 bytes (stack-allocated `static uint8_t buf[4096]`) |
-| Progress logging | Every 64 KB via `ESP_LOGI` |
-| No-update reboot | 10 s delay then `esp_restart()` (returns to last valid OTA slot) |
+| otadata 還原 | 最先呼叫，在 NVS 初始化之前，以避免備份磁區被覆寫 |
+| 韌體檔案名稱 | `/sdcard/esp3dfw.bin` |
+| 成功標記 | 重新命名為 `/sdcard/esp3dfw.ok` |
+| 失敗標記 | 重新命名為 `/sdcard/esp3dfw.bad`（僅限燒錄錯誤路徑） |
+| 區塊大小 | 4 096 位元組（堆疊配置的 `static uint8_t buf[4096]`） |
+| 進度記錄 | 每 64 KB 透過 `ESP_LOGI` 記錄一次 |
+| 無更新時重新開機 | 延遲 10 秒後執行 `esp_restart()`（返回上一個有效的 OTA 槽位） |
 
 #### 相依性（Factory App）
 
@@ -242,7 +242,7 @@ flowchart LR
     C -- 否 --> G([return ESP_OK])
 ```
 
-> **Camera is non-blocking:** A camera init failure does not abort the firmware startup. This allows the firmware to run in degraded mode if the sensor is absent or faulty.
+> **攝影機為非阻塞式：**攝影機初始化失敗不會中止韌體啟動。這讓韌體在感測器缺失或故障時，仍能以降級模式執行。
 
 #### 編譯期功能防護
 
@@ -325,7 +325,7 @@ graph LR
 
 ##### `make_variant_args(*on_flags)`
 
-Generates the CMake argument list for a variant. It starts by turning **all** known board/feature options OFF (to prevent stale CMake cache values leaking across incremental builds), then turns on only the explicitly listed flags:
+會為某個變體產生 CMake 參數清單。它會先將**所有**已知的開發板／功能選項關閉（以防止殘留的 CMake 快取值在增量建置之間洩漏），然後只開啟明確列出的旗標：
 
 ```python
 DEFAULT_OFF_CMAKE_ARGS = []
@@ -422,9 +422,9 @@ stateDiagram-v2
 
 ## 建置變體
 
-All variants share the following base configuration:
+所有變體共用以下基礎設定：
 
-| CMake Flag | Value |
+| CMake 旗標 | 值 |
 |---|---|
 | `ESP32_S3_WROOM_CAM` | ON |
 | `MEMORY_16_MB` | ON |
@@ -442,28 +442,28 @@ All variants share the following base configuration:
 
 ### 變體矩陣
 
-| Variant Name | `TARGET_FW_*` | Build Dir | Installer Dir |
+| 變體名稱 | `TARGET_FW_*` | 建置目錄 | 安裝程式目錄 |
 |---|---|---|---|
 | `16mb_wifi_grbl` | `GRBL` | `build/16mb_wifi_grbl_cam` | `installer/ESP32_S3_WROOM_CAM_16MB_wifi_grbl/` |
 | `16mb_wifi_fluidnc` | `FLUIDNC` | `build/16mb_wifi_fluidnc_cam` | `installer/ESP32_S3_WROOM_CAM_16MB_wifi_fluidnc/` |
 | `16mb_wifi_grblhal` | `GRBLHAL` | `build/16mb_wifi_grblhal_cam` | `installer/ESP32_S3_WROOM_CAM_16MB_wifi_grblhal/` |
 | `factory_16mb` | N/A | `Factory/build/factory_16mb` | `Factory/installer/ESP3D-FACTORY_16MB/` |
 
-> **Factory artifacts dependency:** All three main variants require the factory variant to be built first. `common.py::copy_factory_artifacts()` auto-triggers `factory_16mb` if its output directory is absent.
+> **出廠產物相依性：**三個主要變體都需要先建置出廠變體。若 `factory_16mb` 的輸出目錄不存在，`common.py::copy_factory_artifacts()` 會自動觸發它。
 
 ### 功能互動說明
 
-- **Camera + WiFi:** Both run simultaneously. Camera frame buffers are allocated from PSRAM (`MALLOC_CAP_SPIRAM`) to avoid exhausting DRAM.
-- **No Bluetooth:** BT is unconditionally excluded by `cmake/sanity_check.cmake`.
-- **WebUI available:** `WEBUI_SERVER=ON` enables the embedded web interface over WiFi. SSDP is OFF for this board.
-- **CNC link is USB serial:** `USB_SERIAL_SERVICE=ON`. Socket client/server are both OFF. See the WiFi role/CNC transport model in the [architecture overview](Core_Platform_and_Infrastructure.md).
+- **攝影機 + WiFi：**兩者同時執行。攝影機畫面緩衝區會從 PSRAM（`MALLOC_CAP_SPIRAM`）配置，以避免耗盡 DRAM。
+- **不支援藍牙：** BT 由 `cmake/sanity_check.cmake` 無條件排除。
+- **可使用 WebUI：** `WEBUI_SERVER=ON` 會啟用透過 WiFi 的內嵌網頁介面。此開發板的 SSDP 為 OFF。
+- **CNC 連線為 USB 序列：** `USB_SERIAL_SERVICE=ON`。Socket 用戶端／伺服器皆為 OFF。WiFi 角色／CNC 傳輸模型請參閱[架構總覽](Core_Platform_and_Infrastructure.md)。
 
 ---
 
 ## a14 建置變更
 
-- The installer directory name comes from CMake (`cmake/build_config_name.cmake`, which appends the log level `_LOG_<LEVEL>`): `installer_config_name(cmake_args, build_dir)` reads `<build_dir>/build_config_name.txt` and falls back to `build_config_name()` before any configure; `copy_factory_artifacts(cmake_args, build_dir)` uses it too.
-- New `16mb_wifi_marlin` variant (Marlin groundwork, `TARGET_FW_MARLIN=ON`, USB serial CNC link, WiFi + WebUI, camera, SD).
+- 安裝程式目錄名稱來自 CMake（`cmake/build_config_name.cmake`，其會附加記錄層級 `_LOG_<LEVEL>`）：`installer_config_name(cmake_args, build_dir)` 會讀取 `<build_dir>/build_config_name.txt`，在尚未執行任何 configure 時則退回使用 `build_config_name()`；`copy_factory_artifacts(cmake_args, build_dir)` 也會使用它。
+- 新增 `16mb_wifi_marlin` 變體（Marlin 基礎準備、`TARGET_FW_MARLIN=ON`、USB 序列 CNC 連線、WiFi + WebUI、攝影機、SD）。
 
 ---
 
@@ -471,8 +471,8 @@ All variants share the following base configuration:
 
 ### Prerequisites
 
-- ESP-IDF v5.4.3 installed and sourced
-- `IDF_PATH` environment variable set (or update in `common.py`)
+- 已安裝 ESP-IDF v5.4.3 並已載入其環境設定
+- 已設定 `IDF_PATH` 環境變數（或在 `common.py` 中更新）
 - Python 3.x
 
 ### 建置單一變體

@@ -1,0 +1,80 @@
+---
+title: " 7.0' Waveshare ESP32-S3-Touch-LCD-7 V1.1"
+description: "ESP32-S3 7' (800×480) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-70-8048/
+  label: Sunton-70-8048
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/
+  label: CPanlee ZX3D50CE02S
+---
+
+* 基于 ESP32-S3 + SDReader + PSRAM + 7 英寸 TFT（800x480），带电容触摸屏
+  * [Wavesshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-7)   
+  * [Aliexpress](https://www.aliexpress.com/item/1005007096249725.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/waveshare-70-8048/front.png)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/waveshare-70-8048/back.png)
+
+## 功能特性
+* ESP32-S3 双核 Xtensa 32 位 LX7 微处理器，最高 240 MHz，配备 384KB ROM、512KB SRAM。2.4GHz WiFi 和蓝牙 5
+* FLASH：8MB
+* PSRAM：8MB（OPI）
+* Micro-SD 卡槽（SPI）
+* 7 英寸 800x480 TFT 显示屏 - EK9716（Parallel RGB-565 接口）
+* 电容触摸面板 - GT911（I2C - 0x5D 或 0x14）
+* IO 扩展器：CH422G（I2C - 0x24）
+* 1 个 USB-C 转串口 0（CH343P）
+* 1 个 USB-C OTG
+* I2C / SPI / GPIO
+* 启动与复位按键
+* UART1/2 切换
+* 尺寸：192.96mm x 110.76mm
+* 排针 P1（4 针）（UART2）：Gnd、Rx、Tx、+3.3V
+* 排针 P2（3 针）（Sensor AD）：3.3v、Gnd、AD
+* 排针 P3（2 针）（CAN）：L、H\
+* 排针 P4（4 针）（I2C）：VCC、Gnd、SDA、SCL
+* 排针 P5（2 针）（RS-485）：A、B
+* 排针 P6（2 针）（电池）：A、B
+
+## 引脚
+引脚 | 用法
+----|-----
+GPIO 0 | G1 / D6
+GPIO 1 | R0 / D9
+GPIO 2 | R1 / D10
+GPIO 3 | VSYNC
+GPIO 4 | TP_IRQ
+GPIO 5 | DE
+GPIO 6 | AD
+GPIO 7 | PCLK
+GPIO 8 | TP_SDA
+GPIO 9 | TP_SCL
+GPIO 10 | B4 / D4
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | B0 / D0
+GPIO 15 | RS485_TX
+GPIO 16 | RS485_RX
+GPIO 17 | B3 / D3
+GPIO 18 | B2 / D2
+GPIO 19 | USB_DN/CANRX
+GPIO 20 | USB_DP/CANTX
+GPIO 21 | G5 / D10
+GPIO 38 | B1 / D1
+GPIO 39 | G0 / D5
+GPIO 40 | R4 / D15
+GPIO 41 | R3 / D14
+GPIO 42 | R2 / D13
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | G2 / D7
+GPIO 46 | HSYNC
+GPIO 47 | G4 / D9
+GPIO 48 | G3 / D8
+EXI01   | TP_RST
+EXI02   | DISP
+EXI03   | LCD_RST
+EXI04   | SD_CS
+EXI05   | USB (Low) / CAN (High)

@@ -1,0 +1,128 @@
+---
+title: "[ESP800]"
+description: "获取 ESP3D 固件功能"
+---
+
+获取固件功能
+必要时使用 PC 时间设置时间并设置 setup 状态
+
+## 输入
+
+`[ESP800]<time=YYYY-MM-DDTHH:mm:ss> <version=3.0.0-a11> <setup=0/1> json=<no> pwd=<admin password>`
+
+    * json=yes
+    输出格式
+    * time=
+    使用 ISO 8601 格式设置 ESP3D 时间：`YYYY`-`MM`-`DD`T`HH`:`minutes`:`seconds`
+    * tz=+08:00（可选）
+    使用 ISO 8601 格式设置 ESP3D 时区：`+`/`-` `HH`-`minutes`
+    * version
+    WebUI 的版本
+    * setup 标志
+    启用 / 禁用 setup 标志
+
+## 输出
+
+-   以 json 格式
+
+```json
+{
+   "cmd":"800",
+   "status":"ok",
+   "data":{
+           "FWVersion":"bugfix-2.0.x-3.0.0.a200",
+           "FWTarget":"marlin",
+           "FWTargetID":"30",
+           "Setup":"Enabled",
+           "SDConnection":"shared",
+           "SerialProtocol":"Socket",
+           "Authentication":"Disabled",
+           "WebCommunication":"Synchronous",
+           "WebSocketIP":"192.168.2.117",
+           "WebSocketPort":"81",
+           "Hostname":"esp3d",
+           "WiFiMode":"STA",
+           "WebUpdate":"Enabled",
+           "FlashFileSystem":"LittleFS",
+           "HostPath":"www",
+           "Time":"none",
+           "Screen":"ESP32S3_HMI43V3"
+           }
+}
+```
+
+* cmd
+所请求命令的 ID，应为 `800`
+
+* status
+命令状态，应为 `ok`
+
+* data
+响应内容：
+    * FWVersion
+    ESP3D 固件或目标固件（Marlin with ESP3DLib / grblHal）的版本
+    * FWTarget
+    目标固件的名称
+    * FWTargetID
+    目标固件的数字 ID，因为同一名称可以有多个 ID
+    * Setup
+    根据 EEPROM/Preferences 中的标志，应为 `Enabled` 或 `Disabled`，这使 WebUI 能够自动（或不自动）启动向导
+
+    * SDConnection
+    这是 SD 功能，SD 可以是
+        * shared
+        ESP 与主板或固件共享 SD 卡读取器的访问权限（Marlin with ESP3Dlib、采用硬件 SD 共享方案的 ESP3D）
+        * direct
+        ESP 直接访问 SD 卡读取器（例如：ESP3D、grblHal）
+        * none
+        ESP 没有直接访问 SD 卡读取器的权限（例如：仅有串口连接的 ESP3D）
+    * SerialProtocol
+    它定义 ESP3D 固件如何与主固件通信
+      * Socket
+        ESP 与主固件使用相同的固件（例如：Marlin with ESP3DLib、grblHal）
+      * Raw
+        经典串口连接
+      * MKS
+        使用 MKS 协议的串口连接
+    * Authentication
+    可以是 `Enabled` 或 `Disabled`
+    * WebCommunication
+      目前仅为 `Synchronous`，因为 `Asychronous` 已被搁置
+    * WebSocketIP
+    websocket 终端的 IP 地址 `192.168.2.117`
+    * WebSocketPort
+    websocket 终端的端口 `81`
+    * Hostname
+      ESP3D 或主板的名称 `esp3d`
+    * WiFiMode
+    当前使用的 WiFi 模式，可以是 `AP` 或 `STA`
+    * WebUpdate
+    告知 WebUI 该功能是否可用，可以是 `Enabled` 或 `Disabled`
+    * FlashFileSystem（目前为 `FileSystem`，即将更新）
+    ESP 开发板使用的文件系统，可以是 `LittleFS`、`SPIFFS`、`Fat`、`none`
+    * HostPath
+    preferences.json 和 index.html.gz 存放并可更新的路径（例如：`www`）
+    * Time
+    时间支持的类型
+        * `none`
+        不支持时间
+        * `Auto`
+        开发板使用互联网同步时间且成功
+        * `Failed to set`
+        开发板使用互联网同步时间但失败
+        * `Manual`
+        开发板使用 ESP800 的时间设置时间且成功
+        * `Not set`
+        开发板使用 ESP800 的时间设置时间，但命令未发送（时间可能已由之前的命令设置）
+    * CameraID
+    如果 ESP 有摄像头，则包含摄像头 ID
+    * CameraName
+    如果 ESP 有摄像头，则包含摄像头名称
+    * Axisletters
+    目前仅用于 grbHAL
+    可以是：
+      - XYZABC
+      - XYZUVZ（即将支持）
+      - XYZABCUVZ（即将支持）
+    * Screen
+    ESP3D-TFT 使用的屏幕类型，例如：`ESP32S3_HMI43V3`

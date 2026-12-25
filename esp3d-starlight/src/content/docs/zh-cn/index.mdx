@@ -1,0 +1,60 @@
+---
+title: ESP3D 生态系统
+description: ESP3D、ESP3DLib、ESP3D-TFT、ESP3D-X 和 ESP3D-WebUI 的官方文档
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+<Mermaid />
+
+# 什么是 ESP3D 生态系统？
+
+ESP3D 生态系统是一系列基于乐鑫（Espressif）开发板（如 ESP8266 和 ESP32）的项目。它的目的是为 3D 打印机、CNC 机床、沙盘和绘图仪的用户提供 WiFi 功能。
+
+根据配置和硬件的不同，具体方案可能有所差异，但目标都是提供一套可跨设备使用的功能。
+
+请查看菜单了解当前的项目：每个项目都以不同的实现方式达成同一目标。
+
+## 我应该使用哪个项目？
+
+### 基于硬件
+
+```mermaid
+graph LR
+  A{<strong>硬件？</strong>} -->|ESP8266| B[ESP3D]
+  A -->|ESP32| C{<strong>是主板吗？</strong>}
+  C -->|否| D{<strong>有触摸屏吗？</strong>}
+  C -->|是| E[ESP3DLib]
+  D -->|是| F[ESP3D-TFT]
+  D -->|否| G[ESP3D]
+```
+
+### 基于连接方式
+
+```mermaid
+graph LR
+  A{<strong>连接方式？</strong>} -->|串口| B{<strong>是否有触摸屏？</strong>}
+  B -->|否| H[ESP3D]
+  B -->|是| I[ESP3D-TFT]
+  A -->|USB| C{<strong>是否为 ESP32-S3？</strong>}
+  C -->|否| D[抱歉，不支持此项]
+  C -->|是| E{<strong>是否有触摸屏？</strong>}
+  E -->|是| F[ESP3D-TFT]
+  E -->|否| G[即将在 ESP3D 中推出]
+```
+
+### 基于功能
+
+```mermaid
+graph LR
+  A{<strong>是主板吗？</strong>} -->|是| B{<strong>硬件？</strong>}
+  B -->|ESP8266| C[抱歉，不支持此功能]
+  B -->|ESP32| D[ESP3DLib]
+  A -->|否| E{<strong>硬件？</strong>}
+  E -->|ESP8266| F[ESP3D]
+  E -->|ESP32| G{<strong>有触摸屏吗？</strong>}
+  G -->|是| H{<strong>CNC 手持控制器？</strong>}
+  H -->|是| J[ESP3D-X]
+  H -->|否| K[ESP3D-TFT]
+  G -->|否| I[ESP3D]
+```

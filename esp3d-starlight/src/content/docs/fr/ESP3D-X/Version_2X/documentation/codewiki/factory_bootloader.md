@@ -47,13 +47,13 @@ graph TB
     style OTA_APP fill:#1a6e1a,color:#fff
 ```
 
-> **Key insight:** The bootloader and the factory app cooperate via a single shared flash sector (the backup sector). The bootloader writes to it; the factory app reads and clears it. No IPC or shared RAM is involved — only flash.
+> **Point clé :** Le bootloader et l'application d'usine coopèrent via un seul secteur flash partagé (le secteur de sauvegarde). Le bootloader y écrit ; l'application d'usine le lit et l'efface. Aucun IPC ni RAM partagée n'est impliqué — uniquement la flash.
 
 ---
 
-## Module Structure
+## Structure du module
 
-Each board delivers the bootloader hooks in two parallel locations within its `Factory/` tree:
+Chaque carte fournit les hooks du bootloader en deux emplacements parallèles de son arborescence `Factory/` :
 
 ```
 boards/<BOARD>/Factory/
@@ -64,20 +64,20 @@ boards/<BOARD>/Factory/
     └── hooks.c              ← Source-directory copy (used by some build configurations)
 ```
 
-Both files are functionally identical for a given board. The `bootloader_components/` path is the canonical integration path: ESP-IDF automatically detects and links any component placed there when building the bootloader.
+Les deux fichiers sont fonctionnellement identiques pour une carte donnée. Le chemin `bootloader_components/` est le chemin d'intégration canonique : ESP-IDF détecte et lie automatiquement tout composant placé là lors de la compilation du bootloader.
 
-### Boards with this module
+### Cartes avec ce module
 
-| Board | Module tag | Recovery button | Buzzer feedback |
+| Carte | Tag du module | Bouton de récupération | Retour du buzzer |
 |---|---|---|---|
-| `ESP32_S3_WROOM_CAM` | `factory_bootloader` (this module) | GPIO0 (BOOT button) | No |
+| `ESP32_S3_WROOM_CAM` | `factory_bootloader` (ce module) | GPIO0 (bouton BOOT) | Non |
 | `pibot_pendant_v1_0` | `pibot_pendant_v1_0_bootloader` | BTN3 | Yes |
 
-> All other boards in the project (esp32_3248s035c, esp32s3_8048s043c, etc.) share the same recovery mechanism but implement it only in the [factory_app](factory_app.md); they do not ship a custom bootloader component. The bootloader module is board-specific and compiled separately from the main firmware.
+> Toutes les autres cartes du projet (esp32_3248s035c, esp32s3_8048s043c, etc.) partagent le même mécanisme de récupération mais l'implémentent uniquement dans le [factory_app](factory_app.md) ; elles ne livrent pas de composant bootloader personnalisé. Le module bootloader est spécifique à la carte et compilé séparément du firmware principal.
 
 ---
 
-## Component Architecture
+## Architecture du composant
 
 ```mermaid
 graph LR
@@ -160,9 +160,9 @@ flowchart TD
     RESET --> REBOOT([Redémarrage - le bootloader sélectionne l'usine])
 ```
 
-### Button debounce algorithm
+### Algorithme d'anti-rebond du bouton
 
-`is_button_pressed()` takes five GPIO samples 5 ms apart and returns `true` only if at least three of them read LOW. This 25 ms window filters electrical noise on the input line without requiring hardware debounce circuitry.
+`is_button_pressed()` prend cinq échantillons GPIO espacés de 5 ms et renvoie `true` seulement si au moins trois d'entre eux lisent LOW. Cette fenêtre de 25 ms filtre le bruit électrique sur la ligne d'entrée sans nécessiter de circuit matériel d'anti-rebond.
 
 ```c
 static bool is_button_pressed(int pin) {
@@ -200,20 +200,20 @@ graph TD
     style G fill:#1a1a7a,color:#fff
 ```
 
-### Backup sector layout (at `0xF000`)
+### Disposition du secteur de sauvegarde (à `0xF000`)
 
-| Offset | Size | Content |
+| Décalage | Taille | Contenu |
 |--------|------|---------|
-| `0x000` | 32 B | `otadata` entry 1 — copy of sector 1 |
-| `0x020` | 32 B | `otadata` entry 2 — copy of sector 2 |
-| `0x040` | 4 B  | Magic word `0xAA55AA55` — valid backup marker |
-| `0x044` | rest | `0xFF` — erased, unused |
+| `0x000` | 32 B | entrée `otadata` 1 — copie du secteur 1 |
+| `0x020` | 32 B | entrée `otadata` 2 — copie du secteur 2 |
+| `0x040` | 4 B  | Mot magique `0xAA55AA55` — marqueur de sauvegarde valide |
+| `0x044` | reste | `0xFF` — effacé, inutilisé |
 
-The magic word is the sentinel checked by the factory app on startup. If absent or wrong, no restore is attempted and the factory app runs normally (e.g., user launched it via a partition boot command rather than through the recovery trigger).
+Le mot magique est la sentinelle vérifiée par l'application d'usine au démarrage. S'il est absent ou incorrect, aucune restauration n'est tentée et l'application d'usine s'exécute normalement (p. ex., l'utilisateur l'a lancée via une commande de démarrage de partition plutôt que par le déclencheur de récupération).
 
 ---
 
-## OTA Data Backup and Restore Cycle
+## Cycle de sauvegarde et de restauration des données OTA
 
 ```mermaid
 sequenceDiagram

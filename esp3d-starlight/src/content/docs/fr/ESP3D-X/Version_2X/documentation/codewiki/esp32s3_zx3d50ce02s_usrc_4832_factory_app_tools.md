@@ -74,21 +74,21 @@ graph TD
 
 ---
 
-## Component Details
+## Détails du composant
 
-### 1. `flash_all.py` — Multi-Mode Flash Orchestrator
+### 1. `flash_all.py` — Orchestrateur de flash multi-modes
 
-The primary flashing entry point. It covers three mutually exclusive modes, supporting everything from first-time production setup to day-to-day firmware iteration.
+Le point d'entrée principal du flashage. Il couvre trois modes mutuellement exclusifs, prenant en charge tout, de la mise en place initiale en production à l'itération quotidienne du firmware.
 
 #### Modes
 
-| Flag | Writes to device |
+| Option | Écrit dans l'appareil |
 |------|-----------------|
-| `--recovery` | bootloader + partition table + factory app |
-| `--full --fw <bin>` | bootloader + partition table + factory app + firmware |
-| `--fw <bin>` | firmware only → `app0` at `0x20000` |
+| `--recovery` | bootloader + table de partitions + application d'usine |
+| `--full --fw <bin>` | bootloader + table de partitions + application d'usine + firmware |
+| `--fw <bin>` | firmware uniquement → `app0` à `0x20000` |
 
-#### Flash Address Map
+#### Carte des adresses de flash
 
 ```
 0x00000  ┌─────────────────────┐
@@ -105,13 +105,13 @@ The primary flashing entry point. It covers three mutually exclusive modes, supp
          └─────────────────────┘
 ```
 
-The factory partition offset is **not hardcoded**: `find_factory_offset()` scans `partitions*.csv` files relative to the working directory and extracts the `factory` subtype row, falling back to `0x7A0000` (8 MB layout default) if no CSV is found.
+L'offset de la partition d'usine n'est **pas codé en dur** : `find_factory_offset()` analyse les fichiers `partitions*.csv` par rapport au répertoire de travail et extrait la ligne de sous-type `factory`, avec repli sur `0x7A0000` (valeur par défaut de l'agencement 8 MB) si aucun fichier CSV n'est trouvé.
 
-#### Port Auto-Detection
+#### Détection automatique du port
 
-`find_esp32_port()` queries all available COM/serial ports via `serial.tools.list_ports` and matches against known ESP32 USB-UART chipset keywords (`CP210x`, `CH340`, `CH910x`, `FTDI`). The first matching port is selected; if none match, the lexicographically first available port is used as a last resort.
+`find_esp32_port()` interroge tous les ports COM/série disponibles via `serial.tools.list_ports` et les compare aux mots-clés connus des puces USB-UART ESP32 (`CP210x`, `CH340`, `CH910x`, `FTDI`). Le premier port correspondant est sélectionné ; si aucun ne correspond, le premier port disponible en ordre lexicographique est utilisé en dernier recours.
 
-#### Execution Flow
+#### Flux d'exécution
 
 ```mermaid
 flowchart TD
@@ -178,7 +178,7 @@ flowchart TD
     I -->|erreur| X
 ```
 
-#### Usage Examples
+#### Exemples d'utilisation
 
 ```bash
 # Auto-detect everything
@@ -230,20 +230,20 @@ flowchart LR
     H --> I[fontWxH.c\nfontWxH.h]
 ```
 
-#### Vertical Alignment Algorithm
+#### Algorithme d'alignement vertical
 
-Rather than aligning each glyph independently (which causes visual inconsistency), the generator:
-1. Scans all characters to find the global `max_top` (highest ascender) and `max_bottom` (lowest descender).
-2. Computes a single `y_offset` that vertically centers the entire glyph set within the target cell height.
-3. Uses this same offset for all 95 characters, ensuring consistent baseline across the rendered font.
+Plutôt que d'aligner chaque glyphe indépendamment (ce qui provoque une incohérence visuelle), le générateur :
+1. Parcourt tous les caractères pour déterminer le `max_top` global (ascendant le plus haut) et le `max_bottom` (descendant le plus bas).
+2. Calcule un seul `y_offset` qui centre verticalement l'ensemble des glyphes dans la hauteur de cellule cible.
+3. Utilise ce même décalage pour les 95 caractères, garantissant une ligne de base cohérente dans toute la police générée.
 
-#### Font Search Priority
+#### Priorité de recherche des polices
 
 1. `--font path/to/font.ttf` (explicit)
-2. System monospace fonts searched in order:
-   - Linux: DejaVu Sans Mono, Liberation Mono
-   - macOS: Menlo, Monaco, Courier New
-   - Windows: Consolas, Courier New, Lucida Console
+2. Polices monospace système recherchées dans l'ordre :
+   - Linux : DejaVu Sans Mono, Liberation Mono
+   - macOS : Menlo, Monaco, Courier New
+   - Windows : Consolas, Courier New, Lucida Console
 
 #### Generated API
 
@@ -323,7 +323,7 @@ flowchart LR
     F --> G[snap000.png\n…snapNNN.png]
 ```
 
-#### Usage Examples
+#### Exemples d'utilisation
 
 ```bash
 # Convert single file (output: snap000.png)
@@ -411,7 +411,7 @@ sequenceDiagram
     Script-->>Dev: Flash réussi !
 ```
 
-### Firmware Development Cycle
+### Cycle de développement du firmware
 
 ```mermaid
 sequenceDiagram
@@ -448,7 +448,7 @@ sequenceDiagram
     Script-->>Dev: snap000.png … (images visualisables)
 ```
 
-### Font Generation Workflow
+### Flux de génération de police de caractères
 
 ```mermaid
 sequenceDiagram

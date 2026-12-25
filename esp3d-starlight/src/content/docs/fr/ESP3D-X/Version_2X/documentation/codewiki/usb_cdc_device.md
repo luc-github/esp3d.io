@@ -68,7 +68,7 @@ graph TD
 
 ---
 
-## Directory Structure
+## Structure des répertoires
 
 ```
 hardware/drivers_usb_device/usb_cdc_device/
@@ -82,44 +82,44 @@ main/modules/usb_cdc_device/
 └── esp3d_usb_cdc_device_client.h
 ```
 
-`hardware/drivers_usb_device` is added to `EXTRA_COMPONENT_DIRS` by the board's `board_config.cmake` only when `USB_CDC_DEVICE_SERVICE=ON`; `main/CMakeLists.txt` adds `modules/usb_cdc_device` under the same option.
+`hardware/drivers_usb_device` est ajouté à `EXTRA_COMPONENT_DIRS` par le `board_config.cmake` de la carte uniquement lorsque `USB_CDC_DEVICE_SERVICE=ON` ; `main/CMakeLists.txt` ajoute `modules/usb_cdc_device` sous la même option.
 
 ---
 
-## Driver Layer (`usb_cdc_device.c`)
+## Couche pilote (`usb_cdc_device.c`)
 
-Compile-time guards: `#error` without a USB OTG controller (`SOC_USB_OTG_SUPPORTED`) or with `CONFIG_TINYUSB_CDC_COUNT < 2`.
+Garde-fous à la compilation : `#error` sans contrôleur USB OTG (`SOC_USB_OTG_SUPPORTED`) ou avec `CONFIG_TINYUSB_CDC_COUNT < 2`.
 
-| Function | Behaviour |
+| Fonction | Comportement |
 |---|---|
-| `usb_cdc_device_init()` | Idempotent. Creates the static RX stream buffer (`USB_CDC_DEVICE_RX_BUFFER_SIZE` 1024 bytes), installs TinyUSB with NULL descriptors (Kconfig defaults: Espressif VID, TinyUSB PID scheme, strings from the board sdkconfig), bus powered, no VBUS monitoring, then initializes CDC #0 and CDC #1 with the same RX callback. Never uninstalled at runtime |
-| `usb_cdc_device_connected(port)` | `tud_ready()` (enumerated, not suspended) **and** `tud_cdc_n_connected(port)` (DTR asserted) |
-| `usb_cdc_device_read(port, buf, len, timeout_ms)` | CDC #0 only: reads the stream buffer, waits at most `timeout_ms` for the first byte. Any other port returns 0 |
-| `usb_cdc_device_write(port, data, len, timeout_ms)` | Returns 0 at once if the port is not connected. Queues with `tinyusb_cdcacm_write_queue()`, pushes with a non-blocking `tinyusb_cdcacm_write_flush(itf, 0)`; when the TX FIFO is full, waits one tick and retries until `timeout_ms` or disconnection. Returns the bytes queued (partial write possible) |
-| `usb_cdc_device_rx_overruns()` | Bytes lost on CDC #0 because the stream buffer was full |
+| `usb_cdc_device_init()` | Idempotent. Crée le tampon de flux RX statique (`USB_CDC_DEVICE_RX_BUFFER_SIZE` 1024 octets), installe TinyUSB avec descripteurs NULL (valeurs par défaut Kconfig : VID Espressif, schéma PID TinyUSB, chaînes issues du sdkconfig de la carte), alimenté par le bus, sans surveillance du VBUS, puis initialise CDC #0 et CDC #1 avec le même callback RX. Jamais désinstallé à l'exécution |
+| `usb_cdc_device_connected(port)` | `tud_ready()` (énuméré, non suspendu) **et** `tud_cdc_n_connected(port)` (DTR actif) |
+| `usb_cdc_device_read(port, buf, len, timeout_ms)` | CDC #0 uniquement : lit le tampon de flux, attend au plus `timeout_ms` le premier octet. Tout autre port renvoie 0 |
+| `usb_cdc_device_write(port, data, len, timeout_ms)` | Renvoie 0 immédiatement si le port n'est pas connecté. Met en file avec `tinyusb_cdcacm_write_queue()`, pousse avec un `tinyusb_cdcacm_write_flush(itf, 0)` non bloquant ; lorsque la file TX est pleine, attend un tick et réessaie jusqu'à `timeout_ms` ou jusqu'à la déconnexion. Renvoie les octets mis en file (écriture partielle possible) |
+| `usb_cdc_device_rx_overruns()` | Octets perdus sur CDC #0 parce que le tampon de flux était plein |
 
-RX callback (TinyUSB task context): reads 64-byte chunks until the interface is empty; CDC #0 bytes go to the stream buffer without blocking (the excess is counted as overruns); CDC #1 input is drained and dropped so the host never stalls. No allocation, no blocking, no log in the callback.
+Callback RX (contexte de la tâche TinyUSB) : lit des blocs de 64 octets jusqu'à ce que l'interface soit vide ; les octets de CDC #0 vont vers le tampon de flux sans blocage (l'excédent est compté comme des dépassements) ; l'entrée de CDC #1 est vidée et rejetée afin que l'hôte ne se bloque jamais. Aucune allocation, aucun blocage, aucun log dans le callback.
 
-**USB PHY ownership.** Once TinyUSB is installed it owns the USB PHY: USB-Serial-JTAG and esptool auto-reset are gone, flashing needs BOOT + RESET. The board's `sdkconfig.usb_cdc_device` therefore sets `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y` (primary console stays on UART0; the console is never routed to a TinyUSB port).
+**Propriété du PHY USB.** Une fois TinyUSB installé, il possède le PHY USB : USB-Serial-JTAG et le rétablissement automatique esptool disparaissent, le flashage nécessite BOOT + RESET. Le `sdkconfig.usb_cdc_device` de la carte définit donc `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y` (la console principale reste sur UART0 ; la console n'est jamais acheminée vers un port TinyUSB).
 
 ---
 
-## Client Layer (`ESP3DUsbCdcDeviceClient`)
+## Couche client (`ESP3DUsbCdcDeviceClient`)
 
 ### Lifecycle
 
-| Caller | When | Call |
+| Appelant | Quand | Appel |
 |---|---|---|
-| `ESP3DX::begin()` (`main/core/esp3d_x.cpp`) | after `esp3dXstream.begin()`, if the client is not started yet | setting `esp3d_usb_cdc_on` ON → `usbCdcDeviceClient.begin()`; OFF → `usb_cdc_device_init()` only (the log port CDC #1 keeps working). A failure does not fail the boot |
-| `ESP3DXStream` (`main/modules/gcode_host/esp3d_x_stream.cpp`) | output client is `usb_cdc_device` | `begin()` whatever `[ESP935]` says; `end()` when the output client changes |
-| `[ESP935]ENABLE` | client not started | stores ON, then `begin()` |
-| `[ESP935]CLOSE` | | `end()` after the answer is sent (so a terminal on the USB port itself receives it) |
+| `ESP3DX::begin()` (`main/core/esp3d_x.cpp`) | après `esp3dXstream.begin()`, si le client n'est pas encore démarré | met `esp3d_usb_cdc_on` sur ON → `usbCdcDeviceClient.begin()` ; OFF → `usb_cdc_device_init()` uniquement (le port CDC #1 de journalisation continue de fonctionner). Un échec ne fait pas échouer le démarrage |
+| `ESP3DXStream` (`main/modules/gcode_host/esp3d_x_stream.cpp`) | le client de sortie est `usb_cdc_device` | `begin()` quel que soit ce que dit `[ESP935]` ; `end()` quand le client de sortie change |
+| `[ESP935]ENABLE` | client non démarré | stocke ON, puis `begin()` |
+| `[ESP935]CLOSE` | | `end()` après l'envoi de la réponse (afin qu'un terminal situé sur le port USB lui-même la reçoive) |
 
-`begin()`: `end()` first, `usb_cdc_device_init()`, RX queue limit 4096 bytes, RX / TX mutexes, then the task `esp3d_usb_cdc_task` (`ESP3D_USB_CDC_DEVICE_TASK_SIZE`, `_PRIORITY`, `_CORE` from the board `tasks_def.h`: 4096 bytes, 5, core 0 on the 1.47" boards). Every failure path destroys what was created.
+`begin()` : appelle `end()` d'abord, `usb_cdc_device_init()`, limite de la file RX à 4096 octets, mutex RX / TX, puis la tâche `esp3d_usb_cdc_task` (`ESP3D_USB_CDC_DEVICE_TASK_SIZE`, `_PRIORITY`, `_CORE` issus du `tasks_def.h` de la carte : 4096 octets, 5, cœur 0 sur les cartes 1.47"). Chaque chemin d'échec détruit ce qui a été créé.
 
-`end()`: stops the task loop, clears both queues, waits up to 1 s for the task to exit (force delete after that), then destroys the mutexes. A call from the client's own task (a command processed by the task itself) does not wait: the loop sees `_isRunning == false` and exits. The TinyUSB driver stays installed.
+`end()` : arrête la boucle de la tâche, vide les deux files, attend jusqu'à 1 s que la tâche se termine (suppression forcée ensuite), puis détruit les mutexes. Un appel depuis la tâche du client lui-même (une commande traitée par la tâche elle-même) n'attend pas : la boucle voit `_isRunning == false` et sort. Le pilote TinyUSB reste installé.
 
-### Task loop
+### Boucle de la tâche
 
 ```mermaid
 flowchart TD

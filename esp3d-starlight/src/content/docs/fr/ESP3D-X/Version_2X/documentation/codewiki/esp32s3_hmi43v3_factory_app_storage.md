@@ -47,7 +47,7 @@ graph TD
     style STORAGE fill:#d0e8ff,stroke:#2277cc,color:#000
 ```
 
-> Only `main.c` calls into this module. The display and input sub-modules have no storage dependency.
+> Seul `main.c` appelle ce module. Les sous-modules d'affichage et d'entrée n'ont aucune dépendance vis-à-vis du stockage.
 
 ---
 
@@ -144,32 +144,32 @@ classDiagram
 
 ---
 
-## Hardware Configuration
+## Configuration matérielle
 
-All GPIO assignments and timing constants are defined in `hw_config.h` (board-specific header, not part of this sub-module). This module references only the following macros:
+Toutes les affectations de GPIO et les constantes de temporisation sont définies dans `hw_config.h` (en-tête spécifique à la carte, qui ne fait pas partie de ce sous-module). Ce module ne référence que les macros suivantes :
 
-| Constant | Role |
+| Constante | Rôle |
 |----------|------|
-| `SD_MOSI` | SPI data output to SD card |
-| `SD_MISO` | SPI data input from SD card |
+| `SD_MOSI` | Sortie de données SPI vers la carte SD |
+| `SD_MISO` | Entrée de données SPI depuis la carte SD |
 | `SD_CLK` | SPI clock |
-| `SD_CS` | SD card chip select (active low) |
-| `SD_SPI_HOST` | ESP-IDF SPI host identifier (e.g. `SPI2_HOST`) |
-| `SD_FREQ_KHZ` | Maximum SPI clock frequency for SD access in kHz |
-| `SD_MOUNT_POINT` | VFS mount path (e.g. `"/sdcard"`) |
+| `SD_CS` | Sélection de la carte SD (active à l'état bas) |
+| `SD_SPI_HOST` | Identifiant de l'hôte SPI ESP-IDF (p. ex. `SPI2_HOST`) |
+| `SD_FREQ_KHZ` | Fréquence d'horloge SPI maximale pour l'accès à la carte SD, en kHz |
+| `SD_MOUNT_POINT` | Chemin de montage VFS (p. ex. `"/sdcard"`) |
 
-The SPI bus is configured with `max_transfer_sz = 4096` bytes and `SPI_DMA_CH_AUTO` for automatic DMA channel selection.
+Le bus SPI est configuré avec `max_transfer_sz = 4096` octets et `SPI_DMA_CH_AUTO` pour la sélection automatique du canal DMA.
 
-> **Board context:** On the HMI43V3, the RM68120 display uses a **16-bit i80 parallel bus** — not SPI. The SD card is therefore the only SPI device on the `SD_SPI_HOST` peripheral. See [esp32s3_hmi43v3_bsp](esp32s3_hmi43v3_bsp.md) for physical pin assignments.
+> **Contexte de la carte :** Sur le HMI43V3, l'écran RM68120 utilise un **bus parallèle i80 16 bits** — et non SPI. La carte SD est donc le seul appareil SPI du périphérique `SD_SPI_HOST`. Voir [esp32s3_hmi43v3_bsp](esp32s3_hmi43v3_bsp.md) pour les affectations des broches physiques.
 
-### VFS FAT Mount Parameters
+### Paramètres de montage VFS FAT
 
-| Parameter | Value | Rationale |
+| Paramètre | Valeur | Justification |
 |-----------|-------|-----------|
-| `format_if_mount_failed` | `false` | Must never silently reformat a technician's card |
-| `max_files` | `4` | Sufficient for factory workflow (firmware + resources + spare handle) |
-| `allocation_unit_size` | `0` | Use filesystem default cluster size |
-| `disk_status_check_enable` | `true` | Enables hardware-level card presence verification |
+| `format_if_mount_failed` | `false` | Ne doit jamais reformater discrètement la carte d'un technicien |
+| `max_files` | `4` | Suffisant pour le flux de travail en usine (firmware + ressources + poignée de secours) |
+| `allocation_unit_size` | `0` | Utilise la taille de cluster par défaut du système de fichiers |
+| `disk_status_check_enable` | `true` | Active la vérification de la présence de la carte au niveau matériel |
 
 ---
 
@@ -257,13 +257,13 @@ stateDiagram-v2
 |-------|--------|-----------------|
 | `UNINITIALIZED` | `NULL` | `false` |
 | `BUS_READY` | `NULL` | `true` |
-| `MOUNTED` | valid pointer | `true` |
+| `MOUNTED` | pointeur valide | `true` |
 
 ---
 
-## Data Flow
+## Flux de données
 
-### Mount Sequence
+### Séquence de montage
 
 ```mermaid
 sequenceDiagram
@@ -316,9 +316,9 @@ sequenceDiagram
 
 ---
 
-## Usage Patterns in the Factory App
+## Modes d'utilisation dans l'application usine
 
-The SD card is never held mounted permanently. Every consumer in `main.c` follows the same **mount → use → unmount** pattern:
+La carte SD n'est jamais maintenue montée de façon permanente. Chaque consommateur dans `main.c` suit le même schéma **montage → utilisation → démontage** :
 
 ```mermaid
 flowchart TD
@@ -377,16 +377,16 @@ flowchart TD
 
 ## Logging
 
-| Macro | Visibility | Used for |
+| Macro | Visibilité | Utilisée pour |
 |-------|-----------|---------|
-| `FACTORY_LOGD(TAG, ...)` | Only when `FACTORY_LOG_LEVEL != 0` | Verbose progress: mount started, mounted path, already-mounted guard, unmounted |
-| `ESP_LOGE(TAG, ...)` | Always | Fatal errors: SPI bus initialization failure |
-| `ESP_LOGW(TAG, ...)` | Always | Non-fatal warnings: FAT mount failure (card absent or unreadable) |
-| `sdmmc_card_print_info(stdout, card)` | Only when `FACTORY_LOG_LEVEL != 0` | Prints card geometry (capacity, speed class, bus width) on successful mount |
+| `FACTORY_LOGD(TAG, ...)` | Uniquement lorsque `FACTORY_LOG_LEVEL != 0` | Progression détaillée : montage démarré, chemin monté, garde déjà monté, démunté |
+| `ESP_LOGE(TAG, ...)` | Toujours | Erreurs fatales : échec de l'initialisation du bus SPI |
+| `ESP_LOGW(TAG, ...)` | Toujours | Avertissements non fatals : échec du montage FAT (carte absente ou illisible) |
+| `sdmmc_card_print_info(stdout, card)` | Uniquement lorsque `FACTORY_LOG_LEVEL != 0` | Affiche la géométrie de la carte (capacité, classe de vitesse, largeur de bus) lorsque le montage réussit |
 
-### SD Stack Silencing
+### Silence de la pile SD
 
-At application startup, `factory_log_silence_sd_stack()` (from `factory_log.h`) sets all ESP-IDF SD subsystem log tags to `ESP_LOG_NONE`:
+Au démarrage de l'application, `factory_log_silence_sd_stack()` (depuis `factory_log.h`) définit toutes les balises de journal du sous-système SD d'ESP-IDF à `ESP_LOG_NONE` :
 
 ```
 sdmmc, vfs_fat_sdmmc, sdmmc_periph, sdmmc_req,

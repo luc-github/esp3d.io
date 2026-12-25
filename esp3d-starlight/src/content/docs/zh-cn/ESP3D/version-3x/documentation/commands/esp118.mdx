@@ -1,0 +1,35 @@
+---
+title : "[ESP118]"
+description : "设置启动时以太网站点回退模式的状态"
+---
+设置启动时以太网站点回退模式的状态，可以是 BT、OFF
+
+## 输入
+`[ESP118](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式  
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+* mode
+  * 如果 mode 为空，则显示当前模式
+  * 如果 mode 不为空，则设置该模式：`BT`、`WIFI-SETUP` 或 `OFF`
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"118",
+   "status":"ok",
+   "data":"OFF"
+}
+``` 
+
+* `cmd` 所请求命令的编号，应为 `118`  
+* `status` 命令状态，应为 `ok`  
+* `data` 响应内容，此处为模式

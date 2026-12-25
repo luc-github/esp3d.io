@@ -166,7 +166,7 @@ sequenceDiagram
 
 ## OTA 備份／還原機制
 
-This mechanism ensures the board can return to the correct OTA application even after power loss during recovery. The main firmware writes the backup; the factory app reads and restores it.
+此機制可確保開發板即使在還原過程中斷電，也能返回正確的 OTA 應用程式。主韌體負責寫入備份；出廠應用程式則讀取並還原它。
 
 ```mermaid
 flowchart TD
@@ -262,18 +262,18 @@ flowchart LR
     dispatch_button --> menu_move & execute_selected_action
 ```
 
-**Touch press feedback sequence:**
-1. Redraw pressed circle in `BTN_PRESSED_COLOR` (violet)
-2. Call `buzzer_beep_short()` — silent on this board (buzzer NC)
-3. 80 ms delay for perceptual confirmation
-4. Restore hint bar to normal colors
+**觸控按壓回饋順序：**
+1. 以 `BTN_PRESSED_COLOR`（紫色）重新繪製按壓圓形
+2. 呼叫 `buzzer_beep_short()` — 在此開發板上不會發聲（蜂鳴器為 NC）
+3. 延遲 80 ms 以提供可察覺的確認
+4. 將提示列還原為一般顏色
 5. Call `dispatch_button(vbtn)`
 
 ---
 
 ## SD 卡燒錄操作
 
-Both operations follow the same pattern: mount → verify → flash in 1 KB chunks → rename result file → reboot.
+兩種操作都遵循相同的模式：掛載 → 驗證 → 以 1 KB 區塊燒錄 → 重新命名結果檔案 → 重新啟動。
 
 ```mermaid
 flowchart TD
@@ -330,11 +330,11 @@ flowchart LR
     gfx_flush -.->|"s_snap_file != NULL"| snap_write["snap_write()\nfseek + fwrite\n逐像素位元序還原"]
 ```
 
-**Byte-swap note:** RGB565 pixels are stored big-endian for the SPI wire (`(color >> 8) | (color << 8)`). `snap_write` reverses this swap before writing to the file so the raw capture file contains native little-endian RGB565 pixels.
+**位元組交換注意事項：**RGB565 像素在 SPI 傳輸線上以大端序儲存（`(color >> 8) | (color << 8)`）。`snap_write` 在寫入檔案前會反轉此交換，使原始擷取檔案內含原生小端序的 RGB565 像素。
 
 ### 快照系統（`ENABLE_SNAPSHOT`）
 
-The snapshot feature is a debug-only build option. When enabled, pressing **GPIO0** (the physical BOOT button, separate from the on-screen virtual buttons) triggers a full-screen capture to the SD card.
+快照功能是僅供除錯的組建選項。啟用後，按下 **GPIO0**（實體 BOOT 按鈕，與螢幕上的虛擬按鈕不同）會觸發全螢幕擷取並儲存至 SD 卡。
 
 ```mermaid
 sequenceDiagram
@@ -402,17 +402,17 @@ sequenceDiagram
 ```
 
 **Pixel write (st7796_flush):**
-- Sets column address range (0x2A) and row address range (0x2B)
-- Sends memory write command (0x2C)
-- Transmits pixel data in ≤4096-byte SPI polling chunks
+- 設定欄位址範圍（0x2A）與列位址範圍（0x2B）
+- 傳送記憶體寫入命令（0x2C）
+- 以 ≤4096 位元組的 SPI 輪詢區塊傳輸像素資料
 
-**Reset handling:** On this board variant `TFT_RST` may be `GPIO_NUM_NC`. The driver detects this at runtime via `GPIO_IS_VALID_GPIO()` and falls back to the ST7796 software reset command (0x01), matching the main firmware's shared driver behavior.
+**重設處理：** 在此開發板變體上，`TFT_RST` 可能是 `GPIO_NUM_NC`。驅動程式會在執行期透過 `GPIO_IS_VALID_GPIO()` 偵測到這種情況，並退回使用 ST7796 的軟體重設命令（0x01），與主韌體共用驅動程式的行為一致。
 
 ---
 
 ## GT911 觸控驅動程式
 
-`touch.c` is a thin polling wrapper over the shared `hardware/common/drivers/touch_gt911` component. Unlike the resistive sibling (`esp32_3248s035r`) which requires runtime calibration via `calibrate()` and raw `read_reg12()` reads, the GT911 reports pre-calibrated, pixel-accurate coordinates directly. See [touch_drivers](touch_drivers.md) for the full driver API.
+`touch.c` 是在共用元件 `hardware/common/drivers/touch_gt911` 之上的一層輕量輪詢封裝。與需要透過 `calibrate()` 進行執行期校正、並以原始 `read_reg12()` 讀取的電阻式兄弟開發板（`esp32_3248s035r`）不同，GT911 會直接回報已校正且像素精準的座標。完整的驅動程式 API 請參見 [touch_drivers](touch_drivers.md)。
 
 ```mermaid
 flowchart LR

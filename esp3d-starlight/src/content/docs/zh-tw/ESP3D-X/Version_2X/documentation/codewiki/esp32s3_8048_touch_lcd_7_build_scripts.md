@@ -301,7 +301,7 @@ flowchart LR
 
 ### 安裝程式目錄內容
 
-After a successful firmware build the installer directory contains:
+韌體編譯成功後，安裝程式目錄包含：
 
 ```
 installer/ESP32S3_8048_TOUCH_LCD_7_8MB_wifi_fluidnc/

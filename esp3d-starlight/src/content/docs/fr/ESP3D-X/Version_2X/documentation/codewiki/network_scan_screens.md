@@ -92,9 +92,9 @@ graph TB
 
 ---
 
-## Common Lifecycle Pattern
+## Modèle de cycle de vie commun
 
-All three screens follow the same lifecycle governed by LVGL timers and FreeRTOS tasks.
+Les trois écrans suivent le même cycle de vie, régi par les timers LVGL et les tâches FreeRTOS.
 
 ```mermaid
 sequenceDiagram
@@ -161,18 +161,18 @@ stateDiagram-v2
     Destroying --> [*] : "onScreenDestroy (LV_EVENT_DELETE) - delete ListMenuScreen"
 ```
 
-Key lifecycle guards:
+Garde-fous clés du cycle de vie :
 
-| Variable | Purpose |
+| Variable | Rôle |
 |---|---|
-| `is_prepared_for_destruction_` | Set by `prepareForDestruction()`; prevents re-entry via `ESP3D_PREPARE_DESTRUCTION_GUARD` |
-| `cleanup_executed_` | Prevents the cleanup body from running more than once |
-| `transition_timer` | Delayed screen switch; destroyed by `cleanup_timer_cb` before the next screen is created |
-| `cleanup_timer` | Bridges the gap between button-release and destruction; created by `ESP3D_TRANSITION_START` |
+| `is_prepared_for_destruction_` | Défini par `prepareForDestruction()` ; empêche la re-entrée via `ESP3D_PREPARE_DESTRUCTION_GUARD` |
+| `cleanup_executed_` | Empêche le corps du nettoyage de s'exécuter plus d'une fois |
+| `transition_timer` | Changement d'écran différé ; détruit par `cleanup_timer_cb` avant la création de l'écran suivant |
+| `cleanup_timer` | Comble le vide entre le relâchement du bouton et la destruction ; créé par `ESP3D_TRANSITION_START` |
 
 ---
 
-## Component Dependencies
+## Dépendances des composants
 
 ```mermaid
 graph LR
@@ -249,13 +249,13 @@ classDiagram
     }
 ```
 
-`ServerInfo::found` (a14) is `false` for the saved server added to the list although it did not answer the mDNS scan.
+`ServerInfo::found` (a14) vaut `false` pour le serveur enregistré ajouté à la liste, bien qu'il n'ait pas répondu au scan mDNS.
 
 ---
 
-## Shared Async Scan Infrastructure
+## Infrastructure de scan asynchrone partagée
 
-The following data flow is identical across all three screens. Only the blocking API call and result type differ.
+Le flux de données suivant est identique pour les trois écrans. Seuls l'appel API bloquant et le type de résultat diffèrent.
 
 ```mermaid
 flowchart TD
@@ -363,25 +363,25 @@ flowchart TD
     G --> H["Naviguer vers connectionStatusScreen\n(return_screen = settings,\nopen_server_scan_when_connected = true)"]
 ```
 
-`open_server_scan_when_connected` (a14): once WiFi connects, the connection status screen jumps to the server scan screen when the output is a WiFi IP CNC client and no server address is saved yet, so the WiFi setup continues with the server choice.
+`open_server_scan_when_connected` (a14) : une fois le WiFi connecté, l'écran d'état de la connexion passe à l'écran de scan du serveur lorsque la sortie est un client CNC WiFi IP et qu'aucune adresse de serveur n'est encore enregistrée, afin que la configuration WiFi se poursuive avec le choix du serveur.
 
-**Enter manually (a14).** The first row of the list is always an "Enter manually" entry (`APInfo::is_manual`), for a hidden SSID or an access point the scan does not see. OK opens a text input prefilled with the saved SSID; `onManualSsidOK()` saves the SSID as a list selection does, then `scheduleManualPasswordInput()` opens the password input from a short timer once the screen is back (an empty password is accepted: the security of a typed SSID is unknown). The end of the flow is the same as for a listed AP. Cancel at any step returns to the scan results without saving.
+**Saisie manuelle (a14).** La première ligne de la liste est toujours une entrée « Saisie manuelle » (`APInfo::is_manual`), pour un SSID caché ou un point d'accès que le scan ne voit pas. OK ouvre un champ de texte prérempli avec le SSID enregistré ; `onManualSsidOK()` enregistre le SSID comme le fait une sélection dans la liste, puis `scheduleManualPasswordInput()` ouvre le champ de mot de passe depuis un minuteur court une fois l'écran de retour (un mot de passe vide est accepté : la sécurité d'un SSID saisi est inconnue). La fin du flux est la même que pour un AP listé. Annuler à n'importe quelle étape revient aux résultats du scan sans rien enregistrer.
 
-> `setModeAsync()` is used instead of the synchronous `setMode()` to avoid blocking the LVGL task for the duration of WiFi reconnection (`xEventGroupWaitBits(portMAX_DELAY)`, up to 10 retries).
+> `setModeAsync()` est utilisé à la place du `setMode()` synchrone pour éviter de bloquer la tâche LVGL pendant toute la durée de la reconnexion WiFi (`xEventGroupWaitBits(portMAX_DELAY)`, jusqu'à 10 tentatives).
 
-### Scan Result Caching
+### Mise en cache des résultats de scan
 
-`scanned_aps_` is **preserved** across the transition to `inputScreen` so the list is instantly restored on Cancel. The `saved_selection_` index restores the highlight to the previously focused item. The cache is only cleared on **Refresh** or **Back**.
+`scanned_aps_` est **conservé** lors de la transition vers `inputScreen` afin que la liste soit restaurée instantanément sur Annuler. L'index `saved_selection_` rétablit le surlignage sur l'élément précédemment focalisé. Le cache n'est vidé que sur **Actualiser** ou **Retour**.
 
-### NVS Keys Written
+### Clés NVS écrites
 
-| Setting index | Value written |
+| Index du paramètre | Valeur écrite |
 |---|---|
 | `esp3d_sta_ssid` | Selected AP SSID |
-| `esp3d_sta_password` | Password (empty for open networks) |
-| `esp3d_radio_mode` | `wifi_sta` (ensures `begin()` auto-connects on next boot) |
+| `esp3d_sta_password` | Mot de passe (vide pour les réseaux ouverts) |
+| `esp3d_radio_mode` | `wifi_sta` (assure que `begin()` se connecte automatiquement au prochain démarrage) |
 
-### Scan Task
+### Tâche de scan
 
 ```mermaid
 flowchart LR
@@ -436,21 +436,21 @@ flowchart TD
 
 ### BLE Flow
 
-BLE selection saves the address immediately and calls `btBleClient.connect()`. No sub-screen is shown. `refresh_visible_items()` updates the active-device marker in-place on the existing list.
+La sélection BLE enregistre l'adresse immédiatement et appelle `btBleClient.connect()`. Aucun sous-écran n'est affiché. `refresh_visible_items()` met à jour sur place le marqueur d'appareil actif dans la liste existante.
 
-### Enter manually (a14)
+### Saisie manuelle (a14)
 
-Right after "None", the list has an "Enter manually" entry (address sentinel `MANUAL_ENTRY_ADDRESS = "manual"`, never a valid BT address), for a host the scan does not find. `openManualAddressInput()` opens a text input prefilled with the saved host; `validateBTAddress` accepts `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` or `AABBCCDDEEFF` (any case) and refuses anything else (error beep). `onManualAddressOK()` keeps the saved name when the address is the saved one (`manualHostName()`), then: **BLE** saves the address and connects, as for a listed device; **BT Serial** sets `manual_pin_pending_` and opens the PIN input, then saves address + PIN and connects. Cancel at any step returns to the scan without saving. The saved host address is also editable from the settings list ("BT Host Address").
+Juste après « Aucun », la liste comporte une entrée « Saisie manuelle » (sentinelle d'adresse `MANUAL_ENTRY_ADDRESS = "manual"`, jamais une adresse BT valide), pour un hôte que le scan ne trouve pas. `openManualAddressInput()` ouvre un champ de saisie texte prérempli avec l'hôte enregistré ; `validateBTAddress` accepte `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` ou `AABBCCDDEEFF` (peu importe la casse) et refuse tout le reste (bip d'erreur). `onManualAddressOK()` conserve le nom enregistré lorsque l'adresse est celle qui est déjà enregistrée (`manualHostName()`), puis : **BLE** enregistre l'adresse et se connecte, comme pour un appareil listé ; **BT Serial** définit `manual_pin_pending_` et ouvre la saisie du PIN, puis enregistre l'adresse + le PIN et se connecte. Annuler à n'importe quelle étape revient au scan sans rien enregistrer. L'adresse de l'hôte enregistré est également modifiable depuis la liste des paramètres (« BT Host Address »).
 
-### NVS Keys Written
+### Clés NVS écrites
 
-| Mode | Setting index | Value |
+| Mode | Index de paramètre | Valeur |
 |---|---|---|
-| BT Serial | `esp3d_btserial_address` | MAC address string |
-| BT Serial | `esp3d_btserial_pin` | PIN string (empty = `SEC_NONE`) |
-| BT BLE | `esp3d_btble_address` | MAC address string |
+| BT Serial | `esp3d_btserial_address` | Chaîne d'adresse MAC |
+| BT Serial | `esp3d_btserial_pin` | Chaîne PIN (vide = `SEC_NONE`) |
+| BT BLE | `esp3d_btble_address` | Chaîne d'adresse MAC |
 
-### Scan Task
+### Tâche de scan
 
 ```mermaid
 flowchart LR
@@ -502,18 +502,18 @@ flowchart TD
     F --> G
 ```
 
-**Enter manually (a14).** The first row is always an "Enter manually" entry (`is_manual`), for a server without mDNS (e.g. a plain Telnet server). It opens the address input (prefilled with the saved address), then — `manual_port_pending_`, address kept in `manual_address_` — the port input (1–65535, prefilled with the saved port). Both are saved and the pendant connects as for a listed server, then the screen returns to Settings. Cancel at any step returns to the scan results without saving.
+**Saisie manuelle (a14).** La première ligne est toujours une entrée « Saisie manuelle » (`is_manual`), pour un serveur sans mDNS (p. ex. un simple serveur Telnet). Elle ouvre la saisie de l'adresse (préremplie avec l'adresse enregistrée), puis — `manual_port_pending_`, adresse conservée dans `manual_address_` — la saisie du port (1–65535, préremplie avec le port enregistré). Les deux sont enregistrées et le boîtier de commande se connecte comme pour un serveur listé, puis l'écran revient aux paramètres. Annuler à n'importe quelle étape revient aux résultats du scan sans rien enregistrer.
 
-> The already-connected guard prevents a known crash: calling `connect()` on an active socket triggers `closeSocket()` while lwIP may be delivering packets. This corrupts TLSF free-block pointers and causes a `StoreProhibited` exception a few seconds later.
+> La garde « déjà connecté » empêche un plantage connu : appeler `connect()` sur un socket actif déclenche `closeSocket()` alors que lwIP est peut-être en train de livrer des paquets. Cela corrompt les pointeurs de blocs libres de TLSF et provoque une exception `StoreProhibited` quelques secondes plus tard.
 
-### NVS Keys Written
+### Clés NVS écrites
 
-| Setting index | Value |
+| Index de paramètre | Valeur |
 |---|---|
-| `esp3d_socket_client_address` | Resolved IPv4 string |
-| `esp3d_socket_client_port` | Port number (uint32) |
+| `esp3d_socket_client_address` | Chaîne IPv4 résolue |
+| `esp3d_socket_client_port` | Numéro de port (uint32) |
 
-### Scan Task
+### Tâche de scan
 
 ```mermaid
 flowchart LR
@@ -551,7 +551,7 @@ flowchart TD
 
 ---
 
-## Integration in the Screen System
+## Intégration dans le Screen System
 
 ```mermaid
 graph TB

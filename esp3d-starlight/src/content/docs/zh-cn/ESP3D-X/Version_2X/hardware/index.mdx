@@ -1,0 +1,55 @@
+---
+title: "硬件"
+---
+
+ESP3D-X 运行在 PiBot CNC Pendant V1（参考开发板）以及数量不断增长的带 TFT 显示屏的 ESP32 / ESP32-S3 开发板上。这些开发板中的大多数已被 ESP3D-TFT 1.x 支持。
+
+## 带显示屏的开发板
+
+| 开发板 | MCU | Flash | PSRAM | 显示屏 | 触摸 | SD | 出厂应用 | 状态 |
+|---|---|---|---|---|---|---|---|---|
+| [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/) | ESP32 | 4 / 8 MB | ❌ | 3.2" 320×240 SPI | 电容式 | ✓ | ✓ | ✅ **参考开发板** |
+| [ESP32-2432S028R](/esp3d-x/version_2x/hardware/esp32-2432s028r/) | ESP32 | 4 MB | ❌（有改装方案¹） | 2.8" 320×240 SPI | 电阻式 | ✓ | ✓ | ✅ 已支持 |
+| [ESP32-3248S035R / C](/esp3d-x/version_2x/hardware/esp32-3248s035r/) | ESP32 | 4 MB | ❌（有改装方案¹） | 3.5" 480×320 SPI | 电阻式 / 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [DLC32 MAX LCD](/esp3d-x/version_2x/hardware/dlc32-max-lcd/) | ESP32 | 8 MB | ❌ | 3.5" 480×320 SPI | 电容式 | — | — | ✅ 已支持 |
+| [BZM-V1 (TFT35 GT911)](/esp3d-x/version_2x/hardware/esp32s3-bzm-tft35-gt911/) | ESP32-S3 | 8 MB | 8 MB | 3.5" 480×320 SPI | 电容式 | ✓ | ✓ | 🗓️ 计划中 / 尚未测试 |
+| [ZX3D50CE02S-USRC-4832](/esp3d-x/version_2x/hardware/esp32s3-zx3d50ce02s-usrc-4832/) | ESP32-S3 | 8 MB | 2 MB | 3.5" 480×320 i80 | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [ESP32-4827S043C](/esp3d-x/version_2x/hardware/esp32s3-4827s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 480×272 RGB | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [HMI-V3 (4.3")](/esp3d-x/version_2x/hardware/esp32s3-hmi43v3/) | ESP32-S3 | 8 MB | 2 MB | 4.3" 800×480 i80 | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [ESP32-8048S043C](/esp3d-x/version_2x/hardware/esp32s3-8048s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 800×480 RGB | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [ESP32-8048S050C](/esp3d-x/version_2x/hardware/esp32s3-8048s050c/) | ESP32-S3 | 16 MB | 8 MB | 5" 800×480 RGB | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [ESP32-8048S070C](/esp3d-x/version_2x/hardware/esp32s3-8048s070c/) | ESP32-S3 | 16 MB | 8 MB | 7" 800×480 RGB | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [Waveshare ESP32-S3-Touch-LCD-7](/esp3d-x/version_2x/hardware/esp32s3-8048-touch-lcd-7/) | ESP32-S3 | 8 MB | 8 MB | 7" 800×480 RGB | 电容式 | ✓ | ✓ | ✅ 已支持 |
+| [Waveshare ESP32-S3-Touch-LCD-1.47](/esp3d-x/version_2x/hardware/esp32-s3-touch-lcd-1-47/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | 电容式 | ✓ | — | ✅ 已支持（基础小型界面） |
+| [Waveshare ESP32-S3-LCD-1.47B](/esp3d-x/version_2x/hardware/esp32-s3-lcd-1-47b/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | — | ✓ | — | ✅ 已支持（基础小型界面） |
+
+只有 PiBot 配有实体按键、编码器和开关。在其他手持控制器开发板上，这些输入通过触摸屏模拟实现。两款 1.47" 屏幕的开发板使用小型只读仪表盘界面，而不是完整的手持控制器界面。
+
+¹ 该开发板预留了外部 PSRAM 芯片的焊盘（见开发板页面，*Hardware Mod (Add External PSRAM)*）。这些开发板的 ESP3D-X 版本目前构建时不包含 PSRAM 支持。
+
+**状态**：✅ 已支持（已在真实硬件上测试） · 🗓️ 计划中：已构建，尚未在硬件上测试。
+
+## 不带显示屏的开发板
+
+| 开发板 | MCU | Flash | PSRAM | 角色 | 状态 |
+|---|---|---|---|---|---|
+| ESP32-C3 Bare | ESP32-C3 | 4 MB | ❌ | 仅 WiFi 桥接 | 仅 WiFi 桥接 |
+| ESP32-S3 WROOM CAM | ESP32-S3 | 16 MB | 8 MB | WiFi + 摄像头 + SD | 开发中 |
+| FYSETC WiFi Pro | ESP32 | 4 MB | ❌ | WiFi 桥接 + 共享 SD | 仅 WiFi 桥接 |
+| [ESP32-S2 开发板](/esp3d/version-3x/hardware/esp_boards/esp32-s2/)（Wemos S2 mini、Saola-1、LILYGO T8） | ESP32-S2 | 4 MB | ❌ / 2 MB（Wemos S2 mini） | WiFi 桥接、原生 USB | 🗓️ 计划中（与 ESP3D 3.x 相同的参考开发板） |
+
+摄像头服务需要 PSRAM：只有带 PSRAM 的摄像头开发板才受支持（例如经典 ESP32-CAM 上的 4 MB，ESP32-S3 WROOM CAM 上的 8 MB）。
+
+## 开发板配置
+
+固件将各项关注点分离，因此同一类 ESP32 + TFT 开发板可以以不同角色发布：
+
+- **连接方式**：UART、蓝牙或 IP（TCP / WebSocket）
+- **输入**：TFT、触摸、旋转编码器、按键、蜂鸣器、SD 等
+- **目标固件**：CNC（FluidNC / grblHAL / grbl）或 3D 打印机（Marlin / Smoothieware / Repetier）
+
+每个开发板都提供一个 `board_config.cmake` 来声明其硬件能力，以及一个 `build_scripts/variants.py` 来列出它的构建变体。
+
+## 添加新的开发板
+
+有关添加新开发板和创建构建变体的分步说明，请参见[移植](/esp3d-x/version_2x/documentation/porting/)。

@@ -1,0 +1,78 @@
+---
+title : "UICPAL ESP32 S3"
+description :  "UICPAL ESP32 S3"
+---
+
+[AliExpress](https://aliexpress.com/item/1005006095863180.html)
+
+## 规格
+* ESP32-S3，配备 16MB 闪存、8MB PSRAM（qspi）、3D 天线、RGB LED、摄像头和 SD 卡读卡器（SDIO 1bit）
+
+
+![image](/img/hardware/esp_boards/esp32-s3/uicpal/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/uicpal/schematic.png)
+
+## 引脚定义
+
+SD：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>功能</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>42</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>41</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+摄像头：CAMERA_MODEL_UICPAL_ESP32S3
+
+RGB LED：  WS2812_PIN  33
+ 
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    此开发板上的 UART 转换器需要禁用 DTR 和 RTS，才能接收串口输出。
+
+</aside>
+    在 Platform.io 中，添加以下几行：
+
+    ```
+    monitor_dtr = 0
+    monitor_rts = 0
+    ```
+
+    或者，如果使用 arduino-cli，请使用以下参数：
+
+    ```
+    $ arduino-cli monitor --port COM5 -c baudrate=115200,rts=off,dtr=off
+    ```
+
+    Arduino IDE 不单独支持此开发板，而修改系统文件又太费事。一个简单的
+    变通方法是在调试时临时切换到 "ESP Dev Module"，在编译时再切换回
+    "ESPS3 Dev Module"。
+
+    解决方案由 [@levak](https://github.com/levak) 提供

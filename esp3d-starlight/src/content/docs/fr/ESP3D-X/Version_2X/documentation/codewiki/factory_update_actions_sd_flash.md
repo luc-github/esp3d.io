@@ -60,7 +60,7 @@ graph TD
     style I fill:#1e3a5f,color:#cce5ff,stroke:#4a90d9
 ```
 
-### Module Position in the Factory Hierarchy
+### Position du module dans la hiérarchie d'usine
 
 ```mermaid
 graph TD
@@ -116,23 +116,17 @@ flowchart LR
 ```
 
 **Call sites:**
-- `app_main` — called once during initialisation, before the first
-  `draw_menu`.
-- `action_sd_update` (failure path) — called after a failed flash attempt so
-  the re-drawn menu reflects the current SD state (the `.bad` rename will have
-  removed the original `.bin`).
-- `action_sd_update_res` (failure path) — same reason.
+- `app_main` — appelé une seule fois lors de l'initialisation, avant le premier `draw_menu`.
+- `action_sd_update` (chemin d'échec) — appelé après une tentative de flash échouée, afin que le menu redessiné reflète l'état actuel de la carte SD (le renommage en `.bad` aura supprimé le `.bin` d'origine).
+- `action_sd_update_res` (chemin d'échec) — même raison.
 
 ---
 
 ### `action_sd_update`
 
-Flashes a firmware binary from the SD card into a named OTA application
-partition using the ESP-IDF OTA API. The target partition label is passed by
-the caller (`"app0"` or `"app1"`), making the same function service both menu
-entries.
+Flash un binaire de firmware depuis la carte SD vers une partition d'application OTA nommée à l'aide de l'API OTA ESP-IDF. Le libellé de la partition cible est transmis par l'appelant (`"app0"` ou `"app1"`), ce qui permet à la même fonction de servir les deux entrées de menu.
 
-#### Firmware Flash — Happy Path
+#### Flash du firmware — chemin nominal
 
 ```mermaid
 sequenceDiagram
@@ -210,12 +204,9 @@ flowchart TD
 
 ### `action_sd_update_res`
 
-Flashes a UI resources binary from the SD card into the `ui_resources` DATA
-partition. This path uses the raw partition API (`esp_partition_erase_range` +
-`esp_partition_write`) because `ui_resources` is a DATA partition, not an OTA
-app partition, and has no OTA integrity metadata.
+Flash un binaire de ressources d'interface depuis la carte SD vers la partition DATA `ui_resources`. Ce chemin utilise l'API bas niveau des partitions (`esp_partition_erase_range` + `esp_partition_write`) car `ui_resources` est une partition DATA, et non une partition d'application OTA, et ne comporte aucune métadonnée d'intégrité OTA.
 
-#### Resources Flash — Happy Path
+#### Flash des ressources — chemin nominal
 
 ```mermaid
 sequenceDiagram
@@ -280,9 +271,9 @@ stateDiagram-v2
     BAD --> Present : L'utilisateur renomme .bad → .bin\n(nouvelle tentative manuelle)
 ```
 
-The identical state machine applies to `ui_resources.bin / .ok / .bad`.
+La même machine à états s'applique à `ui_resources.bin / .ok / .bad`.
 
-### Defined Filenames
+### Noms de fichiers définis
 
 ```c
 #define FW_FILENAME      "/sdcard/esp3dfw.bin"

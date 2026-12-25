@@ -46,9 +46,9 @@ graph TD
 
 ---
 
-## Module Position in the Factory Application
+## Position du module dans l'application Factory
 
-`factory_touch` is one of several hardware-driver sub-modules assembled by [`factory_app`](factory_app.md). It is consumed exclusively by [`factory_input_dispatch`](factory_input_dispatch.md), which maps touch coordinates to on-screen button hit regions and dispatches menu events to [`factory_core`](factory_core.md).
+`factory_touch` est l'un des plusieurs sous-modules de pilote matériel assemblés par [`factory_app`](factory_app.md). Il est utilisé exclusivement par [`factory_input_dispatch`](factory_input_dispatch.md), qui associe les coordonnées tactiles aux zones cliquables des boutons à l'écran et transmet les événements de menu à [`factory_core`](factory_core.md).
 
 ```mermaid
 graph LR
@@ -158,9 +158,9 @@ sequenceDiagram
     end
 ```
 
-The GT911 driver applies `swap_xy`, `invert_x`, and `invert_y` flags internally (sourced from `hw_config.h`). Reported coordinates match the panel's native resolution, so no post-processing is needed.
+Le pilote GT911 applique en interne les drapeaux `swap_xy`, `invert_x` et `invert_y` (provenant de `hw_config.h`). Les coordonnées renvoyées correspondent à la résolution native du panneau, aucun post-traitement n'est donc nécessaire.
 
-The `touch_gt911_config_t` used at init time:
+La structure `touch_gt911_config_t` utilisée à l'initialisation :
 
 ```c
 static const touch_gt911_config_t config = {
@@ -203,15 +203,15 @@ flowchart TD
     F --> G["return {pressed=true, x, y}"]
 ```
 
-> **Why rescaling is needed:** The GT911 stores its own maximum resolution in on-chip config registers. On these panels the programmed value (~468 / ~253) does not match the physical RGB panel resolution (800 × 480). `touch_gt911_get_x_max()` / `get_y_max()` read back what the IC actually reports, so the rescale is always accurate regardless of the config value.
+> **Pourquoi une remise à l'échelle est nécessaire :** Le GT911 stocke sa propre résolution maximale dans des registres de configuration internes à la puce. Sur ces panneaux, la valeur programmée (~468 / ~253) ne correspond pas à la résolution physique du panneau RGB (800 × 480). `touch_gt911_get_x_max()` / `get_y_max()` relisent ce que le circuit intégré indique réellement, la remise à l'échelle est donc toujours exacte, quelle que soit la valeur de configuration.
 
 ---
 
-### Variant C — XPT2046 / Shared Hardware SPI
+### Variante C — XPT2046 / SPI matériel partagé
 
 **Board:** `esp32_3248s035r`
 
-The XPT2046 is added as a second SPI device on the same `TFT_HOST` bus used by the ST7796 LCD. `touch_init()` must therefore be called **after** `st7796_init()` has already configured the bus.
+Le XPT2046 est ajouté comme second périphérique SPI sur le même bus `TFT_HOST` utilisé par l'écran LCD ST7796. `touch_init()` doit donc être appelé **après** que `st7796_init()` ait configuré le bus.
 
 ```mermaid
 sequenceDiagram

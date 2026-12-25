@@ -41,38 +41,33 @@ graph TD
 ```
 
 > **See also:**
-> - [`factory_app_core_factory_app_entry.md`](factory_app_core_factory_app_entry.md) — hardware init sequence before the menu starts
-> - [`factory_app_core_factory_update_actions.md`](factory_update_actions_dispatch.md) — OTA flash and partition switch logic called from the menu
-> - [`factory_app_core_factory_visual_feedback.md`](factory_graphics.md) — progress bar and result overlays shown during flashing
-> - [`factory_app_core_factory_input_dispatch.md`](factory_menu_system.md) — `dispatch_button()` and `touch_hint_hit_test()` unified input routing
-> - [`Factory_Application_&_Bootloader_factory_graphics.md`](factory_graphics.md) — `gfx_*` primitive layer used by all drawing functions
+> - [`factory_app_core_factory_app_entry.md`](factory_app_core_factory_app_entry.md) — séquence d'initialisation matérielle avant le démarrage du menu
+> - [`factory_app_core_factory_update_actions.md`](factory_update_actions_dispatch.md) — logique de flash OTA et de changement de partition appelée depuis le menu
+> - [`factory_app_core_factory_visual_feedback.md`](factory_graphics.md) — barre de progression et superpositions de résultat affichées pendant le flashage
+> - [`factory_app_core_factory_input_dispatch.md`](factory_menu_system.md) — routage unifié des entrées via `dispatch_button()` et `touch_hint_hit_test()`
+> - [`Factory_Application_&_Bootloader_factory_graphics.md`](factory_graphics.md) — couche de primitives `gfx_*` utilisée par toutes les fonctions de dessin
 
 ---
 
-## Boards That Implement This Module
+## Cartes qui implémentent ce module
 
-The menu system logic is **identical across all boards**; only the layout constants
-change to match each panel's resolution and font size.
+La logique du système de menu est **identique sur toutes les cartes** ; seules les constantes de mise en page changent pour s'adapter à la résolution et à la taille de police de chaque écran.
 
-| Board | Logical canvas | Font (W×H) | Circle R | Touch columns |
+| Carte | Canvas logique | Police (L×H) | R cercle | Colonnes tactiles |
 |---|---|---|---|---|
-| `pibot_pendant_v1_0` | 240×320 portrait | 8×16 | 20 px | screen ÷ 3 |
-| `esp32s3_bzm_tft35_gt911` | 320×480 portrait | 11×21 | 27 px | screen ÷ 3 |
+| `pibot_pendant_v1_0` | 240×320 portrait | 8×16 | 20 px | écran ÷ 3 |
+| `esp32s3_bzm_tft35_gt911` | 320×480 portrait | 11×21 | 27 px | écran ÷ 3 |
 | `esp32s3_8048s070c` | 800×480 → 272×480¹ | 12×24 | 30 px | midpoint² |
 | `esp32s3_hmi43v3` | 800×480 → 272×480¹ | 12×24 | 30 px | midpoint² |
-| `esp32s3_zx3d50ce02s_usrc_4832` | 480×320 landscape | 8×16 | 22 px | midpoint² |
+| `esp32s3_zx3d50ce02s_usrc_4832` | 480×320 paysage | 8×16 | 22 px | milieu² |
 
-¹ Physical glass is 480×272 landscape; pendant enclosure mounts it rotated 90°, so
-  the logical LVGL/gfx canvas is 272×480 portrait — same topology as the bzm board.
+¹ La vitre physique est en 480×272 paysage ; le boîtier de commande la monte tournée de 90°, si bien que le canvas LVGL/gfx logique est en 272×480 portrait — même topologie que la carte bzm.
 
-² On wide landscape canvases, the three button-hint circles are clustered around the
-  horizontal center. Dividing `SCREEN_WIDTH / 3` would put BTN_1 and BTN_3 in the
-  wrong (middle) column. These boards use the midpoint between adjacent circle centers
-  as the column boundary instead.
+² Sur les canevas larges en mode paysage, les trois cercles d'indication des boutons sont regroupés autour du centre horizontal. Diviser `SCREEN_WIDTH / 3` placerait BTN_1 et BTN_3 dans la mauvaise colonne (celle du milieu). Ces cartes utilisent plutôt le point médian entre les centres de cercles adjacents comme limite de colonne.
 
 ---
 
-## Architecture Overview
+## Aperçu de l'architecture
 
 ```mermaid
 graph LR
@@ -492,7 +487,7 @@ sequenceDiagram
 
 ---
 
-## Component Interaction Diagram
+## Diagramme d'interaction des composants
 
 ```mermaid
 graph LR
@@ -558,23 +553,19 @@ flowchart TD
     C -- non  --> D --> G --> H --> I --> J --> K
 ```
 
-Menu item colors communicate the risk level of each action at a glance:
+Les couleurs des éléments de menu indiquent d'un coup d'œil le niveau de risque de chaque action :
 
-| Color | Meaning |
+| Couleur | Signification |
 |---|---|
-| **White** | Boot partition — safe, no flash write |
-| **Green** | Flash firmware from SD — replaces app partition |
-| **Cyan** | Flash resources from SD — replaces `ui_resources` partition |
+| **Blanc** | Partition de démarrage — sans danger, aucune écriture flash |
+| **Vert** | Flasher le firmware depuis la SD — remplace la partition applicative |
+| **Cyan** | Flasher les ressources depuis la SD — remplace la partition `ui_resources` |
 
 ---
 
-## Snapshot Integration
+## Intégration de l'instantané
 
-When `ENABLE_SNAPSHOT` is compiled in, `snapshot_take()` (see
-[`factory_app_core_factory_snapshot.md`](factory_sdcard.md))
-triggers a full-screen redraw through `draw_menu()` or the flashing-screen pair.
-Because all drawing uses the same `gfx_*` primitives, the snapshot file captures
-exactly what is on screen, including the current selection highlight and status message.
+Lorsque `ENABLE_SNAPSHOT` est compilé, `snapshot_take()` (voir [`factory_app_core_factory_snapshot.md`](factory_sdcard.md)) déclenche un redessin complet de l'écran via `draw_menu()` ou la paire d'écrans de flash. Comme tout le dessin utilise les mêmes primitives `gfx_*`, le fichier d'instantané capture exactement ce qui est affiché à l'écran, y compris la surbrillance de la sélection actuelle et le message d'état.
 
 ```mermaid
 sequenceDiagram

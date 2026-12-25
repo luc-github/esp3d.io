@@ -152,9 +152,9 @@ hardware/drivers_video_i80/
 
 ### Overview
 
-The RM68120 is a Raydium TFT LCD controller supporting up to 480×800 resolution on an i80 16-bit parallel bus. It is used on the **ESP32-S3 HMI 4.3″ board** (`esp32s3_hmi43v3`).
+RM68120 是 Raydium 的 TFT LCD 控制器，在 i80 16 位元並列匯流排上最高支援 480×800 解析度。它用於 **ESP32-S3 HMI 4.3″ 開發板**（`esp32s3_hmi43v3`）。
 
-The RM68120 initialization sequence is extensive: it programs three full per-channel gamma curves (Red D100h–D134h, Green D200h–D234h, Blue D300h–D334h, plus D400h–D634h for the second set of channels), AVDD/AVEE/VCL/VGLX voltage regulators (B000h–BA02h), display timing controls (C80xh), and tearing-effect output before issuing SLEEP OUT, MADCTL, COLMOD, and DISPON.
+RM68120 的初始化序列相當龐大：它會程式化三組完整的各通道伽瑪曲線（紅色 D100h–D134h、綠色 D200h–D234h、藍色 D300h–D334h，以及第二組通道的 D400h–D634h）、AVDD/AVEE/VCL/VGLX 電壓調整器（B000h–BA02h）、顯示時序控制（C80xh），以及撕裂效果輸出，之後才送出 SLEEP OUT、MADCTL、COLMOD 與 DISPON。
 
 ### 設定結構
 
@@ -349,10 +349,10 @@ sequenceDiagram
 
 ### 此流程的重要規則
 
-- **`notify_flush_ready` runs in ISR context.** It invokes the user callback through the `user_ctx` pointer stored at configure time — zero heap allocation, no blocking, no FreeRTOS API calls.
-- **`i80_flush_ready_cb` must be one line.** In all i80 board BSPs it contains exactly: `lv_display_flush_ready(lvgl_display);`.
-- **`lvgl_flush_cb` must not block after submitting the bitmap.** It calls `esp_lcd_panel_draw_bitmap()` and returns; LVGL resumes only after the ISR fires.
-- **The `on_color_trans_done` field is always injected by the wrapper** — the BSP never sets it on `io_config`. The wrapper overwrites that field before calling `esp_lcd_new_panel_io_i80`, piping the callback through `user_ctx`.
+- **`notify_flush_ready` 在 ISR 內容中執行。** 它透過設定時儲存的 `user_ctx` 指標呼叫使用者回呼 — 零堆積體配置、不阻塞、不呼叫 FreeRTOS API。
+- **`i80_flush_ready_cb` 必須只有一行。** 在所有 i80 開發板 BSP 中，其內容恰好為：`lv_display_flush_ready(lvgl_display);`。
+- **`lvgl_flush_cb` 在提交點陣圖後不得阻塞。** 它呼叫 `esp_lcd_panel_draw_bitmap()` 後即返回；LVGL 只在 ISR 觸發後才繼續執行。
+- **`on_color_trans_done` 欄位一律由封裝層注入** — BSP 絕不會在 `io_config` 上設定它。封裝層在呼叫 `esp_lcd_new_panel_io_i80` 之前會覆寫該欄位，將回呼透過 `user_ctx` 傳遞出去。
 
 ---
 

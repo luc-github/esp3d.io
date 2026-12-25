@@ -1,0 +1,35 @@
+---
+title: "[ESP104]"
+description: "设置启动时的站点回退模式状态"
+---
+
+设置启动时的站点回退模式状态，可以是 BT、CONFIG、OFF
+
+## 输入
+`[ESP104]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+* mode
+  * 如果 mode 为空，则显示当前模式
+  * 如果 mode 不为空，则设置该模式：`BT`、`CCONFIG` 或 `OFF`
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` 所请求命令的编号，应为 `104`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为模式

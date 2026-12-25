@@ -56,7 +56,7 @@ graph TD
 
 ---
 
-## Component Relationship Diagram
+## Diagramme des relations entre composants
 
 ```mermaid
 classDiagram
@@ -145,11 +145,11 @@ stateDiagram-v2
     AuthFailed --> Connecting : nouvel essai
 ```
 
-**Visual feedback while `Connecting` (`T`):** the `spinner_` LVGL object is made visible; it is hidden for all other states.
+**Retour visuel pendant `Connecting` (`T`) :** l'objet LVGL `spinner_` est rendu visible ; il est masqué pour tous les autres états.
 
 ---
 
-## LVGL Object Hierarchy
+## Hiérarchie des objets LVGL
 
 ```mermaid
 graph TD
@@ -202,11 +202,11 @@ sequenceDiagram
     CSC->>LVGL: createScreen(connection_status)
 ```
 
-**Thread-safety note:** `static_on_status_update` is invoked from `ESP3DValues::handle()`, which runs on the LVGL task (Core 1). All subsequent LVGL calls inside the callback are therefore safe without additional locking. The timer-based screen transition (`open_status_screen_cb`) defers the screen creation to the next LVGL tick — this matches the safe screen-transition pattern mandated in [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
+**Note sur la sécurité des threads :** `static_on_status_update` est appelé depuis `ESP3DValues::handle()`, qui s'exécute sur la tâche LVGL (cœur 1). Tous les appels LVGL suivants dans le callback sont donc sûrs sans verrouillage supplémentaire. La transition d'écran basée sur un minuteur (`open_status_screen_cb`) reporte la création de l'écran au tick LVGL suivant — cela correspond au modèle de transition d'écran sûr prescrit dans [`docs/architecture/screen_transitions_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screen_transitions_flow.md).
 
 ---
 
-## Subscription Lifecycle
+## Cycle de vie de l'abonnement
 
 ```mermaid
 flowchart TD

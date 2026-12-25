@@ -1,0 +1,156 @@
+---
+title : "ESP32-S3-Touch-LCD-1.47"
+description :  "Waveshare ESP32-S3-Touch-LCD-1.47"
+---
+
+[Documentation](https://www.waveshare.com/esp32-s3-touch-lcd-1.47.htm)   
+[wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.47)
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+
+    这不是 [ESP32-S3-LCD-1.47](../esp32-s3-lcd-1_47/)（ST7789 显示屏，无触摸），两者的引脚定义不同。
+</aside>
+
+## 规格
+* ESP32-S3R8 双核，最高 240MHz，16MB 闪存，8MB 八线 PSRAM，陶瓷天线，Wi-Fi 和蓝牙 5（LE）
+* 1.47 英寸 IPS 电容触摸显示屏，172x320，JD9853 显示驱动（4 线 SPI），AXS5106L 触摸驱动（I2C）
+* Micro SD 卡插槽（SDIO 4 位）
+* 原生 USB Type-C 端口（GPIO19/20），无 USB-UART 芯片
+
+ESP3D 不使用该显示屏和触摸功能。
+
+## ESP3D 用法
+* PlatformIO 环境：`waveshare_s3_touch_lcd147`
+* USB 端口被计算机用作串口（USB CDC 客户端，参见 [USB](../../../../documentation/usb/#usb-cdc) 和 [[ESP935]](../../../../documentation/commands/esp935/)）
+* 打印机 / CNC 通过排针上的 UART0 连接：TXD（GPIO43）/ RXD（GPIO44）
+* SD 卡以 SDIO 4 位模式使用，不与打印机共享
+
+![image](/img/hardware/esp_boards/esp32-s3/esp32-s3-touch-lcd-1_47/pinout.png)
+
+## 引脚映射
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>SD 卡</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SD_CLK</td>
+      <td>GPIO16</td>
+    </tr>
+    <tr>
+      <td>SD_CMD</td>
+      <td>GPIO15</td>
+    </tr>
+    <tr>
+      <td>SD_D0</td>
+      <td>GPIO17</td>
+    </tr>
+    <tr>
+      <td>SD_D1</td>
+      <td>GPIO18</td>
+    </tr>
+    <tr>
+      <td>SD_D2</td>
+      <td>GPIO13</td>
+    </tr>
+    <tr>
+      <td>SD_D3</td>
+      <td>GPIO14</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>LCD / 触摸</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LCD_CLK</td>
+      <td>GPIO38</td>
+    </tr>
+    <tr>
+      <td>LCD_DIN</td>
+      <td>GPIO39</td>
+    </tr>
+    <tr>
+      <td>LCD_CS</td>
+      <td>GPIO21</td>
+    </tr>
+    <tr>
+      <td>LCD_DC</td>
+      <td>GPIO45</td>
+    </tr>
+    <tr>
+      <td>LCD_RST</td>
+      <td>GPIO40</td>
+    </tr>
+    <tr>
+      <td>LCD_BL</td>
+      <td>GPIO46</td>
+    </tr>
+    <tr>
+      <td>TP_SDA</td>
+      <td>GPIO42</td>
+    </tr>
+    <tr>
+      <td>TP_SCL</td>
+      <td>GPIO41</td>
+    </tr>
+    <tr>
+      <td>TP_RST</td>
+      <td>GPIO47</td>
+    </tr>
+    <tr>
+      <td>TP_INT</td>
+      <td>GPIO48</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>排针</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TXD (UART0)</td>
+      <td>GPIO43</td>
+    </tr>
+    <tr>
+      <td>RXD (UART0)</td>
+      <td>GPIO44</td>
+    </tr>
+    <tr>
+      <td>I2C_SCL</td>
+      <td>GPIO41</td>
+    </tr>
+    <tr>
+      <td>I2C_SDA</td>
+      <td>GPIO42</td>
+    </tr>
+    <tr>
+      <td>GPIO</td>
+      <td>GPIO1 至 GPIO11</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+GPIO35 至 GPIO37 由八线 PSRAM 占用。

@@ -74,7 +74,7 @@ graph TD
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 classDiagram
@@ -203,59 +203,59 @@ flowchart TD
     P --> S
 ```
 
-The PSRAM cache is rebuilt **before** `httpd_start()` and handler registration: no request can be served yet, so `tryServe()` cannot walk the entry list while `rebuild()` changes it. The rebuild only needs the flash filesystem; it is done even if the server then fails to start (the cache is simply ready for the next `begin()`).
+Le cache PSRAM est reconstruit **avant** `httpd_start()` et l'enregistrement des gestionnaires : aucune requête ne peut encore être servie, donc `tryServe()` ne peut pas parcourir la liste des entrées pendant que `rebuild()` la modifie. La reconstruction n'a besoin que du système de fichiers flash ; elle est effectuée même si le serveur échoue ensuite à démarrer (le cache est simplement prêt pour le `begin()` suivant).
 
 ### Shutdown (`end()`)
 
 1. Stops `esp3dWsWebUiService` and `esp3dWsServerDataService`.
-2. Unregisters all URI handlers.
-3. Calls `httpd_ssl_stop` (HTTPS) or `httpd_stop` (HTTP) and frees TLS cert/key buffers.
-4. Clears all active WebUI authentication sessions (`clearSessions(ESP3DClientType::webui)`).
+2. Désenregistre tous les gestionnaires d'URI.
+3. Appelle `httpd_ssl_stop` (HTTPS) ou `httpd_stop` (HTTP) et libère les tampons du certificat et de la clé TLS.
+4. Efface toutes les sessions d'authentification WebUI actives (`clearSessions(ESP3DClientType::webui)`).
 5. Resets `_server = nullptr` and `_started = false`.
 
-### Periodic maintenance (`handle()`)
+### Maintenance périodique (`handle()`)
 
-Called from `ESP3DNetworkServices::handle()` on a timer tick. Delegates to `esp3dWsWebUiService.handle()` and `esp3dWsServerDataService.handle()` for zombie-client cleanup.
+Appelé depuis `ESP3DNetworkServices::handle()` à chaque tick de minuterie. Délégue à `esp3dWsWebUiService.handle()` et `esp3dWsServerDataService.handle()` pour le nettoyage des clients fantômes.
 
 ---
 
-## URI Route Map
+## Carte des routes URI
 
-| URI | Method(s) | Feature Guard | Handler | Auth Required |
+| URI | Méthode(s) | Garde de fonctionnalité | Gestionnaire | Auth requise |
 |-----|-----------|---------------|---------|---------------|
-| `/` | GET | always | `root_get_handler` | No |
-| `/favicon.ico` | GET | always | `favicon_ico_handler` | No |
-| `/command` | GET | always | `command_handler` | Yes |
-| `/config` | GET | always | `config_handler` | No |
-| `/files` | GET | always | `files_handler` | Yes |
-| `/files` | POST | always | `post_multipart_handler` → flash upload | Yes |
-| `/login` | POST | always | `post_multipart_handler` → `login_handler` | No |
+| `/` | GET | toujours | `root_get_handler` | Non |
+| `/favicon.ico` | GET | toujours | `favicon_ico_handler` | Non |
+| `/command` | GET | toujours | `command_handler` | Oui |
+| `/config` | GET | toujours | `config_handler` | Non |
+| `/files` | GET | toujours | `files_handler` | Oui |
+| `/files` | POST | toujours | `post_multipart_handler` → téléversement flash | Oui |
+| `/login` | POST | toujours | `post_multipart_handler` → `login_handler` | Non |
 | `/sdfiles` | GET | `ESP3D_SD_CARD_FEATURE` | `sdfiles_handler` | Yes |
-| `/sdfiles` | POST | `ESP3D_SD_CARD_FEATURE` | `post_multipart_handler` → SD upload | Yes |
-| `/updatefw` | POST | `ESP3D_UPDATE_FEATURE` | `post_multipart_handler` → FW/partition write | Admin |
+| `/sdfiles` | POST | `ESP3D_SD_CARD_FEATURE` | `post_multipart_handler` → téléversement SD | Oui |
+| `/updatefw` | POST | `ESP3D_UPDATE_FEATURE` | `post_multipart_handler` → écriture FW/partition | Admin |
 | `/ws` | GET ↑WS | `ESP3D_WEBUI_SERVER_FEATURE` | `websocket_webui_handler` | No |
 | `/wsdata` | GET ↑WS | `ESP3D_WS_SERVER_SERVICE_FEATURE` | `websocket_data_handler` | No |
 | `/snap` | GET | `ESP3D_CAMERA_FEATURE` | `snap_handler` | Yes |
 | `/description.xml` | GET | `ESP3D_SSDP_FEATURE` | `description_xml_handler` | No |
 | `/webdav/?*` | GET, PUT, DELETE, MKCOL, PROPFIND, OPTIONS, HEAD, MOVE, COPY, LOCK, UNLOCK, PROPPATCH | `ESP3D_WEBDAV_SERVICES_FEATURE` | `webdav_*_handler` | Yes |
-| *(catch-all)* | any | always | `file_not_found_handler` (404) | No |
+| *(attrape-tout)* | toute | toujours | `file_not_found_handler` (404) | Non |
 
-> **`/command` realtime commands (a14).** The realtime decision is made at reception, in `command_handler` (`handlers/esp3d_command.cpp`). The browser encodes the parameter in UTF-8, so a realtime byte `0x80`–`0xA4` arrives as `%C2%xx`: when the whole command is exactly that pair (`esp3d_rx_is_utf8_realtime_pair()`), the `0xC2` is removed. A command of exactly one byte for which `esp3d_rx_is_line_start_realtime()` is true is sent as a realtime, high-priority message, bare (no `\n`), bypassing the gcode host queue. Anything longer is a normal line. Same rule as the WebSocket path ([websocket_server.md](websocket_server.md), "Text frame accumulation").
+> **`/command` commandes temps réel (a14).** La décision temps réel est prise à la réception, dans `command_handler` (`handlers/esp3d_command.cpp`). Le navigateur encode le paramètre en UTF-8, de sorte qu'un octet temps réel `0x80`–`0xA4` arrive sous la forme `%C2%xx` : lorsque la commande entière correspond exactement à cette paire (`esp3d_rx_is_utf8_realtime_pair()`), le `0xC2` est supprimé. Une commande d'exactement un octet pour laquelle `esp3d_rx_is_line_start_realtime()` est vrai est envoyée comme message temps réel à haute priorité, nu (sans `\n`), en contournant la file d'attente de l'hôte gcode. Tout ce qui est plus long constitue une ligne normale. Même règle que sur le chemin WebSocket ([websocket_server.md](websocket_server.md), « Accumulation des trames texte »).
 
-> WebDAV uses `httpd_uri_match_wildcard` URI matching. When `ESP3D_WEBDAV_SERVICES_FEATURE` is disabled, exact-match mode is used to avoid interference with WebSocket route selection on some IDF builds.
+> WebDAV utilise la correspondance d'URI `httpd_uri_match_wildcard`. Lorsque `ESP3D_WEBDAV_SERVICES_FEATURE` est désactivé, le mode à correspondance exacte est utilisé afin d'éviter toute interférence avec la sélection de route WebSocket sur certaines versions d'IDF.
 
 ---
 
-## Authentication Flow
+## Flux d'authentification
 
-Authentication is entirely optional at compile time (`ESP3D_AUTHENTICATION_FEATURE`). When disabled, every request is treated as `admin`.
+L'authentification est entièrement facultative à la compilation (`ESP3D_AUTHENTICATION_FEATURE`). Lorsqu'elle est désactivée, chaque requête est traitée comme `admin`.
 
-Three levels are defined in `esp3d_authentication_types.h`:
+Trois niveaux sont définis dans `esp3d_authentication_types.h` :
 - `guest` — unauthenticated
-- `user` — password-protected, reduced privileges
+- `user` — protégé par mot de passe, privilèges réduits
 - `admin` — full access
 
-### Level Resolution Order
+### Ordre de résolution des niveaux
 
 ```mermaid
 flowchart TD
@@ -305,36 +305,36 @@ flowchart TD
     NEXT --> RESP([Réponse JSON au client])
 ```
 
-### Upload States (`ESP3DUploadState`)
+### États de téléversement (`ESP3DUploadState`)
 
-| State | Meaning |
+| État | Signification |
 |-------|---------|
-| `upload_start` | First chunk for this file — open/create target |
-| `file_write` | Intermediate chunk — append data |
-| `upload_end` | Last chunk — close/commit target |
-| `upload_aborted` | Transport error — discard and clean up |
+| `upload_start` | Premier bloc pour ce fichier — ouvrir/créer la cible |
+| `file_write` | Bloc intermédiaire — ajouter des données |
+| `upload_end` | Dernier bloc — fermer/valider la cible |
+| `upload_aborted` | Erreur de transport — rejeter et nettoyer |
 
-### Upload Error Codes (`ESP3DUploadError`)
+### Codes d'erreur de téléversement (`ESP3DUploadError`)
 
-| Code | Meaning |
+| Code | Signification |
 |------|---------|
 | `no_error` | Success |
-| `authentication_failed` | Auth check rejected the request |
-| `file_create_failed` | Could not create target file |
-| `write_failed` | Write I/O error |
-| `not_enough_space` | Filesystem full |
+| `authentication_failed` | La vérification d'authentification a rejeté la requête |
+| `file_create_failed` | Impossible de créer le fichier cible |
+| `write_failed` | Erreur d'entrée/sortie d'écriture |
+| `not_enough_space` | Système de fichiers plein |
 | `start_update_failed` | OTA `esp_ota_begin` failed |
-| `mount_sd_failed` | SD card not accessible |
-| `memory_allocation` | `malloc` returned null |
-| `access_denied` | Streaming active — writes blocked |
-| `wrong_size` | Uploaded size mismatch |
-| `update_failed` | OTA `esp_ota_end` or validation failed |
+| `mount_sd_failed` | Carte SD non accessible |
+| `memory_allocation` | `malloc` a renvoyé null |
+| `access_denied` | Streaming actif — écritures bloquées |
+| `wrong_size` | La taille téléversée ne correspond pas |
+| `update_failed` | Échec de `esp_ota_end` ou de la validation OTA |
 
-Errors are sent as `ERROR:<code>:<message>\n` over the WebUI WebSocket via `pushError()`, which calls `esp3dWsWebUiService.pushText()`: like the stream output, each recipient's session is checked before it receives the text (see [websocket_server.md](websocket_server.md)).
+Les erreurs sont envoyées sous la forme `ERROR:<code>:<message>\n` via le WebSocket de l'interface web par `pushError()`, qui appelle `esp3dWsWebUiService.pushText()` : comme pour la sortie du flux, la session de chaque destinataire est vérifiée avant qu'il ne reçoive le texte (voir [websocket_server.md](websocket_server.md)).
 
-### Static Upload Contexts
+### Contextes de téléversement statiques
 
-Four `PostUploadContext` instances are declared as `static` members of `ESP3DHttpService`:
+Quatre instances `PostUploadContext` sont déclarées comme membres `static` de `ESP3DHttpService` :
 
 | Context | URI | writeFn | nextHandler |
 |---------|-----|---------|-------------|
@@ -343,13 +343,13 @@ Four `PostUploadContext` instances are declared as `static` members of `ESP3DHtt
 | `_post_updatefw_upload_ctx` | POST `/updatefw` | `upload_to_updatefw_handler` | `updatefw_handler` |
 | `_post_login_ctx` | POST `/login` | `NULL` | `login_handler` |
 
-The `writeFn = NULL` in the login context means no file data is written; only the `args` list (SUBMIT, USER, PASSWORD fields) is populated for `getAuthenticationLevel()` to consume.
+Le `writeFn = NULL` dans le contexte de connexion signifie qu'aucune donnée de fichier n'est écrite ; seule la liste `args` (champs SUBMIT, USER, PASSWORD) est remplie pour être consommée par `getAuthenticationLevel()`.
 
 ---
 
-## File Serving (`streamFile`)
+## Service de fichiers (`streamFile`)
 
-Used by `root_get_handler` and `files_handler` for serving static content from flash.
+Utilisé par `root_get_handler` et `files_handler` pour servir le contenu statique depuis la flash.
 
 ```mermaid
 flowchart TD
@@ -428,35 +428,35 @@ sequenceDiagram
     end
 ```
 
-A cache hit is sent in one shot with `httpd_resp_send()`, which sets `Content-Length` from the buffer size. It does not use `sendBufferChunked()`: chunk framing and a `Content-Length` header in the same response are illegal (RFC 9112).
+Une entrée en cache est envoyée en une seule fois avec `httpd_resp_send()`, qui définit `Content-Length` d'après la taille du tampon. Elle n'utilise pas `sendBufferChunked()` : le découpage en chunks et un en-tête `Content-Length` dans la même réponse sont illégaux (RFC 9112).
 
-### Thread Safety
+### Sécurité des threads
 
-The cache is shared by the httpd task and the tasks that write to the flash filesystem, so its entry list is protected by a `pthread_mutex_t` (initialized in the constructor, at static-init time, before `app_main()`):
+Le cache est partagé entre la tâche httpd et les tâches qui écrivent dans le système de fichiers flash, sa liste d'entrées est donc protégée par un `pthread_mutex_t` (initialisé dans le constructeur, lors de l'init statique, avant `app_main()`) :
 
-- `tryServe()` looks the entry up under the lock, increments its `in_use` counter and copies the data pointer and size, then **releases the lock before the network send**. After the send it takes the lock again, finds the entry by its data pointer and decrements `in_use`.
-- `rebuild()`, `_clear()` and `invalidate()` free a buffer only when `in_use == 0`. An entry that is being sent is only detached (`removed = true`, path cleared); `tryServe()` frees the buffer when its send ends. `_purgeDetached()` then erases entries whose buffer was released.
-- `entryCount()` / `totalBytes()` read without the lock (telemetry only).
+- `tryServe()` recherche l'entrée sous le verrou, incrémente son compteur `in_use` et copie le pointeur de données et la taille, puis **libère le verrou avant l'envoi réseau**. Après l'envoi, il reprend le verrou, retrouve l'entrée par son pointeur de données et décrémente `in_use`.
+- `rebuild()`, `_clear()` et `invalidate()` ne libèrent un tampon que lorsque `in_use == 0`. Une entrée en cours d'envoi est simplement détachée (`removed = true`, chemin vidé) ; `tryServe()` libère le tampon à la fin de son envoi. `_purgeDetached()` efface ensuite les entrées dont le tampon a été libéré.
+- `entryCount()` / `totalBytes()` lisent sans le verrou (télémétrie uniquement).
 
-### Keeping the Cache Fresh
+### Maintenir le cache à jour
 
-| Trigger | Call |
+| Déclencheur | Appel |
 |---------|------|
 | `begin()` | `rebuild()` (before `httpd_start()`) |
-| Upload to flash (`/files` POST, `upload_end`) | `rebuild()` |
-| WebDAV PUT, DELETE, MKCOL, MOVE, COPY on flash (success) | `rebuild()` |
-| WebSocket file upload end (`esp3d_ws_data_service.cpp`) | `invalidate(full_path)` |
-| `preferences.json` written or created by `ESP3DJsonSettings` | `invalidate("<mount>/preferences.json")` |
+| Envoi vers la flash (`/files` POST, `upload_end`) | `rebuild()` |
+| WebDAV PUT, DELETE, MKCOL, MOVE, COPY sur la flash (succès) | `rebuild()` |
+| Fin d'envoi de fichier par WebSocket (`esp3d_ws_data_service.cpp`) | `invalidate(full_path)` |
+| `preferences.json` écrit ou créé par `ESP3DJsonSettings` | `invalidate("<mount>/preferences.json")` |
 
-`invalidate(path)` drops one entry, using the same path convention as `tryServe()` (for example `/fs/preferences.json`). It is a safe no-op when the path is not cached or the cache is empty (feature off, no PSRAM), and can be called from any task.
+`invalidate(path)` supprime une entrée, en utilisant la même convention de chemin que `tryServe()` (par exemple `/fs/preferences.json`). Il s'agit d'une opération sans effet (no-op) sans danger lorsque le chemin n'est pas en cache ou que le cache est vide (fonctionnalité désactivée, pas de PSRAM), et elle peut être appelée depuis n'importe quelle tâche.
 
 ---
 
-## Flash File Handler (`/files`)
+## Gestionnaire de fichiers Flash (`/files`)
 
-Implemented in `handlers/flash/esp3d_files.cpp`. Responds to GET (directory listing + file operations) and POST (file upload via `post_multipart_handler`).
+Implémenté dans `handlers/flash/esp3d_files.cpp`. Répond aux GET (liste de répertoire + opérations sur les fichiers) et aux POST (envoi de fichier via `post_multipart_handler`).
 
-### GET `/files` — JSON Response Format
+### GET `/files` — format de la réponse JSON
 
 Query parameters: `path` (URL-decoded), `action` (`delete` / `deletedir` / `createdir`), `filename`.
 
@@ -563,9 +563,9 @@ sequenceDiagram
 
 ## HTTPS / TLS Support
 
-Guarded by `ESP3D_HTTPS_FEATURE`. Uses `esp_https_server` on top of mbedTLS.
+Protégé par `ESP3D_HTTPS_FEATURE`. Utilise `esp_https_server` au-dessus de mbedTLS.
 
-### Certificate Loading (`_loadCerts`)
+### Chargement des certificats (`_loadCerts`)
 
 ```mermaid
 flowchart TD
@@ -622,38 +622,38 @@ sequenceDiagram
     Note right of HS: Les fermetures HTTP simples ne sont PAS transmises.\nLa garde contre le recyclage des\ndescripteurs de fichier évite les\nabandons de session à tort.
 ```
 
-Socket type classification (`httpd_ws_get_fd_info` + checking each service's client registry) prevents forwarding plain HTTP `close_fn` events to WebSocket services. This matters because the `httpd` reuses file descriptors: a new HTTP connection can receive the same fd as a recently closed WebSocket.
+La classification du type de socket (`httpd_ws_get_fd_info` + vérification du registre client de chaque service) empêche le transfert des événements `close_fn` HTTP simples vers les services WebSocket. C'est important car le `httpd` réutilise les descripteurs de fichiers : une nouvelle connexion HTTP peut recevoir le même fd qu'un WebSocket récemment fermé.
 
 ---
 
-## Streaming-Active Guard
+## Garde-fou de streaming actif
 
-`isStreamingActive()` queries `gcodeHostService.getState()` and returns `true` when a G-code stream is in the `processing` state.
+`isStreamingActive()` interroge `gcodeHostService.getState()` et renvoie `true` lorsqu'un flux G-code se trouve à l'état `processing`.
 
-**Effect on HTTP handlers:**
-- Flash and SD **file writes are rejected immediately** (not queued or deferred) by returning `ESP3DUploadError::access_denied`. This prevents contention between HTTP upload I/O and the G-code streaming task on the shared flash/SD bus.
-- **File reads** for static WebUI content are served from the PSRAM cache (when `ESP3D_PSRAM_FEATURE` is active), bypassing the flash bus entirely.
+**Effet sur les gestionnaires HTTP :**
+- Les **écritures de fichiers sur Flash et SD sont rejetées immédiatement** (sans mise en file ni report) en renvoyant `ESP3DUploadError::access_denied`. Cela évite la contention entre les E/S d'envoi HTTP et la tâche de streaming G-code sur le bus flash/SD partagé.
+- **Les lectures de fichiers** du contenu WebUI statique sont servies depuis le cache PSRAM (lorsque `ESP3D_PSRAM_FEATURE` est actif), en contournant entièrement le bus flash.
 
 ---
 
-## Common Response Utilities
+## Utilitaires de réponse communs
 
-All handlers share these helpers on `ESP3DHttpService`:
+Tous les gestionnaires partagent ces utilitaires sur `ESP3DHttpService` :
 
-| Method | Description |
+| Méthode | Description |
 |--------|-------------|
-| `httpd_resp_set_http_hdr(req)` | Sets `User-Agent` and `Host` response headers; adds HSTS + CSP on HTTPS |
-| `sendStringChunk(req, str, autoClose)` | Sends a null-terminated string as one chunked response segment |
-| `sendBinaryChunk(req, data, len, autoClose)` | Sends a raw binary buffer as one chunked segment |
-| `sendBufferChunked(req, data, len)` | Slices a large buffer into `STREAM_CHUNK_SIZE` chunks with `taskYIELD` between each |
-| `hasArg(req, name)` / `getArg(req, name)` | Reads form fields parsed into the active `PostUploadContext::args` list |
-| `pushError(errcode, msg)` | Broadcasts `ERROR:<code>:<msg>\n` over the WebUI WebSocket |
-| `getBoundaryString(req)` | Extracts the MIME boundary from the `Content-Type` header using a static fixed-size buffer |
-| `streamFile(path, req)` | Serves a file from flash, preferring PSRAM cache then `.br` then `.gz` then plain |
+| `httpd_resp_set_http_hdr(req)` | Définit les en-têtes de réponse `User-Agent` et `Host` ; ajoute HSTS + CSP en HTTPS |
+| `sendStringChunk(req, str, autoClose)` | Envoie une chaîne terminée par un octet nul comme un seul segment de réponse chunkée |
+| `sendBinaryChunk(req, data, len, autoClose)` | Envoie un tampon binaire brut comme un seul segment chunké |
+| `sendBufferChunked(req, data, len)` | Découpe un grand tampon en segments de `STREAM_CHUNK_SIZE` avec `taskYIELD` entre chacun |
+| `hasArg(req, name)` / `getArg(req, name)` | Lit les champs de formulaire analysés dans la liste `PostUploadContext::args` active |
+| `pushError(errcode, msg)` | Diffuse `ERROR:<code>:<msg>\n` sur le WebSocket de l'interface web |
+| `getBoundaryString(req)` | Extrait la frontière MIME de l'en-tête `Content-Type` à l'aide d'un tampon statique de taille fixe |
+| `streamFile(path, req)` | Sert un fichier depuis la flash, en privilégiant le cache PSRAM, puis `.br`, puis `.gz`, puis le fichier brut |
 
 ---
 
-## Full Request Processing Example
+## Exemple complet de traitement d'une requête
 
 ```mermaid
 sequenceDiagram

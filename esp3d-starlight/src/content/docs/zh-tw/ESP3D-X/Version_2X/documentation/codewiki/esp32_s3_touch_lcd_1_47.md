@@ -281,8 +281,8 @@ python build_one.py 16mb_wifi_fluidnc --check   # CMake flags check only
 - [touch_drivers](touch_drivers.md) — AXS5106L 驅動程式
 - [usb_cdc_device](usb_cdc_device.md) — 原生 USB CDC device 用戶端與驅動程式
 - [UI_Framework_&_Screens](UI_Framework_and_Screens.md) — Small UI 層級
-- [Display driver architecture](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
-- [Display dashboard and UI tiers strategy](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/display_dashboard_and_ui_tiers_strategy.md)
-- [USB CDC device client study](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/usb_device_cdc_client_study.md)
+- [顯示器驅動程式架構](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)
+- [顯示器儀表板與 UI 分層策略](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/display_dashboard_and_ui_tiers_strategy.md)
+- [USB CDC 裝置用戶端研究](https://github.com/luc-github/ESP3D-X/blob/main/docs/ongoing_reflection/usb_device_cdc_client_study.md)
 - [I²C new API migration](https://github.com/luc-github/ESP3D-X/blob/main/docs/roadmap/i2c_new_api_migration.md)
 - [Memory constraints](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)

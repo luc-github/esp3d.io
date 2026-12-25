@@ -1,0 +1,104 @@
+---
+title: "ESP3D 命令"
+description: "语法与参数"
+---
+
+## 约定
+使用空格分隔各个参数
+
+### 显示命令列表   
+`[ESP]`
+
+### 设置/获取 STA SSID   
+``[ESP100](SSID)`
+
+### 设置 STA 密码   
+`[ESP101](Password)`
+
+### 设置/获取 STA IP 模式（DHCP/STATIC）   
+`[ESP102](mode)`
+
+### 设置/获取 STA IP/掩码/网关   
+`[ESP103]IP=(IP) MSK=(IP) GW=(IP)`
+
+### 设置/获取 AP SSID   
+`[ESP105](SSID)`
+
+### 更改 AP 密码   
+`[ESP106](Password)`
+
+### 设置/获取 AP IP   
+`[ESP107](IP)`
+
+### 设置/获取 AP 信道    
+`[ESP108](channel)`
+
+### 设置/获取射频状态，可为 STA、AP、OFF  
+`[ESP110](state)`
+
+### 获取当前 IP  
+`[ESP111]`
+
+### 获取/设置主机名  
+`[ESP112](Hostname)` 
+
+### 获取/设置 HTTP 状态，可为 ON、OFF  
+`[ESP120](state)`
+
+### 获取/设置 HTTP 端口   
+`[ESP121](port)`
+
+### 获取 SD 卡状态   
+`[ESP200]`
+
+### 获取完整的 EEPROM 设置内容     
+注意：不会输出任何密码   
+`[ESP400]`
+
+### 设置 EEPROM 设置项   
+使用其在 EEPROM 中的位置，类型：B（字节）、I（整数/长整数）、S（字符串）、A（IP 地址/掩码）  
+
+`[ESP401]P=(position) T=(type) V=(value)`
+```cpp
+Description:        Positions:
+HOSTNAME_ENTRY      "ESP_HOSTNAME"
+STA_SSID_ENTRY      "STA_SSID"
+STA_PWD_ENTRY       "STA_PWD"
+STA_IP_ENTRY        "STA_IP"
+STA_GW_ENTRY        "STA_GW"
+STA_MK_ENTRY        "STA_MK"
+ESP_RADIO_MODE      "WIFI_MODE"
+AP_SSID_ENTRY       "AP_SSID"
+AP_PWD_ENTRY        "AP_PWD"
+AP_IP_ENTRY         "AP_IP"
+AP_CHANNEL_ENTRY    "AP_CHANNEL"
+HTTP_ENABLE_ENTRY   "HTTP_ON"
+HTTP_PORT_ENTRY     "HTTP_PORT"
+TELNET_ENABLE_ENTRY "TELNET_ON"
+TELNET_PORT_ENTRY   "TELNET_PORT"
+STA_IP_MODE_ENTRY   "STA_IP_MODE"
+```
+
+### 获取可用的 AP 列表（最多 30 个）   
+输出为 JSON 或纯文本，取决于参数   
+`[ESP410](plain)`
+
+### 获取 ESP3D 的当前设置   
+输出为纯文本   
+`[ESP420]`
+
+### 设置 ESP 状态
+cmd 为 RESTART / RESET   
+`[ESP444](cmd)`
+
+### 更改管理员密码
+`[ESP550](password)`   
+
+### 更改用户密码  
+`[ESP555](password)`   
+
+### 格式化 ESP 文件系统  
+`[ESP710]FORMAT`   
+
+### 固件信息  
+`[ESP800](plain)`

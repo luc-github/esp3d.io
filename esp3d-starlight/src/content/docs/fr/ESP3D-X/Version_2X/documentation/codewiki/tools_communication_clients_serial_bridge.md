@@ -14,10 +14,10 @@ Il fait partie des plusieurs outils clients de communication du projet ; voir [t
 
 1. [Objectif du module](#1-objectif-du-module)
 2. [Aperçu de l'architecture](#2-aperçu-de-larchitecture)
-3. [Référence des composants](#3-component-reference)
+3. [Référence des composants](#3-référence-des-composants)
 4. [Modèle de threads](#4-modèle-de-threads)
-5. [Flux de données](#5-data-flow)
-6. [Saisie clavier et traitement des commandes](#6-keyboard-input--command-processing)
+5. [Flux de données](#5-flux-de-données)
+6. [Saisie clavier et traitement des commandes](#6-saisie-clavier-et-traitement-des-commandes)
 7. [Configuration et CLI](#7-configuration--cli)
 8. [Considérations relatives à la plateforme](#8-considérations-relatives-à-la-plateforme)
 9. [Paramètres de la ligne série](#9-paramètres-de-la-ligne-série)
@@ -83,46 +83,46 @@ graph TB
     S2 <-->|"Câble USB"| UART2
 ```
 
-The bridge runs three concurrent threads inside a single Python process. All inter-thread coordination uses `queue.Queue` objects — no shared mutable state is accessed without the queue's implicit synchronisation.
+Le pont exécute trois threads concurrents au sein d'un seul processus Python. Toute la coordination entre threads utilise des objets `queue.Queue` — aucun état partagé modifiable n'est accédé sans la synchronisation implicite de la file.
 
 ---
 
-## 3. Component Reference
+## 3. Référence des composants
 
 ### `SerialBridge` class
 
-Central orchestrator. Instantiated once by `main()` and driven by `start()`.
+Orchestrateur central. Instancié une seule fois par `main()` et piloté par `start()`.
 
-| Member | Type | Purpose |
+| Membre | Type | Rôle |
 |---|---|---|
-| `port1_name` / `port2_name` | `str` | OS port identifiers (`COM3`, `/dev/ttyUSB0`, ...) |
-| `baudrate` | `int` | Baud rate applied to both ports (default `115200`) |
-| `timeout` | `float` | Per-read timeout in seconds (default `0.1`) |
-| `keyboard_input` | `bool` | Whether to spawn the keyboard thread |
-| `running` | `bool` | Shared stop flag; set to `False` to gracefully terminate all threads |
-| `ser1` / `ser2` | `serial.Serial` | pyserial handles for the two ports |
-| `queue1to2` / `queue2to1` | `Queue` | Carry data between bridge threads |
-| `keyboard_queue_port1` / `keyboard_queue_port2` | `Queue` | Commands typed by the user, routed to the appropriate port |
-| `target_port` | `int` (1 or 2) | Which port receives keyboard-injected commands |
-| `command_history` | `list[str]` | Accumulates sent commands for session reference |
+| `port1_name` / `port2_name` | `str` | Identifiants de port du système d'exploitation (`COM3`, `/dev/ttyUSB0`, ...) |
+| `baudrate` | `int` | Vitesse en bauds appliquée aux deux ports (par défaut `115200`) |
+| `timeout` | `float` | Délai d'attente par lecture, en secondes (par défaut `0.1`) |
+| `keyboard_input` | `bool` | Indique s'il faut lancer le thread clavier |
+| `running` | `bool` | Drapeau d'arrêt partagé ; défini à `False` pour terminer proprement tous les threads |
+| `ser1` / `ser2` | `serial.Serial` | Poignées pyserial des deux ports |
+| `queue1to2` / `queue2to1` | `Queue` | Transmettent les données entre les threads du pont |
+| `keyboard_queue_port1` / `keyboard_queue_port2` | `Queue` | Commandes saisies par l'utilisateur, acheminées vers le port approprié |
+| `target_port` | `int` (1 ou 2) | Quel port reçoit les commandes injectées au clavier |
+| `command_history` | `list[str]` | Accumule les commandes envoyées pour référence de session |
 
-#### Key methods
+#### Méthodes principales
 
-| Method | Responsibility |
+| Méthode | Responsabilité |
 |---|---|
-| `connect()` | Opens both serial ports with 8N1, no flow control. Returns `False` on failure. |
-| `disconnect()` | Closes both ports; safe to call on a partially-connected state. |
-| `bridge_data(source, dest, ..., keyboard_queue)` | Main loop of one bridge thread; reads from `source`, writes to `dest`, drains the matching keyboard queue. |
-| `keyboard_input_thread()` | Reads user input, dispatches to `process_command()`. Cross-platform implementation. |
-| `process_command(command)` | Routes special keywords (`help`, `exit`, `switch`, `status`, `home`, `unlock`, `reset`) or passes raw text to `send_command()`. |
-| `send_command(command, target_port)` | Appends `\n`, encodes to UTF-8 bytes, and puts into the appropriate keyboard queue. |
-| `start()` | Spawns threads and blocks until `running` becomes `False`. |
+| `connect()` | Ouvre les deux ports série en 8N1, sans contrôle de flux. Renvoie `False` en cas d'échec. |
+| `disconnect()` | Ferme les deux ports ; sans risque si appelé sur un état partiellement connecté. |
+| `bridge_data(source, dest, ..., keyboard_queue)` | Boucle principale d'un thread de pont ; lit depuis `source`, écrit vers `dest`, vide la file clavier correspondante. |
+| `keyboard_input_thread()` | Lit la saisie de l'utilisateur et la transmet à `process_command()`. Implémentation multiplateforme. |
+| `process_command(command)` | Aiguille les mots-clés spéciaux (`help`, `exit`, `switch`, `status`, `home`, `unlock`, `reset`) ou transmet le texte brut à `send_command()`. |
+| `send_command(command, target_port)` | Ajoute `\n`, encode en octets UTF-8, et place le tout dans la file clavier appropriée. |
+| `start()` | Démarre les threads et bloque jusqu'à ce que `running` devienne `False`. |
 
 ---
 
 ### `main()` function
 
-Entry point. Parses CLI arguments using `argparse`, displays a configuration banner, and calls `bridge.start()`.
+Point d'entrée. Analyse les arguments de CLI à l'aide de `argparse`, affiche une bannière de configuration, puis appelle `bridge.start()`.
 
 ```mermaid
 flowchart LR
@@ -177,13 +177,13 @@ sequenceDiagram
     M->>M: disconnect()
 ```
 
-All three threads are daemon threads. If the main thread exits for any reason (e.g. unhandled exception), the OS tears down the daemon threads automatically — no explicit `join()` is needed.
+Les trois threads sont des threads daemon. Si le thread principal se termine pour quelque raison que ce soit (par exemple une exception non gérée), le système d'exploitation détruit automatiquement les threads daemon — aucun `join()` explicite n'est nécessaire.
 
 ---
 
-## 5. Data Flow
+## 5. Flux de données
 
-### Port-to-port relay
+### Relais d'un port à l'autre
 
 ```mermaid
 flowchart TD
@@ -212,13 +212,13 @@ flowchart LR
     W --> LOG["print [Keyboard→PortN]"]
 ```
 
-Keyboard commands are always written to the **source** port of the thread that owns that keyboard queue, keeping the directionality unambiguous.
+Les commandes du clavier sont toujours écrites sur le port **source** du thread qui possède cette file de clavier, ce qui garantit une directionnalité sans ambiguïté.
 
 ---
 
-## 6. Keyboard Input & Command Processing
+## 6. Saisie clavier et traitement des commandes
 
-### Port selection model
+### Modèle de sélection de port
 
 ```mermaid
 stateDiagram-v2
@@ -253,7 +253,7 @@ flowchart TD
     E --> F
 ```
 
-The Windows path accumulates characters manually to support Ctrl-key detection and backspace handling. The Unix path uses `select` with a 100 ms timeout for a simpler readline approach. As a result, on Unix all port switching must be done with text commands (`1`, `2`, `switch`) rather than Ctrl shortcuts.
+Le chemin Windows accumule les caractères manuellement pour prendre en charge la détection des touches Ctrl et le traitement de la touche retour arrière. Le chemin Unix utilise `select` avec un délai d'attente de 100 ms pour une approche readline plus simple. Par conséquent, sous Unix, tous les changements de port doivent être effectués avec des commandes texte (`1`, `2`, `switch`) plutôt qu'avec des raccourcis Ctrl.
 
 ---
 
@@ -261,14 +261,14 @@ The Windows path accumulates characters manually to support Ctrl-key detection a
 
 ### Arguments
 
-| Argument | Default | Description |
+| Argument | Par défaut | Description |
 |---|---|---|
-| `port1` | *(required)* | First serial port path |
-| `port2` | *(required)* | Second serial port path |
-| `-b` / `--baudrate` | `115200` | Baud rate (must match device firmware setting) |
-| `-t` / `--timeout` | `0.1` | Read timeout in seconds |
-| `--no-keyboard` | `False` | Disables the keyboard input thread; pure relay mode |
-| `--list` | `False` | Enumerate available ports and exit |
+| `port1` | *(requis)* | Chemin du premier port série |
+| `port2` | *(requis)* | Chemin du second port série |
+| `-b` / `--baudrate` | `115200` | Vitesse en bauds (doit correspondre au réglage du firmware de l'appareil) |
+| `-t` / `--timeout` | `0.1` | Délai d'attente de lecture en secondes |
+| `--no-keyboard` | `False` | Désactive le fil d'exécution de saisie clavier ; mode relais pur |
+| `--list` | `False` | Énumère les ports disponibles puis quitte |
 
 ### Dependency
 

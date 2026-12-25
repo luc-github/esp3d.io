@@ -1,0 +1,37 @@
+---
+title : "[ESP171]"
+description : "将帧保存到目标路径和文件名"
+---
+将帧保存到目标路径和文件名（默认目标 = 当天日期，默认名称 = timestamp.jpg）
+
+## 输入
+`[ESP171](json=no) path=(target path) filename=(target filename) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+* path
+  * 如果 path 不为空，则会设置该路径
+
+* filename
+  * 如果 filename 不为空，则会设置该文件名
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"171",
+   "status":"ok",
+   "data":"Snapshot taken"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `171`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `Snapshot taken`

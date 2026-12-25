@@ -72,7 +72,7 @@ graph TD
     BSP --> Serial
 ```
 
-### Module Architecture
+### Architecture des modules
 
 ```mermaid
 graph TD
@@ -257,7 +257,7 @@ Ce BSP est volontairement allégé par rapport à toutes les autres cartes du pr
 | `BUZZER_SERVICE`                 | OFF (forcé)     | Facultatif               |
 | `WIFI_SERVICE`                   | ON              | Facultatif               |
 
-The UI system, LVGL task, and display driver documentation are **not applicable** to this board. See [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) and [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) for those systems.
+La documentation relative au système d'interface, à la tâche LVGL et aux pilotes d'affichage **ne s'applique pas** à cette carte. Voir [screens_architecture.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/screens_architecture.md) et [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md) pour ces systèmes.
 
 ---
 
@@ -398,36 +398,36 @@ graph LR
     end
 ```
 
-Stream chunk size scales with PSRAM. With no PSRAM on this board, `STREAM_CHUNK_SIZE` is 1024 bytes (see `tasks_def.h`).
+La taille des blocs de flux s'adapte à la PSRAM. Comme cette carte ne dispose pas de PSRAM, `STREAM_CHUNK_SIZE` vaut 1024 octets (voir `tasks_def.h`).
 
 ---
 
-## sdkconfig Highlights (`sdkconfig.4mb.wifi`)
+## Points saillants de sdkconfig (`sdkconfig.4mb.wifi`)
 
-| Setting                                | Value   | Rationale                                        |
+| Paramètre                              | Valeur  | Justification                                    |
 |----------------------------------------|---------|--------------------------------------------------|
-| `CONFIG_ESPTOOLPY_FLASHSIZE`           | 4MB     | Board constraint                                 |
-| `CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240`  | y       | Maximum CPU frequency for throughput             |
-| `CONFIG_PARTITION_TABLE_OFFSET`        | 0xC000  | Accommodates 48 KB bootloader                    |
-| `CONFIG_SPIRAM` (not set)              | —       | No PSRAM on this board                           |
-| `CONFIG_FATFS_LFN_STACK`              | y       | Long filenames without heap allocation           |
-| `CONFIG_FATFS_SECTOR_4096`            | y       | Modern SD card sector size                       |
-| `CONFIG_HTTPD_MAX_REQ_HDR_LEN`        | 1024    | WebUI needs large request headers                |
-| `CONFIG_HTTPD_WS_SUPPORT`             | y       | WebSocket support in httpd                       |
-| `CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM`| 5       | Static WiFi buffers — reduces heap fragmentation |
-| `CONFIG_ESP_WIFI_STATIC_TX_BUFFER`    | y       | Static TX buffers                                |
-| `CONFIG_SPI_MASTER_ISR_IN_IRAM`       | y       | SD SPI ISR survives WiFi cache pressure          |
-| `CONFIG_UART_ISR_IN_IRAM`             | y       | UART ISR survives flash cache misses             |
-| `CONFIG_COMPILER_CXX_EXCEPTIONS`      | y       | Required for `std::bad_alloc` catch              |
-| `CONFIG_ESP_GDBSTUB_ENABLED`          | y       | GDB remote debugging support                     |
+| `CONFIG_ESPTOOLPY_FLASHSIZE`           | 4MB     | Contrainte de la carte                           |
+| `CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240`  | y       | Fréquence CPU maximale pour le débit             |
+| `CONFIG_PARTITION_TABLE_OFFSET`        | 0xC000  | Permet d'héberger le bootloader de 48 Ko         |
+| `CONFIG_SPIRAM` (non défini)           | —       | Pas de PSRAM sur cette carte                     |
+| `CONFIG_FATFS_LFN_STACK`              | y       | Noms de fichiers longs sans allocation dans le tas |
+| `CONFIG_FATFS_SECTOR_4096`            | y       | Taille de secteur des cartes SD modernes         |
+| `CONFIG_HTTPD_MAX_REQ_HDR_LEN`        | 1024    | L'interface web a besoin d'en-têtes volumineux   |
+| `CONFIG_HTTPD_WS_SUPPORT`             | y       | Support WebSocket dans httpd                     |
+| `CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM`| 5       | Tampons WiFi statiques — réduit la fragmentation du tas |
+| `CONFIG_ESP_WIFI_STATIC_TX_BUFFER`    | y       | Tampons TX statiques                             |
+| `CONFIG_SPI_MASTER_ISR_IN_IRAM`       | y       | L'ISR SPI SD survit à la pression du cache WiFi  |
+| `CONFIG_UART_ISR_IN_IRAM`             | y       | L'ISR UART survit aux échecs de cache flash      |
+| `CONFIG_COMPILER_CXX_EXCEPTIONS`      | y       | Requis pour la capture de `std::bad_alloc`       |
+| `CONFIG_ESP_GDBSTUB_ENABLED`          | y       | Support du débogage distant GDB                  |
 
-For heap fragmentation implications of static WiFi buffers see [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
+Pour les implications des tampons WiFi statiques sur la fragmentation du tas, voir [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md).
 
 ---
 
-## SD Shared Service Configuration (`sd_def.h`)
+## Configuration du service partagé SD (`sd_def.h`)
 
-The `sd_def.h` header defines the `esp3dSdConfig` struct consumed by `ESP3DSD::begin()`:
+L'en-tête `sd_def.h` définit la structure `esp3dSdConfig` utilisée par `ESP3DSD::begin()` :
 
 ```c
 esp3d_sd_config_t esp3dSdConfig = {

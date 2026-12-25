@@ -62,11 +62,11 @@ graph TD
     BSP_CB --> ACT
 ```
 
-The drivers sit between the raw bus layer and LVGL. The BSP owns the bus (I²C or SPI) and the LVGL input-device registration; the driver owns the chip-level protocol, GPIO interrupt wiring, and coordinate transforms.
+Les pilotes se situent entre la couche bus brute et LVGL. Le BSP gère le bus (I²C ou SPI) et l'enregistrement du périphérique d'entrée LVGL ; le pilote gère le protocole au niveau de la puce, le câblage des interruptions GPIO et les transformations de coordonnées.
 
 ---
 
-## Source Layout
+## Structure des sources
 
 ```
 hardware/common/drivers/
@@ -96,7 +96,7 @@ boards/<board>/components/bsp/
 
 ## Unified API
 
-All four drivers implement the same conceptual API. Types are driver-prefixed but structurally identical.
+Les quatre pilotes implémentent la même API conceptuelle. Les types sont préfixés par le nom du pilote mais structurellement identiques.
 
 ### Configuration
 
@@ -236,15 +236,15 @@ sequenceDiagram
     end
 ```
 
-**Interrupt strategy:** ISR sets `_touch_active = true` (IRAM-safe, volatile). `read()` skips the I²C transaction when the flag is clear and an INT pin is wired. The flag is cleared at the start of each read cycle.
+**Stratégie d'interruption :** l'ISR met `_touch_active = true` (sûr en IRAM, volatile). `read()` saute la transaction I²C lorsque le drapeau est à zéro et qu'une broche INT est câblée. Le drapeau est remis à zéro au début de chaque cycle de lecture.
 
-**Address probing:** up to three candidate addresses are tried in order. The driver writes FT5x06 vendor threshold registers during probing; the first address that acknowledges all writes is adopted.
+**Sondage des adresses :** jusqu'à trois adresses candidates sont essayées dans l'ordre. Le pilote écrit les registres de seuil constructeur FT5x06 pendant le sondage ; la première adresse qui acquitte toutes les écritures est retenue.
 
-**Auto-detection of limits:** if `x_max` or `y_max` is `0` in the config, the driver switches the chip into `TEST_STATE` (register `0x00 = 0x40`), reads the hardware limits from registers `0x0C–0x0F`, then returns to `OP_STATE`.
+**Détection automatique des limites :** si `x_max` ou `y_max` vaut `0` dans la configuration, le pilote bascule la puce en `TEST_STATE` (registre `0x00 = 0x40`), lit les limites matérielles dans les registres `0x0C–0x0F`, puis revient à `OP_STATE`.
 
 ---
 
-### FT6336U (Capacitive, I²C, 8-bit register addresses)
+### FT6336U (capacitif, I²C, adresses de registres sur 8 bits)
 
 ```mermaid
 sequenceDiagram
@@ -315,9 +315,9 @@ sequenceDiagram
     end
 ```
 
-**Address strapping:** the GT911 reads the INT pin level during its reset sequence to choose between I²C addresses `0x5D` and `0x14`. Driving INT LOW before releasing RST straps the device to `0x5D`. After reset, the pin is reconfigured as a floating interrupt input. The driver then probes both candidates to confirm which address was selected.
+**Sélection d'adresse par strapping :** le GT911 lit le niveau de la broche INT pendant sa séquence de réinitialisation pour choisir entre les adresses I²C `0x5D` et `0x14`. Maintenir INT à l'état bas avant de libérer RST fixe l'appareil à `0x5D`. Après la réinitialisation, la broche est reconfigurée en entrée d'interruption flottante. Le pilote sonde alors les deux adresses candidates pour confirmer celle qui a été sélectionnée.
 
-**Status register handshake:** after each read, register `0x814E` must be written `0x00` to acknowledge the data and re-arm the interrupt. Skipping this causes the controller to stall at the last reported coordinates.
+**Acquittement du registre d'état :** après chaque lecture, le registre `0x814E` doit recevoir la valeur `0x00` pour acquitter les données et réarmer l'interruption. Omettre cette étape provoque le blocage du contrôleur sur les dernières coordonnées rapportées.
 
 ---
 
@@ -382,15 +382,15 @@ flowchart LR
     INV_Y_DO --> DONE
 ```
 
-These transforms handle physical panel mounting orientation. The BSP may then apply a second linear scaling step when the touch controller's native resolution differs from the display's pixel resolution (e.g. `esp32s3_4827s043c` scales GT911 native touch coordinates to display pixel coordinates using `get_x_max()` / `get_y_max()`).
+Ces transformations gèrent l'orientation physique du montage du panneau. Le BSP peut ensuite appliquer une seconde étape de mise à l'échelle linéaire lorsque la résolution native du contrôleur tactile diffère de la résolution en pixels de l'écran (par ex. `esp32s3_4827s043c` met à l'échelle les coordonnées tactiles natives du GT911 vers les coordonnées en pixels de l'affichage à l'aide de `get_x_max()` / `get_y_max()`).
 
 ---
 
-## BSP Integration Pattern
+## Modèle d'intégration BSP
 
-Every board follows the same two-function pattern regardless of which driver is selected.
+Toutes les cartes suivent le même modèle à deux fonctions, quel que soit le pilote sélectionné.
 
-### `init_touch_controller()` — called once from `board_init()`
+### `init_touch_controller()` — appelé une seule fois depuis `board_init()`
 
 ```c
 static esp_err_t init_touch_controller(void) {

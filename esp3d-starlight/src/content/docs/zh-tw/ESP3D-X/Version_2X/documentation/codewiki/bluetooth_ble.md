@@ -242,19 +242,19 @@ stateDiagram-v2
 
 ### 狀態值（`ESP3DValuesIndex::connection_status`）
 
-| Value | Meaning | Set by |
+| 值 | 意義 | 設定者 |
 |---|---|---|
-| `"U"` | Unknown / not started | — |
-| `"T"` | Trying — `connect()` initiated | `connect()` |
-| `"C"` | Connected — GATT fully ready, notifications active | `WRITE_DESCR_EVT` (success) |
-| `"?"` | Disconnected or connection failed | `OPEN_EVT` failure, `CLOSE/DISCONNECT_EVT`, max retries |
-| `"A"` | Authentication failed (wrong passkey) | `AUTH_CMPL_EVT` failure |
+| `"U"` | 未知／尚未啟動 | — |
+| `"T"` | 嘗試中——已發起 `connect()` | `connect()` |
+| `"C"` | 已連線——GATT 完全就緒，通知已啟用 | `WRITE_DESCR_EVT`（成功） |
+| `"?"` | 已中斷連線或連線失敗 | `OPEN_EVT` 失敗、`CLOSE/DISCONNECT_EVT`、達到重試上限 |
+| `"A"` | 驗證失敗（金鑰錯誤） | `AUTH_CMPL_EVT` 失敗 |
 
 ---
 
 ## 5. GATT 服務配置
 
-The module targets a UART-over-BLE service following the convention used by BTT CNC modules:
+此模組針對的是遵循 BTT CNC 模組慣例的 UART-over-BLE 服務：
 
 ```mermaid
 graph LR
@@ -296,9 +296,9 @@ flowchart LR
     GATTC -->|"BLE 射頻"| CNC
 ```
 
-- Messages are fragmented into chunks of `_mtu - 3` bytes (ATT protocol overhead = 3 bytes).
-- A `ESP3D_MINIMAL_WAIT` delay is inserted between consecutive chunks to avoid receiver buffer overflow.
-- If `canSendData()` returns false (GATT setup not complete), the message is discarded with a warning log.
+- 訊息會被切割成 `_mtu - 3` 位元組的區塊（ATT 通訊協定額外開銷＝3 位元組）。
+- 在相鄰區塊之間會插入 `ESP3D_MINIMAL_WAIT` 延遲，以避免接收端緩衝區溢位。
+- 若 `canSendData()` 回傳 false（GATT 設定尚未完成），則會捨棄該訊息並記錄警告日誌。
 
 ### 6.2 接收路徑（CNC → 手持控制器）
 
@@ -368,22 +368,22 @@ sequenceDiagram
     end
 ```
 
-**Security parameters summary:**
+**安全參數總覽：**
 
-| Parameter | Value | Notes |
+| 參數 | 值 | 備註 |
 |---|---|---|
-| Auth requirement | `ESP_LE_AUTH_REQ_SC_MITM_BOND` | Secure Connections + MITM + Bonding |
-| IO capability | `ESP_IO_CAP_NONE` | Pendant has no display or keyboard |
-| Key size | 16 bytes | 128-bit AES encryption |
-| Init / Rsp key masks | `ENC_KEY_MASK \| ID_KEY_MASK` | Both sides exchange encryption and identity keys |
-| Bonding persistence | Cleared on every `begin()` | Ensures clean pairing state on each start |
-| Passkey storage | NVS `esp3d_btble_passkey` | 6 digits (000000–999999), default `123456` |
+| 驗證需求 | `ESP_LE_AUTH_REQ_SC_MITM_BOND` | 安全連線 + MITM + 綁定 |
+| IO 能力 | `ESP_IO_CAP_NONE` | 手持控制器沒有螢幕或鍵盤 |
+| 金鑰長度 | 16 位元組 | 128 位元 AES 加密 |
+| Init / Rsp 金鑰遮罩 | `ENC_KEY_MASK \| ID_KEY_MASK` | 雙方交換加密與身分金鑰 |
+| 綁定持久性 | 每次 `begin()` 都會清除 | 確保每次啟動時都有乾淨的配對狀態 |
+| 通行碼儲存 | NVS `esp3d_btble_passkey` | 6 位數字（000000–999999），預設為 `123456` |
 
-> **`ESP_IO_CAP_NONE` explained:** The pendant has no display capable of showing a passkey and no numeric input. With `NONE`, "Just Works" mode is attempted by default. If the CNC module requires a passkey (fires `PASSKEY_REQ_EVT`), the firmware automatically reads and replies with the value stored in NVS — no user interaction is needed during reconnects after the initial setup.
+> **`ESP_IO_CAP_NONE` 說明：**手持控制器沒有可顯示通行碼的螢幕，也沒有數字輸入。使用 `NONE` 時，預設會嘗試「Just Works」模式。若 CNC 模組需要通行碼（觸發 `PASSKEY_REQ_EVT`），韌體就會自動讀取 NVS 中儲存的數值並回覆——初始設定完成後，重新連線時不需要任何使用者操作。
 
 ---
 
-## 8. Auto-Reconnect Strategy
+## 8. 自動重新連線策略
 
 ```mermaid
 flowchart TD
@@ -490,10 +490,10 @@ sequenceDiagram
 
 **Post-processing in `scan_bt_screen`:**
 
-- Only named devices are included (empty-name entries are filtered out).
-- Results sorted by RSSI descending (strongest signal first).
-- The currently connected device (from `btBleClient.getCurrentAddress()`) is always prepended even if absent from the scan.
-- RSSI → signal percentage: `(rssi + 100) × 1.43`, clamped to [0, 100].
+- 只納入有名稱的裝置（名稱為空的項目會被過濾掉）。
+- 結果依 RSSI 遞減排序（訊號最強者排在最前面）。
+- 目前已連線的裝置（取自 `btBleClient.getCurrentAddress()`）一律會加在最前面，即使未出現在掃描結果中也是如此。
+- RSSI → 訊號百分比：`(rssi + 100) × 1.43`，並限制在 [0, 100] 之間。
 
 ---
 
@@ -501,13 +501,13 @@ sequenceDiagram
 
 ### `scan_bt_screen` — BLE 裝置探索
 
-- Spawns `bt_scan_task` to call `btBleClient.scan()` without blocking LVGL.
-- Dispatches to `btBleClient` or `btSerialClient` based on `esp3dNetwork.getMode()`.
-- On device selection: saves address and name to NVS via `setCurrentAddress()` / `setCurrentName()`, then navigates back to settings.
+- 產生 `bt_scan_task` 來呼叫 `btBleClient.scan()`，不會阻塞 LVGL。
+- 根據 `esp3dNetwork.getMode()` 分派至 `btBleClient` 或 `btSerialClient`。
+- 選取裝置時：透過 `setCurrentAddress()` / `setCurrentName()` 將位址與名稱儲存至 NVS，然後返回設定畫面。
 
 ### `settings_list_screen` — 移除 BT 主機
 
-The **Forget BT Host** settings action (only shown when BLE mode is active):
+設定中的 **Forget BT Host** 動作（僅在 BLE 模式啟用時顯示）：
 
 ```cpp
 btBleClient.disconnect();

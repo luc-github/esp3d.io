@@ -34,15 +34,15 @@ graph TD
     FT -->|x,y| FID
 ```
 
-At the hardware level, the factory encoder driver is a simplified counterpart to the production [bsp_physical_inputs](bsp_physical_inputs.md) `phy_encoder` driver. The production driver adds callback support (`encoder_pcnt_on_reach`) and cumulative step tracking (`phy_encoder_get_total_steps`); the factory driver omits these features to keep the factory binary small and straightforward.
+Au niveau matériel, le pilote d'encodeur d'usine est une version simplifiée du pilote `phy_encoder` de production [bsp_physical_inputs](bsp_physical_inputs.md). Le pilote de production ajoute le support des callbacks (`encoder_pcnt_on_reach`) et le suivi cumulé des pas (`phy_encoder_get_total_steps`) ; le pilote d'usine omet ces fonctionnalités pour garder un binaire d'usine petit et simple.
 
 ---
 
-## Supported Boards
+## Cartes prises en charge
 
-The `factory_encoder` module is instantiated for the following boards (one `encoder.c` per board directory). All files carry an identical implementation; only the pin constants in `hw_config.h` differ.
+Le module `factory_encoder` est instancié pour les cartes suivantes (un `encoder.c` par répertoire de carte). Tous les fichiers contiennent une implémentation identique ; seules les constantes de brochage dans `hw_config.h` diffèrent.
 
-| Board | Source file |
+| Carte | Fichier source |
 |---|---|
 | esp32_3248s035c | `boards/esp32_3248s035c/Factory/main/encoder.c` |
 | esp32_3248s035r | `boards/esp32_3248s035r/Factory/main/encoder.c` |
@@ -51,13 +51,13 @@ The `factory_encoder` module is instantiated for the following boards (one `enco
 | esp32s3_8048s043c | `boards/esp32s3_8048s043c/Factory/main/encoder.c` |
 | esp32s3_8048s050c | `boards/esp32s3_8048s050c/Factory/main/encoder.c` |
 
-Board-specific pin assignments are injected via `hw_config.h` (`ENCODER_A_PIN`, `ENCODER_B_PIN`). Boards without a physical encoder define those constants as `GPIO_NUM_NC`.
+Les assignations de broches propres à chaque carte sont injectées via `hw_config.h` (`ENCODER_A_PIN`, `ENCODER_B_PIN`). Les cartes sans encodeur physique définissent ces constantes à `GPIO_NUM_NC`.
 
 ---
 
 ## Architecture
 
-### Static State
+### État statique
 
 ```c
 static pcnt_unit_handle_t s_pcnt_unit = NULL;  // PCNT unit handle
@@ -91,27 +91,27 @@ flowchart LR
     CHB -->|±1| CTR
 ```
 
-**Channel A edge actions:**
-- Positive edge on A → DECREASE (CW motion)
-- Negative edge on A → INCREASE
+**Actions sur les bords du canal A :**
+- Front montant sur A → DECREASE (mouvement horaire)
+- Front descendant sur A → INCREASE
 
-**Channel A level actions:**
-- B high → KEEP current action
-- B low  → INVERSE current action
+**Actions sur le niveau du canal A :**
+- B haut → KEEP action actuelle
+- B bas  → INVERSE action actuelle
 
-**Channel B edge actions:**
-- Positive edge on B → INCREASE
-- Negative edge on B → DECREASE
+**Actions sur les bords du canal B :**
+- Front montant sur B → AUGMENTER
+- Front descendant sur B → DIMINUER
 
-**Channel B level actions:**
-- A high → KEEP current action
-- A low  → INVERSE current action
+**Actions sur le niveau du canal B :**
+- A haut → CONSERVER l'action actuelle
+- A bas  → INVERSER l'action actuelle
 
-This produces the standard quadrature decode table: four counter transitions per full mechanical cycle, one per edge on either signal. Combined with `PULSES_PER_DETENT = 4`, the resulting integer division yields exactly one click per mechanical detent for a standard 4-pulse-per-cycle encoder.
+Cela produit la table standard de décodage en quadrature : quatre transitions du compteur par cycle mécanique complet, une par bord sur l'un ou l'autre des signaux. Combinée à `PULSES_PER_DETENT = 4`, la division entière qui en résulte donne exactement un clic par cran mécanique pour un encodeur standard à 4 impulsions par cycle.
 
-### Glitch Filter
+### Filtre anti-glitch
 
-A 1000 ns hardware glitch filter is applied on the PCNT unit:
+Un filtre anti-glitch matériel de 1000 ns est appliqué sur l'unité PCNT :
 
 ```c
 pcnt_glitch_filter_config_t filt = { .max_glitch_ns = 1000 };
@@ -149,11 +149,11 @@ flowchart TD
 ```
 
 **Notes**:
-- All ESP-IDF calls use `ESP_ERROR_CHECK` — any hardware failure aborts with a panic. This is appropriate for a factory test environment where a misconfigured board must be immediately visible.
-- Internal pull-ups are enabled because none of the supported boards provide external pull-up resistors on encoder signal lines.
-- The `s_initialized` flag prevents `encoder_read()` from calling `pcnt_unit_get_count()` on a NULL handle on boards without an encoder.
+- Tous les appels à ESP-IDF utilisent `ESP_ERROR_CHECK` — toute défaillance matérielle provoque un arrêt avec un panic. Cela convient à un environnement de test en usine où une carte mal configurée doit être immédiatement visible.
+- Les résistances de pull-up internes sont activées car aucune des cartes prises en charge ne fournit de résistances de pull-up externes sur les lignes de signal de l'encodeur.
+- L'indicateur `s_initialized` empêche `encoder_read()` d'appeler `pcnt_unit_get_count()` sur un handle NULL sur les cartes sans encodeur.
 
-**Return value**: `esp_err_t` — always `ESP_OK` in normal operation (hardware errors panic via `ESP_ERROR_CHECK`).
+**Valeur de retour** : `esp_err_t` — toujours `ESP_OK` en fonctionnement normal (les erreurs matérielles provoquent un panic via `ESP_ERROR_CHECK`).
 
 ---
 
@@ -180,16 +180,16 @@ flowchart TD
     LOG --> RETV[return clicks]
 ```
 
-**Return value**: Integer number of detent clicks since the last non-zero read.
-- Positive → clockwise rotation
-- Negative → counter-clockwise rotation
-- 0 → no movement detected, or encoder not present on this board
+**Valeur de retour** : Nombre entier de clics de crantage depuis la dernière lecture non nulle.
+- Positif → rotation horaire
+- Négatif → rotation antihoraire
+- 0 → aucun mouvement détecté, ou encodeur absent de cette carte
 
-**Remainder handling**: After dividing the raw pulse count by `PULSES_PER_DETENT`, any remainder pulses are discarded when the counter is cleared. This prevents accumulation drift over time. At 100 ms polling, the probability of a missed remainder producing a visible navigation error is negligible — a partial mechanical detent never completes between polls at normal hand-rotation speeds.
+**Gestion du reste** : Après division du nombre brut d'impulsions par `PULSES_PER_DETENT`, les impulsions restantes sont ignorées lorsque le compteur est remis à zéro. Cela empêche une dérive par accumulation au fil du temps. Avec un sondage toutes les 100 ms, la probabilité qu'un reste non pris en compte provoque une erreur de navigation visible est négligeable — un crantage mécanique partiel ne se termine jamais entre deux sondages aux vitesses normales de rotation à la main.
 
 ---
 
-## Data Flow
+## Flux de données
 
 ```mermaid
 sequenceDiagram

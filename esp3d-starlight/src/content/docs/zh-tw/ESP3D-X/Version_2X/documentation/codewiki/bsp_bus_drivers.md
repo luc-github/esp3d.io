@@ -63,7 +63,7 @@ graph TD
 
 ### 依開發板選擇匯流排
 
-Each board's `board_init.c` selects its bus based on which peripherals are fitted:
+每個開發板的 `board_init.c` 會依據已安裝的外圍裝置來選擇其匯流排：
 
 ```mermaid
 flowchart LR
@@ -254,13 +254,13 @@ graph LR
     BI1 -->|"touch_gt911_configure()"| GT
 ```
 
-**Why the wrapper is needed**: On `esp32s3_hmi43v3`, the TCA9554 expander init and the FT5x06 touch driver both attempt `i2c_driver_install()` on the same port. Without idempotency, the second call returns `ESP_FAIL` (not `ESP_ERR_INVALID_STATE` as ESP-IDF documentation implies), causing a spurious initialization failure. The static `s_installed[]` guard prevents this entirely.
+**為何需要此封裝層**：在 `esp32s3_hmi43v3` 上，TCA9554 擴充器初始化與 FT5x06 觸控驅動程式都會在同一個連接埠上嘗試執行 `i2c_driver_install()`。若不具冪等性，第二次呼叫會回傳 `ESP_FAIL`（而非 ESP-IDF 文件所暗示的 `ESP_ERR_INVALID_STATE`），進而造成錯誤的初始化失敗。靜態的 `s_installed[]` 保護機制可完全避免此問題。
 
 ---
 
 ## 開發板 × 匯流排驅動程式矩陣
 
-| Board | I²C Bus | SW SPI Bus | Touch Controller | IO Expander |
+| 開發板 | I²C 匯流排 | 軟體 SPI 匯流排 | 觸控控制器 | IO 擴充器 |
 |-------|:-------:|:----------:|-----------------|-------------|
 | `esp32_2432s028r` | ✗ | ✓ | XPT2046 | — |
 | `esp32_3248s035r` | ✗ | ✗ | XPT2046 (HW SPI, direct) | — |
@@ -282,18 +282,18 @@ graph LR
 
 ### 上游（本模組所依賴者）
 
-| Dependency | Role |
+| 相依性 | 用途 |
 |------------|------|
 | **ESP-IDF I²C driver** | `i2c_param_config`, `i2c_driver_install`, `i2c_driver_delete`, `i2c_master_write_read_device` |
-| **ESP-IDF GPIO driver** | GPIO configuration and direction setting for software SPI pins |
+| **ESP-IDF GPIO 驅動程式** | 軟體 SPI 引腳的 GPIO 設定與方向設定 |
 
 ### 下游（依賴本模組的模組）
 
-| Module | Documentation | Uses |
+| 模組 | 文件 | 使用處 |
 |--------|--------------|-------|
-| Touch Controllers | [bsp_touch_controllers.md](bsp_touch_controllers.md) | `bus_i2c_init` (FT5x06, FT6336U, GT911) · `bus_sw_spi_init` / `bus_sw_spi_read_reg16` (XPT2046) |
+| 觸控控制器 | [bsp_touch_controllers.md](bsp_touch_controllers.md) | `bus_i2c_init`（FT5x06、FT6336U、GT911）· `bus_sw_spi_init` / `bus_sw_spi_read_reg16`（XPT2046） |
 | IO Expanders | [bsp_io_expanders.md](bsp_io_expanders.md) | `bus_i2c_init` (TCA9554, CH422G) |
-| Board Initialization | [bsp_board_initialization.md](bsp_board_initialization.md) | Calls `bus_i2c_init` / `bus_sw_spi_init` at startup |
+| 開發板初始化 | [bsp_board_initialization.md](bsp_board_initialization.md) | 在啟動時呼叫 `bus_i2c_init` / `bus_sw_spi_init` |
 
 ```mermaid
 graph TD

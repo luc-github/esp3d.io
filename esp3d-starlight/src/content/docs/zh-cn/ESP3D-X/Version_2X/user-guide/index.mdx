@@ -1,0 +1,2814 @@
+---
+title: "用户指南"
+---
+
+# PiBot Pendant 用 ESP3D-X 固件 - 用户文档
+
+本文档全面介绍了适用于 FluidNC、GRBL 和 grblHAL 数控机床的 PIBot Pendant 版 ESP3D-X 固件中的所有屏幕。
+
+> **版本 2.0.0a14 — 2026 年 11 月**
+
+
+<div align="center">
+
+<img src="/img/esp3d-x/images/wofty2.png" width="50%"/>
+
+</div>
+
+
+---
+
+## 目录
+
+- [概述](#概述)
+- [用户界面](#用户界面)
+  - [屏幕布局](#屏幕布局)
+  - [输入方式](#输入方式)
+  - [音频反馈](#音频反馈)
+  - [电源管理](#电源管理)
+  - [通信方式](#通信方式)
+  - [SD 卡更新](#sd-卡更新)
+- [导航流程](#导航流程)
+- [屏幕说明](#屏幕说明)
+  - [更新屏幕](#更新屏幕)
+  - [启动画面](#启动屏幕)
+  - [主屏幕](#主屏幕)
+  - [连接状态图标/屏幕](#连接状态图标屏幕)
+  - [固件状态图标/屏幕](#固件状态图标屏幕)
+  - [信息屏幕](#信息屏幕)
+  - [状态屏幕](#状态屏幕)
+  - [点动屏幕](#点动屏幕)
+  - [SD 屏幕](#sd-屏幕)
+  - [宏屏幕](#宏屏幕)
+  - [探针屏幕](#探针屏幕)
+  - [换刀屏幕](#换刀屏幕)
+  - [设置屏幕](#设置界面)
+  - [重置设置](#重置设置)
+  - [主题选择](#主题选择)
+  - [语言屏幕](#语言界面)
+  - [背光亮度](#背光亮度)
+  - [方向选择](#方向选择)
+  - [声音控制](#声音控制)
+  - [锁定按钮显示](#锁定按钮显示)
+
+  - [输出选择器屏幕](#输出选择器界面)
+  - [输出模式配置](#输出模式配置)
+    - [波特率屏幕](#波特率界面)
+    - [蓝牙扫描屏幕](#扫描蓝牙屏幕)
+    - [WiFi 扫描屏幕](#wifi-扫描屏幕)
+    - [服务器扫描屏幕](#wifi-scan-server)
+  - [WiFi SSID](#wifi-ssid)
+  - [WiFi 密码](#wifi-密码)
+  - [忘记连接](#忘记连接)
+  - [TCP 服务器地址](#tcp-服务器地址)
+  - [TCP 服务器端口](#tcp-服务器端口)
+  - [设置列表屏幕](#设置列表屏幕)
+  - [轮询屏幕](#轮询屏幕)
+  - [超时屏幕](#超时屏幕)
+  - [扩展屏幕](#文件扩展名屏幕)
+  - [显示 / 隐藏宏菜单](#show-hide-macros-menu)
+  - [显示 / 隐藏探针菜单](#show-hide-probe-menu)
+  - [显示 / 隐藏换刀菜单](#show-hide-change-tool-menu)
+  - [启用 / 禁用旁路安全](#enable-disable-the-bypass-safety)
+  - [编辑点动使用的轴步进列表](#编辑点动使用的轴步长列表)
+  - [编辑点动使用的轴进给速度列表](#编辑点动使用的轴进给速率列表)
+  - [启用 / 禁用 Rx / Tx 引脚](#enable-disable-the-rx-tx-pins)
+- [设置参考](#设置参考)
+- [附录](#附录)
+  - [硬件控件汇总](#硬件控制汇总)
+  - [屏幕层级参考](#屏幕层级参考)
+  - [配置文件参考](#配置文件参考)
+
+---
+
+## 概述
+
+ESP3D-X 手持控制器为运行 FluidNC、GRBL 或 grblHAL 固件的数控机床提供触摸屏幕接口。它结合了多种输入方式，无论您偏好触摸交互还是物理控件，都能提供灵活高效的控制体验。
+
+
+<div align="center">
+
+<div align="center">
+
+<img alt="手持控制器概述" src="/img/esp3d-x/images/hardware/overview.png" width="50%"/>
+
+**手持控制器概述**
+
+</div>
+
+
+</div>
+
+**主要功能特性：**
+
+- 触摸屏显示器，界面可旋转
+- 多种物理输入控件（按钮、编码器、开关、电位器）
+- 通过蓝牙和串口连接 CNC 固件
+- 支持使用 SD 卡进行固件更新和配置
+- 省电的电源管理
+
+---
+
+## 用户界面
+
+### 屏幕布局
+
+手持控制器的屏幕分为两个主要区域：
+
+
+<div align="center">
+
+<img alt="屏幕布局" src="/img/esp3d-x/images/hardware/screen.png"/>
+
+</div>
+
+
+| 区域 | 尺寸 | 说明 |
+|:-----|:-----|:------------|
+| **主区域**（1） | 240 × 240 px | 主要内容区域，显示屏幕、菜单和控件 |
+| **按钮区域**（2） | 80 × 240 px | 虚拟按钮，与屏幕下方的物理按钮一一对应 |
+
+
+**屏幕旋转：**
+
+整个显示屏（两个区域）都可以在设置中旋转 90°、180° 或 270°，以适应不同的安装方向。旋转适用于完整的 320 × 240 显示区域。
+
+
+| <img alt="旋转 0°" src="/img/esp3d-x/images/screens/screen_0.png"/> 旋转 0° | <img alt="旋转 90°" src="/img/esp3d-x/images/screens/screen_90.png"/> 旋转 90° | <img alt="旋转 180°" src="/img/esp3d-x/images/screens/screen_180.png"/> 旋转 180° | <img alt="旋转 270°" src="/img/esp3d-x/images/screens/screen_270.png"/> 旋转 270° |
+|---|---|---|---|
+
+
+**虚拟按钮：**
+
+按钮区域会根据当前上下文显示 0 到 3 个虚拟按钮。这些按钮与物理按钮一一对应，并在按下时提供视觉反馈。
+常见的有：
+
+| <img alt="确定按钮" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> Ok / Set 按钮，用于确认操作或激活当前控制 | <img alt="返回/取消按钮" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> Cancel / Back 按钮，用于取消当前操作或返回上一屏幕 |
+|---|---|
+
+
+当中间按钮显示为：
+
+<div align="center">
+
+<img alt="切换按钮" src="/img/esp3d-x/images/icons/buttons/up_down_b.png"/>
+
+**切换按钮**
+
+</div>
+
+
+用户可以按下它来改变两侧的按钮，从而实现比可用物理按钮数量更多的操作。
+这些附加操作可以根据屏幕和上下文进行分配。
+按钮也可以根据上下文 / 固件状态被禁用。
+
+---
+
+### 输入方式
+
+手持控制器提供五种输入方式，它们协同工作以实现高效控制：
+
+
+<div align="center">
+
+<img alt="设备说明" src="/img/esp3d-x/images/hardware/device.png"/>
+
+</div>
+
+
+| # | 控件 | 位置 | 说明 |
+|:-:|:--------|:---------|:------------|
+| 1 | **触摸屏** | 屏幕表面 | 直接与界面元素交互。点击按钮、滚动列表和选择项目 |
+| 2 | **物理按钮** | 屏幕与编码器之间 | 3 个按钮，用于导航、选择和快速操作。在屏幕上以虚拟按钮形式对应显示 |
+| 3 | **旋转编码器** | 按钮下方 | 旋转可在列表中导航、调整数值或连续发送命令。按下可选择 |
+| 4 | **四档开关** | 右侧，电源按钮下方 | 旋转开关，用于上下文相关选择：视图模式、活动轴或操作模式 |
+| 5 | **电位器** | 右上角，靠近 USB 和 RJ11 端口 | 模拟控件，根据其位置启用不同的操作模式 |
+
+
+**各上下文中的控件用法：**
+
+| 控件 | 主界面/设置 | 点动 | 状态 | SD/宏 |
+|:--------|:--------------|:----|:-------|:----------|
+| 触摸屏 | 选择菜单 | 点击轴按钮 | 点击超驰 | 选择文件 |
+| 按钮 | 导航/选择 | 点动 +/- | 切换视图 | 导航/选择 |
+| 编码器 | 滚动菜单 | 按步进点动 | 滚动视图 | 滚动文件列表 |
+| 开关 | - | 选择轴 | 选择位置显示 | 选择模式 |
+| 电位器 | - | - | 选择详细视图 | - |
+
+### 仅触摸操作（模拟控件）
+
+某些手持控制器版本未配备旋转编码器、四档开关和/或电位器。在这些版本上，触摸屏为每个缺失的控件提供**屏幕上的等效操作**，因此所有功能都可以通过触摸使用。当物理控件*已*配备时，这些屏幕辅助操作不会显示，仍按常规使用物理控件。
+
+| 缺失的控件 | 屏幕等效操作 | 使用方法 |
+|:----------------|:---------------------|:-----------|
+| **四档开关** | **模式标签/图标**变为按钮 | 点击位置模式标题（状态）或文件/宏列表底部的操作模式图标，即可切换到下一个模式。边框表示该处可点击。 |
+| **电位器** | **视图选择条**（每个视图一段） | 在状态屏幕上，点击某一段即可直接跳转到该详细视图。当前活动视图会高亮显示。 |
+| **旋转编码器**（数值编辑） | 3 个按钮变为 **OK / ▲ / ▼** | 编辑数值时（例如某个设置），中间按钮增加（相当于旋转一步），右侧按钮减少，左侧 **OK** 按钮确认。 |
+| **活动轴**（点动 / 探针） | **轴标签**变为按钮 | 点击轴名称即可切换到下一个轴（X → Y → Z → …）。 |
+
+> **注意：** 锁定界面始终通过主屏幕上的专用 **Lock** 控件完成 —— 它有意不包含在触摸模式切换之中。
+
+---
+
+### 音频反馈
+
+手持控制器为用户交互提供音频反馈：
+
+- **按下按钮** - 确认提示音
+- **选择** - 选择时使用不同的提示音
+- **错误/警告** - 重要通知的警报声
+- **导航** - 滚动时的轻微反馈
+- **锁定 / 解锁** - 界面锁定或解锁时的不同提示音
+
+音频反馈可以在[设置屏幕](#设置界面)中启用或禁用。声音本身可以通过 SD 卡上的 `esp3dsound.ini` 文件进行自定义（参见 *UI Resources Customization* 文档，`ui_resources_customization.md`）。
+
+---
+
+### 电源管理
+
+为了延长电池续航并延长屏幕寿命，手持控制器提供自动屏幕超时功能：
+
+- 在可配置的用户无操作时间之后，屏幕背光会自动关闭
+- 任何用户交互（触摸、按下按钮、旋转编码器、改变开关状态、使用电位器）都会唤醒屏幕
+- 超时时长可以在[超时屏幕](#time-out-screen)中配置或完全禁用
+
+---
+
+### 通信方式
+
+手持控制器可以通过多种方式与 CNC 固件通信：
+
+**内置通信方式：**
+
+| 方式 | 说明 |
+|:-------|:------------|
+| **串口** | 通过 RJ11 端口与 CNC 控制器进行的有线连接 |
+| **蓝牙串口** | 经典蓝牙无线连接（SPP 配置文件） |
+| **蓝牙 BLE** | 低功耗蓝牙无线连接 |
+| **WiFi 与 Socket TCP** | 与运行 Telnet/socket 服务器的 CNC 控制器进行无线 TCP 连接 |
+
+**外部模块（通过串口输入）：**
+
+| 方式 | 说明 |
+|:-------|:------------|
+| **外部模块** | 通过 UART 扩展端口连接的外部 BT/BLE 或其他模块 |
+
+> **WiFi 限制：** 仅支持 **Socket TCP** 模式。WebSocket 客户端、WebUI（HTTP 服务器）、WebDAV 等在手持控制器版本中**不受支持** —— 对于 CNC 手持控制器来说它们并非必需，并且会在 ESP32 上消耗过多 RAM 和 MCU 周期。
+
+> **注意：** 通信方式可以在[输出选择器屏幕](#输出选择器界面)中更改。更改输出方式后需要重启。
+
+---
+
+### SD 卡更新
+
+SD 卡可用于更新手持控制器固件或恢复用户设置：
+
+| 文件 | 用途 |
+|:-----|:--------|
+| `esp3dfw.bin` | 固件更新文件 |
+| `esp3dcnf.ini` | 设置配置文件 |
+| `ui_resources.bin` | 图标、字体、颜色、语言和声音的完整集合，使用随**您的**固件一同提供的自定义工具包构建（变体和版本必须匹配，否则该文件会被拒绝并被重命名为 `ui_resources.bad`） |
+| `esp3dtheme.ini` | 主题颜色 |
+| `esp3dsound.ini` | 界面声音（仅更改列出的事件） |
+| `ui_*.lng` | 语言包 |
+| `esp3dres/` 文件夹 | 单个图标或字体替换 |
+
+每次启动只应用一种更新，顺序如下：固件、设置、`ui_resources.bin`、主题颜色、语言包、声音、单个替换。自定义文件在 *UI Resources Customization* 和 *Language Packs* 文档（`ui_resources_customization.md`、`language_packs.md`）中有说明。
+
+**更新流程：**
+
+1. 将更新文件复制到 SD 卡根目录
+2. 插入 SD 卡并为手持控制器上电
+3. [更新屏幕](#更新屏幕)会自动出现
+4. 按照屏幕上的说明操作
+
+> �️ **固件更新限制：**
+> 
+> SD 卡更新只会刷写固件分区。它**不会**更新：
+> - 引导程序
+> - 分区表
+> 
+> 这意味着 `esp3dfw.bin` 文件必须与设备上已安装的当前 ESP-IDF 版本和分区布局兼容。
+> 
+> 若要进行完整更新（包括引导程序和分区表），请使用 [Web Installer](https://esp3d.io/esp3d-x/installation/)，或通过 USB 手动刷写。
+
+详细的行为和状态指示，请参阅[更新屏幕](#更新屏幕)一节。
+
+关于配置文件的格式，请参阅附录中的[配置文件参考](#配置文件参考)。
+
+---
+
+## 导航流程
+
+### 全局导航图
+
+```mermaid
+flowchart TD
+    subgraph Startup
+        UPDATE[更新界面]
+        SPLASH[启动画面]
+    end
+
+    subgraph 主导航
+        MAIN[主界面]
+        SETTINGS[设置界面]
+        INFO[信息界面]
+        STATUS[状态界面]
+        JOG[点动界面]
+        SD[SD 界面]
+        MACROS[宏界面]
+        PROBE[探针界面]
+        TOOL[换刀界面]
+        GCSTATUS[GC 状态界面]
+    end
+
+    subgraph 设置子菜单
+        LANG[语言]
+        OUTPUT[输出选择器]
+        BLUETOOTH[扫描蓝牙]
+        BAUD[波特率]
+        WIFISCAN[WiFi 扫描]
+        SERVERSCAN[服务器扫描]
+        SETLIST[设置列表]
+        CONNSTATUS[连接状态]
+    end
+
+    subgraph 设置列表子菜单
+        POLLING[轮询]
+        TIMEOUT[超时]
+    end
+
+    subgraph 共享屏幕
+        MSGBOX[消息框]
+        INPUT[输入屏幕]
+        FWSTATUS[固件状态]
+    end
+
+    UPDATE -->|成功/失败| SPLASH
+    SPLASH -->|自动| MAIN
+
+    MAIN --> SETTINGS
+    MAIN --> INFO
+    MAIN --> STATUS
+    MAIN --> JOG
+    MAIN --> SD
+    MAIN --> MACROS
+    MAIN --> PROBE
+    MAIN --> TOOL
+    MAIN -.->|点击状态图标| FWSTATUS
+    MAIN -.->|点击连接图标| CONNSTATUS
+
+    SETTINGS --> LANG
+    SETTINGS --> OUTPUT
+    SETTINGS --> BLUETOOTH
+    SETTINGS --> BAUD
+    SETTINGS --> WIFISCAN
+    SETTINGS --> SERVERSCAN
+    SETTINGS --> SETLIST
+    SETTINGS --> CONNSTATUS
+
+    SETLIST --> POLLING
+    SETLIST --> TIMEOUT
+    SETLIST --> INPUT
+    SETLIST --> RANGE[范围编辑器]
+
+    OUTPUT --> MSGBOX
+
+    CONNSTATUS -->|WiFi 认证失败| WIFISCAN
+    WIFISCAN --> INPUT
+    WIFISCAN --> CONNSTATUS
+    SERVERSCAN --> CONNSTATUS
+    CONNSTATUS -->|无服务器 / 无法访问| SERVERSCAN
+    STATUS --> GCSTATUS
+
+    STATUS -.->|点按状态图标| FWSTATUS
+    JOG -.->|点按状态图标| FWSTATUS
+    PROBE -.->|点按状态图标| FWSTATUS
+    TOOL -.->|点按状态图标| FWSTATUS
+
+    STATUS -.->|点按连接图标| CONNSTATUS
+    JOG -.->|点按连接图标| CONNSTATUS
+    PROBE -.->|点按连接图标| CONNSTATUS
+    TOOL -.->|点按连接图标| CONNSTATUS
+
+    STATUS --> INPUT
+    JOG --> INPUT
+    SD --> INPUT
+    MACROS --> INPUT
+    TOOL --> INPUT
+
+    TOOL <-->|可选| PROBE
+```
+
+---
+
+## 屏幕说明
+
+### 更新屏幕
+
+启动时如果在 SD 卡上检测到固件更新文件，更新屏幕会自动出现。
+
+**硬件控制：**触摸、按键
+
+**支持的文件：**
+
+- `esp3dfw.bin` - 固件更新
+- `esp3dcnf.ini` - 设置配置
+- `ui_resources.bin`、`esp3dtheme.ini`、`esp3dsound.ini`、`ui_*.lng`、`esp3dres/` - 自定义（参见 [SD 卡更新](#sd-卡更新)）
+
+**行为：**
+
+- 成功时：文件重命名为 `.ok` 扩展名，并自动重启
+- 失败时：文件重命名为 `.bad` 扩展名，重启前需要用户确认
+- 两个文件同时存在时：先应用固件更新，重启后再更新设置
+
+
+| <img alt="更新屏幕 - 固件" src="/img/esp3d-x/images/screens/update_screen.png"/> | <img alt="更新屏幕 - 设置" src="/img/esp3d-x/images/screens/update_screen_settings.png"/> | <img alt="更新屏幕 - 失败" src="/img/esp3d-x/images/screens/update_screen_failed.png"/> |
+|---|---|---|
+| 固件更新进行中 | 设置更新进行中 | 更新失败 |
+
+
+---
+
+### 启动屏幕
+
+一个显示固件详情的简要信息屏幕。核心功能在后台初始化时，几秒后会自动切换到主屏幕。
+
+**硬件控制：**无（自动切换）
+
+
+| <img alt="启动屏幕" src="/img/esp3d-x/images/screens/splash_fluidnc.png"/> 启动屏幕 | <img alt="启动屏幕" src="/img/esp3d-x/images/screens/splash_grblhal.png"/> 启动屏幕 |
+|---|---|
+
+
+---
+
+### 主屏幕
+
+手持控制器的中心枢纽，带有用于选择任务的圆形菜单。
+
+**硬件控制：**触摸、按键、编码器
+
+**功能特性：**
+
+- 用于选择屏幕的圆形导航菜单。选中的区域会高亮并加边框；点击其图标、点击**中央圆盘**或按下 OK 即可打开（按下时高亮会变暗）
+
+<div align="center">
+
+<img alt="主屏幕" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**主屏幕**
+
+</div>
+
+
+- 可点击的固件状态指示器（打开固件状态屏幕）
+- 可点击的连接指示器（打开连接状态的详细信息）
+- 界面锁定/解锁开关，防止误操作输入
+
+锁定时（用户主动锁定或无连接），只能访问以下屏幕：
+
+- 信息
+- 状态
+- 设置
+
+
+<div align="center">
+
+<img alt="主屏幕" src="/img/esp3d-x/images/screens/main_screen.png"/>
+
+**主屏幕**
+
+</div>
+
+
+解锁时，可以访问所有屏幕：
+
+
+<div align="center">
+
+<img alt="主屏幕（已解锁）" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**主屏幕（已解锁）**
+
+</div>
+
+
+注意：部分屏幕为可选显示——用户可以显示/隐藏：换刀、宏和探针屏幕。
+
+---
+
+### 连接状态图标/屏幕
+
+连接状态图标显示在主屏幕和其他屏幕上。点击它会打开连接状态屏幕。
+
+**状态图标：**
+
+
+| <img alt="未连接" src="/img/esp3d-x/images/icons/status/no_connection.png"/> 未连接 | <img alt="正在连接" src="/img/esp3d-x/images/icons/status/connecting.png"/> 正在连接 | <img alt="已连接" src="/img/esp3d-x/images/icons/status/connected.png"/> 已连接 |
+|---|---|---|
+
+
+**硬件控制：**触摸、按键
+
+**显示：**
+
+连接状态屏幕显示一个按颜色区分的标题栏和详细的传输层信息：
+
+| 标题栏颜色 | 状态 | 含义 |
+|:--------------|:------|:--------|
+| 绿色 | 已连接 | 传输层和 CNC 服务器均已连接 |
+| 蓝色 | 正在连接 | 连接进行中（显示加载动画） |
+| 橙色 | 认证失败 / 只读 | 凭据错误，或以只读方式连接 |
+| 红色 | 未连接 | 传输层已断开 |
+| 灰色 | 无线电关闭 | 无线电已禁用 |
+
+该屏幕仅涉及 **CNC 链路**。它始终显示：
+- **传输协议**（串口、Socket-TCP、蓝牙、外部模块）
+- **网络层**（WiFi：SSID）——仅在 WiFi 承载 CNC 链路时显示，WiFi 断开时为橙色。
+  使用串口或外部模块链路时，用于其他用途（远程访问或调试）的 WiFi 不会显示在此处，
+  也不会改变连接图标
+- **设备信息**（CNC 主机:端口、蓝牙设备名称 + MAC，或串口波特率）
+- **动态加载动画**——仅在连接过程中可见
+
+
+<div align="center">
+
+<img alt="连接状态屏幕" src="/img/esp3d-x/images/screens/connection_status.png"/>
+
+**连接状态屏幕**
+
+</div>
+
+
+**按键 0（左）——传输层操作：**
+
+取决于传输层类型和当前状态：
+
+| 传输层 | 状态 | 图标 | 操作 |
+|:----------|:------|:----:|:-------|
+| WiFi | WiFi 断开| （已禁用） |
+| WiFi | 未连接 / 已断开 | <img alt="连接 WiFi" src="/img/esp3d-x/images/icons/buttons/wifi_s.png"/> | 重新连接 WiFi |
+| WiFi | 已连接 | <img alt="断开 WiFi" src="/img/esp3d-x/images/icons/buttons/no_wifi_s.png"/> | 断开 WiFi |
+| WiFi | 认证失败 | <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 打开密码输入界面以更正凭据 |
+| 串口 | 未连接 | <img alt="连接串口" src="/img/esp3d-x/images/icons/buttons/serial_m.png"/> | 重新连接串口 |
+| 串口 | 已连接 | <img alt="断开串口" src="/img/esp3d-x/images/icons/buttons/disconnect_serial_m.png"/> | 断开串口 |
+| 外部模块 | 未连接 | <img alt="连接外部模块" src="/img/esp3d-x/images/icons/buttons/ext_module_m.png"/> | 重新连接外部模块 |
+| 外部模块 | 已连接 | <img alt="连接蓝牙" src="/img/esp3d-x/images/icons/buttons/connect_bt.png"/> | 断开外部模块 |
+| 蓝牙 | 未连接 |<img alt="断开蓝牙" src="/img/esp3d-x/images/icons/buttons/disconnect_bt.png"/> | 连接蓝牙 |
+| 蓝牙 | 已连接 | <img alt="断开外部模块" src="/img/esp3d-x/images/icons/buttons/disconnect_ext_module_m.png"/> | 断开蓝牙 |
+| 蓝牙 | 认证失败 | <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 打开 PIN 输入界面以更正蓝牙 PIN/密钥 |
+
+**按键 1（中）——IP CNC 操作** *（仅 WiFi + Socket TCP 版本）：*
+
+| 状态 | 图标 | 操作 |
+|:------|:----:|:-------|
+| 未连接 | <img alt="连接 Telnet" src="/img/esp3d-x/images/icons/buttons/connect_telnet_b.png"/> | 连接到 CNC socket 服务器 |
+| 已连接 / 正在连接 | <img alt="断开 Telnet" src="/img/esp3d-x/images/icons/buttons/disconnect_telnet_b.png"/> | 断开与 CNC 服务器的连接 |
+| 认证失败 | <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | 更正服务器凭据 |
+| WiFi 断开 | *（已禁用）* | — |
+
+如果尚未保存 CNC 服务器，按键 1 将改为打开[服务器扫描屏幕](#wifi-scan-server)。
+在手持控制器尝试连接已保存的服务器期间，如果约 20 秒后仍未成功，屏幕会打开服务器扫描
+屏幕，以便你确认或更改服务器（手持控制器会继续重试）。使用按键 1 停止的连接会显示为
+未连接，而不是正在连接。
+
+> 对于串口和外部模块输出，按键 1 在已连接时会显示刷新图标（<img alt="刷新" src="/img/esp3d-x/images/icons/buttons/refresh.png"/>）——点击它会向 CNC 重新发送初始化命令。
+
+**按键 2（右）——返回：**返回到调用它的屏幕。
+
+**WiFi 认证失败解锁流程：**
+
+当 WiFi 状态为**认证失败**（密码错误）时：
+1. 标题栏变为橙色，按键 0 显示 <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 图标
+2. 点击按键 0 → 打开密码输入屏幕，并预填已保存的密码
+3. 编辑密码并按下 OK → 保存新密码并重试连接
+4. 按下 Cancel → 返回 WiFi 扫描屏幕，不重试连接
+
+**蓝牙认证失败 / PIN 更改：**
+
+当蓝牙连接显示**认证失败**时：
+1. 按键 0 显示 <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 图标
+2. 点击按键 0 → 打开 PIN 输入屏幕（BT Classic 为 4 位，BLE 为 6 位）
+3. 输入正确的 PIN → 清除已配对设备并重试连接
+
+**串口/WiFi 重试行为：**
+
+当 WiFi 在 10 次重试后仍然失败，或未找到 SSID 时，状态会变为未连接。按下按键 0 可开始新的连接周期。
+
+---
+
+### 固件状态图标/屏幕
+
+
+<div align="center">
+
+<img alt="固件状态图标" src="/img/esp3d-x/images/icons/status/connecting.png"/>
+
+**状态未知的固件状态图标**
+
+</div>
+
+
+**状态图标：**
+
+| 状态 | 图标 | 描述 |
+|:-------|:----:|:------------|
+| 未知| <img alt="未知" src="/img/esp3d-x/images/icons/status/connecting.png"/> | 等待系统报告 |
+| IDLE | <img alt="空闲" src="/img/esp3d-x/images/icons/status/idle.png"/> | 机器就绪 |
+| RUN | <img alt="运行" src="/img/esp3d-x/images/icons/status/run.png"/> | 程序执行中 |
+| ALARM | <img alt="报警" src="/img/esp3d-x/images/icons/status/alarm.png"/> | 报警状态激活 |
+| CHECK | <img alt="检查" src="/img/esp3d-x/images/icons/status/check.png"/> | 检查模式 |
+| DOOR | <img alt="门" src="/img/esp3d-x/images/icons/status/door.png"/> | 门打开 |
+| HOLD | <img alt="保持" src="/img/esp3d-x/images/icons/status/hold.png"/> | 进给保持激活 |
+| HOME | <img alt="回零" src="/img/esp3d-x/images/icons/status/home.png"/> | 回零进行中 |
+| SLEEP | <img alt="睡眠" src="/img/esp3d-x/images/icons/status/sleep.png"/> | 睡眠模式 |
+| JOG | <img alt="点动" src="/img/esp3d-x/images/icons/status/jog.png"/> | 点动进行中 |
+| TOOL | <img alt="刀具" src="/img/esp3d-x/images/icons/status/tools.png"/> | 换刀进行中 |
+| ERROR | <img alt="错误" src="/img/esp3d-x/images/icons/status/error.png"/> | 错误状态 |
+
+实时监控固件状态并进行控制，在兼容的屏幕上点击状态指示器即可访问。
+
+**硬件控制：** 触摸、按钮、编码器（滚动消息历史）
+
+**显示：**
+
+- 当前固件状态
+- 可滚动的最近 20 条消息列表
+- 消息颜色编码：红色 = 错误，蓝色 = 信息
+- 列表上方的横条显示当前列出的是哪一类消息：CNC 固件名称（从 CNC 接收的消息）或开发板名称（手持控制器自身的消息）。点击它可在两个列表之间切换。
+
+
+<div align="center">
+
+<img alt="固件状态屏幕" src="/img/esp3d-x/images/screens/firmware_status_screen.png"/>
+
+**固件状态屏幕**
+
+</div>
+
+
+**各状态可用命令：**
+
+| 状态 | 主要操作 | 图标 | 次要操作 | 图标 |
+|:------|:---------------|:----:|:-----------------|:----:|
+| **ALARM** | 解锁（`$X` + `?`） | <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/alarm_off.png"/> | 软复位（`0x18` + `?`） | <img alt="复位" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> |
+| **HOLD** | 继续（`~`） | <img alt="继续" src="/img/esp3d-x/images/icons/buttons/play.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **RUN** | 进给暂停（`!`） | <img alt="暂停" src="/img/esp3d-x/images/icons/buttons/hold_feed.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **JOG** | 停止点动（`0x85`） | <img alt="停止" src="/img/esp3d-x/images/icons/buttons/stop_jog.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **IDLE** | 软复位（`0x18` + `?`） | <img alt="复位" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **ERROR** | 软复位（`0x18` + `?`） | <img alt="复位" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **其他** | 软复位（`0x18` + `?`） | <img alt="复位" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | 状态查询（`?`） | <img alt="状态查询" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+
+**状态查询**按钮（带 `?` 的循环箭头）向 CNC 询问其当前状态（`?`）：它只读取状态，不会在机床上做任何更改。
+
+**软复位**还会先清空手持控制器自身的命令队列：控制器在复位时会丢弃其缓冲区，因此手持控制器不能继续等待一条已丢失命令的应答。
+
+**输入溢出：** 如果手持控制器接收到的数据超出其可存储的量（例如在内存不足时计算机发来大量命令），部分命令将会丢失。为防止作业损坏，手持控制器随后会：
+
+- 停止并清空所有命令队列（正在运行的作业以进给暂停方式停止，机床保持当前位置）；
+- 在固件状态图标和屏幕上显示 **ERROR** 状态，无论 CNC 报告什么，直到你在此处按下**软复位**；
+- 在当前屏幕上方弹出**输入溢出**消息（"Commands were lost, all queues purged. Recover resets the controller and the pendant."）。**Recover** 会软复位控制器并清除错误。
+
+当数据丢失时，手持控制器自身的消息（开发板名称列表）中还可能出现其他提示：*Low memory: command dropped*、*Controller restarted: job aborted*（控制器在作业期间复位或重启）、*buffer full, lines lost*、*CNC responses lost: stream stopped*、*Lines to CNC not sent: stream stopped*。出现此类提示后，请先检查机床状态再继续。
+
+
+---
+
+### 信息屏幕
+
+
+<div align="center">
+
+<img alt="信息图标" src="/img/esp3d-x/images/icons/screens/information.png"/>
+
+**信息图标**
+
+</div>
+
+
+显示固件和系统详细信息。
+
+**硬件控制：** 触摸、按钮
+
+**显示内容：**
+
+| 字段 | 说明 |
+|:------|:------------|
+| 版本 | ESP3D-X 固件版本 |
+| 目标固件 | CNC 固件名称和版本（FluidNC / grblHAL / grbl） |
+| 通信 | 活动输出（串口、WiFi Socket-TCP、蓝牙、外部模块…） |
+| 开发板 / 机床 | 目标开发板名称 |
+| 界面语言 | 活动语言包 |
+| 锁定状态 | 已锁定 / 未锁定 |
+| 轴数 | 已配置的 CNC 轴数量 |
+
+超出屏幕长度的行以 `...` 结尾，而不会溢出。
+
+
+<div align="center">
+
+<img alt="信息屏幕" src="/img/esp3d-x/images/screens/information_screen.png"/>
+
+**信息屏幕**
+
+</div>
+
+
+---
+
+### 状态屏幕
+
+
+<div align="center">
+
+<img alt="状态图标" src="/img/esp3d-x/images/icons/screens/status.png"/>
+
+**状态图标**
+
+</div>
+
+
+提供 CNC 机床状态的整体概述。
+
+**硬件控制：** 触摸、按钮、开关、编码器、电位器
+
+**位置显示模式**（通过 4 位开关选择）：
+1. 机床位置（MPos）
+
+<div align="center">
+
+<img alt="状态屏幕 MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**状态屏幕 MPos 模式**
+
+</div>
+
+
+2. 工件位置（WPos）
+
+<div align="center">
+
+<img alt="状态屏幕 WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_wpos.png"/>
+
+**状态屏幕 WPos 模式**
+
+</div>
+
+
+3. MPos 和 WPos 同时显示
+
+<div align="center">
+
+<img alt="状态屏幕 MPos 和 WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos_wpos.png"/>
+
+**状态屏幕 MPos 和 WPos 模式**
+
+</div>
+
+
+4. 界面锁定模式
+
+<div align="center">
+
+<img alt="状态屏幕已锁定" src="/img/esp3d-x/images/screens/status_screen_locked.png"/>
+
+**状态屏幕锁定模式**
+
+</div>
+
+
+**详细视图**（通过电位器选择）：
+
+- 进给速度和主轴倍率控制
+
+<div align="center">
+
+<img alt="状态屏幕 MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**倍率视图**
+
+</div>
+
+
+- 快速倍率控制
+
+<div align="center">
+
+<img alt="状态屏幕快速倍率" src="/img/esp3d-x/images/screens/status_screen_rapid_override.png"/>
+
+**快速倍率视图**
+
+</div>
+
+
+- 控制主轴状态 / 冷却液操作
+
+<div align="center">
+
+<img alt="状态屏幕控制视图" src="/img/esp3d-x/images/screens/status_screen_m3_m9.png"/>
+
+**控制视图**
+
+</div>
+
+
+- G 代码状态：坐标系 / 单位按钮（打开 GC 状态屏幕）、进给和主轴控制
+
+<div align="center">
+
+<img alt="状态屏幕 GC 状态视图" src="/img/esp3d-x/images/screens/status_screen_gc_status.png"/>
+
+**GC 状态视图**
+
+</div>
+
+
+在 GC 状态视图中，左侧按钮显示当前活动的工件坐标系和工作单位（例如 `G54` 位于 `G21` 上方）。按下它会打开**GC 状态屏幕**：屏幕显示完整的 G 代码解析器状态，以及两个用于更改工件坐标系（G54…G59，用编码器或箭头选择）和单位的按钮。每个按钮都会显示按下后将要选择的内容：下一个坐标系，以及另一个单位（`in` 或 `mm`）。单位按钮会同时切换工作单位（G20 / G21）和报告位置的单位，因此点动值和位置使用同一单位。这两个按钮仅在机床空闲且没有作业运行时可用。如果程序只更改 G20 / G21，位置仍保持固件报告的单位，显示在 MPos / WPos 旁边（另见 *Commands in position unit* 设置）。
+
+
+- SD 卡作业进度
+
+<div align="center">
+
+<img alt="状态屏幕作业视图" src="/img/esp3d-x/images/screens/status_screen_job.png"/>
+
+**作业视图**
+
+</div>
+
+
+- 快速访问停止 / 暂停 / 继续按钮
+
+为了更好地控制作业进程，可以随时使用中间按钮，根据固件状态上下文将按钮模式切换为停止/暂停或停止/继续。
+
+**停止**会停止发送作业，然后软复位控制器以清空其运动缓冲区。它仅在机床移动或暂停时，或有作业运行时可用。**暂停**（进给暂停）在机床运行或点动时可用，**继续**（循环启动）在机床暂停时可用。在作业视图中，OK 按钮没有可编辑的内容，因此显示为灰色。
+
+GC 状态视图中的进给速度（F）以工作单位输入和显示（G21 中为 mm/min，G20 中为 in/min），与点动进给速度相同。在不更改的情况下确认所显示的值不会发送任何内容。
+
+
+| <img alt="停止按钮" src="/img/esp3d-x/images/icons/buttons/stop.png"/> 停止按钮 | <img alt="暂停按钮" src="/img/esp3d-x/images/icons/buttons/pause_b.png"/> 暂停按钮 | <img alt="继续按钮" src="/img/esp3d-x/images/icons/buttons/play.png"/> 继续按钮 |
+|---|---|---|
+
+
+**附加功能：**
+
+- 实时限位开关状态显示
+- 可点击的固件状态指示器（打开固件状态屏幕）
+- 可点击的连接指示器（打开连接状态详细信息）
+
+---
+
+### 点动屏幕
+
+
+| <img alt="点动屏幕" src="/img/esp3d-x/images/screens/jog_screen.png"/> 点动屏幕 | <img alt="点动屏幕已锁定" src="/img/esp3d-x/images/screens/jog_screen_locked.png"/> 点动屏幕已锁定 |
+|---|---|
+
+
+手动控制机床移动，提供多种输入方式。
+
+**硬件控制：** 触摸、按钮、开关、编码器
+
+**轴选择**（通过 4 位开关）：
+
+- 3 轴机床：X、Y、Z、+ 锁定模式
+- 4-6 轴机床：X、Y、Z、+ 按钮轴选择器
+
+**点动模式：**
+- **步进模式** - 通过编码器或按钮进行离散移动
+
+<div align="center">
+
+<img alt="点动屏幕步进" src="/img/esp3d-x/images/screens/jog_screen_steps.png"/>
+
+**离散点动屏幕**
+
+</div>
+
+
+- **连续模式** - 按住按钮时持续移动
+
+<div align="center">
+
+<img alt="点动屏幕连续" src="/img/esp3d-x/images/screens/jog_screen_continous.png"/>
+
+**连续点动屏幕**
+
+</div>
+
+
+**自定义步长 / 进给速度（手动值）：**
+
+在步长列表（以及进给速度列表）的最后一个值之后是一个**自定义**槽位。当步长或进给速度按钮位于该槽位时，按钮上方会出现一个小的编辑符号（✎）：按下 **OK** 或点击该符号，即可用数字键盘输入数值。在未输入数值之前，使用列表中的第一个值。限制和精度：
+
+| 数值 | 范围 | 小数位 |
+|:------|:------|:---------|
+| 步长 | 0.001 至 1000（英寸为 0.0001） | 3（英寸为 4） |
+| 进给速度 | 1 至 20000 | 0（in/min 为 1） |
+
+输入的数值在手持控制器开机期间会保留（不会保存：重启后，或当单位或轴数变化时，自定义
+槽位会重新从列表的第一个值开始）。要更改列表本身，请参见[编辑用于点动的轴步长列表](#编辑点动使用的轴步长列表)。
+
+**手轮（编码器）点动：**
+
+当点动控制处于活动状态时，旋转编码器会移动所选的轴。每个定位齿都会被计数，即使快速转动也是如此。其行为取决于 **Wheel Sensitivity** 设置（参见[点动手轮灵敏度](#点动手轮灵敏度)）：
+
+- **0（经典，默认）：** 1 个定位齿 = 以所选进给速度移动 1 步。每个定位齿都会被执行，即使机床无法跟上手轮的转动速度。
+- **1 至 100：** 速度跟随手轮（最高到所选进给速度），快速转动时使用列表中的下一个步长。如果手轮转动快于机床的移动速度，多余的定位齿将被忽略，因此轴会在手轮停止后不久停止。
+
+改变旋转方向时，总是先停止当前的点动移动，然后再向相反方向移动。
+
+**功能特性：**
+
+- 可配置的步长和进给速度，每种单位各有一个列表：G21 使用毫米列表，G20 使用英寸列表（参见[编辑用于点动的轴步长列表](#编辑点动使用的轴步长列表)）；旋转轴（A、B、C）始终使用度
+- 限位开关状态显示（启用时）
+- **归零**按钮：将该轴的当前位置设为活动工件坐标系的零点（`G10 L20 P0`），因此该零点由控制器存储，断电后仍会保留
+- **WCS** 按钮：每按一次即激活下一个工件坐标系（G54 → G55 → … → G59 → G54）。按钮显示下一次按下将选择的坐标系；当前活动的坐标系显示在位置区域的右下角。仅在机床空闲、已连接、未锁定且没有作业运行时可用
+- 按轴回零或全部轴回零（取决于固件配置）
+- **停止点动**按钮：当机床正在点动时，回零 / 全部回零 / WCS / 归零按钮会被一个停止点动按钮取代，该按钮会取消所有待执行的点动移动。当机床正在回零时，同一按钮会停止回零（软复位：机床随后进入报警状态，与状态屏幕上的停止相同）
+- 实时位置显示，位置单位（`mm` / `in`）显示在位置区域的右上角
+
+**附加功能：**
+
+- 实时显示限位开关状态
+- 可点击的固件状态指示器（打开固件状态屏幕）
+- 可点击的连接指示器（打开连接状态详细信息）
+
+---
+
+### SD 屏幕
+
+
+<div align="center">
+
+<img alt="SD 图标" src="/img/esp3d-x/images/icons/screens/sd.png"/>
+
+**SD 图标**
+
+</div>
+
+
+用于浏览 CNC 固件 SD 卡的文件浏览器。
+
+**硬件控制：** 触摸、按键、开关、编码器
+
+**操作模式**（通过四档开关选择）：
+
+
+**功能特性：**
+
+- 手动刷新文件列表
+- 按文件扩展名过滤（可在设置中配置）
+- 即使波特率为 115200，也能完整接收长列表
+- 如果 CNC 在列出文件时报错，列表会显示 **No SD Card**：表示卡未插入
+  或无法读取
+- SD 卡缺失不是机器错误：FluidNC 关于它的那些消息（`sdmmc_card_init
+  failed`、`Failed to mount device`、`SD Card is inaccessible`）不再将固件状态置为 ERROR，
+  也不会被添加到 [固件状态](#固件状态图标屏幕) 消息中
+
+| 模式 | 图标 | 描述 | 
+|:-----|:----:|:------------|
+| **处理** | <img alt="运行模式" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | 将所选文件作为作业处理 |
+| **信息 / 添加宏**（如果在设置中启用了宏） | <img alt="添加宏模式" src="/img/esp3d-x/images/icons/modes/mode_add_macro.png"/> | 显示文件信息，并将文件设为/取消设为宏以便快速访问 |
+| **信息**（如果在设置中未启用宏） | <img alt="信息" src="/img/esp3d-x/images/icons/modes/mode_information.png"/> |  显示文件信息 |
+| **重命名** *（仅 FluidNC）* | <img alt="重命名模式" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | 重命名所选文件 |
+| **删除** | <img alt="删除模式" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | 从 SD 卡中移除文件 |
+
+> **固件说明 — grblHAL：** grblHAL 的 SD 卡命令不包含重命名
+> 操作，因此 grblHAL 上**没有重命名模式**。四档开关映射为
+> **处理 / 信息（或添加宏）/ 删除 / 处理**（第四个位置
+> 重复处理）。在 FluidNC 上，如上表所列，第四种模式是**重命名**。
+
+**处理模式**
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen.png"/>
+
+**SD 屏幕处理模式**
+
+</div>
+
+
+使用 set 按键，在用户确认操作后开始处理文件
+
+<div align="center">
+
+<img alt="SD 屏幕处理确认" src="/img/esp3d-x/images/screens/files_screen_processing.png"/>
+
+**处理确认**
+
+</div>
+
+
+**信息 / 添加宏模式**（如果在设置中启用了宏）
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_macro_enabled.png"/>
+
+**设为 / 取消宏模式**
+
+</div>
+
+
+使用 set 按键显示信息屏幕，用户可在其中将文件设为/取消设为宏
+
+
+| <img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_add_macro.png"/> 将文件添加到宏列表 | <img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_remove_macro.png"/> 从宏列表移除文件 |
+|---|---|
+
+
+**信息模式**（如果在设置中未启用宏） 
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_no_macro.png"/>
+
+**信息模式**
+
+</div>
+
+
+使用 set 按键显示文件信息屏幕 
+
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_no_macro_enabled.png"/>
+
+**文件信息**
+
+</div>
+
+
+**重命名模式** *（仅 FluidNC — grblHAL 上不可用）*
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_rename.png"/>
+
+**重命名模式（仅 FluidNC）**
+
+</div>
+
+
+使用 set 按键显示输入编辑器屏幕，用于重命名文件或取消操作 
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_input_screen.png"/>
+
+**用于重命名的输入编辑器**
+
+</div>
+
+
+**删除模式**
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**删除模式**
+
+</div>
+
+
+使用 set 按键，在用户确认操作后删除文件 
+
+<div align="center">
+
+<img alt="SD 屏幕" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**删除确认**
+
+</div>
+
+
+---
+
+### 宏屏幕
+
+
+<div align="center">
+
+<img alt="宏图标" src="/img/esp3d-x/images/icons/screens/macros.png"/>
+
+**宏图标**
+
+</div>
+
+
+快速访问已设为宏的文件，用于常用操作。
+
+**硬件控制：** 触摸、按键、开关、编码器
+
+**操作模式**（通过四档开关选择）：
+
+| 模式 | 图标 | 描述 |
+|:-----|:----:|:------------|
+| **处理** | <img alt="处理模式" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | 执行宏 |
+| **重命名** | <img alt="重命名模式" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | 更改宏的显示名称（不影响实际文件名） |
+| **重新排序** | <img alt="重新排序模式" src="/img/esp3d-x/images/icons/modes/mode_reorder.png"/> | 更改宏在列表中的位置 |
+| **移除** | <img alt="移除模式" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | 从宏列表中移除（包含全部清除选项） |
+
+**处理模式**
+
+| <img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_no_description.png"/> 未编辑描述的宏屏幕 | <img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_renamed.png"/> 带描述的宏屏幕 |
+|---|---|
+
+
+使用 set 按键，在用户确认操作后开始处理宏文件
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_confirm_processing.png"/>
+
+**确认处理**
+
+</div>
+
+
+**重命名模式**
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_edition.png"/>
+
+**重命名模式**
+
+</div>
+
+
+使用 set 按键显示输入编辑器屏幕，更改文件描述或取消操作 
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_rename.png"/>
+
+**更改描述**
+
+</div>
+
+
+**重新排序模式**
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_reorder.png"/>
+
+**重新排序模式**
+
+</div>
+
+
+**删除模式**
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_delete.png"/>
+
+**删除模式**
+
+</div>
+
+
+使用 set 按键，在用户确认后从宏列表中移除所选文件
+
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_confirm_delete.png"/>
+
+**删除模式**
+
+</div>
+
+
+使用 clear 按键，在用户确认后清除整个宏列表
+ 
+<div align="center">
+
+<img alt="宏屏幕" src="/img/esp3d-x/images/screens/macros_screen_confirm_clear.png"/>
+
+**删除模式**
+
+</div>
+
+
+---
+
+### 探针屏幕
+
+
+<div align="center">
+
+<img alt="探针图标" src="/img/esp3d-x/images/icons/screens/probe.png"/>
+
+**探针图标**
+
+</div>
+
+
+用于刀具测量和工件定位的各轴探测接口。 
+
+**硬件控制：** 触摸、按键、开关、编码器
+
+**功能特性：**
+
+- 各轴独立的探测配置：**偏移**（在接触点处设定的工作位置）、
+  **最大行程**（负值 = 朝机器原点方向）、**回退**距离和**进给速度**
+- 自动按轴保存探测设置，每个单位一组数值：mm
+  值用于 G21，英寸值用于 G20（不进行换算）。旋转轴使用度
+- 数值最多支持 4 位小数（例如 15.05 mm 的触摸板）
+- 与 Change Tool 工作流集成（从换刀操作打开时，探针使用 Z 轴）
+- 可点击的固件状态指示器（打开固件状态屏幕）
+- 可点击的连接指示器（打开连接状态详细信息）
+
+**轴选择**（通过四档开关）：
+
+- 三轴机器：X、Y、Z、+ 锁定模式
+- 四至六轴机器：X、Y、Z、+ 按键轴选择器
+
+
+| <img alt="探针屏幕" src="/img/esp3d-x/images/screens/probe_screen.png"/> 探针屏幕 | <img alt="探针屏幕" src="/img/esp3d-x/images/screens/probe_screen_lock.png"/> 锁定状态 |
+|---|---|
+
+
+**探测的运行方式：** Play 会先检查机器状态。空闲的机器立即开始；正在移动或回零的机器会等待；处于保持、报警、开门或错误状态的机器会被拒绝（请先排除故障）。随后该流程会快速探测，以所选进给速度回退，再以半速探测一次，并在当前工作坐标系中用 `G10 L20 P0` 设置工作偏移。当前坐标系和单位会显示在位置区域中。整个流程受安全超时保护（最长 5 分钟）。
+
+启用 **Commands in position unit**（在设置列表中）后，探测数值和移动将使用上报位置的单位，而不是 G20 / G21；探测成功后会恢复机器的工作单位和距离模式。
+
+**Stop：** 以进给保持停止机器并保持保持状态。被取消的探测移动无法重新启动：下一次 Resume（`~`）会变成控制器的软复位。
+
+#### 探测操作流程
+
+```mermaid
+flowchart TD
+    START([进入探测界面])
+    AXIS[选择轴]
+    CONFIG[配置探测设置]
+    POSITION[定位刀具]
+    EXECUTE[执行探测]
+    RESULT{成功？}
+    SAVE[保存参考点]
+    RETRY[调整并重试]
+    DONE([退出])
+
+    START --> AXIS
+    AXIS --> CONFIG
+    CONFIG --> POSITION
+    POSITION --> EXECUTE
+    EXECUTE --> RESULT
+    RESULT -->|是| SAVE
+    RESULT -->|否| RETRY
+    RETRY --> POSITION
+    SAVE --> DONE
+```
+
+---
+
+### 换刀屏幕
+
+
+<div align="center">
+
+<img alt="换刀图标" src="/img/esp3d-x/images/icons/screens/change_tool.png"/>
+
+**换刀图标**
+
+</div>
+
+
+引导式换刀流程，兼容 FluidNC 与 grblHAL 设置。
+
+**硬件控制：** 触摸、按键、编码器
+
+**功能特性：**
+
+- 当前刀具显示与选择
+- 手动换刀引导
+- 可选的集成探头流程
+- 换刀过程中没有时间限制：只有当流程继续时，60 秒超时才会重新开始计时
+- 在机器运动时取消：机器会以进给保持停止，下一次 Resume 将变为软复位，因此被取消的流程不会重新启动（FluidNC 与 grbl）
+- 错误信息下方会显示警告图标
+- **FluidNC：** 手持控制器在每次连接时读取一次控制器配置（`$CD`），以判断是否配置了换刀器（主轴上的 `atc:` 或 `m6_macro:`）。在读取期间，M6T 模式下 Start 保持禁用；若没有换刀器，M6T 无法启动，并会显示消息说明原因（使用 M61Q 设置刀号）。如果 FluidNC 只更新刀号而不移动，则在空闲 1 秒后报告换刀完成
+- 可点击的固件状态指示器（打开固件状态屏幕）
+- 可点击的连接指示器（打开连接状态详细信息）
+
+#### 带可选探头的换刀流程
+
+```mermaid
+flowchart TD
+    START([开始换刀])
+    SELECT[选择新刀具]
+    CONFIRM{是否需要探针？}
+    MANUAL[手动换刀]
+    PROBE[探针界面]
+    SETREF[设置刀具参考点]
+    COMPLETE([换刀完成])
+
+    START --> SELECT
+    SELECT --> CONFIRM
+    CONFIRM -->|是| PROBE
+    CONFIRM -->|否| MANUAL
+    PROBE --> SETREF
+    MANUAL --> SETREF
+    SETREF --> COMPLETE
+```
+
+1. 如果尚未设置当前刀具，请先设置并按 Play 应用，否则直接进行到第 3 步
+
+<div align="center">
+
+<img alt="换刀屏幕" src="/img/esp3d-x/images/screens/change_tool_screen_set_tool.png"/>
+
+**设置当前刀具**
+
+</div>
+
+
+2. 按 Play，如有必要则执行探测，或忽略它
+
+<div align="center">
+
+<img alt="换刀屏幕" src="/img/esp3d-x/images/screens/change_tool_screen_probe.png"/>
+
+**探测当前刀具**
+
+</div>
+
+
+3. 切换到换刀模式
+
+<div align="center">
+
+<img alt="换刀屏幕" src="/img/esp3d-x/images/screens/change_tool_screen_change_tool.png"/>
+
+**Set Current Tool**
+
+</div>
+
+
+4. 使用输入编辑器选择新工具
+
+<div align="center">
+
+<img alt="更改工具界面" src="/img/esp3d-x/images/screens/change_tool_screen_tool.png"/>
+
+**设置新工具编号**
+
+</div>
+
+
+5. 按下 Play 并遵循手动更换工具流程
+6. （可选）探测新工具长度
+7. 确认更换工具
+
+---
+
+### 设置界面
+
+
+<div align="center">
+
+<img alt="设置图标" src="/img/esp3d-x/images/icons/screens/settings.png"/>
+
+**设置图标**
+
+</div>
+
+
+用于自定义手持控制器行为的综合配置界面。
+
+**硬件控制：** 触摸、按键、编码器、虚拟硬件
+
+**可访问：**
+- 重置设置
+- 主题选择
+- 语言选择
+- 背光亮度
+- 方向选择
+- 声音控制
+- 锁定按钮显示
+- 输出选择器（通信方式）
+    - 蓝牙串口
+    - 蓝牙 BLE
+    - 串口
+- 输出模式配置：
+    - 蓝牙扫描 
+    - 波特率配置
+- 附加设置列表
+
+有关可用设置的完整列表，请参阅 [设置参考](#设置参考)。
+
+
+<div align="center">
+
+<img alt="设置界面" src="/img/esp3d-x/images/screens/settings_screen.png"/>
+
+**设置界面**
+
+</div>
+
+
+---
+
+### 重置设置
+
+
+<div align="center">
+
+<img alt="重置设置图标" src="/img/esp3d-x/images/icons/settings/sound.png"/>
+
+**重置设置图标**
+
+</div>
+
+
+**硬件控制：** 触摸、按键
+
+这会将所有设置重置为其默认状态，必须重启才能正确生效。
+
+
+<div align="center">
+
+<img alt="重置设置菜单图标" src="/img/esp3d-x/images/screens/reset_settings.png"/>
+
+**重置设置菜单**
+
+</div>
+
+
+<div align="center">
+
+<img alt="重启确认" src="/img/esp3d-x/images/screens/restart.png"/>
+
+**应用重置确认**
+
+</div>
+
+
+---
+
+### 主题选择
+
+
+<div align="center">
+
+<img alt="主题图标" src="/img/esp3d-x/images/icons/settings/theme.png"/>
+
+**主题图标**
+
+</div>
+
+
+**硬件控制：** 触摸、按键、编码器
+
+这允许更改 UI 的配色方案。
+
+1 - 进入主题菜单
+
+<div align="center">
+
+<img alt="主题菜单" src="/img/esp3d-x/images/screens/setting_theme.png"/>
+
+**主题菜单**
+
+</div>
+
+
+2 - 按下 menu 或 set 按键激活设置选择
+
+<div align="center">
+
+<img alt="主题选择器" src="/img/esp3d-x/images/screens/setting_theme_selector.png"/>
+
+**激活主题选择器**
+
+</div>
+
+
+3 - 使用编码器更改主题
+
+<div align="center">
+
+<img alt="更改主题" src="/img/esp3d-x/images/screens/setting_theme_new.png"/>
+
+**更改主题**
+
+</div>
+
+
+4 - 按下 menu 或 set 按键选择主题
+
+<div align="center">
+
+<img alt="更改主题" src="/img/esp3d-x/images/screens/setting_theme_activated.png"/>
+
+**应用主题**
+
+</div>
+
+按下 menu 或 set 按键时设置会自动保存；如果按下的是 cancel 按键而不是 set 按键，则操作会被取消。
+
+---
+
+### 语言界面
+
+
+<div align="center">
+
+<img alt="语言图标" src="/img/esp3d-x/images/icons/screens/languages.png"/>
+
+**语言图标**
+
+</div>
+
+
+用于 UI 的语言包选择。
+
+**硬件控制：** 触摸、按键、编码器
+
+
+<div align="center">
+
+<img alt="语言设置" src="/img/esp3d-x/images/screens/languages_setting.png"/>
+
+**语言菜单**
+
+</div>
+
+
+**功能特性：**
+
+- 列出 SD 卡上所有可用的语言包
+- 立即切换语言
+
+> **注意：** 语言包文件必须在启动时就位于 SD 卡上才能被加载。
+
+
+<div align="center">
+
+<img alt="语言界面" src="/img/esp3d-x/images/screens/languages_screen.png"/>
+
+**语言界面**
+
+</div>
+
+
+---
+
+### 背光亮度
+
+<div align="center">
+
+<img alt="背光图标" src="/img/esp3d-x/images/icons/settings/backlight.png"/>
+
+**背光图标**
+
+</div>
+
+
+更改屏幕背光的亮度。
+
+**硬件控制：** 触摸、按键、编码器
+
+
+<div align="center">
+
+<img alt="背光设置" src="/img/esp3d-x/images/screens/setting_light.png"/>
+
+**背光菜单**
+
+</div>
+
+
+菜单激活后，可以使用编码器将背光亮度在 0% 到 100% 之间调节
+
+
+<div align="center">
+
+<img alt="背光设置" src="/img/esp3d-x/images/screens/setting_light_enabled.png"/>
+
+**背光亮度调节**
+
+</div>
+
+
+按下 menu 或 set 按键时设置会自动保存；如果按下的是 cancel 按键而不是 set 按键，则操作会被取消。
+
+---
+
+### 方向选择
+
+
+<div align="center">
+
+<img alt="方向图标" src="/img/esp3d-x/images/icons/settings/orientation.png"/>
+
+**方向图标**
+
+</div>
+
+
+以 0、90、180 和 270 度的角度更改屏幕方向。
+
+**硬件控制：** 触摸、按键、编码器
+
+
+<div align="center">
+
+<img alt="方向菜单" src="/img/esp3d-x/images/screens/setting_orientation.png"/>
+
+**方向菜单**
+
+</div>
+
+
+菜单激活后，可以使用编码器更改方向。
+
+| <img alt="方向设置" src="/img/esp3d-x/images/screens/setting_orientation_enabled.png"/> 0 度 | <img alt="方向设置" src="/img/esp3d-x/images/screens/setting_orientation_90.png"/> 90 度 |
+|---|---|
+
+
+按下 menu 或 set 按键时设置会自动保存；如果按下的是 cancel 按键而不是 set 按键，则操作会被取消。
+
+---
+
+### 声音控制
+
+
+| <img alt="声音图标" src="/img/esp3d-x/images/icons/settings/sound.png"/> 声音图标 | <img alt="静音图标" src="/img/esp3d-x/images/icons/settings/no_sound.png"/> 无声音图标 |
+|---|---|
+
+
+通过切换来启用或静音声音，显示的图标表示当前状态。
+
+**硬件控制：** 触摸、按键
+
+
+| <img alt="声音菜单" src="/img/esp3d-x/images/screens/setting_sound.png"/> 静音菜单 | <img alt="声音菜单" src="/img/esp3d-x/images/screens/setting_no_sound.png"/> 启用菜单 |
+|---|---|
+
+
+按下 menu 或 set 按键时设置会自动保存。
+
+---
+### 锁定按钮显示
+
+
+| <img alt="锁定界面图标" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> 锁定图标 | <img alt="静音图标" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> 解锁图标 |
+|---|---|
+
+
+允许显示 / 隐藏锁定控件，显示的图标表示当前状态
+
+**硬件控制：** 触摸、按键
+
+
+| <img alt="声音菜单" src="/img/esp3d-x/images/screens/settings_screen.png"/> 隐藏锁定界面控件 | <img alt="声音菜单" src="/img/esp3d-x/images/screens/show_lock.png"/> 显示锁定界面控件 |
+|---|---|
+
+
+按下 menu 或 set 按键时设置会自动保存。
+
+---
+
+
+### 输出选择器界面
+
+
+| <img alt="串口图标" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> 串口 | <img alt="蓝牙串口图标" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> BTSerial | <img alt="蓝牙 BLE 图标" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> BTBLE | <img alt="WiFi 图标" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> WiFi | <img alt="外部模块图标" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> ExternalModule |
+|---|---|---|---|---|
+
+
+通信方式选择。菜单图标显示当前激活的模式。
+
+**硬件控制：** 触摸、按键、编码器
+
+**可用选项：**
+
+| 选项 | 说明 |
+|:-------|:------------|
+| **串口** | 通过 RJ11 端口的有线连接 |
+| **蓝牙串口** | 经典蓝牙 SPP |
+| **蓝牙 BLE** | 低功耗蓝牙 |
+| **WiFi Socket TCP** | 与 CNC 控制器的无线 TCP/telnet 连接 *（如果是 WiFi 版本）* |
+| **外部模块** | 外部 BT/BLE 或其他 UART 模块 *（如果是 Ext Module 版本）* |
+
+
+| <img alt="已选择串口" src="/img/esp3d-x/images/screens/setting_serial.png"/> 已选择串口 | <img alt="已选择蓝牙串口" src="/img/esp3d-x/images/screens/setting_bt_serial.png"/> 已选择蓝牙串口 |
+|---|---|
+| <img alt="已选择 WiFi" src="/img/esp3d-x/images/screens/setting_wifi.png"/> 已选择 WiFi | <img alt="已选择外部模块" src="/img/esp3d-x/images/screens/setting_ext_module.png"/> 已选择外部模块 |
+
+
+| <img alt="输出选择界面" src="/img/esp3d-x/images/screens/output_selection_screen.png"/> 输出选择界面（BT 固件） | <img alt="WiFi 输出选择界面" src="/img/esp3d-x/images/screens/output_selection_screen_wifi.png"/> 输出选择界面（WiFi 固件） |
+|---|---|
+
+
+> **注意：** 更改输出方式后需要重启，无论使用哪种方式：新的选择会被保存，然后确认消息会提示重启。如果拒绝，手持控制器将继续使用当前方式工作，直到下次重启。
+
+**行指示符：**
+
+| 指示符 | 含义 |
+|:---------:|:--------|
+| ✓（绿色） | 正在使用且已保存的方式 |
+| `->`（绿色） | 正在使用的方式，但已为下次重启保存了另一种方式 |
+| ⚠（橙色） | 已为下次重启保存、尚未使用的方式 |
+
+再次选择带有 ⚠ 的行会再次提示重启。设置界面（输出配置项：波特率、WiFi 或蓝牙扫描）始终跟随**正在使用**的方式，而不是为下次重启保存的方式。
+
+
+<div align="center">
+
+<img alt="输出选择确认" src="/img/esp3d-x/images/screens/output_com.png"/>
+
+**重启确认**
+
+</div>
+
+
+---
+
+### 输出模式配置
+
+设置界面中的配置图标会根据当前激活的输出模式而变化：
+
+| 当前输出 | 配置图标 | 打开 |
+|:-------------|:-----------------:|:------|
+| 串口 | <img alt="波特率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [波特率界面](#波特率界面) |
+| 蓝牙串口 / 蓝牙 BLE | <img alt="扫描蓝牙" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | [扫描蓝牙界面](#扫描蓝牙屏幕) |
+| WiFi（WiFi Part 1）  | <img alt="扫描 WiFi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| [WiFi 扫描界面](#wifi-扫描屏幕) |
+| Socket TCP（WiFi Part 2）| <img alt="扫描服务器" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| [扫描服务器](#wifi-scan-server) |
+| 外部模块 | <img alt="波特率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [波特率界面](#波特率界面)（Ext 模块波特率） |
+
+> **WiFi —— 两步连接模型：**
+>
+> WiFi 模式需要**两个独立的连接步骤**，这与串口或蓝牙不同——后者的单个连接即可直达 CNC 控制器。
+>
+> | 步骤 | 操作 | 界面 |
+> |:----:|:-------|:-------|
+> | **1** | 将手持控制器连接到 WiFi 接入点（网络传输层） | [WiFi 扫描界面](#wifi-扫描屏幕) → 选择 AP 并保存凭据 |
+> | **2** | 连接到 CNC 控制器的 TCP socket 服务器（CNC 链路） | [服务器扫描界面](#wifi-scan-server) → 选择 host:port；或在 [连接状态](#连接状态图标屏幕) 中使用 Button 1 |
+>
+> WiFi 只是**远程通信层**——它替代的是线缆。真正的 CNC 链路是第 2 步中的 TCP socket 连接。两个步骤都必须成功，手持控制器才能与 CNC 通信。
+
+**硬件控制：** 触摸、按键、编码器
+
+
+| <img alt="波特率菜单" src="/img/esp3d-x/images/screens/baudrate.png"/> 波特率（串口） | <img alt="扫描蓝牙菜单" src="/img/esp3d-x/images/screens/scan_bt_serial_bt.png"/> 扫描蓝牙（蓝牙 BLE） |
+|---|---|
+| <img alt="扫描蓝牙串口菜单" src="/img/esp3d-x/images/screens/scan_bt_bt_ble.png"/> 扫描蓝牙（蓝牙串口） | <img alt="WiFi 扫描菜单" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> WiFi 扫描 |
+| <img alt="服务器扫描菜单" src="/img/esp3d-x/images/screens/scan_server.png"/> 扫描服务器（WiFi） | <img alt="波特率菜单" src="/img/esp3d-x/images/screens/baudrate_ext_module.png"/> 波特率（外部模块） |
+
+
+---
+
+#### 波特率界面
+
+
+<div align="center">
+
+<img alt="波特率图标" src="/img/esp3d-x/images/icons/screens/baudrate.png"/>
+
+**波特率图标**
+
+</div>
+
+
+串口通信速度配置。
+
+**硬件控制：** 触摸、按键、编码器
+
+> **可见性：** 当前输出为**串口**或**外部模块**时可用
+
+**功能特性：**
+
+- 从可用的波特率中选择
+- 更改立即生效
+
+
+<div align="center">
+
+<img alt="波特率屏幕" src="/img/esp3d-x/images/screens/baudrate_screen.png"/>
+
+**波特率屏幕**
+
+</div>
+
+
+---
+
+#### 扫描蓝牙屏幕
+
+
+<div align="center">
+
+<img alt="扫描蓝牙图标" src="/img/esp3d-x/images/icons/screens/scan_bluetooth.png"/>
+
+**扫描蓝牙图标**
+
+</div>
+
+
+蓝牙设备发现与配对。
+
+**硬件控制：** 触摸、按键、编码器
+
+> **可见性：** 仅当当前输出为 **Bluetooth Serial** 或 **Bluetooth BLE** 时可用
+
+**功能：**
+
+- 扫描可用的蓝牙设备（最长 30 秒）
+- 选择设备并与其配对
+- 保存目标蓝牙主机，以便后续启动时自动连接
+
+
+<div align="center">
+
+<img alt="扫描蓝牙屏幕" src="/img/esp3d-x/images/screens/scan_bt_screen.png"/>
+
+**扫描蓝牙屏幕**
+
+</div>
+
+
+**蓝牙 PIN / 通行码：**
+
+如果 CNC 控制器需要 PIN（BT Classic）或通行码（BLE），当连接失败并显示 **Auth Failed** 时，会在[连接状态屏幕](#连接状态图标屏幕)上提示您。点击 <img alt="解锁" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> 按钮以输入或更正 PIN。
+
+- BT Classic：4 位 PIN
+- BLE：6 位通行码
+- 留空 = 不认证（SEC_NONE）
+
+---
+
+#### WiFi 扫描屏幕
+
+WiFi 接入点发现与凭据配置。
+
+> **第 1 步（共 2 步）—— 仅网络传输。** 此屏幕将手持控制器连接到 WiFi 网络。完成此步骤后，手持控制器已具备网络访问能力，但**尚未连接到 CNC 控制器**。请继续进入[服务器扫描屏幕](#wifi-scan-server)（第 2 步）以建立 CNC 套接字链路。
+
+**硬件控制：** 触摸、按键、编码器
+
+> **可见性：** 仅当当前输出为 **WiFi** 时可用
+
+**功能：**
+
+- 异步扫描（扫描期间界面保持响应）
+- 接入点按信号强度排序（最强的在前）
+- 为每个接入点显示信号百分比
+- 带密码保护的网络显示锁图标 <img alt="锁" src="/img/esp3d-x/images/icons/buttons/lock.png"/>
+- 当前已配置的 SSID 显示勾号
+- 从密码输入返回时复用扫描结果（无需重新扫描）
+
+**按键：**
+
+| 按钮 | 图标 | 操作 |
+|:-------|:----:|:-------|
+| 选择 / 确定 | <img alt="确定" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | 连接到所选接入点 |
+| 刷新 | <img alt="刷新" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | 重新开始扫描 |
+| 返回 | <img alt="返回" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | 返回设置 |
+
+
+| <img alt="WiFi 扫描 - 结果" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> 扫描结果 | <img alt="接入点列表" src="/img/esp3d-x/images/screens/ap_list.png"/> 接入点列表 | <img alt="WiFi 扫描 - 密码输入" src="/img/esp3d-x/images/screens/wifi_scan_password.png"/> 密码输入 |
+|---|---|---|
+
+
+**选择流程：**
+
+1. 从列表中选择接入点并按确定（或点击该项）
+2. **开放网络：** 保存 SSID，立即开始连接 → 跳转到连接状态
+3. **受保护网络：** 打开密码输入（预填已保存的密码）
+   - 按确定 → 保存密码并开始连接 → 跳转到连接状态
+   - 按取消 → 返回扫描结果（不尝试重连）
+4. WiFi 连接后，如果尚未保存 CNC 服务器，则会自动打开[服务器扫描屏幕](#wifi-scan-server)，
+   您可以继续进行第 2 步。
+
+---
+
+#### 服务器扫描屏幕
+
+TCP 服务器发现与选择。
+
+> **第 2 步（共 2 步）—— CNC 套接字链路。** 此屏幕将手持控制器连接到 CNC 控制器的 TCP 套接字服务器（telnet/Telnet 端口）。使用此屏幕之前，手持控制器必须已连接到 WiFi 网络（[WiFi 扫描屏幕](#wifi-扫描屏幕)，第 1 步）。选定服务器后，手持控制器将建立实际的 CNC 通信链路。
+
+**硬件控制：** 触摸、按键、编码器
+
+> **可见性：** 仅当当前输出为 **WiFi** 时可用
+
+**功能：**
+
+- 异步扫描（扫描期间界面保持响应）
+- 通过 mDNS telnet 服务的可用性进行搜索
+- 当前选定的服务器显示勾号
+- 即使已保存的服务器未响应扫描，它仍会保留在列表中：它会以灰色显示在最前面，
+  名称为其 IP 地址并带有 ⚠ 图标，以便您确认它或选择其他服务器
+
+
+**按键：**
+
+| 按钮 | 图标 | 操作 |
+|:-------|:----:|:-------|
+| 选择 / 确定 | <img alt="确定" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | 连接到所选服务器 |
+| 刷新 | <img alt="刷新" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | 重新开始扫描 |
+| 返回 | <img alt="返回" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | 返回设置 |
+
+
+| <img alt="扫描服务器" src="/img/esp3d-x/images/screens/scan_server.png"/> 扫描服务器 | <img src="/img/esp3d-x/images/screens/server_list.png"/> 服务器列表 |
+|---|---|
+
+
+**选择流程：**
+
+1. 从列表中选择服务器并按确定（或点击该项）
+2. 保存其地址和端口，手持控制器将连接到它（如果已连接到该服务器，则不会重启任何内容）
+3. 屏幕返回设置
+
+如果在约 20 秒内无法访问已保存的服务器，
+[连接状态屏幕](#连接状态图标屏幕)会再次打开此屏幕，以便您确认该服务器或选择其他服务器；手持控制器会在后台持续尝试。
+
+---
+
+### 设置列表屏幕
+
+
+<div align="center">
+
+<img alt="设置列表图标" src="/img/esp3d-x/images/icons/screens/settings_list.png"/>
+
+**设置列表图标**
+
+</div>
+
+
+其他界面与硬件配置选项菜单。
+
+**硬件控制：** 触摸、按键、编码器
+
+**可访问：**
+
+- 轮询间隔配置
+- 屏幕超时设置
+- 文件扩展名列表
+- 显示/隐藏宏菜单
+- 显示/隐藏探针菜单
+- 显示/隐藏换刀菜单
+- 启用/禁用安全聚焦旁路
+- 手轮点动的滚轮灵敏度（带编码器的开发板，参见[点动滚轮灵敏度](#点动手轮灵敏度)）
+- 显示所有轴：列出 6 个轴的点动设置（开）或仅列出已检测到的轴（关，默认）
+- 命令使用位置单位：点动和探针使用显示位置的单位，而不是 G20 / G21
+- X~C 轴可用点动步长列表
+- X~C 轴可用点动进给速度列表
+- 启用/禁用 Rx/Tx 交换
+
+
+<div align="center">
+
+<img alt="设置编辑器菜单" src="/img/esp3d-x/images/screens/settings_editor.png"/>
+
+**设置编辑器菜单**
+
+</div>
+
+
+<div align="center">
+
+<img alt="设置编辑器列表" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**设置编辑器列表**
+
+</div>
+
+
+---
+### 轮询屏幕
+
+
+<div align="center">
+
+<img alt="设置编辑器列表" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**轮询间隔**
+
+</div>
+
+
+配置自动状态上报间隔。
+
+**硬件控制：** 触摸、按键、编码器
+
+**用法：**
+
+- FluidNC：自动上报时间
+- grblHAL：轮询周期
+
+
+对于 FluidNC，它配置自动上报（Autoreporting）间隔，该设置在固件确认与 FluidNC 通信后进行。
+设为 0 可禁用自动上报请求，并使用已有的设置（如果有）。
+
+
+<div align="center">
+
+<img alt="设置编辑器列表" src="/img/esp3d-x/images/screens/setting_polling_screen.png"/>
+
+**轮询间隔屏幕**
+
+</div>
+
+
+> **注意：** 手持控制器需要周期性上报才能显示最新信息，如果您在手柄控制器上禁用了它，请确保固件有频繁更新，以保持界面一致性。
+
+---
+
+### 超时屏幕
+
+<div align="center">
+
+<img alt="超时屏幕" src="/img/esp3d-x/images/screens/setting_editor_screen_timeout.png"/>
+
+**超时屏幕**
+
+</div>
+
+
+屏幕背光自动断电配置。
+
+**硬件控制：** 触摸、按键、编码器
+
+**功能：**
+
+- 从预定义列表中选择无操作超时时长
+- 可选择完全禁用自动断电
+
+
+<div align="center">
+
+<img alt="超时屏幕" src="/img/esp3d-x/images/screens/setting_timeout_screen.png"/>
+
+**超时屏幕**
+
+</div>
+
+
+---
+
+### 文件扩展名屏幕
+
+
+<div align="center">
+
+<img alt="扩展名菜单" src="/img/esp3d-x/images/screens/setting_editor_extensions.png"/>
+
+**文件扩展名菜单**
+
+</div>
+
+
+编辑用于筛选可用文件的文件扩展名列表。
+
+**硬件控制：** 触摸、按键
+
+
+<div align="center">
+
+<img alt="扩展名屏幕" src="/img/esp3d-x/images/screens/setting_editor_extensions_screen.png"/>
+
+**文件扩展名编辑器屏幕**
+
+</div>
+
+
+扩展名之间用 `;` 分隔，且不区分大小写。
+
+---
+
+### WiFi SSID 
+
+<div align="center">
+
+<img alt="wifi ssid 菜单" src="/img/esp3d-x/images/screens/setting_wifi_ssid.png"/>
+
+**手动更改 SSID 接入点**
+
+</div>
+
+
+这允许编辑 WiFi 接入点 SSID
+
+**硬件控制：** 触摸、按键
+
+
+<div align="center">
+
+<img alt="SSID 编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_ssid.png"/>
+
+**SSID 编辑器屏幕**
+
+</div>
+
+
+---
+
+### WiFi 密码 
+
+<div align="center">
+
+<img alt="wifi 密码菜单" src="/img/esp3d-x/images/screens/setting_wifi_password.png"/>
+
+**手动更改 WiFi 密码**
+
+</div>
+
+
+这允许编辑 WiFi 密码
+
+**硬件控制：** 触摸、按键
+
+
+<div align="center">
+
+<img alt="WiFi 密码编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_wifi_password.png"/>
+
+**WiFi 密码编辑器屏幕**
+
+</div>
+
+
+---
+
+### 忘记连接 
+
+<div align="center">
+
+<img alt="忘记连接菜单" src="/img/esp3d-x/images/screens/setting_forget_connection.png"/>
+
+**删除所有连接参数**
+
+</div>
+
+
+这允许删除所有当前连接参数：蓝牙主机、密码、WiFi SSID、密码、连接服务器 IP 和端口
+
+**硬件控制：** 触摸、按键
+
+该操作具有破坏性，因此需要用户确认。
+
+
+<div align="center">
+
+<img alt="忘记连接确认屏幕" src="/img/esp3d-x/images/screens/confirmation_forget_connection.png"/>
+
+**确认对话框**
+
+</div>
+
+
+---
+
+### TCP 服务器地址 
+
+<div align="center">
+
+<img alt="TCP 服务器地址菜单" src="/img/esp3d-x/images/screens/setting_server_address.png"/>
+
+**手动更改 TCP 服务器地址**
+
+</div>
+
+
+这允许编辑 WiFi TCP 套接字地址
+
+**硬件控制：** 触摸、按键
+
+
+<div align="center">
+
+<img alt="TCP 服务器地址编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_server_address.png"/>
+
+**TCP 套接字服务器地址编辑器屏幕**
+
+</div>
+
+
+---
+
+### TCP 服务器端口 
+
+<div align="center">
+
+<img alt="TCP 服务器端口菜单" src="/img/esp3d-x/images/screens/setting_server_port.png"/>
+
+**手动更改 TCP 服务器端口**
+
+</div>
+
+
+这允许编辑 WiFi TCP 套接字端口
+
+**硬件控制：** 触摸、按键
+
+
+<div align="center">
+
+<img alt="TCP 服务器端口编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_server_port.png"/>
+
+**TCP 套接字服务器端口编辑器屏幕**
+
+</div>
+
+
+---
+
+### 显示 / 隐藏宏菜单
+
+
+<div align="center">
+
+<img alt="宏菜单" src="/img/esp3d-x/images/screens/settings_editor_macros.png"/>
+
+**显示 / 隐藏宏菜单**
+
+</div>
+
+
+切换宏菜单的显示。
+
+**硬件控制：** 触摸、按键
+
+---
+### 显示 / 隐藏探针菜单
+
+
+<div align="center">
+
+<img alt="扩展名菜单" src="/img/esp3d-x/images/screens/setting_editor_probe.png"/>
+
+**显示 / 隐藏探针菜单**
+
+</div>
+
+
+切换探针菜单的显示。
+
+**硬件控制：** 触摸、按键
+
+---
+
+### 显示 / 隐藏换刀菜单
+
+
+<div align="center">
+
+<img alt="换刀菜单" src="/img/esp3d-x/images/screens/setting_editor_change_tool.png"/>
+
+**显示 / 隐藏换刀菜单**
+
+</div>
+
+
+切换换刀菜单的显示。
+
+**硬件控制：** 触摸、按键
+
+---
+
+### 启用 / 禁用安全旁路
+
+
+<div align="center">
+
+<img alt="换刀菜单" src="/img/esp3d-x/images/screens/setting_editor_bypass_safety.png"/>
+
+**启用 / 禁用安全聚焦控制旁路**
+
+</div>
+
+
+切换安全聚焦控制。如果旁路被禁用，用户需要手动启用控制聚焦才能使用（例如：点动）。
+如果启用，工作控制会在进入屏幕时自动获得焦点并被激活（例如：点动控制，用户进入点动屏幕后可直接使用按键 / 编码器进行点动）。
+
+>**注意：** 建议保持此设置处于禁用状态。
+
+**硬件控制：** 触摸、按钮
+
+---
+### 点动手轮灵敏度
+
+*仅适用于带硬件编码器的手持控制器。*
+
+设置编码器（手轮）在点动屏幕中点动轴的方式。
+
+| 值 | 行为 |
+|:------|:---------|
+| **0**（默认） | **经典：** 1 个档位 = 以所选进给速率的 1 步，每个档位都会执行 |
+| **1 - 33** | **低：** 速度跟随手轮；只有在用力旋转时才会使用列表中的下一步 |
+| **34 - 66** | **中：** 快速旋转时即使用下一步 |
+| **67 - 100** | **高：** 更早使用下一步 |
+
+当值大于 0 时，点动速度永远不会超过所选进给速率，机器无法跟随的档位会被忽略。
+新值将在下次打开点动屏幕时生效。
+
+**值编辑器：**
+
+值通过一段圆弧进行编辑，圆弧显示其在 0 到 100 之间的位置，中心处显示当前值的说明。
+
+- **编码器：** 旋转以减小 / 增大值
+- **左 / 右按钮：** `-` / `+`
+- **中间按钮：** 在 `-` / `+` 与 `Set` / `Back` 之间切换左 / 右按钮
+  （`Set` 保存值，`Back` 不保存退出）
+- **触摸：** 拖动圆弧
+
+**硬件控制：** 触摸、按钮、编码器
+
+---
+
+### 编辑点动使用的轴步长列表
+
+
+<div align="center">
+
+<img alt="步长列表编辑器菜单" src="/img/esp3d-x/images/screens/setting_editor_x_steps.png"/>
+
+**步长列表编辑器菜单**
+
+</div>
+
+
+编辑点动屏幕使用的步长列表。每个轴都有自己的列表。
+
+**硬件控制：** 触摸、按钮
+
+
+<div align="center">
+
+<img alt="步长列表编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_x_steps_editor.png"/>
+
+**步长列表编辑器屏幕**
+
+</div>
+
+
+各值之间用 `;` 分隔
+
+对于 X、Y 和 Z 轴，列表可以为每个工作单位保存一组值：键盘上有一个 **mm / in** 键（位于退格键
+旁边），用于切换正在编辑的那组值，单位会显示在标题中。点动屏幕使用与机器当前单位匹配的那组值
+（G21 = mm，G20 = 英寸），或者在使用了 *命令使用位置单位* 设置时使用位置的单位。如果只定义了一组值
+（或列表不带单位），则两种单位都按原样使用该列表——请检查值旁边显示的单位。旋转轴（A、B、C）以度
+为单位，只有一个列表。
+
+
+---
+
+### 编辑点动使用的轴进给速率列表
+
+
+<div align="center">
+
+<img alt="进给速率列表编辑器菜单" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates.png"/>
+
+**进给速率列表编辑器菜单**
+
+</div>
+
+
+编辑点动屏幕使用的步长列表。每个轴都有自己的列表。
+
+**硬件控制：** 触摸、按钮
+
+
+<div align="center">
+
+<img alt="进给速率列表编辑器屏幕" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates_editor.png"/>
+
+**进给速率列表编辑器屏幕**
+
+</div>
+
+
+各值之间用 `;` 分隔
+
+对于 X、Y 和 Z 轴，列表可以为每个工作单位保存一组值：键盘上有一个 **mm / in** 键（位于退格键
+旁边），用于切换正在编辑的那组值，单位会显示在标题中。点动屏幕使用与机器当前单位匹配的那组值
+（G21 = mm，G20 = 英寸），或者在使用了 *命令使用位置单位* 设置时使用位置的单位。如果只定义了一组值
+（或列表不带单位），则两种单位都按原样使用该列表——请检查值旁边显示的单位。旋转轴（A、B、C）以度
+为单位，只有一个列表。
+
+---
+
+### 启用 / 禁用 Rx / Tx 引脚
+
+
+<div align="center">
+
+<img alt="宏菜单" src="/img/esp3d-x/images/screens/setting_editor_swap_rxtx.png"/>
+
+**启用 / 禁用 Rx/Tx 交换**
+
+</div>
+
+
+切换串口通信中用于 Rx 和 TX 的引脚定义。
+
+**硬件控制：** 触摸、按钮
+
+---
+## 设置参考
+
+可用设置的完整列表：
+
+### 显示与界面
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="语言" src="/img/esp3d-x/images/icons/screens/languages.png"/> | 语言包选择 | 界面语言 |
+| <img alt="主题" src="/img/esp3d-x/images/icons/settings/theme.png"/> | 主题选择 | 视觉主题 |
+| <img alt="方向" src="/img/esp3d-x/images/icons/settings/orientation.png"/> | 屏幕方向 | 显示旋转（0°、90°、180°、270°） |
+| <img alt="背光" src="/img/esp3d-x/images/icons/settings/backlight.png"/> | 背光 % | 屏幕亮度 |
+| <img alt="超时" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 屏幕超时 | 自动关闭延时 |
+
+### 音频
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="声音" src="/img/esp3d-x/images/icons/settings/sound.png"/> | 声音开/关 | 启用/禁用音频反馈 |
+
+### 通信
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="输出" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> <img alt="输出" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> <img alt="输出" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> <img alt="输出" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> <img alt="输出" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> | 输出选择器 | 串口 / 蓝牙串口 / 蓝牙 BLE / WiFi Socket TCP / 外部模块 |
+| <img alt="波特率" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | 波特率配置 | 串口或外部模块的通信速度 |
+| <img alt="蓝牙" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | 扫描蓝牙设备 | 蓝牙设备发现与配对 |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| WiFi 扫描 | WiFi AP 发现与凭据设置 |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| 服务器扫描 | 使用 mDNS 发现 TCP Socket 服务器（telnet） |
+| — | WiFi SSID | 已存储的 WiFi 网络名称（通过 WiFi 扫描设置） |
+| — | WiFi Password | 已存储的 WiFi 密码（通过 WiFi 扫描或解锁流程设置） |
+| — | Hostname | 设备网络名称（用于 WiFi、mDNS） |
+| <img alt="宏" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="宏" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 交换 Rx/Tx 引脚 | 硬件引脚配置 |
+| <img alt="轮询" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 轮询间隔 | 状态更新频率 |
+
+### 功能可见性
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="锁定" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> <img alt="锁定" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> | 显示/隐藏锁屏控制 | 界面锁定功能 |
+| <img alt="宏" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="宏" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 显示/隐藏宏功能 | 宏屏幕访问 |
+| <img alt="宏" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="宏" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 显示/隐藏探针功能 | 探针屏幕访问 |
+| <img alt="宏" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="宏" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 显示/隐藏换刀功能 | 换刀屏幕访问 |
+
+### 文件管理
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="扩展" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 文件扩展名过滤器 | SD 浏览器中可见的文件类型 |
+
+### 安全
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="宏" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="宏" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 绕过安全焦点 | 跳过安全确认 |
+
+### 点动
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="手轮灵敏度" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 点动手轮灵敏度 | 手轮点动行为：0 = 经典，1-100 = 速度跟随手轮（仅硬件编码器） |
+| <img alt="显示所有轴" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="显示所有轴" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 显示所有轴 | 关闭（默认）：下方的轴设置仅针对已检测到的轴（尚未连接时为 X、Y、Z）。开启：显示 6 个轴的设置，例如可在连接机器之前先准备 A / B / C |
+| <img alt="命令使用位置单位" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="命令使用位置单位" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | 命令使用位置单位 | 关闭（默认）：点动步长 / 进给速率和探针参数遵循机器的工作单位（G21 mm / G20 英寸）。开启：它们遵循所显示位置的单位，无论 G20/G21 如何，因此你始终以所读到的单位进行点动和探测；探测完成后会恢复机器的工作单位 |
+
+### 轴配置
+
+每个轴（X、Y、Z、A、B、C）都有以下设置（除非开启 **显示所有轴**，否则仅针对已检测到的轴）：
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="步长" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 支持的步长列表 | 可用的步长增量 |
+| <img alt="进给速率" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | 支持的进给速率列表 | 可用的进给速率 |
+
+### 系统
+
+| 图标 | 设置 | 说明 |
+|:----:|:--------|:------------|
+| <img alt="重置" src="/img/esp3d-x/images/icons/settings/reset_settings.png"/> | 重置设置 | 恢复默认配置 |
+
+
+---
+
+## 附录
+
+### 硬件控制汇总
+
+| 屏幕 | 触摸 | 按钮 | 开关 | 编码器 | 电位器 | 虚拟硬件 |
+|:-------|:-----:|:-------:|:------:|:-------:|:-------------:|:----------:|
+| 更新 | ✓ | ✓ | | | | |
+| 启动画面 | | | | | | |
+| 主界面 | ✓ | ✓ | | ✓ | | |
+| 设置 | ✓ | ✓ | | ✓ | | ✓ |
+| 信息 | ✓ | ✓ | | | | |
+| 状态 | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| 点动 | ✓ | ✓ | ✓ | ✓ | | |
+| SD | ✓ | ✓ | ✓ | ✓ | | |
+| 宏 | ✓ | ✓ | ✓ | ✓ | | |
+| 探针 | ✓ | ✓ | ✓ | ✓ | | |
+| 换刀 | ✓ | ✓ | | ✓ | | |
+| 固件状态 | ✓ | ✓ | | ✓ | | |
+| 连接状态 | ✓ | ✓ | | | | |
+| 消息框 | ✓ | ✓ | | | | |
+| 输入屏幕 | ✓ | ✓ | | | | |
+| 语言 | ✓ | ✓ | | ✓ | | |
+| WiFi 扫描 | ✓ | ✓ | | ✓ | | |
+| 服务器扫描 | ✓ | ✓ | | ✓ | | |
+| 扫描蓝牙 | ✓ | ✓ | | ✓ | | |
+| 波特率 | ✓ | ✓ | | ✓ | | |
+| 输出选择器 | ✓ | ✓ | | ✓ | | |
+| 设置列表 | ✓ | ✓ | | ✓ | | |
+| 轮询 | ✓ | ✓ | | ✓ | | |
+| 超时 | ✓ | ✓ | | ✓ | | |
+
+**图例：**
+
+- **触摸** - 启用触摸屏交互
+- **按钮** - 物理按钮可用
+- **开关** - 用于模式选择的四态开关
+- **编码器** - 用于导航/调整的旋转编码器
+- **电位器** - 模拟输入可用
+- **虚拟硬件** - 可用屏幕上的虚拟硬件控制
+
+---
+
+### 屏幕层级参考
+
+| 屏幕 | 父屏幕 | 子屏幕 |
+|:-------|:----------|:----------------|
+| 更新 | - | - |
+| 启动画面 | - | 主界面 |
+| 主界面 | 启动画面 | 设置、信息、状态、点动、SD、宏、探针、换刀、消息框、固件状态、连接状态 |
+| 设置 | 主界面 | 消息框、语言、设置列表、扫描蓝牙、WiFi 扫描、服务器扫描、波特率、输出选择器、连接状态 |
+| 信息 | 主界面 | - |
+| GC 状态 | 状态 | - |
+| 状态 | 主界面 | GC 状态、消息框、输入屏幕、固件状态、连接状态 |
+| 点动 | 主界面 | 消息框、输入屏幕、固件状态、连接状态 |
+| SD | 主界面 | 消息框、输入屏幕 |
+| 宏 | 主界面 | 消息框、输入屏幕 |
+| 探针 | 主界面、换刀 | 消息框、输入屏幕、固件状态、连接状态 |
+| 换刀 | 主界面 | 探针、消息框、输入屏幕、固件状态、连接状态 |
+| 固件状态 | 主界面、探针、状态、换刀、点动 | - |
+| 连接状态 | 多个（点击图标） | 输入屏幕（WiFi 密码）、WiFi 扫描（认证失败）、服务器扫描（未保存服务器，或无法连接服务器） |
+| 消息框 | 多个 | - |
+| 输入屏幕 | 多个 | - |
+| 语言 | 设置 | - |
+| WiFi 扫描 | 设置、连接状态 | 输入屏幕（密码）、连接状态 |
+| 服务器扫描 | 设置、连接状态 | 连接状态 |
+| 扫描蓝牙 | 设置 | - |
+| 波特率 | 设置 | - |
+| 输出选择器 | 设置 | 消息框 |
+| 设置列表 | 设置 | 轮询、超时、输入屏幕、范围编辑器（手轮灵敏度） |
+| 轮询 | 设置列表 | - |
+| 超时 | 设置列表 | - |
+| 范围编辑器 | 设置列表 | - |
+
+**输入溢出**提示（参见 [固件状态](#固件状态图标屏幕)）可以叠加显示在任意屏幕之上。
+
+---
+
+### 配置文件参考
+
+`esp3dcnf.ini` 文件允许你通过 SD 卡配置手持控制器的设置。将该文件放在 SD 卡的根目录下，启动时即会被处理。
+
+**文件格式：**
+
+- INI 格式，各节用方括号 `[section]` 表示
+- 注释以分号 `;` 开头
+- 布尔值：`yes/no`、`on/off`、`true/false`、`1/0`
+- 受保护的值（密码/令牌）在处理后会于 `.ok` 文件中被替换为 `********`
+
+**示例配置文件：**
+
+```ini
+; =============================================================================
+; ESP3D-X Configuration File
+; =============================================================================
+; 
+; Place this file on the SD card root as: esp3dcnf.ini
+; The firmware will process it on boot and rename it to esp3dcnf.ok
+;
+; Boolean values: yes/no, on/off, true/false, 1/0
+; Protected values (passwords/tokens) will be replaced with ******** in .ok file
+;
+; =============================================================================
+
+; =============================================================================
+; [system] - Core system settings
+; =============================================================================
+[system]
+
+; Serial baud rate (9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000)
+Baud_rate = 115200
+
+; Target firmware: None, GRBL, GRBLHAL, MARLIN, SMOOTHIEWARE, REPETIER, HP_GL, FLUIDNC
+TargetFW = FLUIDNC
+
+; Output client: SERIAL or USB-OTG (USB still accepted)
+output = SERIAL
+
+; USB serial baud rate (if USB_SERIAL feature enabled)
+; USB_Serial_Baud_rate = 115200
+
+; Swap RX/TX pins (hardware configuration)
+Swap_RX_TX = no
+
+; =============================================================================
+; [network] - Network and connectivity settings
+; =============================================================================
+[network]
+
+; Device hostname (max 32 characters)
+hostname = ESP3D-X
+
+; Radio mode: OFF, BT, STA, AP, SETUP
+radio_mode = BT
+
+; WiFi Station settings (if WIFI feature enabled)
+; sta_fallback = WIFI-SETUP
+; sta_fallback_retry = no
+; STA_SSID = MyNetwork
+; STA_Password = MyPassword
+; STA_IP_mode = DHCP
+; STA_IP = 192.168.1.100
+; STA_MSK = 255.255.255.0
+; STA_GW = 192.168.1.1
+; STA_DNS = 192.168.1.1
+
+; WiFi Access Point settings (if WIFI feature enabled)
+; AP_SSID = ESP3D-X
+; AP_Password = 12345678
+; AP_IP = 192.168.0.1
+; AP_channel = 2
+
+; Bluetooth settings (if BT feature enabled)
+BT_Address = 00:00:00:00:00:00
+BT_Pin = 1234
+BT_Name = ESP3D-Pendant
+BLE_Address = 00:00:00:00:00:00
+BLE_Passkey = 123456
+BLE_Name = ESP3D-BLE
+
+; =============================================================================
+; [services] - Services configuration
+; =============================================================================
+[services]
+
+; Enable radio at boot
+Radio_enabled = yes
+
+; Check for update files on SD card at boot
+CHECK_FOR_UPDATE = yes
+
+; HTTP server (if WIFI feature enabled)
+; HTTP_Port = 80
+; HTTP_active = yes
+
+; Telnet server (if TELNET feature enabled)
+; TELNET_Port = 23
+; TELNET_active = yes
+
+; WebSocket (if WEBSOCKET feature enabled)
+; WebSocket_active = yes
+
+; Native USB CDC command client (if USB CDC device feature enabled)
+; USB_CDC_active = yes
+
+; WebDAV (if WEBDAV feature enabled)
+; WebDav_active = yes
+
+; Authentication (if AUTHENTICATION feature enabled)
+; ADMIN_PASSWORD = admin
+; USER_PASSWORD = user
+; Session_timeout = 3
+; Stream_session_timeout = 0
+
+; Notifications (if NOTIFICATIONS feature enabled)
+; NOTIF_TYPE = None
+; AUTONOTIFICATION = no
+; NOTIF_TOKEN1 = 
+; NOTIF_TOKEN2 = 
+; NOTIF_TOKEN_Settings = 
+
+; Time settings (if TIMESTAMP feature enabled)
+; Active_Internet_time = yes
+; Time_server1 = 0.pool.ntp.org
+; Time_server2 = 1.pool.ntp.org
+; Time_server3 = 2.pool.ntp.org
+; Time_zone = +00:00
+
+; =============================================================================
+; [screen] - Display and UI settings
+; =============================================================================
+[screen]
+
+; UI language (default, en, fr, de, es, it, etc.)
+UI_language = default
+
+; Status polling interval in milliseconds (0, 50, 75, 100, 200, 300, 500, 1000, 3000, 10000, 30000)
+Polling_interval = 200
+
+; Buzzer enabled
+Buzzer_on = yes
+
+; Brightness level (0-100)
+Brightness = 100
+
+; Screen timeout in seconds (0 = disabled)
+Screen_timeout = 0
+
+; Display orientation (0=portrait, 1=landscape, 2=portrait_inverted, 3=landscape_inverted)
+Orientation = 1
+
+; UI lock enabled
+UI_lock = no
+
+; Hide lock icon when unlocked
+Hide_lock_icon = no
+
+; Theme color index (0-n depending on available themes)
+Theme = 0
+
+; File extensions filter (semicolon-separated, uppercase)
+Files_extensions = GCODE;GCO;NC;TAP;TXT
+
+; =============================================================================
+; [scripts] - GCode scripts
+; =============================================================================
+[scripts]
+
+; Script to run on pause (semicolon-separated GCode commands)
+Pause_script = 
+
+; Script to run on stop
+Stop_script = 
+
+; Script to run on resume
+Resume_script = 
+
+; =============================================================================
+; [pendant] - CNC Pendant specific settings
+; =============================================================================
+[pendant]
+
+; Enable probe feature in UI
+Probe_enabled = yes
+
+; Enable macros feature in UI
+Macros_enabled = yes
+
+; Enable tool change feature in UI
+Tool_change_enabled = yes
+
+; Bypass safety focus check (advanced users only)
+Bypass_safety_focus = no
+
+; Settings list: show the jog settings of all 6 axes (yes), or only of the
+; detected axes (no, 3 axes when not connected yet)
+Show_all_axes = no
+
+; "Commands in position unit": jog and probe in the unit of the positions
+; ($13 / report_inches) instead of the machine work unit G20/G21 (yes),
+; or classic jog in the modal G20/G21 unit (no)
+Jog_in_position_unit = no
+
+; Jog step values (semicolon-separated). X / Y / Z: one list per unit,
+; "mm;<mm values>;in;<inch values>" (a list without unit is used for both).
+; Rotary axes: degrees, a single list
+X_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Y_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Z_jog_steps = mm;0.01;0.1;1;10;50;in;0.001;0.01;0.1;0.5;1
+A_jog_steps = 0.1;1;5;15;45;90
+B_jog_steps = 0.1;1;5;15;45;90
+C_jog_steps = 0.1;1;5;15;45;90
+
+; Jog feedrate values (semicolon-separated, mm/min and in/min, deg/min for rotary)
+X_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Y_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Z_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+A_jog_feedrates = 60;180;360;720;1440
+B_jog_feedrates = 60;180;360;720;1440
+C_jog_feedrates = 60;180;360;720;1440
+
+; Probe parameters per axis: offset;max_travel;retract;feed_rate
+; (X / Y / Z: one set per unit, rotary axes in degrees). Edited from the probe screen.
+X_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Y_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Z_probe_params = mm;10;-50;3;200;in;0.4;-2;0.12;8
+A_probe_params = 0;360;10;100
+B_probe_params = 0;360;10;100
+C_probe_params = 0;360;10;100
+
+; Handwheel jog sensitivity, 0-100 (boards with an encoder only):
+; 0 = classic (1 detent = 1 step), 1-100 = speed follows the wheel
+Jog_wheel_sensitivity = 0
+```
+
+> **注意：** 带有注释（`;`）标记的设置项为可选项，或取决于固件构建中启用的功能。仅取消注释并修改你需要的设置项。

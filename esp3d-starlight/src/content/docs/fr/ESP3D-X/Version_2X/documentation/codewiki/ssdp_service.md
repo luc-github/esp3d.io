@@ -55,7 +55,7 @@ graph TD
 
 ---
 
-## Component Structure
+## Structure du composant
 
 ```mermaid
 graph LR
@@ -205,11 +205,11 @@ sequenceDiagram
 
 ---
 
-## Internal Task Architecture
+## Architecture interne des tâches
 
-> a14: the socket retry delay is `vTaskDelay(pdMS_TO_TICKS(10))` (one tick). The former `vTaskDelay(5 / portTICK_PERIOD_MS)` was 0 ticks at `FREERTOS_HZ=100`, a pure yield, so the retry loop was busy.
+> a14 : le délai de nouvelle tentative de la socket est `vTaskDelay(pdMS_TO_TICKS(10))` (un tick). L'ancien `vTaskDelay(5 / portTICK_PERIOD_MS)` valait 0 tick à `FREERTOS_HZ=100`, une simple cession du processeur, si bien que la boucle de nouvelle tentative tournait à vide.
 
-`ssdp_running_task` is the core of the component. It runs a **select-based socket loop** with a 2-second timeout, handling both incoming discovery packets and outgoing periodic notifications. If the socket fails (e.g. network down), the loop closes it and retries socket creation from scratch.
+`ssdp_running_task` est le cœur du composant. Elle exécute une **boucle socket basée sur select** avec un délai d'attente de 2 secondes, traitant à la fois les paquets de découverte entrants et les notifications périodiques sortantes. Si la socket échoue (par ex. réseau indisponible), la boucle la ferme et retente sa création depuis le début.
 
 ```mermaid
 flowchart TD
@@ -285,9 +285,9 @@ sequenceDiagram
     SEND->>CLIENT: HTTP/1.1 200 OK\nEXT:\nCACHE-CONTROL: max-age=1200\nSERVER: <server_name> UPNP/1.1 <model>/<version>\nUSN: uuid:<uuid>::upnp:rootdevice\nST: upnp:rootdevice\nLOCATION: http://<ip>:<port>/description.xml
 ```
 
-### Periodic NOTIFY (Outgoing)
+### NOTIFY périodique (sortant)
 
-Every `interval` seconds the task sends an unsolicited `ssdp:alive` advertisement to the SSDP multicast group, allowing all UPnP clients on the subnet to refresh their device table without polling.
+Toutes les `interval` secondes, la tâche envoie une annonce `ssdp:alive` non sollicitée au groupe multicast SSDP, ce qui permet à tous les clients UPnP du sous-réseau de rafraîchir leur table d'appareils sans interrogation.
 
 ```mermaid
 sequenceDiagram
@@ -320,7 +320,7 @@ sequenceDiagram
 
 ## UUID Generation
 
-The device UUID is derived deterministically from the ESP32's fused MAC address. `ssdp_set_UUID()` reads the MAC via `esp_efuse_mac_get_default()` and appends the lower three bytes (indices 2, 1, 0) as hex digits to a configurable root prefix.
+L'identifiant UUID de l'appareil est dérivé de manière déterministe de l'adresse MAC gravée dans les efuses de l'ESP32. `ssdp_set_UUID()` lit la MAC via `esp_efuse_mac_get_default()` et ajoute les trois octets de poids faible (indices 2, 1, 0) sous forme de chiffres hexadécimaux à un préfixe racine configurable.
 
 ```
 Default root:  "38323636-4558-4dda-9188-cda0e6"
@@ -328,17 +328,17 @@ MAC bytes 2-0:  XX  YY  ZZ
 Result UUID:   "38323636-4558-4dda-9188-cda0e6XXYYZZ"
 ```
 
-This ensures each physical device has a unique, stable UUID without requiring NVS storage. UUID selection priority:
+Cela garantit que chaque appareil physique possède un UUID unique et stable, sans nécessiter de stockage NVS. Priorité de sélection de l'UUID :
 
-1. `configuration->uuid` set (exactly 36 chars) — used verbatim.
-2. `configuration->uuid_root` set (exactly 27 chars) — combined with MAC suffix.
-3. Neither set — `SSDP_UUID_ROOT` default prefix + MAC suffix.
+1. `configuration->uuid` défini (exactement 36 caractères) — utilisé tel quel.
+2. `configuration->uuid_root` défini (exactement 27 caractères) — combiné au suffixe de la MAC.
+3. Aucun des deux défini — préfixe par défaut `SSDP_UUID_ROOT` + suffixe de la MAC.
 
 ---
 
 ## UPnP XML Schema
 
-`get_ssdp_schema_str()` dynamically builds the UPnP device description XML that HTTP clients retrieve from the LOCATION URL (typically `GET /description.xml`). The XML follows the UPnP 1.1 device schema:
+`get_ssdp_schema_str()` construit dynamiquement le XML de description de l'appareil UPnP que les clients HTTP récupèrent depuis l'URL LOCATION (généralement `GET /description.xml`). Le XML suit le schéma d'appareil UPnP 1.1 :
 
 ```xml
 <?xml version="1.0"?>

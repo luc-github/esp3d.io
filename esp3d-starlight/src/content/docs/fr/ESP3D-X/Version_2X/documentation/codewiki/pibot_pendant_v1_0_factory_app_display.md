@@ -11,21 +11,21 @@ Sous-système d'affichage de l'application d'usine PiBot Pendant V1.0. Il fourni
 ## Table des matières
 
 1. [Vue d'ensemble de l'architecture](#vue-densemble-de-larchitecture)
-2. [Description des composants](#component-descriptions)
-   - [gfx.c — Couche d'abstraction graphique](#gfxc--graphics-abstraction-layer)
-   - [ili9341.c — Pilote d'affichage SPI ILI9341](#ili9341c--ili9341-spi-display-driver)
+2. [Description des composants](#description-des-composants)
+   - [gfx.c — Couche d'abstraction graphique](#gfxc--couche-dabstraction-graphique)
+   - [ili9341.c — Pilote d'affichage SPI ILI9341](#ili9341c--pilote-daffichage-spi-ili9341)
 3. [Référence de l'API](#api-reference)
    - [API de dessin (gfx.h)](#drawing-api-gfxh)
    - [API du pilote (ili9341.h)](#driver-api-ili9341h)
-4. [Flux de données](#data-flow)
-   - [Chemin de rendu normal](#normal-render-path)
+4. [Flux de données](#flux-de-données)
+   - [Chemin de rendu normal](#chemin-de-rendu-normal)
    - [Chemin de capture d'instantané](#chemin-de-capture-dinstantané)
-5. [Format du fichier d'instantané](#snapshot-file-format)
+5. [Format du fichier d'instantané](#format-du-fichier-de-capture)
 6. [Séquence d'initialisation de l'ILI9341](#séquence-dinitialisation-de-lili9341)
-7. [Conception mémoire](#memory-design)
+7. [Conception mémoire](#conception-mémoire)
 8. [Configuration matérielle](#configuration-matérielle)
 9. [Encodage des couleurs et ordre des octets](#encodage-des-couleurs-et-ordre-des-octets)
-10. [Relations entre les modules](#module-relationships)
+10. [Relations entre les modules](#relations-entre-modules)
 
 ---
 
@@ -59,54 +59,54 @@ graph TD
     SPI -->|"MOSI/CLK/CS/DC"| TFT
 ```
 
-### Layer Responsibilities
+### Responsabilités des couches
 
-| Layer | File | Role |
+| Couche | Fichier | Rôle |
 |-------|------|------|
-| **Drawing API** | `gfx.c` | Pixel-level primitives; byte-swap management; snapshot tee |
-| **Hardware Driver** | `ili9341.c` | SPI bus setup; ILI9341 register sequences; chunked transfer |
-| **Font data** | `font8x16.h` | Embedded 8×16 bitmap font accessed via `font8x16_get_glyph()` |
-| **Pin configuration** | `hw_config.h` | `TFT_*` GPIO/SPI macros; `SCREEN_WIDTH/HEIGHT/ROTATION` |
+| **API de dessin** | `gfx.c` | Primitives au niveau pixel ; gestion de l'inversion d'octets ; dérivation d'instantané |
+| **Pilote matériel** | `ili9341.c` | Configuration du bus SPI ; séquences de registres ILI9341 ; transfert par blocs |
+| **Données de police** | `font8x16.h` | Police bitmap 8×16 intégrée accessible via `font8x16_get_glyph()` |
+| **Configuration des broches** | `hw_config.h` | Macros GPIO/SPI `TFT_*` ; `SCREEN_WIDTH/HEIGHT/ROTATION` |
 
 ---
 
-## Component Descriptions
+## Description des composants
 
-### gfx.c — Graphics Abstraction Layer
+### gfx.c — Couche d'abstraction graphique
 
-`gfx.c` provides the complete drawing vocabulary used by the factory application's UI renderer. Its design priorities are:
+`gfx.c` fournit le vocabulaire de dessin complet utilisé par le moteur de rendu de l'interface utilisateur de l'application d'usine. Ses priorités de conception sont :
 
-- **Zero dynamic allocation** in the hot drawing path — a `static uint16_t line_buf[SCREEN_WIDTH]` is reused across all line, fill, and clear operations.
-- **Uniform byte-swap** — every color value is byte-swapped from host-endian to SPI big-endian (the ILI9341 wire format) exactly once, before being written into `line_buf` or `char_buf`.
-- **Transparent snapshot tee** — the single internal `gfx_flush()` wrapper calls both `ili9341_flush()` and (when capturing) `snap_write()`, so no drawing call site needs to be aware of snapshotting.
+- **Aucune allocation dynamique** dans le chemin de dessin critique — un `static uint16_t line_buf[SCREEN_WIDTH]` est réutilisé pour toutes les opérations de tracé de lignes, de remplissage et d'effacement.
+- **Inversion d'octets uniforme** — chaque valeur de couleur subit une inversion d'octets, de l'endianness de l'hôte vers le big-endian SPI (le format de trame de l'ILI9341), exactement une fois, avant d'être écrite dans `line_buf` ou `char_buf`.
+- **Dérivation d'instantané transparente** — le wrapper interne unique `gfx_flush()` appelle à la fois `ili9341_flush()` et (lors d'une capture) `snap_write()`, afin qu'aucun point d'appel de dessin n'ait à se soucier de la capture d'instantanés.
 
-`gfx_init()` is intentionally empty. The ILI9341 driver must be initialized separately via `ili9341_init()` before any drawing call.
+`gfx_init()` est volontairement vide. Le pilote ILI9341 doit être initialisé séparément via `ili9341_init()` avant tout appel de dessin.
 
-#### Snapshot Subsystem (`ENABLE_SNAPSHOT`)
+#### Sous-système Snapshot (`ENABLE_SNAPSHOT`)
 
-When `ENABLE_SNAPSHOT` is defined at compile time, `gfx.c` gains a file-backed framebuffer tee:
+Lorsque `ENABLE_SNAPSHOT` est défini à la compilation, `gfx.c` gagne une duplication (tee) du framebuffer vers un fichier :
 
-- `gfx_snapshot_begin(filepath)` opens a file, writes an 8-byte header, and pre-fills the pixel region with zeros (black). The caller is then expected to perform a **full screen redraw** to populate the file.
-- Every `gfx_flush()` call subsequently writes its pixel data to the open file via `snap_write()`, un-swapping bytes back from SPI big-endian to native RGB565.
-- `gfx_snapshot_end()` closes the file.
-- `snap_write()` uses `fseek` to position each row at the correct file offset (`SNAP_HEADER_SIZE + (row * SCREEN_WIDTH + x0) * 2`), allowing partial-region updates to land in the correct row without requiring a full scratch buffer.
+- `gfx_snapshot_begin(filepath)` ouvre un fichier, écrit un en-tête de 8 octets et pré-remplit la zone de pixels avec des zéros (noir). L'appelant doit ensuite effectuer un **redessin complet de l'écran** pour remplir le fichier.
+- Chaque appel ultérieur à `gfx_flush()` écrit ses données de pixels dans le fichier ouvert via `snap_write()`, en inversant les octets pour repasser du grand endian SPI au RGB565 natif.
+- `gfx_snapshot_end()` ferme le fichier.
+- `snap_write()` utilise `fseek` pour positionner chaque ligne au bon décalage dans le fichier (`SNAP_HEADER_SIZE + (row * SCREEN_WIDTH + x0) * 2`), ce qui permet aux mises à jour de zones partielles d'atterrir dans la bonne ligne sans nécessiter un tampon intermédiaire complet.
 
-The raw snapshot file is consumed offline by the [`pibot_pendant_v1_0_factory_app_tools`](pibot_pendant_v1_0_factory_app_tools.md) `snap2png.py` script, which reads the header dimensions and converts the RGB565 pixel stream to a standard PNG.
+Le fichier de capture brut est traité hors ligne par le script `snap2png.py` de [`pibot_pendant_v1_0_factory_app_tools`](pibot_pendant_v1_0_factory_app_tools.md), qui lit les dimensions de l'en-tête et convertit le flux de pixels RGB565 en un PNG standard.
 
 ---
 
-### ili9341.c — ILI9341 SPI Display Driver
+### ili9341.c — pilote d'affichage SPI ILI9341
 
-`ili9341.c` is a minimal, factory-only SPI driver for the ILI9341 TFT controller. It does not use the shared hardware driver from [`display_spi_drivers`](display_drivers_spi.md); instead it provides a lean, self-contained implementation suited to the factory environment (no LVGL, no ESP LCD panel API abstraction).
+`ili9341.c` est un pilote SPI minimal, réservé à l'usine, pour le contrôleur TFT ILI9341. Il n'utilise pas le pilote matériel partagé de [`display_spi_drivers`](display_drivers_spi.md) ; il fournit à la place une implémentation légère et autonome, adaptée à l'environnement d'usine (pas de LVGL, pas d'abstraction de l'API ESP LCD panel).
 
-**Key design choices:**
+**Choix de conception clés :**
 
-- Uses `spi_device_polling_transmit` — synchronous, no DMA callback dependencies, predictable latency in a non-RTOS-sensitive single-task context.
-- Issues `spi_bus_free()` before `spi_bus_initialize()` to handle the case where the SPI2 peripheral retains state after the previous firmware's software reset.
-- Pixel data is sent in **4096-byte chunks** to stay within SPI DMA transfer size limits.
-- Backlight is kept off (`gpio_set_level(TFT_LED, 0)`) during `ili9341_init()` to prevent the user from seeing partial initialization frames; the caller enables it afterwards with `ili9341_backlight(true)`.
-- Display inversion (`0x21`) is enabled by default because most ILI9341 panels require it for correct color rendering. A comment in the source guides hardware porters who encounter inverted colors.
-- The DC (Data/Command) GPIO is driven directly by `lcd_cmd()` (DC=0) and `lcd_data()` (DC=1) before each SPI transaction.
+- Utilise `spi_device_polling_transmit` — synchrone, sans dépendance de rappel DMA, latence prévisible dans un contexte à tâche unique non sensible à un RTOS.
+- Appelle `spi_bus_free()` avant `spi_bus_initialize()` pour gérer le cas où le périphérique SPI2 conserve son état après la réinitialisation logicielle du firmware précédent.
+- Les données de pixels sont envoyées par **blocs de 4096 octets** afin de rester dans les limites de taille de transfert DMA SPI.
+- Le rétroéclairage reste éteint (`gpio_set_level(TFT_LED, 0)`) pendant `ili9341_init()` pour empêcher l'utilisateur de voir des trames d'initialisation partielles ; l'appelant l'active ensuite avec `ili9341_backlight(true)`.
+- L'inversion de l'affichage (`0x21`) est activée par défaut car la plupart des dalles ILI9341 en ont besoin pour un rendu correct des couleurs. Un commentaire dans le code source guide les porteurs matériels qui rencontrent des couleurs inversées.
+- Le GPIO DC (Data/Command) est piloté directement par `lcd_cmd()` (DC=0) et `lcd_data()` (DC=1) avant chaque transaction SPI.
 
 ---
 
@@ -114,37 +114,37 @@ The raw snapshot file is consumed offline by the [`pibot_pendant_v1_0_factory_ap
 
 ### Drawing API (gfx.h)
 
-All coordinates are in pixels relative to the top-left corner `(0, 0)`. All functions silently clip to screen bounds — no call results in an out-of-bounds SPI transfer.
+Toutes les coordonnées sont exprimées en pixels par rapport au coin supérieur gauche `(0, 0)`. Toutes les fonctions découpent silencieusement les valeurs aux limites de l'écran — aucun appel ne provoque de transfert SPI hors limites.
 
-| Function | Signature | Description |
+| Fonction | Signature | Description |
 |----------|-----------|-------------|
-| `gfx_init` | `void gfx_init(void)` | Placeholder; currently a no-op. Call `ili9341_init()` separately before drawing. |
-| `gfx_clear` | `void gfx_clear(uint16_t color)` | Fill the entire screen with a solid RGB565 color. Renders row by row using `line_buf`. |
-| `gfx_draw_char` | `void gfx_draw_char(int x, int y, char c, uint16_t fg, uint16_t bg)` | Render a single 8×16 character at `(x, y)` with foreground and background colors. Non-printable characters are substituted with `?`. |
-| `gfx_draw_string` | `void gfx_draw_string(int x, int y, const char *str, uint16_t fg, uint16_t bg)` | Render a null-terminated string left-to-right. Stops when the next character would exceed `SCREEN_WIDTH`. |
-| `gfx_hline` | `void gfx_hline(int x, int y, int w, uint16_t color)` | Draw a horizontal line of width `w` starting at `(x, y)`. |
-| `gfx_vline` | `void gfx_vline(int x, int y, int h, uint16_t color)` | Draw a vertical line of height `h` starting at `(x, y)`. Sends one pixel per flush call. |
-| `gfx_rect` | `void gfx_rect(int x, int y, int w, int h, uint16_t color)` | Draw a hollow rectangle outline using four line calls. |
-| `gfx_fill_rect` | `void gfx_fill_rect(int x, int y, int w, int h, uint16_t color)` | Draw a solid filled rectangle, row by row using `line_buf`. |
-| `gfx_snapshot_begin` | `bool gfx_snapshot_begin(const char *filepath)` | *(Requires `ENABLE_SNAPSHOT`)* Open a raw capture file. Returns `false` if already capturing or the file cannot be created. |
-| `gfx_snapshot_end` | `bool gfx_snapshot_end(void)` | *(Requires `ENABLE_SNAPSHOT`)* Close the capture file. Returns `false` if not currently capturing. |
-| `gfx_snapshot_is_capturing` | `bool gfx_snapshot_is_capturing(void)` | *(Requires `ENABLE_SNAPSHOT`)* Returns `true` if a snapshot file is currently open. |
+| `gfx_init` | `void gfx_init(void)` | Espace réservé ; actuellement une opération vide (no-op). Appelez `ili9341_init()` séparément avant de dessiner. |
+| `gfx_clear` | `void gfx_clear(uint16_t color)` | Remplit tout l'écran avec une couleur RGB565 unie. Rendu ligne par ligne à l'aide de `line_buf`. |
+| `gfx_draw_char` | `void gfx_draw_char(int x, int y, char c, uint16_t fg, uint16_t bg)` | Affiche un caractère 8×16 unique en `(x, y)` avec des couleurs de premier plan et d'arrière-plan. Les caractères non imprimables sont remplacés par `?`. |
+| `gfx_draw_string` | `void gfx_draw_string(int x, int y, const char *str, uint16_t fg, uint16_t bg)` | Affiche une chaîne terminée par un caractère nul de gauche à droite. S'arrête lorsque le caractère suivant dépasserait `SCREEN_WIDTH`. |
+| `gfx_hline` | `void gfx_hline(int x, int y, int w, uint16_t color)` | Dessine une ligne horizontale de largeur `w` à partir de `(x, y)`. |
+| `gfx_vline` | `void gfx_vline(int x, int y, int h, uint16_t color)` | Trace une ligne verticale de hauteur `h` à partir de `(x, y)`. Envoie un pixel par appel de flush. |
+| `gfx_rect` | `void gfx_rect(int x, int y, int w, int h, uint16_t color)` | Trace un contour de rectangle creux à l'aide de quatre appels de ligne. |
+| `gfx_fill_rect` | `void gfx_fill_rect(int x, int y, int w, int h, uint16_t color)` | Trace un rectangle plein, ligne par ligne en utilisant `line_buf`. |
+| `gfx_snapshot_begin` | `bool gfx_snapshot_begin(const char *filepath)` | *(Nécessite `ENABLE_SNAPSHOT`)* Ouvre un fichier de capture brute. Retourne `false` si une capture est déjà en cours ou si le fichier ne peut pas être créé. |
+| `gfx_snapshot_end` | `bool gfx_snapshot_end(void)` | *(Nécessite `ENABLE_SNAPSHOT`)* Ferme le fichier de capture. Retourne `false` si aucune capture n'est en cours. |
+| `gfx_snapshot_is_capturing` | `bool gfx_snapshot_is_capturing(void)` | *(Nécessite `ENABLE_SNAPSHOT`)* Retourne `true` si un fichier de capture est actuellement ouvert. |
 
 ### Driver API (ili9341.h)
 
-| Function | Signature | Description |
+| Fonction | Signature | Description |
 |----------|-----------|-------------|
-| `ili9341_init` | `esp_err_t ili9341_init(void)` | Configure GPIO pins, initialize SPI bus and device, run ILI9341 startup sequence. Returns `ESP_OK` on success. |
-| `ili9341_backlight` | `void ili9341_backlight(bool on)` | Enable (`true`) or disable (`false`) the TFT backlight GPIO. |
-| `ili9341_flush` | `void ili9341_flush(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, const uint16_t *data, size_t len)` | Set column/row address window and transmit `len` RGB565 pixels in 4096-byte chunks. Data must already be in SPI big-endian byte order. |
+| `ili9341_init` | `esp_err_t ili9341_init(void)` | Configure les broches GPIO, initialise le bus SPI et le périphérique, exécute la séquence de démarrage de l'ILI9341. Retourne `ESP_OK` en cas de succès. |
+| `ili9341_backlight` | `void ili9341_backlight(bool on)` | Active (`true`) ou désactive (`false`) le GPIO du rétroéclairage du TFT. |
+| `ili9341_flush` | `void ili9341_flush(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, const uint16_t *data, size_t len)` | Définit la fenêtre d'adresses colonne/ligne et transmet `len` pixels RGB565 par blocs de 4096 octets. Les données doivent déjà être dans l'ordre des octets SPI big-endian. |
 
-The static functions `lcd_cmd()`, `lcd_data()`, and `lcd_data_byte()` are internal to `ili9341.c` and are not part of the public interface.
+Les fonctions statiques `lcd_cmd()`, `lcd_data()` et `lcd_data_byte()` sont internes à `ili9341.c` et ne font pas partie de l'interface publique.
 
 ---
 
-## Data Flow
+## Flux de données
 
-### Normal Render Path
+### Chemin de rendu normal
 
 ```mermaid
 sequenceDiagram
@@ -203,9 +203,9 @@ sequenceDiagram
 
 ---
 
-## Snapshot File Format
+## Format du fichier de capture
 
-The raw snapshot file produced by `gfx_snapshot_begin` / `gfx_snapshot_end` has the following binary layout:
+Le fichier de capture brut produit par `gfx_snapshot_begin` / `gfx_snapshot_end` a la disposition binaire suivante :
 
 ```
 Offset   Taille   Type          Description
@@ -242,20 +242,20 @@ flowchart TD
     K["Initialisation terminée\nL'appelant invoque ili9341_backlight(true)"]
 ```
 
-**Rotation map (MADCTL byte via `SCREEN_ROTATION`):**
+**Table de rotation (octet MADCTL via `SCREEN_ROTATION`) :**
 
 | `SCREEN_ROTATION` | MADCTL | Orientation |
 |:-----------------:|--------|-------------|
 | 0 | `0x28` | Landscape |
 | 1 | `0x48` | Portrait |
-| 2 | `0xE8` | Landscape inverted |
-| 3 | `0x88` | Portrait inverted |
+| 2 | `0xE8` | Paysage inversé |
+| 3 | `0x88` | Portrait inversé |
 
 ---
 
-## Memory Design
+## Conception mémoire
 
-This module is designed to operate within the constrained DRAM budget of the factory application (no WiFi stack, no Bluetooth, but still a resource-limited ESP32).
+Ce module est conçu pour fonctionner dans le budget DRAM contraint de l'application d'usine (pas de pile WiFi, pas de Bluetooth, mais toujours un ESP32 limité en ressources).
 
 ```mermaid
 graph LR
@@ -321,13 +321,13 @@ flowchart LR
     FILE["Fichier de capture brut\nRGB565 dans l'ordre natif\nprêt pour snap2png.py"]
 ```
 
-- **Every color is byte-swapped exactly once** inside `gfx.c` before entering `line_buf` or `char_buf`.
-- `ili9341_flush()` receives already-swapped data and transmits it verbatim over SPI.
-- `snap_write()` receives the swapped data from `gfx_flush()` and **un-swaps** it before writing to the file, restoring native-endian RGB565 suitable for offline processing tools.
+- **Chaque couleur est intervertie octet par octet une seule fois** dans `gfx.c` avant d'entrer dans `line_buf` ou `char_buf`.
+- `ili9341_flush()` reçoit des données déjà interverties et les transmet telles quelles sur SPI.
+- `snap_write()` reçoit les données interverties de `gfx_flush()` et les **réintervertit** avant de les écrire dans le fichier, restaurant un RGB565 en endian natif adapté aux outils de traitement hors ligne.
 
 ---
 
-## Module Relationships
+## Relations entre modules
 
 ```mermaid
 graph TB

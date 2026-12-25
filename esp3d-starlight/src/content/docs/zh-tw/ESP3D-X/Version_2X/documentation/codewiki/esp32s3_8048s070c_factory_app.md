@@ -92,7 +92,7 @@ boards/esp32s3_8048s070c/Factory/
 
 ### `main.c` — 救援應用程式進入點
 
-`app_main()` is the FreeRTOS application entry point. Its startup sequence initialises hardware and the recovery menu, then runs the main input/dispatch loop.
+`app_main()` 是 FreeRTOS 的應用程式進入點。其啟動序列會初始化硬體與救援選單，然後執行主要的輸入／分派迴圈。
 
 #### 啟動順序
 
@@ -185,20 +185,20 @@ graph LR
     FLUSH -.->|"若 ENABLE_SNAPSHOT\n且 s_snap_file != NULL"| SNAP
 ```
 
-All pixel data is byte-swapped from native to big-endian RGB565 before being sent to `ek9716_flush()` (the panel's wire format). `snap_write()` un-swaps back to native endian for the file format.
+所有像素資料在傳送至 `ek9716_flush()`（面板的傳輸格式）之前，都會先從原生位元組序換算為大端序 RGB565。`snap_write()` 則會針對檔案格式還原為原生位元組序。
 
 #### 快照功能（`ENABLE_SNAPSHOT`）
 
-When compiled with `ENABLE_SNAPSHOT`, every `gfx_flush()` call also writes into an open snapshot file on the SD card:
+以 `ENABLE_SNAPSHOT` 編譯時，每次呼叫 `gfx_flush()` 也會寫入 SD 卡上已開啟的快照檔案：
 
-- `gfx_snapshot_begin(filepath)` — opens the file, writes an 8-byte header (`uint32_t width LE` + `uint32_t height LE`), then pre-fills the pixel area with zeros.
-- Any subsequent `gfx_flush()` call seeks to the correct file offset and writes that region.
-- `gfx_snapshot_end()` — closes and finalises the file.
-- `gfx_snapshot_is_capturing()` — returns `true` while a capture is in progress.
-- In the main loop, `snapshot_check()` debounce-polls GPIO0 (the BOOT button) and calls `snapshot_take()` on press. `snapshot_take()` triggers a full screen redraw so the capture file contains a complete frame.
-- Files are named `snap000.raw`, `snap001.raw`, … with the counter persisting across presses within a single boot.
+- `gfx_snapshot_begin(filepath)` — 開啟檔案、寫入 8 位元組標頭（`uint32_t width LE` + `uint32_t height LE`），然後以零填滿像素區域。
+- 之後每次呼叫 `gfx_flush()` 都會移動至正確的檔案偏移位置，並寫入該區域。
+- `gfx_snapshot_end()` — 關閉並完成檔案。
+- `gfx_snapshot_is_capturing()` — 在擷取進行時回傳 `true`。
+- 在主迴圈中，`snapshot_check()` 會對 GPIO0（BOOT 按鈕）進行去抖動輪詢，並在按下時呼叫 `snapshot_take()`。`snapshot_take()` 會觸發整個螢幕重繪，使擷取檔案包含完整畫面。
+- 檔案名稱為 `snap000.raw`、`snap001.raw`……計數器在同一次開機期間的多次按下之間會持續累加。
 
-**Snapshot file format**:
+**快照檔案格式**：
 ```
 偏移    大小    內容
 0       4       uint32_t width  （小端序）
@@ -210,7 +210,7 @@ When compiled with `ENABLE_SNAPSHOT`, every `gfx_flush()` call also writes into 
 
 ### `touch.c` / `touch.h` — 觸控驅動程式
 
-Thin polling wrapper over the shared [`touch_drivers`](touch_drivers.md) `touch_gt911` component, using the same hardware paths as the main firmware's `board_init.c`.
+對共用 [`touch_drivers`](touch_drivers.md) `touch_gt911` 元件的輕量輪詢封裝，使用與主韌體 `board_init.c` 相同的硬體路徑。
 
 ```c
 typedef struct {
@@ -313,19 +313,19 @@ graph LR
     OFF -.->|"無論如何都會在 app_main 中呼叫"| SIL
 ```
 
-`ESP_LOGW` / `ESP_LOGE` are always active regardless of `FACTORY_LOG_LEVEL`. ESP-IDF internal startup logs (emitted before `app_main()`) are silenced by a separate `sdkconfig.prod_log` overlay applied at build time when `ENABLE_FACTORY_DEBUG_LOG` is OFF. `factory_log_silence_sd_stack()` mutes the SD/FAT driver tags at runtime; in debug builds (`FACTORY_LOG_LEVEL=1`) the sdkconfig ceiling is raised to INFO for everything, which would otherwise flood output with SD stack internals.
+`ESP_LOGW` / `ESP_LOGE` 一律為作用中狀態，不受 `FACTORY_LOG_LEVEL` 影響。ESP-IDF 內部的啟動日誌（在 `app_main()` 之前發出）會由另一個 `sdkconfig.prod_log` 覆寫設定檔靜音，該覆寫會在 `ENABLE_FACTORY_DEBUG_LOG` 為 OFF 時於建置階段套用。`factory_log_silence_sd_stack()` 會在執行階段靜音 SD/FAT 驅動程式的標籤；在除錯建置（`FACTORY_LOG_LEVEL=1`）中，sdkconfig 的上限會針對所有項目提升至 INFO，否則輸出會被 SD 堆疊的內部資訊淹沒。
 
 ---
 
 ## OTA 備份／還原機制
 
-This board does not use a custom bootloader hook. Recovery is entered when the main firmware executes the `[ESP444]FACTORY` command (`esp444.cpp`), which:
+此開發板未使用自訂的 bootloader 鉤子。當主韌體執行 `[ESP444]FACTORY` 命令（`esp444.cpp`）時會進入救援模式，其流程為：
 
-1. Backs up the two 32-byte otadata entries to `OTADATA_BACKUP_OFFSET` (0xB000).
-2. Writes the magic word `0xAA55AA55` at `OTADATA_BACKUP_OFFSET + 0x40`.
-3. Calls `esp_ota_set_boot_partition(factory)` and reboots.
+1. 將兩個 32 位元組的 otadata 項目備份至 `OTADATA_BACKUP_OFFSET`（0xB000）。
+2. 在 `OTADATA_BACKUP_OFFSET + 0x40` 處寫入魔術字 `0xAA55AA55`。
+3. 呼叫 `esp_ota_set_boot_partition(factory)` 並重新啟動。
 
-On every startup the factory app checks for and processes this backup before touching the display:
+每次啟動時，factory 應用程式都會在存取顯示器之前，先檢查並處理這個備份：
 
 ```mermaid
 sequenceDiagram
@@ -398,9 +398,9 @@ flowchart TD
     FINISH -->|成功| RESULT_OK
 ```
 
-**SD probe**: `probe_sd_files()` mounts the SD card, checks for `esp3dfw.bin` and `ui_resources.bin`, sets `sd_has_fw` / `sd_has_res` flags, then unmounts. These flags drive the SD indicator row (`draw_sd_indicators()`), but **not** whether SD menu items appear — those are always present regardless of card content.
+**SD 偵測**：`probe_sd_files()` 會掛載 SD 卡，檢查 `esp3dfw.bin` 與 `ui_resources.bin`，設定 `sd_has_fw` / `sd_has_res` 旗標，然後卸載。這些旗標會控制 SD 指示列（`draw_sd_indicators()`），但**不會**決定 SD 選單項目是否出現——無論卡內內容為何，這些項目永遠都存在。
 
-**Resources variant check**: when flashing `ui_resources.bin`, the first 16 bytes are inspected for the `ESP3` magic. If present, the embedded 12-byte variant string is logged so firmware/resource mismatches can be caught before the flash completes.
+**資源變體檢查**：燒錄 `ui_resources.bin` 時，會檢查前 16 個位元組是否含有 `ESP3` 魔術值。若存在，就會記錄內嵌的 12 位元組變體字串，以便在燒錄完成之前就能發現韌體／資源不相符的問題。
 
 ---
 

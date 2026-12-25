@@ -15,22 +15,22 @@ Parmi la famille des cartes prises en charge, il s'agit du BSP le plus riche en 
 1. [Fichiers du module](#1-fichiers-du-module)
 2. [Aperçu du matériel](#2-aperçu-du-matériel)
 3. [Architecture](#3-architecture)
-4. [Détail des composants](#4-component-details)
-   - 4.1 [board\_init.c — Initialisation principale](#41-board_initc--master-initialisation)
+4. [Détail des composants](#4-détails-des-composants)
+   - 4.1 [board\_init.c — Initialisation principale](#41-board_initc--initialisation-principale)
    - 4.2 [control\_event.h — Structure d'événement unifiée](#42-control_eventh--structure-dévénement-unifiée)
    - 4.3 [control\_types.c — Enregistrement d'événements LVGL personnalisés](#43-control_typesc--enregistrement-dévénements-lvgl-personnalisés)
    - 4.4 [esp3d\_snapshot.h — État de capture d'écran](#44-esp3d_snapshoth--état-de-capture-décran)
 5. [Séquence d'initialisation](#5-séquence-dinitialisation)
 6. [Sous-systèmes d'entrée](#6-sous-systèmes-dentrée)
    - 6.1 [Tactile capacitif (FT6336U)](#61-toucher-capacitif-ft6336u)
-   - 6.2 [Boutons physiques](#62-physical-buttons)
-   - 6.3 [Encodeur rotatif](#63-rotary-encoder)
+   - 6.2 [Boutons physiques](#62-boutons-physiques)
+   - 6.3 [Encodeur rotatif](#63-encodeur-rotatif)
    - 6.4 [Commutateur 4 positions](#64-commutateur-à-4-positions)
    - 6.5 [Potentiomètre analogique](#65-potentiomètre-analogique)
 7. [Chaîne d'affichage](#7-chaîne-daffichage)
    - 7.1 [Flush LVGL et fin de DMA](#71-flush-lvgl-et-achèvement-du-dma)
-   - 7.2 [Fonction de capture d'écran](#72-screen-snapshot-feature)
-8. [Intégration au gestionnaire d'activités](#8-activity-manager-integration)
+   - 7.2 [Fonction de capture d'écran](#72-fonctionnalité-de-capture-décran)
+8. [Intégration au gestionnaire d'activités](#8-intégration-au-gestionnaire-dactivité)
 9. [Événements LVGL personnalisés](#9-événements-lvgl-personnalisés)
 10. [Drapeaux de fonctionnalités](#10-flags-de-fonctionnalités)
 11. [Dépendances](#11-dépendances)
@@ -160,17 +160,17 @@ graph TD
 
 ---
 
-## 4. Component Details
+## 4. Détails des composants
 
-### 4.1 `board_init.c` — Master Initialisation
+### 4.1 `board_init.c` — Initialisation principale
 
-This single file is the entry point for all hardware on the pendant. It owns:
+Ce seul fichier est le point d'entrée de tout le matériel du boîtier de commande. Il contient :
 
-- **Module-level statics** (all guarded by feature flags): `lvgl_display`, `lvgl_buf1/2`, `lvgl_tick_timer`, and one `lv_indev_t *` per input device.
-- **`board_init()`** — the only function called by the outer firmware (via `board_init.h`). It executes the full hardware initialisation sequence in a strict dependency order (see §5).
-- **LVGL flush pipeline** — `lvgl_flush_cb()` + `notify_lvgl_flush_ready()` (see §7).
-- **Five LVGL read callbacks** — one per input device (see §6).
-- **Accessor functions** — `get_lvgl_display()`, `get_lvgl_lock()`, `get_touch_indev()`, etc., called by `ESP3DXUi` during UI task startup.
+- **Statiques de niveau module** (tous protégés par des drapeaux de fonctionnalité) : `lvgl_display`, `lvgl_buf1/2`, `lvgl_tick_timer`, et un `lv_indev_t *` par périphérique d'entrée.
+- **`board_init()`** — la seule fonction appelée par le firmware externe (via `board_init.h`). Elle exécute la séquence complète d'initialisation du matériel dans un ordre de dépendance strict (voir §5).
+- **Pipeline de vidage LVGL** — `lvgl_flush_cb()` + `notify_lvgl_flush_ready()` (voir §7).
+- **Cinq callbacks de lecture LVGL** — un par périphérique d'entrée (voir §6).
+- **Fonctions d'accès** — `get_lvgl_display()`, `get_lvgl_lock()`, `get_touch_indev()`, etc., appelées par `ESP3DXUi` lors du démarrage de la tâche UI.
 
 ```c
 // Public API exposed by board_init.c
@@ -309,32 +309,28 @@ stateDiagram-v2
     Pressed --> Released : relâché - activity_process_event()
 ```
 
-- **Wake-up cycle**: the very first touch after screen timeout is consumed (reported as `RELEASED` to LVGL) so it only wakes the display and is never forwarded to the application as a UI action.
-- **Position reporting**: while held, coordinates are forwarded to LVGL on every polling cycle.
+- **Cycle de réveil** : le tout premier toucher après l'expiration du délai d'extinction de l'écran est consommé (signalé comme `RELEASED` à LVGL) afin qu'il se contente de réveiller l'écran et ne soit jamais transmis à l'application comme une action UI.
+- **Rapport de position** : tant que le doigt est maintenu, les coordonnées sont transmises à LVGL à chaque cycle d'interrogation.
 
-### 6.2 Physical Buttons
+### 6.2 Boutons physiques
 
-**Callback**: `button_read_cb()`  
-**LVGL type**: `LV_INDEV_TYPE_BUTTON`  
-**Channels**: 3 (indices 0, 1, 2)
+**Callback** : `button_read_cb()` **Type LVGL** : `LV_INDEV_TYPE_BUTTON` **Canaux** : 3 (indices 0, 1, 2)
 
-Processing order within one callback invocation: **all released transitions are handled before pressed transitions**. This prevents the corner case where a button that transitions released to pressed in the same poll cycle fires its press before its release.
+Ordre de traitement dans un appel de callback : **toutes les transitions vers l'état relâché sont traitées avant les transitions vers l'état appuyé**. Cela évite le cas limite où un bouton qui passe de relâché à appuyé dans le même cycle d'interrogation déclenche son appui avant son relâchement.
 
 Each button:
-- Gets its own `control_event_t` with `family_id = CONTROL_FAMILY_BUTTONS` and `btn_id = i`.
-- Accumulates `press_duration` (ms) between the start of the press and the release.
-- Routes events directly to the active screen via `lv_obj_send_event(active_screen, LV_EVENT_PRESSED/RELEASED, &button_events[i])`.
-- Applies the same wake-up consumption logic as touch: the first press after inactivity is consumed.
+- Reçoit son propre `control_event_t` avec `family_id = CONTROL_FAMILY_BUTTONS` et `btn_id = i`.
+- Accumule `press_duration` (ms) entre le début de l'appui et le relâchement.
+- Achemine les événements directement vers l'écran actif via `lv_obj_send_event(active_screen, LV_EVENT_PRESSED/RELEASED, &button_events[i])`.
+- Applique la même logique de consommation au réveil que le tactile : le premier appui après une inactivité est consommé.
 
-The active screen pointer is validated before each event dispatch; if the screen is destroyed mid-callback, the event is silently dropped with a log message.
+Le pointeur d'écran actif est validé avant chaque diffusion d'événement ; si l'écran est détruit en cours de callback, l'événement est ignoré silencieusement avec un message de log.
 
-### 6.3 Rotary Encoder
+### 6.3 Encodeur rotatif
 
-**Callback**: `encoder_read_cb()`  
-**LVGL type**: `LV_INDEV_TYPE_ENCODER`  
-**Direction**: software-invertible via `ENCODER_INVERT_ROTATION`
+**Callback** : `encoder_read_cb()` **Type LVGL** : `LV_INDEV_TYPE_ENCODER` **Direction** : inversible par logiciel via `ENCODER_INVERT_ROTATION`
 
-The encoder uses an **adaptive speed algorithm** to balance responsiveness against LVGL overload:
+L'encodeur utilise un **algorithme de vitesse adaptative** pour équilibrer la réactivité et la surcharge de LVGL :
 
 ```mermaid
 flowchart LR
@@ -425,26 +421,26 @@ sequenceDiagram
     RCMPL-->>LVGL: lv_display_flush_ready(disp)
 ```
 
-`lv_display_flush_ready()` is called **only** from `notify_lvgl_flush_ready()` (the SPI DMA completion callback registered via `esp_lcd_panel_io_register_event_callbacks()`), never from `lvgl_flush_cb()` directly. This ensures LVGL waits for hardware completion before starting the next render cycle.
+`lv_display_flush_ready()` est appelé **uniquement** depuis `notify_lvgl_flush_ready()` (le callback de fin de transfert DMA SPI enregistré via `esp_lcd_panel_io_register_event_callbacks()`), jamais directement depuis `lvgl_flush_cb()`. Cela garantit que LVGL attend la fin du traitement matériel avant de démarrer le cycle de rendu suivant.
 
-`DISPLAY_SWAP_COLOR_FLAG` is a compile-time constant in `board_config.h`. When set, the RGB565 byte order is swapped before the DMA transfer to match the ILI9341's native byte order.
+`DISPLAY_SWAP_COLOR_FLAG` est une constante de compilation dans `board_config.h`. Lorsqu'elle est définie, l'ordre des octets RGB565 est inversé avant le transfert DMA afin de correspondre à l'ordre des octets natif de l'ILI9341.
 
-### 7.2 Screen Snapshot Feature
+### 7.2 Fonctionnalité de capture d'écran
 
-When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb()` intercepts pixel data before it reaches the SPI bus. The snapshot is accumulated across multiple flush calls (LVGL flushes partial areas in `LV_DISPLAY_RENDER_MODE_PARTIAL` mode) until `captured_pixels >= expected_pixels`.
+Lorsque `ESP3D_SNAPSHOT_FEATURE` est activé, `lvgl_flush_cb()` intercepte les données de pixels avant qu'elles n'atteignent le bus SPI. L'instantané est accumulé au fil de plusieurs appels de flush (LVGL vide des zones partielles en mode `LV_DISPLAY_RENDER_MODE_PARTIAL`) jusqu'à ce que `captured_pixels >= expected_pixels`.
 
 Key constraints:
 
-- **Chunk size**: pixel data is written in at most 120-byte chunks to stay within the safe stack-buffer limit for embedded targets.
-- **Mutex**: `g_snapshot.mutex` is attempted with a zero timeout (`xSemaphoreTake(..., 0)`). If the mutex is unavailable, the flush proceeds without writing, keeping LVGL unblocked.
-- **Error recovery**: any `fwrite` failure sets `g_snapshot.error = true` and `g_snapshot.ongoing = false`, cleanly terminating the capture without affecting the display pipeline.
-- **Pixel format**: inferred from `sizeof(lv_color_t)` at runtime — 2 bytes for RGB565, 4 bytes for ARGB8888.
+- **Taille de bloc** : les données de pixels sont écrites par blocs d'au plus 120 octets afin de rester dans la limite sûre du tampon de pile pour les cibles embarquées.
+- **Mutex** : un accès à `g_snapshot.mutex` est tenté avec un délai d'attente nul (`xSemaphoreTake(..., 0)`). Si le mutex est indisponible, le flush se poursuit sans écriture, ce qui laisse LVGL débloqué.
+- **Reprise d'erreur** : tout échec de `fwrite` définit `g_snapshot.error = true` et `g_snapshot.ongoing = false`, ce qui termine proprement la capture sans affecter le pipeline d'affichage.
+- **Format de pixel** : déduit de `sizeof(lv_color_t)` à l'exécution — 2 octets pour RGB565, 4 octets pour ARGB8888.
 
 ---
 
-## 8. Activity Manager Integration
+## 8. Intégration au gestionnaire d'activité
 
-All five input callbacks query the **activity manager** before processing any event. This creates a unified screen wake-up mechanism across all input types.
+Les cinq callbacks d'entrée interrogent le **gestionnaire d'activité** avant de traiter le moindre événement. Cela crée un mécanisme unifié de réveil de l'écran pour tous les types d'entrée.
 
 ```mermaid
 flowchart TD

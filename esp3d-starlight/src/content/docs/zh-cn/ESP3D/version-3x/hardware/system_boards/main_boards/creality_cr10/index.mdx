@@ -1,0 +1,47 @@
+---
+title : "Creality CR10 Ender 3 开发板"
+description : "无可用插座"
+---
+对于基于 Sanguino 的 CR-10 和 Ender 打印机，你需要焊接到圈出的任一过孔（也可以在开发板背面焊接），或者焊接到 Arduino 或 FTDI 的引脚上。将开发板的 TX 连接到 Wemos D1 mini 的 RX，将开发板的 RX 连接到 Wemos D1 mini 的 TX。5v 和 GND 位于 LCD 接口旁边的六针排针上。
+  
+![step1](/img/hardware/system_boards/main_boards/creality_cr10/board.jpg)
+
+由于焊点彼此之间非常接近，焊接可能比较困难，另一种选择是刮掉背面走线上的绝缘层，然后在那里焊接。务必格外小心，不要刮到周围的接地层。这需要合适的精细刮削工具。下图展示的是一块 Ender-2 PCB。
+
+![step2](/img/hardware/system_boards/main_boards/creality_cr10/traces.jpg)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>开发板引脚电压</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>开发板固件</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>开发板配置说明</td>
+      <td>无，它与 USB 端口共用同一个串口，因此不要同时使用两者</td>
+    </tr>
+    <tr>
+      <td>ESP3D 配置说明</td>
+      <td>原始串口，无 SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

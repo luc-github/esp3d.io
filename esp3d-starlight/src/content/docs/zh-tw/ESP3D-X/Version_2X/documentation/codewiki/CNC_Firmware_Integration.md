@@ -115,13 +115,13 @@ graph TB
     SEL --> ACT
 ```
 
-Scripts always preempt file streams at `ready_to_read_cursor` or `paused` states. A file stream paused while scripts run auto-resumes once the script queue drains.
+腳本一律會在 `ready_to_read_cursor` 或 `paused` 狀態下中斷檔案串流。腳本執行期間被暫停的檔案串流，會在腳本佇列清空後自動恢復。
 
 ---
 
 ## 資料流狀態機
 
-Each queued stream advances through the following states (up to 4 steps per 10 ms tick):
+佇列中的每個串流會經歷以下狀態（每 10 ms 週期最多 4 步）：
 
 ```mermaid
 stateDiagram-v2
@@ -175,14 +175,14 @@ flowchart TD
     C4 -- 是 --> OK
 ```
 
-| Gate | Threshold |
+| 閘門 | 門檻值 |
 |------|-----------|
-| **ok credit** | `getStreamMaxInFlight()` — 4 for FluidNC / grblHAL / GRBL |
-| **Planner buffer** | ≤ 5 free blocks → blocked (`kPlannerBlocksThreshold`) |
-| **RX window (hard)** | `getStreamRxBufferSize()` — grblHAL: 1024 B, FluidNC: 256 B, GRBL: 128 B by default, updated from `[OPT:]` |
-| **RX bytes snapshot** | `|Bf:bytes|` from last status report |
+| **ok 額度** | `getStreamMaxInFlight()` — FluidNC / grblHAL / GRBL 為 4 |
+| **規劃緩衝區** | ≤ 5 個可用區塊 → 封鎖（`kPlannerBlocksThreshold`） |
+| **RX 視窗（硬性）** | `getStreamRxBufferSize()` — 預設值：grblHAL 1024 B、FluidNC 256 B、GRBL 128 B，並由 `[OPT:]` 更新 |
+| **RX 位元組快照** | 來自上次狀態回報的 `|Bf:bytes|` |
 
-The 3D printer flow (Marlin groundwork) keeps only the ok credit (1 line in flight) and the same character-counting RX window (120 B): classic Marlin has no `|Bf:|` planner report.
+3D 印表機流程（Marlin 基礎工作）只保留 ok 額度（1 行進行中）以及相同的字元計數 RX 視窗（120 B）：經典 Marlin 沒有 `|Bf:|` 規劃器回報。
 
 ---
 
@@ -190,21 +190,21 @@ The 3D printer flow (Marlin groundwork) keeps only the ok credit (1 line in flig
 
 | Feature | `cnc_grbl` | `cnc_fluidnc` | `cnc_grblhal` |
 |---------|-----------|--------------|---------------|
-| Status reporting | Poll `?` at interval | Auto-report (`$Report/Interval`) | Poll `?` / auto-report (`$481`) |
-| SD card files | Pendant SD only (streamed) | Firmware SD (`$SD/Run=`) | Firmware SD (firmware run cmd) |
-| MPG token machine | No | No | Yes (4 states, `0x8B`) |
-| Homing queries | `$22` only | Per-axis (`$/axes/x/homing/…`) | `$22` + `$44`–`$49` |
-| Error format | `error:N` (codes 1–38) | `error:N` (codes 1–152) | `error:N` (codes 1–88, 253) |
-| Alarm format | `ALARM:N` (codes 1–9) | `[MSG:ERR:…]` rich | `ALARM:N` (codes 1–21) |
-| RX buffer | 128 B (from `[OPT:]`) | 256 B | 1024 B |
-| Startup phases | 4-phase | 6-phase | 10-phase |
-| Macro execution | Stream from pendant SD | `$SD/Run=<path>` | Firmware run command |
+| 狀態回報 | 依間隔輪詢 `?` | 自動回報（`$Report/Interval`） | 輪詢 `?` / 自動回報（`$481`） |
+| SD 卡檔案 | 僅手持控制器 SD（串流） | 韌體 SD（`$SD/Run=`） | 韌體 SD（韌體執行命令） |
+| MPG 權杖狀態機 | 否 | 否 | 是（4 種狀態，`0x8B`） |
+| 歸零查詢 | 僅 `$22` | 各軸獨立（`$/axes/x/homing/…`） | `$22` + `$44`–`$49` |
+| 錯誤格式 | `error:N`（代碼 1–38） | `error:N`（代碼 1–152） | `error:N`（代碼 1–88、253） |
+| 警報格式 | `ALARM:N`（代碼 1–9） | `[MSG:ERR:…]` 豐富格式 | `ALARM:N`（代碼 1–21） |
+| RX 緩衝區 | 128 B（來自 `[OPT:]`） | 256 B | 1024 B |
+| 啟動階段 | 4 階段 | 6 階段 | 10 階段 |
+| 巨集執行 | 從手持控制器 SD 串流 | `$SD/Run=<path>` | 韌體執行命令 |
 
 ---
 
 ## 優先權與緊急繞過
 
-High-priority messages bypass flow control entirely:
+高優先訊息完全繞過流量控制：
 
 ```mermaid
 flowchart LR
@@ -276,7 +276,7 @@ main/core/esp3d_client.cpp            ← Low-memory admission guard, lost-line 
 
 ## 核心元件文件
 
-| Document | Topic |
+| 文件 | 主題 |
 |----------|-------|
 | `docs/architecture/gcode_host_architecture.md` | 核心＋領域流程拆分、CMake 接線、測試範圍 |
 | `docs/architecture/gcode_host_streaming_flow.md` | 狀態機細節、暫停／繼續／中止語意、流量閘門 |

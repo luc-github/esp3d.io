@@ -1,0 +1,40 @@
+---
+title: "[ESP106]"
+description: "设置接入点密码"
+---
+
+设置接入点密码
+
+## 输入
+`[ESP106](password) (NOPASSWORD) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=(admin password)
+启用身份验证时的管理员密码
+
+* password
+  * 如果密码不为空，则设置该密码
+
+* NOPASSWORD
+  * 如果存在 NOPASSWORD，则移除密码
+
+* 如果密码为空且不存在 NOPASSWORD，则会报错：`Password not displayable``
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"106",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 ID，应为 `106`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `ok`

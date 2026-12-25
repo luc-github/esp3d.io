@@ -64,21 +64,21 @@ graph TB
 
 ---
 
-## File Reference
+## Référence du fichier
 
-| File | Role |
+| Fichier | Rôle |
 |---|---|
-| `main/modules/serial/esp3d_serial_config.h` | Configuration struct `esp3d_serial_config_t` |
-| `main/modules/serial/esp3d_serial_client.h` | Class declaration `ESP3DSerialClient` |
-| `main/modules/serial/esp3d_serial_client.cpp` | Implementation + FreeRTOS task |
+| `main/modules/serial/esp3d_serial_config.h` | Structure de configuration `esp3d_serial_config_t` |
+| `main/modules/serial/esp3d_serial_client.h` | Déclaration de classe `ESP3DSerialClient` |
+| `main/modules/serial/esp3d_serial_client.cpp` | Implémentation + tâche FreeRTOS |
 
 ---
 
-## Core Components
+## Composants principaux
 
 ### `esp3d_serial_config_t`
 
-Defined in `esp3d_serial_config.h`. Groups all UART driver parameters into a single struct so the client can be (re-)configured without scattering constants through the code.
+Défini dans `esp3d_serial_config.h`. Regroupe tous les paramètres du pilote UART dans une seule structure afin que le client puisse être (re-)configuré sans disperser les constantes dans le code.
 
 ```c
 typedef struct {
@@ -167,23 +167,23 @@ classDiagram
     ESP3DClient <|-- ESP3DSerialClient
 ```
 
-#### Key Member Roles
+#### Rôle des membres clés
 
-| Member | Type | Purpose |
+| Membre | Type | Objet |
 |---|---|---|
-| `_started` | `bool` | UART driver installed and RX task running |
-| `_active` | `bool` | Processing enabled. `false` after `disconnect()`, `true` after `reconnect()` |
-| `_init_command_sent` | `bool` | Init handshake sent to CNC; reset on timeout/reconnect/disconnect |
-| `_ping_command_sent` | `bool` | Ping dispatched (informational; guards ping tracking) |
-| `_data` | `uint8_t*` | Raw read buffer — direct output of `uart_read_bytes()` |
-| `_buffer` | `uint8_t*` | Line assembly buffer — accumulates bytes until `\n`/`\r` or buffer full |
-| `_bufferPos` | `size_t` | Current write position in `_buffer` |
-| `_config` | ptr | Pointer to active config struct (points to `esp3dSerialConfig`) |
-| `_xHandle` | `TaskHandle_t` | Handle of `esp3d_serial_rx_task`; cleared by the task before self-delete |
+| `_started` | `bool` | Pilote UART installé et tâche RX en cours d'exécution |
+| `_active` | `bool` | Traitement activé. `false` après `disconnect()`, `true` après `reconnect()` |
+| `_init_command_sent` | `bool` | Poignée de main d'initialisation envoyée au CNC ; réinitialisée en cas de timeout/reconnexion/déconnexion |
+| `_ping_command_sent` | `bool` | Ping envoyé (informatif ; protège le suivi des pings) |
+| `_data` | `uint8_t*` | Tampon de lecture brut — sortie directe de `uart_read_bytes()` |
+| `_buffer` | `uint8_t*` | Tampon d'assemblage de ligne — accumule les octets jusqu'à `\n`/`\r` ou jusqu'à ce que le tampon soit plein |
+| `_bufferPos` | `size_t` | Position d'écriture actuelle dans `_buffer` |
+| `_config` | ptr | Pointeur vers la structure de configuration active (pointe vers `esp3dSerialConfig`) |
+| `_xHandle` | `TaskHandle_t` | Handle de `esp3d_serial_rx_task` ; remis à zéro par la tâche avant sa suppression |
 
 ---
 
-## Lifecycle Management
+## Gestion du cycle de vie
 
 ```mermaid
 sequenceDiagram
@@ -281,20 +281,20 @@ stateDiagram-v2
     Disconnected --> Stopped : end()
 ```
 
-**Status codes** used in `ESP3DValuesIndex::connection_status`:
+**Codes d'état** utilisés dans `ESP3DValuesIndex::connection_status` :
 
-| Code | Meaning |
+| Code | Signification |
 |---|---|
-| `"T"` | Connecting / trying |
-| `"C"` | Connected and identified |
-| `"?"` | Disconnected / unknown |
-| `"U"` | Uninitialised (before `begin()`) |
+| `"T"` | Connexion / tentative en cours |
+| `"C"` | Connecté et identifié |
+| `"?"` | Déconnecté / inconnu |
+| `"U"` | Non initialisé (avant `begin()`) |
 
 ---
 
-## Data Flow
+## Flux de données
 
-### RX Path (CNC → Pendant)
+### Chemin RX (CNC → boîtier de commande)
 
 ```mermaid
 flowchart TD
@@ -325,17 +325,17 @@ flowchart TD
     WRITE --> UART_HW["TX matériel UART"]
 ```
 
-**Key design points:**
-- The RX task calls `readSerial()` which blocks for up to 10 ms inside `uart_read_bytes()`. No extra `vTaskDelay` is added to minimise ACK latency during GCode streaming.
-- The TX drain runs in `handle()` on the LVGL task (Core 1), gated by `canSendData()`. This prevents TX from draining while `_active == false`.
-- The RX drain in `handle()` is intentionally **not** gated by `_active` so incoming firmware responses are still processed during a disconnect event.
-- When the RX queue is full, `pushMsgToRxQueue()` evicts old messages by processing them immediately (`esp3dCommands.process()`) to make room, rather than silently dropping the incoming message.
+**Points clés de conception :**
+- La tâche RX appelle `readSerial()` qui bloque jusqu'à 10 ms dans `uart_read_bytes()`. Aucun `vTaskDelay` supplémentaire n'est ajouté afin de minimiser la latence des ACK pendant le streaming GCode.
+- Le vidage TX s'exécute dans `handle()` sur la tâche LVGL (cœur 1), conditionné par `canSendData()`. Cela empêche le vidage TX lorsque `_active == false`.
+- Le vidage RX dans `handle()` n'est volontairement **pas** conditionné par `_active` afin que les réponses entrantes du firmware soient toujours traitées lors d'un événement de déconnexion.
+- Lorsque la file RX est pleine, `pushMsgToRxQueue()` évince les anciens messages en les traitant immédiatement (`esp3dCommands.process()`) pour faire de la place, plutôt que de supprimer silencieusement le message entrant.
 
 ---
 
-## Ping & Inactivity Timeout
+## Ping et délai d'inactivité
 
-This mechanism is compiled only when `ESP3D_DISPLAY_FEATURE` is enabled and only runs when serial (or `uart_ext`) is the active output client.
+Ce mécanisme n'est compilé que si `ESP3D_DISPLAY_FEATURE` est activé et ne s'exécute que lorsque la série (ou `uart_ext`) est le client de sortie actif.
 
 ```mermaid
 sequenceDiagram
@@ -415,9 +415,9 @@ sequenceDiagram
 
 ---
 
-## Runtime Configuration
+## Configuration à l'exécution
 
-### Baud Rate Change (`change_baud_rate`)
+### Changement de débit (`change_baud_rate`)
 
 ```mermaid
 sequenceDiagram
@@ -449,11 +449,11 @@ flowchart LR
     D --> E
 ```
 
-`_configure_uart_pins()` is called by both `begin()` and `swap_rx_tx()` so pin setup is always consistent.
+`_configure_uart_pins()` est appelée à la fois par `begin()` et `swap_rx_tx()` afin que la configuration des broches soit toujours cohérente.
 
 ---
 
-## Memory Layout
+## Disposition de la mémoire
 
 ```mermaid
 graph LR

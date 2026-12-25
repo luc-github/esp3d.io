@@ -75,14 +75,14 @@ graph TD
 
 ## Files
 
-| File | Board Scope | Purpose |
+| 檔案 | 開發板範圍 | 用途 |
 |---|---|---|
-| `boards/*/components/bsp/control_types.h` | All boards with inputs | `control_family_t` enum + custom event extern declarations |
-| `boards/*/components/bsp/control_types.c` | All boards with inputs | `control_events_init()` implementation |
-| `boards/*/components/bsp/control_event.h` | All boards with inputs | `control_event_t` structure definition |
-| `boards/pibot_pendant_v1_0/components/bsp/esp3d_snapshot.h` | PiBot Pendant V1.0 only | `snapshot_state_t` for display frame capture |
+| `boards/*/components/bsp/control_types.h` | 所有具輸入功能的開發板 | `control_family_t` 列舉＋自訂事件的 extern 宣告 |
+| `boards/*/components/bsp/control_types.c` | 所有具輸入功能的開發板 | `control_events_init()` 實作 |
+| `boards/*/components/bsp/control_event.h` | 所有具輸入功能的開發板 | `control_event_t` 結構定義 |
+| `boards/pibot_pendant_v1_0/components/bsp/esp3d_snapshot.h` | 僅 PiBot Pendant V1.0 | 用於擷取顯示畫面的 `snapshot_state_t` |
 
-The module is replicated per board (not shared across boards). All boards carry identical content; board identity is embedded only in the file header comment.
+此模組會在每個開發板各自複製一份（不會跨開發板共用）。所有開發板的內容都相同；開發板的身分僅寫在檔案標頭註解中。
 
 ---
 
@@ -111,7 +111,7 @@ The module is replicated per board (not shared across boards). All boards carry 
 
 ### `control_family_t` — 輸入裝置家族分類器
 
-Defined in `control_types.h`. Identifies the hardware family that originated a control event.
+定義於 `control_types.h`。用於識別產生控制事件的硬體家族。
 
 ```c
 typedef enum {
@@ -250,13 +250,13 @@ sequenceDiagram
 
 ### 各輸入家族的事件代碼對應
 
-| Hardware | Read Callback | LVGL Event Code | `family_id` | Key Fields Used |
+| 硬體 | 讀取回呼 | LVGL 事件碼 | `family_id` | 使用的主要欄位 |
 |---|---|---|---|---|
-| Push buttons | `button_read_cb` | `LV_EVENT_PRESSED` / `LV_EVENT_RELEASED` | `CONTROL_FAMILY_BUTTONS` | `btn_id` (0–2), `press_duration` |
-| Rotary encoder | `encoder_read_cb` | `LV_EVENT_KEY` | `CONTROL_FAMILY_ENCODER` | `steps` (±1 per event) |
+| 按鈕 | `button_read_cb` | `LV_EVENT_PRESSED` / `LV_EVENT_RELEASED` | `CONTROL_FAMILY_BUTTONS` | `btn_id`（0–2）、`press_duration` |
+| 旋轉編碼器 | `encoder_read_cb` | `LV_EVENT_KEY` | `CONTROL_FAMILY_ENCODER` | `steps`（每個事件 ±1） |
 | 4-pos switch | `switch_read_cb` | `LV_EVENT_SWITCH_PRESSED` / `LV_EVENT_SWITCH_RELEASED` | `CONTROL_FAMILY_SWITCH` | `btn_id` (0–3) |
-| Potentiometer | `potentiometer_read_cb` | `LV_EVENT_POTENTIOMETER_CHANGED` | `CONTROL_FAMILY_POTENTIOMETER` | `steps` (mapped 0–100 value) |
-| Touch | `touch_read_cb` | LVGL native pointer events | — | LVGL coordinates only; no `control_event_t` |
+| 電位計 | `potentiometer_read_cb` | `LV_EVENT_POTENTIOMETER_CHANGED` | `CONTROL_FAMILY_POTENTIOMETER` | `steps`（對應 0–100 的值） |
+| 觸控 | `touch_read_cb` | LVGL 原生指標事件 | — | 僅使用 LVGL 座標；無 `control_event_t` |
 
 ---
 
@@ -306,13 +306,13 @@ flowchart TD
     style D fill:#e8f5e9,stroke:#2e7d32
 ```
 
-> ⚠️ **Critical constraint:** `control_events_init()` must be called **after** `lv_init()` and **before** any input device is registered. Calling it before `lv_init()` will cause `lv_event_register_id()` to return invalid codes; calling it after indev registration risks events firing before the codes are valid.
+> ⚠️ **重要限制：**`control_events_init()` 必須在 `lv_init()` **之後**、且在註冊任何輸入裝置**之前**呼叫。若在 `lv_init()` 之前呼叫，會使 `lv_event_register_id()` 傳回無效代碼；若在 indev 註冊之後才呼叫，則可能在代碼生效前就觸發事件。
 
 ---
 
 ## 螢幕端事件處理模式
 
-Screens receive `control_event_t *` via the LVGL event system. The canonical pattern for an event handler on the active screen:
+螢幕透過 LVGL 事件系統接收 `control_event_t *`。在使用中螢幕上撰寫事件處理函式的標準寫法如下：
 
 ```c
 // Example: handling inputs on the active screen

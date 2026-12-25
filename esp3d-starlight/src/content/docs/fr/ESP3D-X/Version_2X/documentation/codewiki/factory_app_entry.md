@@ -69,15 +69,15 @@ flowchart LR
     D --> H([app_main de l'application d'usine démarre])
 ```
 
-> **Key invariant:** The main firmware always backs up the current `otadata` to flash offset `0xB000` *before* switching the boot partition to factory. This ensures that power-cycling from inside recovery returns to the correct OTA slot, not just `app0`.
+> **Invariant principal :** Le firmware principal sauvegarde toujours l'`otadata` actuel à l'offset flash `0xB000` *avant* de basculer la partition de démarrage vers l'usine. Cela garantit qu'un cycle d'alimentation depuis l'intérieur du mode recovery revient au slot OTA correct, et non pas seulement à `app0`.
 
 ---
 
-## OTA Data Backup / Restore
+## Sauvegarde / restauration des données OTA
 
-One of the first acts of `app_main()` — before display, before any user interaction — is `restore_otadata_from_backup()`. This function directly reads and writes raw flash using the `esp_flash_*` APIs.
+L'une des premières actions de `app_main()` — avant l'affichage, avant toute interaction utilisateur — est `restore_otadata_from_backup()`. Cette fonction lit et écrit directement la flash brute à l'aide des API `esp_flash_*`.
 
-### Flash Layout
+### Disposition de la flash
 
 ```
 0x0000  ┌──────────────────────────────┐
@@ -98,7 +98,7 @@ One of the first acts of `app_main()` — before display, before any user intera
         │     ...                      │
 ```
 
-### Restore Decision Logic
+### Logique de décision de restauration
 
 ```mermaid
 flowchart TD
@@ -174,7 +174,7 @@ sequenceDiagram
 
 ---
 
-## Startup Flow Summary
+## Résumé du flux de démarrage
 
 ```mermaid
 flowchart TD
@@ -224,22 +224,22 @@ flowchart TD
     DONE --> L
 ```
 
-### Input Sources and Timing
+### Sources d'entrée et délais
 
-| Source | Poll method | Max latency |
+| Source | Méthode d'interrogation | Latence max |
 |---|---|---|
-| BOOT button (snapshot only) | GPIO direct read + software debounce | ~50 ms |
-| Rotary encoder | `encoder_read()` non-blocking | < 1 ms |
-| Physical buttons | `button_wait_press(100 ms)` blocking | 100 ms |
-| Touchscreen (virtual buttons) | `touch_read()` non-blocking + hit-test | < 1 ms |
+| Bouton BOOT (instantané uniquement) | Lecture GPIO directe + rebond logiciel | ~50 ms |
+| Encodeur rotatif | `encoder_read()` non bloquant | < 1 ms |
+| Boutons physiques | `button_wait_press(100 ms)` bloquant | 100 ms |
+| Écran tactile (boutons virtuels) | `touch_read()` non bloquant + test de collision | < 1 ms |
 
-> Boards without physical buttons or encoder still call `buttons_init()` / `encoder_init()` with all pins configured as `GPIO_NUM_NC`, making those calls safe no-ops. This keeps `app_main()` structurally identical across board families.
+> Les cartes sans boutons physiques ni encodeur appellent quand même `buttons_init()` / `encoder_init()` avec toutes les broches configurées en `GPIO_NUM_NC`, ce qui rend ces appels sans effet en toute sécurité. Cela conserve `app_main()` structurellement identique d'une famille de cartes à l'autre.
 
 ---
 
-## Button Dispatch
+## Distribution des boutons
 
-All input sources funnel through a single `dispatch_button()` call that maps a logical button ID to a menu action:
+Toutes les sources d'entrée passent par un unique appel à `dispatch_button()` qui associe un identifiant de bouton logique à une action de menu :
 
 ```mermaid
 flowchart LR

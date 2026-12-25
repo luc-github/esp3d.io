@@ -1,0 +1,87 @@
+---
+title: "PiBot CNC Pendant V1"
+---
+
+**PiBot CNC Pendant V1** 是 ESP3D-X 开发的参考开发板。它是一款基于 ESP32 的手持控制器，旨在为 CNC 机器提供全面且多功能的用户界面。
+
+![PiBot 手持控制器概述](/img/esp3d-x/images/hardware/overview.png)
+
+## 规格
+
+- **MCU**：ESP32（4 MB 或 8 MB Flash 版本）
+- **显示屏**：3.2 英寸彩色 TFT（320 × 240）
+- **触摸**：电容触摸控制器（FT6336U）
+- **输入**：
+  - 旋转编码器
+  - 3 个物理按键
+  - 四档开关
+  - 10K 电位器（模拟输入）
+- **音频**：无源蜂鸣器（SC8002B）
+- **存储**：MicroSD 卡接口
+- **连接**：蓝牙（BLE / BTSerial）、WiFi、串口
+
+## ESP32 GPIO 配置
+
+### GPIO 功能表
+
+| GPIO | 功能 | 部件 | 说明 |
+|------|----------|-----------|-------------|
+| GPIO0 | BOOT | 系统 | 启动模式选择引脚（Strapping 引脚） |
+| GPIO1 | TX0 | 系统 UART0 | 串口发送线 |
+| GPIO2 | TFT_DC | TFT 屏幕 | 屏幕的数据/命令选择 |
+| GPIO3 | RX0 | 系统 UART0 | 串口接收线 |
+| GPIO4 | 按键 1 | 按键矩阵 | 直接接地的按键 |
+| GPIO5 | SD_CS | MicroSD 卡 | microSD 片选 |
+| GPIO6–11 | SPI Flash | 系统 | 内部 SPI Flash 连接，不可用 |
+| GPIO12 | TFT_MISO | TFT 屏幕 | 屏幕的 Master In Slave Out |
+| GPIO13 | TFT_MOSI | TFT 屏幕 | 屏幕的 Master Out Slave In |
+| GPIO14 | TFT_CLK | TFT 屏幕 | 屏幕的 SPI 时钟 |
+| GPIO15 | TFT_CS | TFT 屏幕 | 屏幕片选 |
+| GPIO16 | 按键 2 | 按键矩阵 | 直接接地的按键 |
+| GPIO17 | 按键 3 | 按键矩阵 | 直接接地的按键 |
+| GPIO18 | SD_CLK | MicroSD 卡 | microSD 时钟信号 |
+| GPIO19 | SD_MISO | MicroSD 卡 | microSD 的 Master In Slave Out |
+| GPIO21 | TFT_LED | TFT 屏幕 | 背光控制 |
+| GPIO22 | 编码器 A | 旋转编码器 | A 信号（无上拉电阻） |
+| GPIO23 | SD_MOSI | MicroSD 卡 | microSD 的 Master Out Slave In |
+| GPIO25 | TOUCH_SCL | 触摸控制器 | FT6336U 的 I2C 时钟 |
+| GPIO26 | 蜂鸣器 | 音频 | 无源蜂鸣器（SC8002B） |
+| GPIO27 | 编码器 B | 旋转编码器 | B 信号（无上拉电阻） |
+| GPIO32 | TOUCH_SDA | 触摸控制器 | FT6336U 的 I2C 数据 |
+| GPIO33 | 模拟输入 | 电位器 | 10K 电位器的中心抽头 |
+| GPIO34 | 开关档位 1 | 四档开关 | 带 10K 上拉电阻 |
+| GPIO35 | 开关档位 2 | 四档开关 | 带 10K 上拉电阻 |
+| GPIO36 | TOUCH_IRQ | 触摸控制器 | 来自 FT6336U 的中断信号 |
+| GPIO39 | 开关档位 3 | 四档开关 | 带 10K 上拉电阻 |
+
+## 原理图
+
+![PiBot 原理图](/img/esp3d-x/schematics.png)
+
+## 构建版本
+
+PiBot V1 支持多种构建版本，它们组合了存储器容量、连接方式和目标固件：
+
+| 变体 | Flash | CNC 连接 | 目标固件 |
+|---|---|---|---|
+| `4mb_bt_ble_fluidnc` | 4 MB | 蓝牙 BLE | FluidNC |
+| `4mb_bt_serial_fluidnc` | 4 MB | 蓝牙串口 | FluidNC |
+| `4mb_serial_fluidnc` | 4 MB | 串口 | FluidNC |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi（与 CNC 的 TCP 套接字） | FluidNC |
+| `8mb_bt_ble_fluidnc` | 8 MB | 蓝牙 BLE | FluidNC |
+| `8mb_bt_ble_grbl` | 8 MB | 蓝牙 BLE | grbl |
+| `8mb_bt_ble_grblhal` | 8 MB | 蓝牙 BLE | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | 蓝牙串口 | FluidNC |
+| `8mb_bt_serial_grbl` | 8 MB | 蓝牙串口 | grbl |
+| `8mb_bt_serial_grblhal` | 8 MB | 蓝牙串口 | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | 串口 | FluidNC |
+| `8mb_serial_grbl` | 8 MB | 串口 | grbl |
+| `8mb_serial_grblhal` | 8 MB | 串口 | grblHAL |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi（与 CNC 的 TCP 套接字） | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi（与 CNC 的 TCP 套接字） | grblHAL |
+
+出厂恢复应用使用 `factory_4mb` / `factory_8mb` 变体构建。PiBot 的各个变体也已发布在 [Web 安装器](/esp3d-x/version_2x/installation/#web-installer) 上，可直接刷写。
+
+## 资源
+
+- [用户指南](/esp3d-x/version_2x/user-guide/)

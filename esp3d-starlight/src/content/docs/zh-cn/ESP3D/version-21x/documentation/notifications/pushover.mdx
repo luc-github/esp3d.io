@@ -1,0 +1,28 @@
+---
+title: Pushover 通知
+description: ESP3D 2.1.X Pushover 通知设置
+---
+
+[Pushover](https://pushover.net/) 是一项付费服务。
+
+假设你已经拥有 Pushover 账户（试用账户也可以），并且已经在手机或电脑上安装了 Pushover 客户端：
+
+1. 前往 [https://pushover.net/](https://pushover.net/)，使用电子邮件和密码登录  
+   ![Pushover 登录](/img/notifications/pushover/logon.png)
+
+2. 登录后，你就可以获取令牌 1，即用户令牌  
+   ![Pushover 用户令牌](/img/notifications/pushover/token1.png)
+
+3. 你还需要生成一个应用令牌，即令牌 2  
+   ![Pushover 应用令牌](/img/notifications/pushover/token2.png)
+
+4. 令牌 2 的生成方式：  
+   ![Pushover 应用令牌生成](/img/notifications/pushover/token2b.png)
+
+5. 将生成的令牌 1 和令牌 2 保存到 ESP3D 中，并将 PUSHOVER 设置为通知服务提供方  
+   `[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`
+
+6. 输入 `[ESP610]` 进行验证（T1 和 T2 不会显示）
+
+7. 尝试发送一条消息：  
+   `[ESP600]Hi there, test from ESP3D`

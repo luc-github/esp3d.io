@@ -82,25 +82,25 @@ main/modules/usb_cdc_device/
 └── esp3d_usb_cdc_device_client.h
 ```
 
-`hardware/drivers_usb_device` is added to `EXTRA_COMPONENT_DIRS` by the board's `board_config.cmake` only when `USB_CDC_DEVICE_SERVICE=ON`; `main/CMakeLists.txt` adds `modules/usb_cdc_device` under the same option.
+`hardware/drivers_usb_device` 僅在 `USB_CDC_DEVICE_SERVICE=ON` 時，才會由開發板的 `board_config.cmake` 加入 `EXTRA_COMPONENT_DIRS`；`main/CMakeLists.txt` 則在同一選項下加入 `modules/usb_cdc_device`。
 
 ---
 
 ## 驅動層（`usb_cdc_device.c`）
 
-Compile-time guards: `#error` without a USB OTG controller (`SOC_USB_OTG_SUPPORTED`) or with `CONFIG_TINYUSB_CDC_COUNT < 2`.
+編譯時期檢查：若缺少 USB OTG 控制器（`SOC_USB_OTG_SUPPORTED`）或 `CONFIG_TINYUSB_CDC_COUNT < 2`，會產生 `#error`。
 
-| Function | Behaviour |
+| 函式 | 行為 |
 |---|---|
-| `usb_cdc_device_init()` | Idempotent. Creates the static RX stream buffer (`USB_CDC_DEVICE_RX_BUFFER_SIZE` 1024 bytes), installs TinyUSB with NULL descriptors (Kconfig defaults: Espressif VID, TinyUSB PID scheme, strings from the board sdkconfig), bus powered, no VBUS monitoring, then initializes CDC #0 and CDC #1 with the same RX callback. Never uninstalled at runtime |
-| `usb_cdc_device_connected(port)` | `tud_ready()` (enumerated, not suspended) **and** `tud_cdc_n_connected(port)` (DTR asserted) |
-| `usb_cdc_device_read(port, buf, len, timeout_ms)` | CDC #0 only: reads the stream buffer, waits at most `timeout_ms` for the first byte. Any other port returns 0 |
-| `usb_cdc_device_write(port, data, len, timeout_ms)` | Returns 0 at once if the port is not connected. Queues with `tinyusb_cdcacm_write_queue()`, pushes with a non-blocking `tinyusb_cdcacm_write_flush(itf, 0)`; when the TX FIFO is full, waits one tick and retries until `timeout_ms` or disconnection. Returns the bytes queued (partial write possible) |
-| `usb_cdc_device_rx_overruns()` | Bytes lost on CDC #0 because the stream buffer was full |
+| `usb_cdc_device_init()` | 具冪等性。建立靜態 RX 串流緩衝區（`USB_CDC_DEVICE_RX_BUFFER_SIZE` 1024 位元組），以 NULL 描述元安裝 TinyUSB（Kconfig 預設值：Espressif VID、TinyUSB PID 編排方式、字串取自開發板的 sdkconfig）、匯流供電、不監控 VBUS，然後初始化 CDC #0 與 CDC #1 並使用相同的 RX 回呼。執行期間永不解除安裝 |
+| `usb_cdc_device_connected(port)` | `tud_ready()`（已列舉且未暫停）**且** `tud_cdc_n_connected(port)`（DTR 已設定） |
+| `usb_cdc_device_read(port, buf, len, timeout_ms)` | 僅限 CDC #0：讀取串流緩衝區，並最多等待 `timeout_ms` 以取得第一個位元組。其他連接埠一律回傳 0 |
+| `usb_cdc_device_write(port, data, len, timeout_ms)` | 若連接埠未連線則立即回傳 0。使用 `tinyusb_cdcacm_write_queue()` 加入佇列，再以非阻塞的 `tinyusb_cdcacm_write_flush(itf, 0)` 推送；當 TX FIFO 已滿時，等待一個 tick 後重試，直到 `timeout_ms` 或連線中斷為止。回傳已排入佇列的位元組數（可能為部分寫入） |
+| `usb_cdc_device_rx_overruns()` | 因串流緩衝區已滿而在 CDC #0 上遺失的位元組數 |
 
-RX callback (TinyUSB task context): reads 64-byte chunks until the interface is empty; CDC #0 bytes go to the stream buffer without blocking (the excess is counted as overruns); CDC #1 input is drained and dropped so the host never stalls. No allocation, no blocking, no log in the callback.
+RX 回呼（TinyUSB 任務內容）：以 64 位元組為單位讀取，直到介面清空為止；CDC #0 的位元組會非阻塞地寫入串流緩衝區（超出部分計為溢位）；CDC #1 的輸入會被讀出並丟棄，以免主機停滯。回呼中不進行記憶體配置、不阻塞、不輸出日誌。
 
-**USB PHY ownership.** Once TinyUSB is installed it owns the USB PHY: USB-Serial-JTAG and esptool auto-reset are gone, flashing needs BOOT + RESET. The board's `sdkconfig.usb_cdc_device` therefore sets `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y` (primary console stays on UART0; the console is never routed to a TinyUSB port).
+**USB PHY 擁有權。** TinyUSB 一經安裝便會取得 USB PHY 的控制權：USB-Serial-JTAG 與 esptool 自動重設皆失效，燒錄時需按下 BOOT + RESET。因此開發板的 `sdkconfig.usb_cdc_device` 會設定 `CONFIG_ESP_CONSOLE_SECONDARY_NONE=y`（主控台仍留在 UART0；主控台絕不會導向任何 TinyUSB 連接埠）。
 
 ---
 
@@ -108,16 +108,16 @@ RX callback (TinyUSB task context): reads 64-byte chunks until the interface is 
 
 ### Lifecycle
 
-| Caller | When | Call |
+| 呼叫者 | 時機 | 呼叫 |
 |---|---|---|
-| `ESP3DX::begin()` (`main/core/esp3d_x.cpp`) | after `esp3dXstream.begin()`, if the client is not started yet | setting `esp3d_usb_cdc_on` ON → `usbCdcDeviceClient.begin()`; OFF → `usb_cdc_device_init()` only (the log port CDC #1 keeps working). A failure does not fail the boot |
-| `ESP3DXStream` (`main/modules/gcode_host/esp3d_x_stream.cpp`) | output client is `usb_cdc_device` | `begin()` whatever `[ESP935]` says; `end()` when the output client changes |
-| `[ESP935]ENABLE` | client not started | stores ON, then `begin()` |
-| `[ESP935]CLOSE` | | `end()` after the answer is sent (so a terminal on the USB port itself receives it) |
+| `ESP3DX::begin()`（`main/core/esp3d_x.cpp`） | 在 `esp3dXstream.begin()` 之後，且用戶端尚未啟動時 | 將 `esp3d_usb_cdc_on` 設為 ON → `usbCdcDeviceClient.begin()`；OFF → 只執行 `usb_cdc_device_init()`（日誌連接埠 CDC #1 仍持續運作）。失敗不會導致啟動失敗 |
+| `ESP3DXStream`（`main/modules/gcode_host/esp3d_x_stream.cpp`） | 輸出客戶端為 `usb_cdc_device` | 無論 `[ESP935]` 為何都執行 `begin()`；輸出客戶端變更時執行 `end()` |
+| `[ESP935]ENABLE` | 客戶端未啟動 | 儲存 ON，然後執行 `begin()` |
+| `[ESP935]CLOSE` | | 在回覆傳送之後執行 `end()`（如此序列埠本身的終端機也能收到） |
 
-`begin()`: `end()` first, `usb_cdc_device_init()`, RX queue limit 4096 bytes, RX / TX mutexes, then the task `esp3d_usb_cdc_task` (`ESP3D_USB_CDC_DEVICE_TASK_SIZE`, `_PRIORITY`, `_CORE` from the board `tasks_def.h`: 4096 bytes, 5, core 0 on the 1.47" boards). Every failure path destroys what was created.
+`begin()`：先執行 `end()`、`usb_cdc_device_init()`、RX 佇列上限 4096 位元組、RX / TX 互斥鎖，然後建立任務 `esp3d_usb_cdc_task`（`ESP3D_USB_CDC_DEVICE_TASK_SIZE`、`_PRIORITY`、`_CORE` 取自開發板的 `tasks_def.h`：4096 位元組、5、在 1.47" 開發板上為核心 0）。每條失敗路徑都會銷燬已建立的資源。
 
-`end()`: stops the task loop, clears both queues, waits up to 1 s for the task to exit (force delete after that), then destroys the mutexes. A call from the client's own task (a command processed by the task itself) does not wait: the loop sees `_isRunning == false` and exits. The TinyUSB driver stays installed.
+`end()`：停止任務迴圈、清空兩個佇列、最多等待 1 秒讓任務結束（之後強制刪除），然後銷燬互斥鎖。若是由客戶端自身的任務呼叫（由該任務本身處理的命令）則不會等待：迴圈會看到 `_isRunning == false` 並結束。TinyUSB 驅動程式仍維持安裝狀態。
 
 ### 任務迴圈
 

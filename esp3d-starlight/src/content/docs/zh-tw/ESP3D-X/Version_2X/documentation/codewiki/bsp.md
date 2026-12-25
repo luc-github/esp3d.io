@@ -110,7 +110,7 @@ graph TD
 
 ## 初始化順序
 
-Every `board_init()` follows this ordered sequence, with optional steps guarded by CMake feature flags:
+每個 `board_init()` 都遵循此順序流程，其中選擇性步驟由 CMake 功能旗標控制：
 
 ```mermaid
 sequenceDiagram
@@ -168,13 +168,13 @@ sequenceDiagram
 
 Boards: `esp32s3_hmi43v3` (RM68120), `esp32s3_zx3d50ce02s_usrc_4832` (ST7796-i80)
 
-Uses the ESP-IDF I80 parallel-bus driver. A dedicated `i80_flush_ready_cb` is registered instead of the SPI transfer-done callback. The flush completes synchronously before LVGL is notified. See [display_drivers_i80.md](display_drivers_i80.md) for the panel-specific API.
+使用 ESP-IDF 的 I80 並列匯流排驅動程式。此處註冊的是專屬的 `i80_flush_ready_cb`，而非 SPI 傳輸完成回呼。flush 會在通知 LVGL 之前同步完成。面板專屬的 API 請參見 [display_drivers_i80.md](display_drivers_i80.md)。
 
 ### RGB 並口顯示器（ESP32-S3）
 
 Boards: `esp32s3_4827s043c`, `esp32s3_8048_touch_lcd_7`, `esp32s3_8048s043c`, `esp32s3_8048s050c`, `esp32s3_8048s070c`
 
-RGB panels stream continuously from a shared frame buffer. Tearing is prevented by synchronising the LVGL flush with the panel's VSYNC signal using two binary semaphores:
+RGB 面板會從共用的畫面緩衝區持續串流輸出。透過兩個二元號誌將 LVGL 的 flush 與面板的 VSYNC 訊號同步，可防止畫面撕裂：
 
 ```mermaid
 sequenceDiagram
@@ -217,7 +217,7 @@ stateDiagram-v2
 
 ## 螢幕快照功能
 
-When `ESP3D_SNAPSHOT_FEATURE` is enabled, `lvgl_flush_cb` intercepts the pixel buffer on each flush and writes it to a file in 120-byte chunks. The `snapshot_state_t` structure coordinates access between the LVGL task (writing) and any task that initiates a snapshot:
+啟用 `ESP3D_SNAPSHOT_FEATURE` 時，`lvgl_flush_cb` 會在每次 flush 時攔截像素緩衝區，並以 120 位元組為區塊寫入檔案。`snapshot_state_t` 結構負責協調 LVGL 任務（寫入端）與任何啟動快照的任務之間的存取：
 
 ```c
 typedef struct {

@@ -71,11 +71,11 @@ graph TD
 
 ---
 
-## Board Variant Matrix
+## Matrice des variantes de carte
 
-Each board has its own `gfx.c` under `boards/<board>/Factory/main/`. The implementation is identical in structure; only the included LCD driver header and font header differ.
+Chaque carte possède son propre `gfx.c` sous `boards/<board>/Factory/main/`. L'implémentation est identique dans sa structure ; seuls l'en-tête du pilote LCD et l'en-tête de police inclus diffèrent.
 
-| Board | LCD Driver (flush fn) | Bus | Font | Screen Size |
+| Carte | Pilote LCD (fonction flush) | Bus | Police | Taille d'écran |
 |---|---|---|---|---|
 | `esp32_3248s035c` | `st7796_flush()` | SPI | `font11x21` | 320 x 480 |
 | `esp32_3248s035r` | `st7796_flush()` | SPI | `font11x21` | 320 x 480 |
@@ -85,15 +85,15 @@ Each board has its own `gfx.c` under `boards/<board>/Factory/main/`. The impleme
 | `esp32s3_8048s050c` | `st7262_flush()` | RGB parallel | `font12x24` | 800 x 480 |
 | `esp32s3_8048s070c` | `st7262_flush()` | RGB parallel | `font12x24` | 800 x 480 |
 | `esp32s3_bzm_tft35_gt911` | `st7796_flush()` | SPI | `font11x21` | 320 x 480 |
-| `esp32s3_hmi43v3` | `rm68120_flush()` | I80 | board-specific | board-specific |
-| `esp32s3_zx3d50ce02s_usrc_4832` | `st7796_i80_flush()` | I80 | board-specific | board-specific |
+| `esp32s3_hmi43v3` | `rm68120_flush()` | I80 | spécifique à la carte | spécifique à la carte |
+| `esp32s3_zx3d50ce02s_usrc_4832` | `st7796_i80_flush()` | I80 | spécifique à la carte | spécifique à la carte |
 | `pibot_pendant_v1_0` | `ili9341_flush()` | SPI | board-specific | 240 x 320 |
 
-> **Note:** `SCREEN_WIDTH` and `SCREEN_HEIGHT` are defined in the board-local `hw_config.h`. `gfx.c` never hard-codes display dimensions — all size references go through these macros.
+> **Remarque :** `SCREEN_WIDTH` et `SCREEN_HEIGHT` sont définis dans le `hw_config.h` local à la carte. `gfx.c` ne code jamais en dur les dimensions de l'affichage — toutes les références de taille passent par ces macros.
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 graph LR
@@ -277,7 +277,7 @@ sequenceDiagram
     end
 ```
 
-### Snapshot Capture Path
+### Chemin de capture de l'instantané
 
 ```mermaid
 sequenceDiagram

@@ -12,14 +12,14 @@ Le **sous-système d'entrée** de l'application d'usine `esp32s3_zx3d50ce02s_usr
 
 1. [Contexte du module](#1-contexte-du-module)
 2. [Aperçu de l'architecture](#2-aperçu-de-larchitecture)
-3. [Référence des composants](#3-component-reference)
+3. [Référence des composants](#3-référence-des-composants)
    - 3.1 [Boutons (`buttons.c`)](#31-buttons-buttonsc)
-   - 3.2 [Encodeur rotatif (`encoder.c`)](#32-rotary-encoder-encoderc)
-   - 3.3 [Écran tactile (`touch.c` / `touch.h`)](#33-touch-screen-touchc--touchh)
+   - 3.2 [Encodeur rotatif (`encoder.c`)](#32-encodeur-rotatif-encoderc)
+   - 3.3 [Écran tactile (`touch.c` / `touch.h`)](#33-écran-tactile-touchc--touchh)
    - 3.4 [Buzzer (`buzzer.c`)](#34-buzzer-buzzerc)
 4. [Configuration matérielle](#4-configuration-matérielle)
 5. [Diagrammes de flux de données et d'interaction](#5-flux-de-données-et-diagrammes-dinteraction)
-6. [Flux de processus](#6-process-flows)
+6. [Flux de processus](#6-flux-de-traitement)
 7. [Contraintes de conception et invariants](#7-contraintes-de-conception-et-invariants)
 8. [Pattern inter-cartes](#8-modèle-inter-cartes)
 9. [Modules associés](#9-modules-liés)
@@ -89,27 +89,27 @@ graph TD
     MAIN -->|"buzzer_init / buzzer_beep_short"| BUZ
 ```
 
-All drivers share the same two-phase lifecycle: **init** once at startup, then **poll** from the main loop. No callbacks, no ISRs, no queues.
+Tous les pilotes partagent le même cycle de vie en deux phases : **init** une seule fois au démarrage, puis **poll** depuis la boucle principale. Pas de callbacks, pas d'ISRs, pas de files d'attente.
 
 ---
 
-## 3. Component Reference
+## 3. Référence des composants
 
 ### 3.1 Buttons (`buttons.c`)
 
-**Purpose:** Provides blocking and non-blocking access to three physical push buttons with integrated 50 ms software debounce.
+**Objectif :** Fournit un accès bloquant et non bloquant à trois boutons-poussoirs physiques avec un rebondissement logiciel de 50 ms intégré.
 
 #### Types
 
-| Identifier | Description |
+| Identifiant | Description |
 |---|---|
-| `button_id_t` | Enum: `BTN_1`, `BTN_2`, `BTN_3`, `BTN_NONE` (defined in `buttons.h`) |
+| `button_id_t` | Énumération : `BTN_1`, `BTN_2`, `BTN_3`, `BTN_NONE` (définie dans `buttons.h`) |
 
 #### Functions
 
 ---
 
-##### `pin_bit` *(local helper)*
+##### `pin_bit` *(fonction auxiliaire locale)*
 
 ```c
 static uint64_t pin_bit(gpio_num_t pin)
@@ -189,15 +189,15 @@ stateDiagram-v2
 
 ---
 
-### 3.2 Rotary Encoder (`encoder.c`)
+### 3.2 Encodeur rotatif (`encoder.c`)
 
-**Purpose:** Decodes a quadrature rotary encoder using the ESP32-S3's hardware Pulse Counter (PCNT) peripheral. Returns the number of detent clicks since the last call; no queue or interrupt is used.
+**Objectif :** Décode un encodeur rotatif quadrature en utilisant le périphérique matériel Pulse Counter (PCNT) de l'ESP32-S3. Retourne le nombre de crans depuis le dernier appel ; aucune file d'attente ni interruption n'est utilisée.
 
 #### Constants
 
-| Macro | Value | Description |
+| Macro | Valeur | Description |
 |---|---|---|
-| `PULSES_PER_DETENT` | `4` | Raw PCNT edges per physical detent. Adjust if rotation feels too sensitive or sluggish. |
+| `PULSES_PER_DETENT` | `4` | Front PCNT bruts par cran physique. À ajuster si la rotation semble trop sensible ou trop molle. |
 
 #### Functions
 
@@ -263,9 +263,9 @@ graph LR
 
 ---
 
-### 3.3 Touch Screen (`touch.c` / `touch.h`)
+### 3.3 Écran tactile (`touch.c` / `touch.h`)
 
-**Purpose:** Thin wrapper over the shared `touch_ft5x06` hardware driver component. Initializes the FT5x06 capacitive touch IC over I2C and returns touch coordinates already rescaled to screen pixels.
+**Objectif :** Enveloppe fine au-dessus du composant de pilote matériel partagé `touch_ft5x06`. Initialise le circuit intégré tactile capacitif FT5x06 via I2C et retourne des coordonnées tactiles déjà remises à l'échelle en pixels d'écran.
 
 #### Types
 
@@ -467,9 +467,9 @@ graph TD
     MAIN_APP --> BTN & ENC & TCH & BUZ
 ```
 
-### 5.2 Initialisation Sequence
+### 5.2 Séquence d'initialisation
 
-The display driver must run before `touch_init()` because the FT5x06 shares the TFT reset line.
+Le pilote d'affichage doit être exécuté avant `touch_init()` car le FT5x06 partage la ligne de réinitialisation du TFT.
 
 ```mermaid
 sequenceDiagram
@@ -532,9 +532,9 @@ sequenceDiagram
 
 ---
 
-## 6. Process Flows
+## 6. Flux de traitement
 
-### 6.1 Button Detection and Debounce (`button_wait_press`)
+### 6.1 Détection des boutons et anti-rebond (`button_wait_press`)
 
 ```mermaid
 flowchart TD
@@ -569,7 +569,7 @@ flowchart TD
     CLEAR --> RETCLICKS([Retourner les clics])
 ```
 
-### 6.3 Touch Read and Coordinate Scaling
+### 6.3 Lecture tactile et mise à l'échelle des coordonnées
 
 ```mermaid
 flowchart TD

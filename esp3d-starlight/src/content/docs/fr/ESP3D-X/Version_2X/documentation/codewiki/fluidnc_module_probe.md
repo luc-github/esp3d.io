@@ -80,7 +80,7 @@ graph TD
 
 ---
 
-## Component Relationships
+## Relations entre les composants
 
 ```mermaid
 graph LR
@@ -205,32 +205,32 @@ stateDiagram-v2
     APPLY_OFFSET --> CANCELLED : L'utilisateur appuie sur STOP\nenvoyer feed-hold
 ```
 
-> **Timeout safety**: A one-shot LVGL timer is started at `startProbeSequence()` and covers the **whole** sequence: SEEK = `|max_travel|` at `feed_rate`, RETRACT = `retract` at `feed_rate`, FEED = `|max_travel|` at `feed_rate / 2`. Its duration is `clamp(sum of step times (min) × 60 × 1.5 + 5, 10, 300) seconds` (the limit was 120 s, too short with the half-speed pass on long travels). On expiry, feed-hold (`!`) is sent and the state transitions to `FAILED`.
+> **Sécurité de délai** : un timer LVGL à déclenchement unique est démarré dans `startProbeSequence()` et couvre **toute** la séquence : SEEK = `|max_travel|` à `feed_rate`, RETRACT = `retract` à `feed_rate`, FEED = `|max_travel|` à `feed_rate / 2`. Sa durée est `clamp(sum of step times (min) × 60 × 1.5 + 5, 10, 300) seconds` (la limite était de 120 s, trop courte avec la passe à demi-vitesse sur les longs déplacements). À l'expiration, un feed-hold (`!`) est envoyé et l'état passe à `FAILED`.
 
-> **STOP (a14):** the feed hold is followed by `esp3dGcodeHandler.requestResetBeforeResume()`: resuming would restart the cancelled probe move, so the next `~` becomes a host purge + soft reset (see [cnc_fluidnc.md](cnc_fluidnc.md#réinitialisation-avant-reprise-a14)). The hold keeps the machine, and the CANCELLED / FAILED report, in place until the user acts. Pressing STOP again in CANCELLED sends nothing (no second `!`). Error values are matched case-insensitively (`ERROR:<code>`, `ERROR:<msg>` or a raw `Error:` line).
+> **STOP (a14) :** le feed hold est suivi de `esp3dGcodeHandler.requestResetBeforeResume()` : reprendre relancerait le mouvement de sonde annulé, si bien que le `~` suivant devient une purge de l'hôte + un soft reset (voir [cnc_fluidnc.md](cnc_fluidnc.md#réinitialisation-avant-reprise-a14)). Le hold maintient la machine, et le rapport CANCELLED / FAILED, en place jusqu'à ce que l'utilisateur agisse. Appuyer de nouveau sur STOP en CANCELLED n'envoie rien (pas de second `!`). Les valeurs d'erreur sont comparées sans distinction de casse (`ERROR:<code>`, `ERROR:<msg>` ou une ligne brute `Error:`).
 
 ---
 
 ## GCode Commands
 
-| Probe Step | GCode Sent | Notes |
+| Étape de sonde | GCode envoyé | Notes |
 |---|---|---|
-| `PRE_CHECK` | `?` (realtime), only if not already Idle | Confirms machine is Idle before starting |
-| `SEEK` | `G91 [unit] G38.2 {Axis}{max_travel} F{feed_rate}` | Fast probe pass; `max_travel` may be negative (e.g., Z down) |
-| `RETRACT` | `G91 [unit] G1 {Axis}{±retract} F{feed_rate}` | Retract in opposite direction of `max_travel` sign, at the user feed rate (a fixed `F200` meant 200 in/min in G20) |
-| `FEED` | `G91 G38.2 {Axis}{max_travel} F{feed_rate/2}` | Slow precise probe |
-| `APPLY_OFFSET` | `G10 L20 P0 {Axis}{offset}`, then the restore line | Set work-coordinate zero at probed position + offset; then restore the work unit and distance mode read from `[GC:]` at start |
-| STOP / Timeout | `!` (realtime Feed Hold) | Sent on user cancel or safety timeout |
+| `PRE_CHECK` | `?` (temps réel), seulement si la machine n'est pas déjà Idle | Confirme que la machine est Idle avant de démarrer |
+| `SEEK` | `G91 [unit] G38.2 {Axis}{max_travel} F{feed_rate}` | Passe de sonde rapide ; `max_travel` peut être négatif (p. ex. Z vers le bas) |
+| `RETRACT` | `G91 [unit] G1 {Axis}{±retract} F{feed_rate}` | Rétraction dans le sens opposé au signe de `max_travel`, à la vitesse d'avance de l'utilisateur (un `F200` fixe signifiait 200 in/min en G20) |
+| `FEED` | `G91 G38.2 {Axis}{max_travel} F{feed_rate/2}` | Sonde précise lente |
+| `APPLY_OFFSET` | `G10 L20 P0 {Axis}{offset}`, puis la ligne de restauration | Définit le zéro de coordonnées pièce à la position sondée + l'offset ; puis restaure l'unité de pièce et le mode de distance lus dans `[GC:]` au démarrage |
+| STOP / Timeout | `!` (Feed Hold temps réel) | Envoyé en cas d'annulation par l'utilisateur ou de délai de sécurité dépassé |
 
-**Modal words (`prepareProbeModalState()`, a14):** every probe line is G91 and carries a unit word (`G20` / `G21`) when the probe unit is not the work unit (report unit with `esp3d_jog_position_unit`, or a rotary axis in G20). Both are modal, so the last line of a successful sequence restores the distance mode and the work unit read from `[GC:]`. Nothing is restored after a failure (alarm) or a STOP (hold, then reset on resume): the reset restores the controller's default modes, and a queued line would be refused in alarm. With an unknown parser state (no `[GC:]` yet) nothing is restored.
+**Mots modaux (`prepareProbeModalState()`, a14) :** chaque ligne de sonde est en G91 et porte un mot d'unité (`G20` / `G21`) lorsque l'unité de sonde n'est pas l'unité de pièce (unité de rapport avec `esp3d_jog_position_unit`, ou un axe rotatif en G20). Les deux sont modaux, donc la dernière ligne d'une séquence réussie restaure le mode de distance et l'unité de pièce lus dans `[GC:]`. Rien n'est restauré après un échec (alarme) ou un STOP (hold, puis reset à la reprise) : le reset restaure les modes par défaut du contrôleur, et une ligne en file serait refusée en alarme. Avec un état du parseur inconnu (pas encore de `[GC:]`), rien n'est restauré.
 
-The axis letter is resolved from `ESP3DValuesIndex::axis_names` to correctly honor grblHAL `$376` UVW naming (e.g., `U`, `V`, `W` instead of `A`, `B`, `C`). FluidNC falls back to `XYZABC` when the field is absent.
+La lettre de l'axe est résolue depuis `ESP3DValuesIndex::axis_names` pour respecter correctement la dénomination UVW de grblHAL `$376` (p. ex. `U`, `V`, `W` au lieu de `A`, `B`, `C`). FluidNC revient à `XYZABC` lorsque le champ est absent.
 
 ---
 
 ## UI Layout
 
-The screen uses a `GenericScreen` container with three zones:
+L'écran utilise un conteneur `GenericScreen` avec trois zones :
 
 ```
 ┌──────────────────────────────────────────┐
@@ -273,20 +273,20 @@ flowchart LR
     VAL -->|server_status| CSU["on_connection_status_update\nverrouillage ou déverrouillage système"]
 ```
 
-### Performance Optimizations
+### Optimisations de performances
 
-| Layer | Mechanism | Detail |
+| Couche | Mécanisme | Détail |
 |---|---|---|
-| **Layer 2** — Pin states | String change detection | `last_known_pin_states[]` compared via `strcmp`; all 7 LVGL hide/show calls skipped when the string is unchanged (callbacks fire at 10 Hz) |
-| **Layer 3** — Position display | Per-group timestamp throttle | Separate `last_wpos_display_update_ms` / `last_mpos_display_update_ms`; minimum interval 250 ms per group so both WPos and MPos callbacks are throttled independently |
-| **Layer 3** — Position flush | `position_flush_timer` | Fires every 300 ms to apply any pending throttled update, ensuring no update is permanently lost |
-| **Deferred overlays** | `lv_timer_create` at startup | `FirmwareStatusComponent` and `ConnectionStatusComponent` are created after `ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS` to avoid blocking the initial screen paint |
+| **Couche 2** — États des broches | Détection de changement de chaîne | `last_known_pin_states[]` comparé via `strcmp` ; les 7 appels LVGL hide/show sont ignorés lorsque la chaîne est inchangée (les callbacks s'exécutent à 10 Hz) |
+| **Couche 3** — Affichage de position | Limitation par horodatage par groupe | `last_wpos_display_update_ms` / `last_mpos_display_update_ms` séparés ; intervalle minimal de 250 ms par groupe afin que les callbacks WPos et MPos soient limités indépendamment |
+| **Couche 3** — Vidage des positions | `position_flush_timer` | Déclenché toutes les 300 ms pour appliquer toute mise à jour en attente limitée, garantissant qu'aucune mise à jour n'est définitivement perdue |
+| **Superpositions différées** | `lv_timer_create` au démarrage | `FirmwareStatusComponent` et `ConnectionStatusComponent` sont créés après `ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS` pour éviter de bloquer le premier affichage de l'écran |
 
 ---
 
-## Multi-Axis Support
+## Support multi-axes
 
-The screen supports 3 to 6 physical axes via `axis_count` (driven by `ESP3DValuesIndex::axis_count`):
+L'écran supporte 3 à 6 axes physiques via `axis_count` (piloté par `ESP3DValuesIndex::axis_count`) :
 
 ```mermaid
 flowchart TD
@@ -332,7 +332,7 @@ sequenceDiagram
     PS->>PS: supprime l'instance GenericScreen
 ```
 
-Destruction follows the standard `ESP3D_TRANSITION_*` macro pattern shared across all screens. `prepareForDestruction()` is guarded against double execution by `cleanup_executed_` and `is_prepared_for_destruction_` flags. If the probe sequence is active when destruction is triggered, a realtime feed-hold (`!`) is sent before unsubscribing.
+La destruction suit le schéma de macro standard `ESP3D_TRANSITION_*` partagé par tous les écrans. `prepareForDestruction()` est protégé contre une double exécution par les drapeaux `cleanup_executed_` et `is_prepared_for_destruction_`. Si la séquence de sonde est active lorsque la destruction est déclenchée, un feed-hold temps réel (`!`) est envoyé avant le désabonnement.
 
 ---
 
@@ -340,14 +340,14 @@ Destruction follows the standard `ESP3D_TRANSITION_*` macro pattern shared acros
 
 Declared in `main/display/cnc/fluidnc/screens/probe_screen.h`.
 
-| Function | Signature | Description |
+| Fonction | Signature | Description |
 |---|---|---|
-| `create` | `void create()` | Creates and loads the probe screen. Throws `std::runtime_error` on critical allocation failure (screen, PanelComponent). |
-| `setReturnScreen` | `void setReturnScreen(ESP3DScreenType screen)` | Overrides the default return target (main screen). Must be called **before** `create()` if a custom caller needs to receive the result. Resets to default after each transition. |
-| `clearResult` | `void clearResult()` | Resets `last_result` to `ProbeResult::NONE`. Should be called before navigating to the probe screen. |
-| `getResult` | `ProbeResult getResult()` | Returns the outcome of the last completed probe sequence. |
+| `create` | `void create()` | Crée et charge l'écran de sonde. Lève une `std::runtime_error` en cas d'échec d'allocation critique (screen, PanelComponent). |
+| `setReturnScreen` | `void setReturnScreen(ESP3DScreenType screen)` | Remplace la cible de retour par défaut (écran principal). Doit être appelé **avant** `create()` si un appelant personnalisé doit recevoir le résultat. Rétablit la valeur par défaut après chaque transition. |
+| `clearResult` | `void clearResult()` | Réinitialise `last_result` à `ProbeResult::NONE`. Doit être appelé avant de naviguer vers l'écran de sonde. |
+| `getResult` | `ProbeResult getResult()` | Retourne le résultat de la dernière séquence de sonde terminée. |
 
-### Typical Caller Flow (e.g., `change_tool_screen`)
+### Flux d'appel typique (par ex., `change_tool_screen`)
 
 ```mermaid
 sequenceDiagram

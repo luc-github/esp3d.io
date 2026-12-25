@@ -1,0 +1,62 @@
+---
+title: "Click to go"
+description: " 一个简单的扩展，允许你在网页上点击时，将打印机喷嘴或 CNC 刀具移动到指定位置"
+---
+
+这个 ESP3D-WebUI 扩展允许你查看并与机器工作区的表示进行交互。它提供以下功能：  
+
+* 显示带有 X 轴和 Y 轴的工作区，并可自定义刻度。
+* 支持鼠标和触摸交互，提供直观的控制。
+* 实时显示光标或触摸点的机器坐标。
+* 使用 CSS 变量自定义界面样式。
+* 可自定义发送给机器的移动命令。
+* 可自定义坐标的精度。
+
+#### 在哪里可以找到该扩展？
+
+该扩展可在 [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/click2go) 上获取。
+
+开箱即用的包可在 dist 目录中的[此处](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/click2go/dist/esp3dext-click2go.html)获取
+
+#### 如何安装该扩展？
+
+只需按照[此处](../../../documentation/extensions/#install-an-extension-in-web-ui)的标准扩展安装说明操作即可
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  开箱即用的包包含内嵌的清单文件，名称为 `esp3dext-click2go.html`。请按原样将其上传到 ESP3D-WebUI 文件系统（例如放在 `/extensions/` 中）。
+
+</aside>
+#### 配置
+
+进入设置
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/settings.png)
+
+设置以下参数：
+
+* 定义工作区的大小
+* 定义坐标的精度
+* 定义要在工作区上显示的步进
+* 定义移动命令的速度
+* 定义发送给机器的移动命令
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  默认情况下，移动命令使用绝对坐标 G1，在 CNC 机器上你可能希望改为点动命令 `$J=G1 X\{X\} Y\{Y\} F\{f\}`
+
+</aside>
+#### 如何使用该扩展？
+
+主界面：   
+
+红色坐标为光标位置
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/mainui.png)
+
+点击工作区即可让机器移动到所点击的位置，就是这么简单！   
+
+蓝色坐标为最近一次点击的位置。
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/click.png)

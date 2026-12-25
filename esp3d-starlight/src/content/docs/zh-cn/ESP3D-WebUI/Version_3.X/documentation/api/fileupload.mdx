@@ -1,0 +1,46 @@
+---
+title: "文件上传"
+description: "文件上传参数"
+weight: 2
+---
+
+文件上传使用 multipart form data POST 请求完成。
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+所有参数都在文件数据本身之前发送。
+
+对于每个文件：
+
+#### path 参数（必需）
+path 参数是文件将被上传到的路径。它是以文件系统根目录开始的绝对路径，且不包含文件名。
+
+#### 文件大小参数（可选但推荐）
+文件大小参数是要上传文件的大小。它用于检查文件是否可以上传，并用于检查文件是否已完整上传。
+参数名是带文件名的完整文件路径，并加上 `S` 后缀。
+其值是文件大小，以字节为单位。
+
+#### 文件时间参数（可选）
+文件时间参数是要上传文件的最后修改时间。它是可选的，但可以为没有时间同步的 ESP 设置正确的文件时间。
+参数名是带文件名的完整文件路径，并加上 `T` 后缀。
+其值格式为 ISO 8601（`YYYY-MM-DDThh:mm:ss`），不含时区。
+
+#### 文件数据二进制（必需）
+文件数据二进制就是文件数据本身。它是 multipart form data POST 请求的最后一个参数，同时也包含完整的文件名。

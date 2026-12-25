@@ -1,0 +1,29 @@
+---
+title: "ESP3D 命令"
+description: "语法与参数"
+weight: 1
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## 约定
+1 - 添加空格以分隔参数  
+2 - 如果参数中含有空格，请在空格前添加 `\`，以免被当作分隔符   
+3 - `json`、`json=YES`、`json=TRUE`、`json=1` 是用于将输出切换为 json 的参数  
+
+默认情况下输出为纯文本，若要获得 json 格式的输出，请在主参数之后添加 json 或 json=yes。
+
+json 格式为： 
+```json 
+{
+    cmd:"<command id>", //the id of requested command
+    status:"<ok/error>" //give if it is success or an failure
+    data:"<response>" // response corresponding to answer in json format too
+}
+```
+
+## 命令
+* 显示命令帮助   
+    `[ESP]<command id> json=<no>`
+
+<AutoSubpagesList directory="ESP3D-TFT/Version_1.X/documentation/commands" maxDepth={3} />

@@ -124,19 +124,19 @@ flowchart TD
     TXM -.-> TXQ
 ```
 
-Sources:[main/core/esp3d_client.cpp#34-247](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L34-L247)[docs/architecture/connection_management.md#52-58](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md?plain=1#L52-L58)
+Sources :[main/core/esp3d_client.cpp#34-247](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L34-L247)[docs/architecture/connection_management.md#52-58](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/connection_management.md?plain=1#L52-L58)
 
-### Inspecting Queue State
+### Inspection de l'état des files d'attente
 
-To debug communication lag or "stuck" commands, developers can inspect the queue sizes and memory usage using `getRxMsgsCount()` and `getTxMsgsCount()`[main/core/esp3d_client.cpp#114-147](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L114-L147)
+Pour déboguer les retards de communication ou les commandes « bloquées », les développeurs peuvent inspecter les tailles des files d'attente et l'utilisation de la mémoire à l'aide de `getRxMsgsCount()` et `getTxMsgsCount()`[main/core/esp3d_client.cpp#114-147](https://github.com/luc-github/ESP3D-X/blob/main/main/core/esp3d_client.cpp#L114-L147)
 
 ---
 
-## Debugging Value Subscriptions
+## Débogage des abonnements aux valeurs
 
-The `esp3dTftValues` service is a pub/sub system for real-time CNC data (positions, overrides, status).
+Le service `esp3dTftValues` est un système pub/sub pour les données CNC en temps réel (positions, surcharges, statut).
 
-Title: Value Subscription Data Flow
+Titre : Flux de données de l'abonnement aux valeurs
 
 ```mermaid
 flowchart LR

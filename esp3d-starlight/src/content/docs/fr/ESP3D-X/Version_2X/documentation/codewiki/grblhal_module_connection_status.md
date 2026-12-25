@@ -51,35 +51,35 @@ graph TD
 
 ---
 
-## Connection State Model
+## Modèle d'état de connexion
 
-The component tracks two independent status characters sourced from `ESP3DValues` and combines them into a single `display_state` byte via `compute_display_state()`.
+Le composant suit deux caractères d'état indépendants provenant de `ESP3DValues` et les combine en un seul octet `display_state` via `compute_display_state()`.
 
-| Source index | Member field | Meaning |
+| Index source | Champ membre | Signification |
 |---|---|---|
-| `ESP3DValuesIndex::connection_status` | `_transport_status_` | Physical/radio link layer (UART, BT, WiFi…) |
-| `ESP3DValuesIndex::server_status` | `_server_status_` | Application-level CNC session |
+| `ESP3DValuesIndex::connection_status` | `_transport_status_` | Couche de liaison physique/radio (UART, BT, WiFi…) |
+| `ESP3DValuesIndex::server_status` | `_server_status_` | Session CNC au niveau application |
 
-### Status character reference
+### Référence des caractères d'état
 
-| Char | Name | Description | grblHAL only |
+| Caractère | Nom | Description | grblHAL uniquement |
 |------|------|-------------|:---:|
-| `?` | Unknown / Disconnected | Default; transport or session not yet established | |
-| `.` | Radio off | Transport disabled (WiFi/BT turned off) | |
-| `T` | Connecting | Transport connecting or server handshake in progress | |
-| `A` | Auth failed | Server rejected authentication | |
-| `C` | Connected (full) | Session established with full control | |
-| `R` | Connected (read-only) | Connected but grblHAL PASSIVE token not held — display-only mode | ✓ |
+| `?` | Inconnu / Déconnecté | Par défaut ; transport ou session pas encore établi | |
+| `.` | Radio désactivée | Transport désactivé (WiFi/BT éteints) | |
+| `T` | Connexion en cours | Connexion du transport ou négociation avec le serveur en cours | |
+| `A` | Échec d'authentification | Le serveur a rejeté l'authentification | |
+| `C` | Connecté (complet) | Session établie avec contrôle complet | |
+| `R` | Connecté (lecture seule) | Connecté mais le jeton PASSIVE de grblHAL n'est pas détenu — mode affichage seul | ✓ |
 
-> **grblHAL PASSIVE note:** The `"R"` state is unique to grblHAL. It indicates that the pendant has a live connection but does not currently hold the motion-control token, so CNC commands are blocked. The icon reflects this with a distinct visual state. The grbl and fluidnc variants never emit `"R"`.
+> **Note sur grblHAL PASSIVE :** L'état `"R"` est propre à grblHAL. Il indique que le boîtier de commande dispose d'une connexion active mais ne détient pas actuellement le jeton de contrôle du mouvement, les commandes CNC sont donc bloquées. L'icône traduit cela par un état visuel distinct. Les variantes grbl et fluidnc n'émettent jamais `"R"`.
 
 ---
 
-## Component Structure
+## Structure du composant
 
 ### `ConnectionStatusConfig`
 
-Plain configuration struct; callers pass this at construction time and can update it later via `updateConfig()`.
+Structure de configuration simple ; les appelants la transmettent à la construction et peuvent la mettre à jour plus tard via `updateConfig()`.
 
 ```cpp
 struct ConnectionStatusConfig {
@@ -120,39 +120,39 @@ graph TD
     CC --> SP
 ```
 
-| Object | LVGL type | Role |
+| Objet | Type LVGL | Rôle |
 |--------|-----------|------|
-| `click_container_` | `lv_obj_t` | Transparent hit area; receives `LV_EVENT_CLICKED` |
-| `press_circle_` | `lv_obj_t` | Circular highlight shown on press for tactile feedback |
-| `img_` | `lv_obj_t` (image) | Displays the icon corresponding to the current connection state |
-| `spinner_` | `lv_obj_t` (spinner) | Rotating arc; visible only while `_transport_status_ == 'T'` |
+| `click_container_` | `lv_obj_t` | Zone de clic transparente ; reçoit `LV_EVENT_CLICKED` |
+| `press_circle_` | `lv_obj_t` | Surbrillance circulaire affichée à l'appui pour un retour tactile |
+| `img_` | `lv_obj_t` (image) | Affiche l'icône correspondant à l'état de connexion actuel |
+| `spinner_` | `lv_obj_t` (spinner) | Arc rotatif; visible uniquement tant que `_transport_status_ == 'T'` |
 
 #### Public API
 
-| Method | Description |
+| Méthode | Description |
 |--------|-------------|
-| `ConnectionStatusComponent(parent, host_screen, config, angle)` | Constructor — creates LVGL objects, subscribes to value updates |
-| `~ConnectionStatusComponent()` | Destructor — unsubscribes from values, deletes LVGL objects safely |
-| `updateOrientation(angle)` | Re-positions the widget for a new display rotation angle |
-| `updatePosition(align, x, y)` | Moves the widget to a new anchor/offset without full re-creation |
-| `updateConfig(config)` | Hot-updates the full configuration (useful when screen transitions change the return target) |
-| `prepareForDestruction()` | Called by the host screen before destroying itself; disarms callbacks to prevent use-after-free |
-| `isValid() → bool` | Guard — returns `false` if construction failed (allocation error) |
+| `ConnectionStatusComponent(parent, host_screen, config, angle)` | Constructeur — crée les objets LVGL, s'abonne aux mises à jour de valeurs |
+| `~ConnectionStatusComponent()` | Destructeur — se désabonne des valeurs, supprime les objets LVGL en toute sécurité |
+| `updateOrientation(angle)` | Repositionne le widget pour un nouvel angle de rotation de l'affichage |
+| `updatePosition(align, x, y)` | Déplace le widget vers une nouvelle ancre/décalage sans recréation complète |
+| `updateConfig(config)` | Met à jour à chaud toute la configuration (utile lorsque les transitions d'écran modifient la cible de retour) |
+| `prepareForDestruction()` | Appelée par l'écran hôte avant de se détruire ; désactive les callbacks pour éviter toute utilisation après libération |
+| `isValid() → bool` | Garde — renvoie `false` si la construction a échoué (erreur d'allocation) |
 
-#### Static Helpers (orientation-aware placement)
+#### Aides statiques (placement tenant compte de l'orientation)
 
-These static helpers let sibling components calculate their own positions relative to where the connection status icon will appear, even before an instance exists.
+Ces aides statiques permettent aux composants voisins de calculer leur propre position par rapport à l'endroit où l'icône d'état de connexion apparaîtra, même avant qu'une instance n'existe.
 
-| Method | Description |
+| Méthode | Description |
 |--------|-------------|
-| `get_x_position(get_orientation)` | Returns the X pixel offset adjusted for the current display orientation |
-| `get_y_position(get_orientation)` | Returns the Y pixel offset adjusted for the current display orientation |
-| `get_alignment(get_orientation)` | Returns the `lv_align_t` anchor adjusted for the current display orientation |
-| `getHostScreen() → ESP3DScreenType` | Returns the screen type of the current host — used by `connection_status_screen` to set its return target |
+| `get_x_position(get_orientation)` | Renvoie le décalage en pixels X ajusté selon l'orientation actuelle de l'affichage |
+| `get_y_position(get_orientation)` | Renvoie le décalage en pixels Y ajusté selon l'orientation actuelle de l'affichage |
+| `get_alignment(get_orientation)` | Renvoie l'ancre `lv_align_t` ajustée selon l'orientation actuelle de l'affichage |
+| `getHostScreen() → ESP3DScreenType` | Renvoie le type d'écran de l'hôte actuel — utilisé par `connection_status_screen` pour définir sa cible de retour |
 
 ---
 
-## Data & Event Flow
+## Flux des données et des événements
 
 ```mermaid
 sequenceDiagram
@@ -215,12 +215,12 @@ stateDiagram-v2
     Destroyed --> [*]
 ```
 
-**Key safety invariants:**
+**Invariants de sécurité clés :**
 
-1. `is_valid_` is checked at the top of `static_on_status_update` — stale callbacks after construction failure are silently dropped.
-2. `is_prepared_for_destruction_` short-circuits all incoming callbacks after `prepareForDestruction()` is called, preventing stale LVGL object access during teardown.
-3. Screen navigation is **always deferred** to an `lv_timer` — never triggered synchronously inside an LVGL event callback.
-4. `pending_config_` (static member) stores the configuration for the timer callback, avoiding a dangling reference to a stack-allocated struct.
+1. `is_valid_` est vérifié au début de `static_on_status_update` — les callbacks obsolètes survenant après un échec de construction sont silencieusement ignorés.
+2. `is_prepared_for_destruction_` court-circuite tous les callbacks entrants une fois que `prepareForDestruction()` a été appelé, ce qui évite tout accès à des objets LVGL obsolètes pendant la destruction.
+3. La navigation entre les écrans est **toujours différée** par un `lv_timer` — jamais déclenchée de façon synchrone à l'intérieur d'un callback d'événement LVGL.
+4. `pending_config_` (membre statique) stocke la configuration destinée au callback du timer, ce qui évite une référence pendante vers une structure allouée sur la pile.
 
 ---
 

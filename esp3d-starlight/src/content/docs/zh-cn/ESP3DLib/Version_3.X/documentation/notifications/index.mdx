@@ -1,0 +1,47 @@
+---
+title: "通知"
+description: "设置与配置"
+weight: 3
+---
+
+在以下通知类型中，你只能使用一种： 
+
+### [Pushover](https://pushover.net/)   
+付费服务
+
+请点击此[链接](pushover/)，了解如何设置 pushover 通知服务的更多信息
+
+### [WhatsApp](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+免费服务
+
+请点击此[链接](whatsapp/)，了解如何设置 WhatsApp 通知服务的更多信息
+
+### 使用 SMTP 和 HTTPS 的电子邮件
+
+请点击此[链接](email_and_smtp.md)，了解如何设置电子邮件通知服务的更多信息
+
+### [IFTTT webhook](https://ifttt.com)   
+免费服务，最多 5 个 applet
+
+请点击此[链接](ifttt.md)，了解如何设置 pushover iftt 服务的更多信息   
+
+### [Telegram](https://telegram.org/)    
+免费服务
+
+请点击此[链接](telegram/)，了解如何设置 telegram 通知服务的更多信息
+
+通知也会发送到 WebUi 
+
+### 如何发送消息？  
+只需在你的切片软件结束脚本中添加以下命令，或手动添加到你的 GCODE 文件中：   
+`[ESP600]msg pwd=<admin password>`
+
+### 如何要求打印机发送从 SD 卡播放的文件中的命令？
+* 在 Repetier 上   
+`M118 [ESP600]msg`
+
+* 在 Marlin 上   
+`M118 P0 [ESP600]msg`
+
+* 在 Smoothieware 上   
+`echo [ESP600]msg`

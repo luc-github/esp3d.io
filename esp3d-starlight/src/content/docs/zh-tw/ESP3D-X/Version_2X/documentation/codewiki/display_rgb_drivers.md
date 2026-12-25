@@ -109,13 +109,13 @@ graph TD
 
 ## 驅動程式清單
 
-| Driver | Config header | Orientation enum | Typical board / panel size |
+| 驅動程式 | 設定標頭檔 | 方向列舉 | 典型開發板 / 面板尺寸 |
 |---|---|---|---|
 | **ST7262** | `disp_st7262/disp_st7262_config.h` | `disp_st7262_orientation_t` | esp32s3_8048s043c, esp32s3_8048s050c (800×480) |
 | **EK9716** | `disp_ek9716/disp_ek9716_config.h` | `disp_ek9716_orientation_t` | esp32s3_8048s070c, esp32s3_8048_touch_lcd_7 (800×480 / 1024×600) |
-| **ILI9485** | `disp_ili9485/disp_ili9485_config.h` | `disp_ili9485_orientation_t` | esp32s3_4827s043c (480×272 native, mounted 90°) |
+| **ILI9485** | `disp_ili9485/disp_ili9485_config.h` | `disp_ili9485_orientation_t` | esp32s3_4827s043c（原生 480×272，安裝角度 90°） |
 
-All three drivers delegate panel initialisation entirely to ESP-IDF's `esp_lcd_rgb_panel` component (`esp_lcd_new_rgb_panel()`). The config struct is the sole output of this module — it feeds the BSP layer's `board_init.c` which calls the ESP-IDF API.
+這三個驅動程式都將面板初始化完全委派給 ESP-IDF 的 `esp_lcd_rgb_panel` 元件（`esp_lcd_new_rgb_panel()`）。設定結構體是本模組唯一的輸出——它提供給 BSP 層的 `board_init.c`，由該檔案呼叫 ESP-IDF API。
 
 ---
 
@@ -123,16 +123,16 @@ All three drivers delegate panel initialisation entirely to ESP-IDF's `esp_lcd_r
 
 ### 共用欄位
 
-Every RGB config struct contains the same three fields:
+每個 RGB 設定結構體都包含相同的三個欄位：
 
-| Field | Type | Description |
+| 欄位 | 型別 | 說明 |
 |---|---|---|
-| `panel_config` | `esp_lcd_rgb_panel_config_t` | ESP-IDF RGB panel configuration: PSRAM handle, GDMA settings, PCLK frequency, HSYNC/VSYNC/DE polarity, back/front porch timings, 16 parallel data pin assignments, and **physical** `h_res`/`v_res` (glass pixel count — fixed by wiring, never virtual). |
-| `orientation` | `disp_<panel>_orientation_t` | Logical orientation for the mounted board. Maps directly to an `esp_lcd_panel_swap_xy()` + `esp_lcd_panel_mirror()` call sequence at init. |
-| `hor_res` | `uint16_t` | **Logical** horizontal resolution in pixels, LVGL-facing. Equals `DISPLAY_WIDTH_PX`. May differ from `panel_config.timings.h_res` when the board is rotated 90°/270°. |
-| `ver_res` | `uint16_t` | **Logical** vertical resolution in pixels, LVGL-facing. Equals `DISPLAY_HEIGHT_PX`. May differ from `panel_config.timings.v_res` when the board is rotated 90°/270°. |
+| `panel_config` | `esp_lcd_rgb_panel_config_t` | ESP-IDF RGB 面板設定：PSRAM 控制代碼、GDMA 設定、PCLK 頻率、HSYNC/VSYNC/DE 極性、前後沿（porch）時序、16 條並列資料接腳指派，以及**實體** `h_res`/`v_res`（玻璃像素數量——由接線決定，絕非虛擬值）。 |
+| `orientation` | `disp_<panel>_orientation_t` | 已安裝開發板的邏輯方向。在初始化時直接對應到 `esp_lcd_panel_swap_xy()` + `esp_lcd_panel_mirror()` 的呼叫序列。 |
+| `hor_res` | `uint16_t` | **邏輯**水平解析度（像素），供 LVGL 使用。等於 `DISPLAY_WIDTH_PX`。當開發板旋轉 90°/270° 時，可能與 `panel_config.timings.h_res` 不同。 |
+| `ver_res` | `uint16_t` | **邏輯**垂直解析度（像素），供 LVGL 使用。等於 `DISPLAY_HEIGHT_PX`。當開發板旋轉 90°/270° 時，可能與 `panel_config.timings.v_res` 不同。 |
 
-> **Important:** `panel_config.timings.h_res` and `v_res` must **always** equal the physical glass pixel matrix size. They are fixed by hardware wiring and cannot be virtualised. The logical `hor_res`/`ver_res` fields carry the board's orientation-corrected shape that LVGL operates on.
+> **重要：** `panel_config.timings.h_res` 與 `v_res` 必須**永遠**等於實體玻璃像素矩陣的尺寸。它們由硬體接線決定，無法虛擬化。邏輯上的 `hor_res`/`ver_res` 欄位則承載開發板經方向修正後的形狀，供 LVGL 運作使用。
 
 ---
 
@@ -300,9 +300,9 @@ graph TD
     end
 ```
 
-> **Define both macro pairs for every RGB board**, even if the physical and logical resolutions are identical. This makes rotated-mount boards self-documenting and avoids silent divergence if orientation is later changed.
+> **每塊 RGB 開發板都要定義這兩組巨集**，即使實體與邏輯解析度相同也一樣。這能让旋轉安裝的開發板具備自我說明性，並避免日後變更方向時產生不明顯的偏差。
 
-The Factory app uses the same convention under different macro names:
+Factory 應用程式採用相同的慣例，但使用不同的巨集名稱：
 - `SCREEN_WIDTH` / `SCREEN_HEIGHT` — logical
 - `TFT_PANEL_PHYSICAL_WIDTH` / `TFT_PANEL_PHYSICAL_HEIGHT` — physical
 
@@ -310,7 +310,7 @@ The Factory app uses the same convention under different macro names:
 
 ## VSync 同步與 LVGL 輸出路徑
 
-RGB parallel panels require explicit VSync synchronisation to prevent screen tearing. Because the GDMA engine streams the framebuffer to the glass continuously, writing pixels at an arbitrary moment will produce partial-frame artifacts. The BSP layer implements a two-semaphore protocol:
+RGB 並行面板需要明確的 VSync 同步處理，以防止螢幕撕裂。由於 GDMA 引擎會持續將幀緩衝區串流輸出至面板，在任意時刻寫入像素會產生不完整幀的偽影。BSP 層實作了雙號誌機（semaphore）協定：
 
 ```mermaid
 sequenceDiagram
@@ -365,29 +365,29 @@ sequenceDiagram
     BSP->>RGB: 恢復 DMA，還原 RGB 引腳設定
 ```
 
-> **Not all RGB boards have this constraint.** `esp32s3_4827s043c` does not expose `bsp_accessFs`/`bsp_releaseFs` because its SD card uses dedicated pins. Check the specific board's `board_init.c` before accessing the filesystem on an RGB board.
+> **並非所有 RGB 開發板都有此限制。** `esp32s3_4827s043c` 未公開 `bsp_accessFs`/`bsp_releaseFs`，因為其 SD 卡使用的是專用接腳。在 RGB 開發板上存取檔案系統之前，請先檢查該開發板的 `board_init.c`。
 
-See [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for the full SD-sharing protocol.
+完整的 SD 共用協定請參見 [shared_sd_mechanism_V2.md](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md)。
 
 ---
 
 ## 開發板相容性矩陣
 
-| Board | Driver config struct | Physical resolution | Logical resolution | Default orientation | `bsp_accessFs`? |
+| 開發板 | 驅動程式設定結構體 | 實體解析度 | 邏輯解析度 | 預設方向 | `bsp_accessFs`？ |
 |---|---|---|---|---|---|
-| `esp32s3_4827s043c` | `disp_ili9485_config_t` | 480×272 | 272×480 (portrait) | `DISP_ILI9485_ORIENTATION_PORTRAIT_INVERTED` | No |
-| `esp32s3_8048s043c` | `disp_st7262_config_t` | 800×480 | 800×480 (landscape) | `DISP_ST7262_ORIENTATION_LANDSCAPE` | **Yes** |
-| `esp32s3_8048s050c` | `disp_st7262_config_t` | 800×480 | 800×480 (landscape) | `DISP_ST7262_ORIENTATION_LANDSCAPE` | **Yes** |
-| `esp32s3_8048s070c` | `disp_ek9716_config_t` | 800×480 | 800×480 (landscape) | TBD — not yet ported | **Yes** |
-| `esp32s3_8048_touch_lcd_7` | `disp_ek9716_config_t` | 1024×600 | 1024×600 (landscape) | TBD — not yet ported | **Yes** |
+| `esp32s3_4827s043c` | `disp_ili9485_config_t` | 480×272 | 272×480（垂直） | `DISP_ILI9485_ORIENTATION_PORTRAIT_INVERTED` | 否 |
+| `esp32s3_8048s043c` | `disp_st7262_config_t` | 800×480 | 800×480（水平） | `DISP_ST7262_ORIENTATION_LANDSCAPE` | **是** |
+| `esp32s3_8048s050c` | `disp_st7262_config_t` | 800×480 | 800×480（水平） | `DISP_ST7262_ORIENTATION_LANDSCAPE` | **是** |
+| `esp32s3_8048s070c` | `disp_ek9716_config_t` | 800×480 | 800×480（水平） | 待定 — 尚未移植 | **是** |
+| `esp32s3_8048_touch_lcd_7` | `disp_ek9716_config_t` | 1024×600 | 1024×600（水平） | 待定 — 尚未移植 | **是** |
 
-> **"Not yet ported"** entries: orientation, PCLK frequency, and touch calibration must be hardware-confirmed on each board before marking as complete. Do not assume values transfer from a sibling board — see [display_drivers.md §Common pitfalls](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#common-pitfalls).
+> **「尚未移植」**的項目：方向、PCLK 頻率與觸控校正在每塊開發板上都必須經過硬體確認，才能標記為完成。不要假設數值可以直接沿用到同系列的開發板 — 請參見 [display_drivers.md §Common pitfalls](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md#common-pitfalls)。
 
 ---
 
 ## 與 BSP 層的整合
 
-The RGB config structs are consumed exclusively by each board's `board_init.c` inside the BSP component. The typical call chain at boot:
+RGB 設定結構體僅由 BSP 元件內各開發板的 `board_init.c` 使用。開機時典型的呼叫鏈如下：
 
 ```mermaid
 flowchart TD

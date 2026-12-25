@@ -65,18 +65,18 @@ graph TD
 
 ---
 
-## Module Location
+## Emplacement du module
 
-| File | Role |
+| Fichier | Rôle |
 |---|---|
-| `main/modules/update/esp3d_update_service.h` | Class declaration, enums, file path macros |
-| `main/modules/update/esp3d_update_service.cpp` | All update logic implementation |
+| `main/modules/update/esp3d_update_service.h` | Déclaration de classe, énumérations, macros de chemins de fichiers |
+| `main/modules/update/esp3d_update_service.cpp` | Toute l'implémentation de la logique de mise à jour |
 
 ---
 
-## Update Types
+## Types de mise à jour
 
-The `ESP3DUpdateType` enum defines the priority-ordered set of updates the service can detect and apply:
+L'énumération `ESP3DUpdateType` définit l'ensemble des mises à jour, par ordre de priorité, que le service peut détecter et appliquer :
 
 ```mermaid
 graph LR
@@ -129,18 +129,18 @@ stateDiagram-v2
     BadFile --> [*]: Retourne false à l'appelant
 ```
 
-| Source | On Success | On Failure |
+| Source | En cas de succès | En cas d'échec |
 |---|---|---|
 | `/esp3dfw.bin` | `/esp3dfw.ok` | `/esp3dfw.bad` |
-| `/esp3dcnf.ini` | `/esp3dcnf.ok` *(secrets scrambled)* | `/esp3dcnf.bad` |
+| `/esp3dcnf.ini` | `/esp3dcnf.ok` *(secrets brouillés)* | `/esp3dcnf.bad` |
 | `/ui_resources.bin` | `/ui_resources.ok` | `/ui_resources.bad` |
 | `/esp3dtheme.ini` | `/esp3dtheme.ok` | `/esp3dtheme.bad` |
-| `/ui_*.lng` | `/ui_*.ok` *(renamed by translation service)* | `/ui_*.bad` |
+| `/ui_*.lng` | `/ui_*.ok` *(renommé par le service de traduction)* | `/ui_*.bad` |
 | `/esp3dsound.ini` | `/esp3dsound.ok` | `/esp3dsound.bad` |
 
 ---
 
-## Dependency Graph
+## Graphe de dépendances
 
 ```mermaid
 graph TD
@@ -200,9 +200,9 @@ flowchart TD
 
 ---
 
-## Firmware Update Flow
+## Flux de mise à jour du firmware
 
-Firmware updates use the ESP-IDF OTA API. The service validates that a genuine second OTA slot exists (single-slot boards are rejected by `canUpdate()`) and that the binary fits within the partition before touching flash.
+Les mises à jour du firmware utilisent l'API OTA d'ESP-IDF. Le service vérifie qu'un véritable second slot OTA existe (les cartes à slot unique sont rejetées par `canUpdate()`) et que le binaire tient dans la partition avant de toucher à la flash.
 
 ```mermaid
 sequenceDiagram
@@ -297,43 +297,43 @@ flowchart TD
     O --> P["esp_restart()"]
 ```
 
-### Protected Keys (Scrambled in `.ok` File)
+### Clés protégées (brouillées dans le fichier `.ok`)
 
-The following settings are automatically obfuscated when the `.ini` is renamed to `.ok`, so sensitive credentials are never stored in clear text on the SD card after a successful config update:
+Les réglages suivants sont automatiquement obfusqués lorsque le `.ini` est renommé en `.ok`, afin que les identifiants sensibles ne soient jamais stockés en clair sur la carte SD après une mise à jour de configuration réussie :
 
-| Key | Setting |
+| Clé | Réglage |
 |---|---|
-| `NOTIF_TOKEN1` | Notification service token 1 |
-| `NOTIF_TOKEN2` | Notification service token 2 |
-| `AP_Password` | Wi-Fi access-point password |
-| `STA_Password` | Wi-Fi station password |
-| `ADMIN_PASSWORD` | HTTP admin password |
-| `USER_PASSWORD` | HTTP user password |
+| `NOTIF_TOKEN1` | Jeton du service de notification 1 |
+| `NOTIF_TOKEN2` | Jeton du service de notification 2 |
+| `AP_Password` | Mot de passe du point d'accès Wi-Fi |
+| `STA_Password` | Mot de passe Wi-Fi station |
+| `ADMIN_PASSWORD` | Mot de passe administrateur HTTP |
+| `USER_PASSWORD` | Mot de passe utilisateur HTTP |
 | `BT_Pin` | Bluetooth PIN |
 | `BLE_Passkey` | BLE passkey |
 
 ---
 
-## INI Special Value Mapping
+## Correspondance des valeurs spéciales INI
 
-Certain settings require string-to-enum translation before being written to NVS. `processSpecialValue()` handles these before the generic `findSettingByIni()` lookup. Values equal to the scramble sentinel (`HIDDEN_SETTING_VALUE`) are silently skipped.
+Certains réglages nécessitent une conversion de chaîne en énumération avant d'être écrits dans la NVS. `processSpecialValue()` les traite avant la recherche générique `findSettingByIni()`. Les valeurs égales à la sentinelle de brouillage (`HIDDEN_SETTING_VALUE`) sont ignorées silencieusement.
 
-| Section | Key | Accepted String Values |
+| Section | Clé | Valeurs de chaîne acceptées |
 |---|---|---|
 | `network` | `radio_mode` | `BT`, `STA`, `AP`, `SETUP`, `OFF` |
 | `network` | `sta_fallback` | `BT`, `WIFI-SETUP`, `OFF` |
 | `network` | `STA_IP_mode` | `DHCP`, `STATIC` |
 | `system` | `TargetFW` | `GRBL`, `GRBLHAL`, `MARLIN`, `SMOOTHIEWARE`, `REPETIER`, `HP_GL`, `FLUIDNC`, `None` |
-| `system` | `output` | `USB-OTG` (`USB` kept as alias for INI files written before 2026-10-30), `USB-CDC` (USB CDC device builds, a14), `SERIAL`, `UARTEXT` / `UART_EXT` / `EXTERNAL_MODULE` |
+| `system` | `output` | `USB-OTG` (`USB` conservé comme alias pour les fichiers INI écrits avant le 2026-10-30), `USB-CDC` (builds d'appareils USB CDC, a14), `SERIAL`, `UARTEXT` / `UART_EXT` / `EXTERNAL_MODULE` |
 | `services` | `NOTIF_TYPE` | `None`, `PushOver`, `Email`, `Telegram`, `IFTTT` |
 
-Boolean strings (`yes`/`no`, `on`/`off`, `true`/`false`, `1`/`0`) are accepted for all `byte_t` settings. Unknown section/key pairs are logged and silently skipped — they are not treated as errors.
+Les chaînes booléennes (`yes`/`no`, `on`/`off`, `true`/`false`, `1`/`0`) sont acceptées pour tous les réglages `byte_t`. Les paires section/clé inconnues sont journalisées puis ignorées silencieusement — elles ne sont pas considérées comme des erreurs.
 
 ---
 
-## Progress Feedback and UI Integration
+## Retour de progression et intégration à l'interface
 
-The service communicates update progress to the LVGL Update Screen through the `ESP3DValues` observable layer, keeping the update logic fully decoupled from the display stack.
+Le service communique la progression de la mise à jour à l'écran de mise à jour LVGL par l'intermédiaire de la couche observable `ESP3DValues`, ce qui garde la logique de mise à jour totalement découplée de la pile d'affichage.
 
 ```mermaid
 sequenceDiagram
@@ -378,7 +378,7 @@ stateDiagram-v2
 
 ---
 
-## Public API Reference
+## Référence de l'API publique
 
 ### `ESP3DUpdateService`
 

@@ -31,11 +31,11 @@ graph TD
     H[Core_Platform / ESP3DValues] -->|abonnements| B
 ```
 
-The screen is registered in the grbl screen router ([grbl_module_screen_router](grbl_module_screen_router.md)) alongside all other grbl-target screens. When the router receives `ESP3DScreenType::change_tool`, it delegates to `changeToolScreen::create()`.
+L'écran est enregistré dans le routeur d'écrans grbl ([grbl_module_screen_router](grbl_module_screen_router.md)) alongside tous les autres écrans cibles grbl. Lorsque le routeur reçoit `ESP3DScreenType::change_tool`, il délègue à `changeToolScreen::create()`.
 
 ---
 
-## Component Structure
+## Structure du composant
 
 ```mermaid
 graph LR
@@ -96,21 +96,21 @@ stateDiagram-v2
     SUCCESS --> IDLE : l'utilisateur modifie la cible suivante\nou revient sur l'écran
 ```
 
-### States Reference
+### Référence des états
 
-| State | Meaning | Centre Button Label |
+| État | Signification | Libellé du bouton central |
 |-------|---------|---------------------|
-| `IDLE` | Ready to start | **Start** |
-| `MOVING_TO_CHANGE` | M6 command sent; firmware moving to change position | **Cancel** |
-| `WAITING_USER` | Firmware halted (HOLD); operator swaps tool manually | **Resume** |
-| `PROBING` | Firmware probing tool length after resume | **Cancel** |
-| `SUCCESS` | Tool change confirmed; `current_tool` updated | **Start** (next change) |
-| `FAILED` | Error, alarm, timeout, or same-tool detected | **Start** (retry) |
-| `CANCELLED` | User cancelled; firmware being reset | *(disabled)* |
+| `IDLE` | Prêt à démarrer | **Start** |
+| `MOVING_TO_CHANGE` | Commande M6 envoyée ; le firmware se déplace vers la position de changement | **Cancel** |
+| `WAITING_USER` | Firmware en pause (HOLD) ; l'opérateur change l'outil manuellement | **Resume** |
+| `PROBING` | Le firmware mesure la longueur d'outil après la reprise | **Cancel** |
+| `SUCCESS` | Changement d'outil confirmé ; `current_tool` mis à jour | **Start** (changement suivant) |
+| `FAILED` | Erreur, alarme, délai dépassé ou même outil détecté | **Start** (réessayer) |
+| `CANCELLED` | Annulé par l'utilisateur ; le firmware est en cours de réinitialisation | *(désactivé)* |
 
 ---
 
-## Tool Change Modes
+## Modes de changement d'outil
 
 ```mermaid
 flowchart LR
@@ -174,9 +174,9 @@ graph LR
     CSU --> CT
 ```
 
-### Position Update Throttling
+### Limitation des mises à jour de position
 
-Position values arrive at high frequency from the firmware. A dedicated LVGL timer (`position_flush_timer`) coalesces updates and writes to the display at most every `POSITION_DISPLAY_MIN_INTERVAL_MS + 50 ms`. Pending flags (`wpos_update_pending`, `mpos_update_pending`) track dirty state between ticks.
+Les valeurs de position arrivent à haute fréquence depuis le firmware. Un timer LVGL dédié (`position_flush_timer`) regroupe les mises à jour et écrit à l'affichage au plus une fois toutes les `POSITION_DISPLAY_MIN_INTERVAL_MS + 50 ms`. Les indicateurs en attente (`wpos_update_pending`, `mpos_update_pending`) suivent l'état modifié entre les ticks.
 
 ```mermaid
 sequenceDiagram
@@ -236,22 +236,22 @@ sequenceDiagram
     NS->>NS: supprime screen_instance
 ```
 
-### Destruction Guard
+### Garde de destruction
 
-The module uses the project-standard `ESP3D_TRANSITION_*` macros to guard against double-free and premature destruction:
+Le module utilise les macros `ESP3D_TRANSITION_*` standard du projet pour se protéger du double-free et de la destruction prématurée :
 
-- `is_prepared_for_destruction` — set before any navigation starts; suppresses subscription callbacks.
-- `cleanup_timer` + `transition_timer` — two-phase LVGL timer sequence: `cleanup_timer_cb` finalises teardown, then `transition_timer_cb` calls `createScreen()` for the next screen.
-- Back navigation is blocked while `current_state` is `MOVING_TO_CHANGE`, `WAITING_USER`, or `PROBING`, and while `awaiting_probe_decision` is true.
+- `is_prepared_for_destruction` — défini avant le début de toute navigation ; supprime les callbacks d'abonnement.
+- `cleanup_timer` + `transition_timer` — séquence de deux timers LVGL : `cleanup_timer_cb` finalise la destruction, puis `transition_timer_cb` appelle `createScreen()` pour l'écran suivant.
+- La navigation vers l'arrière est bloquée tant que `current_state` vaut `MOVING_TO_CHANGE`, `WAITING_USER` ou `PROBING`, et tant que `awaiting_probe_decision` est vrai.
 
 ---
 
-## Probe Screen Integration
+## Intégration de l'écran de sonde
 
-When a `SET` (M61Q) operation succeeds and an optional probe step is desired, the screen presents an in-screen prompt offering two choices:
+Lorsqu'une opération `SET` (M61Q) réussit et qu'une étape de sonde optionnelle est souhaitée, l'écran affiche une invite intégrée offrant deux choix :
 
-- **Probe** — navigates to `grbl_module_probe` with the change tool screen set as the return target.
-- **Ignore** — dismisses the prompt and stays on the SUCCESS state.
+- **Probe** — navigue vers `grbl_module_probe` avec l'écran de changement d'outil défini comme cible de retour.
+- **Ignore** — ferme l'invite et reste sur l'état SUCCESS.
 
 ```mermaid
 sequenceDiagram
@@ -312,36 +312,36 @@ sequenceDiagram
     end
 ```
 
-The `pending_timeout_revert` flag is a deferred-failure mechanism: if the firmware is not yet IDLE when the timeout fires, the FAILED state is applied on the next IDLE transition instead, avoiding a race between the timer and the firmware status callback.
+L'indicateur `pending_timeout_revert` est un mécanisme d'échec différé : si le firmware n'est pas encore IDLE lorsque le timeout se déclenche, l'état FAILED est appliqué lors de la transition suivante vers IDLE, ce qui évite une condition de course entre le timer et le callback de statut du firmware.
 
 ---
 
-## Parser State — Current Tool Extraction
+## État du parseur — Extraction de l'outil courant
 
-`on_parser_state_update` parses the grbl `$G`/`$I` style parser state string to extract the active tool number (`T<n>`), keeping `current_tool` in sync with what the firmware reports. Updates are applied only when `current_state` is an editable state (IDLE, SUCCESS, FAILED, CANCELLED) to avoid overwriting an in-progress operation.
+`on_parser_state_update` analyse la chaîne d'état du parseur de style grbl `$G`/`$I` pour extraire le numéro d'outil actif (`T<n>`), en maintenant `current_tool` synchronisé avec ce que le firmware signale. Les mises à jour ne sont appliquées que lorsque `current_state` est un état modifiable (IDLE, SUCCESS, FAILED, CANCELLED) afin d'éviter d'écraser une opération en cours.
 
 ---
 
 ## Dependencies
 
-| Dependency | Module reference | Used for |
+| Dépendance | Référence du module | Utilisé pour |
 |-----------|-----------------|----------|
-| `GenericScreen` | [common_screens](common_screens.md) | Screen container + 3-button virtual button bar |
-| `PanelComponent` | [ui_components](ui_components.md) | Interactive mode/target selector with encoder support |
-| `FirmwareStatusComponent` | [cnc_shared](cnc_shared.md) | Optional firmware alarm overlay |
-| `ConnectionStatusComponent` | [grbl_module_connection_status](grbl_module_connection_status.md) | Optional transport health overlay |
-| `probeScreen` | [grbl_module_probe](grbl_module_probe.md) | Optional post-SET probe workflow |
-| `ESP3DValues` / `esp3dXValues` | [values](values.md) | Observable system for firmware state, positions, connection |
-| `ESP3DGCodeHostService` | [gcode_host](gcode_host.md) | Sending M6, M61, real-time cycle-start, feed-hold commands |
-| `ESP3DTranslationService` | [translations](translations.md) | All user-visible status messages |
-| `UIManager` / `ui_manager` | [ui_core](ui_core.md) | Screen registration, orientation angle |
-| `createScreen()` router | [grbl_module_screen_router](grbl_module_screen_router.md) | Screen transitions to/from change_tool |
+| `GenericScreen` | [common_screens](common_screens.md) | Conteneur d'écran + barre de boutons virtuels à 3 boutons |
+| `PanelComponent` | [ui_components](ui_components.md) | Sélecteur interactif de mode/cible avec support de l'encodeur |
+| `FirmwareStatusComponent` | [cnc_shared](cnc_shared.md) | Superposition facultative des alarmes du firmware |
+| `ConnectionStatusComponent` | [grbl_module_connection_status](grbl_module_connection_status.md) | Superposition facultative de l'état du transport |
+| `probeScreen` | [grbl_module_probe](grbl_module_probe.md) | Workflow de sonde post-SET facultatif |
+| `ESP3DValues` / `esp3dXValues` | [values](values.md) | Système observable pour l'état du firmware, les positions, la connexion |
+| `ESP3DGCodeHostService` | [gcode_host](gcode_host.md) | Envoi des commandes M6, M61, de début de cycle en temps réel et de feed-hold |
+| `ESP3DTranslationService` | [translations](translations.md) | Tous les messages d'état visibles par l'utilisateur |
+| `UIManager` / `ui_manager` | [ui_core](ui_core.md) | Enregistrement des écrans, angle d'orientation |
+| Routeur `createScreen()` | [grbl_module_screen_router](grbl_module_screen_router.md) | Transitions d'écran vers/depuis change_tool |
 
 ---
 
-## Relationship to Parallel Implementations
+## Relation avec les implémentations parallèles
 
-The grbl change tool screen is one of three parallel implementations sharing the same UX design:
+L'écran de changement d'outil grbl est l'une des trois implémentations parallèles partageant la même conception UX :
 
 ```mermaid
 graph TD

@@ -114,29 +114,27 @@ sequenceDiagram
 
 ### Behaviour
 
-- **`write()` never blocks and never touches the SD.** It copies the whole line into a static 4 KB RAM stream buffer (`SD_LOG_BUF_SIZE`), or drops it and counts it when the buffer is full (whole line or nothing: a partial line would corrupt the file). The observer loses, never the system.
-- **A dedicated writer task drains the buffer** (`sd_log`, 4 KB static stack, priority `tskIDLE_PRIORITY + 1`, pinned to core 0, off the LVGL core). It wakes every 200 ms (`SD_LOG_FLUSH_MS`) and writes in chunks of 512 bytes: one open / append / close per flush, not per line, bounded to 8 extra chunks (`SD_LOG_MAX_CHUNKS_PER_FLUSH`) to keep the SD hold short for the other SD users. The tasks that log (serial RX, gcode host, LVGL) never wait on SD I/O.
-- **Boot lines are kept.** Lines logged before the SD is mounted stay in the buffer (up to its size) and are written as soon as the SD is available.
-- **Boot marker.** The file accumulates boots (append mode): the first flush writes `===== boot (reset reason: <reason>) =====` (`esp3d_hal::resetReason()`). After a rotation, the new file starts with `===== log continued (boot reset reason: <reason>) =====`.
-- **Dropped lines are reported** as `[log] N line(s) dropped (log buffer full)`, only when the data written so far ends a line, so the notice never lands in the middle of a line.
-- **Rotation instead of truncation.** Past `SD_LOG_MAX_SIZE` (1 MB), `/esp3dlog.txt` is renamed `/esp3dlog.old.txt` (the previous old file is replaced) and a new file starts.
-- **Shared SD.** The writer takes the SD only for the few ms of a flush, and simply retries later when `accessFS()` reports it busy (job running, shared-SD MCU).
-- **`flush()` is a no-op** (asynchronous by design). `init()` creates the stream buffer and the task, everything statically allocated (debug-only backend). If the buffer cannot be created, every `write()` is dropped.
-- **Single writer / single reader**, as FreeRTOS stream buffers require: `write()` is always called under the `esp3d_log_output()` mutex, and the writer task is the only reader.
+- **`write()` ne bloque jamais et ne touche jamais à la SD.** Elle copie toute la ligne dans un tampon de flux RAM statique de 4 KB (`SD_LOG_BUF_SIZE`), ou la rejette et la compte lorsque le tampon est plein (ligne entière ou rien : une ligne partielle corromprait le fichier). C'est l'observateur qui perd, jamais le système.
+- **Une tâche d'écriture dédiée vide le tampon** (`sd_log`, pile statique de 4 KB, priorité `tskIDLE_PRIORITY + 1`, épinglée au cœur 0, hors du cœur LVGL). Elle se réveille toutes les 200 ms (`SD_LOG_FLUSH_MS`) et écrit par blocs de 512 octets : une ouverture / ajout / fermeture par vidange, et non par ligne, limité à 8 blocs supplémentaires (`SD_LOG_MAX_CHUNKS_PER_FLUSH`) pour que la SD reste peu de temps occupée pour les autres utilisateurs de la SD. Les tâches qui journalisent (réception série, hôte gcode, LVGL) n'attendent jamais les E/S de la SD.
+- **Les lignes de démarrage sont conservées.** Les lignes journalisées avant le montage de la SD restent dans le tampon (jusqu'à sa taille) et sont écrites dès que la SD est disponible.
+- **Marqueur de démarrage.** Le fichier accumule les démarrages (mode ajout) : la première vidange écrit `===== boot (reset reason: <reason>) =====` (`esp3d_hal::resetReason()`). Après une rotation, le nouveau fichier commence par `===== log continued (boot reset reason: <reason>) =====`.
+- **Les lignes rejetées sont signalées** par `[log] N line(s) dropped (log buffer full)`, uniquement lorsque les données écrites jusqu'ici terminent une ligne, afin que l'avertissement ne se retrouve jamais en plein milieu d'une ligne.
+- **Rotation plutôt que troncature.** Au-delà de `SD_LOG_MAX_SIZE` (1 MB), `/esp3dlog.txt` est renommé `/esp3dlog.old.txt` (l'ancien fichier précédent est remplacé) et un nouveau fichier démarre.
+- **SD partagée.** La tâche d'écriture ne prend la SD que pendant les quelques ms d'une vidange, et réessaie simplement plus tard lorsque `accessFS()` indique qu'elle est occupée (travail en cours, MCU à SD partagée).
+- **`flush()` est une opération sans effet** (asynchrone par conception). `init()` crée le tampon de flux et la tâche, le tout alloué statiquement (backend de débogage uniquement). Si le tampon ne peut pas être créé, chaque `write()` est rejeté.
+- **Écrivain unique / lecteur unique**, comme les tampons de flux FreeRTOS l'exigent : `write()` est toujours appelé sous le mutex `esp3d_log_output()`, et la tâche d'écriture est le seul lecteur.
 
 ### Consequence
 
-During an active job or while the SD is owned elsewhere, lines wait in the buffer instead of being lost, as long as they fit in 4 KB. See [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) for the SD arbitration model.
+Lors d'un travail actif ou tant que la SD est utilisée ailleurs, les lignes attendent dans le tampon au lieu d'être perdues, pourvu qu'elles tiennent dans 4 KB. Voir [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md) pour le modèle d'arbitrage de la SD.
 
 ---
 
-## Backend 2 — Secondary UART
+## Backend 2 — UART secondaire
 
-**File:** `main/modules/log/uart2/esp3d_log_uart2_backend.cpp`  
-**Requires:** Board `board_config.h` must define three macros (see below). **No board in this repo currently defines them.**  
-**Dependency:** ESP-IDF `driver/uart.h`, `driver/gpio.h`
+**Fichier :** `main/modules/log/uart2/esp3d_log_uart2_backend.cpp` **Requiert :** Le `board_config.h` de la carte doit définir trois macros (voir ci-dessous). **Aucune carte de ce dépôt ne les définit actuellement.** **Dépendance :** ESP-IDF `driver/uart.h`, `driver/gpio.h`
 
-### Required Board Defines
+### Defines de carte requis
 
 ```c
 // Must be a UART port genuinely separate from UART_PORT_IDX (the CNC serial link).

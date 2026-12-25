@@ -74,61 +74,59 @@ flowchart LR
 
 Sources:
 
-- `set_value` usage in update: [main/display/screens/update_screen.cpp#58-71](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L58-L71)
-- `subscribe` usage in main: [main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85)
-- `subscribe` usage in status screen: [main/display/cnc/screens/firmware_status_screen.cpp#76-84](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L76-L84)
+- Utilisation de `set_value` dans update : [main/display/screens/update_screen.cpp#58-71](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L58-L71)
+- Utilisation de `subscribe` dans main : [main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85)
+- Utilisation de `subscribe` dans l'écran de statut : [main/display/cnc/screens/firmware_status_screen.cpp#76-84](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L76-L84)
 
 ---
 
-## Value Index Definition
+## Définition de l'index des valeurs
 
-All real-time values are identified by the `ESP3DValuesIndex` enum. This system uses an X-Macro pattern to maintain consistency between the enumeration and the static definitions stored in RAM/Flash.
+Toutes les valeurs en temps réel sont identifiées par l'enum `ESP3DValuesIndex`. Ce système utilise un patron X-Macro pour maintenir la cohérence entre l'énumération et les définitions statiques stockées en RAM/Flash.
 
-### Key Files for Definitions
+### Fichiers clés pour les définitions
 
-1. `esp3d_system_values_defs.inc`: Contains system-wide values including position strings (`position_wx`), overrides, and job management data [main/target/cnc/esp3d_system_values_defs.inc#1-110](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L1-L110)
-2. `esp3d_target_values_defs.inc`: Contains firmware-specific values defined per target (e.g., FluidNC vs grblHAL).
-3. `esp3d_values.h`: Declares the `ESP3DValuesIndex` enumeration dynamically using the include files above.
+1. `esp3d_system_values_defs.inc` : Contient les valeurs globales au système, y compris les chaînes de position (`position_wx`), les overrides et les données de gestion des travaux [main/target/cnc/esp3d_system_values_defs.inc#1-110](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L1-L110)
+2. `esp3d_target_values_defs.inc` : Contient les valeurs spécifiques au firmware, définies par cible (par ex., FluidNC vs grblHAL).
+3. `esp3d_values.h` : Déclare l'énumération `ESP3DValuesIndex` dynamiquement à l'aide des fichiers d'inclusion ci-dessus.
 
-### Common Value Categories
+### Catégories de valeurs courantes
 
-| Index | Purpose | Subscriber Example |
+| Index | Objectif | Exemple d'abonné |
 | --- | --- | --- |
-| `server_status` | Connection state: 'C' (Connected), 'T' (Connecting), '?' (Disconnected) | `onConnectionStatusUpdate` in `main_screen.cpp`[main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85) |
-| `firmware_status` | Machine state (Idle, Run, Hold, Alarm) | `firmware_status_screen.cpp`[main/display/cnc/screens/firmware_status_screen.cpp#76-86](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L76-L86) |
-| `message_history` | Buffer for MSG:ERR or MSG:INFO messages | `firmware_status_screen.cpp`[main/display/cnc/screens/firmware_status_screen.cpp#77](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L77-L77) |
-| `update_progress` | Flash progress percentage (0-100) | `update_screen.cpp`[main/display/screens/update_screen.cpp#138-149](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L138-L149) |
+| `server_status` | État de la connexion : 'C' (Connecté), 'T' (Connexion en cours), '?' (Déconnecté) | `onConnectionStatusUpdate` dans `main_screen.cpp`[main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85) |
+| `firmware_status` | État de la machine (Idle, Run, Hold, Alarm) | `firmware_status_screen.cpp`[main/display/cnc/screens/firmware_status_screen.cpp#76-86](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L76-L86) |
+| `message_history` | Tampon pour les messages MSG:ERR ou MSG:INFO | `firmware_status_screen.cpp`[main/display/cnc/screens/firmware_status_screen.cpp#77](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/firmware_status_screen.cpp#L77-L77) |
+| `update_progress` | Pourcentage de progression du flashage (0-100) | `update_screen.cpp`[main/display/screens/update_screen.cpp#138-149](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L138-L149) |
 
 Sources:
 
-- `esp3d_system_values_defs.inc` content: [main/target/cnc/esp3d_system_values_defs.inc#18-105](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L18-L105)
-- Connection status handling: [main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85)
-- Update progress handling: [main/display/screens/update_screen.cpp#138-149](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L138-L149)
+- Contenu de `esp3d_system_values_defs.inc` : [main/target/cnc/esp3d_system_values_defs.inc#18-105](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L18-L105)
+- Gestion de l'état de connexion : [main/display/cnc/screens/main_screen.cpp#74-85](https://github.com/luc-github/ESP3D-X/blob/main/main/display/cnc/screens/main_screen.cpp#L74-L85)
+- Gestion de la progression de la mise à jour : [main/display/screens/update_screen.cpp#138-149](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L138-L149)
 
 ---
 
-## Adding a New Value Index
+## Ajouter un nouvel index de valeur
 
-To add a new real-time value, follow these steps:
+Pour ajouter une nouvelle valeur en temps réel, suivez ces étapes :
 
-### 1. Update the Definition Include
+### 1. Mettre à jour le fichier d'inclusion des définitions
 
-Add the new value to `esp3d_system_values_defs.inc` using the `ESP3D_VAL_DEF` macro. You must specify the buffer size (in bytes) required to hold the string representation of the value.
+Ajoutez la nouvelle valeur dans `esp3d_system_values_defs.inc` à l'aide de la macro `ESP3D_VAL_DEF`. Vous devez spécifier la taille du tampon (en octets) nécessaire pour contenir la représentation textuelle de la valeur.
 
 ```
 // Format: ESP3D_VAL_DEF(name, type, size, initial_value)
 ESP3D_VAL_DEF(probe_result, string_t, 32, "0.000")
 ```
 
-*Reference for current definitions:*[main/target/cnc/esp3d_system_values_defs.inc#102-106](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L102-L106)
+*Référence des définitions actuelles :*[main/target/cnc/esp3d_system_values_defs.inc#102-106](https://github.com/luc-github/ESP3D-X/blob/main/main/target/cnc/esp3d_system_values_defs.inc#L102-L106)
 
-### 2. Publishing the Value
+### 2. Publier la valeur
 
-Use the `set_value` method on the `esp3dXValues` global instance.
+Utilisez la méthode `set_value` sur l'instance globale `esp3dXValues`.
 
-Example from `update_screen.cpp`:
-The update service calls back to the UI, which propagates the progress to the global values system:
-[main/display/screens/update_screen.cpp#62-63](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L62-L63)
+Exemple tiré de `update_screen.cpp` : le service de mise à jour rappelle l'interface, qui propage la progression au système global de valeurs : [main/display/screens/update_screen.cpp#62-63](https://github.com/luc-github/ESP3D-X/blob/main/main/display/screens/update_screen.cpp#L62-L63)
 
 ```
 esp3dXValues.set_value(ESP3DValuesIndex::update_progress, 
@@ -137,13 +135,13 @@ esp3dXValues.set_value(ESP3DValuesIndex::update_progress,
 
 ---
 
-## Subscribing to Values in Screens
+## S'abonner aux valeurs dans les écrans
 
-Screens and UI components subscribe to value updates to react in real-time.
+Les écrans et les composants de l'interface s'abonnent aux mises à jour de valeur pour réagir en temps réel.
 
-### Code Entity Mapping: Subscription Lifecycle
+### Correspondance des entités de code : cycle de vie de l'abonnement
 
-Titled: "Subscription Lifecycle in GenericScreen"
+Titre : "Cycle de vie de l'abonnement dans GenericScreen"
 
 ```mermaid
 sequenceDiagram

@@ -51,9 +51,9 @@ graph TD
 
 ---
 
-## Module Components
+## Composants du module
 
-The module exposes a four-function API. One function (`pin_bit`) is a `static` internal helper not visible outside the translation unit; the remaining three form the public interface declared in `buttons.h`.
+Le module expose une API à quatre fonctions. Une fonction (`pin_bit`) est un utilitaire interne `static` non visible en dehors de l'unité de traduction ; les trois autres forment l'interface publique déclarée dans `buttons.h`.
 
 ```mermaid
 classDiagram
@@ -183,20 +183,20 @@ flowchart TD
 
 ---
 
-## Board Support Matrix
+## Matrice de support des cartes
 
-The driver implementation is identical on all boards. Only the pin assignments in each board's `hw_config.h` differ. Boards with no physical buttons set unused pin constants to `GPIO_NUM_NC`, causing `buttons_init()` to skip GPIO configuration entirely.
+L'implémentation du pilote est identique sur toutes les cartes. Seules les affectations de broches dans le `hw_config.h` de chaque carte diffèrent. Les cartes dépourvues de boutons physiques définissent les constantes de broches non utilisées à `GPIO_NUM_NC`, ce qui amène `buttons_init()` à ignorer complètement la configuration GPIO.
 
-| Board | Button file path | Notes |
+| Carte | Chemin du fichier de boutons | Notes |
 |---|---|---|
-| `esp32_3248s035c` | `boards/esp32_3248s035c/Factory/main/buttons.c` | Up to 3 physical buttons |
-| `esp32_3248s035r` | `boards/esp32_3248s035r/Factory/main/buttons.c` | Up to 3 physical buttons |
-| `esp32s3_4827s043c` | `boards/esp32s3_4827s043c/Factory/main/buttons.c` | Up to 3 physical buttons |
-| `esp32s3_8048_touch_lcd_7` | `boards/esp32s3_8048_touch_lcd_7/Factory/main/buttons.c` | Up to 3 physical buttons |
-| `esp32s3_8048s043c` | `boards/esp32s3_8048s043c/Factory/main/buttons.c` | Up to 3 physical buttons |
-| `esp32s3_8048s050c` | `boards/esp32s3_8048s050c/Factory/main/buttons.c` | Up to 3 physical buttons |
+| `esp32_3248s035c` | `boards/esp32_3248s035c/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
+| `esp32_3248s035r` | `boards/esp32_3248s035r/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
+| `esp32s3_4827s043c` | `boards/esp32s3_4827s043c/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
+| `esp32s3_8048_touch_lcd_7` | `boards/esp32s3_8048_touch_lcd_7/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
+| `esp32s3_8048s043c` | `boards/esp32s3_8048s043c/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
+| `esp32s3_8048s050c` | `boards/esp32s3_8048s050c/Factory/main/buttons.c` | Jusqu'à 3 boutons physiques |
 
-> **Note:** The boards `esp32s3_8048s070c`, `esp32s3_bzm_tft35_gt911`, `esp32s3_hmi43v3`, `esp32s3_zx3d50ce02s_usrc_4832`, and `pibot_pendant_v1_0` also ship a `buttons.c` but are categorized under `factory_hardware_drivers` / `factory_app_core` in the module tree. Their implementations follow the same identical pattern.
+> **Note :** les cartes `esp32s3_8048s070c`, `esp32s3_bzm_tft35_gt911`, `esp32s3_hmi43v3`, `esp32s3_zx3d50ce02s_usrc_4832` et `pibot_pendant_v1_0` livrent elles aussi un `buttons.c`, mais sont classées sous `factory_hardware_drivers` / `factory_app_core` dans l'arborescence du module. Leurs implémentations suivent le même schéma identique.
 
 ---
 

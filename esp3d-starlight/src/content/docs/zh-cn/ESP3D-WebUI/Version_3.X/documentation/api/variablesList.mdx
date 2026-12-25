@@ -1,0 +1,30 @@
+---
+title: "变量列表"
+description: "说明与语法"
+weight: 4
+---
+
+根据 WebUI 目标的不同，可以使用若干变量
+
+### CNC
+-   从输出中获取：
+
+    -   [PRB:0.000,0.000,0.000:0]  
+        #prb_x#, #prb_y#,#prb_z#  
+        根据轴定义可选 #prb_a#,#prb_b#,#prb_c#
+
+    -   来自 ? 报告 MPos:0.000,0.000,0.000,0.000,0.000,0.000  
+        #pos_x#, #pos_y#, #pos_z#, #pos_a#, #pos_b#, #pos_c#,
+        #pos_wx#, #pos_wy#, #pos_wz#, #pos_wa#, #pos_wb#, #pos_wc#,  
+        根据轴定义可选 #pos_u#,#pos_v#,#pos_w#, #pos_wu#,#pos_wv#,#pos_ww#
+
+注意：如果变量未知，则将其设置为 `0`
+
+-   从 Web 界面获取
+
+    -   探针对面板  
+        探针厚度：#probe_thickness#  
+        选中的轴：#selected_axis#
+
+    -   激光 CNC 面板  
+        激光最大值：#laser_max#

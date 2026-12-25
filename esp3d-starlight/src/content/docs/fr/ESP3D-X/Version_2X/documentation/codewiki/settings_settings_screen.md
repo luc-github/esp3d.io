@@ -69,37 +69,30 @@ graph TD
 
 ---
 
-## Section Map
+## Carte des sections
 
-The circular menu is composed of sections that are included or excluded at **compile time** via
-preprocessor flags. Sections are assigned sequential IDs (the `SettingsSections` enum) starting
-from 0; the total count is `ESP3D_TOTAL_SECTIONS`.
+Le menu circulaire est composé de sections incluses ou exclues au **moment de la compilation** via des drapeaux de préprocesseur. Les sections reçoivent des ID séquentiels (l'enum `SettingsSections`) à partir de 0 ; le nombre total est `ESP3D_TOTAL_SECTIONS`.
 
-| Section enum | Default ID | Compile guard | Label key | Behavior |
+| Enum de section | ID par défaut | Garde de compilation | Clé de libellé | Comportement |
 |---|---|---|---|---|
-| `ESP3D_SECTION_LOCK_UI` | 0 | always | `show_lock_ui` / `hide_lock_ui` | Toggle UI lock visibility (persisted to NVS, icon updated in-place) |
-| `ESP3D_SECTION_SOUND` | 1 | `ESP3D_BUZZER_FEATURE` | `enable_sound` / `disable_sound` | Toggle sound on/off (persisted, `esp3d_sound.enable()`, see [buzzer.md](buzzer.md)) |
-| `ESP3D_SECTION_ROTATION` | 2 | `ESP3D_DYNAMIC_ROTATION_FEATURE` | `orientation` | Enter rotation edit mode; encoder cycles 0→90→180→270 degrees |
-| `ESP3D_SECTION_BACKLIGHT` | 3 | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | raw `"N%"` | Enter backlight edit mode; encoder steps ±5% (0–100%) |
-| `ESP3D_SECTION_LANGUAGE` | +0 | always | `ui_language` | Navigate to `languages_screen` |
-| `ESP3D_SECTION_THEME` | +1 | always | `theme` + theme name | Enter theme-selection edit mode; live preview on encoder step |
-| `ESP3D_SECTION_RESET_SETTINGS` | +2 | always | `reset_settings` | Confirmation dialog then `esp3dXsettings.reset()` + `esp_restart()` |
-| `ESP3D_SECTION_FACTORY_REBOOT` | +3 | `ESP3D_FACTORY_FEATURE && ESP3D_SHOW_MENU_FACTORY` | `factory_reboot` | Confirmation dialog then `esp3dCommands.rebootToFactory()` + `esp_restart()` |
-| `ESP3D_SECTION_SETTINGS_EDITOR` | +n | always | `settings_editor` | Navigate to `settings_list_screen` |
-| `ESP3D_SECTION_OUTPUT_SELECTION` | +n+1 | `ESP3D_BT_SERIAL_FEATURE or ESP3D_BT_BLE_FEATURE or ESP3D_WIFI_FEATURE or ESP3D_UART_EXT_FEATURE` | dynamic | Navigate to `output_selection_screen` |
-| `ESP3D_SECTION_OUTPUT_CONFIGURATION` | +n+2 | always | dynamic per client type | Navigate to `baudrate_screen`, `wifi_scan_screen`, or `scan_bt_screen` depending on the **running** output client |
-| `ESP3D_SECTION_SERVER_SCAN` | +n+3 | `ESP3D_IP_CNC_CLIENT_FEATURE` | `server_scan` | Navigate to `server_scan_screen`; hidden unless `socket_client` or `websocket_client` is active output |
+| `ESP3D_SECTION_LOCK_UI` | 0 | toujours | `show_lock_ui` / `hide_lock_ui` | Basculer la visibilité du verrouillage de l'interface (persisté dans la NVS, icône mise à jour sur place) |
+| `ESP3D_SECTION_SOUND` | 1 | `ESP3D_BUZZER_FEATURE` | `enable_sound` / `disable_sound` | Activer/désactiver le son (persisté, `esp3d_sound.enable()`, voir [buzzer.md](buzzer.md)) |
+| `ESP3D_SECTION_ROTATION` | 2 | `ESP3D_DYNAMIC_ROTATION_FEATURE` | `orientation` | Accéder au mode d'édition de la rotation ; l'encodeur parcourt 0→90→180→270 degrés |
+| `ESP3D_SECTION_BACKLIGHT` | 3 | `ESP3D_BRIGHTNESS_CONTROL_FEATURE` | brut `"N%"` | Accéder au mode d'édition du rétroéclairage ; l'encodeur fait des pas de ±5 % (0–100 %) |
+| `ESP3D_SECTION_LANGUAGE` | +0 | toujours | `ui_language` | Naviguer vers `languages_screen` |
+| `ESP3D_SECTION_THEME` | +1 | toujours | `theme` + nom du thème | Accéder au mode d'édition de sélection du thème ; aperçu en direct à chaque pas de l'encodeur |
+| `ESP3D_SECTION_RESET_SETTINGS` | +2 | toujours | `reset_settings` | Boîte de dialogue de confirmation puis `esp3dXsettings.reset()` + `esp_restart()` |
+| `ESP3D_SECTION_FACTORY_REBOOT` | +3 | `ESP3D_FACTORY_FEATURE && ESP3D_SHOW_MENU_FACTORY` | `factory_reboot` | Boîte de dialogue de confirmation puis `esp3dCommands.rebootToFactory()` + `esp_restart()` |
+| `ESP3D_SECTION_SETTINGS_EDITOR` | +n | toujours | `settings_editor` | Naviguer vers `settings_list_screen` |
+| `ESP3D_SECTION_OUTPUT_SELECTION` | +n+1 | `ESP3D_BT_SERIAL_FEATURE or ESP3D_BT_BLE_FEATURE or ESP3D_WIFI_FEATURE or ESP3D_UART_EXT_FEATURE` | dynamique | Naviguer vers `output_selection_screen` |
+| `ESP3D_SECTION_OUTPUT_CONFIGURATION` | +n+2 | toujours | dynamique selon le type de client | Naviguer vers `baudrate_screen`, `wifi_scan_screen` ou `scan_bt_screen` selon le client de sortie **en cours d'exécution** |
+| `ESP3D_SECTION_SERVER_SCAN` | +n+3 | `ESP3D_IP_CNC_CLIENT_FEATURE` | `server_scan` | Naviguer vers `server_scan_screen` ; masqué sauf si `socket_client` ou `websocket_client` est la sortie active |
 
-### Output Configuration Dynamic Routing
+### Routage dynamique de la configuration de sortie
 
-The `ESP3D_SECTION_OUTPUT_CONFIGURATION` section navigation target is resolved at runtime from the
-**running** output client (`esp3dCommands.getOutputClient()`), and so is the section shown in
-`create()` (a14). The NVS value (`esp3d_output_client`) is the mode for the next boot: after
-"select WiFi + refuse reboot" the device is still on serial, and showing WiFi (scan buttons…)
-offered actions that could only fail with "invalid mode" until the reboot happened. See
-[settings_selection_screens.md](settings_selection_screens.md) for the output selection screen.
+La cible de navigation de la section `ESP3D_SECTION_OUTPUT_CONFIGURATION` est résolue à l'exécution à partir du client de sortie **en cours d'exécution** (`esp3dCommands.getOutputClient()`), et il en va de même pour la section affichée dans `create()` (a14). La valeur NVS (`esp3d_output_client`) correspond au mode pour le prochain démarrage : après « sélectionner WiFi + refuser le redémarrage », l'appareil est toujours en série, et afficher WiFi (boutons de scan…) proposait des actions qui ne pouvaient échouer qu'avec « mode invalide » tant que le redémarrage n'avait pas eu lieu. Voir [settings_selection_screens.md](settings_selection_screens.md) pour l'écran de sélection de la sortie.
 
-| `ESP3DClientType` | Target screen |
+| `ESP3DClientType` | Écran cible |
 |---|---|
 | `serial` | `baudrate_screen` |
 | `uart_ext` (if `ESP3D_UART_EXT_FEATURE`) | `baudrate_screen` |
@@ -109,22 +102,18 @@ offered actions that could only fail with "invalid mode" until the reboot happen
 
 ---
 
-## Encoder Modes
+## Modes de l'encodeur
 
-The encoder can be **repurposed** from menu navigation to value-editing for three sections. The
-active mode is tracked inside `CircularMenuComponent::encoderEnabledFor()` and queried by
-`onEncoderEvent`.
+L'encodeur peut être **réaffecté** de la navigation dans le menu à l'édition de valeurs pour trois sections. Le mode actif est suivi dans `CircularMenuComponent::encoderEnabledFor()` et interrogé par `onEncoderEvent`.
 
-| Mode constant | Value | Active when | Encoder direction effect |
+| Constante de mode | Valeur | Actif quand | Effet du sens de rotation de l'encodeur |
 |---|---|---|---|
-| `ESP3D_MENU_SELECTION` | base | default | Navigate to adjacent section |
-| `ESP3D_ENCODER_ROTATION` | `ESP3D_MENU_SELECTION + 1` | Rotation section toggled on | Cycle orientation 0/900/1800/2700 (tenths-of-degrees), wrapping |
-| `ESP3D_ENCODER_BACKLIGHT` | `ESP3D_MENU_SELECTION + 2` | Backlight section toggled on | Adjust brightness ±5% (clamped 0–100%) |
-| `ESP3D_ENCODER_THEME` | `ESP3D_MENU_SELECTION + 3` | Theme section toggled on | Cycle to next/previous theme with live preview |
+| `ESP3D_MENU_SELECTION` | base | par défaut | Naviguer vers la section adjacente |
+| `ESP3D_ENCODER_ROTATION` | `ESP3D_MENU_SELECTION + 1` | Section Rotation activée | Parcourir les orientations 0/900/1800/2700 (dixièmes de degré), en boucle |
+| `ESP3D_ENCODER_BACKLIGHT` | `ESP3D_MENU_SELECTION + 2` | Section Rétroéclairage activée | Ajuster la luminosité de ±5 % (limitée à 0–100 %) |
+| `ESP3D_ENCODER_THEME` | `ESP3D_MENU_SELECTION + 3` | Section Thème activée | Parcours des thèmes suivant/précédent avec aperçu en direct |
 
-The **section enters edit mode** on first tap and **exits/saves on second tap**; the Back button
-cancels and restores the prior cached value. Section arc and icon colors change to
-`ESP3D_ACCENT_ACTIVE_COLOR` while active to provide visual feedback.
+La **section entre en mode édition** au premier appui et **sort/enregistre au second appui** ; le bouton Retour annule et restaure la valeur en cache précédente. Les couleurs de l'arc et de l'icône de la section passent à `ESP3D_ACCENT_ACTIVE_COLOR` lorsqu'elle est active, afin de fournir un retour visuel.
 
 ```mermaid
 stateDiagram-v2
@@ -313,14 +302,11 @@ sequenceDiagram
     SS->>SS: onScreenDestroy() - supprime les surcouches, désenregistre, détruit l'instance
 ```
 
-The `is_prepared_for_destruction_` flag is a one-way latch. Once set, all section press,
-encoder, and button callbacks return early without touching LVGL objects. The `cleanup_executed_`
-flag prevents `prepareForDestruction()` from running twice when both an explicit navigation and
-the LVGL delete event arrive.
+L'indicateur `is_prepared_for_destruction_` est un verrou à sens unique. Une fois défini, tous les callbacks d'appui sur une section, d'encodeur et de bouton retournent immédiatement sans toucher aux objets LVGL. L'indicateur `cleanup_executed_` empêche `prepareForDestruction()` de s'exécuter deux fois lorsqu'une navigation explicite et l'événement de suppression LVGL arrivent tous les deux.
 
 ---
 
-## Data Flow: Value-Edit Mode (Backlight Example)
+## Flux de données : mode d'édition de valeur (exemple du rétroéclairage)
 
 ```mermaid
 sequenceDiagram
@@ -372,73 +358,63 @@ flowchart TD
     H --> I["esp_restart()"]
 ```
 
-`prepareForDestruction` is passed to `show_confirmation` so the settings screen is safely torn
-down before the message box renders over it.
+`prepareForDestruction` est transmis à `show_confirmation` afin que l'écran des paramètres soit détruit proprement avant que la boîte de message ne s'affiche par-dessus.
 
 ---
 
-## Initial Section State (`onScreenCreated`)
+## État initial des sections (`onScreenCreated`)
 
-After the radial menu is rendered, `onScreenCreated()` applies runtime-known overrides that
-cannot be encoded in the static `settings_menu_sections[]` array:
+Après le rendu du menu radial, `onScreenCreated()` applique des remplacements connus à l'exécution qui ne peuvent pas être encodés dans le tableau statique `settings_menu_sections[]` :
 
-| Section | Initialization |
+| Section | Initialisation |
 |---|---|
-| `LOCK_UI` | Icon and label set to match `ui_manager.getHideLock()` |
-| `SOUND` | Icon and label set to match `esp3d_sound.enabled()` |
-| `BACKLIGHT` | Raw text label set to `"N%"` from `backlight_get_current()` |
-| `THEME` | Arc color set to `ESP3D_ACCENT_SELECT_COLOR`; label updated to current theme name via `getCurrentThemeName()` |
-| `OUTPUT_SELECTION` | Icon and label set to match current `esp3d_output_client` |
-| `OUTPUT_CONFIGURATION` | Icon and label set to match current `esp3d_output_client` |
-| `SERVER_SCAN` | Hidden (`UIItemType::Hidden`) for all clients except `socket_client` / `websocket_client` |
+| `LOCK_UI` | Icône et libellé définis pour correspondre à `ui_manager.getHideLock()` |
+| `SOUND` | Icône et libellé définis pour correspondre à `esp3d_sound.enabled()` |
+| `BACKLIGHT` | Libellé texte brut défini à `"N%"` à partir de `backlight_get_current()` |
+| `THEME` | Couleur de l'arc définie à `ESP3D_ACCENT_SELECT_COLOR` ; libellé mis à jour avec le nom du thème actuel via `getCurrentThemeName()` |
+| `OUTPUT_SELECTION` | Icône et libellé définis pour correspondre à l'`esp3d_output_client` actuel |
+| `OUTPUT_CONFIGURATION` | Icône et libellé définis pour correspondre à l'`esp3d_output_client` actuel |
+| `SERVER_SCAN` | Masqué (`UIItemType::Hidden`) pour tous les clients sauf `socket_client` / `websocket_client` |
 
 ---
 
-## Overlay Components
+## Composants de superposition
 
-Both overlay components are created with `std::nothrow`. If allocation fails, the screen remains
-fully functional but without that overlay indicator.
+Les deux composants de superposition sont créés avec `std::nothrow`. Si l'allocation échoue, l'écran reste entièrement fonctionnel mais sans cet indicateur de superposition.
 
 ### `ConnectionStatusComponent`
 
-Displays the live connection state (transport + server) as a small icon in the top corner.
-Tapping it navigates to `connection_status_screen` with
-`return_screen = ESP3DScreenType::settings`. See
-[`grbl_module_connection_status.md`](grbl_module_connection_status.md) for the detailed
-interface reference; the settings screen uses the same component as other CNC screens.
+Affiche l'état de connexion en direct (transport + serveur) sous forme d'une petite icône dans le coin supérieur. Un appui dessus navigue vers `connection_status_screen` avec `return_screen = ESP3DScreenType::settings`. Voir [`grbl_module_connection_status.md`](grbl_module_connection_status.md) pour la référence détaillée de l'interface ; l'écran de paramètres utilise le même composant que les autres écrans CNC.
 
 ### `FirmwareStatusComponent`
 
-Displays the live firmware state icon. Tapping it navigates to `firmware_status_screen` and
-returns to `settings_screen` on Back.
+Affiche l'icône d'état du firmware en direct. Un appui dessus navigue vers `firmware_status_screen` et revient à `settings_screen` au retour.
 
-Both overlays pass `prepareForDestruction` as their `prepare_parent_screen_destruction` hook so
-that navigating away from the settings screen via an overlay tap correctly tears down the
-settings screen before the overlay's target screen opens.
+Les deux superpositions passent `prepareForDestruction` comme crochet `prepare_parent_screen_destruction` afin que quitter l'écran de paramètres par un appui sur une superposition détruise correctement l'écran de paramètres avant l'ouverture de l'écran cible de la superposition.
 
 ---
 
-## Static State Variables
+## Variables d'état statiques
 
-| Variable | Type | Purpose |
+| Variable | Type | Rôle |
 |---|---|---|
-| `settings_screen_obj_instance` | `CircularMenuScreen *` | Sole instance pointer; null between navigations |
-| `connection_status_component` | `ConnectionStatusComponent *` | Connection overlay instance |
-| `firmware_status_component` | `FirmwareStatusComponent *` | Firmware overlay instance |
-| `transition_timer` | `lv_timer_t *` | Second-phase teardown timer handle |
-| `cleanup_timer` | `lv_timer_t *` | First-phase teardown timer handle |
-| `is_prepared_for_destruction_` | `bool` | One-way latch set by `prepareForDestruction()` |
-| `cleanup_executed_` | `bool` | Prevents double execution of cleanup |
-| `next_screen_target` | `ESP3DScreenType` | Destination screen stored before transition starts |
-| `cached_orientation_` | `int32_t` | Orientation at the moment rotation edit mode was entered |
-| `pending_orientation_` | `int32_t` | Working orientation value during rotation edit |
-| `cached_backlight_level_` | `int` | Brightness at the moment backlight edit mode was entered |
-| `pending_backlight_level_` | `int` | Working brightness value during backlight edit |
-| `cached_theme_` | `Theme` | Theme at the moment theme edit mode was entered |
+| `settings_screen_obj_instance` | `CircularMenuScreen *` | Pointeur d'instance unique ; nul entre les navigations |
+| `connection_status_component` | `ConnectionStatusComponent *` | Instance de la superposition de connexion |
+| `firmware_status_component` | `FirmwareStatusComponent *` | Instance de la superposition firmware |
+| `transition_timer` | `lv_timer_t *` | Poignée de la minuterie de déconstruction en seconde phase |
+| `cleanup_timer` | `lv_timer_t *` | Poignée de la minuterie de déconstruction en première phase |
+| `is_prepared_for_destruction_` | `bool` | Verrou unidirectionnel défini par `prepareForDestruction()` |
+| `cleanup_executed_` | `bool` | Empêche la double exécution du nettoyage |
+| `next_screen_target` | `ESP3DScreenType` | Écran de destination stocké avant le début de la transition |
+| `cached_orientation_` | `int32_t` | Orientation au moment de l'entrée en mode d'édition de rotation |
+| `pending_orientation_` | `int32_t` | Valeur d'orientation de travail pendant l'édition de rotation |
+| `cached_backlight_level_` | `int` | Luminosité au moment de l'entrée en mode d'édition du rétroéclairage |
+| `pending_backlight_level_` | `int` | Valeur de luminosité de travail pendant l'édition du rétroéclairage |
+| `cached_theme_` | `Theme` | Thème au moment de l'entrée en mode d'édition du thème |
 
 ---
 
-## LVGL Object Hierarchy
+## Hiérarchie des objets LVGL
 
 ```mermaid
 graph TD

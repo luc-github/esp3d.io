@@ -107,20 +107,19 @@ graph TD
 
 ## 3. RGB 並行介面與其他顯示器系列的比較
 
-RGB parallel panels are architecturally distinct from SPI and i80 panels used on other boards.
-Understanding the difference is essential before modifying any RGB driver.
+RGB 並列面板在架構上與其他開發板上使用的 SPI 與 i80 面板截然不同。在修改任何 RGB 驅動程式之前，務必先理解兩者之間的差異。
 
-| Property | SPI panel-controller | i80 parallel | **RGB parallel (this module)** |
+| 屬性 | SPI 面板控制器 | i80 並列 | **RGB 並列（此模組）** |
 |---|---|---|---|
-| Example chips | ILI9341, ST7796 | RM68120, ST7796-i80 | **ST7262, EK9716, ILI9485** |
-| On-chip frame buffer (GRAM)? | **Yes** — controller holds full frame | **Yes** | **No** — ESP32-S3 PSRAM is the frame buffer |
-| Pixel transport | SPI DMA per dirty region | i80 DMA per dirty region | Continuous GDMA stream HSYNC/VSYNC/PCLK |
-| Orientation change cost | Free — single MADCTL register write | Free — single register write | **CPU-side software pixel transform** (see §6 and §11) |
-| ESP-IDF driver | `esp_lcd_panel_io_spi` + vendor driver | `esp_lcd_panel_io_i80` + vendor driver | **`esp_lcd_rgb_panel`** |
-| Flush sync mechanism | `notify_lvgl_flush_ready` callback | `i80_flush_ready_cb` callback | **`disp_on_vsync_event` VSYNC ISR + semaphore pair** |
-| PSRAM required? | No | No | **Yes** (frame buffer lives in PSRAM) |
+| 晶片範例 | ILI9341、ST7796 | RM68120、ST7796-i80 | **ST7262、EK9716、ILI9485** |
+| 是否有片上畫面緩衝區（GRAM）？ | **是** — 控制器保存完整畫面 | **是** | **否** — ESP32-S3 的 PSRAM 即為畫面緩衝區 |
+| 像素傳輸方式 | 每個髒區域使用 SPI DMA | 每個髒區域使用 i80 DMA | 連續的 GDMA 串流 HSYNC/VSYNC/PCLK |
+| 變更方向的成本 | 免費 — 只需寫入單一 MADCTL 暫存器 | 免費 — 只需寫入單一暫存器 | **CPU 端軟體像素轉換**（見 §6 與 §11） |
+| ESP-IDF 驅動程式 | `esp_lcd_panel_io_spi` + 原廠驅動程式 | `esp_lcd_panel_io_i80` + 原廠驅動程式 | **`esp_lcd_rgb_panel`** |
+| 刷新同步機制 | `notify_lvgl_flush_ready` 回呼 | `i80_flush_ready_cb` 回呼 | **`disp_on_vsync_event` VSYNC 中斷服務常式 + 號誌對** |
+| 是否需要 PSRAM？ | 否 | 否 | **是**（畫面緩衝區位於 PSRAM 中） |
 
-For the full architectural discussion of both families, see [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md).
+關於這兩類驅動程式的完整架構討論，請參見 [display_drivers.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/display_drivers.md)。
 
 ---
 
@@ -128,54 +127,48 @@ For the full architectural discussion of both families, see [display_drivers.md]
 
 ### 4.1 ST7262
 
-| Property | Value |
+| 屬性 | 值 |
 |---|---|
-| Config header | `hardware/drivers_video_rgb/disp_st7262/disp_st7262_config.h` |
-| Config type | `disp_st7262_config_t` |
-| Orientation enum | `disp_st7262_orientation_t` |
-| Native base orientation | `PORTRAIT` = 0° |
-| Typical glass size | 800×480 (4.3" and 5.0") |
-| Boards using it | `esp32s3_8048s043c`, `esp32s3_8048s050c` |
+| 設定標頭檔 | `hardware/drivers_video_rgb/disp_st7262/disp_st7262_config.h` |
+| 設定類型 | `disp_st7262_config_t` |
+| 方向列舉 | `disp_st7262_orientation_t` |
+| 原生基準方向 | `PORTRAIT` = 0° |
+| 典型玻璃尺寸 | 800×480（4.3" 與 5.0"） |
+| 使用它的開發板 | `esp32s3_8048s043c`、`esp32s3_8048s050c` |
 
-The ST7262 is a common RGB interface bridge chip found on 800×480 boards. It passes timing
-signals directly to the LCD glass with minimal initialization. Its orientation enum begins at
-`PORTRAIT` = 0° (identity), making its 4-way mapping consistent with the EK9716.
+ST7262 是 800×480 開發板上常見的 RGB 介面橋接晶片。它以極少的初始化程序將時序訊號直接傳遞給 LCD 玻璃。其方向列舉從 `PORTRAIT` = 0°（恆等）開始，因此四向對應方式與 EK9716 一致。
 
 ### 4.2 EK9716
 
-| Property | Value |
+| 屬性 | 值 |
 |---|---|
-| Config header | `hardware/drivers_video_rgb/disp_ek9716/disp_ek9716_config.h` |
-| Config type | `disp_ek9716_config_t` |
-| Orientation enum | `disp_ek9716_orientation_t` |
-| Native base orientation | `PORTRAIT` = 0° |
-| Typical glass size | 800×480 (7.0") |
-| Boards using it | `esp32s3_8048s070c`, `esp32s3_8048_touch_lcd_7` |
+| 設定標頭檔 | `hardware/drivers_video_rgb/disp_ek9716/disp_ek9716_config.h` |
+| 設定類型 | `disp_ek9716_config_t` |
+| 方向列舉 | `disp_ek9716_orientation_t` |
+| 原生基準方向 | `PORTRAIT` = 0° |
+| 典型玻璃尺寸 | 800×480（7.0"） |
+| 使用它的開發板 | `esp32s3_8048s070c`、`esp32s3_8048_touch_lcd_7` |
 
-The EK9716 drives larger 7" RGB panels. Like the ST7262, its `PORTRAIT` orientation is defined
-as 0° (no swap, no mirror). The two chips are interchangeable at the config-structure level.
+EK9716 可驅動較大的 7 吋 RGB 面板。與 ST7262 一樣，其 `PORTRAIT` 方向定義為 0°（不交換、不鏡像）。這兩顆晶片在設定結構層級上可互換。
 
 ### 4.3 ILI9485
 
-| Property | Value |
+| 屬性 | 值 |
 |---|---|
-| Config header | `hardware/drivers_video_rgb/disp_ili9485/disp_ili9485_config.h` |
-| Config type | `disp_ili9485_config_t` |
-| Orientation enum | `disp_ili9485_orientation_t` |
-| Native base orientation | **`LANDSCAPE` = 0°** (differs from ST7262/EK9716 — see §6) |
-| Typical glass size | 480×272 (4.3") — physically landscape |
-| Boards using it | `esp32s3_4827s043c` |
+| 設定標頭檔 | `hardware/drivers_video_rgb/disp_ili9485/disp_ili9485_config.h` |
+| 設定型別 | `disp_ili9485_config_t` |
+| 方向列舉 | `disp_ili9485_orientation_t` |
+| 原生基準方向 | **`LANDSCAPE` = 0°**（與 ST7262/EK9716 不同 — 請見 §6） |
+| 典型玻璃尺寸 | 480×272（4.3 吋）— 實體為橫向 |
+| 使用它的開發板 | `esp32s3_4827s043c` |
 
-The ILI9485 orientation enum is deliberately offset from the other two: because its glass is
-natively in landscape format (480 wide × 272 tall), `LANDSCAPE` maps to 0° / identity and
-`PORTRAIT` maps to the 90° rotation needed for a portrait-mount application. This differs from
-ST7262/EK9716 where `PORTRAIT` is identity. See §6 for the full orientation math.
+ILI9485 的方向列舉刻意與另外兩者錯開：因為其玻璃原生即為橫向格式（寬 480 × 高 272），`LANDSCAPE` 對應到 0°／恆等，而 `PORTRAIT` 對應到直式安裝應用所需的 90° 旋轉。這與 ST7262/EK9716 不同，後者的 `PORTRAIT` 才是恆等。完整的方向換算請見 §6。
 
 ---
 
 ## 5. 設定結構剖析
 
-All three config structures share the same layout pattern:
+這三種設定結構共用相同的版面配置模式：
 
 ```c
 typedef struct {
@@ -224,15 +217,15 @@ classDiagram
 
 ### `esp_lcd_rgb_panel_config_t` 中的關鍵欄位
 
-| Field | Purpose |
+| 欄位 | 用途 |
 |---|---|
-| `timings.h_res` / `timings.v_res` | **Physical** scan resolution — must match the glass wiring exactly |
-| `timings.pclk_hz` | Pixel clock frequency — lower if a rotated panel shows drift (see §11) |
-| `timings.hsync_pulse_width` / `timings.vsync_pulse_width` | Glass-specific timing parameters from the panel datasheet |
-| `data_width` | Bits per pixel on the parallel bus (typically 16 for RGB565) |
-| `hsync_gpio_num`, `vsync_gpio_num`, `de_gpio_num`, `pclk_gpio_num` | Timing signal GPIO assignments |
-| `data_gpio_nums[]` | 16 parallel data GPIO assignments |
-| `on_frame_trans_done` | VSYNC end callback — wired to `disp_on_vsync_event` by the BSP |
+| `timings.h_res` / `timings.v_res` | **實體**掃描解析度 — 必須與玻璃接線完全相符 |
+| `timings.pclk_hz` | 像素時鐘頻率 — 若旋轉後的面板出現漂移請調低（見 §11） |
+| `timings.hsync_pulse_width` / `timings.vsync_pulse_width` | 來自面板資料表的玻璃專屬時序參數 |
+| `data_width` | 平行資料匯流排上每像素的位元數（RGB565 通常為 16） |
+| `hsync_gpio_num`、`vsync_gpio_num`、`de_gpio_num`、`pclk_gpio_num` | 時序信號的 GPIO 指派 |
+| `data_gpio_nums[]` | 16 組平行資料 GPIO 指派 |
+| `on_frame_trans_done` | VSYNC 結束回呼 — 由 BSP 連接到 `disp_on_vsync_event` |
 
 ---
 
@@ -333,28 +326,25 @@ flowchart LR
     SW_ROT -- "將像素座標重新對應至 PSRAM" --> GLASS
 ```
 
-> For un-rotated boards (e.g. `esp32s3_8048s043c` with ST7262 at native 800×480 landscape),
-> physical and logical resolutions are identical. Define both macro pairs anyway to
-> self-document whether the board has a rotated mount, and to avoid re-auditing call sites if a
-> rotation is ever added later.
+> 對於未旋轉的開發板（例如 `esp32s3_8048s043c` 搭配 ST7262，以原生 800×480 橫向模式），
+> 實體與邏輯解析度是相同的。仍請同時定義這兩組巨集，以便
+> 可自我說明開發板是否為旋轉安裝，並避免在日後新增
+> 旋轉時需要重新稽核所有呼叫點。
 
 ---
 
 ## 8. BSP 整合 — flush 與 vsync 流程
 
-RGB parallel panels use a **VSYNC-synchronized flush** pattern that is fundamentally different
-from the `notify_lvgl_flush_ready` callback used by SPI and i80 panels. The reason: because
-the PSRAM frame buffer is DMA-streamed continuously, writing to it mid-frame causes visible
-tearing. The VSYNC interrupt signals the safe-to-write window.
+RGB 並列面板採用**與 VSYNC 同步的 flush** 模式，這與 SPI 及 i80 面板所使用的 `notify_lvgl_flush_ready` 回呼有根本上的差異。原因在於：由於 PSRAM 訊框緩衝區會持續以 DMA 串流輸出，若在訊框輸出期間寫入，會造成可見的畫面撕裂。VSYNC 中斷則用來標示可安全寫入的視窗。
 
 ### 同步元件
 
-| Symbol | Location | Role |
+| 符號 | 位置 | 角色 |
 |---|---|---|
-| `sem_gui_ready` | `board_init.c` (static) | Binary semaphore: LVGL signals when a frame is ready to push |
-| `sem_vsync_end` | `board_init.c` (static) | Binary semaphore: VSYNC ISR signals when the previous frame scan has ended |
-| `disp_on_vsync_event` | `board_init.c` | Registered as `panel_config.on_frame_trans_done`; runs in ISR context |
-| `lvgl_flush_cb` | `board_init.c` | Registered as LVGL `flush_cb`; runs in LVGL task (Core 1) |
+| `sem_gui_ready` | `board_init.c`（靜態） | 二值號誌：LVGL 在訊框已準備好可推送時發出訊號 |
+| `sem_vsync_end` | `board_init.c`（靜態） | 二值號誌：VSYNC 中斷服務程式在上一個訊框掃描結束時發出訊號 |
+| `disp_on_vsync_event` | `board_init.c` | 註冊為 `panel_config.on_frame_trans_done`；在中斷服務程式環境中執行 |
+| `lvgl_flush_cb` | `board_init.c` | 註冊為 LVGL 的 `flush_cb`；在 LVGL 任務（Core 1）中執行 |
 
 ### Flush 序列
 

@@ -1,0 +1,42 @@
+---
+title : "[ESP150]"
+description : "获取/设置启动延迟（毫秒）/ 详细启动信息"
+---
+ 获取/设置启动延迟（毫秒）/ 详细启动信息
+
+## 输入
+`[ESP150](delay=time in milliseconds) (verbose=ON/OFF) json=(no) pwd=(admin/user password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+ * delay
+    * 如果 delay 为空，则显示当前延迟
+    * 如果 delay 不为空，则设置延迟
+
+* verbose
+    * 如果 verbose 为空，则显示当前的详细状态
+    * 如果 verbose 不为空，则设置详细状态
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"150",
+   "status":"ok",
+   "data": {
+      "delay": "100",
+      "verbose": "OFF"
+    }
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `150`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为延迟和详细状态

@@ -49,17 +49,17 @@ graph TD
     style GEN fill:#f0f4ff,stroke:#4a6cf7
 ```
 
-- **[factory_bootloader](factory_bootloader.md)** — The custom bootloader binary (`bootloader.bin`) that `flash_all.py --recovery` flashes at `0x1000`. It contains OTA-data backup/restore logic and the button-hold-to-recover mechanism.
-- **factory_app** — The factory application binary (`factory.bin`) flashed to the factory partition. It provides the on-device menu for SD-card updates, partition selection, and hardware self-test.
-- **build_system** — Produces all `.bin` artefacts that land in each board's `Factory/installer/` directory before `flash_all.py` is invoked.
+- **[factory_bootloader](factory_bootloader.md)** — Le binaire de bootloader personnalisé (`bootloader.bin`) que `flash_all.py --recovery` écrit en flash à l'adresse `0x1000`. Il contient la logique de sauvegarde/restauration des données OTA et le mécanisme de récupération par appui long sur le bouton.
+- **factory_app** — Le binaire de l'application d'usine (`factory.bin`) écrit en flash dans la partition d'usine. Il fournit le menu intégré à l'appareil pour les mises à jour par carte SD, la sélection de partition et l'autotest matériel.
+- **build_system** — Produit tous les artefacts `.bin` qui se retrouvent dans le répertoire `Factory/installer/` de chaque carte avant l'exécution de `flash_all.py`.
 
 ---
 
-## Board Coverage
+## Couverture des cartes
 
-Every supported board has its own copy of the tools directory. The scripts are functionally identical across boards; board-specific differences (flash chip, partition layout) are handled automatically via the partition-table CSV parser and the `--chip` flag passed to esptool.
+Chaque carte prise en charge possède sa propre copie du répertoire des outils. Les scripts sont fonctionnellement identiques d'une carte à l'autre ; les différences propres à chaque carte (puce flash, disposition des partitions) sont gérées automatiquement par l'analyseur CSV de la table de partitions et par l'option `--chip` transmise à esptool.
 
-| Board directory | flash_all | flash_factory | gen_ota_initial |
+| Répertoire de la carte | flash_all | flash_factory | gen_ota_initial |
 |---|:---:|:---:|:---:|
 | `boards/ESP32_S3_WROOM_CAM/Factory/tools/` | — | — | ✓ |
 | `boards/esp32_2432s028r/Factory/tools/` | ✓ | ✓ | — |
@@ -75,21 +75,21 @@ Every supported board has its own copy of the tools directory. The scripts are f
 | `boards/esp32s3_zx3d50ce02s_usrc_4832/Factory/tools/` | ✓ | ✓ | — |
 | `boards/pibot_pendant_v1_0/Factory/tools/` | ✓ | ✓ | — |
 
-> **Note:** `ESP32_S3_WROOM_CAM` only ships `gen_ota_initial.py`; its flash operations are handled through the global `tools/flash_scripts/flash_mgr.py`.
+> **Remarque :** `ESP32_S3_WROOM_CAM` ne fournit que `gen_ota_initial.py` ; ses opérations de flash sont gérées par le script global `tools/flash_scripts/flash_mgr.py`.
 
 ---
 
-## Flash Address Layout
+## Disposition des adresses de flash
 
-All scripts must agree with the partition table. The fixed addresses are defined as constants at the top of each `flash_all.py`:
+Tous les scripts doivent être cohérents avec la table de partitions. Les adresses fixes sont définies sous forme de constantes en tête de chaque `flash_all.py` :
 
-| Symbol | Address | Binary |
+| Symbole | Adresse | Binaire |
 |---|---|---|
 | `BOOTLOADER_OFFSET` | `0x1000` | `bootloader.bin` |
 | `PARTITIONS_OFFSET` | `0xC000` | `partitions.bin` |
 | OTA data | `0x10000` | `ota_data_initial.bin` |
-| `APP0_OFFSET` | `0x20000` | main firmware |
-| Factory offset | auto-detected | `factory.bin` — parsed from CSV, default `0x7A0000` |
+| `APP0_OFFSET` | `0x20000` | firmware principal |
+| Décalage de la partition d'usine | détecté automatiquement | `factory.bin` — analysé depuis le CSV, par défaut `0x7A0000` |
 
 ```mermaid
 block-beta
@@ -133,7 +133,7 @@ flowchart LR
     FW --> ESP
 ```
 
-### Command-Line Reference
+### Référence de la ligne de commande
 
 ```
 flash_all.py --recovery [--port PORT] [--baud RATE]
@@ -141,16 +141,16 @@ flash_all.py --full --fw FIRMWARE.bin [--port PORT] [--baud RATE]
 flash_all.py --fw FIRMWARE.bin [--port PORT] [--baud RATE]
 ```
 
-| Argument | Default | Description |
+| Argument | Par défaut | Description |
 |---|---|---|
-| `--recovery` | — | Flash bootloader + partitions + factory |
-| `--full` | — | Flash everything (requires `--fw`) |
-| `--fw FILE` / `--firmware FILE` | — | Flash firmware only to app0 |
-| `--fw-file FILE` | — | Alternate firmware path for use with `--full` |
-| `--port`, `-p` | auto-detect | Serial port (e.g., `/dev/ttyUSB0`, `COM3`) |
-| `--baud` | `460800` | Baud rate for esptool |
+| `--recovery` | — | Flashe le bootloader + les partitions + l'usine |
+| `--full` | — | Flashe tout (nécessite `--fw`) |
+| `--fw FILE` / `--firmware FILE` | — | Flashe uniquement le firmware vers app0 |
+| `--fw-file FILE` | — | Chemin de firmware alternatif à utiliser avec `--full` |
+| `--port`, `-p` | détection automatique | Port série (par ex., `/dev/ttyUSB0`, `COM3`) |
+| `--baud` | `460800` | Vitesse en bauds pour esptool |
 
-### Execution Flow
+### Flux d'exécution
 
 ```mermaid
 flowchart TD
@@ -333,7 +333,7 @@ flowchart TD
 
 ### CRC32 Implementation
 
-The script implements the standard Ethernet CRC32 (polynomial `0xEDB88320`) inline, with no external dependencies beyond the Python standard library:
+Le script implémente en interne le CRC32 standard d'Ethernet (polynôme `0xEDB88320`), sans dépendance externe au-delà de la bibliothèque standard de Python :
 
 ```python
 def crc32(data: bytes) -> int:

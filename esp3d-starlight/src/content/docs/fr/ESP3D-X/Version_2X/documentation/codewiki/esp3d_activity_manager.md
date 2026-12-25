@@ -45,22 +45,22 @@ graph TD
     AMon -->|"s'abonne à la valeur server_status"| AM
 ```
 
-### Component files
+### Fichiers du composant
 
-| File | Language | Role |
+| Fichier | Langage | Rôle |
 |---|---|---|
-| `components/esp3d_activity_manager/activity_manager.h` | C | Public C API, types, constants |
-| `components/esp3d_activity_manager/activity_manager.c` | C | Broadcaster implementation |
-| `components/esp3d_activity_manager/ActivitySubscriber.h` | C++ | RAII wrapper declaration |
-| `components/esp3d_activity_manager/ActivitySubscriber.cpp` | C++ | RAII wrapper implementation |
+| `components/esp3d_activity_manager/activity_manager.h` | C | API C publique, types, constantes |
+| `components/esp3d_activity_manager/activity_manager.c` | C | Implémentation du diffuseur |
+| `components/esp3d_activity_manager/ActivitySubscriber.h` | C++ | Déclaration du wrapper RAII |
+| `components/esp3d_activity_manager/ActivitySubscriber.cpp` | C++ | Implémentation du wrapper RAII |
 | `main/display/activity_monitoring.h` | C++ | `ActivityMonitoring` public API |
-| `main/display/activity_monitoring.cpp` | C++ | Screen subscriber + LVGL timer |
+| `main/display/activity_monitoring.cpp` | C++ | Abonné de l'écran + minuterie LVGL |
 
 ---
 
 ## C Layer: `activity_manager`
 
-### Types and Constants
+### Types et constantes
 
 ```c
 // Maximum number of simultaneous subscribers (compile-time, default 4)
@@ -133,15 +133,15 @@ flowchart TD
 
 ## C++ Layer: `ActivitySubscriber`
 
-`ActivitySubscriber` is a **move-only RAII object** that wraps a subscriber slot with:
+`ActivitySubscriber` est un **objet RAII déplaçable uniquement** qui encapsule un emplacement d'abonné avec :
 
-- A configurable inactivity **timeout** (`uint64_t`, milliseconds, measured via FreeRTOS ticks).
-- A **wake-up callback** (`std::function<void()>`) invoked the first time activity is detected after the subscriber has slept.
-- A **sleep callback** invoked once the timeout elapses with no intervening activity.
-- A **`linkedToUI`** flag controlling whether a wake-up causes the triggering input event to be consumed by LVGL or not.
-- A **shared `_fading` flag** (static, volatile) that allows the sleep fade loop to be interrupted cleanly by a concurrent wake-up.
+- Un **délai d'inactivité** configurable (`uint64_t`, millisecondes, mesuré via les ticks FreeRTOS).
+- Un **callback de réveil** (`std::function<void()>`) appelé la première fois qu'une activité est détectée après que l'abonné s'est endormi.
+- Un **callback de veille** invoqué une fois le délai écoulé sans aucune activité intermédiaire.
+- Un **drapeau `linkedToUI`** qui détermine si, lors d'un réveil, l'événement d'entrée qui l'a déclenché est consommé par LVGL ou non.
+- Un **drapeau `_fading` partagé** (static, volatile) qui permet d'interrompre proprement la boucle de fondu de la veille par un réveil concurrent.
 
-### State Machine
+### Machine à états
 
 ```mermaid
 stateDiagram-v2
@@ -221,13 +221,13 @@ sequenceDiagram
     AM-->>Sub: subscriber_id (p. ex. emplacement 0)
 ```
 
-`ActivityMonitoring::setup()` is **idempotent**: safe to call from multiple screens. The internal `system_initialized` flag ensures `initialize()` runs only once. A subsequent call just calls `enable()` if the subscriber is not yet registered.
+`ActivityMonitoring::setup()` est **idempotent** : il est sûr de l'appeler depuis plusieurs écrans. Le drapeau interne `system_initialized` garantit que `initialize()` ne s'exécute qu'une seule fois. Un appel ultérieur se contente d'appeler `enable()` si l'abonné n'est pas encore enregistré.
 
-Called from: `main/display/cnc/screens/main_screen.cpp` (`create()` function).
+Appelé depuis : `main/display/cnc/screens/main_screen.cpp` (fonction `create()`).
 
-### Server status as an activity source
+### L'état du serveur comme source d'activité
 
-In addition to direct hardware input, any change to the `server_status` observable value (see [values](values.md)) triggers an activity event:
+En plus des entrées matérielles directes, tout changement de la valeur observable `server_status` (voir [values](values.md)) déclenche un événement d'activité :
 
 ```cpp
 static bool onServerStatusActivity(ESP3DValuesIndex idx,
@@ -291,7 +291,7 @@ sequenceDiagram
 
 ---
 
-## Data Flow: Inactivity Timeout → Screen Sleep
+## Flux de données : délai d'inactivité → mise en veille de l'écran
 
 ```mermaid
 sequenceDiagram
@@ -382,18 +382,18 @@ graph LR
     BSP["BSP board_init.c\n(toutes les cartes)"] --> AM
 ```
 
-- **[esp3d_log](esp3d_log.md)**: `esp3d_log()` / `esp3d_log_e()` macros used throughout.
-- **[values](values.md)**: Observable value system; `server_status` subscription keeps the screen alive on connection events.
-- **ESP3DSettings**: NVS-backed settings; `esp3d_screen_timeout` and `esp3d_brightness_level` are read at initialization and on each wake-up respectively.
-- **[bsp_board_initialization](bsp_board_initialization.md)**: Every board's `board_init()` calls `activity_manager_init()` as the first step and gates all subsequent input callbacks on `activity_process_event()`.
-- **BSP display backlight driver**: `disp_backlight.h` / `backlight_set()` — hardware brightness control, guarded by the `ESP3D_BRIGHTNESS_CONTROL_FEATURE` compile flag.
-- **LVGL**: `lv_timer_create()` drives the 1-second periodic `handle()` call.
+- **[esp3d_log](esp3d_log.md)** : macros `esp3d_log()` / `esp3d_log_e()` utilisées partout.
+- **[values](values.md)** : système de valeurs observables ; l'abonnement à `server_status` maintient l'écran actif lors des événements de connexion.
+- **ESP3DSettings** : paramètres stockés dans NVS ; `esp3d_screen_timeout` et `esp3d_brightness_level` sont lus respectivement à l'initialisation et à chaque réveil.
+- **[bsp_board_initialization](bsp_board_initialization.md)** : Le `board_init()` de chaque carte appelle `activity_manager_init()` comme première étape et conditionne tous les callbacks d'entrée ultérieurs à `activity_process_event()`.
+- **Pilote BSP du rétroéclairage de l'affichage** : `disp_backlight.h` / `backlight_set()` — contrôle matériel de la luminosité, protégé par l'indicateur de compilation `ESP3D_BRIGHTNESS_CONTROL_FEATURE`.
+- **LVGL** : `lv_timer_create()` gère l'appel périodique `handle()` toutes les secondes.
 
 ---
 
-## Build Configuration
+## Configuration de compilation
 
-The component is declared as a dependency in each board's BSP `CMakeLists.txt`:
+Le composant est déclaré comme dépendance dans le `CMakeLists.txt` du BSP de chaque carte :
 
 ```cmake
 # boards/<board>/components/bsp/CMakeLists.txt

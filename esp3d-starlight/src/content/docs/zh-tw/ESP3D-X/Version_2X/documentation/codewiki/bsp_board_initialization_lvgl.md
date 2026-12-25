@@ -79,7 +79,7 @@ graph TD
     style LVGL fill:#4a90d9,color:#fff,stroke:#2c5f8a
 ```
 
-`board_init()` (in [`bsp_board_initialization.md`](bsp_board_initialization.md)) orchestrates the call order:
+`board_init()`（位於 [`bsp_board_initialization.md`](bsp_board_initialization.md)）會協調呼叫順序：
 
 ```
 activity_manager_init()
@@ -90,19 +90,19 @@ activity_manager_init()
 → backlight_set(default level)   [optional]
 ```
 
-`init_lvgl()` must run **after** the display driver and touch controller are initialised because it queries their handles.
+`init_lvgl()` 必須在顯示器驅動程式與觸控控制器初始化**之後**執行，因為它會查詢兩者的控制代碼。
 
 ---
 
 ## 3. 支援的開發板
 
-| Board ID | Display Driver | Interface | Touch IC | Extra Inputs |
+| 開發板 ID | 顯示器驅動程式 | 介面 | 觸控 IC | 其他輸入 |
 |---|---|---|---|---|
 | `esp32s3_8048s070c` | EK9716 | RGB parallel | GT911 | — |
 | `esp32s3_bzm_tft35_gt911` | ST7796 | SPI | GT911 | — |
 | `esp32s3_hmi43v3` | RM68120 | Intel 8080 | FT5x06 | — |
 | `esp32s3_zx3d50ce02s_usrc_4832` | ST7796 i80 | Intel 8080 | FT5x06 | — |
-| `pibot_pendant_v1_0` | ILI9341 | SPI | FT6336U | Buttons (3), Encoder, Switch (4-pos), Potentiometer |
+| `pibot_pendant_v1_0` | ILI9341 | SPI | FT6336U | 按鈕（3 個）、編碼器、開關（4 段）、電位計 |
 
 ---
 
@@ -110,30 +110,28 @@ activity_manager_init()
 
 ### 4.1 `init_lvgl()`
 
-**Signature:** `static esp_err_t init_lvgl(void)`  
-**Scope:** `static` — internal to each board's `board_init.c`.
+**函式簽名：** `static esp_err_t init_lvgl(void)` **範圍：** `static` — 僅供各開發板的 `board_init.c` 內部使用。
 
-This function performs the full LVGL setup sequence. It is called once during `board_init()` and returns `ESP_OK` on success or a specific `esp_err_t` code on failure. Any failure is fatal: `board_init()` propagates the error and the firmware does not start.
+此函式會執行完整的 LVGL 設定程序。它會在 `board_init()` 期間被呼叫一次，成功時回傳 `ESP_OK`，失敗時回傳特定的 `esp_err_t` 錯誤碼。任何失敗都是致命的：`board_init()` 會將錯誤往外傳遞，韌體便不會啟動。
 
 **Responsibilities:**
 
-| Step | LVGL / ESP-IDF API | Notes |
+| 步驟 | LVGL / ESP-IDF API | 說明 |
 |---|---|---|
-| 1. Library init | `lv_init()` | Must be the first LVGL call |
-| 2. Get panel handle | Board-specific getter | e.g. `ili9341_spi_get_panel_handle()` |
-| 3. Create display | `lv_display_create(W, H)` | Logical display object |
-| 4. Allocate buffer(s) | `heap_caps_malloc()` | DMA or SPIRAM depending on board |
-| 5. Configure buffers | `lv_display_set_buffers()` | Partial render mode |
-| 6. Set color format | `lv_display_set_color_format()` | Always `LV_COLOR_FORMAT_RGB565` |
-| 7. Set flush callback | `lv_display_set_flush_cb()` | Points to `lvgl_flush_cb` |
-| 8. Create tick timer | `esp_timer_create()` + `esp_timer_start_periodic()` | Fires every `LVGL_TICK_PERIOD_MS` ms |
-| 9. Register flush-done mechanism | Interface-specific | SPI callback / i80 ISR / RGB VSYNC semaphore |
-| 10. Register input devices | `lv_indev_create()` per device | Touch always present if `ESP3D_TOUCH_FEATURE` |
+| 1. 函式庫初始化 | `lv_init()` | 必須是第一個 LVGL 呼叫 |
+| 2. 取得面板控制代碼 | 各開發板專用的 getter | 例如 `ili9341_spi_get_panel_handle()` |
+| 3. 建立顯示器 | `lv_display_create(W, H)` | 邏輯顯示器物件 |
+| 4. 配置緩衝區 | `heap_caps_malloc()` | 依開發板使用 DMA 或 SPIRAM |
+| 5. 設定緩衝區 | `lv_display_set_buffers()` | 部分繪製模式 |
+| 6. 設定色彩格式 | `lv_display_set_color_format()` | 一律為 `LV_COLOR_FORMAT_RGB565` |
+| 7. 設定更新（flush）回呼 | `lv_display_set_flush_cb()` | 指向 `lvgl_flush_cb` |
+| 8. 建立 tick 計時器 | `esp_timer_create()` + `esp_timer_start_periodic()` | 每 `LVGL_TICK_PERIOD_MS` 毫秒觸發一次 |
+| 9. 註冊更新完成（flush-done）機制 | 依介面而定 | SPI 回呼／i80 ISR／RGB VSYNC 號誌 |
+| 10. 註冊輸入裝置 | 每個裝置各呼叫一次 `lv_indev_create()` | 若有 `ESP3D_TOUCH_FEATURE` 則一律具備觸控 |
 
 ### 4.2 `increase_lvgl_tick()`
 
-**Signature:** `static void increase_lvgl_tick(void *arg)`  
-**Called by:** `esp_timer` periodic callback — runs in a high-priority timer task, **not** the LVGL task.
+**函式簽名：** `static void increase_lvgl_tick(void *arg)` **呼叫者：** `esp_timer` 週期性回呼——在高優先權的計時器任務中執行，**而非** LVGL 任務。
 
 ```c
 static void increase_lvgl_tick(void *arg)
@@ -198,13 +196,13 @@ flowchart TD
 
 ## 6. 顯示介面變體
 
-All three display bus types are handled inside `init_lvgl()`, but the flush-completion signalling differs significantly.
+三種顯示匯流排類型都在 `init_lvgl()` 內處理，但更新完成的訊號機制差異很大。
 
 ### 6.1 SPI Panels
 
 **Boards:** `esp32s3_bzm_tft35_gt911` (ST7796), `pibot_pendant_v1_0` (ILI9341)
 
-For SPI, the ESP-IDF `esp_lcd` layer provides an `on_color_trans_done` callback fired from the SPI ISR when a DMA transfer completes.
+對於 SPI，ESP-IDF 的 `esp_lcd` 層提供 `on_color_trans_done` 回呼，當 DMA 傳輸完成時由 SPI ISR 觸發。
 
 ```mermaid
 sequenceDiagram
@@ -267,7 +265,7 @@ sequenceDiagram
     CB->>LVGL: lv_display_flush_ready(lvgl_display)
 ```
 
-The callback uses the module-level static `lvgl_display` pointer directly (it has no `user_ctx`):
+此回呼直接使用模組層級的靜態 `lvgl_display` 指標（它沒有 `user_ctx`）：
 
 ```c
 static void i80_flush_ready_cb(void)
@@ -364,9 +362,9 @@ graph LR
     PSRAM --> DOUBLE
 ```
 
-**Double buffering** (`DISPLAY_USE_DOUBLE_BUFFER_FLAG`) allows LVGL to render into one buffer while the DMA is transferring the other, improving throughput at the cost of doubling draw buffer memory consumption.
+**雙緩衝區**（`DISPLAY_USE_DOUBLE_BUFFER_FLAG`）讓 LVGL 在 DMA 傳輸另一個緩衝區的同時算繪到其中一個緩衝區，可提升輸送量，但代價是繪圖緩衝區的記憶體消耗加倍。
 
-All allocation failures are checked and logged:
+所有配置失敗的情形都會被檢查並記錄：
 
 ```c
 lvgl_buf1 = heap_caps_malloc(draw_buf_size, MALLOC_CAP_DMA);
@@ -404,7 +402,7 @@ sequenceDiagram
     end
 ```
 
-The timer is created and started once in `init_lvgl()`:
+該計時器在 `init_lvgl()` 中建立並啟動一次：
 
 ```c
 const esp_timer_create_args_t lvgl_tick_timer_args = {
@@ -445,7 +443,7 @@ graph TD
     INIT --> P
 ```
 
-**Touch polling rate** is explicitly set to 10 ms (overriding LVGL's default refresh period) to avoid missing fast press/release cycles:
+**觸控輪詢速率**明確設定為 10 ms（覆寫 LVGL 的預設重新整理週期），以避免遺漏快速的按下／放開循環：
 
 ```c
 lv_timer_set_period(lv_indev_get_read_timer(touch_indev), 10);
@@ -487,13 +485,13 @@ flowchart TD
     RELEASE_CHECK -->|否－一般放開| REPORT_RELEASE
 ```
 
-The key invariant: **the first touch/press after a wake-up is consumed and never forwarded to LVGL**. This prevents accidental UI interactions when the user intends only to wake the display. The `touch_consumed_for_wakeup` (and `button_consumed_for_wakeup[]` for multi-button boards) static variable tracks this across read callback invocations.
+關鍵的不變條件：**喚醒後的第一次觸控／按下會被消耗掉，絕不轉傳給 LVGL**。這可避免使用者僅想喚醒螢幕時發生意外的介面互動。`touch_consumed_for_wakeup`（以及多按鈕開發板專用的 `button_consumed_for_wakeup[]`）這個靜態變數，會在多次讀取回呼呼叫之間追蹤此狀態。
 
 ---
 
 ## 11. 快照功能整合
 
-When `ESP3D_SNAPSHOT_FEATURE` is enabled at compile time, `lvgl_flush_cb` intercepts pixel data as it is flushed and writes it to a file. This captures the raw framebuffer content without a separate DMA readback operation.
+當編譯時啟用 `ESP3D_SNAPSHOT_FEATURE` 時，`lvgl_flush_cb` 會在像素資料被送出顯示的同時加以攔截，並將其寫入檔案。如此即可在不需要另外執行 DMA 讀回操作的情況下，擷取原始Framebuffer 內容。
 
 ```mermaid
 flowchart LR

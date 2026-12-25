@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "定义在流被暂停/中止/恢复时使用的脚本"
+---
+
+定义在流被暂停/中止/恢复时使用的脚本
+
+## 输入
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+输出格式可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+* action (pause/stop/resume)
+ 为该动作分配一个脚本
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `702`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为每个动作当前的脚本

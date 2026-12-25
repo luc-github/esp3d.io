@@ -38,11 +38,11 @@ graph TD
     I2C -->|"I2C 匯流排交易"| HW["實體 IO 擴充器晶片"]
 ```
 
-Both drivers follow the same lifecycle pattern:
+兩個驅動程式都遵循相同的生命週期模式：
 
-1. The BSP calls `*_configure()` once during `board_init`.
-2. The BSP (or display/touch initialization code) calls write/read functions as needed at runtime.
-3. `*_deinit()` marks the driver as uninitialised; the I2C bus itself is managed separately by [`bsp_bus_drivers`](bsp_bus_drivers.md).
+1. BSP 會在 `board_init` 期間呼叫一次 `*_configure()`。
+2. BSP（或顯示／觸控初始化程式碼）會在執行階段依需要呼叫寫入／讀取函式。
+3. `*_deinit()` 會將驅動程式標記為未初始化；I2C 匯流排本身則由 [`bsp_bus_drivers`](bsp_bus_drivers.md) 另行管理。
 
 ---
 
@@ -54,32 +54,32 @@ Both drivers follow the same lifecycle pattern:
 - `hardware/common/drivers/io_ch422g/io_ch422g.c`
 - `hardware/common/drivers/io_ch422g/io_ch422g_config.h`
 
-The CH422G is a pure **output-only** IO expander (EXIO0–EXIO7, push-pull) with an unconventional I2C addressing model: instead of a single device address combined with a register-select byte, the chip exposes each register as a **distinct, fixed I2C bus address**. This means:
+CH422G 是純**僅輸出**的 IO 擴充器（EXIO0–EXIO7、推挽輸出），其 I2C 定址模型相當非傳統：它不是使用單一裝置位址搭配暫存器選擇位元組，而是將每個暫存器對應到**各自獨立且固定的 I2C 匯流排位址**。這表示：
 
-| Register | Fixed I2C Address | Purpose |
+| 暫存器 | 固定 I2C 位址 | 用途 |
 |---|---|---|
-| System/Mode | `0x24` | Set EXIO0-7 to push-pull output mode (write `0x01`) |
-| Output data | `0x38` | Drive EXIO0-7 high/low (one byte, one bit per pin) |
+| 系統／模式 | `0x24` | 將 EXIO0-7 設為推挽輸出模式（寫入 `0x01`） |
+| 輸出資料 | `0x38` | 驅動 EXIO0-7 為高／低電位（一個位元組，每個引腳一個位元） |
 
-The driver maintains a singleton state (`_is_initialized`, `_i2c_port`) so it can be called from anywhere in the BSP without passing a handle.
+驅動程式會維護單例狀態（`_is_initialized`、`_i2c_port`），因此可從 BSP 中的任何位置呼叫，而無需傳遞控制代碼。
 
 #### 設定結構 — `io_ch422g_config_t`
 
-| Field | Type | Description |
+| 欄位 | 類型 | 說明 |
 |---|---|---|
-| `i2c_port` | `i2c_port_t` | ESP-IDF I2C port (`I2C_NUM_0` or `I2C_NUM_1`) |
-| `i2c_clk_speed` | `int` | I2C clock frequency in Hz |
-| `initial_output` | `uint8_t` | Bit-mask written to EXIO0-7 at init time |
+| `i2c_port` | `i2c_port_t` | ESP-IDF I2C 連接埠（`I2C_NUM_0` 或 `I2C_NUM_1`） |
+| `i2c_clk_speed` | `int` | I2C 時鐘頻率（Hz） |
+| `initial_output` | `uint8_t` | 初始化時寫入 EXIO0-7 的位元遮罩 |
 
 #### Public API
 
-| Function | Returns | Description |
+| 函式 | 傳回值 | 說明 |
 |---|---|---|
-| `io_ch422g_configure(const io_ch422g_config_t *config)` | `esp_err_t` | Puts chip in output mode and writes the initial output value. Must be called once before any write. |
-| `io_ch422g_write_output_pins(uint8_t pin_val)` | `esp_err_t` | Writes all 8 output bits simultaneously. |
-| `io_ch422g_deinit(void)` | `void` | Resets the initialized flag; does not touch the I2C bus. |
+| `io_ch422g_configure(const io_ch422g_config_t *config)` | `esp_err_t` | 將晶片設為輸出模式並寫入初始輸出值。在任何寫入之前必須呼叫一次。 |
+| `io_ch422g_write_output_pins(uint8_t pin_val)` | `esp_err_t` | 同時寫入全部 8 個輸出位元。 |
+| `io_ch422g_deinit(void)` | `void` | 重設已初始化旗標；不會動到 I2C 匯流排。 |
 
-> **Note:** The I2C addresses `0x24` and `0x38` are hardcoded constants inside the driver — they are chip-defined, not board policy. Only `initial_output` and port settings come from the board BSP.
+> **注意：** I2C 位址 `0x24` 與 `0x38` 是驅動程式內硬編碼的常數——它們由晶片定義，而非由開發板決定。只有 `initial_output` 與埠設定來自開發板 BSP。
 
 ---
 
@@ -89,40 +89,40 @@ The driver maintains a singleton state (`_is_initialized`, `_i2c_port`) so it ca
 - `hardware/common/drivers/io_tca9554/io_tca9554.c`
 - `hardware/common/drivers/io_tca9554/io_tca9554_config.h`
 
-The TCA9554 is a full-featured **8-bit bidirectional** IO expander using a conventional I2C model: a single device address with a register-offset byte. It supports per-pin direction control, polarity inversion, and both read and write operations.
+TCA9554 是一顆功能完整的**8 位元雙向** IO 擴充器，採用標準的 I2C 模型：單一裝置位址加上暫存器偏移位元組。它支援逐引腳方向控制、極性反相，以及讀取與寫入操作。
 
 #### 暫存器對應
 
-| Register | Offset | Description |
+| 暫存器 | 偏移量 | 說明 |
 |---|---|---|
-| Input Port | `0x00` | Reads the actual logic level on each pin (regardless of direction) |
-| Output Port | `0x01` | Sets the output latch for output-configured pins |
-| Polarity Inversion | `0x02` | Inverts the polarity seen on input reads (1 = inverted per bit) |
-| Configuration | `0x03` | Pin direction: 1 = input, 0 = output |
+| 輸入埠 | `0x00` | 讀取每個引腳的實際邏輯位準（與方向無關） |
+| 輸出埠 | `0x01` | 設定已設為輸出之引腳的輸出鎖存器 |
+| 極性反相 | `0x02` | 反相輸入讀取時所看到的極性（1 = 該位元反相） |
+| 組態 | `0x03` | 引腳方向：1 = 輸入，0 = 輸出 |
 
-Because the chip's I2C address is set by hardware address pins (A0, A1, A2), the driver supports **address auto-discovery**: the board BSP supplies up to three candidate addresses in `i2c_addr[]`; the driver probes each one at configure time and uses the first that responds successfully.
+由於晶片的 I2C 位址是由硬體位址引腳（A0、A1、A2）所設定，驅動程式支援**位址自動探索**：開發板 BSP 會在 `i2c_addr[]` 中提供最多三個候選位址；驅動程式會在設定時逐一探測，並使用第一個成功回應的位址。
 
 #### 設定結構 — `io_tca9554_config_t`
 
-| Field | Type | Description |
+| 欄位 | 類型 | 說明 |
 |---|---|---|
-| `i2c_addr[3]` | `uint8_t[]` | Candidate I2C addresses, zero-terminated |
+| `i2c_addr[3]` | `uint8_t[]` | 候選 I2C 位址，以零結尾 |
 | `i2c_port` | `i2c_port_t` | ESP-IDF I2C port |
-| `i2c_clk_speed` | `int` | I2C clock frequency in Hz |
-| `direction_mask` | `uint8_t` | Per-bit direction (1 = input, 0 = output) |
-| `initial_output` | `uint8_t` | Initial output latch value written at configure time |
+| `i2c_clk_speed` | `int` | I2C 時脈頻率（Hz） |
+| `direction_mask` | `uint8_t` | 逐位元方向（1 = 輸入，0 = 輸出） |
+| `initial_output` | `uint8_t` | 設定時寫入的初始輸出鎖存值 |
 
 #### Public API
 
-| Function | Returns | Description |
+| 函式 | 傳回值 | 說明 |
 |---|---|---|
-| `io_tca9554_configure(const io_tca9554_config_t *config)` | `esp_err_t` | Probes candidate addresses, sets direction, writes initial output. |
-| `io_tca9554_deinit(void)` | `void` | Resets state flags; does not touch the I2C bus. |
-| `io_tca9554_set_configuration(uint8_t val)` | `esp_err_t` | Updates the direction register at runtime (1=input, 0=output per bit). |
-| `io_tca9554_write_output_pins(uint8_t pin_val)` | `esp_err_t` | Writes all 8 output bits simultaneously via the Output Port register. |
-| `io_tca9554_read_output_pins(uint8_t *pin_val)` | `esp_err_t` | Reads back the output latch register (not the live pin level). |
-| `io_tca9554_read_input_pins(uint8_t *pin_val)` | `esp_err_t` | Reads the actual logic level on all 8 pins via the Input Port register. |
-| `io_tca9554_set_polarity_inversion(uint8_t val)` | `esp_err_t` | Sets the polarity inversion register (1 = invert per bit). |
+| `io_tca9554_configure(const io_tca9554_config_t *config)` | `esp_err_t` | 探測候選位址、設定方向，並寫入初始輸出。 |
+| `io_tca9554_deinit(void)` | `void` | 重設狀態旗標；不會觸碰 I2C 匯流排。 |
+| `io_tca9554_set_configuration(uint8_t val)` | `esp_err_t` | 在執行階段更新方向暫存器（每位元 1 = 輸入，0 = 輸出）。 |
+| `io_tca9554_write_output_pins(uint8_t pin_val)` | `esp_err_t` | 透過 Output Port 暫存器同時寫入全部 8 個輸出位元。 |
+| `io_tca9554_read_output_pins(uint8_t *pin_val)` | `esp_err_t` | 讀回輸出鎖存暫存器（而非實際的引腳電位）。 |
+| `io_tca9554_read_input_pins(uint8_t *pin_val)` | `esp_err_t` | 透過輸入埠暫存器讀取所有 8 個腳位的實際邏輯位準。 |
+| `io_tca9554_set_polarity_inversion(uint8_t val)` | `esp_err_t` | 設定極性反相暫存器（1 = 逐位元反相）。 |
 
 ---
 
@@ -130,15 +130,15 @@ Because the chip's I2C address is set by hardware address pins (A0, A1, A2), the
 
 | Feature | CH422G | TCA9554 |
 |---|---|---|
-| Pin count | 8 (EXIO0-7) | 8 (P0-P7) |
-| Direction | Output-only | Per-bit configurable |
-| I2C address scheme | Two separate fixed bus addresses per register | Single device address + register offset byte |
-| Address probing | Not needed (fixed by chip) | Yes — up to 3 candidate addresses scanned |
-| Input read | No | Yes (`io_tca9554_read_input_pins`) |
-| Output latch read-back | No | Yes (`io_tca9554_read_output_pins`) |
-| Polarity inversion | No | Yes (`io_tca9554_set_polarity_inversion`) |
-| Runtime direction change | No | Yes (`io_tca9554_set_configuration`) |
-| I2C timeout guard | 50 ms | 50 ms |
+| 腳位數 | 8 (EXIO0-7) | 8 (P0-P7) |
+| 方向 | 僅輸出 | 可逐位元設定 |
+| I2C 位址配置 | 每個暫存器有兩個獨立的固定匯流排位址 | 單一裝置位址＋暫存器偏移位元組 |
+| 位址探測 | 不需要（由晶片固定） | 是 — 最多掃描 3 個候選位址 |
+| 輸入讀取 | 否 | 是（`io_tca9554_read_input_pins`） |
+| 輸出鎖存回讀 | 否 | 是（`io_tca9554_read_output_pins`） |
+| 極性反相 | 否 | 是（`io_tca9554_set_polarity_inversion`） |
+| 執行期方向變更 | 否 | 是（`io_tca9554_set_configuration`） |
+| I2C 逾時防護 | 50 ms | 50 ms |
 
 ---
 
@@ -228,16 +228,16 @@ flowchart TD
 ## 實作注意事項
 
 ### 單例模式
-Both drivers use module-level static state (`_is_initialized`, `_i2c_port`/`_config`, `_i2c_addr`). This means only one instance of each chip type can be active per build. This is a deliberate design choice to avoid heap allocation on the memory-constrained ESP32 — see `CLAUDE.md` memory constraints.
+兩個驅動程式都使用模組層級的靜態狀態（`_is_initialized`、`_i2c_port`/`_config`、`_i2c_addr`）。這表示每次建置時，每種晶片類型只能有一個作用中的實體。這是刻意設計的選擇，目的是避免在記憶體受限的 ESP32 上進行堆積配置 — 請參閱 `CLAUDE.md` 的記憶體限制說明。
 
 ### I2C Timeout
-Both drivers hardcode a 50 ms I2C timeout (`I2C_TIMEOUT_MS 50`). This is intentionally short to avoid blocking the LVGL task running on Core 1. The comment in the source files explicitly states: *"keep short to avoid blocking LVGL polling"*. See [`bsp_bus_drivers`](bsp_bus_drivers.md) for I2C bus initialization.
+兩個驅動程式都將 I2C 逾時時間硬編碼為 50 ms（`I2C_TIMEOUT_MS 50`）。這是刻意設定得很短，以避免阻塞在 Core 1 上運行的 LVGL 任務。原始碼中的註解明確指出：*"keep short to avoid blocking LVGL polling"*。I2C 總線初始化請參見 [`bsp_bus_drivers`](bsp_bus_drivers.md)。
 
 ### 錯誤傳遞
-All public functions return `esp_err_t`. Guard-against-use-before-init checks are present in every write/read function — they return `ESP_ERR_INVALID_STATE` immediately if the driver has not been configured. Failures during configure are logged with `esp3d_log_e()` and propagated back to `board_init`.
+所有公開函式都會回傳 `esp_err_t`。每個寫入／讀取函式都含有防止在初始化前就使用的檢查——若驅動程式尚未完成設定，會立即回傳 `ESP_ERR_INVALID_STATE`。設定過程中的失敗會以 `esp3d_log_e()` 記錄，並向上回傳至 `board_init`。
 
 ### CH422G 定址特殊性
-The CH422G has no register-address byte in its I2C protocol. Each register is a separate I2C device address on the bus. When writing to the chip, only a **single data byte** is sent (no preceding register-address byte). This is the opposite of the conventional pattern used by TCA9554 and most other I2C peripherals.
+CH422G 的 I2C 通訊協定中沒有暫存器位址位元組。每個暫存器都是匯流上一個獨立的 I2C 裝置位址。寫入晶片時，只會傳送**單一資料位元組**（前面沒有暫存器位址位元組）。這與 TCA9554 及大多數其他 I2C 週邊裝置所使用的慣例模式恰好相反。
 
 ---
 

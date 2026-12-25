@@ -12,14 +12,14 @@ Le **routeur d'écrans grblHAL** est le point d'entrée unique pour la création
 
 1. [Vue d'ensemble du module](#1-vue-densemble-du-module)
 2. [Position dans l'architecture](#2-position-dans-larchitecture)
-3. [Référence des composants](#3-component-reference)
+3. [Référence des composants](#3-référence-des-composants)
 4. [Catalogue des types d'écrans](#4-catalogue-des-types-décrans)
 5. [Flux de répartition](#5-flux-de-répartition)
-6. [Écrans conditionnés par une fonctionnalité](#6-feature-gated-screens)
+6. [Écrans conditionnés par une fonctionnalité](#6-écrans-conditionnés-par-les-fonctionnalités)
 7. [Relation avec le routeur d'écrans grbl](#7-relation-avec-le-routeur-décrans-grbl)
 8. [Diagramme de flux de données](#8-diagramme-de-flux-de-données)
 9. [Dépendances](#9-dépendances)
-10. [Règles de conception et contraintes](#10-design-rules--constraints)
+10. [Règles de conception et contraintes](#10-règles-de-conception-et-contraintes)
 
 ---
 
@@ -57,19 +57,19 @@ flowchart TD
 ```
 
 > **See also**
-> - [grblhal_module_connection_status.md](grblhal_module_connection_status.md) — `connection_status` screen component wired here
+> - [grblhal_module_connection_status.md](grblhal_module_connection_status.md) — composant d'écran `connection_status` câblé ici
 > - [grblhal_module_change_tool.md](grblhal_module_change_tool.md) — `change_tool` screen
 > - [grblhal_module_files.md](grblhal_module_files.md) — `files` screen
 > - [grblhal_module_probe.md](grblhal_module_probe.md) — `probe` screen
-> - [grbl_module_screen_router.md](grbl_module_screen_router.md) — grbl counterpart (structurally identical)
+> - [grbl_module_screen_router.md](grbl_module_screen_router.md) — équivalent côté grbl (structurellement identique)
 
 ---
 
-## 3. Component Reference
+## 3. Référence des composants
 
 ### `ESP3DScreenType` enum (`esp3d_screen_type.h`)
 
-A `uint8_t`-backed enum class that names every possible screen in the system. Both the grblHAL and grbl routers share this same enum; each router compiles only the `case` branches whose feature flags are active.
+Une enum class basée sur `uint8_t` qui nomme chaque écran possible du système. Les routeurs grblHAL et grbl partagent cette même enum ; chaque routeur ne compile que les branches `case` dont les drapeaux de fonctionnalité sont actifs.
 
 ```cpp
 enum class ESP3DScreenType : uint8_t {
@@ -208,9 +208,9 @@ flowchart TD
 
 ---
 
-## 6. Feature-Gated Screens
+## 6. Écrans conditionnés par les fonctionnalités
 
-Several screens are conditionally compiled based on build-time feature flags. The router uses the same flags to include or exclude the corresponding `case` branches.
+Plusieurs écrans sont compilés conditionnellement en fonction des drapeaux de fonctionnalité au moment de la compilation. Le routeur utilise les mêmes drapeaux pour inclure ou exclure les branches `case` correspondantes.
 
 ```mermaid
 flowchart LR
@@ -340,18 +340,18 @@ graph LR
     style NS7 fill:#2d6a9f,color:#fff
 ```
 
-### Runtime dependencies (via UIManager)
+### Dépendances à l'exécution (via UIManager)
 
-The router itself does not interact with `UIManager` directly. The `create()` functions it invokes call `UIManager::registerScreen()` internally. See [ui_core module](grblhal_module.md) for `UIManager` documentation.
+Le routeur lui-même n'interagit pas directement avec `UIManager`. Les fonctions `create()` qu'il appelle appellent `UIManager::registerScreen()` en interne. Voir [module ui_core](grblhal_module.md) pour la documentation de `UIManager`.
 
 ---
 
-## 10. Design Rules & Constraints
+## 10. Règles de conception et contraintes
 
-### Adding a new screen to the grblHAL router
+### Ajouter un nouvel écran au routeur grblHAL
 
-1. **Define the enum value** in `ESP3DScreenType` in `esp3d_screen_type.h`. Mirror the change in the `screen_type_names[]` debug array (same file, inside `#if ESP3D_LOG`).
-2. **Add a forward declaration** in `esp3d_screen_type.cpp`:
+1. **Définissez la valeur d'enum** dans `ESP3DScreenType` dans `esp3d_screen_type.h`. Répliquez la modification dans le tableau de débogage `screen_type_names[]` (même fichier, à l'intérieur de `#if ESP3D_LOG`).
+2. **Ajoutez une déclaration anticipée** dans `esp3d_screen_type.cpp` :
    ```cpp
    namespace myNewScreen {
        void create();

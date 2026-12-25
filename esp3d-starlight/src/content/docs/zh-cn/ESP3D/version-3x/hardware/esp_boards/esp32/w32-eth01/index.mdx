@@ -1,0 +1,56 @@
+---
+title : "WT32-ETH1"
+description :  "WT32-ETH1"
+---
+
+来自 [Wireless Tag](https://en.wireless-tag.com/product-item-2.html)
+
+## 规格
+* 搭载 4MB 闪存、陶瓷天线和 RJ45 以太网接口的 ESP32
+
+<aside class="info-panel">
+  <p><strong>信息：</strong></p>
+    网络一次只能供一个外设使用。它只支持 Wi-Fi 通信，或只支持以太网通信，或只支持蓝牙通信，不能同时全部使用。
+</aside>
+
+![图片](/img/hardware/esp_boards/esp32/w32-eth01/front.png)
+![图片](/img/hardware/esp_boards/esp32/w32-eth01/back.png)
+![图片](/img/hardware/esp_boards/esp32/w32-eth01/pinout.jpg)
+
+## 如何启用？
+
+在 configuration.h 中：
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_LAN8720
+
+//Ethernet board Clock mode
+#define ESP3D_ETH_CLK_MODE MODE_ETH_CLOCK_GPIO0_IN
+
+//Pins of ethernet board
+#define ESP3D_ETH_PHY_POWER_PIN 16
+#define ESP3D_ETH_PHY_MDC_PIN 23
+#define ESP3D_ETH_PHY_MDIO_PIN 18
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 1
+```
+
+<aside class="info-panel">
+  <p><strong>注意：</strong></p>
+    不要使用 GPIO 0，因为以太网板已经使用了它。    
+    例如，如果你有这些设置，请把它们注释掉：   
+
+    ```cpp
+    //#define PIN_RESET_FEATURE
+
+    /* Reset pin
+    * The pin used to reset ESP3D setting if set to low for more than 1 second at start
+    */
+    //#define ESP3D_RESET_PIN 0
+    ```
+
+    </aside>

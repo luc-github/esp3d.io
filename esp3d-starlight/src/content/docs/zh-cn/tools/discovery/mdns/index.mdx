@@ -1,0 +1,63 @@
+---
+title: mDNS 发现
+description: 使用 mDNS（多播 DNS）查找你的 ESP3D 设备
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Icon } from 'astro-icon/components';
+
+mDNS（多播 DNS）让你可以使用人类可读的主机名（如 `esp3d.local`）而不是 IP 地址来访问你的 ESP3D 设备——无需 DNS 服务器。
+
+默认情况下，ESP3D 会在本地网络上将自身通告为 **`esp3d.local`**。
+
+---
+
+## 按操作系统
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    Windows 10 及更高版本内置 mDNS 支持。
+
+    如果不起作用，请安装 Apple 的 **[Bonjour](https://support.apple.com/kb/DL999)**（随 iTunes 一起提供）。
+
+    你也可以使用专用的浏览器，例如 **[Bonjour Browser for Windows](https://hobbyistsoftware.com/bonjourbrowser)**，来列出所有 mDNS 服务。
+
+    然后导航到：
+    ```
+    http://esp3d.local
+    ```
+  </Card>
+  <Card title="macOS / iOS / iPadOS" icon="apple">
+    通过 Bonjour 原生支持——无需安装。
+
+    使用 **[Discovery - DNS-SD Browser](https://apps.apple.com/us/app/discovery-dns-sd-browser/id1381004916?mt=12)** 浏览所有 mDNS 服务并找到你的 ESP3D 设备。
+
+    在应用中搜索 `esp3d`。
+
+    ![iPad 上的 mDNS](/img/discovery/mdns-ipad.png)
+  </Card>
+  <Card title="Linux" icon="linux">
+    安装 **Avahi**，Linux 标准的 mDNS 守护进程：
+
+    ```bash
+    sudo apt install avahi-daemon avahi-utils
+    ```
+
+    然后浏览或解析：
+    ```bash
+    avahi-browse -a
+    avahi-resolve -n esp3d.local
+    ```
+  </Card>
+  <Card title="">
+    <span class="card-platform-header"><span class="card-platform-icon"><Icon name="simple-icons:android" /></span><span class="card-platform-title">Android</span></span>
+
+    使用 **[mDNS Discovery](https://play.google.com/store/apps/details?id=com.mdns_discovery.app)**——搜索 `esp3d` 来找到你的设备。
+
+    ![Android 上的 mDNS](/img/discovery/mdns-android.jpg)
+  </Card>
+</CardGrid>
+
+<Aside type="note">
+  mDNS 主机名可以在你的 ESP3D 设置中更改。如果同一网络上有多个 ESP3D 设备，请为每个设备分配唯一的主机名以避免冲突。
+</Aside>

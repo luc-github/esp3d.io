@@ -81,21 +81,21 @@ graph TD
 
 ---
 
-## Module Components
+## Composants du module
 
-The module is organized into five distinct sub-components:
+Le module est organisé en cinq sous-composants distincts :
 
-| Sub-module | File | Responsibility |
+| Sous-module | Fichier | Responsabilité |
 |---|---|---|
-| [Screen Router](#routeur-décrans) | `screens/esp3d_screen_type.cpp` | Central `createScreen()` dispatcher for all screen types |
-| [Connection Status](#composant-détat-de-connexion) | `components/connection_status.h` | Clickable connection indicator with grblHAL PASSIVE state support |
-| [Change Tool Screen](#change-tool-screen) | `screens/change_tool_screen.cpp` | M6 / M61Q tool change with full grblHAL protocol state machine |
-| [Files Screen](#écran-de-fichiers) | `screens/files_screen.cpp` | SD card browser using grblHAL's flat `$F` listing |
-| [Probe Screen](#écran-de-sonde) | `screens/probe_screen.cpp` | Multi-step G38.2 probe sequence with offset application |
+| [Routeur d'écran](#routeur-décrans) | `screens/esp3d_screen_type.cpp` | Distributeur central `createScreen()` pour tous les types d'écran |
+| [État de la connexion](#composant-détat-de-connexion) | `components/connection_status.h` | Indicateur de connexion cliquable avec support de l'état PASSIVE de grblHAL |
+| [Écran de changement d'outil](#écran-de-changement-doutil) | `screens/change_tool_screen.cpp` | Changement d'outil M6 / M61Q avec machine à états complète du protocole grblHAL |
+| [Écran de fichiers](#écran-de-fichiers) | `screens/files_screen.cpp` | Navigateur de carte SD utilisant la liste plate `$F` de grblHAL |
+| [Écran de sonde](#écran-de-sonde) | `screens/probe_screen.cpp` | Séquence de sonde G38.2 multi-étapes avec application du décalage |
 
 ---
 
-## Screen Navigation Flow
+## Flux de navigation entre les écrans
 
 ```mermaid
 flowchart LR
@@ -182,21 +182,20 @@ stateDiagram-v2
 
 ---
 
-## Change Tool Screen
+## Écran de changement d'outil
 
-**File:** `main/display/cnc/grblhal/screens/change_tool_screen.cpp`  
-**Detailed docs:** [grblhal_module_change_tool.md](grblhal_module_change_tool.md)
+**Fichier :** `main/display/cnc/grblhal/screens/change_tool_screen.cpp` **Documentation détaillée :** [grblhal_module_change_tool.md](grblhal_module_change_tool.md)
 
-The change tool screen implements grblHAL's **manual tool change protocol** (`T<n> M6`) and the instant **set-current-tool** command (`M61Q<n>`). It exposes a two-item panel (mode toggle + target tool selector) and a virtual 3-button bar that adapts dynamically to the current protocol state.
+L'écran de changement d'outil implémente le **protocole de changement d'outil manuel** de grblHAL (`T<n> M6`) et la commande instantanée **définir l'outil courant** (`M61Q<n>`). Il expose un panneau à deux éléments (bascule de mode + sélecteur d'outil cible) et une barre virtuelle à 3 boutons qui s'adapte dynamiquement à l'état courant du protocole.
 
-### Tool Change Modes
+### Modes de changement d'outil
 
-| Mode | Command | Description |
+| Mode | Commande | Description |
 |---|---|---|
-| **SET** (default) | `M61Q<n>` | Sets current tool number without movement (instant) |
-| **CHANGE** | `$341` then `T<n> M6` | Full grblHAL manual tool change: `$341` mode read, machine moves to change position, Tool state acked automatically by the handler, user installs tool (+ `$TPW` in `$341` modes 1-2), then resumes |
+| **SET** (par défaut) | `M61Q<n>` | Définit le numéro d'outil actuel sans mouvement (instantané) |
+| **CHANGE** | `$341` puis `T<n> M6` | Changement d'outil manuel complet grblHAL : lecture du mode `$341`, la machine se déplace vers la position de changement, l'état de l'outil est acquitté automatiquement par le gestionnaire, l'utilisateur installe l'outil (+ `$TPW` dans les modes 1-2 de `$341`), puis reprend |
 
-### grblHAL Tool Change Protocol State Machine
+### Machine à états du protocole de changement d'outil grblHAL
 
 ```mermaid
 stateDiagram-v2
@@ -323,28 +322,28 @@ stateDiagram-v2
     CANCELLED --> IDLE : réessayer
 ```
 
-### G-code Commands per Step
+### Commandes G-code par étape
 
-| Step | G-code Sent | Description |
+| Étape | G-code envoyé | Description |
 |---|---|---|
-| PRE_CHECK | `?` (realtime byte) | Query machine state — must be IDLE to proceed |
-| SEEK | `G91 G38.2 <axis><max_travel> F<feedrate>` | Fast first-pass probe |
-| RETRACT | `G91 G1 <axis><retract> F200` | Back off from contact point |
-| FEED | `G91 G38.2 <axis><max_travel> F<feedrate/2>` | Slow precise second-pass probe |
-| APPLY_OFFSET | `G10 L20 P0 <axis><offset>` | Set work coordinate origin |
+| PRE_CHECK | `?` (octet temps réel) | Interroge l'état de la machine — doit être IDLE pour continuer |
+| SEEK | `G91 G38.2 <axis><max_travel> F<feedrate>` | Sonde rapide, première passe |
+| RETRACT | `G91 G1 <axis><retract> F200` | Recul depuis le point de contact |
+| FEED | `G91 G38.2 <axis><max_travel> F<feedrate/2>` | Sonde lente et précise, deuxième passe |
+| APPLY_OFFSET | `G10 L20 P0 <axis><offset>` | Définit l'origine des coordonnées de pièce |
 
-### Probe Parameters (per axis)
+### Paramètres de sonde (par axe)
 
-Each axis maintains its own configurable probe parameters, editable via the PanelComponent:
+Chaque axe possède ses propres paramètres de sonde configurables, modifiables via le PanelComponent :
 
-| Parameter | Label | Default (Z) | Description |
+| Paramètre | Libellé | Défaut (Z) | Description |
 |---|---|---|---|
-| Offset | `O:` | 10.0 mm | Tool length / surface offset applied after contact |
-| Max Travel | `T:` | −50.0 mm | Maximum probe travel (negative = downward for Z) |
-| Retract | `R:` | 3.0 mm | Distance to back off before the second pass |
-| Feed Rate | `F:` | 200 mm/min | First-pass probe speed (second pass = F/2) |
+| Décalage | `O:` | 10.0 mm | Longueur d'outil / décalage de surface appliqué après contact |
+| Course max. | `T:` | −50.0 mm | Course maximale de la sonde (négative = vers le bas pour Z) |
+| Retrait | `R:` | 3.0 mm | Distance de recul avant le deuxième passage |
+| Vitesse d'avance | `F:` | 200 mm/min | Vitesse de sonde du premier passage (deuxième passage = F/2) |
 
-### Multi-Axis and Switch Behavior
+### Comportement multi-axes et interrupteur
 
 ```mermaid
 graph LR
@@ -356,7 +355,7 @@ graph LR
     ExtAxis -->|btnAxe tap| NextAxis["Cycles A → B → C → A"]
 ```
 
-L'écran de sonde est également appelable depuis l'[écran de changement d'outil](#change-tool-screen) dans le cadre du workflow de sonde post-changement `M61Q`. Les résultats sont communiqués en retour via `probeScreen::getResult()` / `setReturnScreen()`.
+L'écran de sonde est également appelable depuis l'[écran de changement d'outil](#écran-de-changement-doutil) dans le cadre du workflow de sonde post-changement `M61Q`. Les résultats sont communiqués en retour via `probeScreen::getResult()` / `setReturnScreen()`.
 
 ---
 

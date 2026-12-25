@@ -1,0 +1,63 @@
+---
+title: "用于 3D 打印机文件的 GCode 查看器"
+description: " 一个简单的扩展，可在网页中显示 G-code 文件"
+---
+
+这个 ESP3D-WebUI 扩展是一个基于 WebGL 的 G-code 查看器，旨在直接在 Web 浏览器中提供 G-code 文件的交互式、高性能可视化。   
+它提供以下功能：  
+
+* 3D 打印刀具路径的实时 3D 渲染。   
+* 高效加载和处理大型 G-code 文件。  
+* 带有可视化控件的直观用户界面。  
+* 打印图层的动态过滤。  
+* 可自定义的查看选项（自动旋转、坐标轴反转等）。  
+* 性能优化，即使在处理复杂模型时也能提供流畅的体验。  
+
+#### 在哪里可以找到该扩展？
+
+该扩展可在 [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/gcodeViewer) 上获取。
+
+开箱即用的软件包可在 dist 目录中[这里](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/gcodeViewer/dist/esp3dext-gcodeViewer.html)获取。
+
+#### 如何安装该扩展？
+
+只需按照[这里](../../../documentation/extensions/#install-an-extension-in-web-ui)的标准扩展安装说明操作即可。
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  开箱即用的软件包内嵌了清单文件，文件名为 `esp3dext-gcodeViewer.html`。直接原样上传到 ESP3D-WebUI 文件系统即可（例如放在 `/extensions/` 中）。
+
+</aside>
+#### 配置
+
+通过菜单进入设置：
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/menu.png)
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/settings.png)
+
+你可以定义以下偏好设置：
+* 显示/隐藏空驶路径
+* 反转 X/Y 轴 
+* 反转前/后视图
+* 启用/禁用视图控制
+* 启用/禁用智能相机缩放
+* 反转鼠标滚轮方向
+
+#### 如何使用该扩展？
+
+主界面：   
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/mainui.png)
+
+你需要通过菜单加载 gcode 文件
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/gcodeviewer/view.gif)
+
+你可以使用鼠标或触摸屏移动相机位置，也可以使用底部的视图栏在不同视图之间切换。
+你还可以使用底部的图层栏定义起始层和结束层。
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  此扩展仅适用于 3D 打印机，不适用于 CNC 机器，未来计划推出更新版本。
+</aside>

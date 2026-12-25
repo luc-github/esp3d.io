@@ -102,7 +102,7 @@ flowchart TD
     H -- 否 --> J[抹除 otadata\n@ 0x10000 + 0x11000]
     J --> K[將項目寫回\notadata 磁區]
     K --> I
-    I --> L[抹除備份磁區\n@ 0xB000]
+    I --> L[抹除備份磁區\n位於 0xB000]
 
     F --> M
     L --> M[st7262_init\nGPIO 背光 + RGB 面板 + PSRAM 幀緩衝]
@@ -223,7 +223,7 @@ sequenceDiagram
 
 ## SD 韌體更新流程
 
-See also [factory_update_actions_sd_flash.md](factory_update_actions_sd_flash.md) for the cross-board description of this pattern.
+另請參閱 [factory_update_actions_sd_flash.md](factory_update_actions_sd_flash.md)，以了解此模式的跨開發板說明。
 
 ```mermaid
 flowchart TD
@@ -317,23 +317,23 @@ flowchart LR
 
 ### 快照檔案格式（`ENABLE_SNAPSHOT`）
 
-| Offset | Size | Content |
+| 偏移量 | 大小 | 內容 |
 |---|---|---|
-| 0 | 4 B | Width in pixels (little-endian `uint32`) |
-| 4 | 4 B | Height in pixels (little-endian `uint32`) |
-| 8 | W × H × 2 B | Raw RGB565 pixels, native endian, row-major |
+| 0 | 4 B | 寬度（像素，小端序 `uint32`） |
+| 4 | 4 B | 高度（像素，小端序 `uint32`） |
+| 8 | W × H × 2 B | 原始 RGB565 像素，本機端序，列優先排列 |
 
-Convert to PNG with `tools/images_converter/raw2png.py`. See [factory_snapshot.md](factory_snapshot.md) for the complete snapshot design.
+使用 `tools/images_converter/raw2png.py` 轉換為 PNG。完整的快照設計請參閱 [factory_snapshot.md](factory_snapshot.md)。
 
 ---
 
 ## 觸控驅動程式 — `touch.c`
 
-Wrapper over the shared `hardware/common/drivers/touch_gt911` component. See [factory_touch.md](factory_touch.md) for the cross-board touch driver pattern and [touch_controllers.md](touch_controllers.md) for the shared GT911 hardware driver.
+封裝共用的 `hardware/common/drivers/touch_gt911` 元件。跨開發板的觸控驅動程式模式請參閱 [factory_touch.md](factory_touch.md)，共用的 GT911 硬體驅動程式請參閱 [touch_controllers.md](touch_controllers.md)。
 
 ### GT911 座標重新縮放
 
-The GT911's internal `x_max` / `y_max` registers do **not** match the physical 800 × 480 panel resolution on this board (measured at approximately 468 × 253 on real hardware). Raw coordinates must be rescaled:
+GT911 內部的 `x_max` / `y_max` 暫存器在此開發板上**並不符合**實體 800 × 480 面板解析度（在實際硬體上量測約為 468 × 253）。原始座標必須重新縮放：
 
 ```c
 pt.x = (int)data.x * SCREEN_WIDTH  / touch_gt911_get_x_max();
@@ -456,36 +456,36 @@ flowchart TD
 ```
 
 `snapshot_check()` is called:
-- On each main loop tick
-- At the start of `action_sd_update()` (before OTA begin)
-- On each progress update during firmware / resources flashing
+- 在主迴圈每次執行時
+- 在 `action_sd_update()` 開始時（OTA 開始之前）
+- 在燒錄韌體／資源的每次進度更新時
 - After `draw_result()` completes
 
 ---
 
 ## Logging — `factory_log.h`
 
-See [factory_logging.md](factory_logging.md) for the cross-board logging design. This board follows the standard pattern.
+跨開發板的記錄設計請參閱 [factory_logging.md](factory_logging.md)。此開發板遵循標準模式。
 
-| Macro | Active when | Maps to |
+| 巨集 | 何時作用 | 對應至 |
 |---|---|---|
-| `ESP_LOGE` / `ESP_LOGW` | Always | ESP-IDF error / warning |
+| `ESP_LOGE` / `ESP_LOGW` | 一律 | ESP-IDF 錯誤 / 警告 |
 | `FACTORY_LOGD(tag, fmt, ...)` | `FACTORY_LOG_LEVEL != 0` | `ESP_LOGI` |
 | `FACTORY_LOGD(tag, fmt, ...)` | `FACTORY_LOG_LEVEL == 0` | No-op |
 
-`factory_log_silence_sd_stack()` mutes the following ESP-IDF tags at runtime: `sdmmc`, `vfs_fat_sdmmc`, `sdmmc_periph`, `sdmmc_req`, `sdmmc_common`, `fatfs`, `sdspi`, `sd_diskio`.
+`factory_log_silence_sd_stack()` 會在執行階段靜音下列 ESP-IDF 標籤：`sdmmc`、`vfs_fat_sdmmc`、`sdmmc_periph`、`sdmmc_req`、`sdmmc_common`、`fatfs`、`sdspi`、`sd_diskio`。
 
 ---
 
 ## 建置設定
 
-| CMake option | Effect |
+| CMake 選項 | 效果 |
 |---|---|
-| `ENABLE_FACTORY_DEBUG_LOG` | `FACTORY_LOG_LEVEL=1` → `FACTORY_LOGD` active; sdkconfig log ceiling raised to INFO |
-| `ENABLE_SNAPSHOT` | Compiles GPIO0 snapshot trigger and `gfx_snapshot_begin/end/snap_write` |
-| `ENABLE_CUSTOM_BOOT_LOADER` | **Not set** on this board — no bootloader hooks |
+| `ENABLE_FACTORY_DEBUG_LOG` | `FACTORY_LOG_LEVEL=1` → `FACTORY_LOGD` 作用中；sdkconfig 日誌上限提升至 INFO |
+| `ENABLE_SNAPSHOT` | 編譯 GPIO0 快照觸發與 `gfx_snapshot_begin/end/snap_write` |
+| `ENABLE_CUSTOM_BOOT_LOADER` | 在此開發板上**未設定**——沒有 bootloader 掛鉤 |
 
-When `ENABLE_FACTORY_DEBUG_LOG` is OFF, `sdkconfig.prod_log` is applied on top of the base `sdkconfig`, silencing ESP-IDF startup logs emitted before `app_main()`.
+當 `ENABLE_FACTORY_DEBUG_LOG` 為 OFF 時，會在基礎 `sdkconfig` 之上套用 `sdkconfig.prod_log`，靜音在 `app_main()` 之前所發出的 ESP-IDF 啟動日誌。
 
 ---
 

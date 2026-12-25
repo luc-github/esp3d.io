@@ -13,13 +13,13 @@ Chaque carte prise en charge fournit son propre fichier `sdcard.c`, mais toutes 
 ## Table des matières
 
 1. [Vue d'ensemble de l'architecture](#vue-densemble-de-larchitecture)
-2. [Position du module dans l'application Factory](#module-position-in-the-factory-app)
+2. [Position du module dans l'application Factory](#position-du-module-dans-lapplication-dusine)
 3. [Cartes prises en charge](#cartes-prises-en-charge)
 4. [API publique](#api-publique)
 5. [État interne](#état-interne)
-6. [Déroulement du montage](#mount-process-flow)
+6. [Déroulement du montage](#flux-du-processus-de-montage)
 7. [Conception du partage du bus SPI](#conception-du-partage-du-bus-spi)
-8. [Référence de configuration (`hw_config.h`)](#configuration-reference-hw_configh)
+8. [Référence de configuration (`hw_config.h`)](#référence-de-configuration-hw_configh)
 9. [Journalisation](#logging)
 10. [Dépendances](#dependencies)
 11. [Modules associés](#modules-liés)
@@ -64,9 +64,9 @@ graph TD
 
 ---
 
-## Module Position in the Factory App
+## Position du module dans l'application d'usine
 
-The factory application runs as a standalone ESP-IDF app (separate from the main pendant firmware). `factory_sdcard` sits at the bottom of the storage call stack — it has no knowledge of what files are read; that responsibility belongs to [`factory_update_actions`](factory_app.md).
+L'application d'usine fonctionne comme une application ESP-IDF autonome (distincte du firmware principal du boîtier de commande). `factory_sdcard` se situe au bas de la pile d'appels de stockage — elle n'a aucune connaissance des fichiers lus ; cette responsabilité appartient à [`factory_update_actions`](factory_app.md).
 
 ```mermaid
 graph LR
@@ -186,7 +186,7 @@ stateDiagram-v2
 
 ---
 
-## Mount Process Flow
+## Flux du processus de montage
 
 ```mermaid
 flowchart TD
@@ -241,38 +241,38 @@ sequenceDiagram
     Note over LCD,SPI: LCD toujours fonctionnel - bus intact
 ```
 
-> **Note**: This design is specific to the factory app context. The main pendant firmware manages SD card sharing through a different arbitration mechanism — see [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
+> **Note** : Cette conception est spécifique au contexte de l'application d'usine. Le firmware principal du boîtier de commande gère le partage de la carte SD au moyen d'un mécanisme d'arbitrage différent — voir [`shared_sd_mechanism_V2.md`](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/shared_sd_mechanism_V2.md).
 
 ---
 
-## Configuration Reference (`hw_config.h`)
+## Référence de configuration (`hw_config.h`)
 
-Every board provides a `hw_config.h` defining the constants consumed by `sdcard.c`. All of the following symbols must be present:
+Chaque carte fournit un `hw_config.h` définissant les constantes utilisées par `sdcard.c`. Tous les symboles suivants doivent être présents :
 
-| Symbol | Type | Description |
+| Symbole | Type | Description |
 |---|---|---|
 | `SD_MOSI` | `int` / `gpio_num_t` | SPI MOSI GPIO number |
 | `SD_MISO` | `int` / `gpio_num_t` | SPI MISO GPIO number |
-| `SD_CLK` | `int` / `gpio_num_t` | SPI clock GPIO number |
-| `SD_CS` | `int` / `gpio_num_t` | SD card chip-select GPIO number |
+| `SD_CLK` | `int` / `gpio_num_t` | Numéro de GPIO de l'horloge SPI |
+| `SD_CS` | `int` / `gpio_num_t` | Numéro de GPIO de sélection de la carte SD |
 | `SD_SPI_HOST` | `spi_host_device_t` | SPI peripheral (e.g., `SPI2_HOST`, `SPI3_HOST`) |
-| `SD_FREQ_KHZ` | `int` | Maximum SPI clock frequency in kHz (e.g., `4000`) |
-| `SD_MOUNT_POINT` | `const char *` | VFS mount path string (e.g., `"/sdcard"`) |
+| `SD_FREQ_KHZ` | `int` | Fréquence maximale de l'horloge SPI en kHz (par ex. `4000`) |
+| `SD_MOUNT_POINT` | `const char *` | Chaîne de chemin de montage VFS (par ex. `"/sdcard"`) |
 
-These are the **only** board-specific differences — the `sdcard.c` body is completely board-agnostic.
+Voici les **seules** différences spécifiques à la carte — le corps de `sdcard.c` est totalement indépendant de la carte.
 
 ---
 
 ## Logging
 
-| Macro / call | Active when | Purpose |
+| Macro / appel | Actif quand | Objectif |
 |---|---|---|
-| `FACTORY_LOGD(TAG, ...)` | `FACTORY_LOG_LEVEL != 0` | Debug messages: mount attempt, success, unmount confirmation. Silenced in production builds by `factory_log_silence_sd_stack`. |
-| `ESP_LOGE(TAG, ...)` | Always | Hard error: SPI bus init failure — always visible regardless of `FACTORY_LOG_LEVEL`. |
-| `ESP_LOGW(TAG, ...)` | Always | Warning: mount failure (card absent, filesystem error, etc.). |
-| `sdmmc_card_print_info(stdout, card)` | `#if FACTORY_LOG_LEVEL` | Prints card capacity, speed class and CID on successful mount. |
+| `FACTORY_LOGD(TAG, ...)` | `FACTORY_LOG_LEVEL != 0` | Messages de débogage : tentative de montage, succès, confirmation de démontage. Mis en silence dans les builds de production par `factory_log_silence_sd_stack`. |
+| `ESP_LOGE(TAG, ...)` | Toujours | Erreur bloquante : échec de l'init du bus SPI — toujours visible quel que soit `FACTORY_LOG_LEVEL`. |
+| `ESP_LOGW(TAG, ...)` | Toujours | Avertissement : échec de montage (carte absente, erreur de système de fichiers, etc.). |
+| `sdmmc_card_print_info(stdout, card)` | `#if FACTORY_LOG_LEVEL` | Affiche la capacité de la carte, la classe de vitesse et le CID en cas de montage réussi. |
 
-See [`factory_logging`](factory_app.md) for how `FACTORY_LOGD` and `factory_log_silence_sd_stack` are defined and how they suppress the verbose ESP-IDF SD stack output during normal factory operation.
+Voir [`factory_logging`](factory_app.md) pour savoir comment `FACTORY_LOGD` et `factory_log_silence_sd_stack` sont définis et comment ils suppriment la sortie verbeuse de la pile SD ESP-IDF pendant le fonctionnement normal de l'application factory.
 
 ---
 

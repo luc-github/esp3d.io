@@ -32,32 +32,32 @@ graph TD
 
 ---
 
-## Design Philosophy
+## Philosophie de conception
 
-The factory buzzer is intentionally minimal. The factory application runs before the main firmware is active and must operate in a stripped-down environment — no RTOS scheduler dependence, no heap pressure, no LEDC timer setup. The bit-bang approach satisfies all these constraints with zero peripheral configuration overhead.
+Le buzzer d'usine est volontairement minimal. L'application d'usine s'exécute avant que le firmware principal soit actif et doit fonctionner dans un environnement épuré — aucune dépendance vis-à-vis du planificateur RTOS, aucune pression sur la mémoire tas, aucune configuration de minuterie LEDC. L'approche bit-bang satisfait toutes ces contraintes sans aucune surcharge de configuration périphérique.
 
-The table below contrasts it with the full `bsp_buzzer` used by the main pendant firmware:
+Le tableau ci-dessous le compare au `bsp_buzzer` complet utilisé par le firmware principal du boîtier de commande :
 
-| Aspect | `factory_buzzer` | [`bsp_buzzer`](bsp_buzzer.md) (main app) |
+| Aspect | `factory_buzzer` | [`bsp_buzzer`](bsp_buzzer.md) (app principale) |
 |---|---|---|
-| Signal generation | Bit-bang GPIO toggle | LEDC hardware PWM |
-| Execution model | Synchronous / blocking | FreeRTOS task + queue |
-| Interface | Plain C functions | C++ `Buzzer` class |
-| Tone control | Fixed — 2700 Hz / 40 ms | `buzzer_tone_t[]` sequences |
-| Frequency range | Single fixed value | Arbitrary per-tone `freq_hz` |
-| ESP-IDF dependencies | `driver/gpio.h`, `esp_rom_sys.h` | LEDC, FreeRTOS, semaphore |
-| Dynamic allocation | None | `malloc` for tone array |
-| Context | Factory `app_main` task | Any FreeRTOS task |
+| Génération du signal | Basculement GPIO bit-bang | PWM matériel LEDC |
+| Modèle d'exécution | Synchrone / bloquant | Tâche FreeRTOS + file |
+| Interface | Fonctions C simples | Classe C++ `Buzzer` |
+| Contrôle du ton | Fixe — 2700 Hz / 40 ms | Séquences `buzzer_tone_t[]` |
+| Plage de fréquences | Une seule valeur fixe | `freq_hz` arbitraire par ton |
+| Dépendances ESP-IDF | `driver/gpio.h`, `esp_rom_sys.h` | LEDC, FreeRTOS, sémaphore |
+| Allocation dynamique | Aucune | `malloc` pour le tableau de tons |
+| Contexte | Tâche `app_main` d'usine | Toute tâche FreeRTOS |
 
 ---
 
-## Board Support
+## Support des cartes
 
-The module is instantiated once per supported board. Each board's `hw_config.h` defines `BUZZER_PIN` as the GPIO number allocated to the buzzer transducer.
+Le module est instancié une fois par carte prise en charge. Le fichier `hw_config.h` de chaque carte définit `BUZZER_PIN` comme le numéro de GPIO alloué au transducteur du buzzer.
 
-Boards without a physical buzzer set `BUZZER_PIN = GPIO_NUM_NC`. All ESP32-S3 series boards and the newer ESP32 variants include a `GPIO_IS_VALID_GPIO()` guard that silently no-ops on such boards. The `pibot_pendant_v1_0` is an older variant that predates the guard pattern — its `BUZZER_PIN` is always a real GPIO, so no guard is needed.
+Les cartes sans buzzer physique définissent `BUZZER_PIN = GPIO_NUM_NC`. Toutes les cartes de la série ESP32-S3 et les variantes ESP32 plus récentes incluent une garde `GPIO_IS_VALID_GPIO()` qui ne fait rien silencieusement sur de telles cartes. Le `pibot_pendant_v1_0` est une variante plus ancienne antérieure à ce schéma de garde — son `BUZZER_PIN` est toujours un GPIO réel, donc aucune garde n'est nécessaire.
 
-| Board | Physical buzzer | `GPIO_IS_VALID_GPIO` guard |
+| Carte | Buzzer physique | Garde `GPIO_IS_VALID_GPIO` |
 |---|:---:|:---:|
 | `esp32_3248s035c` | ✓ | ✓ |
 | `esp32_3248s035r` | ✓ | ✓ |
@@ -69,13 +69,13 @@ Boards without a physical buzzer set `BUZZER_PIN = GPIO_NUM_NC`. All ESP32-S3 se
 | `esp32s3_bzm_tft35_gt911` | ✓ | ✓ |
 | `esp32s3_hmi43v3` | ✓ | ✓ |
 | `esp32s3_zx3d50ce02s_usrc_4832` | ✓ | ✓ |
-| `pibot_pendant_v1_0` | ✓ | ✗ (pin always valid) |
+| `pibot_pendant_v1_0` | ✓ | ✗ (broche toujours valide) |
 
 ---
 
-## File Structure
+## Structure des fichiers
 
-Each board ships its own copy of `buzzer.c` under `boards/<board>/Factory/main/`. The implementations are functionally identical across all guarded boards; the pibot variant simply omits the guards.
+Chaque carte fournit sa propre copie de `buzzer.c` sous `boards/<board>/Factory/main/`. Les implémentations sont fonctionnellement identiques sur toutes les cartes avec garde ; la variante pibot omet simplement les gardes.
 
 ```
 boards/
@@ -100,29 +100,29 @@ boards/
 
 ### `void buzzer_init(void)`
 
-Configures `BUZZER_PIN` as a push-pull output and drives it low (silent).
+Configure `BUZZER_PIN` en sortie push-pull et le maintient à l'état bas (silencieux).
 
-- If `BUZZER_PIN == GPIO_NUM_NC`, returns immediately without touching any register.
-- Must be called once from `app_main` before any call to `buzzer_beep_short`.
-- Uses `gpio_config()` via a `gpio_config_t` struct; the internal `pin_bit()` helper constructs the bitmask safely.
+- Si `BUZZER_PIN == GPIO_NUM_NC`, retourne immédiatement sans toucher à aucun registre.
+- Doit être appelé une seule fois depuis `app_main` avant tout appel à `buzzer_beep_short`.
+- Utilise `gpio_config()` au moyen d'une structure `gpio_config_t` ; le helper interne `pin_bit()` construit le masque de bits en toute sécurité.
 
 ### `void buzzer_beep_short(void)`
 
-Emits a single short beep using a bit-banged square wave.
+Émet un unique bip court à l'aide d'une onde carrée obtenue par bit-banging.
 
-| Parameter | Value | Derivation |
+| Paramètre | Valeur | Dérivation |
 |---|---|---|
-| Frequency | 2700 Hz | `BEEP_FREQ_HZ` |
-| Duration | 40 ms | `BEEP_DURATION_MS` |
+| Fréquence | 2700 Hz | `BEEP_FREQ_HZ` |
+| Durée | 40 ms | `BEEP_DURATION_MS` |
 | Half-period | ≈ 185 µs | `1 000 000 / (2 × 2700)` |
-| Cycle count | 108 | `(2700 × 40) / 1000` |
+| Nombre de cycles | 108 | `(2700 × 40) / 1000` |
 
-- If `BUZZER_PIN == GPIO_NUM_NC`, returns immediately.
-- **Blocking**: occupies the calling task for ≈ 40 ms. In the factory application this is acceptable — the call is made from `app_main` before any LVGL scheduler starts and no real-time constraint applies at that point.
+- Si `BUZZER_PIN == GPIO_NUM_NC`, retourne immédiatement.
+- **Bloquant** : occupe la tâche appelante pendant ≈ 40 ms. Dans l'application d'usine, cela est acceptable — l'appel est effectué depuis `app_main` avant le démarrage de tout ordonnanceur LVGL et aucune contrainte temps réel ne s'applique à ce moment-là.
 
 ### `static uint64_t pin_bit(gpio_num_t pin)` *(internal)*
 
-Returns the 64-bit GPIO bitmask required by `gpio_config_t.pin_bit_mask`. Returns `0` for invalid (negative) pins, preventing undefined behaviour from a negative shift count inside `gpio_config()`.
+Retourne le masque de bits GPIO 64 bits requis par `gpio_config_t.pin_bit_mask`. Retourne `0` pour les broches invalides (négatives), ce qui évite un comportement indéfini dû à un nombre de décalage négatif dans `gpio_config()`.
 
 ```c
 static uint64_t pin_bit(gpio_num_t pin)
@@ -167,7 +167,7 @@ sequenceDiagram
 
 ---
 
-## Initialization and Usage Flow
+## Flux d'initialisation et d'utilisation
 
 ```mermaid
 flowchart TD
@@ -219,11 +219,11 @@ flowchart TD
     BC --> RST[Réinitialisation logicielle\nla partition factory démarre]
 ```
 
-> The bootloader variant is deliberately self-contained. It shares the same `BUZZER_PIN` definition via `hw_config.h` but is compiled as a separate ESP-IDF bootloader component and linked into the bootloader image, not into the factory application binary.
+> La variante pour le bootloader est volontairement autonome. Elle partage la même définition de `BUZZER_PIN` via `hw_config.h`, mais est compilée comme un composant bootloader ESP-IDF distinct et liée à l'image du bootloader, et non au binaire de l'application d'usine.
 
 ---
 
-## Component Dependencies
+## Dépendances des composants
 
 ```mermaid
 graph LR

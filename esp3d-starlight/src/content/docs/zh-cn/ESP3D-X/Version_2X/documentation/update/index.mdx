@@ -1,0 +1,47 @@
+---
+title: "更新"
+---
+
+# 更新
+
+ESP3D-X 支持通过 SD 卡或 OTA 更新固件和 WebUI。
+
+## SD 卡更新
+
+将文件复制到 SD 卡的**根目录**并重启设备：更新会在启动时执行。每次启动只应用一个更新，顺序如下：
+
+| 优先级 | 文件 | 更新内容 |
+|---|---|---|
+| 1 | `esp3dfw.bin` | 固件（需要第二个 app 分区，见下文） |
+| 2 | `esp3dcnf.ini` | 全部设置 |
+| 3 | `ui_resources.bin` | 整个 UI 资源分区（图标、字体、颜色、语言、声音） |
+| 4 | `esp3dtheme.ini` | 主题颜色 |
+| 5 | `ui_*.lng` | 语言包 |
+| 6 | `esp3dsound.ini` | UI 声音（未列出的事件保留其原有声音） |
+| 7 | `esp3dres/*.bin`、`esp3dres/*.fnt` | 单个图标或字体 |
+
+更新后，文件会被重命名为 `.ok`（成功；`esp3dcnf.ok` 中的密码会被打乱）或 `.bad`（失败）。较早的 `.ok` / `.bad` 会保留为 `.ok1`、`.ok2`……
+
+**只有单个 app 分区的开发板**无法自行刷写 `esp3dfw.bin`：请使用**工厂恢复应用**（`[ESP444]FACTORY` 或 TFT 菜单），它会从 SD 卡刷写固件。其他文件仍可由主固件更新。
+
+## OTA 更新
+
+启用 WiFi 后，可以通过空中方式执行固件更新。
+
+## 自定义文件
+
+同样的 SD 卡机制也用于主题颜色、声音、语言包、图标、logo 和字体——参见 [Customization](/esp3d-x/version_2x/documentation/customization/)。
+
+## 命令
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — 检查启动时的更新状态
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预 alpha 版文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，更新的细节可能会发生变化。</p>
+</aside>
+
+
+:::tip[技术细节]
+关于实现细节——架构、数据流、源码参考——请参见 CodeWiki 深入解析：[Update Service](/esp3d-x/version_2x/documentation/codewiki/update_service/)。
+:::

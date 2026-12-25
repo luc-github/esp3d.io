@@ -1,0 +1,54 @@
+---
+title : "[ESP610]"
+description : "设置/获取通知设置"
+---
+ 设置/获取通知设置
+
+## Input
+`[ESP610]type=(NONE/PUSHOVER/EMAIL/WHATSAPP/TELEGRAM/IFTTT/HOMEASSISTANT) T1=(token1) T2=(token2) TS=(Settings) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* type
+  * 如果 type 为空，则显示当前类型
+  * 如果 type 不为空，则设置该类型
+  目前仅支持以下类型：
+    - NONE
+    - PUSHOVER
+    - EMAIL
+    - TELEGRAM
+    - IFTTT（通过 webhook）
+    * HOMEASSISTANT（通过 webhook）
+
+
+* T1
+   * 如果 T1 不为空，则设置 token1，它取决于[通知类型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+* T2
+   * 如果 T2 不为空，则设置 token2，它取决于[通知类型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+* TS
+ 如果 TS 不为空，则设置设置 token，它取决于[通知类型](https://esp3d.io/esp3d/v3.x/documentation/notifications/index.html) 
+
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+
+## Output
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"610",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `610`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，发送通知时此处为 `ok`

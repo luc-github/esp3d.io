@@ -1,0 +1,40 @@
+---
+title: "[ESP250]"
+description: "播放声音"
+---
+
+播放声音
+
+## 输入
+`[ESP250]F=<frequency> D=<duration> json=<no> pwd=<user password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+如果启用了身份验证，则为管理员密码
+
+* F
+    * 如果 F 为空，则使用当前频率
+    * 如果 F 不为空，则使用该频率
+
+* D
+    * 如果 D 为空，则使用当前持续时间
+    * 如果 D 不为空，则使用该持续时间
+
+## 输出
+
+- 以 JSON 格式
+
+```json
+{
+   "cmd":"250",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` 所请求命令的 ID，应为 `250`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为 `ok`

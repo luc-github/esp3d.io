@@ -1,0 +1,45 @@
+---
+title : "[ESP510]"
+description : "设置/获取会话超时"
+---
+设置/显示会话超时
+
+## Input
+`[ESP510](timeout) json=(no) pwd=(admin password)`
+`[ESP510]HTTP=(timeout) STREAM=(timeout) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* timeout，单位为分钟（0~255），0 表示不超时
+  * 不带参数：显示两个超时值
+  * `HTTP=(timeout)`：Web 界面的会话超时
+  * `STREAM=(timeout)`：流客户端（telnet、WebSocket、Bluetooth、USB CDC、串口桥接）的会话超时，参见 [身份验证](../../authentication/)
+  * 单独的 `(timeout)`：与 `HTTP=(timeout)` 相同（旧语法，为兼容性保留）
+  * 在保存任何内容之前都会检查这两个值：如果其中一个无效，则不会做任何更改
+
+* `pwd=(admin password)`
+启用身份验证时的管理员密码
+
+## Output
+
+- 采用 json 格式
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":{"HTTP":"3","STREAM":"0"}
+}
+```
+
+* `cmd` 所请求命令的编号，应为 `510`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前的超时值（设置时：`ok`）
+
+ - 纯文本格式
+
+```Text
+HTTP=3 STREAM=0
+```

@@ -80,7 +80,7 @@ graph TD
 
 ---
 
-## Screen Layout
+## Disposition de l'écran
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -108,27 +108,27 @@ graph TD
 
 ### UI Elements
 
-| Element | LVGL object | Description |
+| Élément | Objet LVGL | Description |
 |---|---|---|
-| Axis chip | `btnAxe` + `axe_label` | Shows current axis letter (X/Y/Z/A/B/C) or lock icon; tappable to cycle axis (touch-only) or cycle extended axes (hardware switch + >4 axes) |
-| Position button | `position_btn` | Contains WPos big label and MPos small label; is also the `jog` panel item. a14: unit badge (`mm` / `in` of the reported positions, degrees for a rotary axis) top right and active WCS badge (`G54`…, `---` while unknown) bottom right; the button is widened for the badges and slides while the custom edit button is shown |
-| Step button | `step_btn` | Cycles through preset step sizes + Custom slot; is the `step` panel item |
-| Feedrate button | `feedrate_btn` | Cycles through preset feedrates + Custom slot; is the `feedrate` panel item |
-| Planner bar | `planner_progress_bar` | Colour-coded bar showing free planner buffer (green/yellow/red) |
-| Pin indicators | `pins_labels[0..5]` | Square chips for X/Y/Z (linear row) and A/B/C (rotary row); hidden unless that pin is active |
-| Home button | `home_btn` | Homes the current single axis (`$H{axis}`); hidden when single-axis homing is disabled |
-| Home All button | `home_all_btn` | Homes all axes (`$H`); hidden when no axis has a homing cycle |
-| Zero button | `zero_btn` | Zeroes WPos for the current axis with `G10 L20 P0 {axis}0` (a14, was `G92`): the zero is set in the active WCS and stored by the controller; `G92` is a temporary offset added to every WCS, lost at power off on grbl. Same as the probe screen, FluidDial and ESP3D-WebUI |
-| WCS button (a14) | — | Each press activates the next work coordinate system (G54 → G59 → G54), sent at once like Home / Zero. Its text is the WCS the next press sends; disabled unless idle, connected, unlocked and no job running (`gcStateScreen::canChangeModalState()`); a WCS sent but not yet reported by `[GC:]` lets a fast second press continue from it |
-| Stop Jog button (a14) | — | Replaces Home / Home All / WCS / Zero while the machine state is Jog or Home (shown even when locked). In Jog: purge the queued jog lines, then a single realtime `0x85`. In Home: soft reset (homing ignores jog cancel and feed hold), same sequence as the status screen STOP; the icon is then a stop |
-| Edit indicator | `edit_btn` | Small edit symbol; appears above Step or Feedrate when on the Custom slot in editing mode; tapping or pressing OK launches the numeric input |
-| Virtual buttons | `VirtualButtonsComponent` | 3 buttons whose meaning changes with `JogUIMode` |
+| Puce d'axe | `btnAxe` + `axe_label` | Affiche la lettre de l'axe actuel (X/Y/Z/A/B/C) ou une icône de verrou ; appuyable pour parcourir les axes (tactile uniquement) ou les axes étendus (interrupteur matériel + plus de 4 axes) |
+| Bouton Position | `position_btn` | Contient la grande étiquette WPos et la petite étiquette MPos ; est aussi l'élément de panneau `jog`. a14 : badge d'unité (`mm` / `in` des positions signalées, degrés pour un axe rotatif) en haut à droite et badge du WCS actif (`G54`…, `---` tant qu'inconnu) en bas à droite ; le bouton est élargi pour les badges et glisse tant que le bouton d'édition personnalisé est affiché |
+| Bouton Pas | `step_btn` | Parcourt les tailles de pas préréglées + l'emplacement Personnalisé ; est l'élément de panneau `step` |
+| Bouton Avance | `feedrate_btn` | Parcourt les avances préréglées + l'emplacement Personnalisé ; est l'élément de panneau `feedrate` |
+| Barre du planificateur | `planner_progress_bar` | Barre colorée indiquant la mémoire tampon libre du planificateur (vert/jaune/rouge) |
+| Indicateurs de broches | `pins_labels[0..5]` | Puces carrées pour X/Y/Z (ligne linéaire) et A/B/C (ligne rotative) ; masquées sauf si cette broche est active |
+| Bouton Origine | `home_btn` | Ramène l'axe actuel à son origine (`$H{axis}`) ; masqué lorsque le retour à l'origine d'un seul axe est désactivé |
+| Bouton Tout ramener à l'origine | `home_all_btn` | Ramène tous les axes à l'origine (`$H`) ; masqué lorsqu'aucun axe ne possède de cycle d'origine |
+| Bouton Zéro | `zero_btn` | Met WPos à zéro pour l'axe actuel avec `G10 L20 P0 {axis}0` (a14, était `G92`) : le zéro est défini dans le WCS actif et enregistré par le contrôleur ; `G92` est un décalage temporaire ajouté à chaque WCS, perdu à l'extinction sur grbl. Identique à l'écran de sonde, FluidDial et ESP3D-WebUI |
+| Bouton WCS (a14) | — | Chaque appui active le système de coordonnées de travail suivant (G54 → G59 → G54), envoyé immédiatement comme Origine / Zéro. Son texte indique le WCS que l'appui suivant enverra ; désactivé sauf si inactif, connecté, déverrouillé et aucune tâche en cours (`gcStateScreen::canChangeModalState()`) ; un WCS envoyé mais pas encore signalé par `[GC:]` permet à un second appui rapide de continuer à partir de celui-ci |
+| Bouton Stop Jog (a14) | — | Remplace Home / Home All / WCS / Zero tant que l'état de la machine est Jog ou Home (affiché même lorsque la machine est verrouillée). En Jog : purge des lignes de jog en attente, puis un unique `0x85` temps réel. En Home : réinitialisation logicielle (le cycle de homing ignore l'annulation du jog et le feed hold), même séquence que STOP sur l'écran d'état ; l'icône est alors un stop |
+| Indicateur d'édition | `edit_btn` | Petit symbole d'édition ; apparaît au-dessus de Step ou Feedrate lorsqu'on se trouve sur l'emplacement Custom en mode édition ; un appui ou une pression sur OK lance la saisie numérique |
+| Boutons virtuels | `VirtualButtonsComponent` | 3 boutons dont la signification change selon `JogUIMode` |
 
 ---
 
-## Jog UI Modes
+## Modes de l'interface de jog
 
-The centre virtual button (Button 1) cycles through three modes on each release. The mode governs what the left (Button 0) and right (Button 2) virtual buttons do.
+Le bouton virtuel central (Button 1) parcourt trois modes à chaque relâchement. Le mode détermine le rôle des boutons virtuels gauche (Button 0) et droit (Button 2).
 
 ```mermaid
 stateDiagram-v2
@@ -177,19 +177,19 @@ graph LR
     SW3 -->|"axis_count ≥ 5"| EXT["Emplacement ext. - parcourt A→B→C par appui sur la puce"]
 ```
 
-> **Touch-only boards** (`!ESP3D_HARDWARE_SWITCH_FEATURE`): tapping the axis chip cycles through all real axes in ordinal order (X→Y→Z→A→B→C→X). The lock position is excluded from the touch cycle.
+> **Cartes uniquement tactiles** (`!ESP3D_HARDWARE_SWITCH_FEATURE`) : un appui sur la puce d'axe parcourt tous les axes réels dans l'ordre ordinal (X→Y→Z→A→B→C→X). La position de verrouillage est exclue du cycle tactile.
 
-### Axis Naming
+### Nommage des axes
 
-`axisLetter(real_idx)` reads `ESP3DValuesIndex::axis_names` from the values system. This string is populated by grblHAL when `$376` renames axes (e.g. `"XYZUVW"`). FluidNC and standard grbl fall back to `"XYZABC"`. Both the displayed axis chip and the jog GCode command letter use the same source, so the letter is always firmware-accurate.
+`axisLetter(real_idx)` lit `ESP3DValuesIndex::axis_names` dans le système de valeurs. Cette chaîne est renseignée par grblHAL lorsque `$376` renomme les axes (p. ex. `"XYZUVW"`). FluidNC et grbl standard reviennent à `"XYZABC"`. La puce d'axe affichée et la lettre de commande GCode de jog utilisent la même source, la lettre est donc toujours fidèle au firmware.
 
 ---
 
-## Step and Feedrate Management
+## Gestion du Step et du Feedrate
 
 ### AxisValues Struct
 
-Each real axis (indices 0–5) has an `AxisValues` entry in `axis_values_map`:
+Chaque axe réel (indices 0–5) possède une entrée `AxisValues` dans `axis_values_map` :
 
 ```cpp
 struct AxisValues {
@@ -276,11 +276,11 @@ sequenceDiagram
     GCH->>FW: arrêt du mouvement
 ```
 
-The 20 ms delay before sending the large-distance command gives the firmware time to process the pre-start cancel and clear its internal buffer.
+Le délai de 20 ms avant l'envoi de la commande de grande distance donne au firmware le temps de traiter l'annulation préalable au démarrage et de vider sa mémoire interne.
 
 ---
 
-## Position Display
+## Affichage de la position
 
 ```mermaid
 sequenceDiagram
@@ -454,13 +454,13 @@ sequenceDiagram
     Screen-->>Screen: suppression de jog_screen_obj_instance, désinscription de UIManager
 ```
 
-Creation is split across two deferred LVGL timer phases (`ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS` between each) to stay within budget and avoid starving other LVGL tasks during the initialization burst.
+La création est répartie en deux phases différées de timer LVGL (`ESP3D_DEFERED_SCREEN_CREATION_DELAY_MS` entre chacune) afin de rester dans le budget et d'éviter de priver les autres tâches LVGL de temps pendant la rafale d'initialisation.
 
-Focus and editing state (`last_focused_item_id`, `last_focused_was_editing`) survive screen transitions. Returning from the Custom-value input screen restores the previously active panel item and its editing mode exactly as it was before the transition.
+Le focus et l'état d'édition (`last_focused_item_id`, `last_focused_was_editing`) survivent aux transitions d'écran. Le retour depuis l'écran de saisie de valeur personnalisée restaure l'élément de panneau précédemment actif et son mode d'édition exactement tels qu'ils étaient avant la transition.
 
 ---
 
-## Data Flow Summary
+## Résumé du flux de données
 
 ```mermaid
 flowchart TD

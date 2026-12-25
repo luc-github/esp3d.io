@@ -1,0 +1,782 @@
+---
+description : "ESP3D V3 的 WebSocket 协议说明、消息与参数"
+
+title : "Web Sockets"
+---
+
+import Mermaid from '../../../../../../../components/Mermaid.astro';
+
+<Mermaid />
+
+## 本页内容
+
+- [实现差异：ESP-IDF 与 Arduino](#实现差异esp-idf-与-arduino)
+- [1. 终端 WebSocket — `/ws`，子协议 `webui-v3`](#1-终端-websocket--ws子协议-webui-v3)
+- [2. 数据 WebSocket — `/wsdata`，子协议 `esp3d-v1`](#2-数据-websocket--wsdata子协议-esp3d-v1)
+- [帧类型](#帧类型)
+- [能力探测](#能力探测)
+- [传输流程摘要](#传输流程概述)
+- [服务端实现指南](#服务器实现指南)
+- [测试](#测试)
+- [参考实现](#参考实现)
+
+---
+
+存在**两个独立的 WebSocket 端点**。它们使用**不同的 URI 路径和子协议**；客户端**必须**使用正确的组合。协商错误的子协议或路径意味着连接会被**错误**的服务处理 —— 文件传输将**无法**工作。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>端点</th>
+      <th>典型 URI（ESP-IDF）</th>
+      <th>子协议（<code>Sec-WebSocket-Protocol</code>）</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>终端 / WebUI</strong></td>
+      <td><strong><code>/ws</code></strong></td>
+      <td><strong><code>webui-v3</code></strong></td>
+      <td><strong>BINARY</strong> = 原始机器/串口字节（无 V1 头）。<strong>TEXT</strong> = <code>PING</code>、<code>NOTIFICATION:</code>、<code>currentID:</code> 等。</td>
+    </tr>
+    <tr>
+      <td><strong>数据（外部工具）</strong></td>
+      <td><strong><code>/wsdata</code></strong></td>
+      <td><strong><code>esp3d-v1</code></strong></td>
+      <td>ESP 命令 + G 代码使用 <strong>TEXT</strong>；<strong>BINARY</strong> = V1 状态与文件上传/下载（<code>SR</code>、<code>SU</code>……）。</td>
+    </tr>
+  </tbody>  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**常见错误：** 在 `/ws` 上发送 V1 二进制操作码。服务器把二进制当作流数据处理，而不是文件传输帧 —— **按设计，该套接字上无法进行传输**。
+
+---
+
+## 实现差异：ESP-IDF 与 Arduino
+
+根据底层 HTTP 服务器框架的不同，这两个端点的部署方式有所差异：
+
+- **ESP-IDF（`httpd_ws`）**：`/ws` 和 `/wsdata` 都在**同一个 HTTP 端口**（端口 80）上运行。服务器严格根据请求的 URI 路径把连接路由到正确的处理程序。
+- **Arduino（`WebSocketsServer`）**：服务器无法在主 HTTP 端口 80 上原生复用 WebSocket。因此 ESP3D 会**在不同端口上创建两个独立的 TCP 监听器**。通常，终端 WebSocket 使用 `HTTP_PORT + 1`（例如 81），数据 WebSocket 使用设置中配置的端口（`ESP_WEBSOCKET_PORT`，通常为 82）。URI 路径（`/ws` 与 `/wsdata`）会被忽略；客户端必须直接连接到正确的**端口**。
+
+---
+
+## 1. 终端 WebSocket — `/ws`，子协议 `webui-v3`
+
+### 文本模式
+
+WebUI 与 ESP 之间的保留消息。  
+格式：`<label>:<message>`
+
+**ESP → WebUI：**
+
+-   `currentID:<id>`  
+    客户端连接时发送。它是最后一次使用的 ID，并成为活动 ID。
+
+-   `activeID:<id>`  
+    当有新客户端连接时广播。没有此 ID 的客户端应当关闭。  
+    ESP WS 服务器会关闭除该连接之外的所有已打开的 WS 连接。
+
+-   `PING:<time left>:<time out>`  
+    **启用身份验证时**：对客户端发来的 `PING:<sessionId>` 的响应，告知不活动超时前的剩余时间。
+
+-   `PONG:<server_millis>`  
+    **未启用身份验证时**（或客户端发送不带 sessionId 的裸 `PING`）：固件以单调递增的毫秒值应答。用作保活回复。
+
+-   `ERROR:<code>:<message>`  
+    在上传过程中，当 HTTP 应答无法取消它时抛出。  
+    这是一个变通方案：当前 webserver 中没有取消活动上传的 API。
+
+-   `NOTIFICATION:<message>`  
+    把 `[ESP600]` 发送的消息转发给 WebUI 的 toast 系统。
+
+-   `SENSOR: <value>[<unit>] <value2>[<unit2>] …`  
+    传感器数据（例如 DHT22 温度/湿度）。
+
+**WebUI → ESP：**
+
+-   `PING:<sessionId>`  
+    **启用身份验证时**：保活 ping，发送当前的会话 cookie ID。
+
+-   `PING:0`  
+    可选的**无需身份验证**的保活；ESP 应答 `PONG:<server_millis>`。
+
+### 保活 / 心跳
+
+-   客户端应当从服务器读取 TEXT 帧（`PONG:…`、`currentID`、流数据行等）。
+-   在 **ESP-IDF 5.4.x** 上，WebSocket `DATA` 处理程序可能会在 TEXT 帧仍待处理时看到 `req->content_len == 0`；固件必须使用 `httpd_ws_recv_frame()` 来读取它，否则客户端的 `PING` 永远不会被处理，心跳会失败。
+
+### 二进制模式 —— 机器流（非 V1）
+
+**ESP → 客户端：** 载荷是**原始字节**，来自转发给 WebUI 的 CNC/串口流。**没有**应用层头 —— 不是 `/wsdata` 上使用的 4 字节 `opcode + u16 length` 布局。
+
+**内嵌 WebUI 如何解码二进制**（`embedded/src/index.js`）：每个字节用 `String.fromCharCode(byte)` 映射（ISO-8859-1 风格）。缓冲直到 `\n`（0x0A）或 `\r`（0x0D），然后作为一行刷新到控制台。
+
+**客户端 → ESP：** `/ws` 上收到的二进制**不作解释**（存根）。用户命令和 G 代码以 TEXT 帧发送，使用 `\n`/`\r` 行规则。
+
+---
+
+## 2. 数据 WebSocket — `/wsdata`，子协议 `esp3d-v1`
+
+该端点承载 **ESP3D WebSocket 协议 V1**：二进制文件传输与状态帧，以及用于 ESP 命令的文本通道。
+
+### 范围
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>范围内</th>
+      <th>范围外</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>二进制帧：状态、上传、下载、中止</td>
+      <td>终端 WebSocket（<code>webui-v3</code>）</td>
+    </tr>
+    <tr>
+      <td>同一套接字上的文本通道（ESP 命令、列表）</td>
+      <td>HTTP 上传 / WebDAV</td>
+    </tr>
+    <tr>
+      <td>顺序、超时、能力探测</td>
+      <td>WebSocket 会话 / cookie 身份验证（未来）</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### 身份验证
+
+**V1 是针对无 WebSocket 身份验证的情况规定的：** 连接之后，客户端读取欢迎 TEXT 帧，然后可以在没有令牌的情况下发送二进制 **SR** 或文本命令。
+
+带有 `ESP3D_AUTHENTICATION_FEATURE` 的构建版本可能会暴露 `/wsdata`，而在未来的修订版记录握手之前，它不做与 HTTP 相同的检查。最简单的互操作方式：**打开套接字 → 欢迎 → SR / SU / …**，无需额外步骤。
+
+### 协议版本
+
+当服务器在空闲时应答 **SR**，即可显式识别 V1：见下文的[能力探测](#能力探测)。未来的修订版可能会递增版本字节或添加操作码；如果客户端只需要其中一个子集，必须忽略未知的操作码。
+
+### 两项客户端检查
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>步骤</th>
+      <th>验证内容</th>
+      <th>失败意味着</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>(1) WebSocket 握手</strong></td>
+      <td>TCP + HTTP 升级到 <code>/wsdata</code>，并协商 <code>esp3d-v1</code></td>
+      <td>主机/端口错误、404、子协议被拒绝 —— 没有数据通道</td>
+    </tr>
+    <tr>
+      <td><strong>(2) 状态命令 SR → RS</strong></td>
+      <td>套接字打开后，发送二进制 <strong>SR</strong> 并在超时内收到 <strong>RS</strong></td>
+      <td>端点已打开但没有 V1 二进制处理程序 —— <strong>不要仅凭握手推断 V1</strong></td>
+    </tr>
+  </tbody>
+   <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+  </table>
+</div>
+
+### 连接时
+
+服务器首先发送**一个 TEXT 帧**：一行欢迎信息（`Welcome to ESP3D-X V…`）。客户端必须**读取**它，然后才能假定下一条消息是命令回复。
+
+### 文本模式
+
+用于 ESP 命令和 G 代码中继（例如 `[ESP720]` 列出 flash 文件、`[ESP740]` 列出 SD）。目录列表请使用 **`json=yes`** —— 一个 JSON 对象，更快且无歧义。纯文本列表以 `Total:…` / `Available:…` 行结束，没有最终的 `ok`。
+
+**行结束：** 客户端 TEXT 会一直累积直到 `\n` 或 `\r`。不含行结束符的帧会被接收，但不会执行命令。工具应当发送 `[ESP720]…\n`。
+
+**Flash 路径：** `[ESP720]` 接受相对于 flash 逻辑根目录的路径；根目录使用 `/`。
+
+### 二进制模式 —— V1 帧格式
+
+数据包大小默认为 **1024 字节**（`ESP3D_WS_TRANSFER_PACKET_SIZE`）。
+
+所有帧共用同一个头：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>字节 0</th>
+      <th>字节 1</th>
+      <th>字节 2–3</th>
+      <th>字节 4+</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>操作码 MSB</td>
+      <td>操作码 LSB</td>
+      <td>载荷长度（uint16_t 小端）</td>
+      <td>载荷</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+- **操作码**：2 个 ASCII 字节，标识帧类型（例如 `SR`、`UP`）。
+- **载荷长度**：头之后跟随的字节数，小端 uint16_t。
+- 载荷中所有多字节整数字段均为**小端**。
+
+**起始 / ACK 状态字节**（在适用的 **US**、**DS**、**PU**、**UE** 中为第一个字节）：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>字节</th>
+      <th>十六进制</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>ok / 空闲</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>错误</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>忙</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## 帧类型
+
+### 查询状态 —— `SR` / `RS`
+
+**客户端 → ESP**（无载荷）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端**：
+
+对 **SR** 的响应。第一个载荷字节 = 传输状态：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>字节</th>
+      <th>十六进制</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>空闲 / ok</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>忙</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>错误</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>中止</td>
+    </tr>
+    <tr>
+      <td><code>D</code></td>
+      <td>0x44</td>
+      <td>下载进行中</td>
+    </tr>
+    <tr>
+      <td><code>U</code></td>
+      <td>0x55</td>
+      <td>上传进行中</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**空闲（V1）：** 载荷 = `O`（0x4F）+ `1`（0x01）—— 协议版本字节。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>R</td><td>S</td><td>0x02</td><td>0x00</td><td>O</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+*注意：* 旧版服务器可能只发送 `O`（1 字节载荷，无版本）。
+
+**错误：**
+
+状态字节之后：1 字节错误码，1 字节字符串长度，然后是字符串。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`E`</td><td>ERR_CODE</td><td>STR_LEN</td><td>STR...</td></tr>
+</tbody>
+</table>
+</div>
+**上传进行中：**
+
+状态字节之后：路径长度（1 字节）、路径、文件名长度（1 字节）、文件名、  
+文件总大小（uint32_t LE）、已处理字节数（uint32_t LE）、最后一个数据包 ID（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`U`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+**下载进行中：**
+
+布局与上传进行中相同，状态字节为 `D`。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`D`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 开始上传 — `SU` / `US`
+
+**客户端 → ESP：**
+
+负载：路径长度（1 字节）、路径、文件名长度（1 字节）、文件名、文件总大小（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（OK —— 可以开始传输）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（错误 —— 传输被拒绝）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 上传数据包 — `UP` / `PU`
+
+**客户端 → ESP：**
+
+负载：数据包 ID（uint32_t LE），随后是数据字节。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（ACK）：**
+
+成功（5 字节）：`O` + packet_id（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+错误（5 字节）：`E` + packet_id（uint32_t LE）。如果 **UP** 负载太短而无法包含 id，则 id = `0xFFFFFFFF`。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>P</td><td>U</td><td>0x05</td><td>0x00</td><td>E</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+
+*注意：* 客户端可以将长度为 1 且仅含 `E` 的 **PU** 视为旧版的关联前响应。
+
+---
+
+### 结束上传 — `EU` / `UE`
+
+由客户端在最后一个上传数据包之后发送。
+
+**客户端 → ESP**（无负载）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`E`</td><td>`U`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（OK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（错误）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 开始下载 — `SD` / `DS`
+
+**客户端 → ESP：**
+
+负载：路径长度（1 字节）、路径、文件名长度（1 字节）、文件名。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（OK —— 可以开始传输）：**
+
+负载：状态 `O`，随后是文件总大小（uint32_t LE）。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → 客户端（错误）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 下载数据包 — `DP` / `PD`
+
+**ESP → 客户端：**
+
+负载：数据包 ID（uint32_t LE），随后是数据字节。
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**客户端 → ESP（ACK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 结束下载 — `ED` / `DE`
+
+由 ESP 在最后一个下载数据包之后发送。
+
+**ESP → 客户端**（无负载）：
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr>
+<td>`E`</td><td>`D`</td><td>0x00</td><td>0x00</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+**客户端 → ESP（ACK）：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### 命令 — `CM`
+
+**客户端 → ESP**（1 字节负载：命令代码）：
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>CMD</td></tr>
+</tbody>
+</table>
+</div>
+命令代码：
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>十六进制</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>中止当前传输</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+**中止帧：**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+## 能力探测
+
+在检查 **(2)** 成功之前，客户端**必须**假定不支持二进制文件传输，即使 **(1)** 已成功。
+
+1.  WebSocket 打开后，先读取并消费**必需的欢迎 TEXT** 帧。
+2.  发送负载为空的二进制 **SR**（仅头部：`S`、`R`、长度 `0` LE）。
+3.  等待二进制响应（建议超时：**2–5 秒**）。
+4.  结果解读：
+    -   超时前未收到二进制 **RS** → **不支持二进制**（端点/子协议错误或固件过旧）。
+    -   收到负载非空的二进制 **RS** → 存在二进制状态通道；负载第一个字节 = 传输状态。
+    -   空闲（`O`），负载 ≥ 2 字节：第 1 个字节 = 协议版本；值 `1` = 此处定义的 V1。
+    -   空闲（`O`），负载 1 字节：旧版服务器 —— 客户端仍可以尝试 V1，但更推荐显式的版本字节。
+
+---
+
+## 传输流程概述
+
+### 上传
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SU (path, name, size)
+    ESP-->>Client: US (O)
+
+    loop 数据包传输
+        Client->>ESP: UP (id=N, data)
+        ESP-->>Client: PU (O, id=N)
+    end
+
+    Client->>ESP: EU
+    ESP-->>Client: UE (O)
+```
+
+### 下载
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SD (路径, 名称)
+    ESP-->>Client: DS (O, file_size)
+
+    loop 数据包传输
+        ESP-->>Client: DP (id=N, data)
+        Client->>ESP: PD (O, id=N)
+    end
+
+    ESP-->>Client: ED
+    Client->>ESP: DE (O)
+```
+
+### 中止（传输过程中的任意时刻）
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: CM (A)
+```
+
+---
+
+## 服务器实现指南
+
+**连接：**
+
+-   路径：`/wsdata`（与 `/ws` 不同）。
+-   子协议：协商 `esp3d-v1`。对于此 URI，拒绝仅提供 `webui-v3` 的客户端。
+-   接受连接后立即发送一个 TEXT 欢迎帧。
+
+**最低 V1 行为：**
+
+1.  **SR → RS** —— 空闲时：`O` + 版本 `1`（2 字节载荷）。上传/下载进行中：状态字节 + 路径 + 文件名 + 大小。
+2.  **上传序列** —— 接受 **SU**、**UP**、**EU**；回复 **US**、**PU**（5 字节载荷）、**UE**。
+3.  **下载序列** —— 接受 **SD**；回复 **DS** 并附带文件大小，然后是 **DP** / **ED**；客户端发送 **PD** / **DE**。
+4.  **并发** —— 每个连接只允许一个活动传输；若忙，则在 **US**/**DS** 上返回 `B`。
+5.  **文本通道** —— 同一个 socket 承载 `[ESP720]`/`[ESP740]` 和 G-code 的 TEXT 帧。
+
+**错误处理：**
+
+-   无效操作码：记录/丢弃；可选的 TEXT 错误取决于具体产品。
+-   载荷过短：如果协议为该步骤定义了对应的 ACK，则在该 ACK 上回复 `E`。
+
+---
+
+## 测试
+
+```bash
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> status
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> roundtrip <file> /fs
+```
+
+测试工具位于 ESP3D 仓库的 [`tools/websocket`](https://github.com/luc-github/ESP3D/tree/3.X/tools/websocket) 目录中。
+
+![wsterm.html client interface](../../../../../ESP3D/version-3x/documentation/api/wsterm_html.png)
+
+*wsterm.html，websocket 客户端测试*
+
+---
+
+## 参考实现
+
+-   服务端：`main/modules/websocket_server/esp3d_ws_data_service.cpp` / `.h`
+-   常量：`WS_OP_*`、`WS_STATUS_*`、`WS_BINARY_PROTOCOL_V1`
+-   数据包大小：`ESP3D_WS_TRANSFER_PACKET_SIZE`
+
+### 客户端说明
+
+手持控制器的 WebSocket **客户端**构建面向发往 CNC 的文本流；它**不**实现 V1 二进制文件传输客户端。机床上的第三方服务端可以实现本文档描述的协议，从而让 PC 或手机客户端通过 `ws://` 进行文件传输。

@@ -22,11 +22,11 @@ en flux vers des partitions de flash via la couche FAT du VFS ESP-IDF.
 
 1. [Objectif du module](#1-objectif-du-module)
 2. [Position dans l'application d'usine](#2-position-dans-lapplication-dusine)
-3. [Architecture et composants](#3-architecture--components)
+3. [Architecture et composants](#3-architecture-et-composants)
 4. [API publique](#4-api-publique)
 5. [Configuration matérielle](#5-configuration-matérielle)
 6. [Cycle de vie du bus SPI](#6-cycle-de-vie-du-bus-spi)
-7. [Machine à états de montage / démontage](#7-mount--unmount-state-machine)
+7. [Machine à états de montage / démontage](#7-machine-à-états-montage--démontage)
 8. [Flux de données — Opérations SD dans l'application d'usine](#8-flux-de-données--opérations-sd-dans-lapplication-dusine)
 9. [Contrôle de la journalisation](#9-contrôle-de-la-journalisation)
 10. [Décisions de conception et contraintes](#10-décisions-de-conception-et-contraintes)
@@ -83,14 +83,13 @@ graph TD
     MAIN -->|lectures bouton / encodeur / tactile| INPUT
 ```
 
-The bootloader that decides whether to launch the factory app or the main firmware is documented
-in [pibot\_pendant\_v1\_0\_bootloader.md](pibot_pendant_v1_0_bootloader.md).
+Le bootloader qui décide de lancer l'application d'usine ou le firmware principal est documenté dans [pibot\_pendant\_v1\_0\_bootloader.md](pibot_pendant_v1_0_bootloader.md).
 
 ---
 
-## 3. Architecture & Components
+## 3. Architecture et composants
 
-### 3.1 Component dependency diagram
+### 3.1 Diagramme de dépendance des composants
 
 ```mermaid
 graph LR
@@ -246,23 +245,15 @@ sequenceDiagram
     STORE-->>APP: ESP_OK
 ```
 
-**Why the SPI bus is never freed:**
+**Pourquoi le bus SPI n'est jamais libéré :**
 
-Although `SPI3_HOST` and `SPI2_HOST` are separate peripherals on this board, calling
-`spi_bus_free()` and then `spi_bus_initialize()` on every mount/unmount cycle adds unnecessary
-overhead and risks disrupting ESP-IDF's internal DMA channel bookkeeping. Keeping `SPI3_HOST`
-alive means subsequent `sdcard_mount` calls skip bus initialisation and go straight to
-`esp_vfs_fat_sdspi_mount`, which is faster and avoids any risk of IDF internal-state
-corruption. The `spi_bus_inited` flag ensures `spi_bus_initialize` is called at most once per
-power-on regardless of how many mount/unmount cycles occur.
+Bien que `SPI3_HOST` et `SPI2_HOST` soient des périphériques distincts sur cette carte, appeler `spi_bus_free()` puis `spi_bus_initialize()` à chaque cycle de montage/démontage ajoute une charge inutile et risque de perturber la gestion interne des canaux DMA d'ESP-IDF. Garder `SPI3_HOST` actif signifie que les appels suivants à `sdcard_mount` omitent l'initialisation du bus et passent directement à `esp_vfs_fat_sdspi_mount`, ce qui est plus rapide et évite tout risque de corruption de l'état interne de l'IDF. L'indicateur `spi_bus_inited` garantit que `spi_bus_initialize` est appelé au plus une fois par mise sous tension, quel que soit le nombre de cycles de montage/démontage.
 
-The same code pattern runs on boards where TFT and SD **do** share a single SPI host — on those
-boards freeing the bus would break the display immediately. The PiBot's two-bus layout makes
-the constraint less severe but the conservative design is retained for portability and safety.
+La même structure de code s'exécute sur des cartes où le TFT et le SD **partagent** effectivement un seul hôte SPI — sur ces cartes, libérer le bus casserait immédiatement l'affichage. L'agencement à deux bus du PiBot rend la contrainte moins critique, mais la conception conservatrice est maintenue pour la portabilité et la sécurité.
 
 ---
 
-## 7. Mount / Unmount State Machine
+## 7. Machine à états montage / démontage
 
 ```mermaid
 stateDiagram-v2

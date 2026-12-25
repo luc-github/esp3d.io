@@ -1,0 +1,35 @@
+---
+title : "FYSETC SD-WIFI-PRO"
+description :  "FYSETC SD-WIFI-PRO"
+---
+
+import configurationText from '../../../../../../../ESP3D/version-3x/hardware/esp_boards/esp32-pico/sd-wifi-pro/configuration.h?raw';
+import platformioText from '../../../../../../../ESP3D/version-3x/hardware/esp_boards/esp32-pico/sd-wifi-pro/platformio.ini?raw';
+
+[github](https://github.com/FYSETC/SD-WIFI-PRO)
+
+
+## 规格
+* ESP32-PICO，配备 4MB 闪存、陶瓷天线、SD 卡（无串口排针）；ESP 与打印机/CNC 之间的 SD 卡共享由多路复用器完成，使共享过程可靠且不存在冲突风险，同一时间只有一个设备可以访问 SD 卡。
+
+
+![image](/img/hardware/esp_boards/esp32-pico/sd-wifi-pro/front.png)
+![image](/img/hardware/esp_boards/esp32-pico/sd-wifi-pro/pinout.png)
+
+<aside class="warning-panel">
+  <p><strong>警告：</strong></p>
+
+    由于没有连接到打印机的串口，可用功能仅限于 SD 卡访问相关功能
+</aside>
+
+<aside class="info-panel">
+  <p><strong>信息：</strong></p>
+
+    我的开发板只有 4MB 闪存且没有 PSRAM，与 github 和 FYSETC 网站上的描述不同，因此以下 pio 设置仅限于 4MB 闪存容量且无 PSRAM；如果你的开发板为 8MB 闪存并带有 2MB PSRAM，则可能需要调整这些参数。
+</aside>
+
+### configuration.h
+<pre><code className="language-ini">{configurationText}</code></pre>
+
+### platformio.ini
+<pre><code className="language-ini">{platformioText}</code></pre>

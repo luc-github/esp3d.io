@@ -51,13 +51,13 @@ graph TD
     GFX_FILE --> SD1
 ```
 
-The module sits entirely within the factory app's main task (no separate FreeRTOS task). `snapshot_check` is a **non-blocking poll** in the main loop: if GPIO0 is not asserted it returns in a handful of instructions. Only an actual button press serializes through the full capture path.
+Le module se situe entièrement dans la tâche principale de l'application d'usine (aucune tâche FreeRTOS distincte). `snapshot_check` est un **sondage non bloquant** dans la boucle principale : si GPIO0 n'est pas activé, il revient en quelques instructions. Seule une pression réelle du bouton sérialise l'ensemble du chemin de capture.
 
 ---
 
-## Module Placement in the Factory App Tree
+## Placement du module dans l'arborescence de l'application d'usine
 
-The `factory_snapshot` module is a leaf sub-module of `factory_core` (ESP32 boards) and `factory_app_core` (ESP32-S3 boards). Both groups are children of the top-level [Factory Application & Bootloader](factory_app_entry.md) module.
+Le module `factory_snapshot` est un sous-module feuille de `factory_core` (cartes ESP32) et de `factory_app_core` (cartes ESP32-S3). Les deux groupes sont des enfants du module de premier niveau [Factory Application & Bootloader](factory_app_entry.md).
 
 ```mermaid
 graph TD
@@ -160,13 +160,13 @@ flowchart TD
     G --> Z
 ```
 
-The double-check after the first 50 ms delay prevents spurious captures from electrical noise. The release-wait ensures a single physical press does not trigger multiple captures.
+La double vérification après le premier délai de 50 ms empêche les captures parasites dues au bruit électrique. L'attente du relâchement garantit qu'une seule pression physique ne déclenche pas plusieurs captures.
 
 ---
 
-## GFX Integration — Dual-Write Rendering
+## Intégration GFX — Rendu à double écriture
 
-The snapshot system does **not** read back the frame-buffer. Instead it exploits the factory GFX layer's per-span write path (`snap_write`) to intercept every pixel as it is sent to the display. See [factory_graphics](factory_graphics.md) for full GFX layer documentation.
+Le système de snapshot ne relit **pas** le frame-buffer. Il exploite plutôt le chemin d'écriture par segment (`snap_write`) de la couche GFX de l'application d'usine afin d'intercepter chaque pixel au moment où il est envoyé à l'affichage. Voir [factory_graphics](factory_graphics.md) pour la documentation complète de la couche GFX.
 
 ```mermaid
 sequenceDiagram
@@ -355,13 +355,13 @@ stateDiagram-v2
     }
 ```
 
-`s_flash_last_percent` is updated every time `draw_progress()` is called during a flash operation, so a snapshot captured mid-flash shows the correct progress percentage at that instant.
+`s_flash_last_percent` est mis à jour chaque fois que `draw_progress()` est appelé lors d'une opération de flash, de sorte qu'un snapshot capturé en cours de flash affiche le pourcentage de progression correct à cet instant.
 
 ---
 
-## Board Support Matrix
+## Matrice de support des cartes
 
-| Board | Snapshot supported | Display driver | Physical BOOT btn |
+| Carte | Snapshot pris en charge | Pilote d'affichage | Bouton BOOT physique |
 |---|:---:|---|:---:|
 | `esp32_3248s035c` | ✓ | ST7796 SPI | ✓ GPIO0 |
 | `esp32_3248s035r` | ✓ | ST7796 SPI | ✓ GPIO0 |
@@ -378,14 +378,13 @@ stateDiagram-v2
 | `ESP32_S3_WROOM_CAM` | ✗ | — | — |
 | `fysetc_wifi_pro` | ✗ | — | — |
 
-> All boards with snapshot support expose GPIO0 as the ESP standard BOOT button with an on-board pull-up resistor.
+> Toutes les cartes avec support du snapshot exposent GPIO0 comme le bouton BOOT standard ESP avec une résistance de pull-up intégrée à la carte.
 
 ---
 
-## BSP Snapshot State (`esp3d_snapshot.h`)
+## État du snapshot BSP (`esp3d_snapshot.h`)
 
-The `pibot_pendant_v1_0` BSP additionally defines `snapshot_state_t` in
-`boards/pibot_pendant_v1_0/components/bsp/esp3d_snapshot.h`. This struct belongs to the **main firmware** (not the factory app) and is used by the LVGL display pipeline on that board:
+Le BSP `pibot_pendant_v1_0` définit en plus `snapshot_state_t` dans `boards/pibot_pendant_v1_0/components/bsp/esp3d_snapshot.h`. Cette structure appartient au **firmware principal** (et non à l'application d'usine) et est utilisée par le pipeline d'affichage LVGL sur cette carte :
 
 ```c
 typedef struct {

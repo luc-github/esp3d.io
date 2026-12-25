@@ -22,7 +22,7 @@ décisions sur *quand* dessiner sont prises par les modules voisins
 ## Table des matières
 
 1. [Position du module dans l'application d'usine](#1-position-du-module-dans-lapplication-dusine)
-2. [Architecture des composants](#2-component-architecture)
+2. [Architecture des composants](#2-architecture-des-composants)
 3. [Disposition des zones de l'écran](#3-disposition-des-zones-de-lécran)
 4. [Référence des fonctions](#4-référence-des-fonctions)
 5. [Mise à l'échelle spécifique à la carte](#5-mise-à-léchelle-spécifique-à-la-carte)
@@ -73,13 +73,11 @@ graph TD
     FSN --> GFX
 ```
 
-`factory_visual_feedback` sits between the business logic (update actions, menu system)
-and the raw pixel-pushing layer (factory_graphics / `gfx.c`). It has no upward
-dependencies on FreeRTOS tasks or OTA APIs.
+`factory_visual_feedback` se situe entre la logique métier (actions de mise à jour, système de menus) et la couche de transfert brut de pixels (factory_graphics / `gfx.c`). Il n'a aucune dépendance ascendante vis-à-vis des tâches FreeRTOS ou des API OTA.
 
 ---
 
-## 2. Component Architecture
+## 2. Architecture des composants
 
 ```mermaid
 classDiagram
@@ -382,7 +380,7 @@ graph LR
     REF -->|"× 1.5"| LRG
 ```
 
-| Constant | 240×320 ref | 320×480 (3248s035) | 272×480 (4827s043) | 800×480 (8048-family) |
+| Constante | 240×320 réf | 320×480 (3248s035) | 272×480 (4827s043) | 800×480 (famille 8048) |
 |----------|:-----------:|:------------------:|:------------------:|:---------------------:|
 | `FONT_WIDTH` | 8 | 11 | 8 | 12 |
 | `FONT_HEIGHT` | 16 | 21 | 16 | 24 |
@@ -390,10 +388,9 @@ graph LR
 | `MENU_START_Y` | 83 | 111 | 94 | 94 |
 | `MENU_ITEM_H` | 30 | 40 | 34 | 34 |
 
-### Touch hit-test strategy
+### Stratégie de test de détection tactile
 
-The `touch_hint_hit_test()` function maps a tap coordinate to one of three button zones.
-Portrait-native and landscape-rotated boards use different strategies:
+La fonction `touch_hint_hit_test()` associe une coordonnée de toucher à l'une des trois zones de bouton. Les cartes en portrait natif et celles en paysage tourné utilisent des stratégies différentes :
 
 ```mermaid
 flowchart TD
@@ -444,7 +441,7 @@ sequenceDiagram
     UA->>UA: esp_restart()  or  draw_menu()
 ```
 
-### SD indicator refresh flow
+### Flux de rafraîchissement de l'indicateur SD
 
 ```mermaid
 sequenceDiagram
@@ -492,18 +489,16 @@ graph LR
     GFX -->|"RGB boards"| RGB
 ```
 
-> The factory app does **not** use LVGL. All rendering is direct pixel calls through
-> `gfx.c`. This avoids the LVGL heap and task dependencies, keeping the recovery app
-> lightweight (< 100 KB code) and deterministic. See
+> L'application d'usine n'utilise **pas** LVGL. Tout le rendu est réalisé par des appels directs de pixels via
+> `gfx.c`. Cela évite le tas LVGL et les dépendances de tâches, ce qui maintient l'application de récupération
+> légère (moins de 100 Ko de code) et déterministe. Voir
 > [`display_drivers_spi.md`](display_drivers_spi.md),
 > [`display_drivers_i80.md`](display_drivers_i80.md), and
-> [`display_drivers_rgb.md`](display_drivers_rgb.md) for driver-level details.
+> [`display_drivers_rgb.md`](display_drivers_rgb.md) pour les détails au niveau du pilote.
 
-### RGB565 colour format
+### Format de couleur RGB565
 
-`gfx.c` accepts all colours as 16-bit RGB565 (`uint16_t`). `gfx_hline()` performs
-byte-swapping internally before writing to the SPI/I80 line buffer, so callers always
-pass native RGB565 values. Use the `GFX_RGB565(r, g, b)` macro defined in `gfx.h`:
+`gfx.c` accepte toutes les couleurs en RGB565 16 bits (`uint16_t`). `gfx_hline()` effectue l'inversion des octets en interne avant d'écrire dans le tampon de ligne SPI/I80, de sorte que les appelants transmettent toujours des valeurs RGB565 natives. Utilisez la macro `GFX_RGB565(r, g, b)` définie dans `gfx.h` :
 
 ```c
 #define GFX_RGB565(r, g, b) \
@@ -538,11 +533,9 @@ sequenceDiagram
     Note over GFX: closes .raw file\ndisables dual-output mode
 ```
 
-### Snapshot-safe rendering requirement
+### Exigence de rendu compatible avec les instantanés
 
-`draw_progress` is designed to **always redraw the bar outline** (not just the fill) so
-that a full-redraw triggered by `snapshot_take()` reproduces the complete progress bar
-without orphaned fill rectangles:
+`draw_progress` est conçu pour **toujours redessiner le contour de la barre** (et pas seulement le remplissage) afin qu'un redessin complet déclenché par `snapshot_take()` reproduise la barre de progression complète sans rectangle de remplissage orphelin :
 
 ```c
 /* Always draw outline — required for consistent snapshot full-redraw */

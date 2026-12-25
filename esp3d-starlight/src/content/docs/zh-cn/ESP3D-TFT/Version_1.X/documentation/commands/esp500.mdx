@@ -1,0 +1,38 @@
+---
+title: "[ESP500]"
+description: "获取认证状态"
+---
+
+获取认证状态
+
+## 输入
+`[ESP500] json=<no> pwd=<admin password>`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* pwd=`<admin password>`
+启用认证时的管理员密码
+
+## 输出
+
+- JSON 格式
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` 所请求命令的 ID，应为 `500`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为当前已认证的用户
+
+ - 纯文本格式
+
+```Text  
+admin
+```

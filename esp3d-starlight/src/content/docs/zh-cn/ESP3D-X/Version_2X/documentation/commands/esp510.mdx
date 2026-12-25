@@ -1,0 +1,25 @@
+---
+title: "ESP510"
+---
+
+# [ESP510]
+
+**语法：**
+- `[ESP510] json=<no> pwd=<user/admin password>` - 显示两个超时时间
+- `[ESP510]HTTP=<minutes> STREAM=<minutes> json=<no> pwd=<admin password>` - 设置其中一个或两个超时时间
+- `[ESP510]<minutes> json=<no> pwd=<admin password>` - 设置 HTTP 超时时间（旧版形式，与 ESP3D 相同）
+
+**说明：** 显示/设置会话超时时间，单位为分钟（0~255），0 表示不过期
+
+* `HTTP` - HTTP / WebUI 会话超时时间（默认 3）。页面处于打开状态时，WebUI 会保持其会话有效。
+* `STREAM` - telnet 和 WebSocket 数据（`/wsdata`）会话的不活动超时时间（默认 0，即不过期）：从客户端接收到的每一行数据都会重新计时。超时后，客户端必须重新进行身份验证（`[ESP500] pwd=<password>`）。
+
+**输出：**
+
+- 纯文本：`HTTP=3 STREAM=0`
+- json：`{"cmd":"510","status":"ok","data":{"HTTP":"3","STREAM":"0"}}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-alpha 阶段文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，命令细节可能会发生变化。</p>
+</aside>

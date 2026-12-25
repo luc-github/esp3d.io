@@ -1,0 +1,325 @@
+---
+title: "翻译"
+description: "步骤与支持的语言"
+weight: 
+---
+
+## 语言包清单（`_manifest`）
+
+从 WebUI 3.1 开始，语言包文件可以在顶层携带一个可选的 `_manifest` 键。它会在应用翻译之前被剥离，永远不会作为翻译字符串显示给用户。不含 `_manifest` 的现有语言包可以继续正常使用，无需任何更改。
+
+```json
+{
+    "_manifest": {
+        "version": "1.2.0",
+        "owner": "Jane Doe",
+        "github": "https://github.com/janedoe/esp3d-lang-ar",
+        "description": "Arabic translation for ESP3D WebUI.",
+        "supportedVersion": "3.*",
+        "targetSystem": "*",
+        "rtl": true,
+        "fonts": [
+            {
+                "family": "Noto Naskh Arabic",
+                "src": "https://fonts.gstatic.com/s/notonaskharabic/v33/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc9smDZ.woff2",
+                "format": "woff2",
+                "weight": "400",
+                "display": "swap"
+            }
+        ]
+    },
+    "lang": "العربية",
+    "S1": "الاتصال",
+    "S2": "قطع الاتصال"
+}
+```
+
+`_manifest` 键必须是文件中的**第一个**键。
+
+### `_manifest` 字段
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `version` | string | 语言包版本（semver） |
+| `owner` | string | 作者 / 维护者名称 |
+| `github` | string | 仓库或主页 URL |
+| `description` | string | 简短描述（英文） |
+| `supportedVersion` | string | WebUI 版本模式。仅供参考——语言包永远不会被拒绝。 |
+| `targetSystem` | string | 以逗号分隔的目标。仅供参考。 |
+| `rtl` | boolean | `true` → 当此语言处于活动状态时在 `<html>` 上设置 `dir="rtl"` |
+| `fonts` | array | 当此语言处于活动状态时要加载的自定义字体（与主题字体格式相同） |
+
+所有字段都是可选的。空的 `_manifest: {}` 也是有效的。
+
+### RTL 支持
+
+当设置 `rtl: true` 时，WebUI 会在该语言处于活动状态期间向 `<html>` 添加 `dir="rtl"`。对于所有遵循 `dir` 的标准 CSS，这会反转 flex 方向、文本对齐、滚动条和边距。语言包中不需要额外的 CSS。
+
+RTL 也会自动传播到扩展的 iframe 中。
+
+### 字体
+
+某些语言需要特定字体才能正确显示（阿拉伯语、希伯来语、中文、日语、韩语等）。`fonts` 数组让语言包在活动状态下加载该字体，且与当前主题无关。语言包确保字体*数据*可用；主题确保设置了 `font-family` CSS。
+
+字体对象支持与主题字体相同的三种源格式（`data`、`src`、`sources`）。
+
+## 生成模板文件
+
+使用脚本 `npm run template` 为所有语言包生成最新的模板文件
+
+<aside class="info-panel">
+  <strong>注意：</strong>
+
+  仅当添加的新条目尚未包含在模板文件中时，才需要执行此操作。
+  如果不是这种情况，可以跳过此步骤并生成新的[语言包](#生成语言包文件)
+
+</aside>
+它会在 `languages` 目录中生成主文件：`master_translations.json`，并将使用的翻译拆分到子目录：`cncgrblpack`、`cncgrblhalpack`、`printerpack`、`sandtablepack`
+
+当前：
+
+-   CNC GRBL 位于 `languages/cncgrblpack`
+-   CNC grblHAL `languages/cncgrblhalpack`
+-   3D 打印机（全部）`languages/printerpack`
+-   沙盘（全部）`languages/sandtablepack`
+
+## 生成语言包文件
+
+当前支持的语言列表位于 `src/components/Translations/languages.json`，如果添加了新语言，请通过提交 PR 或创建 issue 将其加入该列表。
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>语言</th>
+      <th>名称</th>
+      <th>代码</th>
+      <th>文件名</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>法语</td>
+      <td>Français</td>
+      <td>fr</td>
+      <td>lang-fr.json</td>
+    </tr>
+    <tr>
+      <td>德语</td>
+      <td>Deutsch</td>
+      <td>de</td>
+      <td>lang-de.json</td>
+    </tr>
+    <tr>
+      <td>匈牙利语</td>
+      <td>Magyar</td>
+      <td>hu</td>
+      <td>lang-hu.json</td>
+    </tr>
+    <tr>
+      <td>印度尼西亚语</td>
+      <td>Bahasa Indonesia</td>
+      <td>id</td>
+      <td>lang-id.json</td>
+    </tr>
+    <tr>
+      <td>意大利语</td>
+      <td>Italiano</td>
+      <td>it</td>
+      <td>lang-it.json</td>
+    </tr>
+    <tr>
+      <td>西班牙语</td>
+      <td>Español</td>
+      <td>es</td>
+      <td>lang-es.json</td>
+    </tr>
+    <tr>
+      <td>波兰语</td>
+      <td>Polski</td>
+      <td>pl</td>
+      <td>lang-pl.json</td>
+    </tr>
+    <tr>
+      <td>俄语</td>
+      <td>Русский</td>
+      <td>ru</td>
+      <td>lang-ru.json</td>
+    </tr>
+    <tr>
+      <td>乌克兰语</td>
+      <td>Українська</td>
+      <td>uk</td>
+      <td>lang-uk.json</td>
+    </tr>
+    <tr>
+      <td>葡萄牙语（巴西）</td>
+      <td>Português</td>
+      <td>ptbr</td>
+      <td>lang-ptbr.json</td>
+    </tr>
+    <tr>
+      <td>土耳其语</td>
+      <td>Türkçe</td>
+      <td>tr</td>
+      <td>lang-tr.json</td>
+    </tr>
+    <tr>
+      <td>泰语</td>
+      <td>ไทย</td>
+      <td>th</td>
+      <td>lang-th.json</td>
+    </tr>
+    <tr>
+      <td>韩语</td>
+      <td>한국어</td>
+      <td>ko</td>
+      <td>lang-ko.json</td>
+    </tr>
+    <tr>
+      <td>中文（简体）</td>
+      <td>简体中文</td>
+      <td>zhcn</td>
+      <td>lang-zhcn.json</td>
+    </tr>
+    <tr>
+      <td>中文（繁体）</td>
+      <td>繁體中文</td>
+      <td>zhtw</td>
+      <td>lang-zhtw.json</td>
+    </tr>
+    <tr>
+      <td>日语</td>
+      <td>日本語</td>
+      <td>ja</td>
+      <td>lang-ja.json</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+要生成语言包文件，您需要：
+
+-  使用现有的参考文件，如果是新语言，则根据语言代码 http://www.lingoes.net/en/translator/langcode.htm 重命名模板文件的副本，去掉其中的 `-`（如果有），并在名称前加上 `lang-`。
+    例如：
+
+    -   对于法语语言包，`master_translations.json` 文件应重命名为 `lang-fr.json`
+    -   对于简体中文语言包，`master_translations.json` 文件应重命名为 `lang-zhcn.json`
+
+-   根据您要创建或更新的语言修改语言包文件
+
+-   使用以下命令构建最终语言包，以压缩目标文件：
+
+    `npm run buildlangpack lang-<target language>.json`
+
+    例如：
+
+    `npm run buildlangpack lang-fr.json`
+
+    这将在 `languageS` 目录的每个子目录中生成一个未压缩文件和一个压缩文件：
+
+    - `languages/cncgrblpack/lang-fr.json`
+    - `languages/cncgrblpack/lang-fr.json.gz`
+    - `languages/cncgrblhalpack/lang-fr.json`
+    - `languages/cncgrblhalpack/lang-fr.json.gz`
+    - `languages/printerpack/lang-fr.json`
+    - `languages/printerpack/lang-fr.json.gz`
+    - `languages/sandtablepack/lang-fr.json`
+    - `languages/sandtablepack/lang-fr.json.gz`
+
+然后您可以在 WebUI 中使用压缩文件，或使用未压缩文件通过 WebUI 的测试服务器测试语言包
+
+## 一次性生成所有语言包
+
+从根目录的 `languages/lang-*.json` 文件出发，一次性构建（并压缩）每个语言包：
+
+```bash
+npm run buildlangpack:all
+```
+
+这会对每个根目录的 `lang-*.json` 运行 `buildlangpack`。请确保先运行了 `npm run template`。
+
+## 比较模板语言包与语言包文件
+
+如果您怀疑有缺失或多余的条目，可以使用以下脚本将当前语言包内容与模板语言包进行比较，以查看语言包是否需要更新。
+
+`npm run check reference=<template path file> target=<not compressed language pack>`
+
+```
+npm run check target=languages/printerpack/lang-fr.json reference=languages/printerpack/en.json
+
+> ESP3D-WEBUI@3.1.0 check
+> node ./config/checkpack.js "target=languages/printerpack/lang-fr.json" "reference=languages/printerpack/en.json"
+
+Comparing files
+
+Checking extra entries...
+S724 : Fermer l'application
+...done, found  1 extra entries
+
+Checking missing entries...
+S14 : Settings
+S24 : Close
+...done, found  2 missing entries
+
+Comparaison done
+```
+
+## 添加缺失条目并报告未翻译内容
+
+1. **在根目录语言文件中添加缺失的键**（使其包含模板中的每个键；未翻译 = `""`）：
+   ```bash
+   npm run template
+   npm run fill-missing-root
+   ```
+2. **重新构建所有语言包**（语言包现在将包含每个键；缺失的翻译为 `""`）：
+   ```bash
+   npm run buildlangpack:all
+   ```
+3. **仅在现有语言包文件中添加缺失的键**（不从根目录重新构建）：
+   ```bash
+   npm run fill-missing-keys
+   ```
+4. **报告缺失、为空或与英文相同的键**（用于翻译或自动翻译）：
+   ```bash
+   npm run report-untranslated
+   ```
+   报告会写入 `languages/untranslated-report.json`。
+
+## 从报告进行自动翻译
+
+生成 `untranslated-report.json` 后，您可以使用 **LibreTranslate**（或兼容的 API）或 **Anthropic (Claude)** 填充缺失/为空的条目。
+
+```bash
+npm run translate-from-report
+```
+
+**选项**（环境变量或命令行）：
+- `--report=<path>` — 报告路径（默认：`languages/untranslated-report.json`）
+- `--pack=<name>` — 仅此语言包（例如 `printerpack`）
+- `--lang=<code>` — 仅此语言（例如 `fr`）
+- `--include-same` — 同时翻译当前与英文完全相同的键
+- `--dry-run` — 不写入文件；仅记录将被翻译的内容
+- `--backend=anthropic` — 使用 Claude 而非 LibreTranslate
+
+**环境变量：**
+- `TRANSLATE_BACKEND` — `libretranslate`（默认）或 `anthropic`
+- `LIBRE_TRANSLATE_URL` — LibreTranslate 基础 URL
+- `LIBRE_TRANSLATE_KEY` — 可选的 LibreTranslate API 密钥
+- `ANTHROPIC_API_KEY` — 使用 `--backend=anthropic` 时必需
+
+## 扫描语言包
+
+从 WebUI 3.1 开始，WebUI 可以扫描 `/languages`（或回退到根目录 `/`）中的语言包。扫描时会读取 `_manifest`（如果存在），并在语言列表中显示元数据。语言包永远不会因 `supportedVersion` 或 `targetSystem` 而被拒绝——这些字段仅供参考。
+
+## 提议 / 更新语言包文件
+
+请向 webUI 3.1 的 github 分支提交 PR，或提交工单，至少附上参考文件；一个完整的 PR 还应包括使用脚本 `npm run buildlangpack lang-<target language>.json` 为每个目标生成的压缩版和未压缩版语言包文件

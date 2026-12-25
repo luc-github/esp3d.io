@@ -1,0 +1,35 @@
+---
+title : "[ESP180]"
+description : "获取/设置 Ftp 状态"
+---
+获取/设置 Ftp 状态，其值可以为 ON、OFF、CLOSE
+
+## 输入  
+`[ESP180](state) json=(no) pwd=(admin password)`
+
+* json=no
+输出格式
+可以是 JSON 或纯文本
+
+* `pwd=(admin password)`
+如果启用了身份验证，则为管理员密码
+
+ * state
+    * 如果 state 为空，则显示当前状态
+    * 如果 state 不为空，则将其设置为状态 ON、OFF、CLOSE
+
+## 输出
+
+- 以 json 格式
+
+```json
+{
+   "cmd":"180",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` 所请求命令的 Id，应为 `180`
+* `status` 命令状态，应为 `ok`
+* `data` 响应内容，此处为状态

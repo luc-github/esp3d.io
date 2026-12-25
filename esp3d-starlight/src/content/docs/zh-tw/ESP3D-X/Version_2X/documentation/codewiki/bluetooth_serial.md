@@ -217,13 +217,13 @@ stateDiagram-v2
 
 **State effects:**
 
-| Transition | Side effect |
+| 狀態轉換 | 副作用 |
 |---|---|
-| `→ DISCONNECTED` | TX queue cleared immediately; `_spp_handle = -1` |
-| `→ CONNECTING` | Timestamps zeroed; `connection_status = "T"` |
-| `→ STABILIZING` | Connection timestamp saved; `connection_status = "C"` |
-| `→ CONNECTED` | `sendInitCommand()` called (GCode handler init string) |
-| Auth fail `→ DISCONNECTED` | `autoconnect = false`; `connection_status = "A"` |
+| `→ DISCONNECTED` | TX 佇列立即清空；`_spp_handle = -1` |
+| `→ CONNECTING` | 時間戳記歸零；`connection_status = "T"` |
+| `→ STABILIZING` | 儲存連線時間戳記；`connection_status = "C"` |
+| `→ CONNECTED` | 呼叫 `sendInitCommand()`（GCode 處理器的初始化字串） |
+| 驗證失敗 `→ DISCONNECTED` | `autoconnect = false`；`connection_status = "A"` |
 
 ---
 
@@ -295,11 +295,11 @@ sequenceDiagram
 
 ### a14 傳輸層變更（與其他用戶端共用）
 
-- **Own answers sent at once.** A command received on this link (`[ESP400]`, `[ESP0]`, `[ESP740]`…) runs in the task that also drains this client's TX queue, so its long answer, queued line after line, overflowed the TX size limit and was cut. Received messages now go through `processRxMsg()` (instead of `esp3dCommands.process()`), and `process()` first calls `sendOwnAnswer()`: an answer produced in that context is written at once (after the queued messages, order kept). Logs and messages from other tasks keep the queued path. The transport write is factored into `writeTxMsg()`, shared by the `handle()` TX drain and this direct path.
-- **Low-memory admission.** Each received line first goes through `rxAdmit()`; a refused line is dropped on purpose (reported as handled, no error log). Allocation failures in the RX path call `esp3d_rx_line_lost()`.
-- **Lost TX lines.** A write error (or a full TX queue) calls `esp3d_tx_line_lost()`: on the CNC link the `ok` of that line will never come (S21), so the gcode host resets its flow and stops the streams.
+- **自身回覆立即送出。** 在此連線收到的命令（`[ESP400]`、`[ESP0]`、`[ESP740]`…）是在會同時清空此用戶端 TX 佇列的任務中執行，因此其較長的回覆逐行排入佇列後，會超出 TX 大小上限而被截斷。收到的訊息現在會經過 `processRxMsg()`（而非 `esp3dCommands.process()`），而 `process()` 會先呼叫 `sendOwnAnswer()`：在該內容中產生的回覆會立即寫出（排在已佇列的訊息之後，順序維持不變）。其他任務的記錄與訊息仍走佇列路徑。傳輸層的寫入已抽出為 `writeTxMsg()`，由 `handle()` 的 TX 清空與此直接路徑共用。
+- **低記憶體准入控制。** 每行收到的資料會先經過 `rxAdmit()`；被拒絕的行會刻意丟棄（回報為已處理，不記錄錯誤）。RX 路徑中的配置失敗會呼叫 `esp3d_rx_line_lost()`。
+- **TX 行遺失。** 寫入錯誤（或 TX 佇列已滿）會呼叫 `esp3d_tx_line_lost()`：在 CNC 連線中，該行的 `ok` 永遠不會送來（S21），因此 gcode 主機會重設其流程並停止資料流。
 
-See [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md), "Lost Lines, Input Overflow and Resets", and [esp3d_core.md](esp3d_core.md) (low-memory admission guard).
+請參閱 [CNC_Firmware_Integration.md](CNC_Firmware_Integration.md) 的「遺失行、輸入溢位與重設」，以及 [esp3d_core.md](esp3d_core.md)（低記憶體准入防護）。
 
 ---
 
@@ -376,22 +376,22 @@ flowchart TD
 
 **Back-off schedule:**
 
-| Attempt | Delay before attempt |
+| 嘗試 | 嘗試前的延遲 |
 |---|---|
 | 1 | 5 s |
 | 2 | 10 s |
 | 3 | 20 s |
 | 4 | 40 s |
 | 5 | 80 s |
-| — | Auto-reconnect disabled, `connection_status = "?"` |
+| — | 自動重連已停用，`connection_status = "?"` |
 
-> `_autoconnect` is permanently disabled after an **authentication failure** (`ESP_BT_GAP_AUTH_CMPL_EVT` non-success). The user must reconfigure the PIN and manually initiate a new connection.
+> `_autoconnect` 在**驗證失敗**（`ESP_BT_GAP_AUTH_CMPL_EVT` 非成功）後會被永久停用。使用者必須重新設定 PIN 並手動起始新的連線。
 
 ---
 
 ## 裝置探索（掃描）
 
-The `scan()` method is called by the [`scan_bt_screen`](UI_Framework_and_Screens.md) UI screen. It is **blocking** for the duration of the inquiry (scan duration + 10 s safety margin).
+`scan()` 方法由 [`scan_bt_screen`](UI_Framework_and_Screens.md) 介面螢幕呼叫。在查詢期間（掃描時間 + 10 秒安全餘量）它是**阻塞**的。
 
 ```mermaid
 sequenceDiagram
@@ -455,13 +455,13 @@ sequenceDiagram
     end
 ```
 
-> **Auth-fail / CLOSE_EVT race:** `_auth_failed_` is a `volatile bool` written by the GAP task before `ESP_SPP_CLOSE_EVT` fires on the BTC task. `sppCallback()` reads it to suppress the duplicate `"?"` status update and to skip bond-clearing when the auth failure was already handled.
+> **驗證失敗／CLOSE_EVT 競態：** `_auth_failed_` 是一個 `volatile bool`，由 GAP 任務在 BTC 任務觸發 `ESP_SPP_CLOSE_EVT` 之前寫入。`sppCallback()` 會讀取它，以抑制重複的 `"?"` 狀態更新，並在驗證失敗已處理時跳過清除配對。
 
 ---
 
 ## Configuration
 
-The module is configured via the `esp3d_bt_serial_config_t` struct. The board-specific default instance `esp3dBTSerialConfig` is defined in the board's `bt_services_def.h`.
+此模組透過 `esp3d_bt_serial_config_t` 結構體進行設定。開發板專用的預設實體 `esp3dBTSerialConfig` 定義在該開發板的 `bt_services_def.h` 中。
 
 ```c
 typedef struct {
@@ -599,23 +599,23 @@ graph LR
     GAP_CB --- CNX
 ```
 
-> **Shutdown ordering (`end()`):** the BT stack (`esp_spp_deinit()` → `esp_bluedroid_disable()` → `esp_bt_controller_deinit()`) is torn down **before** mutexes are destroyed and `_rxBuffer` is freed. This prevents in-flight callbacks from writing to freed memory — replacing the previous blind 1000 ms wait that neither stopped callbacks nor waited for their completion.
+> **關閉順序（`end()`）：** BT 堆疊（`esp_spp_deinit()` → `esp_bluedroid_disable()` → `esp_bt_controller_deinit()`）會在互斥鎖被銷毀、`_rxBuffer` 被釋放**之前**先行拆除。這可防止仍在執行中的回呼寫入已釋放的記憶體——取代了先前那種既無法停止回呼、也未等待其完成的盲目 1000 ms 等待。
 
 ---
 
 ## 記憶體限制
 
-> This module runs on a **memory-constrained ESP32** with approximately **10 KB usable heap** in Bluetooth mode.
+> 此模組執行於**記憶體受限的 ESP32**，在藍牙模式下約有 **10 KB 可用的堆積記憶體**。
 
-| Resource | Size / Notes |
+| 資源 | 大小／備註 |
 |---|---|
-| `_rxBuffer` | `rx_buffer_size` bytes — heap-allocated in `begin()`, freed in `end()` |
-| RX queue max | 4096 bytes, set via `setRxMaxSize(4096)` |
-| `discovered_devices` | `std::vector<BTDevice>`, capped at `ESP3D_BT_MAX_SCAN_RESULTS`; released after scan via move semantics and `shrink_to_fit()` |
-| Bond-list buffer | Temporary `malloc(sizeof(esp_bd_addr_t) * N)` in `clearBondedDevices()`, freed immediately after use |
-| BLE memory reclaim | `esp_bt_controller_mem_release(ESP_BT_MODE_BLE)` in `begin()` recovers approximately 60 KB |
+| `_rxBuffer` | `rx_buffer_size` 位元組——在 `begin()` 中以堆積配置，在 `end()` 中釋放 |
+| RX 佇列最大值 | 4096 位元組，透過 `setRxMaxSize(4096)` 設定 |
+| `discovered_devices` | `std::vector<BTDevice>`，上限為 `ESP3D_BT_MAX_SCAN_RESULTS`；掃描後透過移動語意與 `shrink_to_fit()` 釋放 |
+| 配對清單緩衝區 | 在 `clearBondedDevices()` 中暫時配置的 `malloc(sizeof(esp_bd_addr_t) * N)`，使用後立即釋放 |
+| BLE 記憶體回收 | `begin()` 中的 `esp_bt_controller_mem_release(ESP_BT_MODE_BLE)` 可回收約 60 KB |
 
-**Allocation guard pattern (enforced throughout):**
+**配置守護模式（全域強制執行）：**
 ```c
 uint8_t* buf = (uint8_t*)malloc(size);
 if (!buf) {

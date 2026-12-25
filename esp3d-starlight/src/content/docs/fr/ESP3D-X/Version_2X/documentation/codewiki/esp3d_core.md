@@ -20,11 +20,11 @@ Le module `esp3d_core` constitue la couche fondamentale du firmware ESP3D-X. Il 
    - [esp3d_hal / Esp3dTimout — abstraction matérielle](#esp3d_hal--esp3dtimout--abstraction-matérielle)
    - [Utilitaires LVGL — instantané et contrôle du minuteur](#utilitaires-lvgl--capture-et-contrôle-des-minuteries)
    - [Historique des messages système](#historique-des-messages-système)
-   - [esp3d_string — utilitaires de chaînes](#esp3d_string--string-utilities)
+   - [esp3d_string — utilitaires de chaînes](#esp3d_string--utilitaires-de-chaînes)
 3. [Graphe de dépendance entre les composants](#graphe-de-dépendance-des-composants)
-4. [Séquence d'initialisation](#initialization-sequence)
+4. [Séquence d'initialisation](#séquence-dinitialisation)
 5. [Flux de données du bus de messages](#flux-de-données-du-bus-de-messages)
-6. [Flux du système de paramètres](#settings-system-flow)
+6. [Flux du système de paramètres](#flux-du-système-de-paramètres)
 7. [Flux de capture d'instantané](#flux-de-capture-dinstantané)
 8. [Contraintes de mémoire et de sûreté vis-à-vis des threads](#contraintes-de-mémoire-et-de-sécurité-des-threads)
 9. [Référence des types clés](#référence-des-types-clés)
@@ -76,14 +76,14 @@ graph TB
 
 **File:** `main/core/includes/esp3d_x.h`
 
-`ESP3DX` is the single top-level lifecycle owner of the entire firmware. It is instantiated once (`main/main.cpp → app_main`) and exposes only two methods:
+`ESP3DX` est le propriétaire unique de premier niveau du cycle de vie de l'ensemble du firmware. Il est instancié une seule fois (`main/main.cpp → app_main`) et n'expose que deux méthodes :
 
-| Method | Description |
+| Méthode | Description |
 |--------|-------------|
-| `begin()` | Initialises all subsystems in dependency order (see below) |
-| `end()` | Stub, returns `true` (nothing is shut down) |
+| `begin()` | Initialise tous les sous-systèmes dans l'ordre des dépendances (voir ci-dessous) |
+| `end()` | Stub, renvoie `true` (rien n'est arrêté) |
 
-The class is marked `final` — it is not meant to be subclassed. It acts as a composition root: nothing about the internal startup order leaks to other modules.
+La classe est marquée `final` — elle n'est pas destinée à être sous-classée. Elle agit comme racine de composition : rien de l'ordre interne de démarrage ne fuit vers les autres modules.
 
 ```mermaid
 sequenceDiagram
@@ -173,18 +173,18 @@ classDiagram
     ESP3DSettings --> NVS : lecture/écriture
 ```
 
-#### Setting types
+#### Types de paramètres
 
-| `ESP3DSettingType` | Storage | Notes |
+| `ESP3DSettingType` | Stockage | Notes |
 |--------------------|---------|-------|
-| `byte_t`           | 1 byte  | Enums, flags |
-| `integer_t`        | 4 bytes | Port numbers, baud rates |
-| `string_t`         | variable| SSIDs, hostnames, passwords |
-| `ip_t`             | 4 bytes | IP stored as `uint32_t` |
-| `float_t`          | ≤15 chars | Stored as ASCII string |
-| `mask` / `bitsfield` | variable | Feature flags |
+| `byte_t`           | 1 octet  | Énumérations, drapeaux |
+| `integer_t`        | 4 octets | Numéros de port, vitesses de transmission |
+| `string_t`         | variable| SSID, noms d'hôtes, mots de passe |
+| `ip_t`             | 4 octets | IP stockée comme `uint32_t` |
+| `float_t`          | ≤15 caractères | Stockée comme chaîne ASCII |
+| `mask` / `bitsfield` | variable | Drapeaux de fonctionnalités |
 
-#### Global instance
+#### Instance globale
 
 ```cpp
 extern ESP3DSettings esp3dXsettings;
@@ -281,9 +281,9 @@ classDiagram
     ESP3DClient <|-- ESP3DWebsocketClient
 ```
 
-> See [Communication_Transports.md](Communication_Transports.md) for transport implementations.
+> Voir [Communication_Transports.md](Communication_Transports.md) pour les implémentations de transport.
 
-#### Queue discipline
+#### Discipline de file d'attente
 
 ```mermaid
 flowchart LR
@@ -330,36 +330,36 @@ flowchart TD
     Handler --> Dispatch["dispatch() → file TX du client cible"]
 ```
 
-- `is_esp_command()` scans the message buffer for the `[ESP` prefix.
-- `get_param()` / `hasTag()` extract named parameters from the command string.
-- `dispatch()` is overloaded to accept raw buffers, C strings, or a full `ESP3DMessage*`.
-- `dispatchAnswer()` formats JSON or plain-text response messages.
-- `_lastESP3DCmdOrigin` swallows the trailing `\n`/`\r` **only on the same transport** that sent the command — preventing a stray newline on Serial from being silently dropped because of a BT command.
-- `checkCommandChannelLine(level, msg, size)` (authentication builds) gates the command channels that have no session record — the UART0 console and the USB CDC device client keep their own `level`. A `pwd=` on an ESP command sets the level (a wrong password gives guest); on another line it can only log a guest in. The line is refused when the level is guest and it is not an ESP command. See [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md) §2.2.
-- **Serial debug echo** of the CNC lines (when serial is not the output client): status reports `<…>` from the socket / WebSocket client are not echoed (they arrive every ~200 ms), except the answer to a `?` typed on the serial console within the last second; a bare line ending is skipped only when it follows a skipped line (FluidNC sends `\r\n`, split in two by the transport).
-- `ESP3DClientType::usb_cdc_device` (18) is the native USB CDC device client (`ESP3D_USB_CDC_DEVICE_FEATURE`): `dispatch()` routes to `usbCdcDeviceClient.process()` and refuses the message when the client is not started.
+- `is_esp_command()` parcourt le tampon de message à la recherche du préfixe `[ESP`.
+- `get_param()` / `hasTag()` extraient les paramètres nommés de la chaîne de commande.
+- `dispatch()` est surchargé pour accepter des tampons bruts, des chaînes C ou un `ESP3DMessage*` complet.
+- `dispatchAnswer()` met en forme les messages de réponse JSON ou en texte brut.
+- `_lastESP3DCmdOrigin` avale le `\n`/`\r` final **uniquement sur le même transport** que celui qui a envoyé la commande — cela empêche une nouvelle ligne parasite sur la série d'être silencieusement ignorée à cause d'une commande BT.
+- `checkCommandChannelLine(level, msg, size)` (versions avec authentification) contrôle les canaux de commande qui n'ont aucun enregistrement de session — la console UART0 et le client périphérique USB CDC conservent leur propre `level`. Un `pwd=` sur une commande ESP définit le niveau (un mot de passe incorrect donne l'accès invité) ; sur une autre ligne, il ne peut que connecter un invité. La ligne est refusée lorsque le niveau est invité et qu'il ne s'agit pas d'une commande ESP. Voir [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md) §2.2.
+- **Écho de débogage série** des lignes CNC (lorsque la série n'est pas le client de sortie) : les rapports d'état `<…>` du client socket / WebSocket ne sont pas renvoyés (ils arrivent toutes les ~200 ms), sauf la réponse à un `?` tapé sur la console série dans la seconde précédente ; une fin de ligne seule n'est ignorée que si elle suit une ligne ignorée (FluidNC envoie `\r\n`, scindée en deux par le transport).
+- `ESP3DClientType::usb_cdc_device` (18) est le client périphérique USB CDC natif (`ESP3D_USB_CDC_DEVICE_FEATURE`) : `dispatch()` achemine vers `usbCdcDeviceClient.process()` et refuse le message lorsque le client n'est pas démarré.
 
-#### Command range overview
+#### Aperçu des plages de commandes
 
-| Range | Area |
+| Plage | Domaine |
 |-------|------|
-| ESP0 | Help / command list |
-| ESP100–ESP115 | Radio and network setup (STA / AP, IP, hostname, radio mode, `[ESP109]` STA rejoin from the setup fallback) |
-| ESP120–ESP135 | HTTP, socket server, CNC-over-IP client (TCP socket / WebSocket) |
+| ESP0 | Aide / liste de commandes |
+| ESP100–ESP115 | Configuration radio et réseau (STA / AP, IP, nom d'hôte, mode radio, `[ESP109]` reconnexion STA depuis le repli de configuration) |
+| ESP120–ESP135 | HTTP, serveur de socket, client CNC-over-IP (socket TCP / WebSocket) |
 | ESP140 | Time / NTP |
-| ESP160–ESP190 | WebSocket server, camera, WebDAV |
-| ESP200–ESP216 | SD card, sensor, screen status output, display snapshot |
-| ESP250–ESP290 | Sound, brightness, orientation, theme, delay |
-| ESP300–ESP301 | Lua scripts (run, status / control) |
-| ESP400–ESP460 | Settings, AP scan, status (`[ESP420]`, incl. build variant), LVGL memory pool, `[ESP444]` RESET / RESTART / FACTORY (boot to the factory app), ESP3D and CNC-over-IP discovery (mDNS), UI language |
-| ESP500–ESP555 | Authentication / passwords |
-| ESP600–ESP610 | Push notifications |
-| ESP700–ESP800 | Flash / SD / global file systems, file streaming and its scripts, firmware version |
-| ESP900–ESP950 | Serial and USB serial, buzzer, native USB CDC device client (`[ESP935]`), default output client (`[ESP950]`, incl. `USB-OTG` / `USB-CDC`) |
+| ESP160–ESP190 | Serveur WebSocket, caméra, WebDAV |
+| ESP200–ESP216 | Carte SD, capteur, sortie d'état de l'écran, capture de l'affichage |
+| ESP250–ESP290 | Son, luminosité, orientation, thème, délai |
+| ESP300–ESP301 | Scripts Lua (exécution, état / contrôle) |
+| ESP400–ESP460 | Paramètres, scan AP, état (`[ESP420]`, incl. variante de compilation), pool mémoire LVGL, `[ESP444]` RESET / RESTART / FACTORY (démarrage sur l'application d'usine), découverte ESP3D et CNC-over-IP (mDNS), langue de l'interface |
+| ESP500–ESP555 | Authentification / mots de passe |
+| ESP600–ESP610 | Notifications push |
+| ESP700–ESP800 | Systèmes de fichiers Flash / SD / globaux, streaming de fichiers et ses scripts, version du firmware |
+| ESP900–ESP950 | Série et série USB, buzzer, client d'appareil USB CDC natif (`[ESP935]`), client de sortie par défaut (`[ESP950]`, incl. `USB-OTG` / `USB-CDC`) |
 
-> Individual command implementations live in [esp3d_commands.md](esp3d_commands.md).
+> Les implémentations individuelles des commandes se trouvent dans [esp3d_commands.md](esp3d_commands.md).
 
-#### Global instance
+#### Instance globale
 
 ```cpp
 extern ESP3DCommands esp3dCommands;
@@ -527,41 +527,41 @@ flowchart LR
     Values -->|"callback d'abonné"| UIScreen["Écran d'état du firmware\n/ tout abonné"]
 ```
 
-> See [esp3d_log.md](esp3d_log.md) for the hook registration API. See [values.md](values.md) for the observable system.
+> Voir [esp3d_log.md](esp3d_log.md) pour l'API d'enregistrement des hooks. Voir [values.md](values.md) pour le système observable.
 
 ---
 
-### esp3d_string — String Utilities
+### esp3d_string — Utilitaires de chaînes
 
 **File:** `main/core/esp3d_string.cpp`
 
-A collection of helper functions used throughout the firmware for string formatting and manipulation. All functions that return pointers use **`thread_local` static buffers** — returned pointers remain valid until the same function is called again **from the same thread**. Never store these pointers across tasks or across a second call.
+Une collection de fonctions utilitaires utilisées dans tout le firmware pour la mise en forme et la manipulation de chaînes. Toutes les fonctions qui renvoient des pointeurs utilisent des **tampons statiques `thread_local`** — les pointeurs renvoyés restent valides jusqu'à ce que la même fonction soit appelée de nouveau **depuis le même thread**. Ne stockez jamais ces pointeurs d'une tâche à l'autre ni au-delà d'un second appel.
 
 #### Functions
 
-| Function | Description |
+| Fonction | Description |
 |----------|-------------|
-| `set_precision(str, precision)` | Format a float string to `N` decimal places |
-| `str_replace(str, old, new)` | Replace all occurrences of a substring |
-| `str_trim(str)` | Strip leading and trailing whitespace |
-| `str_toUpperCase(str*)` | In-place uppercase (`std::string`) |
-| `str_toLowerCase(str*)` | In-place lowercase (`std::string`) |
-| `formatBytes(bytes)` | Human-readable size string (`B`, `KB`, `MB`, `GB`) |
-| `urlDecode(text)` | Percent-decode a URL string |
-| `urlEncode(text)` | Percent-encode a URL string |
-| `endsWith(str, endpart)` | Suffix check |
-| `startsWith(str, startPart)` | Prefix check |
-| `getContentType(filename)` | Map file extension to MIME type |
-| `find(str, sub, start)` | Forward substring search |
-| `rfind(str, sub, start)` | Reverse substring search |
-| `getPathFromString(str)` | Extract directory path (strips filename) |
-| `getFilenameFromString(str)` | Extract filename (handles trailing `/`) |
-| `getTimeString(time, isGMT)` | Format `time_t` as RFC 1123 (GMT) or ISO 8601 (local) |
-| `generateUUID(seed)` | Generate a pseudo-random 36-char UUID |
-| `expandString(s, formatspace)` | Expand `%ESP_IP%`, `%ESP_NAME%`, `%ESP_DATETIME%` macros |
-| `char_toUpperCase(char*)` | In-place uppercase (C string) |
+| `set_precision(str, precision)` | Formate une chaîne flottante avec `N` décimales |
+| `str_replace(str, old, new)` | Remplace toutes les occurrences d'une sous-chaîne |
+| `str_trim(str)` | Supprime les espaces en début et en fin |
+| `str_toUpperCase(str*)` | Passage en majuscules sur place (`std::string`) |
+| `str_toLowerCase(str*)` | Minuscules sur place (`std::string`) |
+| `formatBytes(bytes)` | Chaîne de taille lisible par un humain (`B`, `KB`, `MB`, `GB`) |
+| `urlDecode(text)` | Décode les séquences percent d'une chaîne d'URL |
+| `urlEncode(text)` | Encode les séquences percent d'une chaîne d'URL |
+| `endsWith(str, endpart)` | Vérification du suffixe |
+| `startsWith(str, startPart)` | Vérification du préfixe |
+| `getContentType(filename)` | Associe l'extension de fichier au type MIME |
+| `find(str, sub, start)` | Recherche de sous-chaîne vers l'avant |
+| `rfind(str, sub, start)` | Recherche de sous-chaîne vers l'arrière |
+| `getPathFromString(str)` | Extrait le chemin du répertoire (supprime le nom de fichier) |
+| `getFilenameFromString(str)` | Extrait le nom de fichier (gère le `/` final) |
+| `getTimeString(time, isGMT)` | Formate `time_t` au format RFC 1123 (GMT) ou ISO 8601 (local) |
+| `generateUUID(seed)` | Génère un UUID pseudo-aléatoire de 36 caractères |
+| `expandString(s, formatspace)` | Développe les macros `%ESP_IP%`, `%ESP_NAME%`, `%ESP_DATETIME%` |
+| `char_toUpperCase(char*)` | Passage en majuscules sur place (chaîne C) |
 
-#### Thread-safety model
+#### Modèle de sécurité des threads
 
 ```mermaid
 flowchart TD
@@ -618,7 +618,7 @@ graph TD
 
 ---
 
-## Initialization Sequence
+## Séquence d'initialisation
 
 ```mermaid
 sequenceDiagram
@@ -673,7 +673,7 @@ flowchart TD
 
 ---
 
-## Settings System Flow
+## Flux du système de paramètres
 
 ```mermaid
 flowchart TD

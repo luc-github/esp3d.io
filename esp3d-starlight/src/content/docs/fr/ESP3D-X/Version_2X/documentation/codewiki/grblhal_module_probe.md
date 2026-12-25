@@ -58,46 +58,44 @@ graph TD
     PROBE -->|"traduire les libellés"| TRANS
 ```
 
-See [grblhal_module](grblhal_module.md) for the broader screen set.  
-See [cnc_grblhal](cnc_grblhal.md) for the GCode handler that dispatches commands.  
-See [gcode_host](gcode_host.md) for streaming and flow-control mechanics.
+Voir [grblhal_module](grblhal_module.md) pour l'ensemble plus complet des écrans. Voir [cnc_grblhal](cnc_grblhal.md) pour le gestionnaire GCode qui distribue les commandes. Voir [gcode_host](gcode_host.md) pour les mécanismes de streaming et de contrôle de flux.
 
 ---
 
-## Component Inventory
+## Inventaire des composants
 
-### Data Structures
+### Structures de données
 
 #### `ProbeAxisValues`
-Per-axis probe parameter set. One instance is kept per axis index in a `std::map<uint32_t, ProbeAxisValues>` that **persists across axis switches** — user edits on one axis are not lost when the operator selects another axis.
+Jeu de paramètres de sonde par axe. Une instance est conservée pour chaque index d'axe dans un `std::map<uint32_t, ProbeAxisValues>` qui **persiste à travers les changements d'axe** — les modifications apportées par l'utilisateur sur un axe ne sont pas perdues lorsque l'opérateur sélectionne un autre axe.
 
-| Field | Type | Default (Z) | Description |
+| Champ | Type | Défaut (Z) | Description |
 |---|---|---|---|
-| `offset` | `float` | `10.0` mm | Work-coordinate offset applied after contact via `G10 L20` |
-| `max_travel` | `float` | `−50.0` mm | Maximum probe travel; negative = downward (Z), positive = upward |
-| `retract` | `float` | `3.0` mm | Retract distance between seek and feed passes (always positive) |
-| `feed_rate` | `float` | `200.0` mm/min | Fast-seek feed rate; feed pass runs at `feed_rate / 2` |
+| `offset` | `float` | `10.0` mm | Décalage de coordonnées pièce appliqué après contact via `G10 L20` |
+| `max_travel` | `float` | `−50.0` mm | Course maximale de la sonde ; négatif = vers le bas (Z), positif = vers le haut |
+| `retract` | `float` | `3.0` mm | Distance de retract entre les passes de recherche et d'avance (toujours positive) |
+| `feed_rate` | `float` | `200.0` mm/min | Vitesse d'avance de recherche rapide ; la passe d'avance s'exécute à `feed_rate / 2` |
 
-Default values per axis family:
+Valeurs par défaut par famille d'axes :
 
-| Axis | offset | max_travel | retract | feed_rate |
+| Axe | offset | max_travel | retract | feed_rate |
 |---|---|---|---|---|
 | X, Y | 0 mm | +30 mm | 5 mm | 300 mm/min |
 | Z | 10 mm | −50 mm | 3 mm | 200 mm/min |
 | A, B, C | 0 mm | +360 mm | 10 mm | 100 mm/min |
 
 #### `ProbeInputContext`
-Transient context passed to the [inputScreen](common_screens.md) when the operator opens a numeric editor for one of the four probe parameters.
+Contexte transitoire transmis à [inputScreen](common_screens.md) lorsque l'opérateur ouvre un éditeur numérique pour l'un des quatre paramètres de sonde.
 
-#### `ProbeResult` (public API enum)
-Terminal result returned to the caller after the screen exits:
-- `NONE` — no probe has run yet
-- `SUCCESS` — contact detected and offset applied
-- `FAILED` — probe did not trigger or a grblHAL error occurred
-- `CANCELLED` — operator pressed Stop
+#### `ProbeResult` (énumération de l'API publique)
+Résultat terminal renvoyé à l'appelant après la sortie de l'écran :
+- `NONE` — aucune sonde n'a encore été exécutée
+- `SUCCESS` — contact détecté et décalage appliqué
+- `FAILED` — la sonde ne s'est pas déclenchée ou une erreur grblHAL s'est produite
+- `CANCELLED` — l'opérateur a appuyé sur Stop
 
-#### `ProbeState` (internal state machine enum)
-See [Probe State Machine](#probe-state-machine) below.
+#### `ProbeState` (énumération de la machine à états interne)
+Voir [Machine à états de la sonde](#machine-à-états-de-la-sonde) ci-dessous.
 
 ---
 
@@ -173,14 +171,14 @@ graph LR
     end
 ```
 
-The lock position (switch slot 3 on machines with 3 axes or fewer) sets `UIManager::userSetLockState(true)`, graying out all interactive elements and disabling the Play button.
+La position de verrouillage (position 3 de l'interrupteur sur les machines à 3 axes ou moins) définit `UIManager::userSetLockState(true)`, grise tous les éléments interactifs et désactive le bouton Play.
 
 ### UVW Renaming (grblHAL `$376`)
-`getAxisLetter(uint32_t axis_index)` reads the `axis_names` observable (`ESP3DValuesIndex::axis_names`). When grblHAL reports `"XYZUVW"`, axes 3/4/5 are named U/V/W instead of A/B/C. All GCode commands (`G38.2`, `G1`, `G10 L20`) and pin indicator labels automatically honor this naming.
+`getAxisLetter(uint32_t axis_index)` lit l'observable `axis_names` (`ESP3DValuesIndex::axis_names`). Lorsque grblHAL indique `"XYZUVW"`, les axes 3/4/5 sont nommés U/V/W au lieu de A/B/C. Toutes les commandes GCode (`G38.2`, `G1`, `G10 L20`) et les libellés d'indicateurs de broche respectent automatiquement cette dénomination.
 
 ---
 
-## Probe State Machine
+## Machine à états de la sonde
 
 ```mermaid
 stateDiagram-v2
@@ -262,20 +260,20 @@ sequenceDiagram
     Note over UI: icône ok_b affichée, ProbeResult SUCCESS stocké
 ```
 
-### GCode Commands Per Step
+### Commandes GCode par étape
 
-| Step | GCode template | Notes |
+| Étape | Modèle GCode | Notes |
 |---|---|---|
-| PRE_CHECK | `?` (realtime) | Sent at high priority; verifies machine is Idle before probing |
-| SEEK | `G91 G38.2 {axis}{max_travel} F{feed_rate}` | Fast probe pass; incremental mode |
-| RETRACT | `G91 G1 {axis}{±retract} F{feed_rate}` | Direction is opposite to `max_travel` sign; user feed rate since a14 (was a fixed `F200`) |
-| FEED | `G91 G38.2 {axis}{max_travel} F{feed_rate/2}` | Slow precise pass at half the seek speed |
-| APPLY_OFFSET | `G10 L20 P0 {axis}{offset}` | Sets work-coordinate offset at probe contact point |
-| STOP | `!` (feed hold, realtime) | High priority; sent on user cancel, axis change, or timeout |
+| PRE_CHECK | `?` (temps réel) | Envoyée avec une priorité élevée ; vérifie que la machine est à l'état Idle avant le sondage |
+| SEEK | `G91 G38.2 {axis}{max_travel} F{feed_rate}` | Passage de sondage rapide ; mode incrémental |
+| RETRACT | `G91 G1 {axis}{±retract} F{feed_rate}` | La direction est opposée au signe de `max_travel` ; vitesse d'avance définie par l'utilisateur depuis a14 (c'était un `F200` fixe) |
+| FEED | `G91 G38.2 {axis}{max_travel} F{feed_rate/2}` | Passage lent et précis à moitié de la vitesse de SEEK |
+| APPLY_OFFSET | `G10 L20 P0 {axis}{offset}` | Définit le décalage de coordonnées de pièce au point de contact de la sonde |
+| STOP | `!` (feed hold, temps réel) | Priorité élevée ; envoyée en cas d'annulation par l'utilisateur, de changement d'axe ou de délai dépassé |
 
 ---
 
-## Safety and Timeout
+## Sécurité et délai d'expiration
 
 ```mermaid
 graph LR
@@ -378,11 +376,11 @@ sequenceDiagram
     NS->>NS: supprimer les composants, désenregistrer l'écran, supprimer GenericScreen
 ```
 
-All cleanup follows the **prepare-then-destroy** pattern used across the [UI Framework](ui_core.md): `prepareForDestruction()` unsubscribes and detaches event handlers first; the LVGL `LV_EVENT_DELETE` callback then frees memory. This prevents dangling callbacks from firing after object deletion.
+Tout le nettoyage suit le modèle **préparer-puis-détruire** utilisé dans l'ensemble de l'[UI Framework](ui_core.md) : `prepareForDestruction()` se désabonne et détache d'abord les gestionnaires d'événements ; le rappel LVGL `LV_EVENT_DELETE` libère ensuite la mémoire. Cela empêche les rappels orphelins de s'exécuter après la suppression de l'objet.
 
 ---
 
-## Inter-Screen Communication (Public API)
+## Communication entre écrans (API publique)
 
 ```cpp
 namespace probeScreen {

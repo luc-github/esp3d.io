@@ -76,7 +76,7 @@ graph TD
 **Source:** `hardware/common/drivers/bus_i2c/bus_i2c.c`  
 **Header:** `hardware/common/drivers/bus_i2c/bus_i2c.h`
 
-Wraps the ESP-IDF I2C master driver with a **safe multi-client initialization guard**. This guard is critical on boards where two unrelated peripheral drivers (e.g. a TCA9554 I/O expander and a GT911 touch controller) both target the same I2C port. Without the guard, the second call to `i2c_driver_install()` can return `ESP_FAIL` rather than the expected `ESP_ERR_INVALID_STATE`, crashing the board init sequence.
+以**安全的多重用戶端初始化保護機制**包裝 ESP-IDF I2C 主端驅動程式。在兩個不相干的週邊驅動程式（例如 TCA9554 I/O 擴充器與 GT911 觸控控制器）指向同一個 I2C 連接埠的開發板上，此保護機制至關重要。若缺少此保護機制，第二次呼叫 `i2c_driver_install()` 可能會回傳 `ESP_FAIL`，而非預期的 `ESP_ERR_INVALID_STATE`，導致開發板初始化程序當機。
 
 #### 設計 — 共用連接埠去重複化
 
@@ -118,7 +118,7 @@ flowchart TD
 
 **Source:** `hardware/common/drivers/bus_sw_spi/bus_sw_spi.h`
 
-Provides a software SPI implementation over plain GPIO pins. Used exclusively for **resistive touch controllers** (XPT2046) on boards where the touch IC cannot share the display panel's hardware SPI bus (e.g., `esp32_2432s028r`, `esp32_3248s035r`).
+在一般 GPIO 接腳上提供軟體 SPI 實作。僅用於**電阻式觸控控制器**（XPT2046），適用於觸控 IC 無法與顯示面板的硬體 SPI 匯流排共用的開發板（例如 `esp32_2432s028r`、`esp32_3248s035r`）。
 
 #### 設定結構
 
@@ -163,7 +163,7 @@ sequenceDiagram
 
 ## 與 BSP 的整合
 
-The bus_drivers module is transparent to board initialization code. Each BSP's `board_init.c` initializes peripheral drivers directly (touch controllers, I/O expanders), and those drivers call into `bus_i2c` or `bus_sw_spi` internally.
+bus_drivers 模組對開發板初始化程式碼而言是透明的。每個 BSP 的 `board_init.c` 會直接初始化週邊驅動程式（觸控控制器、I/O 擴充器），而這些驅動程式內部會呼叫 `bus_i2c` 或 `bus_sw_spi`。
 
 ```mermaid
 graph LR

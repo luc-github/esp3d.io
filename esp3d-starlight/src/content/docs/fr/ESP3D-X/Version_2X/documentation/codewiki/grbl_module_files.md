@@ -20,15 +20,15 @@ Le module `grbl_module_files` implémente l'**écran Files** pour la cible firmw
 
 1. [Objectif et périmètre](#objectif-et-périmètre)
 2. [Aperçu de l'architecture](#aperçu-de-larchitecture)
-3. [Structures de données clés](#key-data-structures)
+3. [Structures de données clés](#structures-de-données-clés)
 4. [Diagramme d'interaction des composants](#diagramme-dinteraction-des-composants)
-5. [Sous-système de scan de fichiers asynchrone](#async-file-scan-subsystem)
-6. [Modes d'action sur les fichiers](#file-action-modes)
+5. [Sous-système de scan de fichiers asynchrone](#sous-système-de-scan-de-fichiers-asynchrone)
+6. [Modes d'action sur les fichiers](#modes-daction-sur-les-fichiers)
 7. [Cycle de vie de l'écran](#cycle-de-vie-de-lécran)
-8. [Flux de navigation et de transition](#navigation-and-transition-flow)
+8. [Flux de navigation et de transition](#flux-de-navigation-et-de-transition)
 9. [Flux de données](#flux-de-données)
-10. [Machine à états](#state-machine)
-11. [Modèles de sécurité mémoire](#memory-safety-patterns)
+10. [Machine à états](#machine-à-états)
+11. [Modèles de sécurité mémoire](#modèles-de-sécurité-mémoire)
 12. [Dépendances](#dépendances)
 13. [Modules liés](#modules-liés)
 
@@ -107,19 +107,19 @@ graph TD
     HANDLERS --> TRANS
 ```
 
-The design enforces a strict **two-thread separation**:
+La conception impose une **séparation stricte entre deux threads** :
 
-- The **scan task** writes only to `staging_entries_` and volatile flag variables.
-- The **LVGL task** reads `staging_entries_` only after `scan_completed` is set (sequenced handoff), then atomically swaps it into `file_entries_`.
-- LVGL widget calls are **never** made from the scan task.
+- La **tâche de scan** n'écrit que dans `staging_entries_` et dans les variables de drapeaux volatiles.
+- La **tâche LVGL** lit `staging_entries_` uniquement après que `scan_completed` est défini (transmission séquencée), puis l'échange de manière atomique avec `file_entries_`.
+- Les appels de widgets LVGL ne sont **jamais** effectués depuis la tâche de scan.
 
 ---
 
-## Key Data Structures
+## Structures de données clés
 
 ### `FileEntry`
 
-Represents a single item in the file listing.
+Représente un seul élément de la liste de fichiers.
 
 ```cpp
 struct FileEntry {
@@ -220,9 +220,9 @@ graph LR
 
 ---
 
-## Async File Scan Subsystem
+## Sous-système de scan de fichiers asynchrone
 
-The scan subsystem mirrors the pattern established by `languages_screen` but adds **cooperative cancellation** to handle fast directory navigation without force-killing a task that might hold a filesystem lock.
+Le sous-système de scan reprend le modèle établi par `languages_screen` mais ajoute une **annulation coopérative** pour gérer une navigation rapide entre les répertoires sans tuer de force une tâche qui pourrait détenir un verrou du système de fichiers.
 
 ```mermaid
 sequenceDiagram
@@ -283,13 +283,13 @@ flowchart TD
     B -- Non --> K["launch_scan_task() immédiatement"]
 ```
 
-> **Why cooperative, not forced?** `vTaskDelete` on a task mid-`accessFS` could leave the filesystem mutex held, deadlocking future SD access. The task checks `scan_cancel_requested` itself, closes the directory cleanly, then terminates.
+> **Pourquoi coopérative et non forcée ?** `vTaskDelete` appliqué à une tâche en plein `accessFS` pourrait laisser le mutex du système de fichiers détenu, provoquant un interblocage des accès SD futurs. La tâche vérifie elle-même `scan_cancel_requested`, ferme proprement le répertoire, puis se termine.
 
 ---
 
-## File Action Modes
+## Modes d'action sur les fichiers
 
-Mode selection is driven by hardware switch events (`LV_EVENT_SWITCH_PRESSED`) or, when `ESP3D_HARDWARE_SWITCH_FEATURE` is not defined, by a touch-enabled footer zone that cycles through the four states.
+La sélection du mode est pilotée par des événements de commutateur matériel (`LV_EVENT_SWITCH_PRESSED`) ou, lorsque `ESP3D_HARDWARE_SWITCH_FEATURE` n'est pas défini, par une zone de pied de page tactile qui parcourt en boucle les quatre états.
 
 ```mermaid
 stateDiagram-v2
@@ -377,18 +377,18 @@ flowchart TD
     S --> T["unregisterScreen()\ndelete files_screen_obj_instance"]
 ```
 
-### Key Lifecycle Invariant
+### Invariant de cycle de vie clé
 
-`file_entries_` is **never cleared** in `prepareForDestruction()`. The list persists across modal transitions (confirm dialog → cancel → back to files screen) so the user's scroll position and file content are preserved without a costly re-scan. The list is only cleared by:
+`file_entries_` n'est **jamais vidé** dans `prepareForDestruction()`. La liste persiste à travers les transitions modales (boîte de dialogue de confirmation → annuler → retour à l'écran des fichiers) afin que la position de défilement et le contenu du fichier de l'utilisateur soient conservés sans réanalyse coûteuse. La liste n'est vidée que par :
 
-| Trigger | Function |
+| Déclencheur | Fonction |
 |---|---|
-| User clicks **Refresh** button | `onRefreshButtonRelease()` |
-| New scan starts (including after dir navigation) | `start_sd_listing()` |
+| L'utilisateur clique sur le bouton **Refresh** | `onRefreshButtonRelease()` |
+| Une nouvelle analyse démarre (y compris après une navigation dans les répertoires) | `start_sd_listing()` |
 
 ---
 
-## Navigation and Transition Flow
+## Flux de navigation et de transition
 
 ```mermaid
 flowchart LR
@@ -427,24 +427,24 @@ flowchart TD
     HANDLER -->|"rename() / remove()"| SD
 ```
 
-### Extension Filtering
+### Filtrage des extensions
 
-`esp3d_files_extensions` contains a semicolon-delimited list (e.g., `gcode;gco;nc;tap;txt`). The scan task calls `hasValidExtension()` for each `DT_REG` entry using **exact token matching** with sentinel semicolons, preventing partial matches (e.g., `g` would not match `gco`). Comparison is case-insensitive. The special value `*` bypasses filtering and accepts all files.
+`esp3d_files_extensions` contient une liste délimitée par des points-virgules (par ex. `gcode;gco;nc;tap;txt`). La tâche d'analyse appelle `hasValidExtension()` pour chaque entrée `DT_REG` en utilisant une **correspondance exacte de jeton** avec des points-virgules sentinelles, ce qui empêche les correspondances partielles (par ex. `g` ne correspondrait pas à `gco`). La comparaison est insensible à la casse. La valeur spéciale `*` contourne le filtrage et accepte tous les fichiers.
 
-### Entry Sort Order
+### Ordre de tri des entrées
 
-After scan completion `file_entries_` is sorted by `compareFileEntries()`:
+Une fois l'analyse terminée, `file_entries_` est trié par `compareFileEntries()` :
 
 1. `Parent` always first
-2. `Error` / `Info` second (preserve insertion order)
-3. `File` before `Dir` (files are the primary content)
-4. Within the same type: case-insensitive alphabetical (`strcasecmp`)
+2. `Error` / `Info` en second (préserve l'ordre d'insertion)
+3. `File` avant `Dir` (les fichiers constituent le contenu principal)
+4. Au sein d'un même type : ordre alphabétique insensible à la casse (`strcasecmp`)
 
 ---
 
-## State Machine
+## Machine à états
 
-### Full Screen State
+### État plein écran
 
 ```mermaid
 stateDiagram-v2
@@ -475,27 +475,27 @@ flowchart LR
     UPDATE --> MOVE["move_to_index(new_selection_index)"]
 ```
 
-The same approach is used for rename: the entry is updated in `file_entries_`, the list is re-sorted, the renamed file's new position is located, and `pending_job_selection_index` is updated accordingly.
+La même approche est utilisée pour le renommage : l'entrée est mise à jour dans `file_entries_`, la liste est triée à nouveau, la nouvelle position du fichier renommé est localisée, et `pending_job_selection_index` est mise à jour en conséquence.
 
 ---
 
-## Memory Safety Patterns
+## Modèles de sécurité mémoire
 
-The module targets an ESP32 with severely constrained DRAM. Several safeguards are applied:
+Le module cible un ESP32 doté d'une DRAM très contrainte. Plusieurs mesures de protection sont appliquées :
 
-### Heap Guard in Scan Task
+### Garde du tas dans la tâche de scan
 
 ```
 MIN_FREE_HEAP_BYTES = 30 000 bytes
 ```
 
-If free internal heap drops below this threshold during the `readdir` loop, the scan stops early with the entries collected so far. The spinner label reflects the partial count; the UI behaves identically to a normal scan completion.
+Si le tas interne libre descend sous ce seuil pendant la boucle `readdir`, le scan s'arrête plus tôt avec les entrées collectées jusqu'ici. Le libellé du spinner reflète le compte partiel ; l'interface se comporte de manière identique à une fin de scan normale.
 
-### `std::bad_alloc` Catch Sites
+### Points de capture de `std::bad_alloc`
 
-Every `std::vector::emplace_back()` or `insert()` executed on the LVGL task is wrapped in `try/catch(const std::exception &e)`. On allocation failure the existing partial list is retained, or the empty-list path displays a translated "No files" row, rather than propagating to `std::terminate` (which resets the board).
+Chaque `std::vector::emplace_back()` ou `insert()` exécuté sur la tâche LVGL est enveloppé dans `try/catch(const std::exception &e)`. En cas d'échec d'allocation, la liste partielle existante est conservée, ou la branche liste vide affiche une ligne « Aucun fichier » traduite, plutôt que de propager l'erreur jusqu'à `std::terminate` (ce qui réinitialise la carte).
 
-### `new (std::nothrow)` with Null-Check for Screen Object
+### `new (std::nothrow)` avec vérification de nullité pour l'objet écran
 
 ```cpp
 files_screen_obj_instance =

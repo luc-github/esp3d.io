@@ -58,24 +58,24 @@ graph TD
 
 **Location:** `hardware/common/drivers/buzzer/` (`buzzer.c`, `buzzer.h`, `buzzer_config.h`)
 
-The driver only starts and stops a PWM tone. Sequencing and timing belong to the sound module. The former blocking `buzzer_bip()`, the malloc + task based `buzzer_play()` and `buzzer_tone.h` were removed.
+此驅動程式僅負責啟動與停止 PWM 音調。順序控制與時序屬於聲音模組的職責。先前會阻塞的 `buzzer_bip()`、以 malloc 與任務為基礎的 `buzzer_play()` 以及 `buzzer_tone.h` 都已移除。
 
-| Function | Description |
+| 函式 | 說明 |
 |---|---|
-| `esp_err_t buzzer_configure(const buzzer_config_t *config)` | Configures the LEDC timer and channel for the buzzer GPIO |
-| `esp_err_t buzzer_tone_start(uint16_t freq_hz)` | Starts a continuous tone; non-blocking, no log on success, safe from an `esp_timer` callback. `0` silences the buzzer |
-| `esp_err_t buzzer_tone_stop(void)` | Silences the buzzer; non-blocking, no log on success |
+| `esp_err_t buzzer_configure(const buzzer_config_t *config)` | 為蜂鳴器 GPIO 設定 LEDC 計時器與通道 |
+| `esp_err_t buzzer_tone_start(uint16_t freq_hz)` | 啟動連續音調；非阻塞，成功時不記錄日誌，可安全地在 `esp_timer` 回呼中呼叫。`0` 表示讓蜂鳴器靜音 |
+| `esp_err_t buzzer_tone_stop(void)` | 讓蜂鳴器靜音；非阻塞，成功時不記錄日誌 |
 
 `buzzer_config_t`:
 
-| Field | Meaning |
+| 欄位 | 意義 |
 |---|---|
-| `output_invert` | Invert the GPIO (active-low buzzer) |
+| `output_invert` | 反轉 GPIO（低電位致動的蜂鳴器） |
 | `gpio_num` | Buzzer GPIO |
-| `timer_idx` / `channel_idx` | LEDC timer / channel |
-| `freq_hz` | Default PWM frequency |
+| `timer_idx` / `channel_idx` | LEDC 計時器 / 通道 |
+| `freq_hz` | 預設 PWM 頻率 |
 | `resolution_bits` | PWM resolution |
-| `duty_percent` | Tone duty cycle 1–50 % = **volume** (50 = loudest, lower = quieter and less supply current); 0 (field omitted) = 50 %, the previous behavior |
+| `duty_percent` | 音調工作週期 1–50 % = **音量**（50 = 最大聲，數值越低則越安靜且供應電流越小）；0（省略此欄位）= 50 %，即先前的行為 |
 
 ---
 
@@ -83,57 +83,57 @@ The driver only starts and stops a PWM tone. Sequencing and timing belong to the
 
 **Location:** `main/modules/buzzer/`
 
-| File | Role |
+| 檔案 | 角色 |
 |---|---|
 | `esp3d_sound.h` | Public API: `ESP3DSoundEvent`, `ESP3DSound`, `esp3d_sound` |
-| `esp3d_sound.cpp` | Engine: definitions, limits, priorities, `esp_timer` sequencer, mute stack, `/esp3dsound.ini` update |
-| `esp3d_sound_defaults.h` | **Generated** (gitignored) from `resources/sounds/sounds_default.ini`: compiled-in defaults + blob ID |
-| `esp3d_sound_backend.h` | Backend interface (internal) |
-| `esp3d_sound_backend_tone.cpp` | Tone backend (LEDC buzzer driver) |
+| `esp3d_sound.cpp` | 引擎：定義、限制、優先權、`esp_timer` 定序器、靜音堆疊、`/esp3dsound.ini` 更新 |
+| `esp3d_sound_defaults.h` | 由 `resources/sounds/sounds_default.ini` **產生**（已納入 gitignore）：編譯內建的預設值 + blob ID |
+| `esp3d_sound_backend.h` | 後端介面（內部） |
+| `esp3d_sound_backend_tone.cpp` | 音調後端（LEDC 蜂鳴器驅動程式） |
 
 ### Events
 
-`selection`, `forward`, `backward`, `active_item`, `back`, `response_no`, `error`, `lock`, `wakeup`, `success`, `startup`, `unlock` (`ESP3DSoundEvent`, in storage order — new events are always appended).
+`selection`、`forward`、`backward`、`active_item`、`back`、`response_no`、`error`、`lock`、`wakeup`、`success`、`startup`、`unlock`（`ESP3DSoundEvent`，依儲存順序排列——新事件一律附加在最後）。
 
 ### `ESP3DSound` API
 
-| Method | Description |
+| 方法 | 說明 |
 |---|---|
-| `begin()` / `end()` | Start (idempotent, also reloads the enabled state from settings) / stop |
-| `reloadDefinitions()` | Point each event to its slot in the mapped `ui_resources` blob, or keep the compiled default |
-| `enabled(fromSettings)` / `enable(on, toSettings)` | Global on / off (`esp3d_buzzer_on` setting) |
-| `play(event)` | Non-blocking, any task, best effort: dropped when disabled or when a higher-priority sound is playing |
-| `playTone(freq_hz, duration_ms)` | Raw tone for `[ESP250]`: 100–5000 Hz, 1–3000 ms; `ESP_ERR_INVALID_STATE` when disabled or busy, `ESP_ERR_INVALID_ARG` when out of range |
-| `stop()` | Stop the current sound |
-| `muteAndSave()` / `restoreMute()` / `resetMute()` | Counted mute stack (tool change, probe…); does not touch the setting |
+| `begin()` / `end()` | 啟動（具冪等性，同時會從設定重新載入啟用狀態）／停止 |
+| `reloadDefinitions()` | 將每個事件指向對應 `ui_resources` blob 中的位置，或保留編譯時的預設值 |
+| `enabled(fromSettings)` / `enable(on, toSettings)` | 全域開／關（`esp3d_buzzer_on` 設定） |
+| `play(event)` | 非阻塞，任何執行緒皆可呼叫，盡力而為：已停用或有更高優先權的聲音正在播放時會予以捨棄 |
+| `playTone(freq_hz, duration_ms)` | 供 `[ESP250]` 使用的原始音調：100–5000 Hz、1–3000 ms；停用或忙碌時回傳 `ESP_ERR_INVALID_STATE`，超出範圍時回傳 `ESP_ERR_INVALID_ARG` |
+| `stop()` | 停止目前播放的聲音 |
+| `muteAndSave()` / `restoreMute()` / `resetMute()` | 以計數方式管理的靜音堆疊（換刀、探測…）；不會更動該設定 |
 
 ### Engine
 
-One static one-shot `esp_timer` sequences the notes: no task, no queue, no heap allocation at play time. `play()` stores the event as pending under a spinlock and fires the timer; the timer callback (esp_timer task, Core 0) starts / stops notes through the backend outside the spinlock, with a 10 ms gap between notes. The hardware is only touched from the callback, so there is no concurrent LEDC access. The callback shares the esp_timer task with the LVGL tick timer: no LVGL call, no blocking call, no log on the normal path.
+單一靜態的一次性 `esp_timer` 依序播放音符：播放階段不涉及任務、佇列與堆積配置。`play()` 在自旋鎖下將事件儲存為待處理狀態並觸發計時器；計時器回呼（esp_timer 任務，Core 0）在自旋鎖之外透過後端啟動／停止音符，音符之間有 10 ms 的間隔。硬體只在回呼中被存取，因此不會出現並行的 LEDC 存取。此回呼與 LVGL tick 計時器共用 esp_timer 任務：正常路徑上不呼叫 LVGL、不進行阻塞呼叫、也不輸出日誌。
 
-**Priority** — a new sound preempts the current one if its priority is ≥ the current one, otherwise it is dropped: 0 = `forward` / `backward`; 1 = `selection`, `back`, `active_item`, `response_no`; 2 = `error`, `lock`, `unlock`, `wakeup`, `success`, `startup`, raw tone. An error is never cut by an encoder click, and fast encoder turns restart the click instead of piling up.
+**優先順序** — 若新音效的優先順序 ≥ 目前的音效，就會中斷目前的音效，否則會被捨棄：0 = `forward` / `backward`；1 = `selection`、`back`、`active_item`、`response_no`；2 = `error`、`lock`、`unlock`、`wakeup`、`success`、`startup`、原始音調。錯誤音效絕不會被編碼器點擊聲中斷，且快速轉動編碼器會重新起頭播放點擊聲，而不是讓聲音累積。
 
-**Limits** (applied at play time) — max notes / total duration per event class, from 1 note / 40 ms (`forward`, `backward`) to 16 notes / 3000 ms (`startup`); frequencies outside 100–5000 Hz play as rests. Full table: [sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md) "Limits".
+**限制**（於播放時套用）— 每個事件類別的最大音符數／總時長，從 1 個音符／40 ms（`forward`、`backward`）到 16 個音符／3000 ms（`startup`）；超出 100–5000 Hz 的頻率會以休止符播放。完整表格：[sound_system.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/sound_system.md)「限制」。
 
 ---
 
 ## 定義與自訂
 
-Single source of the default sounds: `resources/sounds/sounds_default.ini`. `generate_resources.py` (with `tools/build_scripts/sound_defs.py`) derives from it both the `sounds` blob of the `ui_resources` partition and the compiled-in fallback header.
+預設音效的單一來源：`resources/sounds/sounds_default.ini`。`generate_resources.py`（搭配 `tools/build_scripts/sound_defs.py`）由此衍生出 `ui_resources` 分割區的 `sounds` blob，以及編譯時內建的備援標頭檔。
 
-- Early boot: `esp3d_sound.begin()` uses the compiled defaults (partition not mapped yet).
-- `UIManager::initialize()` calls `reloadDefinitions()` right after `esp3d_resources_init()`: events then read the mapped blob (no copy); an absent, invalid or older blob (fewer events) keeps the compiled defaults.
+- 開機早期：`esp3d_sound.begin()` 使用編譯時的預設值（分割區尚未對應）。
+- `UIManager::initialize()` 會在 `esp3d_resources_init()` 之後立即呼叫 `reloadDefinitions()`：事件接著會讀取已對應的 blob（不做複製）；若 blob 不存在、無效或較舊（事件較少），則沿用編譯時的預設值。
 
-Customization paths (same ini format, partial files allowed):
+自訂途徑（相同的 ini 格式，可只提供部分檔案）：
 
-| Path | How |
+| 途徑 | 方式 |
 |---|---|
-| SD card `/esp3dsound.ini` | Applied at boot by the update service (`ESP3DUpdateType::sounds`): merged into the current definitions, blob rewritten, file renamed `.ok` / `.bad`, reboot. A syntax error rejects the whole file |
-| Board overlay | `boards/<board>/resources/sounds/esp3dsound.ini`, merged at build time |
-| Rebuild | Edit `sounds_default.ini` and rebuild `ui_resources` |
-| SD kit (`ui_resources_kit`) | An `esp3dsound.ini` in the overrides folder is baked into the rebuilt `ui_resources.bin` |
+| SD 卡 `/esp3dsound.ini` | 開機時由更新服務（`ESP3DUpdateType::sounds`）套用：合併至目前的定義、重寫 blob、檔案更名為 `.ok` / `.bad`、重新開機。語法錯誤會導致整個檔案被拒 |
+| 開發板覆蓋檔 | `boards/<board>/resources/sounds/esp3dsound.ini`，於建置時合併 |
+| 重新建置 | 編輯 `sounds_default.ini` 並重新建置 `ui_resources` |
+| SD 套件（`ui_resources_kit`） | 放在覆寫資料夾中的 `esp3dsound.ini` 會被內嵌進重新建置的 `ui_resources.bin` |
 
-Format (one section per event, `notes = freq:duration_ms, …`, note names `C3`..`B8` with optional `#`, `0` = rest, `off` mutes the event):
+格式（每個事件一個區段，`notes = freq:duration_ms, …`，音符名稱 `C3`..`B8` 可加 `#`，`0` = 休止，`off` 表示該事件靜音）：
 
 ```ini
 [error]
@@ -196,20 +196,20 @@ flowchart LR
     E -- 是 --> F["以 BEEP_FREQ_HZ 翻轉 GPIO\n共 BEEP_DURATION_MS 個循環"]
 ```
 
-Boards with no buzzer hardware define `BUZZER_PIN` as `GPIO_NUM_NC`; the guard `GPIO_IS_VALID_GPIO(BUZZER_PIN)` makes both functions safe no-ops on those boards.
+沒有蜂鳴器硬體的開發板會將 `BUZZER_PIN` 定義為 `GPIO_NUM_NC`；檢查條件 `GPIO_IS_VALID_GPIO(BUZZER_PIN)` 使這兩個函式在這些開發板上成為安全的空操作。
 
 ### 自訂 Bootloader（GPIO-LL）
 
 **Location:** `boards/pibot_pendant_v1_0/Factory/custom_bootloader/hooks.c`
 
-Before the RTOS scheduler starts, the bootloader hooks use `gpio_ll_set_level()` directly, bypassing the driver layer entirely:
+在 RTOS 排程器啟動之前，bootloader 鉤子直接使用 `gpio_ll_set_level()`，完全繞過驅動程式層：
 
-| Function | Tone produced |
+| 函式 | 產生的音調 |
 |---|---|
 | `beep_short()` | 2700 Hz, 100 ms |
-| `beep_confirm()` | 2700 Hz 150 ms → 100 ms silence → 3200 Hz 150 ms |
+| `beep_confirm()` | 2700 Hz 150 ms → 靜音 100 ms → 3200 Hz 150 ms |
 
-These functions provide auditory confirmation of button-triggered factory-reset events during the bootloader phase, where no heap, no RTOS, and no LEDC peripheral setup is available.
+這些函式在 bootloader 階段為按鍵觸發的恢復出廠設定事件提供聽覺確認，而該階段沒有堆積記憶體、沒有 RTOS，也無法設定 LEDC 週邊。
 
 ### 總結：三種蜂鳴器情境
 

@@ -57,18 +57,18 @@ graph TB
     EWSC <-->|"GCode / fichiers"| FNC
 ```
 
-Each tool connects to **one transport** and uses the same protocol framing the firmware uses, making them suitable for:
+Chaque outil se connecte à **un seul transport** et utilise le même cadrage de protocole que le firmware, ce qui les rend adaptés pour :
 
-- Validating a transport after a code change
-- Replaying the pendant's startup/init sequence manually
-- Capturing raw traffic for debugging
-- Testing binary file transfer (WebSocket V1 protocol)
+- Valider un transport après une modification de code
+- Rejouer manuellement la séquence de démarrage/init du boîtier de commande
+- Capturer le trafic brut pour le débogage
+- Tester le transfert de fichiers binaires (protocole WebSocket V1)
 
 ---
 
 ## Sub-modules
 
-> **Generated sub-module documentation files:**
+> **Fichiers de documentation des sous-modules générés :**
 > - [tools_communication_clients_serial_bridge.md](tools_communication_clients_serial_bridge.md) — Serial Bridge
 > - [tools_communication_clients_bt_clients.md](tools_communication_clients_bt_clients.md) — Bluetooth Clients (BLE + BT SPP)
 > - [tools_communication_clients_websocket.md](tools_communication_clients_websocket.md) — WebSocket V1 Transfer Test
@@ -77,17 +77,17 @@ Each tool connects to **one transport** and uses the same protocol framing the f
 
 > **Detailed reference:** [tools_communication_clients_serial_bridge.md](tools_communication_clients_serial_bridge.md)
 
-A bidirectional serial relay that simultaneously connects **two** serial (USB/UART) ports and relays data between them in both directions. Primary use-case: inserting a PC between the pendant and the CNC controller to observe or inject traffic without modifying firmware.
+Un relais série bidirectionnel qui connecte simultanément **deux** ports série (USB/UART) et relaie les données entre eux dans les deux sens. Cas d'usage principal : insérer un PC entre le boîtier de commande et le contrôleur CNC pour observer ou injecter du trafic sans modifier le firmware.
 
-| Class | Responsibility |
+| Classe | Responsabilité |
 |---|---|
-| `SerialBridge` | Opens two `pyserial` ports, spawns three threads (Port1→Port2, Port2→Port1, keyboard), processes G-code commands line-by-line |
+| `SerialBridge` | Ouvre deux ports `pyserial`, lance trois threads (Port1→Port2, Port2→Port1, clavier), traite les commandes G-code ligne par ligne |
 
 Key capabilities:
-- Color-coded console output (green = Port1→Port2, blue = Port2→Port1, yellow = keyboard injection)
-- Interactive keyboard input with port-switching shortcuts (`Ctrl+A`/`B`/`S`, or type `1`/`2`)
-- Built-in G-code shortcut commands (`status`, `home`, `unlock`, `reset`)
-- Cross-platform (Windows `msvcrt`, Unix `select`)
+- Sortie console codée par couleurs (vert = Port1→Port2, bleu = Port2→Port1, jaune = injection au clavier)
+- Saisie clavier interactive avec des raccourcis de changement de port (`Ctrl+A`/`B`/`S`, ou tapez `1`/`2`)
+- Commandes de raccourci G-code intégrées (`status`, `home`, `unlock`, `reset`)
+- Multiplateforme (Windows `msvcrt`, Unix `select`)
 
 **Quick start:**
 ```bash
@@ -250,7 +250,7 @@ sequenceDiagram
     FW-->>PC: RX : ligne d'informations
 ```
 
-### WebSocket V1 Binary Probe (SR/RS)
+### Sonde binaire WebSocket V1 (SR/RS)
 
 ```mermaid
 sequenceDiagram

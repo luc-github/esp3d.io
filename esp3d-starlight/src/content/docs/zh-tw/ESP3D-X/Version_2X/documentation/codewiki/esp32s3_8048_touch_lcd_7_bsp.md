@@ -348,7 +348,7 @@ sequenceDiagram
 
 ### 6.1 RGB 平行管線
 
-The ST7262 panel is driven over the ESP32-S3 RGB parallel interface. Unlike SPI panels where pixel transmission is fully software-controlled, the RGB DMA engine scans out pixel data continuously from a framebuffer. The BSP pipeline from LVGL to the panel is:
+ST7262 面板是透過 ESP32-S3 的 RGB 並行介面來驅動。與像素傳輸完全由軟體控制的 SPI 面板不同，RGB DMA 引擎會持續從幀緩衝區（framebuffer）掃描輸出像素資料。從 LVGL 到面板的 BSP 流程如下：
 
 ```mermaid
 flowchart TD
@@ -448,13 +448,13 @@ flowchart TD
     T10 -- 否 --> T12
 ```
 
-**Wake-up isolation:** The first touch after an idle period wakes the screen but is not passed to LVGL widgets. The `touch_consumed_for_wakeup` flag prevents the gesture that woke the screen from accidentally triggering a button or menu item. Subsequent touch events within the same press-release cycle are also suppressed until the finger is lifted.
+**喚醒隔離：** 閒置一段時間後的第一次觸控會喚醒螢幕，但不會傳遞給 LVGL 小部件。`touch_consumed_for_wakeup` 旗標可防止喚醒螢幕的那個手勢誤觸發按鈕或選單項目。在同一個按下—放開週期內，後續的觸控事件也會被抑制，直到手指抬起為止。
 
 ---
 
 ## 8. SD 卡與 IO Expander 整合
 
-The SD card's chip-select (`SD_CS`) has no direct ESP32-S3 GPIO on this board; it is wired to **EXIO3** on the CH422G I²C IO expander. The expander is initialized inside `init_touch_controller()` when `ESP3D_SD_CARD_FEATURE` is enabled, sharing the I²C bus that was just opened for the GT911.
+此開發板上 SD 卡的晶片選取（`SD_CS`）沒有直接連到 ESP32-S3 的 GPIO，而是連接到 CH422G I²C IO 擴充器上的 **EXIO3**。當啟用 `ESP3D_SD_CARD_FEATURE` 時，此擴充器會在 `init_touch_controller()` 內完成初始化，並共用剛為 GT911 開啟的 I²C 匯流排。
 
 ```mermaid
 sequenceDiagram

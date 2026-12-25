@@ -57,15 +57,15 @@ graph TD
     style DISP fill:#2a4a7f,color:#fff,stroke:#4a7abf
 ```
 
-For the broader factory application context — including OTA update actions, SD file probing, and the menu draw pipeline — see [factory_app_entry.md](factory_app_entry.md).
+Pour le contexte plus large de l'application factory — y compris les actions de mise à jour OTA, la détection des fichiers SD et le pipeline de dessin du menu — voir [factory_app_entry.md](factory_app_entry.md).
 
 ---
 
 ## Architecture
 
-### Input Multiplexing
+### Multiplexage des entrées
 
-The factory main loop polls three input sources on every iteration. They converge at `dispatch_button()`:
+La boucle principale de factory interroge trois sources d'entrée à chaque itération. Elles convergent vers `dispatch_button()` :
 
 ```mermaid
 graph LR
@@ -273,9 +273,9 @@ graph TD
 
 ---
 
-## Button Hint Bar Geometry
+## Géométrie de la barre d'indices des boutons
 
-The three virtual button zones share a common layout. The constants are board-scaled (circle radius and font size differ) but the topological relationships are identical across all boards.
+Les trois zones de boutons virtuels partagent une disposition commune. Les constantes sont mises à l'échelle selon la carte (le rayon des cercles et la taille de la police diffèrent) mais les relations topologiques sont identiques sur toutes les cartes.
 
 ```
 ┌─────────────────────────────────────────────┐  ← y = 0 (screen top)
@@ -293,18 +293,18 @@ The three virtual button zones share a common layout. The constants are board-sc
  (WIDTH/2 - 100)    (WIDTH/2)     (WIDTH/2 + 100)
 ```
 
-| Constant | Formula | Description |
+| Constante | Formule | Description |
 |---|---|---|
-| `BTN_HINT_BASE_Y` | `SCREEN_HEIGHT - BTN_HINT_H` | Y coordinate of the separator line |
-| `BTN_HINT_H` | `2 * BTN_CIRCLE_R + 9` | Total height of the hint bar |
-| `BTN_HINT_CY` | `BTN_HINT_BASE_Y + 5 + BTN_CIRCLE_R` | Vertical centre of all three icon circles |
-| `BTN_HINT_CX1` | `SCREEN_WIDTH / 2 - 100` | Centre X of BTN_1 (up arrow) |
-| `BTN_HINT_CX2` | `SCREEN_WIDTH / 2` | Centre X of BTN_2 (down arrow) |
-| `BTN_HINT_CX3` | `SCREEN_WIDTH / 2 + 100` | Centre X of BTN_3 (check mark) |
+| `BTN_HINT_BASE_Y` | `SCREEN_HEIGHT - BTN_HINT_H` | Coordonnée Y de la ligne de séparation |
+| `BTN_HINT_H` | `2 * BTN_CIRCLE_R + 9` | Hauteur totale de la barre d'indices |
+| `BTN_HINT_CY` | `BTN_HINT_BASE_Y + 5 + BTN_CIRCLE_R` | Centre vertical des trois cercles d'icônes |
+| `BTN_HINT_CX1` | `SCREEN_WIDTH / 2 - 100` | Centre X de BTN_1 (flèche vers le haut) |
+| `BTN_HINT_CX2` | `SCREEN_WIDTH / 2` | Centre X de BTN_2 (flèche vers le bas) |
+| `BTN_HINT_CX3` | `SCREEN_WIDTH / 2 + 100` | Centre X de BTN_3 (coche) |
 
-**Board-specific circle radius (`BTN_CIRCLE_R`)**
+**Rayon du cercle spécifique à la carte (`BTN_CIRCLE_R`)**
 
-| Board group | `BTN_CIRCLE_R` | `FONT_WIDTH` × `FONT_HEIGHT` |
+| Groupe de cartes | `BTN_CIRCLE_R` | `FONT_WIDTH` × `FONT_HEIGHT` |
 |---|---|---|
 | esp32_3248s035c / esp32_3248s035r | 27 px | 11 × 21 |
 | esp32s3_4827s043c | 22 px | 8 × 16 |
@@ -312,9 +312,9 @@ The three virtual button zones share a common layout. The constants are board-sc
 
 ---
 
-## Data Flow
+## Flux de données
 
-### Complete Input Pipeline
+### Chaîne d'entrée complète
 
 ```mermaid
 sequenceDiagram
@@ -380,11 +380,11 @@ sequenceDiagram
 
 ---
 
-## Board Capability Matrix
+## Matrice des capacités des cartes
 
-Not all boards populate all input peripherals. The input dispatch code is identical everywhere; unpopulated peripherals are assigned `GPIO_NUM_NC` in `hw_config.h` and become silent no-ops at the driver level.
+Toutes les cartes ne comportent pas tous les périphériques d'entrée. Le code de distribution des entrées est identique partout ; les périphériques absents sont assignés à `GPIO_NUM_NC` dans `hw_config.h` et deviennent des no-ops silencieux au niveau du pilote.
 
-| Board | Physical Buttons | Encoder | Buzzer | Touch | Hit-test Variant |
+| Carte | Boutons physiques | Encodeur | Buzzer | Tactile | Variante de test de contact |
 |---|---|---|---|---|---|
 | `esp32_3248s035c` | — | — | — | ✓ XPT2046 | A |
 | `esp32_3248s035r` | — | — | — | ✓ XPT2046 | A |
@@ -398,13 +398,13 @@ Not all boards populate all input peripherals. The input dispatch code is identi
 | `esp32s3_zx3d50ce02s_usrc_4832` | — | — | — | ✓ | B |
 | `pibot_pendant_v1_0` | ✓ GPIO | ✓ GPIO | ✓ GPIO | ✓ | B |
 
-`pibot_pendant_v1_0` is the only board that ships with all input peripherals populated. On all other boards, the virtual touch buttons are the sole navigation method.
+`pibot_pendant_v1_0` est la seule carte livrée avec tous les périphériques d'entrée présents. Sur toutes les autres cartes, les boutons tactiles virtuels sont le seul moyen de navigation.
 
 ---
 
-## Touch Debouncing
+## Anti-rebond tactile
 
-The main loop maintains a single `bool touch_was_pressed` state variable. `dispatch_button()` is triggered only on the **rising edge** of the touch signal — the transition from not-pressed to pressed — preventing repeated dispatch during a held or lingering touch.
+La boucle principale maintient une seule variable d'état `bool touch_was_pressed`. `dispatch_button()` n'est déclenché que sur le **front montant** du signal tactile — la transition de non-appuyé à appuyé — ce qui empêche une distribution répétée pendant un appui maintenu ou prolongé.
 
 ```c
 bool touch_was_pressed = false;

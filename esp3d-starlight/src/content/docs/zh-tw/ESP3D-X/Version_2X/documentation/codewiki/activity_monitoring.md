@@ -46,13 +46,13 @@ graph TD
     MGR -->|"BSP 觸控／按鈕回呼\nactivity_process_event()"| BSP["BSP board_init\n(所有開發板)"]
 ```
 
-For the full architecture of `esp3d_activity_manager` (broadcaster, `ActivitySubscriber` state machine, BSP integration pattern) see [esp3d_activity_manager.md](esp3d_activity_manager.md).
+如需 `esp3d_activity_manager` 的完整架構（廣播器、`ActivitySubscriber` 狀態機、BSP 整合模式），請參閱 [esp3d_activity_manager.md](esp3d_activity_manager.md)。
 
 ---
 
 ## 模組架構
 
-The module has two concrete artefacts: a **global subscriber object** and a **private LVGL timer**, joined by the single public function `setup()`.
+此模組有兩個具體的產物：一個**全域訂閱物件**與一個**私有 LVGL 計時器**，由唯一的公開函式 `setup()` 結合。
 
 ```mermaid
 graph LR
@@ -123,12 +123,12 @@ flowchart TD
     J --> Z
 ```
 
-`setup()` is **idempotent** — it is safe to call from multiple screens:
+`setup()` 是**冪等的**——可安全地從多個螢幕呼叫：
 
-| Call | Effect |
+| 呼叫 | 效果 |
 |---|---|
-| First call (e.g., splash screen) | Runs full initialisation: reads NVS, starts LVGL timer, subscribes to `server_status`, enables subscriber |
-| Subsequent calls (e.g., main screen) | No-op if subscriber is already enabled; re-enables it if it was explicitly disabled |
+| 首次呼叫（例如啟動畫面） | 執行完整初始化：讀取 NVS、啟動 LVGL 計時器、訂閱 `server_status`、啟用訂閱者 |
+| 後續呼叫（例如主畫面） | 若訂閱者已啟用則不做任何事；若曾被明確停用則重新啟用 |
 
 ---
 
@@ -177,11 +177,11 @@ sequenceDiagram
     end
 ```
 
-This ensures the screen wakes whenever a CNC connection is established or lost, even with no physical user input.
+這確保每當 CNC 連線建立或中斷時螢幕都會喚醒，即使沒有任何實體使用者輸入也是如此。
 
 ### 硬體輸入 → 喚醒／直通
 
-This path is owned by the BSP layer, not by this module. See [esp3d_activity_manager.md](esp3d_activity_manager.md) — *BSP Integration Pattern* and *Data Flow: Input Event to Screen Wake-Up* for the full sequence, including how `activity_process_event()` returns `false` to suppress the first touch on wake-up.
+此路徑由 BSP 層負責，而非此模組。完整的順序請參閱 [esp3d_activity_manager.md](esp3d_activity_manager.md) 中的*「BSP 整合模式」*與*「資料流：輸入事件到螢幕喚醒」*，其中包括 `activity_process_event()` 如何回傳 `false` 以抑制喚醒時的第一次觸控。
 
 ---
 

@@ -64,13 +64,13 @@ graph TD
 
 ### 關鍵架構決策
 
-| Decision | Rationale |
+| 決策 | 理由 |
 |---|---|
-| No LVGL dependency | Recovery must boot even if the main firmware or `ui_resources` partition is corrupt. Full independence is mandatory. |
-| Shared SPI bus (display + touch) | XPT2046 is wired to the same hardware SPI bus as the ST7796 on this board, using its own CS pin. The factory driver mirrors the main firmware's wiring exactly. |
-| All peripheral pins default to `GPIO_NUM_NC` | Code paths for buttons, encoder, and buzzer are identical to pibot_pendant_v1_0. Guards on `GPIO_IS_VALID_GPIO()` make those subsystems silent no-ops without `#ifdef` clutter. |
-| OTA data backup sector at `0xB000` | Below the partition table (0xC000), 4 KB-aligned, no partition overlap. Requires `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y` because ESP-IDF rejects sub-partition-table writes by default. |
-| Touch-only navigation | Virtual Up/Down/OK buttons are drawn at the bottom of the screen; `touch_hint_hit_test()` maps full-width tap columns to button IDs, making them easy to tap on the small display. |
+| 不依賴 LVGL | 即使主韌體或 `ui_resources` 分割區損毀，救援程式仍必須能夠啟動。完全獨立是必要條件。 |
+| 共用 SPI 匯流排（螢幕＋觸控） | XPT2046 在此開發板上與 ST7796 連接到同一條硬體 SPI 匯流排，並使用自己專用的 CS 接腳。出廠驅動程式完全對應主韌體的接線方式。 |
+| 所有週邊接腳預設為 `GPIO_NUM_NC` | 按鍵、編碼器與蜂鳴器的程式路徑與 pibot_pendant_v1_0 完全相同。透過 `GPIO_IS_VALID_GPIO()` 的防護判斷，可讓這些子系統靜默地不執行任何動作，而無需堆疊 `#ifdef`。 |
+| OTA 資料備份磁區位於 `0xB000` | 位於分割區表格（0xC000）之下、4 KB 對齊，且不會與任何分割區重疊。由於 ESP-IDF 預設會拒絕寫入分割區表格以下的區域，因此需要 `CONFIG_SPI_FLASH_DANGEROUS_WRITE_ALLOWED=y`。 |
+| 僅觸控操作 | 虛擬的「上／下／OK」按鍵繪製在螢幕底部；`touch_hint_hit_test()` 會將整個寬度的點擊欄位對應到按鍵 ID，讓使用者在小螢幕上也能輕鬆點擊。 |
 
 ---
 
@@ -190,25 +190,25 @@ flowchart TD
     START --> SIL --> RESTORE --> DISP --> INPUTS --> PROBE_PART --> PROBE_SD --> BUILD_MENU --> SNAP_GPIO --> LOOP
 ```
 
-**OTA data restore** (`restore_otadata_from_backup`): Reads the magic word `0xAA55AA55` from offset `+0x40` inside the backup sector at `0xB000`. If found, copies the two 32-byte `otadata` entries back to `0x10000` (erasing those sectors first), then erases the backup sector. This runs before display initialization — even a display failure after restore leaves the flash in a consistent state.
+**OTA 資料還原**（`restore_otadata_from_backup`）：從 `0xB000` 的備份磁區中、偏移量 `+0x40` 處讀取魔術數字 `0xAA55AA55`。若找到，則將兩筆 32 位元組的 `otadata` 項目複製回 `0x10000`（先抹除這些磁區），然後抹除備份磁區。這會在顯示器初始化之前執行——即使還原後顯示器發生故障，快閃記憶體仍會保持在一致的狀態。
 
 #### 選單系統
 
-The menu is a static array of `menu_item_t` structs built at boot. Items are conditionally added based on the partition map and SD card contents detected at startup:
+選單是在啟動時建立的 `menu_item_t` 結構靜態陣列。項目會根據啟動時偵測到的分割區配置與 SD 卡內容，有條件地加入：
 
-| Menu Item | Condition | Action |
+| 選單項目 | 條件 | 動作 |
 |---|---|---|
-| Boot app0 | always | `MENU_ACTION_BOOT_APP0` |
-| Boot app1 | `app1` partition present in flash | `MENU_ACTION_BOOT_APP1` |
+| 啟動 app0 | 一律 | `MENU_ACTION_BOOT_APP0` |
+| 啟動 app1 | 快閃記憶體中存在 `app1` 分割區 | `MENU_ACTION_BOOT_APP1` |
 | SD → app0 | always | `MENU_ACTION_SD_UPDATE_APP0` |
-| SD → app1 | `app1` partition present in flash | `MENU_ACTION_SD_UPDATE_APP1` |
-| SD → resources | always | `MENU_ACTION_SD_UPDATE_RES` |
+| SD → app1 | 快閃記憶體中存在 `app1` 分割區 | `MENU_ACTION_SD_UPDATE_APP1` |
+| SD → 資源 | 一律 | `MENU_ACTION_SD_UPDATE_RES` |
 
-Navigation calls `menu_move(±1)`, which wraps around at list boundaries. The selected item is highlighted with a blue box (`MENU_HIGHLIGHT`) and bright blue text (`MENU_HIGHLIGHT_TXT`). SD file indicators (`FW` / `RES`) appear in the header zone.
+導覽列會呼叫 `menu_move(±1)`，在清單邊界處會循環繞回。選取的項目会以藍色方框（`MENU_HIGHLIGHT`）與亮藍色文字（`MENU_HIGHLIGHT_TXT`）標示。SD 檔案指示（`FW` / `RES`）會顯示在頁首區域。
 
 #### 輸入分派
 
-All three input sources converge on a single `dispatch_button()` call:
+三種輸入來源皆匯聚到單一的 `dispatch_button()` 呼叫：
 
 ```mermaid
 flowchart LR
@@ -252,7 +252,7 @@ stateDiagram-v2
     AbortOta --> [*]: draw_menu()
 ```
 
-Resource flashing (`action_sd_update_res`) follows the same pattern using `esp_partition_erase_range` + `esp_partition_write` instead of the OTA API, targeting the `ui_resources` data partition by name. Both operations rename the source file on the SD card on completion: `.bin` → `.ok` (success) or `.bin` → `.bad` (failure).
+資源燒錄（`action_sd_update_res`）採用相同的模式，但使用 `esp_partition_erase_range` + `esp_partition_write` 而非 OTA API，並依名稱鎖定 `ui_resources` 資料分割區。兩種操作在完成後都會重新命名 SD 卡上的來源檔案：`.bin` → `.ok`（成功）或 `.bin` → `.bad`（失敗）。
 
 #### 螢幕版面配置（320×480 直向）
 
@@ -371,69 +371,69 @@ sequenceDiagram
     Touch-->>Main: touch_point_t {pressed=true, x, y}
 ```
 
-**Pressure detection**: Uses the formula `z = Z1 + 4095 − Z2`. A threshold of 300 discriminates real touches from noise.
+**壓力偵測**：使用公式 `z = Z1 + 4095 − Z2`。以 300 的門檻值區分真實觸控與雜訊。
 
-**Calibration** (`calibrate()`): Linear mapping from the raw 12-bit ADC range `[TOUCH_CALIBRATION_X_MIN, TOUCH_CALIBRATION_X_MAX]` to screen pixels `[0, SCREEN_WIDTH]`. Constants and swap/mirror flags are defined in `hw_config.h`.
+**校準**（`calibrate()`）：將原始 12 位元 ADC 範圍 `[TOUCH_CALIBRATION_X_MIN, TOUCH_CALIBRATION_X_MAX]` 線性對應至螢幕像素 `[0, SCREEN_WIDTH]`。常數與交換／鏡像旗標定義於 `hw_config.h`。
 
-**`read_reg12(cmd)`**: A full-duplex 24-bit transaction — command byte followed by two dummy bytes — clocks in the 16-bit response, then `>> 3` extracts the 12-bit ADC value. This matches the convention used by the main BSP's `touch_xpt2046_def.h::touch_xpt2046_spi_read_reg12`.
+**`read_reg12(cmd)`**：全雙工 24 位元傳輸——指令位元組後接兩個虛擬位元組——時脈讀入 16 位元回應，再以 `>> 3` 取出 12 位元 ADC 值。這與主 BSP 的 `touch_xpt2046_def.h::touch_xpt2046_spi_read_reg12` 所用慣例一致。
 
-> **Resistive vs capacitive**: The `-r` variant requires calibration constants and pressure detection. The capacitive `-c` variant ([esp32_3248s035c_factory.md](esp32_3248s035c_factory.md)) reports pixel coordinates directly and needs no calibration.
+> **電阻式與電容式**：`-r` 版本需要校準常數與壓力偵測。電容式 `-c` 版本（[esp32_3248s035c_factory.md](esp32_3248s035c_factory.md)）直接回報像素座標，不需要校準。
 
 ---
 
 ### `buttons.c` — GPIO 按鍵驅動程式
 
-Supports up to three buttons (`BTN_1`, `BTN_2`, `BTN_3`) mapped to GPIO pins from `hw_config.h`. On the ESP32-3248S035R, all button pins are `GPIO_NUM_NC`.
+最多支援三個按鈕（`BTN_1`、`BTN_2`、`BTN_3`），對應至 `hw_config.h` 中的 GPIO 接腳。在 ESP32-3248S035R 上，所有按鈕接腳皆為 `GPIO_NUM_NC`。
 
-| Function | Description |
+| 函式 | 說明 |
 |---|---|
-| `buttons_init()` | Compute `pin_mask`; skip GPIO config entirely if mask is 0 |
-| `button_is_pressed(btn)` | Returns `true` if GPIO level is LOW (active-low); guards invalid pins |
-| `button_wait_press(timeout_ms)` | Poll at 20 ms intervals; debounce 50 ms; wait for release; return ID or `BTN_NONE`. `timeout_ms=0` means infinite. |
-| `pin_bit(gpio_num)` | Returns `1ULL << pin` if valid, else `0ULL` — avoids UB from negative shift on `GPIO_NUM_NC` |
+| `buttons_init()` | 計算 `pin_mask`；若遮罩為 0 則完全跳過 GPIO 設定 |
+| `button_is_pressed(btn)` | 若 GPIO 位準為 LOW（低電位有效）則回傳 `true`；並防範無效接腳 |
+| `button_wait_press(timeout_ms)` | 以 20 ms 間隔輪詢；去抖動 50 ms；等待放開；回傳 ID 或 `BTN_NONE`。`timeout_ms=0` 表示無限長。 |
+| `pin_bit(gpio_num)` | 若有效則回傳 `1ULL << pin`，否則回傳 `0ULL` — 避免在 `GPIO_NUM_NC` 上進行負向位移而產生未定義行為（UB） |
 
-The 100 ms timeout used in the main loop keeps the encoder and touch polling responsive even when no button is pressed.
+主迴圈中使用的 100 ms 逾時，可在沒有任何按鈕被按下時，仍保持編碼器與觸控輪詢的即時回應。
 
 ---
 
 ### `encoder.c` — 旋轉編碼器驅動程式
 
-Uses ESP-IDF's **PCNT** (pulse counter) peripheral for quadrature decoding. Two channels are configured:
-- **Channel A**: edges on `ENCODER_A_PIN`, level from `ENCODER_B_PIN`
-- **Channel B**: edges on `ENCODER_B_PIN`, level from `ENCODER_A_PIN`
+使用 ESP-IDF 的 **PCNT**（脈衝計數器）週邊進行正交解碼。共設定兩個通道：
+- **通道 A**：邊緣取自 `ENCODER_A_PIN`，電平取自 `ENCODER_B_PIN`
+- **通道 B**：邊緣取自 `ENCODER_B_PIN`，電平取自 `ENCODER_A_PIN`
 
-Quadrature decode: channel A increases on rising edge when B is low, decreases on falling; channel B inverts that. A 1000 ns glitch filter matches the main firmware's PCNT configuration.
+正交解碼：當 B 為低電位時，通道 A 在上升邊緣遞增、在下降邊緣遞減；通道 B 則相反。1000 ns 的毛刺濾波器與主韌體的 PCNT 設定一致。
 
-`encoder_read()` returns accumulated **detent clicks** (`raw_count / PULSES_PER_DETENT`, default 4) since the last call, then clears the counter. In the main loop, clockwise rotation maps to `menu_move(-1)` (up) and counter-clockwise to `menu_move(+1)` (down).
+`encoder_read()` 回傳自上次呼叫以來累積的**定位段數**（`raw_count / PULSES_PER_DETENT`，預設為 4），然後清除計數器。在主迴圈中，順時針旋轉對應 `menu_move(-1)`（上），逆時針則對應 `menu_move(+1)`（下）。
 
-On the ESP32-3248S035R, both encoder pins are `GPIO_NUM_NC`: `encoder_init()` returns `ESP_OK` immediately and `encoder_read()` always returns 0.
+在 ESP32-3248S035R 上，兩個編碼器引腳皆為 `GPIO_NUM_NC`：`encoder_init()` 會立即回傳 `ESP_OK`，而 `encoder_read()` 永遠回傳 0。
 
 ---
 
-### `buzzer.c` — Bit-Bang Buzzer
+### `buzzer.c` — 位元翻轉（Bit-Bang）蜂鳴器
 
-Generates a short square-wave beep via direct GPIO toggling (no PWM/LEDC). Parameters: 2700 Hz, 40 ms duration (~108 half-period cycles). `buzzer_beep_short()` uses `esp_rom_delay_us()` — a **blocking call (~40 ms)**, used only for touch-press feedback where a brief stall is acceptable.
+透過直接翻轉 GPIO 產生短促的方波嗶聲（不使用 PWM/LEDC）。參數：2700 Hz、40 ms 持續時間（約 108 個半週期）。`buzzer_beep_short()` 使用 `esp_rom_delay_us()` — 一個**阻塞式呼叫（約 40 ms）**，僅用於可接受短暫停頓的觸控按壓回饋。
 
-On the ESP32-3248S035R, `BUZZER_PIN` is `GPIO_NUM_NC` — both functions are guarded by `GPIO_IS_VALID_GPIO()` and become silent no-ops.
+在 ESP32-3248S035R 上，`BUZZER_PIN` 為 `GPIO_NUM_NC` — 兩個函式都由 `GPIO_IS_VALID_GPIO()` 保護，成為無聲的空操作。
 
 ---
 
 ### `sdcard.c` — SPI SD 卡驅動程式
 
-Mounts a FAT filesystem on the SD card via `sdspi_host`. The SPI bus is initialized once (`spi_bus_inited` flag) and reused across mount/unmount cycles. The SD SPI host (`SD_SPI_HOST`) is distinct from the display host (`TFT_HOST`).
+透過 `sdspi_host` 在 SD 卡上掛載 FAT 檔案系統。SPI 匯流排僅初始化一次（`spi_bus_inited` 旗標），並在掛載／卸載週期之間重複使用。SD SPI 主機（`SD_SPI_HOST`）與顯示器主機（`TFT_HOST`）不同。
 
-| Function | Description |
+| 函式 | 說明 |
 |---|---|
-| `sdcard_mount()` | Initialize SPI bus (once), configure device CS + frequency, call `esp_vfs_fat_sdspi_mount()` at `/sdcard` |
-| `sdcard_unmount()` | Call `esp_vfs_fat_sdcard_unmount()`, set `card = NULL`; SPI bus stays initialized to avoid interfering with TFT SPI |
+| `sdcard_mount()` | 初始化 SPI 匯流排（僅一次）、設定裝置 CS 與頻率，並在 `/sdcard` 呼叫 `esp_vfs_fat_sdspi_mount()` |
+| `sdcard_unmount()` | 呼叫 `esp_vfs_fat_sdcard_unmount()`，將 `card = NULL`；SPI 匯流排維持已初始化狀態，以避免干擾 TFT SPI |
 
-After a successful mount, standard POSIX file I/O works at `/sdcard/`. This is how all firmware and resource files are accessed.
+掛載成功後，即可在 `/sdcard/` 使用標準的 POSIX 檔案 I/O。所有韌體與資源檔案都是透過此方式存取。
 
 ---
 
 ### `factory_log.h` — 除錯記錄閘門
 
-A compile-time log gate, controlled independently of `sdkconfig` log levels via the `ENABLE_FACTORY_DEBUG_LOG` CMake option.
+編譯時期的日誌開關，透過 `ENABLE_FACTORY_DEBUG_LOG` CMake 選項獨立於 `sdkconfig` 的日誌等級進行控制。
 
 ```c
 // Enabled only when ENABLE_FACTORY_DEBUG_LOG=ON

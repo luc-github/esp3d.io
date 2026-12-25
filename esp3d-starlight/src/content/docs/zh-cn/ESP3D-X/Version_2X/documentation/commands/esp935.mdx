@@ -1,0 +1,54 @@
+---
+title: "ESP935"
+---
+
+# [ESP935]
+
+**语法：** `[ESP935](ENABLE/DISABLE/CLOSE) json=(no) pwd=(admin password)`
+
+**说明：** 显示/设置原生 USB CDC 状态
+
+控制原生 USB CDC 命令客户端：在使用 ESP32-S2/S3 原生 USB 端口（无 USB-UART 芯片）的开发板上，计算机打开该 USB 串口来发送 ESP3D 命令和 G 代码，并查看应答。仅在包含 USB CDC 设备功能的构建版本中可用。
+
+## 输入
+
+* `State`
+  * 留空：显示状态以及是否有终端打开了该端口
+  * `ENABLE`：启用客户端，若已停止则启动它
+  * `DISABLE`：禁用客户端，在下次启动时生效（或使用 `CLOSE`）
+  * `CLOSE`：停止客户端，直到下次启动或执行 `ENABLE`
+* `json=no`：输出格式，JSON 或纯文本
+* `pwd=(admin password)`：启用身份验证时的管理员密码
+
+与 [ESP400] 中 `service/usb_cdc` 的 "enable" 设置相同，也与 `esp3dcnf.ini` 的 `[services]` 段中的 `USB_CDC_active` 相同。[ESP420] 将该客户端报告为 `usb_cdc`。
+
+## 访问权限
+
+| 访客 | 用户 | 管理员 |
+|---|---|---|
+| 否 | 获取 | 获取/设置 |
+
+## 输出
+
+```json
+{
+   "cmd":"935",
+   "status":"ok",
+   "data":"ENABLED - Connected"
+}
+```
+
+* `cmd`：所请求命令的 id，应为 `935`
+* `status`：命令状态，应为 `ok`
+* `data`：响应内容，此处为当前状态
+
+纯文本：
+
+```text
+ENABLED - Connected
+```
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>预发布文档</h4>
+  <p>由于 ESP3D-X 仍在积极开发中，命令细节可能发生变化。</p>
+</aside>

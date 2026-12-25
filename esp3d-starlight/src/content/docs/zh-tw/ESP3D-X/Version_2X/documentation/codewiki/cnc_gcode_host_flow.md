@@ -59,7 +59,7 @@ graph TD
     CNC -. "相同介面" .-> GRBL
 ```
 
-CMake links **exactly one** flow implementation per build (`cmake/features.cmake`):
+CMake 在每次建置時**只連結一個**流程實作（`cmake/features.cmake`）：
 
 ```text
 TARGET_FW_GRBL / GRBLHAL / FLUIDNC  →  target/cnc/modules/gcode_host/
@@ -119,64 +119,64 @@ flowchart TD
 
 **Gate sources:**
 
-| Gate | Source | Firmware values |
+| 閘門 | 來源 | 韌體數值 |
 |---|---|---|
-| **`ok` credit** | `s_pending_ok` vs `esp3dGcodeHandler.getStreamMaxInFlight()` | FluidNC / grblHAL: 4 |
-| **Planner blocks** | `esp3dGcodeHandler.getStreamPlannerBlocksFree()` — integer cache updated from `\|Bf:blocks\|` in `processStatus()` | gate inactive until first report |
-| **RX window (hard)** | `s_inflight_bytes + wire_len` vs `getStreamRxBufferSize()` | grblHAL: 1024 B, FluidNC: 256 B. Does not depend on `\|Bf:\|` freshness. |
-| **RX bytes snapshot** | `wire_len` vs `getStreamRxBytesFree()` — from last `\|Bf:bytes\|` field | gate inactive until first status report |
+| **`ok` 額度** | `s_pending_ok` 與 `esp3dGcodeHandler.getStreamMaxInFlight()` 相比 | FluidNC / grblHAL：4 |
+| **規劃器區塊** | `esp3dGcodeHandler.getStreamPlannerBlocksFree()` — 整數快取，由 `processStatus()` 中的 `\|Bf:blocks\|` 更新 | 第一次回報之前閘門維持未啟用 |
+| **RX 視窗（硬性）** | `s_inflight_bytes + wire_len` 與 `getStreamRxBufferSize()` 相比 | grblHAL：1024 B，FluidNC：256 B。不依賴 `\|Bf:\|` 的新鮮度。 |
+| **RX 位元組快照** | `wire_len` 與 `getStreamRxBytesFree()` 相比 — 取自最後一個 `\|Bf:bytes\|` 欄位 | 第一次狀態回報之前閘門維持未啟用 |
 
-When blocked, `gcodeHostFlowCanSendLine()` returns `false` and the host saves the pending line per-stream (`_flow_pending_line` / `_flow_pending_cursor`) then yields back to `ready_to_read_cursor` — so queued scripts (e.g. the GRBL `?` poller that refreshes `|Bf:|`) can run and reopen the gate. See [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) §"Flow-gate yield".
+被封鎖時，`gcodeHostFlowCanSendLine()` 會回傳 `false`，主機端會依串流儲存待傳的線（`_flow_pending_line` / `_flow_pending_cursor`），然後讓回 `ready_to_read_cursor` — 如此佇列中的腳本（例如重新整理 `|Bf:|` 的 GRBL `?` 輪詢器）就能執行並重新開啟閘門。請參閱 [`gcode_host_streaming_flow.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/gcode_host_streaming_flow.md) §「Flow-gate yield」。
 
 ---
 
 ## Public API
 
-All functions are declared in `esp3d_gcode_host_flow.h` (include path from CMake). Called from the GCode host task except `gcodeHostFlowReset()`, which is also called from purge/emergency paths on arbitrary tasks.
+所有函式都在 `esp3d_gcode_host_flow.h` 中宣告（include 路徑來自 CMake）。由 GCode host 任務呼叫，但 `gcodeHostFlowReset()` 除外，它也會從任意任務上的清料／緊急路徑呼叫。
 
 ### `gcodeHostFlowReset()`
 
-Atomically zeroes `s_pending_ok`, empties the in-flight ring, and resets `s_inflight_bytes`. Thread-safe on any task. Prevents "phantom credit / RX window overrun" races between the host task and purge/emergency paths.
+以原子方式將 `s_pending_ok` 歸零、清空傳輸中的環形緩衝區，並重設 `s_inflight_bytes`。在任何任務上都具執行緒安全性。可避免主機任務與清除／緊急路徑之間出現「幽靈額度／RX 視窗超載」的競態。
 
-**Called from:** stream start, abort, `_clearAllStreams`, timeout error path.
+**呼叫來源：**串流啟動、中止、`_clearAllStreams`、逾時錯誤路徑。
 
 ---
 
 ### `gcodeHostFlowPendingOk()`
 
-Returns `s_pending_ok` under lock. The host uses this to decide whether to enter `wait_for_ack`.
+在鎖下回傳 `s_pending_ok`。主機端以此決定是否進入 `wait_for_ack`。
 
 ---
 
 ### `gcodeHostFlowAtInFlightCap()`
 
-Returns `true` when `s_pending_ok >= getStreamMaxInFlight()`. Called by the host after a successful send to decide between entering `wait_for_ack` (saturated) or chaining directly to the next line.
+當 `s_pending_ok >= getStreamMaxInFlight()` 時回傳 `true`。主機端在成功傳送後呼叫，以決定要進入 `wait_for_ack`（已飽和）或直接接續下一行。
 
 ---
 
 ### `gcodeHostFlowOnLineSent(cmd)`
 
-Called immediately after a line is dispatched to the transport. If `hasAck(cmd)` is `true` (not a realtime command), increments `s_pending_ok` and pushes the wire byte length (`strlen(cmd)`, which already includes the host-appended `'\n'`) into the in-flight ring.
+在一個字串被傳送至傳輸層後立即呼叫。若 `hasAck(cmd)` 為 `true`（非即時命令），則將 `s_pending_ok` 遞增，並把線上位元組長度（`strlen(cmd)`，其中已包含主機附加的 `'\n'`）推入進行中命令的環形緩衝區。
 
-Realtime commands (`?`, `!`, `~`, `0x18`, …) return `false` from `hasAck()` and do not consume a credit.
+即時命令（`?`、`!`、`~`、`0x18`……）會使 `hasAck()` 回傳 `false`，且不消耗額度。
 
 ---
 
 ### `gcodeHostFlowOnAck()`
 
-Called on `ok` received. Decrements `s_pending_ok` (floor 0), pops the oldest ring entry, reduces `s_inflight_bytes`.
+收到 `ok` 時呼叫。遞減 `s_pending_ok`（下限為 0），彈出環形緩衝區中最舊的項目，並減少 `s_inflight_bytes`。
 
 ---
 
 ### `gcodeHostFlowOnNack()`
 
-Called on `error:N` received. Same credit accounting as `gcodeHostFlowOnAck()` — `error:N` is the **negative acknowledge of exactly one line** and releases one credit. Stream abort (stopping the job, injecting the stop script) is the host's responsibility.
+收到 `error:N` 時呼叫。額度計算方式與 `gcodeHostFlowOnAck()` 相同——`error:N` 是**針對恰好一行資料的負向確認**，並釋放一個額度。串流中止（停止工作、注入停止腳本）由主機負責。
 
 ---
 
-### `gcodeHostFlowOnError()` *(internal linkage)*
+### `gcodeHostFlowOnError()` *（內部連結）*
 
-Calls `gcodeHostFlowReset()`. Invoked on timeout or link-lost detection by the host.
+呼叫 `gcodeHostFlowReset()`。由主機在逾時或偵測到連線中斷時呼叫。
 
 ---
 
@@ -242,7 +242,7 @@ sequenceDiagram
 
 ## 飛行中環形緩衝區內部細節
 
-The ring records the wire byte length of every unacknowledged line so that the hard RX window gate does not depend on stale `|Bf:|` reports.
+環形緩衝區會記錄每一行未確認資料的線路位元組長度，使嚴格的 RX 視窗閘門不會依賴過期的 `|Bf:|` 回報。
 
 ```
 Slots:  [ 0 ][ 1 ][ 2 ][ 3 ][ 4 ][ 5 ][ 6 ][ 7 ]
