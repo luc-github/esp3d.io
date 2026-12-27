@@ -3,7 +3,7 @@ title: NetNeighbor
 description: 发现并监控本地网络上的设备 —— 适用于 Windows、Linux 和 macOS（Apple Silicon 与 Intel）的免费桌面应用程序。
 ---
 
-import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 **发现并监控本地网络上的设备。**
 
@@ -44,8 +44,8 @@ NetNeighbor 是一款免费的桌面应用程序，可自动查找网络上的�
   <Card title="跨平台" icon="puzzle">
     可在 Windows、Linux 和 macOS 上运行。在 Windows 上使用原生 SMB 凭据对话框。
   </Card>
-  <Card title="本地化" icon="translate">
-    法语、西班牙语、德语、意大利语、荷兰语、日语、简体中文和
+  <Card title="支持的语言" icon="translate">
+    英语、法语、西班牙语、德语、意大利语、荷兰语、日语、简体中文和
     繁体中文。
   </Card>
 </CardGrid>
@@ -89,14 +89,14 @@ NetNeighbor 可以最小化到系统托盘，并在登录时静默启动。
 
 ## 下载
 
-<Badge text="最新版本：2.0.0" variant="success" />
+[![最新版本](https://img.shields.io/github/v/release/luc-github/NetNeighbor?style=flat-square)](https://github.com/luc-github/NetNeighbor/releases/latest)
 
 <CardGrid>
   <Card title="Windows 安装程序" icon="seti:windows">
     **推荐**用于 Windows 10/11。作为标准应用程序安装。
 
     ```
-    NetNeighbor-2.0.0-win64-setup.exe
+    NetNeighbor-2.x.y-win64-setup.exe
     ```
 
     > 未经代码签名 —— SmartScreen 可能会发出警告：点击 **More info** → **Run anyway**。
@@ -104,8 +104,8 @@ NetNeighbor 可以最小化到系统托盘，并在登录时静默启动。
   <Card title="macOS DMG" icon="apple">
     将 NetNeighbor 拖到 Applications 文件夹并启动。
 
-    - `NetNeighbor-2.0.0-macos-arm64.dmg` —— Apple Silicon（macOS 12 及以上）
-    - `NetNeighbor-2.0.0-macos-intel.dmg` —— Intel（macOS 11 及以上）
+    - `NetNeighbor-2.x.y-macos-arm64.dmg` —— Apple Silicon（macOS 12 及以上）
+    - `NetNeighbor-2.x.y-macos-intel.dmg` —— Intel（macOS 11 及以上）
 
     > 未经公证 —— 如果 Gatekeeper 阻止它：右键单击 → **Open** → **Open**，或在终端中运行 `xattr -cr /Applications/NetNeighbor.app`。
   </Card>
@@ -114,15 +114,15 @@ NetNeighbor 可以最小化到系统托盘，并在登录时静默启动。
     依赖项会自动安装。
 
     ```bash
-    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    sudo dpkg -i netneighbor_2.x.y_amd64.deb
     ```
   </Card>
   <Card title="AppImage" icon="puzzle">
     可在任何 Linux 发行版上运行。
 
     ```bash
-    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
-    ./NetNeighbor-2.0.0-x86_64.AppImage
+    chmod +x NetNeighbor-2.x.y-x86_64.AppImage
+    ./NetNeighbor-2.x.y-x86_64.AppImage
     ```
   </Card>
   <Card title="从源码运行" icon="github">
@@ -130,7 +130,7 @@ NetNeighbor 可以最小化到系统托盘，并在登录时静默启动。
 
     ```bash
     pip install -r requirements.txt
-    python main.py
+    python app/main.py
     ```
   </Card>
 </CardGrid>
@@ -167,12 +167,12 @@ sudo apt install samba-common-bin
   <Card title="用户文档" icon="open-book">
     涵盖所有功能、对话框、偏好设置和故障排除的详细指南。
 
-    [阅读 USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+    [阅读用户指南 →](/zh-cn/tools/discovery/netneighbor/user-guide/)
   </Card>
   <Card title="图标包" icon="seti:image">
     如何安装社区图标包或创建自己的图标包。
 
-    [阅读 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+    [阅读 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.X/docs/contributing/CONTRIBUTING_ICONS.md)
   </Card>
   <Card title="源代码" icon="github">
     LGPL-3.0，欢迎贡献。

@@ -3,7 +3,7 @@ title: NetNeighbor
 description: Découvrez et surveillez les appareils de votre réseau local — application de bureau gratuite pour Windows, Linux et macOS (Apple Silicon & Intel).
 ---
 
-import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 **Découvrez et surveillez les appareils de votre réseau local.**
 
@@ -46,8 +46,8 @@ lecteurs NAS, caméras, routeurs, imprimantes 3D, et bien plus encore.
     Fonctionne sous Windows, Linux et macOS. Boîte de dialogue native pour les identifiants SMB sous
     Windows.
   </Card>
-  <Card title="Localisé" icon="translate">
-    Français, espagnol, allemand, italien, néerlandais, japonais, chinois simplifié et traditionnel.
+  <Card title="Langues prises en charge" icon="translate">
+    Anglais, français, espagnol, allemand, italien, néerlandais, japonais, chinois simplifié et traditionnel.
   </Card>
 </CardGrid>
 
@@ -90,14 +90,14 @@ NetNeighbor peut se réduire dans la zone de notification et démarrer silencieu
 
 ## Téléchargement
 
-<Badge text="Dernière version : 2.0.0" variant="success" />
+[![Dernière version](https://img.shields.io/github/v/release/luc-github/NetNeighbor?style=flat-square)](https://github.com/luc-github/NetNeighbor/releases/latest)
 
 <CardGrid>
   <Card title="Installateur Windows" icon="seti:windows">
     **Recommandé** pour Windows 10/11. S'installe comme une application standard.
 
     ```
-    NetNeighbor-2.0.0-win64-setup.exe
+    NetNeighbor-2.x.y-win64-setup.exe
     ```
 
     > Non signé numériquement — SmartScreen peut afficher un avertissement : cliquez sur **More info** → **Run anyway**.
@@ -105,8 +105,8 @@ NetNeighbor peut se réduire dans la zone de notification et démarrer silencieu
   <Card title="DMG macOS" icon="apple">
     Glissez NetNeighbor vers le dossier Applications et lancez-le.
 
-    - `NetNeighbor-2.0.0-macos-arm64.dmg` — Apple Silicon (macOS 12+)
-    - `NetNeighbor-2.0.0-macos-intel.dmg` — Intel (macOS 11+)
+    - `NetNeighbor-2.x.y-macos-arm64.dmg` — Apple Silicon (macOS 12+)
+    - `NetNeighbor-2.x.y-macos-intel.dmg` — Intel (macOS 11+)
 
     > Non notarié — si Gatekeeper le bloque : clic droit → **Open** → **Open**, ou exécutez `xattr -cr /Applications/NetNeighbor.app` dans le Terminal.
   </Card>
@@ -115,15 +115,15 @@ NetNeighbor peut se réduire dans la zone de notification et démarrer silencieu
     Dépendances installées automatiquement.
 
     ```bash
-    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    sudo dpkg -i netneighbor_2.x.y_amd64.deb
     ```
   </Card>
   <Card title="AppImage" icon="puzzle">
     Fonctionne sur toute distribution Linux.
 
     ```bash
-    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
-    ./NetNeighbor-2.0.0-x86_64.AppImage
+    chmod +x NetNeighbor-2.x.y-x86_64.AppImage
+    ./NetNeighbor-2.x.y-x86_64.AppImage
     ```
   </Card>
   <Card title="Exécuter depuis les sources" icon="github">
@@ -131,7 +131,7 @@ NetNeighbor peut se réduire dans la zone de notification et démarrer silencieu
 
     ```bash
     pip install -r requirements.txt
-    python main.py
+    python app/main.py
     ```
   </Card>
 </CardGrid>
@@ -168,12 +168,12 @@ sudo apt install samba-common-bin
   <Card title="Documentation utilisateur" icon="open-book">
     Guide détaillé couvrant toutes les fonctionnalités, les boîtes de dialogue, les préférences et le dépannage.
 
-    [Lire USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+    [Lire le guide utilisateur →](/fr/tools/discovery/netneighbor/user-guide/)
   </Card>
   <Card title="Paquets d'icônes" icon="seti:image">
     Comment installer des paquets d'icônes de la communauté ou créer les vôtres.
 
-    [Lire CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+    [Lire CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.X/docs/contributing/CONTRIBUTING_ICONS.md)
   </Card>
   <Card title="Code source" icon="github">
     LGPL-3.0, les contributions sont les bienvenues.

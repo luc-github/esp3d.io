@@ -57,6 +57,7 @@ This document provides a comprehensive guide to all screens available in the ESP
     - [Scan Bluetooth Screen](#scan-bluetooth-screen)
     - [WiFi Scan Screen](#wifi-scan-screen)
     - [Server Scan Screen](#wifi-scan-server)
+  - [BT Host Address](#bt-host-address)
   - [WiFi SSID](#wifi-ssid)
   - [WiFi Password](#wifi-password)
   - [Forget Connection](#forget-connection)
@@ -1879,6 +1880,8 @@ Bluetooth device discovery and pairing.
 - Scan for available Bluetooth devices (up to 30 s)
 - Select and pair with a device
 - Save target BT host for automatic connection on subsequent startups
+- **Enter manually** entry (right after **None**): type the host address yourself when the
+  device is not found by the scan
 
 
 <div align="center">
@@ -1889,6 +1892,21 @@ Bluetooth device discovery and pairing.
 
 </div>
 
+
+**Enter manually:**
+
+1. Select **Enter manually** and press OK (or tap the item)
+2. Type the host address: `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` or `AABBCCDDEEFF`
+   (upper or lower case). An invalid address is refused (error beep)
+3. **BT Serial:** the PIN input opens next; OK saves the address and the PIN and starts the
+   connection, as for a device selected in the list
+4. **BT BLE:** OK saves the address and starts the connection, as for a device selected in
+   the list
+5. The screen returns to Settings. Cancel at any step returns to the scan without saving
+
+Until the host reports its own name, its address is shown as name (BT Serial: the name is
+read when connecting; BT BLE: when the host is selected in a later scan). The address can
+also be edited in the settings list: [BT Host Address](#bt-host-address).
 
 **Bluetooth PIN / Passkey:**
 
@@ -1918,6 +1936,8 @@ WiFi access point discovery and credential configuration.
 - Lock icon <img alt="lock" src="/img/esp3d-x/images/icons/buttons/lock.png"/> for password-protected networks
 - Checkmark for currently configured SSID
 - Scan results reused when returning from password input (no re-scan needed)
+- **Enter manually** entry (first row): for a hidden network or an access point not found
+  by the scan
 
 **Buttons:**
 
@@ -1942,6 +1962,16 @@ WiFi access point discovery and credential configuration.
 4. Once the WiFi is connected, if no CNC server is saved yet, the [Server Scan Screen](#wifi-scan-server)
    opens by itself, so you can go on with step 2.
 
+**Enter manually:**
+
+1. Select **Enter manually** and press OK (or tap the item)
+2. Type the SSID (pre-filled with the saved one) and press OK: the SSID is saved, as for a
+   network selected in the list, and the password input opens
+3. Type the password, or leave it empty for an open network, and press OK: the password is
+   saved and the connection starts → navigates to Connection Status, as for a protected network
+4. Cancel on the SSID input returns to the scan results without saving; Cancel on the password
+   input returns to the scan results (the SSID stays saved, as for a network selected in the list)
+
 ---
 
 #### Server Scan Screen
@@ -1962,6 +1992,7 @@ TCP server discovery and selection.
 - The saved server stays in the list even when it does not answer the scan: it is shown
   first, dimmed, with its IP address as name and a ⚠ icon, so you can confirm it or pick
   another one
+- **Enter manually** entry (first row): for a server without mDNS (e.g. a plain Telnet server)
 
 
 **Buttons:**
@@ -1983,6 +2014,11 @@ TCP server discovery and selection.
 2. Its address and port are saved, and the pendant connects to it (nothing is restarted if it
    is already connected to that server)
 3. The screen returns to Settings
+
+**Enter manually:** select **Enter manually**, type the server address (pre-filled with the
+saved one), then the port (1–65535, pre-filled with the saved one). Both are saved and the
+pendant connects, as for a server selected in the list, then the screen returns to Settings.
+Cancel at any step returns to the scan results without saving.
 
 If the saved server cannot be reached within about 20 s, the
 [Connection Status Screen](#connection-status-iconscreen) opens this screen again so you can
@@ -2140,6 +2176,25 @@ Edit the files extensions list used to filter usables files.
 
 
 the extensions are separated by `;` and are not case sensitive.
+
+---
+
+### BT Host Address
+
+This allows to edit the Bluetooth host address, the same one the
+[Scan Bluetooth Screen](#scan-bluetooth-screen) saves.
+
+> **Visibility:** Only available when current output is **Bluetooth Serial** or **Bluetooth BLE**
+
+**Hardware Controls:** Touch, Buttons
+
+- Accepted formats: `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` or `AABBCCDDEEFF` (upper or
+  lower case), saved as `AA:BB:CC:DD:EE:FF`
+- An invalid address is refused (error beep), the editor stays open
+- The address is only saved, no connection is started (same as the other connection
+  fields of this list)
+- When the address changes, the host address is shown as its name until the host reports
+  its own name
 
 ---
 

@@ -388,4 +388,4 @@ Références supplémentaires :
 - [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md)
 - [feature_resource_matrix.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/feature_resource_matrix.md)
 - [esp32_memory_constraints.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/esp32_memory_constraints.md)
-- [user_documentation](https://github.com/luc-github/ESP3D-X/blob/main/docs/user%20documentation/user_doc/user_documentation.md)
+- [Guide utilisateur](../../user-guide/index.mdx)

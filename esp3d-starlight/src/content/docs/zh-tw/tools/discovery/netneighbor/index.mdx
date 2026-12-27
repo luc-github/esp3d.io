@@ -3,7 +3,7 @@ title: NetNeighbor
 description: 探索並監控您區域網路上的裝置 — 適用於 Windows、Linux 與 macOS（Apple Silicon 與 Intel）的免費桌面應用程式。
 ---
 
-import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 **探索並監控您區域網路上的裝置。**
 
@@ -45,8 +45,8 @@ NetNeighbor 是一套免費的桌面應用程式，會自動探索您網路上�
     可在 Windows、Linux 與 macOS 上執行。在 Windows 上使用原生的 SMB
     認證對話框。
   </Card>
-  <Card title="多語系" icon="translate">
-    支援法文、西班牙文、德文、義大利文、荷蘭文、日文、簡體中文
+  <Card title="支援的語言" icon="translate">
+    英文、法文、西班牙文、德文、義大利文、荷蘭文、日文、簡體中文
     與繁體中文。
   </Card>
 </CardGrid>
@@ -90,14 +90,14 @@ NetNeighbor 可最小化到系統匣，並在登入時靜默啟動。
 
 ## 下載
 
-<Badge text="最新版本：2.0.0" variant="success" />
+[![最新版本](https://img.shields.io/github/v/release/luc-github/NetNeighbor?style=flat-square)](https://github.com/luc-github/NetNeighbor/releases/latest)
 
 <CardGrid>
   <Card title="Windows 安裝程式" icon="seti:windows">
     Windows 10/11 的**建議**選擇。以標準應用程式方式安裝。
 
     ```
-    NetNeighbor-2.0.0-win64-setup.exe
+    NetNeighbor-2.x.y-win64-setup.exe
     ```
 
     > 未經程式碼簽章 — SmartScreen 可能出現警告：請點擊 **More info** → **Run anyway**。
@@ -105,8 +105,8 @@ NetNeighbor 可最小化到系統匣，並在登入時靜默啟動。
   <Card title="macOS DMG" icon="apple">
     將 NetNeighbor 拖曳到「應用程式」資料夾並啟動。
 
-    - `NetNeighbor-2.0.0-macos-arm64.dmg` — Apple Silicon（macOS 12+）
-    - `NetNeighbor-2.0.0-macos-intel.dmg` — Intel（macOS 11+）
+    - `NetNeighbor-2.x.y-macos-arm64.dmg` — Apple Silicon（macOS 12+）
+    - `NetNeighbor-2.x.y-macos-intel.dmg` — Intel（macOS 11+）
 
     > 未經公證 — 若 Gatekeeper 封鎖它：按右鍵 → **Open** → **Open**，或在終端機執行 `xattr -cr /Applications/NetNeighbor.app`。
   </Card>
@@ -115,15 +115,15 @@ NetNeighbor 可最小化到系統匣，並在登入時靜默啟動。
     相依套件會自動安裝。
 
     ```bash
-    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    sudo dpkg -i netneighbor_2.x.y_amd64.deb
     ```
   </Card>
   <Card title="AppImage" icon="puzzle">
     可在任何 Linux 發行版上執行。
 
     ```bash
-    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
-    ./NetNeighbor-2.0.0-x86_64.AppImage
+    chmod +x NetNeighbor-2.x.y-x86_64.AppImage
+    ./NetNeighbor-2.x.y-x86_64.AppImage
     ```
   </Card>
   <Card title="從原始碼執行" icon="github">
@@ -131,7 +131,7 @@ NetNeighbor 可最小化到系統匣，並在登入時靜默啟動。
 
     ```bash
     pip install -r requirements.txt
-    python main.py
+    python app/main.py
     ```
   </Card>
 </CardGrid>
@@ -168,12 +168,12 @@ sudo apt install samba-common-bin
   <Card title="使用者文件" icon="open-book">
     涵蓋所有功能、對話框、偏好設定與疑難排解的詳細指南。
 
-    [閱讀 USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+    [閱讀使用指南 →](/zh-tw/tools/discovery/netneighbor/user-guide/)
   </Card>
   <Card title="圖示包" icon="seti:image">
     如何安裝社群圖示包或建立自己的圖示包。
 
-    [閱讀 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+    [閱讀 CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.X/docs/contributing/CONTRIBUTING_ICONS.md)
   </Card>
   <Card title="原始碼" icon="github">
     LGPL-3.0，歡迎貢獻。

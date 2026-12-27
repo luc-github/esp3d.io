@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -5,10 +6,16 @@ import starlight from '@astrojs/starlight';
 import starlightThemeGalaxy from 'starlight-theme-galaxy';
 import astroRehypeMermaid from './integrations/astro-rehype-mermaid.js';
 import remarkRelativeMdLinks from './integrations/remark-relative-md-links.js';
-import { locales } from './src/utils/i18n.mjs';
+import remarkSiteLinks from './integrations/remark-site-links.js';
+import { locales, localeKeys } from './src/utils/i18n.mjs';
 import icon from 'astro-icon';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/** ESP3D-X documents hosted on the site: repository path → page name. */
+const esp3dxDocPages = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'integrations/esp3dx-doc-pages.json'), 'utf8')
+);
 
 export default defineConfig({
   site: 'https://esp3d.io',
@@ -35,6 +42,14 @@ export default defineConfig({
     /** Relative `*.md` links of copied pages (ESP3D-X codewiki) → site URLs. */
     remarkPlugins: [
       [remarkRelativeMdLinks, { docsDir: path.resolve(__dirname, 'src/content/docs') }],
+      /** GitHub links of ESP3D-X docs hosted here → site pages; locale prefix on translated pages. */
+      [remarkSiteLinks, {
+        docsDir: path.resolve(__dirname, 'src/content/docs'),
+        localeKeys,
+        githubPages: esp3dxDocPages,
+        githubBase: 'https://github.com/luc-github/ESP3D-X/blob/main/',
+        siteBase: '/esp3d-x/version_2x/documentation/reference-docs/',
+      }],
     ],
   },
 
@@ -506,6 +521,11 @@ export default defineConfig({
                     { label: 'Porting', translations: { fr: 'Portage', 'zh-TW': '移植', 'zh-CN': '移植' }, link: '/esp3d-x/version_2x/documentation/porting/' },
                     { label: 'FAQ', translations: { 'zh-TW': '常見問題', 'zh-CN': '常见问题' }, link: '/esp3d-x/version_2x/documentation/faq/' },
                     {
+                      label: 'Reference Documents', translations: { fr: 'Documents de référence', 'zh-TW': '參考文件', 'zh-CN': '参考文档' },
+                      collapsed: true,
+                      autogenerate: { directory: 'ESP3D-X/Version_2X/documentation/reference-docs' },
+                    },
+                    {
                       label: 'Code Reference (CodeWiki)', translations: { fr: 'Référence du code (CodeWiki)', 'zh-TW': '程式碼參考 (CodeWiki)', 'zh-CN': '代码参考（CodeWiki）' },
                       collapsed: true,
                       autogenerate: { directory: 'ESP3D-X/Version_2X/documentation/codewiki' },
@@ -610,7 +630,14 @@ export default defineConfig({
                 { label: 'Overview', translations: { fr: 'Aperçu', 'zh-TW': '總覽', 'zh-CN': '概述' }, link: '/tools/discovery/' },
                 { label: 'SSDP', link: '/tools/discovery/ssdp/' },
                 { label: 'mDNS', link: '/tools/discovery/mdns/' },
-                { label: 'NetNeighbor', link: '/tools/discovery/netneighbor/' },
+                {
+                  label: 'NetNeighbor',
+                  collapsed: true,
+                  items: [
+                    { label: 'Overview', translations: { fr: 'Aperçu', 'zh-TW': '總覽', 'zh-CN': '概述' }, link: '/tools/discovery/netneighbor/' },
+                    { label: 'User Guide', translations: { fr: 'Guide utilisateur', 'zh-TW': '使用指南', 'zh-CN': '用户指南' }, link: '/tools/discovery/netneighbor/user-guide/' },
+                  ],
+                },
               ],
             },
           ],

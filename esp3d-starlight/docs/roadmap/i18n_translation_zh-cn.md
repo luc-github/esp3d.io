@@ -566,6 +566,19 @@ Initial list copied from `docs/roadmap/i18n_translation_fr.md` on 2026-12-22; al
 - [x] `ESP3D-X/Version_2X/documentation/notifications/telegram.mdx`
 - [x] `ESP3D-X/Version_2X/documentation/notifications/whatsapp.mdx`
 - [x] `ESP3D-X/Version_2X/documentation/porting/index.mdx`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/camera-module.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/feature-resource-matrix.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/features-matrix.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/firmware-update.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/https-tls-setup.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/language-packs.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/lua-scripting-guide.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/mdns-services.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/pibot-pendant-hardware.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/sensor-module.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/ui-features-matrix.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/ui-resources-customization.md`
+- [ ] `ESP3D-X/Version_2X/documentation/reference-docs/webdav-module.md`
 - [x] `ESP3D-X/Version_2X/documentation/update/index.mdx`
 - [x] `ESP3D-X/Version_2X/documentation/webdavservice.mdx`
 
@@ -1099,6 +1112,7 @@ Initial list copied from `docs/roadmap/i18n_translation_fr.md` on 2026-12-22; al
 ### netneighbor
 
 - [x] `tools/discovery/netneighbor/index.mdx`
+- [ ] `tools/discovery/netneighbor/user-guide/index.md`
 
 ### ssdp
 

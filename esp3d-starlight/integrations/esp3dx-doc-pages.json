@@ -1,0 +1,15 @@
+{
+  "docs/user documentation/language_packs.md": "language-packs",
+  "docs/user documentation/lua_scripting.md": "lua-scripting-guide",
+  "docs/user documentation/ui_resources_customization.md": "ui-resources-customization",
+  "docs/features/camera.md": "camera-module",
+  "docs/features/feature_resource_matrix.md": "feature-resource-matrix",
+  "docs/features/features.md": "features-matrix",
+  "docs/features/features_ui.md": "ui-features-matrix",
+  "docs/features/mdns.md": "mdns-services",
+  "docs/features/sensors.md": "sensor-module",
+  "docs/features/update_ota.md": "firmware-update",
+  "docs/features/webdav.md": "webdav-module",
+  "docs/guides/https_tls_setup.md": "https-tls-setup",
+  "docs/hardware/pibot-cnc-pendant-hardware-documentation.md": "pibot-pendant-hardware"
+}

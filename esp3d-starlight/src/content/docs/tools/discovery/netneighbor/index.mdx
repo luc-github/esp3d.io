@@ -3,7 +3,7 @@ title: NetNeighbor
 description: Discover and monitor devices on your local network — free desktop application for Windows, Linux and macOS (Apple Silicon & Intel).
 ---
 
-import { Card, CardGrid, LinkButton, Badge } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 **Discover and monitor devices on your local network.**
 
@@ -44,9 +44,9 @@ cameras, routers, 3D printers, and more.
   <Card title="Cross-platform" icon="puzzle">
     Runs on Windows, Linux and macOS. Native SMB credential dialog on Windows.
   </Card>
-  <Card title="Localised" icon="translate">
-    French, Spanish, German, Italian, Dutch, Japanese, Simplified and Traditional
-    Chinese.
+  <Card title="Supported languages" icon="translate">
+    English, French, Spanish, German, Italian, Dutch, Japanese, Simplified and
+    Traditional Chinese.
   </Card>
 </CardGrid>
 
@@ -89,14 +89,14 @@ NetNeighbor can minimise to the system tray and start silently at login.
 
 ## Download
 
-<Badge text="Latest release: 2.0.0" variant="success" />
+[![Latest release](https://img.shields.io/github/v/release/luc-github/NetNeighbor?style=flat-square)](https://github.com/luc-github/NetNeighbor/releases/latest)
 
 <CardGrid>
   <Card title="Windows installer" icon="seti:windows">
     **Recommended** for Windows 10/11. Installs as a standard application.
 
     ```
-    NetNeighbor-2.0.0-win64-setup.exe
+    NetNeighbor-2.x.y-win64-setup.exe
     ```
 
     > Not code-signed — SmartScreen may warn: click **More info** → **Run anyway**.
@@ -104,8 +104,8 @@ NetNeighbor can minimise to the system tray and start silently at login.
   <Card title="macOS DMG" icon="apple">
     Drag NetNeighbor to Applications and launch.
 
-    - `NetNeighbor-2.0.0-macos-arm64.dmg` — Apple Silicon (macOS 12+)
-    - `NetNeighbor-2.0.0-macos-intel.dmg` — Intel (macOS 11+)
+    - `NetNeighbor-2.x.y-macos-arm64.dmg` — Apple Silicon (macOS 12+)
+    - `NetNeighbor-2.x.y-macos-intel.dmg` — Intel (macOS 11+)
 
     > Not notarized — if Gatekeeper blocks it: right-click → **Open** → **Open**, or run `xattr -cr /Applications/NetNeighbor.app` in Terminal.
   </Card>
@@ -114,15 +114,15 @@ NetNeighbor can minimise to the system tray and start silently at login.
     Dependencies installed automatically.
 
     ```bash
-    sudo dpkg -i netneighbor_2.0.0_amd64.deb
+    sudo dpkg -i netneighbor_2.x.y_amd64.deb
     ```
   </Card>
   <Card title="AppImage" icon="puzzle">
     Runs on any Linux distribution.
 
     ```bash
-    chmod +x NetNeighbor-2.0.0-x86_64.AppImage
-    ./NetNeighbor-2.0.0-x86_64.AppImage
+    chmod +x NetNeighbor-2.x.y-x86_64.AppImage
+    ./NetNeighbor-2.x.y-x86_64.AppImage
     ```
   </Card>
   <Card title="Run from source" icon="github">
@@ -130,7 +130,7 @@ NetNeighbor can minimise to the system tray and start silently at login.
 
     ```bash
     pip install -r requirements.txt
-    python main.py
+    python app/main.py
     ```
   </Card>
 </CardGrid>
@@ -167,12 +167,12 @@ sudo apt install samba-common-bin
   <Card title="User documentation" icon="open-book">
     Detailed guide covering all features, dialogs, preferences, and troubleshooting.
 
-    [Read USER_DOCUMENTATION →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/USER_DOCUMENTATION.md)
+    [Read the user guide →](/tools/discovery/netneighbor/user-guide/)
   </Card>
   <Card title="Icon packs" icon="seti:image">
     How to install community icon packs or create your own.
 
-    [Read CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.0/docs/contributing/CONTRIBUTING_ICONS.md)
+    [Read CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.X/docs/contributing/CONTRIBUTING_ICONS.md)
   </Card>
   <Card title="Source code" icon="github">
     LGPL-3.0, contributions welcome.

@@ -57,6 +57,7 @@ Ce document fournit un guide complet de tous les écrans disponibles dans le fir
     - [Écran de scan Bluetooth](#écran-de-scan-bluetooth)
     - [Écran de scan WiFi](#écran-de-scan-wifi)
     - [Écran de scan de serveur](#wifi-scan-server)
+  - [Adresse de l'hôte BT](#adresse-de-lhôte-bt)
   - [SSID WiFi](#ssid-wifi)
   - [Mot de passe WiFi](#mot-de-passe-wifi)
   - [Oublier la connexion](#oublier-la-connexion)
@@ -1874,6 +1875,8 @@ Détection et appairage d'appareils Bluetooth.
 - Recherche des appareils Bluetooth disponibles (jusqu'à 30 s)
 - Sélection et appairage d'un appareil
 - Enregistrement de l'hôte BT cible pour une connexion automatique aux démarrages suivants
+- Entrée **Enter manually** (juste après **None**) : saisissez vous-même l'adresse de l'hôte lorsque
+  l'appareil n'est pas trouvé par le scan
 
 
 <div align="center">
@@ -1884,6 +1887,21 @@ Détection et appairage d'appareils Bluetooth.
 
 </div>
 
+
+**Enter manually (saisie manuelle) :**
+
+1. Sélectionnez **Enter manually** et appuyez sur OK (ou touchez l'élément)
+2. Saisissez l'adresse de l'hôte : `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` ou `AABBCCDDEEFF`
+   (majuscules ou minuscules). Une adresse non valide est refusée (bip d'erreur)
+3. **BT Serial :** la saisie du code PIN s'ouvre ensuite ; OK enregistre l'adresse et le code PIN et
+   démarre la connexion, comme pour un appareil sélectionné dans la liste
+4. **BT BLE :** OK enregistre l'adresse et démarre la connexion, comme pour un appareil sélectionné
+   dans la liste
+5. L'écran revient aux Paramètres. Annuler, à n'importe quelle étape, revient au scan sans enregistrer
+
+Tant que l'hôte n'a pas communiqué son propre nom, son adresse est affichée comme nom (BT Serial : le
+nom est lu lors de la connexion ; BT BLE : lorsque l'hôte est sélectionné dans un scan ultérieur).
+L'adresse peut aussi être modifiée dans la liste des paramètres : [Adresse de l'hôte BT](#adresse-de-lhôte-bt).
 
 **Code PIN / clé d'accès Bluetooth :**
 
@@ -1913,6 +1931,8 @@ Détection des points d'accès WiFi et configuration des identifiants.
 - Icône de verrou <img alt="verrou" src="/img/esp3d-x/images/icons/buttons/lock.png"/> pour les réseaux protégés par mot de passe
 - Coche pour le SSID actuellement configuré
 - Résultats du scan réutilisés au retour de la saisie du mot de passe (pas besoin de relancer le scan)
+- Entrée **Enter manually** (première ligne) : pour un réseau masqué ou un point d'accès non trouvé
+  par le scan
 
 **Boutons :**
 
@@ -1937,6 +1957,16 @@ Détection des points d'accès WiFi et configuration des identifiants.
 4. Une fois le WiFi connecté, si aucun serveur CNC n'est encore enregistré, l'[Écran de scan de serveur](#wifi-scan-server)
    s'ouvre automatiquement, afin que vous puissiez continuer avec l'étape 2.
 
+**Enter manually (saisie manuelle) :**
+
+1. Sélectionnez **Enter manually** et appuyez sur OK (ou touchez l'élément)
+2. Saisissez le SSID (pré-rempli avec celui enregistré) et appuyez sur OK : le SSID est enregistré, comme
+   pour un réseau sélectionné dans la liste, et la saisie du mot de passe s'ouvre
+3. Saisissez le mot de passe, ou laissez-le vide pour un réseau ouvert, et appuyez sur OK : le mot de passe
+   est enregistré et la connexion démarre → navigation vers le statut de connexion, comme pour un réseau protégé
+4. Annuler lors de la saisie du SSID revient aux résultats du scan sans enregistrer ; Annuler lors de la saisie
+   du mot de passe revient aux résultats du scan (le SSID reste enregistré, comme pour un réseau sélectionné dans la liste)
+
 ---
 
 #### Écran de scan de serveur
@@ -1957,6 +1987,7 @@ Détection et sélection d'un serveur TCP.
 - Le serveur enregistré reste dans la liste même s'il ne répond pas au scan : il est affiché
   en premier, en gris, avec son adresse IP comme nom et une icône ⚠, afin que vous puissiez le
   confirmer ou en choisir un autre
+- Entrée **Enter manually** (première ligne) : pour un serveur sans mDNS (par exemple un simple serveur Telnet)
 
 
 **Boutons :**
@@ -1978,6 +2009,11 @@ Détection et sélection d'un serveur TCP.
 2. Son adresse et son port sont enregistrés, et le boîtier de commande s'y connecte (rien n'est
    redémarré s'il est déjà connecté à ce serveur)
 3. L'écran revient aux Paramètres
+
+**Enter manually (saisie manuelle) :** sélectionnez **Enter manually**, saisissez l'adresse du serveur
+(pré-remplie avec celle enregistrée), puis le port (1–65535, pré-rempli avec celui enregistré). Les deux sont
+enregistrés et le boîtier de commande se connecte, comme pour un serveur sélectionné dans la liste, puis l'écran
+revient aux Paramètres. Annuler, à n'importe quelle étape, revient aux résultats du scan sans enregistrer.
 
 Si le serveur enregistré est inaccessible dans les 20 s environ, l'[Écran de statut de connexion](#icôneécran-état-de-la-connexion)
 rouvre cet écran afin que vous puissiez confirmer le serveur ou en choisir un autre ; le boîtier
@@ -2135,6 +2171,25 @@ Modifier la liste des extensions de fichiers utilisée pour filtrer les fichiers
 
 
 les extensions sont séparées par `;` et ne sont pas sensibles à la casse.
+
+---
+
+### Adresse de l'hôte BT
+
+Permet de modifier l'adresse de l'hôte Bluetooth, celle qu'enregistre aussi
+l'[Écran de scan Bluetooth](#écran-de-scan-bluetooth).
+
+> **Visibilité :** Disponible uniquement lorsque la sortie actuelle est **Bluetooth Serial** ou **Bluetooth BLE**
+
+**Commandes matérielles :** Tactile, Boutons
+
+- Formats acceptés : `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` ou `AABBCCDDEEFF` (majuscules ou
+  minuscules), enregistrés sous la forme `AA:BB:CC:DD:EE:FF`
+- Une adresse non valide est refusée (bip d'erreur), l'éditeur reste ouvert
+- L'adresse est seulement enregistrée, aucune connexion n'est démarrée (comme pour les autres champs
+  de connexion de cette liste)
+- Lorsque l'adresse change, elle est affichée comme nom de l'hôte jusqu'à ce que celui-ci communique
+  son propre nom
 
 ---
 
