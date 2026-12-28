@@ -50,9 +50,10 @@ if ((!route.pagination?.prev || !route.pagination?.next) && commandInfo) {
 	const allDocs = await getCollection('docs');
 	/** Root entries are the canonical set; a translated sibling only overrides the title. */
 	const rootDocs = allDocs.filter((entry) => !isLocaleEntryId(entry.id));
+	/** Only the current locale: all locales share the same stripped id, so mixing them lets the last one win. */
 	const localeDocs = new Map(
 		allDocs
-			.filter((entry) => isLocaleEntryId(entry.id))
+			.filter((entry) => locale && entry.id.startsWith(`${locale}/`))
 			.map((entry) => [stripLocaleFromId(entry.id), entry]),
 	);
 	const siblings = rootDocs

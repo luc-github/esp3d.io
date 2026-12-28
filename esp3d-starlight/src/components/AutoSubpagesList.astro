@@ -50,9 +50,10 @@ const entries = await getCollection('docs');
  */
 const locale = Astro.locals.starlightRoute.locale;
 const rootEntries = entries.filter((entry) => !isLocaleEntryId(entry.id));
+/** Only the current locale: all locales share the same stripped id, so mixing them lets the last one win. */
 const localeEntries = new Map(
 	entries
-		.filter((entry) => isLocaleEntryId(entry.id))
+		.filter((entry) => locale && entry.id.startsWith(`${locale}/`))
 		.map((entry) => [stripLocaleFromId(entry.id), entry]),
 );
 
