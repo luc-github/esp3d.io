@@ -1,0 +1,377 @@
+---
+title: "Web Sockets"
+description: "Descripción de Web Sockets, mensajes y parámetros"
+---
+
+Hay dos servidores WebSocket:
+
+-   WebSocket de terminal
+    utilizado para transmitir datos a WebUI e intercambiar datos internos
+
+-   WebSocket de datos
+    utilizado para intercambiar datos con clientes externos (no lo utiliza WebUI)
+
+## WebSocket de terminal
+
+utiliza el subprotocolo `webui-v3` y el puerto es el puerto web +1 (p. ej.: 80+1=>81)
+
+### <u>modo de texto</u>
+
+Reservado
+Mensajes entre WebUI / ESP
+Formato: `(label):(message)`
+
+-   de ESP a WebUI
+
+    -   `currentID:(id)`
+        Se envía cuando el cliente se conecta; es el último ID utilizado y pasa a ser el ID activo
+
+    -   `activeID:(id)`
+        Difunde el ID activo actual; cuando se conecta un nuevo cliente, el cliente que no tenga este ID debe cerrarse; el servidor WS de ESP cierra también todas las conexiones WS abiertas excepto esta
+
+    -   `PING:<time left>:<time out>`
+        Es una respuesta al PING del cliente para informar del tiempo restante si no hay actividad (ver más abajo)
+
+    -   `ERROR:(code):(message)`
+        Si se produce un error durante la subida, informa al cliente de que debe detener la subida, porque a veces no es posible la respuesta http ni cancelar la subida; esta es una solución alternativa, ya que el servidor web actual no tiene ninguna API para cancelar una subida activa
+
+    -   `NOTIFICATION:(message)`
+        Reenvía el mensaje enviado por [ESP600] al sistema de avisos (toast) de WebUI
+
+    -   `SENSOR: (value)[(unit)] (value2)[(unit2)] ...`
+        El sensor conectado al ESP, como DHT22
+
+-   de WebUI a ESP
+    -   `PING:<current cookiesessionID / none >` si existe, o "none" si no hay ninguno
+
+### <u>modo binario</u>
+
+Reservado
+
+-   de ESP a WebUI
+    transmite datos de ESP a WebUI
+
+-   de WEBUI a ESP  
+    [-> Transferencia de archivos de WebUI a ESP: aún no implementada]
+
+## WebSocket de datos
+
+utiliza el subprotocolo `arduino` y el puerto es cualquier puerto definido (p. ej.: 8282)
+
+### <u>modo de texto</u>
+
+Este modo se utiliza para transferir todos los comandos G-code y sus respuestas desde la impresora/CNC.
+
+### <u>modo binario</u>
+
+Este modo se utiliza para transferir archivos hacia/desde la placa ESP.
+
+Utiliza tramas de 1024 bytes y se puede aumentar tras las pruebas.
+
+El formato de la trama es:
+ 2 bytes: para el tipo de trama
+ 2 bytes: para el tamaño de la trama, con el fin de comprobar cierta integridad; actualmente, al ser ya parte de la trama, no se utiliza ninguna suma de comprobación
+ x bytes: datos adicionales según el tipo de trama
+
+## Tipos de trama
+
+### Trama de consulta de estado  
+ tipo: cliente -> esp
+  Solicitud de estado:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+con los valores hexadecimales: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x53</td><td>0x52</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+ 
+
+ La trama de respuesta utiliza una cabecera invertida:
+Respuesta de estado:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+
+con los valores hexadecimales: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x52</td><td>0x53</td><td>0</td><td>1</td><td>0x41</td></tr>
+</tbody>
+</table>
+</div>
+
+El primer byte de la respuesta indica el estado:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Código</th>
+      <th>Hexa</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`B`</td>
+      <td>0x42</td>
+      <td>ocupado</td>
+    </tr>
+    <tr>
+      <td>`O`</td>
+      <td>0x4F</td>
+      <td>inactivo/ok</td>
+    </tr>
+    <tr>
+      <td>`E`</td>
+      <td>0x45</td>
+      <td>error</td>
+    </tr>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>abortar</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|`D` | 0x44|descarga en curso
+|`U` | 0x55|subida en curso
+
+Se pueden añadir datos adicionales:
+
+#### Para Error:
+código y cadena de error, 
+1 byte: código de error: 0->255
+1 byte: tamaño de la cadena 0->255
+XX bytes para la cadena:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`C`</td><td>4</td><td>X</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Para la subida:
+Información de la subida: 
+1 byte: tamaño de la ruta 0->255
+XX bytes: la cadena de la ruta
+1 byte: tamaño del nombre del archivo 0->255
+xx bytes: cadena del nombre del archivo
+4 bytes: tamaño total del archivo
+4 bytes: bytes procesados actualmente
+4 bytes: id del último paquete procesado
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`U`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Para la descarga:
+Información de la descarga:
+1 byte: tamaño de la ruta 0->255
+XX bytes: la cadena de la ruta
+1 byte: tamaño del nombre del archivo 0->255
+xx bytes: cadena del nombre del archivo
+4 bytes: tamaño total del archivo
+4 bytes: bytes procesados actualmente
+4 bytes: id del último paquete procesado
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+### Trama de inicio de subida
+La cabecera es: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+El contenido es: 
+1 byte: tamaño de la ruta 0->255
+XX bytes: la cadena de la ruta
+1 byte: tamaño del nombre del archivo 0->255
+xx bytes: cadena del nombre del archivo
+4 bytes: tamaño total del archivo 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Si la respuesta es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Significa que la transferencia puede comenzar.
+
+### Trama de transferencia de subida
+La cabecera es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 bytes son el id del paquete
+XXXX bytes son los datos
+
+si se recibe el paquete, la respuesta es 
+|`P`|`U`|0|5|`O`| ID | ID | ID | ID 
+|-|-|-|-|-|-|-|-|-|
+
+### Trama de inicio de descarga
+La cabecera es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+El contenido es: 
+1 byte: tamaño de la ruta 0->255
+XX bytes: la cadena de la ruta
+1 byte: tamaño del nombre del archivo 0->255
+xx bytes: cadena del nombre del archivo
+4 bytes: tamaño total del archivo 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Si la respuesta es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Significa que la transferencia puede comenzar.
+
+### Trama de transferencia de descarga
+La cabecera es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 bytes son el id del paquete
+XXXX bytes son los datos
+
+si se recibe el paquete, la respuesta es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### Trama de comando
+La cabecera es:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+Comandos:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Código</th>
+      <th>Hexa</th>
+      <th>Significado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>abortar</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Trama de comando de abortar: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>

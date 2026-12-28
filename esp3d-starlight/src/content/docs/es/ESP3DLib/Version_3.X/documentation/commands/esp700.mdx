@@ -1,0 +1,34 @@
+---
+title: "[ESP700]"
+description: "Procesar un archivo local en /FS o /SD"
+---
+
+Procesar un archivo local en /FS o /SD
+
+## Entrada
+`[ESP700](filename) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida puede ser JSON o texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está habilitada
+
+* filename
+  el nombre del archivo a procesar, debe ser un archivo válido en /FS o /SD
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"700",
+   "status":"ok",
+   "data":"Processing <filename>"
+}
+```
+
+* `cmd` Id del comando solicitado, debe ser `700`
+* `status` estado del comando, debe ser `ok`
+* `data` contenido de la respuesta, aquí `Processing (filename)` cuando el archivo se está procesando

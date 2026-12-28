@@ -1,0 +1,71 @@
+---
+title: "Macros"
+description: "Documentación de macros"
+weight: 6
+---
+
+## Descripción general
+Las macros son una función potente que permite a los usuarios automatizar y simplificar tareas o flujos de trabajo habituales dentro de la aplicación. Una macro es un botón o atajo personalizable que se puede configurar para ejecutar un conjunto concreto de acciones, como ejecutar comandos G-code, cargar archivos desde el almacenamiento o activar dispositivos remotos.
+
+Los tipos de macro disponibles pueden depender del sistema de destino y de sus capacidades. Esta documentación es aplicable a aplicaciones como ESP3D, ESP3DLib, ESP3D-TFT o GrblHAL, que utilizan ESP3D-webUI como interfaz de usuario.
+
+## Configuración de las macros
+
+### Acceso a la interfaz de configuración de macros
+
+* La interfaz de configuración de macros se accede a través de un panel específico, "Macros", dentro de la pestaña Ajustes/Interfaz de ESP3D-WebUI.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/settings.png)
+
+* Este panel permite a los usuarios ver, crear y gestionar sus macros personalizadas.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/MacroList.png)
+
+### Visibilidad y personalización de las macros
+El panel de macros se puede ajustar a "Show" (Mostrar) o "Visible when starting" (Visible al iniciar) para controlar la visibilidad de las macros.
+Esto permite a los usuarios gestionar la visualización de las macros según sus preferencias y las necesidades de su flujo de trabajo.
+
+### Creación de una macro nueva
+1. Para añadir una macro nueva, pulse el botón "Add macro" (Añadir macro) en la interfaz de macros. Se creará una macro nueva con los ajustes predeterminados.
+2. Indique un nombre para la macro y seleccione un icono que la represente.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroicons.png)
+3. Configure la acción de la macro, que puede ser uno de los siguientes tipos:
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrotypes.png)
+   * Comando GCODE: introduzca un único comando G-code o una secuencia de comandos separados por punto y coma. Se recomienda utilizar un tipo de archivo en lugar de este si hay varios comandos.
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macro.png)
+   * Archivo flash: especifique un archivo almacenado en la memoria flash del sistema que se enviará al dispositivo de destino.
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroflash.png)
+   * Archivo de tarjeta SD: seleccione un archivo almacenado en la tarjeta SD del sistema para que se envíe al dispositivo de destino. Es la opción preferente frente al uso de la memoria flash, debido al espacio limitado.
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrosd.png)
+   * Dirección URL: introduzca una URL a la que se accederá cuando se active la macro.
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrourl.png)
+
+4 . Opcionalmente, asigne un atajo de teclado (p. ej., "Shift+H") para ejecutar la macro rápidamente.
+
+### Edición de una macro
+Para modificar una macro existente, pulse el botón de la macro que desee actualizar. Esto abrirá la interfaz de configuración de la macro, donde puede cambiar el nombre, el icono, la acción y el atajo de teclado de la macro.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroedit.png)
+
+### Eliminación de una macro
+Para eliminar una macro, pulse el botón "Trash" (Papelera) situado junto a la macro que desee eliminar.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodelete.png)
+
+## Uso de las macros
+
+### Acceso a las macros desde el panel de control
+Una vez configuradas, las macros se mostrarán como botones en el panel de control principal de la aplicación.
+Los usuarios solo tienen que pulsar los botones de las macros para activar las acciones correspondientes.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodashboard.png)
+
+En la vista móvil, es posible que el nombre de la macro no se muestre para ahorrar espacio en la interfaz, y solo se mostrará el icono.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/themobileview.png)
+
+### Ejecución de macros mediante atajos de teclado
+Si se ha asignado un atajo de teclado a una macro, los usuarios pueden pulsar la combinación de teclas indicada para ejecutar la macro rápidamente.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroshortcuts.png)
+
+Hay una ayuda disponible para mostrar la lista de atajos disponibles, incluidas las macros.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/shortcutshelp.png)
+
+## Conclusión
+Al aprovechar la función de macros, los usuarios pueden simplificar su interacción con la aplicación, automatizando tareas repetitivas y accediendo a comandos o funcionalidades de uso frecuente con solo unos pocos clics o pulsaciones de teclas. La flexibilidad para configurar macros de distintos tipos garantiza que los usuarios puedan adaptar el sistema a sus necesidades concretas y mejorar su productividad general.

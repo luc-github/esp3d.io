@@ -1,0 +1,89 @@
+---
+title: "Handlers web"
+---
+
+# Handlers web
+
+El servidor HTTP integrado expone los siguientes endpoints. Todas las rutas son relativas a la IP del dispositivo (p. ej., `http://192.168.1.100/`).
+
+## Estático y sistema
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/` | Sirve la WebUI integrada (`index.html.gz`) |
+| GET | `/favicon.ico` | Favicon del dispositivo |
+| GET | `/description.xml` | XML de descripción SSDP |
+
+## Comandos y configuración
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | Ejecuta un comando ESP (p. ej., `[ESP100]`) |
+| GET | `/config` | Sirve el `esp3dcnf.ini` sin procesar desde la memoria flash |
+
+## Sistema de archivos
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | Lista el sistema de archivos de la memoria flash |
+| POST | `/files` | Sube archivo(s) a la memoria flash (multipart) |
+| GET | `/sdfiles?action=list&path=<path>` | Lista la tarjeta SD |
+| POST | `/sdfiles` | Sube archivo(s) a la SD (multipart) |
+
+Acciones admitidas en `/files` y `/sdfiles`:
+- `list` — Lista el contenido del directorio
+- `delete` — Elimina un archivo
+- `deletedir` — Elimina un directorio
+- `createdir` — Crea un directorio
+
+## Autenticación
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| POST | `/login` | Iniciar sesión con `USER` + `PASSWORD` + `SUBMIT=yes` |
+
+## Cámara
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/snap` | Captura un fotograma de la cámara (JPEG) |
+
+## Actualización de firmware
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| POST | `/updatefw` | Sube el binario de firmware para la actualización OTA |
+
+## WebSocket
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/ws` | WebSocket de Terminal/WebUI (subprotocolo `webui-v3`) |
+| GET | `/wsdata` | WebSocket de datos/herramientas (subprotocolo `esp3d-v1`) |
+
+## WebDAV
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/webdav/?*` | Leer archivo/directorio |
+| PUT | `/webdav/?*` | Escribir archivo |
+| DELETE | `/webdav/?*` | Eliminar archivo/directorio |
+| MKCOL | `/webdav/?*` | Crear directorio |
+| PROPFIND | `/webdav/?*` | Listar propiedades |
+| OPTIONS | `/webdav/?*` | CORS/opciones |
+| HEAD | `/webdav/?*` | Comprobar la existencia |
+
+## Manejo de errores
+
+- **404** — el handler `file_not_found` devuelve una página de error genérica
+- **401** — el handler `not_authenticated` activa el flujo de inicio de sesión
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>La disponibilidad de los handlers depende de la configuración de compilación (funciones de CMake). Algunos handlers solo están presentes cuando el servicio correspondiente está compilado.</p>
+</aside>
+
+
+:::tip[Detalles internos técnicos]
+Para los detalles de implementación —arquitectura, flujos de datos, referencias al código fuente—, consulte el análisis profundo de CodeWiki: [Módulo de servicio HTTP](/esp3d-x/version_2x/documentation/codewiki/http_service/).
+:::

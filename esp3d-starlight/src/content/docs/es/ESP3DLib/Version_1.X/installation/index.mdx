@@ -1,0 +1,57 @@
+---
+title: "Instalación"
+---
+
+En los archivos de configuración de Marlin:
+### Configuration.h
+
+Seleccione una placa basada en ESP32.
+
+Descomente el segundo puerto serie para permitir que esp3d obtenga toda la información de la impresora
+```cpp
+/**
+ * Select a secondary serial port on the board to use for communication with the host.
+ * :[-1, 0, 1, 2, 3, 4, 5, 6, 7]
+ */
+#define SERIAL_PORT_2 -1
+```
+### Configuration_adv.h
+
+Habilite la compatibilidad con ESP3DLib usando:
+`#define ESP3D_WIFISUPPORT   // ESP3D Library WiFi management (https://github.com/luc-github/ESP3DLib)`
+
+Opcionalmente puede definir a qué punto de acceso debe conectarse su placa:
+
+  `#define WIFI_SSID "Wifi SSID"`   
+  `#define WIFI_PWD  "Wifi Password"`   
+si no se definen o se dejan así, la placa actuará como punto de acceso en su lugar. Y podrá realizar una configuración adicional mediante la línea de comandos o la interfaz web.
+
+Asegúrese de que estos ajustes estén habilitados, son obligatorios para ESP3DLib
+```cpp
+#define WEBSUPPORT          // Start a webserver (which may include auto-discovery)
+#define WIFI_CUSTOM_COMMAND // Accept feature config commands (e.g., WiFi ESP3D) from the host|
+```
+ESP3DLib admite la actualización web, pero también puede usar:
+```cpp
+#define OTASUPPORT          // Support over-the-air firmware updates
+```
+
+Para habilitar la función de autenticación, que está deshabilitada de forma predeterminada:
+```cpp
+//AUTHENTICATION_FEATURE: protect pages by login password.
+#define AUTHENTICATION_FEATURE
+```
+para deshabilitar cualquiera de estas funciones, que están habilitadas de forma predeterminada:
+
+```cpp
+//MDNS_FEATURE: this feature allow  type the name defined
+//in web browser by default: http:\\marlinesp.local and connect
+#define DISABLE_MDNS_FEATURE
+
+//SSDD_FEATURE: this feature is a discovery protocol, supported on Windows out of the box
+//Rely on Configuration_adv.h
+#define DISABLE_SSDP_FEATURE
+
+//CAPTIVE_PORTAL_FEATURE: In SoftAP redirect all unknow call to main page
+#define DISABLE_CAPTIVE_PORTAL_FEATURE
+```

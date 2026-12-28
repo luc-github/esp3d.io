@@ -1,0 +1,54 @@
+---
+title : "[ESP901]"
+description : "Establece la velocidad del puerto serie para la comunicación serie principal"
+---
+ Establece la velocidad del puerto serie para la comunicación serie principal
+
+## Entrada
+`[ESP901](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* baudrate
+  * si baudrate está vacío, se mostrará la velocidad de puerto serie actual
+  * si baudrate no está vacío, se establecerá la velocidad de puerto serie
+  actualmente solo se admiten estas velocidades de puerto serie:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"901",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `901`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la velocidad de puerto serie actual
+
+ - formato de texto sin formato
+
+```Text
+115200
+```

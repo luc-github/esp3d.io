@@ -1,0 +1,128 @@
+---
+title: "[ESP800]"
+description: "Obtener las capacidades del firmware de ESP3D"
+---
+
+Obtener las capacidades del firmware
+opcionalmente ajustar la hora con la hora del pc y ajustar el estado de setup
+
+## Entrada
+
+`[ESP800]<time=YYYY-MM-DDTHH:mm:ss> <version=3.0.0-a11> <setup=0/1> json=<no> pwd=<admin password>`
+
+    * json=yes
+    el formato de salida
+    * time=
+    para ajustar la hora de ESP3D usando el formato ISO 8601 : `YYYY`-`MM`-`DD`T`HH`:`minutes`:`seconds`
+    * tz=+08:00 (opcional)
+    para ajustar la zona horaria de ESP3D usando el formato ISO 8601 : `+`/`-` `HH`-`minutes`
+    * version
+    versión de webUI
+    * indicador de setup
+    Habilitar / Deshabilitar el indicador de setup
+
+## Salida
+
+-   En formato json
+
+```json
+{
+   "cmd":"800",
+   "status":"ok",
+   "data":{
+           "FWVersion":"bugfix-2.0.x-3.0.0.a200",
+           "FWTarget":"marlin",
+           "FWTargetID":"30",
+           "Setup":"Enabled",
+           "SDConnection":"shared",
+           "SerialProtocol":"Socket",
+           "Authentication":"Disabled",
+           "WebCommunication":"Synchronous",
+           "WebSocketIP":"192.168.2.117",
+           "WebSocketPort":"81",
+           "Hostname":"esp3d",
+           "WiFiMode":"STA",
+           "WebUpdate":"Enabled",
+           "FlashFileSystem":"LittleFS",
+           "HostPath":"www",
+           "Time":"none",
+           "Screen":"ESP32S3_HMI43V3"
+           }
+}
+```
+
+* cmd
+Id del comando solicitado, debería ser `800`
+
+* status
+estado del comando, debería ser `ok`
+
+* data
+contenido de la respuesta:
+    * FWVersion
+    Versión del firmware de ESP3D o del FW de destino (Marlin con ESP3DLib / grblHal)
+    * FWTarget
+    nombre del Firmware de destino
+    * FWTargetID
+    ID numérico del FW de destino, ya que un mismo nombre puede tener varios Ids
+    * Setup
+    Debería ser `Enabled` o `Disabled` según el indicador en EEPROM/Preferences, esto permite a la WebUI iniciar el asistente automáticamente (o no)
+
+    * SDConnection
+    Esta es la capacidad SD, la SD puede ser
+        * shared
+        El ESP comparte el acceso al lector de tarjetas SD con la placa principal o el Firmware (Marlin con ESP3Dlib, ESP3D con solución de compartición SD por hardware)
+        * direct
+        El ESP tiene acceso directo al lector de tarjetas SD (p. ej.: ESP3D, grblHal)
+        * none
+        El ESP no tiene acceso directo al lector de tarjetas SD (p. ej.: ESP3D solo con conexión serie)
+    * SerialProtocol
+    Define cómo se comunica el FW de ESP3D con el FW principal
+      * Socket
+        El ESP y el FW principal usan el mismo FW (p. ej.: Marlin con ESP3DLib, grblHal)
+      * Raw
+        Conexión serie clásica
+      * MKS
+        Conexión serie usando el protocolo MKS
+    * Authentication
+    Puede ser `Enabled` o `Disabled`
+    * WebCommunication
+      actualmente solo `Synchronous`, porque `Asychronous` se ha dejado en espera
+    * WebSocketIP
+    Dirección Ip para el terminal websocket `192.168.2.117`
+    * WebSocketPort
+    Puerto para el terminal websocket `81`
+    * Hostname
+      Nombre de host del ESP3D o de la placa principal `esp3d`
+    * WiFiMode
+    Modo WiFi actual en uso, puede ser `AP` o `STA`
+    * WebUpdate
+    Informa a la webUI si la función está disponible o no, puede ser `Enabled` o `Disabled`
+    * FlashFileSystem (actualmente `FileSystem`, se actualizará pronto)
+    El sistema de archivos que usa la placa ESP puede ser `LittleFS`, `SPIFFS`, `Fat`, `none`
+    * HostPath
+    Ruta donde se almacenan preferences.json e index.html.gz y que se puede actualizar (p. ej.: `www`)
+    * Time
+    Tipo de compatibilidad con la hora
+        * `none`
+        La hora no es compatible
+        * `Auto`
+        La placa usa Internet para sincronizar la hora y lo ha conseguido
+        * `Failed to set`
+        La placa usa Internet para sincronizar la hora y ha fallado
+        * `Manual`
+        La placa usa la hora del ESP800 para ajustar la hora y lo ha conseguido
+        * `Not set`
+        La placa usa la hora del ESP800 para ajustar la hora y el comando no la ha enviado (la hora puede haberse ajustado con un comando anterior)
+    * CameraID
+    si el ESP tiene cámara, contiene el ID de la cámara
+    * CameraName
+    si el ESP tiene cámara, contiene el nombre de la cámara
+    * Axisletters
+    Actualmente solo se usa para grbHAL
+    puede ser :
+      - XYZABC
+      - XYZUVZ (compatible próximamente)
+      - XYZABCUVZ (compatible próximamente)
+    * Screen
+    Tipo de pantalla usada por ESP3D-TFT, p. ej.: `ESP32S3_HMI43V3`

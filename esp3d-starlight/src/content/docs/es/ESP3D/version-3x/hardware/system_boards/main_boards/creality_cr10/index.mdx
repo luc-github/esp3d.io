@@ -1,0 +1,47 @@
+---
+title : "Placa Creality CR10 Ender 3"
+description : "No hay ningún socket disponible"
+---
+Para las impresoras CR-10 y Ender basadas en Sanguino, deberá soldar en alguno de los via marcados con un círculo (también se puede hacer en la parte trasera de la placa) o en las patas del Arduino o del ftdi. Conecte TX de la placa a RX del Wemos D1 mini y RX de la placa a TX del Wemos D1 mini. 5v y GND se encuentran en el conector de seis pines situado junto al conector LCD.
+  
+![step1](/img/hardware/system_boards/main_boards/creality_cr10/board.jpg)
+
+Dado que soldar puede resultar difícil porque los puntos de soldadura están muy juntos, otra opción es raspar el aislamiento de las pistas de la parte trasera y soldar allí. Tenga mucho cuidado de no raspar el plano de tierra circundante. Para ello necesita herramientas de raspado finas adecuadas. La imagen siguiente muestra una PCB de una Ender-2.
+
+![step2](/img/hardware/system_boards/main_boards/creality_cr10/traces.jpg)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tensión de los pines de la placa</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>Firmware de la placa</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Nota de configuración de la placa</td>
+      <td>Ninguna, utiliza el mismo serie que el puerto USB, por lo que no deben usarse los dos a la vez</td>
+    </tr>
+    <tr>
+      <td>Nota de configuración de ESP3D</td>
+      <td>Serie sin procesar, sin SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

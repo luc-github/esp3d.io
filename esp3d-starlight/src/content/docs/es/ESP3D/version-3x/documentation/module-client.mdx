@@ -1,0 +1,102 @@
+---
+title : "Módulo cliente"
+description : "Arquitectura de los módulos cliente de ESP3D"
+weight : 12
+---
+
+## Resumen
+
+Un módulo cliente es una clase que representa un cliente. Gestiona comandos desde el exterior hacia ESP3D, y gestiona comandos desde ESP3D hacia el exterior.
+
+WebDAV, FTP, SSDP y mDNS **no** son módulos cliente — son módulos que gestionan los datos de entrada/salida de forma diferente.
+
+Los clientes principales son:
+- **Serie** — full duplex, cliente de salida predeterminado para impresora/CNC
+- **USB Serial** — full duplex, salida opcional solo para ESP32-S2/S3
+- **USB CDC** — full duplex, puerto USB nativo de ESP32-S2/S3/C3/C6 usado como puerto serie por un ordenador
+- **Telnet** — full duplex
+- **WebSocket** — full duplex
+- **HTTP** — half duplex para todo excepto comandos ESP3D (full duplex para comandos ESP)
+
+## Descripción general del flujo de datos
+
+El módulo cliente llena un búfer carácter a carácter hasta que se encuentra `\n` o `\r` o el búfer está lleno. Los datos vienen del exterior: puerto serie, puerto USB, telnet, websocket.
+
+La captura de los comandos la realiza una biblioteca específica, y la biblioteca informa al módulo cliente de que se ha recibido un comando. El módulo cliente entonces distribuirá el comando a ESP3D.
+
+Para ello, el módulo cliente añade datos de contexto al comando:
+- tipo de cliente
+- nivel de autenticación
+- origen del comando
+- destino del comando
+- tamaño de los datos
+- los datos en sí
+
+Esto se denomina un **mensaje**.
+
+### Casos de distribución
+
+Hay 3 casos:
+
+1. **Comando no ESP, origen ≠ impresora/CNC** — el mensaje se transfiere al módulo cliente de comunicación con la impresora/CNC.
+2. **Comando ESP, cualquier origen** — el mensaje se transfiere a ESP3D. El origen se convierte en el destino para responder al comando.
+3. **Comando no ESP, origen = impresora/CNC** — el mensaje se distribuye a **todos** los clientes.
+
+Los mensajes se almacenan en una FIFO a la que se puede acceder desde diferentes hilos en el ESP32, o secuencialmente en el ESP8266.
+
+<aside class="warning-panel">
+  <strong>Nota:</strong>
+
+  Cada mensaje es un objeto único — no es posible enviar el mismo mensaje dos veces. En caso de múltiples clientes, el mensaje se duplicará.
+
+  Los mensajes se asignan dinámicamente en memoria. Cuando la distribución se completa o falla, el mensaje debe liberarse para evitar cualquier fuga de memoria.
+
+</aside>
+
+## Serie
+
+Serie es un cliente full duplex y el cliente de salida predeterminado para impresora/CNC. Utiliza la biblioteca nativa `Serial` de ESP32 y ESP8266.
+
+### Salida → ESP3D
+
+La API de Serie permite conectar una función que se llamará cuando se reciban datos:
+
+```cpp
+Serials[_serialIndex]->onReceive(receiveSerialCb);
+```
+
+Cuando se llama, la función lee datos carácter a carácter hasta que se encuentra `\n` o `\r` o el búfer está lleno. Los datos se empaquetan como un mensaje y se distribuyen a la lista FIFO mediante la función flush.
+
+La función handle distribuye el mensaje al destino definido.
+
+### ESP3D → Salida
+
+Cuando se distribuye, el mensaje se empaqueta y se envía al cliente de salida destino mediante la función `dispatch(ESP3DMessage *message)`.
+
+Los datos del mensaje se entregan mediante `writeBytes(const uint8_t *buffer, size_t size)`, usando `availableForWrite()` para saber cuántos datos se pueden enviar.
+
+## USB Serial
+
+USB Serial es un cliente full duplex y un cliente de salida opcional solo para **ESP32-S2/S3**. Utiliza la biblioteca `esp32-usb-serial`.
+
+La biblioteca tiene dos funciones de inicialización:
+- `usb_serial_init()` — inicialización básica
+- `usb_serial_create_task()` — crea una tarea dedicada para gestionar eventos USB
+
+Si no es necesario gestionar eventos USB, simplemente llame a `usb_serial_init()` y no llame a `usb_serial_create_task()`.
+
+El cliente USB Serial tiene una tarea dedicada que comprueba si algún dispositivo USB Serial compatible está conectado. Prueba todos los controladores uno por uno hasta que encuentra uno que coincida con los compatibles. Si se encuentra un dispositivo, conecta una función de eventos USB y una función `onReceive` para gestionar los datos.
+
+## Cliente USB CDC
+
+El cliente USB CDC es un cliente full duplex para placas que utilizan el puerto USB nativo de **ESP32-S2/S3/C3/C6** como puerto serie (dispositivo USB CDC): un ordenador conectado a este puerto puede enviar comandos ESP3D y recibir la salida de la impresora/CNC.
+No es lo mismo que [USB Serial](#usb-serial): con USB Serial el ESP es el host USB y la impresora está conectada a él, con USB CDC el ESP es el dispositivo USB y está conectado a un ordenador.
+
+Consulte [USB](../usb/#usb-cdc) para la configuración y la salida de registro.
+
+### Comportamiento
+
+* La salida hacia la impresora también se envía al cliente USB CDC cuando hay un host conectado, por lo que el ordenador ve los mismos datos que los otros clientes
+* Al igual que el cliente serie, la autenticación sigue el ajuste de seguridad serie, cuando el host se desconecta el siguiente host debe autenticarse de nuevo
+* El búfer se vacía si no se recibe `\n` o `\r` después de 1,5 segundos
+* Su estado se informa mediante [[ESP420]](../commands/esp420/) como `usb_cdc` y mediante mDNS como registro TXT `usb-cdc`

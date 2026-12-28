@@ -1,0 +1,21 @@
+---
+title: "ESP250"
+---
+
+# [ESP250]
+
+**Sintaxis:** `[ESP250]F=<frequency> D=<duration>`
+
+**Descripción:** Genera un sonido en el zumbador
+
+- `F`: frecuencia en Hz, de 100 a 5000
+- `D`: duración en ms, de 1 a 3000
+
+El tono se reproduce en segundo plano (el comando devuelve el control de inmediato). Devuelve un error si el sonido está desactivado, si un tono anterior de `[ESP250]` sigue sonando o si un valor está fuera de rango.
+
+Útil para probar una nota antes de escribirla en `esp3dsound.ini` — consulte [Personalización → Sonidos](/esp3d-x/version_2x/documentation/customization/#sounds).
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación pre-alfa</h4>
+  <p>Los detalles de los comandos pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>

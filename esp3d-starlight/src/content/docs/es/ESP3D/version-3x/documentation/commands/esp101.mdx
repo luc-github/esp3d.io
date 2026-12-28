@@ -1,0 +1,65 @@
+---
+title : "[ESP101]"
+description : "Establecer la contraseña de la estación"
+prev:
+  link: /esp3d/version-3x/documentation/commands/esp100/
+  label: ESP100
+next:
+  link: /esp3d/version-3x/documentation/commands/esp102/
+  label: ESP102
+---
+Establecer la contraseña de la estación
+
+## Entrada
+`[ESP101]<password> <NOPASSWORD> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida   
+puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* password
+  * si la contraseña no está vacía, se establecerá la contraseña
+
+* NOPASSWORD
+  * si NOPASSWORD está presente, se eliminará la contraseña
+
+* si la contraseña está vacía y NOPASSWORD no está presente, se producirá un error: `Password not displayable``
+
+## Salida
+
+- En formato json:   
+
+
+```json
+{
+   "cmd":"101",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `101`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`
+
+si hay un error:    
+
+- en formato json:
+
+    
+```json
+{
+"cmd":"101",
+"status":"error",
+"data":"Password not displayable"
+}
+```
+
+- texto sin formato: 
+
+```Text
+error: Password not displayable
+```

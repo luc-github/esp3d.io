@@ -1,0 +1,47 @@
+---
+title: "Actualización"
+---
+
+# Actualización
+
+ESP3D-X admite actualizaciones de firmware y de WebUI mediante tarjeta SD u OTA.
+
+## Actualización mediante tarjeta SD
+
+Copie el archivo a la **raíz** de la tarjeta SD y reinicie el dispositivo: la actualización se ejecuta en el arranque. Solo se aplica una actualización por arranque, en este orden:
+
+| Prioridad | Archivo | Qué actualiza |
+|---|---|---|
+| 1 | `esp3dfw.bin` | Firmware (necesita una segunda partición de aplicación, ver más abajo) |
+| 2 | `esp3dcnf.ini` | Todos los ajustes |
+| 3 | `ui_resources.bin` | Partición completa de recursos de la interfaz (iconos, fuentes, colores, idiomas, sonidos) |
+| 4 | `esp3dtheme.ini` | Colores del tema |
+| 5 | `ui_*.lng` | Paquetes de idioma |
+| 6 | `esp3dsound.ini` | Sonidos de la interfaz (los eventos no listados conservan su sonido) |
+| 7 | `esp3dres/*.bin`, `esp3dres/*.fnt` | Iconos o fuentes individuales |
+
+Después de la actualización, el archivo se renombra `.ok` (éxito; las contraseñas de `esp3dcnf.ok` quedan cifradas) o `.bad` (fallo). Se conserva un `.ok` / `.bad` anterior como `.ok1`, `.ok2`, …
+
+**Las placas con una única partición de aplicación** no pueden grabar `esp3dfw.bin` por sí solas: utilice la **aplicación de recuperación de fábrica** (`[ESP444]FACTORY` o el menú de la TFT), que graba el firmware desde la tarjeta SD. Los demás archivos se siguen actualizando desde el firmware principal.
+
+## Actualización OTA
+
+Cuando el WiFi está activado, las actualizaciones de firmware se pueden realizar por aire (OTA).
+
+## Archivos de personalización
+
+El mismo mecanismo de la tarjeta SD aplica los colores del tema, los sonidos, los paquetes de idioma, los iconos, el logotipo y las fuentes — consulte [Personalización](/esp3d-x/version_2x/documentation/customization/).
+
+## Comandos
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — Comprobar el estado de la actualización en el arranque
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles de la actualización pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>
+
+
+:::tip[Detalles técnicos internos]
+Para conocer los detalles de implementación —arquitectura, flujos de datos, referencias al código fuente—, consulte el análisis profundo de CodeWiki: [Servicio de actualización](/esp3d-x/version_2x/documentation/codewiki/update_service/).
+:::

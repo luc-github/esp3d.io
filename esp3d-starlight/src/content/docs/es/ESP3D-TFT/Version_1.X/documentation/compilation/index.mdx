@@ -1,0 +1,57 @@
+---
+title: "Guía de compilación"
+description: "Guía de compilación"
+weight: 8
+---
+
+## Formateo de código
+
+### ¿Cómo se hace el formateo de código?
+#### Archivos .c/.cpp/.h/.ino de los directorios main y hardware del directorio esp3d-tft
+El código debe formatearse con la herramienta [clang-format](https://clang.llvm.org/docs/ClangFormat.html). El estilo de configuración es [Google](https://google.github.io/styleguide/cppguide.html), no se necesita ninguna personalización adicional. La herramienta se puede añadir como extensión en vscode, y formateará un archivo activo cada vez, bien a petición o durante el proceso de guardado, según la configuración de vscode.
+
+En el repositorio también hay un script de Python, en el directorio raíz `tools`: `format_sources.py`; este script se puede usar para formatear a la vez todos los archivos de los directorios `main` y `hardware`, y de todas sus subcarpetas.
+
+#### Archivos .js/.css del directorio embedded
+El código debe formatearse con la herramienta [prettier](https://prettier.io/). El estilo de configuración es `.prettierrc`, presente en la raíz del directorio `embedded`. El archivo de configuración es el siguiente:
+```json
+{
+  "printWidth": 80,
+  "tabWidth": 4,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "requirePragma": false,
+  "insertPragma": false,
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.js",
+      "options": {
+        "parser": "babel"
+      }
+    },
+    {"files": "*.scss",
+      "options": {
+        "parser": "css"
+      }
+    }
+  ]
+}
+```
+
+La herramienta se puede añadir como extensión en vscode, e instalar usando:
+```bash
+npx install -G prettier
+```
+Prettier formateará un archivo activo cada vez, bien a petición o durante el proceso de guardado, según la configuración de vscode.
+
+En el repositorio también hay un script de Python, en el directorio `embedded/tools`: `format_sources.py`; este script se puede usar para formatear a la vez todos los archivos de los directorios `embedded/config` y `embedded/src`, y de todas sus subcarpetas.
+
+### ¿Cuándo hay que formatear el código?
+
+Antes de cualquier pull request o antes de enviar cualquier código, el código debe estar formateado. La CI comprobará el formateo del código, y fallará si el código no está formateado correctamente.

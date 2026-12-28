@@ -1,0 +1,56 @@
+---
+title: "Preguntas frecuentes"
+description: "Preguntas frecuentes y sus respuestas"
+weight: 9
+---
+
+* [Hacer que el arranque sea silencioso](#hacer-que-el-arranque-sea-silencioso)
+<hr/> 
+
+### Hacer que el arranque sea silencioso
+
+Al iniciar, el bootloader de la placa ESP genera un informe que se muestra en el puerto serie; este informe puede interferir con la comunicación con la placa conectada.
+Puede variar según las placas, pero generalmente se ve así:
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+Por lo tanto, hacerlo silencioso es imprescindible.
+
+#### En ESP32
+El informe del bootloader no se muestra si GPIO15 está conectado a GND al arrancar.
+
+#### En ESP32-S3
+En ESP32-S3 el informe del bootloader siempre se muestra de forma predeterminada; cambiar este comportamiento solo puede hacerse una vez para el pin GPIO46: en el archivo sdkconfig, cambie :
+```
+#
+# Boot ROM Behavior
+#
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```   
+por   
+```
+#
+# Boot ROM Behavior
+#
+# CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH=y
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```
+
+A continuación se graba la placa; después puede revertir el cambio en el archivo de configuración SDK, ya que no se tendrá en cuenta de nuevo porque el cambio solo se permite una vez.
+En [Panlee](/esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/) y [HMI S3](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) el pin que activa el informe del bootloader es el GPIO 46 y está a nivel bajo en el arranque.

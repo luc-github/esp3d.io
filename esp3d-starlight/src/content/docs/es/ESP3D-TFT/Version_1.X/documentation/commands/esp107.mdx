@@ -1,0 +1,36 @@
+---
+title: "[ESP107]"
+description: "Establecer / mostrar el valor IP del punto de acceso"
+---
+
+Establecer / mostrar el valor IP del punto de acceso
+
+## Entrada
+`[ESP107]<IP> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está habilitada
+
+* IP
+  * si IP está vacío, se mostrará la IP definida
+  * si IP no está vacío, se establecerá la IP
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"107",
+   "status":"ok",
+   "data":"192.168.0.1"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `107`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la IP

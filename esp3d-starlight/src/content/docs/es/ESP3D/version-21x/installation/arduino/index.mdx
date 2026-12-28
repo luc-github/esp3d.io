@@ -1,0 +1,87 @@
+---
+title: Arduino IDE
+description: Configuración de Arduino IDE para ESP3D 2.1.X
+---
+
+## Prepare el entorno de desarrollo
+
+- Descargue Arduino IDE desde https://www.arduino.cc/en/software
+
+<aside class="warning-panel">
+  <p><strong>Advertencia:</strong> utilice el IDE antiguo (1.8.X). Arduino IDE 2.X no se ha probado y no es compatible con esta versión.</p>
+</aside>
+
+- Instale el núcleo ESP según su destino:
+  - Si utiliza [ESP8266](https://github.com/esp8266/arduino#contents)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>Advertencia:</strong> utilice únicamente la versión `2.5.2` o `2.7.4`. No utilice ninguna versión posterior a `2.7.4`.</p>
+</aside>
+
+  - Si utiliza [ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+<aside class="warning-panel"  data-icon="alert">
+  <p><strong>Advertencia:</strong> utilice únicamente la versión `1.0.4`. No utilice ninguna versión posterior a `1.0.4`, y solo las placas ESP32 son compatibles con ESP3D 2.1.X.</p>
+</aside>
+
+- Copie el contenido del [directorio de bibliotecas](https://github.com/luc-github/ESP3D/tree/2.1.x/libraries) a su directorio de bibliotecas de Arduino.
+
+<aside class="warning-panel" >
+  <p><strong>Advertencia:</strong> no intente utilizar una versión de biblioteca distinta de las proporcionadas. Es posible que no funcionen correctamente.</p>
+</aside>
+
+## Abra esp3d/esp3d.ino en Arduino IDE
+
+<div class="text-center">
+  <img src="/img/installation/arduinoIde.png" alt="Arduino IDE" class="img-medium" />
+</div>
+
+## Configurar ESP3D
+
+Consulte la [página de configuración](../configuration/).
+
+## Configurar los ajustes de flash
+
+### Para ESP8266 con 4MB de flash
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 4M (2M SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### Para ESP8266 con 1MB de flash (esta placa puede no ser compatible con Web Update debido al tamaño limitado de flash)
+
+- Board: Generic ESP8266 Module
+- Upload Speed: 115200
+- CPU frequency: 160 MHz
+- Flash Size: 1M (128K SPIFFS)
+- Flash Mode: DIO
+- Flash Frequency: 40MHz
+- Reset Method: CK
+- Debug Port: Disabled
+- Debug Level: None
+
+### Para ESP32 con 4MB de flash
+
+- Board: ESP32 Dev Module
+- Upload Speed: 115200
+- CPU frequency: 240 MHz
+- Flash Frequency: 80MHz
+- Flash Mode: QIO
+- Flash Size: 4MB
+- Partition Scheme: Default 4MB with SPIFFS
+- Core Debug Level: None
+- PSRAM: Disabled
+
+## Conecte su placa
+
+Consulte la [sección de hardware](../hardware/) para obtener más información.
+
+## Compile y grabe su módulo
+
+Seleccione el puerto al que está conectado su dispositivo y elija `Upload` en el menú sketch para compilar y grabar.

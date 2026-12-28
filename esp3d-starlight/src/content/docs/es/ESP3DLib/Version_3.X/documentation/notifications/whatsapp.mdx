@@ -1,0 +1,37 @@
+---
+title : " Notificación de What's App"
+---
+[What's App](https://www.whatsapp.com/) es un servicio gratuito
+
+Suponiendo que tiene una cuenta de WhatsApp y ya ha instalado WhatsApp en su teléfono/PC:
+Para usar notificaciones automáticas necesita usar un bot llamado [callmebot](https://www.callmebot.com/blog/free-api-whatsapp-messages/)"," no se preocupe, no es necesario registrarse, solo hay que obtener una clave de API.
+
+
+1 - Añada el número de teléfono `+34 644 95 42 75` a los contactos de su teléfono. (Póngale el nombre que desee; yo personalmente lo llamé callmebot)
+
+2 - Usando What's App, envíe este mensaje `I allow callmebot to send me messages` al contacto nuevo que ha creado. 
+
+3 - Espere hasta recibir el mensaje `API Activated for your phone number. Your APIKEY is 123123` del bot.
+
+<aside class="info-panel">
+  <p><strong>Información:</strong></p>
+
+    Si no recibe la clave de API en 2 minutos, inténtelo de nuevo después de 24 h.  
+</aside>
+
+4 - Una vez creada la clave de API, necesita copiarla  
+
+
+5 - Guarde su número de teléfono, incluyendo el código del país, como token 1 y la clave de API generada como token 2 en ESP3D, y establezca WhatsAPP como proveedor de notificaciones    
+`[ESP610]type=WhatsApp T1=336XXXXXXXXX T2=XXXXXXXX`
+
+<aside class="info-panel">
+  <p><strong>Información:</strong></p>
+
+    No ponga el prefijo internacional en el número de teléfono, simplemente anteponga el código de su país.  
+</aside>
+
+6 - Escriba `[ESP610]` para verificar (T1/T2 no se mostrarán)   
+
+7 - Intente enviar un mensaje:   
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

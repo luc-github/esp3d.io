@@ -1,0 +1,46 @@
+---
+title : "[ESP999]"
+description : "Establece el arranque silencioso"
+---
+Establece el arranque silencioso si el pin de strapping está a nivel alto; solo puede hacerse una vez y no se puede revertir
+
+<aside class="info-panel">
+  <p><strong>Información:</strong></p>
+
+    Este comando solo está disponible si se utiliza ESP32-S3, ESP32-C3 o ESP32-S2
+</aside>
+
+## Entrada
+`[ESP999]QUIETBOOT json=(no) pwd=(admin password)`
+
+* json=no
+el formato de la salida
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* QUIETBOOT
+  * si QUIETBOOT está presente, establecerá el indicador de arranque silencioso
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"999",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `999`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok` cuando se establece el arranque silencioso
+
+ - formato de texto sin formato
+
+```Text
+ok
+```

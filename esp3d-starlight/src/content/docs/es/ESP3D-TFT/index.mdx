@@ -1,0 +1,54 @@
+---
+title: "ESP3D-TFT"
+---
+
+### ¿Qué es ESP3D-TFT?
+ESP3D-TFT es un firmware para placas ESP32 de espressif con una TFT y una tarjeta SD, que permite controlar una impresora 3D o una CNC por serie o USB según la placa ESP32 utilizada.
+
+El firmware admite diferentes firmwares de destino según la versión.
+
+ESP3D-TFT utiliza el framework idf y la extensión Visual Code de expressif.
+
+Actualmente no existe ninguna versión de producción, solo una versión de desarrollo, en desarrollo activo.
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_TFT-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-TFT)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-TFT?style=flat-square)](https://github.com/luc-github/ESP3D-TFT/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-tft?style=flat-square)](https://github.com/luc-github/ESP3D-TFT)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+### Preocupaciones de ciberseguridad
+
+<aside class="info-panel">
+  <h4>Ciberseguridad</h4>
+
+  <p>Si planea acceder a su ESP desde fuera de su red privada, debe aplicar algunas reglas básicas de seguridad para evitar que cualquier persona pueda acceder a su ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Aviso legal</h4>
+
+  <p>Esto es solo una referencia: usted es responsable de su placa y de su red de Internet; no somos responsables de ningún daño en ningún dispositivo de su red.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Recomendaciones</h4>
+
+  <p>Los siguientes pasos deben realizarse antes de que su ESP sea visible desde Internet público:</p>
+  <ul>
+    <li>Activar la autenticación en el archivo de configuración antes de la grabación</li>
+    <li>Cambiar el usuario y la contraseña predeterminados (puede hacerse con comandos o con la interfaz web)</li>
+  </ul>
+
+  <p>También se recomienda encarecidamente:</p>
+  <ul>
+    <li>Utilizar contraseñas seguras</li>
+    <li>Utilizar contraseñas únicas, distintas de las de otras cuentas</li>
+    <li>Cambiar la contraseña con regularidad</li>
+    <li>Configurar su router para redirigir un puerto distinto del 80 al puerto 80 del ESP</li>
+    <li>Utilizar la función DMZ de su router</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>Consejos adicionales</h4>
+
+  <p>Recuerde que el servidor web no utiliza HTTPS, lo que significa que el servidor nunca será completamente seguro. En particular, evite conectarse a su impresora desde cualquier red pública que no le pertenezca. Quédese en su red 4G u otros lugares seguros para evitar un ataque MITM.</p>
+</aside>

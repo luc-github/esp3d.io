@@ -1,0 +1,100 @@
+---
+title: "Comandos en tiempo real"
+description: "Descripción y firmwares compatibles"
+weight: 3
+---
+
+Los comandos en tiempo real no suelen ser comandos imprimibles, por lo que puede resultar complicado escribirlos en el terminal o verlos en el terminal como eco. Para evitar este problema se pueden usar y ver las variables `text equivalent`.
+
+Se aplican a los destinos CNC: GRBL, grblHAL y SandTable GRBL.
+
+## grbl
+
+-   0x18 (ctrl-x) : Soft-Reset : #SOFTRESET#
+-   ? : Solicita un informe en tiempo real #STATUSREPORT#
+-   ~ : Inicio / reanudación de ciclo #CYCLESTART#
+-   ! : Parada de avance #FEEDHOLD#
+-   0x84 : Puerta de seguridad #SAFETYDOOR#
+-   0x85 : Cancelación de jog #JOGCANCEL#
+
+### Anulación de avance
+
+-   0x90 : Establece el 100 % de la velocidad programada. #FO100#
+-   0x91 : Aumenta un 10 % #FO+10#
+-   0x92 : Disminuye un 10 % #FO-10#
+-   0x93 : Aumenta un 1 % #FO+1#
+-   0x94 : Disminuye un 1 % #FO-1#
+
+### Anulación de avance rápido
+
+-   0x95 : Establece el 100 % de la velocidad rápida completa. #RO100#
+-   0x96 : Establece el 50 % de la velocidad rápida. #RO50#
+-   0x97 : Establece el 25 % de la velocidad rápida. #RO25#
+
+### Anulación de velocidad del husillo 10%->200%
+
+-   0x99 : Establece el 100 % de la velocidad programada del husillo #SSO100#
+-   0x9A : Aumenta un 10 % #SSO+10#
+-   0x9B : Disminuye un 10 % #SSO-10#
+-   0x9C : Aumenta un 1 % #SSO+1#
+-   0x9D : Disminuye un 1 % #SSO-1#
+
+### Comandos de alternancia
+
+-   0x9E : Alterna la parada del husillo #T-SPINDLESTOP#
+-   0xA0 : Alterna el enfriamiento por inundación #T-FLOODCOOLANT#
+-   0xA1 : Alterna el enfriamiento por niebla #T-MISTCOOLANT#
+
+## grblHAL
+
+-   0x18 (ctrl-x) : Soft-Reset : #SOFTRESET#
+-   0x80 : En lugar de ? para solicitar un informe en tiempo real #STATUSREPORT#
+-   0x81 : En lugar de ~ para solicitar el inicio de ciclo #CYCLESTART#
+-   0x82 : En lugar de ! para solicitar la parada de avance #FEEDHOLD#
+-   0x83 : Solicita un informe del estado del intérprete #PARSERREPORT#
+-   0x84 : Puerta de seguridad #SAFETYDOOR#
+-   0x85 : Cancelación de jog #JOGCANCEL#
+-   0x87 : Solicita un informe en tiempo real completo #COMPLETEREPORT#
+-   0x88 : Alterna el interruptor virtual de parada opcional #T-STOPSWITCH#
+-   0x8B : Alterna el modo MPG #MPG-ENABLE-TOGGLE#
+
+### Anulación de avance
+
+-   0x90 : Establece el 100 % de la velocidad programada. #FO100#
+-   0x91 : Aumenta un 10 % #FO+10#
+-   0x92 : Disminuye un 10 % #FO-10#
+-   0x93 : Aumenta un 1 % #FO+1#
+-   0x94 : Disminuye un 1 % #FO-1#
+
+### Anulación de avance rápido
+
+-   0x95 : Establece el 100 % de la velocidad rápida completa. #RO100#
+-   0x96 : Establece el 50 % de la velocidad rápida. #RO50#
+-   0x97 : Establece el 25 % de la velocidad rápida. #RO25#
+
+### Anulación de velocidad del husillo 10%->200%
+
+-   0x99 : Establece el 100 % de la velocidad programada del husillo #SSO100#
+-   0x9A : Aumenta un 10 % #SSO+10#
+-   0x9B : Disminuye un 10 % #SSO-10#
+-   0x9C : Aumenta un 1 % #SSO+1#
+-   0x9D : Disminuye un 1 % #SSO-1#
+
+### Alternancias y extras
+
+-   0x9E : Alterna la parada del husillo #T-SPINDLESTOP#
+-   0xA0 : Alterna el enfriamiento por inundación #T-FLOODCOOLANT#
+-   0xA1 : Alterna el enfriamiento por niebla #T-MISTCOOLANT#
+-   0xA2 : Solicita un informe de PID #PIDREPORT#
+-   0xA3 : Confirma una solicitud de cambio de herramienta #TOOLCHANGE#
+-   0xA4 : Alterna el interruptor virtual de sonda conectada (opcional) #T-PROBE#
+
+## Cómo los envía la WebUI
+
+-   Enviar un comando en tiempo real de forma independiente, por ejemplo `#JOGCANCEL#` solo en el terminal o en una línea de macro. La WebUI sustituye la variable por su byte y lo envía mediante `/command?cmd=`. ESP3D lo envía de inmediato al controlador, sin final de línea.
+-   Un byte desde 0x80 se codifica como UTF-8 en la URL: `0x85` viaja como `%C2%85`. ESP3D descarta el `0xC2` y el controlador recibe el byte único `0x85`. Las versiones de ESP3D posteriores a la 3.1.3 hacen esto; la 3.1.3 y las anteriores también reenvían el byte `0xC2`.
+-   Dentro de una línea más larga (`G0 X10 #FEEDHOLD#`), la variable forma parte de esa línea: ESP3D no la trata como un comando en tiempo real.
+
+### Modo MPG de grblHAL
+
+Cuando un mando MPG tiene el control (`MPG:1` en el informe de estado), grblHAL desactiva la recepción en el puerto de ESP3D: se pierde todo comando enviado por la WebUI, incluidos los comandos en tiempo real (parada de avance, reinicio, anulaciónes), y no se vuelve a enviar nada después de `MPG:0`. Solo siguen funcionando los comandos de ESP3D (`[ESP...]`), porque ESP3D los gestiona por sí mismo. La WebUI muestra una insignia `MPG` en el panel de estado y un aviso de error por cada comando perdido; el comando se envía igualmente. El `0x8B` (#MPG-ENABLE-TOGGLE#) solo se lee en el puerto MPG, por lo que la WebUI no puede activar ni desactivar el modo MPG.

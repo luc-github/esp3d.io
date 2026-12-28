@@ -1,0 +1,53 @@
+---
+title: "[ESP931]"
+description: "Obtener / establecer la velocidad de serie de Serial Bridge"
+---
+
+Establecer la velocidad de serie de Serial Bridge
+
+## Entrada
+`[ESP931](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+
+* baudrate
+  * si baudrate está vacío, se mostrará la velocidad de serie actual
+  * si baudrate no está vacío, se establecerá la velocidad de serie
+  actualmente solo son compatibles estas velocidades de serie:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está activada
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"931",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` id del comando solicitado, debería ser `931`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la velocidad de serie actual
+
+ - formato de texto sin formato
+
+```Text
+115200
+```

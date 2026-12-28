@@ -1,0 +1,25 @@
+---
+title: "ESP510"
+---
+
+# [ESP510]
+
+**Sintaxis:**
+- `[ESP510] json=<no> pwd=<user/admin password>` - muestra ambos tiempos de espera
+- `[ESP510]HTTP=<minutes> STREAM=<minutes> json=<no> pwd=<admin password>` - establece uno o ambos
+- `[ESP510]<minutes> json=<no> pwd=<admin password>` - establece el tiempo de espera de HTTP (forma antigua, igual que ESP3D)
+
+**Descripción:** muestra/establece los tiempos de espera de la sesión, en minutos (0~255); 0 significa que no caducan
+
+* `HTTP` - tiempo de espera de la sesión HTTP / WebUI (3 de forma predeterminada). La WebUI mantiene su sesión activa mientras la página está abierta.
+* `STREAM` - tiempo de espera por inactividad de las sesiones de datos de telnet y WebSocket (`/wsdata`) (0 de forma predeterminada, sin caducidad): cada línea recibida del cliente lo reinicia. Una vez caducado, el cliente debe autenticarse de nuevo (`[ESP500] pwd=<password>`).
+
+**Salida:**
+
+- texto plano: `HTTP=3 STREAM=0`
+- json: `{"cmd":"510","status":"ok","data":{"HTTP":"3","STREAM":"0"}}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación pre-alfa</h4>
+  <p>Los detalles de los comandos pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>

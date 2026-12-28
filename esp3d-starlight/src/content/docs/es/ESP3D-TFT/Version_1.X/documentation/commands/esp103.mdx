@@ -1,0 +1,53 @@
+---
+title: "[ESP103]"
+description: "Establecer / Mostrar la dirección IP de la estación"
+---
+
+Establecer / Mostrar la dirección IP de la estación
+
+## Entrada
+`[ESP103]IP=<IP> MSK=<IP> GW=<IP> DNS=<IP> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida   
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* IP
+  * si IP está vacío, se mostrará la IP definida
+  * si IP no está vacío, se establecerá la IP
+
+* MSK
+    * si MSK está vacío, se mostrará la máscara de red definida
+    * si MSK no está vacío, se establecerá la máscara de red
+
+* GW
+    * si GW está vacío, se mostrará la puerta de enlace definida
+    * si GW no está vacío, se establecerá la puerta de enlace
+
+* DNS
+    * si DNS está vacío, se mostrará el DNS definido
+    * si DNS no está vacío, se establecerá el DNS
+
+## Salida
+
+- En formato json
+
+```json
+{
+ "cmd": "103",
+ "status": "ok",
+ "data": {
+  "ip": "192.168.0.1",
+  "gw": "192.168.0.1",
+  "msk": "255.255.255.0",
+  "dns": "192.168.0.1"
+ }
+}
+```
+
+* `cmd` id del comando solicitado, debería ser `103`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la IP, GW, MSK y DNS

@@ -1,0 +1,58 @@
+---
+title: "1.47' Waveshare ESP32-S3-Touch-LCD-1.47"
+description: "Pantalla TFT ESP32-S3 de 1,47' (172x320)"
+---
+
+## Compatibilidad con ESP3D-X
+
+| | |
+|---|---|
+| Carpeta de la placa | [`boards/ESP32_S3_TOUCH_LCD_1_47`](https://github.com/luc-github/ESP3D-X/tree/main/boards/ESP32_S3_TOUCH_LCD_1_47) |
+| Opción de CMake | `ESP32_S3_TOUCH_LCD_1_47` |
+| Estado | ✅ Compatible (interfaz pequeña básica: panel de solo lectura) |
+| Aplicación de fábrica | — Aún no hay aplicación de recuperación de fábrica. |
+| Entradas | Táctil + botón BOOT (cambia de página del panel) |
+
+### Variantes de compilación
+
+| Variante | Memoria flash | Conexión CNC | Firmware de destino |
+|---|---|---|---|
+| `16mb_wifi_fluidnc` | 16 MB | USB + WiFi remoto (WebUI) | FluidNC |
+
+Consulte [Instalación](/esp3d-x/version_2x/installation/) para compilar y grabar una variante.
+
+## Hardware
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-s3-touch-lcd-1-47/front.jpg)
+
+* [Waveshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.47)
+* ESP32-S3R8: 16 MB de memoria flash, 8 MB de PSRAM octal
+* Pantalla TFT de 1,47 pulgadas 172x320 - JD9853 (SPI)
+* Panel táctil capacitivo - AXS5106L (I2C)
+* Ranura para tarjeta micro-SD (SDMMC, 4 bits)
+* USB nativo (dispositivo USB CDC hacia un PC)
+* Nivel de interfaz pequeña: un panel de dos páginas de solo lectura (sin jog), el botón BOOT cambia de página
+
+## Pines
+
+Pin | Uso
+----|-----
+GPIO 0 | BOOT / botón de página de la interfaz
+GPIO 13 | SD_D2
+GPIO 14 | SD_D3
+GPIO 15 | SD_CMD
+GPIO 16 | SD_CLK
+GPIO 17 | SD_D0
+GPIO 18 | SD_D1
+GPIO 21 | LCD_CS
+GPIO 38 | LCD_SCLK
+GPIO 39 | LCD_MOSI
+GPIO 40 | LCD_RST
+GPIO 41 | TOUCH_SCL
+GPIO 42 | TOUCH_SDA
+GPIO 43 | UART_TX
+GPIO 44 | UART_RX
+GPIO 45 | LCD_DC
+GPIO 46 | LCD_BL
+GPIO 47 | TOUCH_RST
+GPIO 48 | TOUCH_INT

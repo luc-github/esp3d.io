@@ -1,0 +1,187 @@
+---
+description : "Preguntas frecuentes y sus respuestas"
+title : "Preguntas frecuentes"
+weight : 13
+---
+### Silenciar el arranque
+
+En cada reinicio, el bootloader ROM del ESP (etapa 1) muestra un informe de diagnóstico en la consola 
+predeterminada (UART0 y/o USB Serial/JTAG). Esta salida puede interferir en la comunicación entre el 
+ESP y el controlador conectado (impresora 3D, placa CNC, etc.).
+
+La salida varía de un chip a otro, pero generalmente se ve así:
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+Silenciarla suele ser imprescindible para el uso en producción.
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+La salida del bootloader ROM es independiente de la salida de registro del **bootloader de segunda 
+etapa** y de la **aplicación**. Estas se controlan mediante 
+`menuconfig`:
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### En ESP32 (clásico)
+
+Los mensajes de la ROM se pueden silenciar simplemente llevando **GPIO15 a GND** durante el 
+reinicio. GPIO15 tiene una resistencia de pull-up interna, por lo que, si se deja flotando, pasa a 
+nivel ALTO y la ROM imprime con normalidad. Llevarla a nivel BAJO en el reinicio silencia el 
+bootloader ROM.
+
+Es una decisión en tiempo de ejecución: si se retira el pull-down, la salida de la ROM vuelve en el 
+siguiente reinicio. Es totalmente reversible.
+
+#### En ESP32-S2 / S3 / C3 / C6 / H2 / P4
+<aside class="warning-panel">
+  <p><strong>Aviso:</strong></p>
+Al contrario de lo que se cree habitualmente, **no existe ningún pin de strapping** en 
+estos chips que silencie el bootloader ROM. Pines como GPIO46 (S2/S3), 
+GPIO8/GPIO9 (C3/C6) o GPIO8/GPIO27 (otros) son pines de **selección del modo de arranque**, 
+no pines de control del registro.
+</aside>
+En estos objetivos más recientes, silenciar el registro de la ROM se hace **exclusivamente mediante 
+eFuses**. Dos campos de eFuse son relevantes, dependiendo de dónde imprima la ROM:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Campo de eFuse</th>
+      <th>Canal de salida</th>
+      <th>Disponibilidad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0 (`U0TXD`)</td>
+      <td>S2, S3, C3, C6, H2, P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>Controlador USB Serial/JTAG</td>
+      <td>S3, C3, C6, H2, P4 (no S2)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` es un **campo de 2 bits** (no un simple encendido/apagado). Sus valores son:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Valor</th>
+      <th>Comportamiento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>Forzado activado (predeterminado)</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>Controlado por GPIO (el nivel del pin decide en el reinicio)</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>Controlado por GPIO (lógica invertida)</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>Forzado desactivado (el registro de la ROM siempre silencioso)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>Nota:</strong></p>
+Los eFuses son programables una sola vez.** Los bits solo pueden pasar de `0` a `1`, 
+nunca al revés. Una vez que se programa `UART_PRINT_CONTROL = 0b11` (forzar silencio), el 
+registro de la ROM queda **desactivado permanentemente** y no se puede reactivar para la depuración. 
+Del mismo modo, `DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` es irreversible.
+
+Pruebe el firmware a fondo antes de programar estos fusibles.
+</aside>
+
+Los modos "controlados por GPIO" (`0b01` / `0b10`) ofrecen un compromiso: un nivel de GPIO elegido 
+en el reinicio decide si la ROM imprime, en un espíritu similar al de GPIO15 en el ESP32 clásico, 
+pero el pin y la polaridad quedan fijos por el valor del eFuse y no se pueden cambiar después.
+
+**Acceso programático** — ESP-IDF expone una utilidad para establecer el esquema desde el 
+firmware:
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+Los demás valores son `ESP_EFUSE_ROM_LOG_ALWAYS_ON`, `ESP_EFUSE_ROM_LOG_ON_GPIO_LOW`
+y `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`.
+
+**Desde la línea de comandos** — `espefuse.py` puede quemar los fusibles directamente:
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### Uso de ESP3D
+
+ESP3D expone el comando `[ESP999]` para quemar el eFuse correspondiente sin 
+necesitar `espefuse.py` ni un firmware aparte:
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+Compatible con ESP32-S2, S3, C3, C6 (y variantes más nuevas a medida que se añadan). 
+**Esta acción es permanente** — se aplican las mismas reglas de irreversibilidad indicadas 
+anteriormente.
+
+#### En ESP8266
+
+No hay **ninguna forma de silenciar el bootloader de la ROM** en ESP8266. Los 
+mensajes iniciales (en GPIO1 / `U0TXD` a 74880 baudios, y luego a 115200 cuando se 
+inicia la aplicación) se imprimen siempre y no se pueden desactivar.
+
+Soluciones alternativas, según el diseño del hardware:
+- Enrutar la conexión de la impresora/host por una **UART distinta** de UART0, para 
+  que el tráfico de la ROM se quede en el puerto de depuración.
+- Remapear el TX de UART0 a un pin no conectado al host (ESP8266 permite cambiar 
+  U0TXD a GPIO15).
+- Aceptar el ruido y hacer que el firmware del host tolere los datos basura iniciales.

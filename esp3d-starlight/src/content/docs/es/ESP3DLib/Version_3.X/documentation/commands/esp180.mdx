@@ -1,0 +1,36 @@
+---
+title: "[ESP180]"
+description: "Obtener/establecer el estado de Ftp"
+---
+
+Obtener/establecer el estado de Ftp, que puede ser ON, OFF, CLOSE
+
+## Entrada  
+`[ESP180](state) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está habilitada
+
+ * state
+    * si state está vacío, se mostrará el estado actual
+    * si state no está vacío, establecerá el estado ON, OFF, CLOSE
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"180",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `180`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el estado

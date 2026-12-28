@@ -1,0 +1,56 @@
+---
+title : "WT32-ETH1"
+description :  "WT32-ETH1"
+---
+
+De [Wireless Tag](https://en.wireless-tag.com/product-item-2.html)
+
+## Especificaciones
+* ESP32 con 4 MB de memoria flash, antena cerámica, puerto ethernet RJ45
+
+<aside class="info-panel">
+  <p><strong>Información:</strong></p>
+    La red está disponible solo para un periférico a la vez. Admite solo comunicaciones Wi-Fi, o solo comunicaciones Ethernet, o comunicaciones Bluetooth, no todas a la vez.
+</aside>
+
+![image](/img/hardware/esp_boards/esp32/w32-eth01/front.png)
+![image](/img/hardware/esp_boards/esp32/w32-eth01/back.png)
+![image](/img/hardware/esp_boards/esp32/w32-eth01/pinout.jpg)
+
+## ¿Cómo activarlo?
+
+En configuration.h:
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_LAN8720
+
+//Ethernet board Clock mode
+#define ESP3D_ETH_CLK_MODE MODE_ETH_CLOCK_GPIO0_IN
+
+//Pins of ethernet board
+#define ESP3D_ETH_PHY_POWER_PIN 16
+#define ESP3D_ETH_PHY_MDC_PIN 23
+#define ESP3D_ETH_PHY_MDIO_PIN 18
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 1
+```
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+    No utilice el GPIO 0, porque lo utiliza la placa ethernet.    
+    por ejemplo, si tiene estos ajustes, coméntelos:   
+
+    ```cpp
+    //#define PIN_RESET_FEATURE
+
+    /* Reset pin
+    * The pin used to reset ESP3D setting if set to low for more than 1 second at start
+    */
+    //#define ESP3D_RESET_PIN 0
+    ```
+
+    </aside>

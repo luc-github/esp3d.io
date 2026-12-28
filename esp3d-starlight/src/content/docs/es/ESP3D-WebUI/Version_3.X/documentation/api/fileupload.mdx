@@ -1,0 +1,46 @@
+---
+title: "Subida de archivos"
+description: "Parámetros de subida de archivos"
+weight: 2
+---
+
+La subida de archivos se realiza mediante una solicitud POST con datos de formulario multipart.
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+Todos los parámetros se envían antes de los datos del archivo en sí.
+
+Para cada archivo:
+
+#### El parámetro path (obligatorio)
+El parámetro path es la ruta en la que se subirá el archivo. Es una ruta absoluta que parte de la raíz del sistema de archivos y no contiene el nombre del archivo.
+
+#### El parámetro de tamaño del archivo (opcional pero recomendado)
+El parámetro de tamaño del archivo es el tamaño del archivo que se va a subir. Se utiliza para comprobar si el archivo se puede subir y para verificar que se ha subido por completo.
+El nombre del argumento es la ruta completa del archivo con el nombre de archivo y el sufijo `S`.
+El valor es el tamaño del archivo en bytes.
+
+#### El parámetro de fecha del archivo (opcional)
+El parámetro de fecha del archivo es la última fecha de modificación del archivo que se va a subir. Es opcional, pero permite establecer la fecha correcta en el archivo en el ESP que no tiene sincronización de hora.
+El nombre del argumento es la ruta completa del archivo con el nombre de archivo y el sufijo `T`.
+El formato del valor es ISO 8601 (`YYYY-MM-DDThh:mm:ss`) sin zona horaria.
+
+#### Los datos binarios del archivo (obligatorio)
+Los datos binarios del archivo son los datos del archivo en sí. Son el último parámetro de la solicitud POST con datos de formulario multipart, y también contienen el nombre completo del archivo.

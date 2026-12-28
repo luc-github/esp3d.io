@@ -1,0 +1,50 @@
+---
+title : "WiFI backpack"
+description : "WiFI backpack"
+---
+
+## Especificaciones
+* ESP8266 con 4 MB de memoria flash, antena cerámica/conector ipex, permite compartir los pines SPI de la SD entre el ESP y el lector de tarjeta SD de la impresora
+
+Proviene de [dispositivos de Panucatt](https://www.panucatt.com/product_p/wb8266.htm)
+
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_rrdgl.png)
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_viki.png)
+
+## Asignación de pines
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Pin</th>
+      <th>Función</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IO05</td>
+      <td>CS SPI</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>IO04</td>
+      <td>Pin de detección de SD</td>
+      <td>Bajo = SD presente</td>
+    </tr>
+    <tr>
+      <td>IO0</td>
+      <td>Pin de indicación</td>
+      <td>ESP = LOW, impresora = HIGH</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

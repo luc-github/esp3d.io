@@ -1,0 +1,245 @@
+---
+title: "WebDAV API"
+description: "Uso y API de WebDav"
+---
+
+El servidor WebDAV sirve flash y sd a la vez.
+
+## Introducción
+El protocolo se basa en HTTP y está diseñado para permitir que los clientes realicen operaciones remotas de autoría de contenido Web.   
+El protocolo WebDav proporciona medios para copiar, mover y eliminar recursos, así como para consultar y establecer propiedades en los recursos.   
+Este protocolo tiene varias características, pero muchas de ellas son inútiles para el propósito de este proyecto, por lo que se seguirá el protocolo usando solo las características necesarias.   
+
+La autenticación aún no está implementada.   
+
+No se esperaba ningún espacio de nombres para las etiquetas xml porque no puede haber ningún conflicto en las peticiones/respuestas de webdav, pero Windows parece solicitarlos, así que se han añadido.  
+
+Como se trata de un sistema embebido en una red local, la cabecera `Date` no se admite; de hecho, no tiene sentido dar una fecha basada en el año 1970 si la fecha del sistema no se ha inicializado.
+
+## Versión de WebDav
+La versión de WebDav que se usará es la 1 porque no necesitamos los métodos PROPATCH, LOCK y UNLOCK.
+La cabecera DAV se establecerá en 1.
+La cabecera allow se establecerá en GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, MKCOL, COPY, MOVE.
+
+## Formato de hora
+El formato de fecha para WebDav, como la fecha de última modificación y la de creación, es el formato de hora GMT con el nombre del día y del mes en inglés: `Thu, 01 Jan 1970 00:04:34 GMT`, porque aunque la rfc dice que puede estar en este formato :`1997-12-01T17:42:21-08:00`, parece que no es utilizable ni en Filezilla Pro ni en Windows, así que la fecha en inglés es obligatoria.
+
+## Método GET
+El método GET se utiliza para obtener información sobre el recurso identificado por el Request-URI. Y el contenido del recurso se devuelve como cuerpo de la respuesta.
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (si el recurso es un archivo)
+- Content-Type (si el recurso es un archivo)
+
+El contenido de la respuesta es:
+ - el archivo si el recurso es un archivo
+ - vacío si el recurso es un directorio
+
+El código de respuesta es:
+- 200 si el recurso es un archivo o un directorio y la petición se ha completado con éxito
+- 404 si el recurso no existe
+- 500 si se produce algún error durante la transmisión del archivo
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+
+## Método HEAD
+El método HEAD se utiliza para obtener información sobre el recurso identificado por el Request-URI. 
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (si el recurso es un archivo)
+- Content-Type (si el recurso es un archivo)
+
+A diferencia del método GET, el método HEAD no devuelve el contenido del recurso.
+
+El código de respuesta es:
+- 200 si el recurso es un archivo o un directorio y la petición se ha completado con éxito
+- 404 si el recurso no existe
+- 500 si se produce algún error durante la transmisión del archivo
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+
+## Método OPTIONS
+El método OPTIONS se utiliza para obtener las opciones de comunicación de WebDav.
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+Sin contenido
+El código de respuesta es siempre 200.
+
+## Método DELETE
+El método DELETE se utiliza para eliminar el recurso identificado por el Request-URI.
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+Sin contenido
+El código de respuesta es:
+- 204 si tiene éxito
+- 404 si el recurso no existe
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+- 500 si se produce algún error durante la eliminación del archivo/directorio
+- 400 si el recurso es / o /sd o /fs
+
+## Método MKCOL
+El método MKCOL se utiliza para crear un nuevo recurso de colección en la ubicación especificada por el Request-URI.
+La petición tiene las siguientes cabeceras:   
+- Destination es la ruta del recurso a crear. Se usará en lugar del Request-URI si está presente.
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+Sin contenido
+El código de respuesta es:
+- 201 si tiene éxito
+- 409 si el recurso ya existe
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+- 500 si se produce algún error durante la creación del directorio
+- 400 si el recurso es / o /sd o /fs
+
+## Método PUT
+El método PUT se utiliza para crear un nuevo recurso que no es una colección en la ubicación especificada por el Request-URI.
+La petición tiene las siguientes cabeceras:   
+- Content-Length es el tamaño del archivo.
+- Content-Type es el tipo del archivo.
+
+no hay cabecera Overwrite porque siempre sobrescribimos el archivo.
+
+el contenido de la petición es el contenido del recurso a crear.
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+- Last-Modified
+Sin contenido
+El código de respuesta es:
+- 201 si tiene éxito y el archivo se crea
+- 204 si tiene éxito y el archivo se sobrescribe
+- 412 si el recurso es un directorio
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+- 500 si se produce algún error durante la creación del archivo
+- 507 si el archivo es demasiado grande para el sistema de archivos de destino
+
+## Método PROPFIND  
+El método PROPFIND obtiene las propiedades definidas en el recurso identificado por el Request-URI; si el Request-URI es una colección, devuelve las propiedades de la colección y las propiedades de los miembros de la colección.
+La petición tiene las siguientes cabeceras:
+- Depth puede ser 0, 1 o infinity, pero no admitimos infinity, así que en su lugar usamos 1 y ese valor se devolverá como profundidad en la respuesta PROPFIND
+- Content-Type es el tipo del cuerpo de la petición. Puede ser text/xml o application/xml o application/x-www-form-urlencoded o multipart/form-data, pero solo admitimos text/xml.
+este contenido se puede ignorar porque siempre devolveremos el mismo tipo de contenido.
+- Content-Length es el tamaño del cuerpo de la petición.
+
+El cuerpo de la petición se puede ignorar porque siempre devolveremos el mismo contenido
+
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+- Content-Type es text/xml
+- Connection: close
+- Content-Length es el tamaño del cuerpo de la respuesta, pero como no es posible conocer el tamaño del cuerpo de la respuesta antes de generarlo, ya que no se conoce el número de recursos del directorio, se usará chunked transfer encoding, por lo que esta cabecera no estará presente en la respuesta.
+ - depth=1 solo se añadirá en el caso de una petición con depth=infinity
+
+El cuerpo de la respuesta es un documento xml que contiene las propiedades del recurso.
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>/</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/fs</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 31 Dec 1969 23:59:59 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>fs</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/sd</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>sd</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+</D:multistatus>
+
+```
+
+El código de respuesta es:
+- 207 si tiene éxito
+- 404 si el recurso no existe
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+
+## Método COPY
+El método COPY se utiliza para copiar el recurso identificado por el Request-URI al URI de destino.
+La copia solo se permite para un archivo, no para un directorio.
+Solo se permite mover /fs a /fs y /sd a /sd
+
+La petición tiene las siguientes cabeceras:
+- Destination es la ruta del recurso a crear. Se usará en lugar del Request-URI si está presente.
+- Overwrite es un booleano que indica si el recurso de destino debe sobrescribirse si ya existe. Si la cabecera no está presente, el valor predeterminado es false.
+- Depth puede ser 0, 1 o infinity, pero no admitimos la copia de colecciones, así que esta cabecera se ignora 
+
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+
+Sin contenido
+
+El código de respuesta es:
+- 201 si tiene éxito y el archivo se crea
+- 204 si tiene éxito y el archivo se sobrescribe
+- 404 si el recurso no existe
+- 413 si el recurso es un directorio
+- 412 si el recurso de destino ya existe y overwrite es false
+- 409 si overwrite es true y el destino y el origen son de tipos diferentes (archivo o directorio)
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+- 500 si se produce algún error durante la creación del archivo
+- 507 si el archivo es demasiado grande para el sistema de archivos de destino
+- 400 si el origen o el destino es / o /sd o /fs, o si se intenta /sd a /fs o /fs a /sd
+
+## Método MOVE
+El método MOVE se utiliza para mover el recurso identificado por el Request-URI al URI de destino.
+No hay fusión del recurso de destino y del recurso de origen, pero el recurso de destino se sobrescribe/reemplaza si ya existe.
+Solo se permite mover /fs a /fs y /sd a /sd
+
+La petición tiene las siguientes cabeceras:
+- Destination es la ruta del recurso a crear. Se usará en lugar del Request-URI si está presente.
+- Overwrite es un booleano que indica si el recurso de destino debe sobrescribirse si ya existe. Si la cabecera no está presente, el valor predeterminado es false.
+
+Las cabeceras necesarias en la respuesta son:
+- DAV
+- Allow
+
+Sin contenido
+
+El código de respuesta es:
+- 201 si tiene éxito y el archivo se crea
+- 204 si tiene éxito y el archivo se sobrescribe
+- 404 si el recurso no existe
+- 412 si el recurso de destino ya existe y overwrite es false
+- 409 si overwrite es true y el destino y el origen son de tipos diferentes (archivo o directorio)
+- 503 si se produce algún error al acceder al sistema de archivos local (p. ej., acceso denegado)
+- 500 si se produce algún error durante la creación del archivo
+- 400 si el origen o el destino es / o /sd o /fs, o si se intenta mover /sd a /fs o /fs a /sd

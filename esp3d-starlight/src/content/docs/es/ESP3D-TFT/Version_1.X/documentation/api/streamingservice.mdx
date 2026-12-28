@@ -1,0 +1,117 @@
+---
+title: "API de streaming de GCode"
+description: "Descripción del streaming y API"
+---
+
+## Clientes
+El cliente de Gcode Stream es el servicio de streaming real, es el único que envía mensajes al cliente de salida. Por otro lado, GcodeStreamClient es solo uno de los clientes activos que recibirán el mensaje del cliente de salida.
+GcodeStreamClient usa GCodeParser para analizar los comandos de entrada/salida y gestionar los mensajes correctamente.
+
+## Componentes
+1 - Tipos de streaming
+Hay varios tipos de servicios de streaming:   
+    A - Desconocido    
+    El tipo aún no está definido, este tipo no se puede transmitir hasta que se identifique.   
+
+    B - Comando único   
+    Es para cualquier comando GCODE o ESPXXX normal procedente de cualquier cliente, este tipo no se puede interrumpir una vez iniciado, ESP700 / ESP701 no lo admiten. Este tipo se añadirá a la cola de scripts y se procesará FIFO.   
+
+    C - Comandos múltiples   
+    Se usa con los scripts almacenados en EEPROM (resume/pause/abort), este tipo no se puede interrumpir y todos los comandos se ejecutarán uno tras otro hasta el final, ESP700 / ESP701 no lo admiten. Este tipo se añadirá a la cola de scripts y se procesará FIFO  
+
+    D - Stream de archivo flash
+    Es el que se usará para transmitir un archivo desde flash, este tipo solo se puede interrumpir entre la ejecución de cada comando.
+    Este tipo se pondrá en espera si hay algún comando presente en la cola de scripts y se reanudará cuando la cola de scripts esté vacía.
+    Este tipo se usa con el comando [ESP700]stream=/fs/mystream.gco  
+    el nombre del archivo debe tener el prefijo /fs/ para asegurarse de que el archivo se gestiona correctamente, los comandos [ESP701] pueden gestionarlo pero solo entre la ejecución de los comandos, y esa es la función de la etiqueta stream=. Este tipo se añadirá a la cola de streams y se procesará FIFO.   
+   
+    E - Script de archivo flash  
+    Es el que se usará para transmitir un archivo desde flash, a diferencia del tipo anterior este tipo no se puede interrumpir y se ejecutará hasta el final. Se usa con el comando [ESP700]/fs/myfile.gco  
+    El nombre del archivo debe tener el prefijo /fs/ para asegurarse de que el archivo se gestiona correctamente. El comando [ESP701] no lo gestiona. El archivo solo debería contener unos pocos comandos y se usa únicamente con macros  
+    Este tipo se añadirá a la cola de scripts y se procesará FIFO  
+
+    F - Stream de archivo SD   
+    Es el que se usará para transmitir un archivo desde la tarjeta sd, este tipo solo se puede interrumpir entre la ejecución de cada comando.  
+    Este tipo se pondrá en espera si hay algún comando presente en la cola de scripts y se reanudará cuando la cola de scripts esté vacía.   
+    Este tipo se usa con el comando [ESP700]stream=/sd/mystream.gco   
+    el nombre del archivo debe tener el prefijo /sd/ para asegurarse de que el archivo se gestiona correctamente, los comandos [ESP701] pueden gestionarlo pero solo entre la ejecución de los comandos, y esa es la función de la etiqueta stream=. Este tipo se añadirá a la cola de streams y se procesará FIFO.
+   
+    G - Script de archivo SD   
+    Es el que se usará para transmitir un archivo desde la tarjeta sd, a diferencia del tipo anterior este tipo no se puede interrumpir y se ejecutará hasta el final. Se usa con el comando [ESP700]/sd/myfile.gco
+    El nombre del archivo debe tener el prefijo /sd/ para asegurarse de que el archivo se gestiona correctamente. El comando [ESP701] no lo gestiona. El archivo solo debería contener unos pocos comandos y se usa únicamente con macros
+    Este tipo se añadirá a la cola de scripts y se procesará FIFO   
+    
+    E- Inválido  
+    El tipo aún no está identificado, este tipo no se puede transmitir y generará un error.   
+
+2 - Colas de streaming   
+Hay 3 tipos de colas para streams   
+    A - Cola de streams   
+    Esta cola contiene streams de sd y de fs, esta cola tiene una prioridad de procesamiento menor que la cola de scripts, lo que significa que cuando el stream alcance cierto estado puede ser interrumpido, puesto en espera y reanudado.
+    El stream activo de esta cola se puede supervisar y controlar con el comando [ESP701]   
+    B - Cola de scripts   
+    Esta cola contiene comandos únicos, comandos múltiples, scripts de sd y scripts de fs. La cola tiene una prioridad mayor que la cola de scripts y se procesará antes que la cola de streams. No existe control de esta cola desde el punto de vista del usuario.
+
+    C - Cola de emergencia => Por confirmar   
+    Esta cola contiene comandos únicos que se ejecutarán lo antes posible.   
+
+3 - Estados de la cola de streaming    
+Los estados de stream solo se aplican a la cola de streams y solo al stream activo, no a la cola de scripts.   
+    A - Inactivo    
+    La cola de streams está vacía, pero la cola de scripts puede no estarlo   
+    B - Procesando   
+    Significa que al menos un stream de la cola de streams se está procesando, incluso en espera porque la cola de scripts no esté vacía.  
+    C - En pausa   
+    El stream actual en la cola de streams está en pausa.   
+    D - Error   
+    Actualmente no está implementado porque cuando un stream pasa a error se elimina de la cola de streams para procesar el siguiente de la cola de streams, si hay alguno.  
+
+3 - Estados de los comandos de stream   
+Los estados de los comandos de stream cubren todos los estados de un comando procesado.   
+    A - Indefinido  
+    El estado es indefinido y el comando pasará al estado de error.  
+    B - Inicio  
+    Este es el estado para iniciar un comando o reanudarlo. El siguiente estado normalmente es Listo para leer el cursor.  
+
+    C - Listo para leer el cursor  
+    Este es el estado anterior al procesamiento real del comando, es el estado usado para poner un stream en espera para permitir la cola de scripts o para responder a un cambio de estado externo del stream como pausa/abort. Si no se solicita ningún cambio de estado, el siguiente estado será el estado de lectura del cursor
+    D - Leer cursor   
+    Este estado lee el comando de procesamiento entrante desde la línea de archivo/comandos múltiples o desde un comando único.  
+    Según el comando, el siguiente estado será el estado de enviar comando gcode o el estado de enviar comando esp.   
+    E - Enviar comando gcode   
+    Envía el comando gcode al cliente de salida, el comando puede haberse completado con número de línea y suma de comprobación si se solicita.   
+    Dependiendo del comando, el siguiente estado será esperar ack si se solicita un ack o listo para leer el siguiente comando si no se solicita ack.   
+    F - Enviar comando esp  
+    El comando se ha identificado como comando ESP, por lo que se gestionará internamente y la respuesta se enviará al cliente original   
+    El siguiente estado será listo para leer el siguiente comando.  
+
+    G - Esperar ack   
+    Si el comando se ha identificado como comando GCode y este comando enviará un ack, este estado consiste en esperarlo; si no se recibe un ack antes de un tiempo de espera específico, el siguiente estado será el estado de error; si el ack se recibe antes del tiempo de espera, el siguiente estado será listo para leer el siguiente comando.   
+    H - Reenviar comando gcode   
+    En el caso de un comando GCode que se completa con número de línea y suma de comprobación, y si se recibe un error de suma de comprobación, este estado reenviará de nuevo el comando gcode actual; tras una cantidad específica de fallos, el comando pasará al estado de error.  
+    I - Pausa   
+    Este estado pondrá en espera la cola de streams actual y añadirá un script específico a la cola de scripts si está definido en los ajustes; el siguiente estado será en pausa.   
+    J - En pausa   
+    Este estado estará esperando una solicitud de reanudar o abortar para completar el stream.   
+    K - Reanudar   
+    Si el stream actual está en pausa, lo reanudará añadiendo un script específico a la cola de scripts si está definido en los ajustes, y cambiando el siguiente estado a listo para leer el siguiente comando   
+    L - Abortar
+    Este estado abortará el stream actual añadiendo un script específico a la cola de scripts si está definido en los ajustes y cambiando el siguiente estado a fin para el siguiente comando.   
+    M - Fin
+    Este estado cerrará el stream actual y lo eliminará de la cola correspondiente.
+    N - Error
+    Si hay un error durante el procesamiento del stream se generará el estado de error; este estado notificará al usuario sobre el error y el siguiente estado será el estado de fin para eliminar el stream con fallo.   
+
+## Operaciones
+el streaming es un bucle de diferentes operaciones  
+1 - Comprobar notificaciones / solicitudes externas  
+Esto comprobará si hay una solicitud externa de cambio de estado del stream, p. ej.: pausa, reanudar o abortar   
+
+2 - Comprobar cuál es el stream activo actual   
+Esto comprobará si es necesario cambiar entre colas y, por tanto, entre streams activos: cola de comandos de emergencia > cola de scripts > cola de streams   
+
+3 - Comprobar cuál es el estado del stream activo actual   
+Esto comprobará si es necesario cambiar el estado actual del stream activo actual y lo aplicará   
+
+4 - Comprobar la cola rx del cliente y procesarla   
+Esto comprobará si hay una respuesta / comando en la cola rx, analizará la respuesta si es necesario para buscar un ack de comando, añadirá cualquier comando externo entrante a la cola de streams, etc...

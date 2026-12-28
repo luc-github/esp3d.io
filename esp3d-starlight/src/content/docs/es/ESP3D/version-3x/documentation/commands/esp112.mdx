@@ -1,0 +1,35 @@
+---
+title : "[ESP112]"
+description : "Establecer / mostrar el nombre de host"
+---
+Establecer / mostrar el nombre de host
+
+## Entrada
+`[ESP112](hostname) json=(no) pwd=(admin/user password)`
+
+* json=no
+el formato de la salida
+puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* hostname
+  * si el nombre de host está vacío, se mostrará el nombre de host actual
+  * si el nombre de host no está vacío, se establecerá el nombre de host
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `112`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el nombre de host

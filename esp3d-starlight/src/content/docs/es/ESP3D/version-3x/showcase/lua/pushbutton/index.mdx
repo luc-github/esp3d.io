@@ -1,0 +1,53 @@
+---
+title : "Botón pulsador"
+description : "Ejemplo de botón pulsador"
+
+---
+### Detectar un botón pulsador
+
+Este ejemplo detecta un botón pulsador conectado al pin 4 y envía el comando
+a la pantalla de la impresora cuando se pulsa el botón.
+
+El botón pulsador está conectado al pin 4 y el valor LOW corresponde al estado
+en el que el botón está pulsado.
+
+Ponga este script en el sistema de archivos flash del ESP3D y llámelo desde el script de init en 
+configuration.h.   
+`#define ESP_AUTOSTART_SCRIPT "[ESP300]/FS/detectpush.lua"`
+
+También puede iniciarlo manualmente desde el monitor serie escribiendo:  
+`[ESP300]/FS/detectpush.lua`
+
+Asegúrese de tener la siguiente línea comentada en configure.h:   
+`#define ESP_LUA_INTERPRETER_FEATURE`
+
+```lua
+-- Setup
+-- pin 0 is connected to the push button
+local pin = 0
+-- LOW is the value when the button is pressed
+local trigger_value = LOW
+-- send ESP3D command to display current IP address to the printer screen
+local command = "[ESP212]IP:%ESP_IP%\n"
+-- variable to read the pin value
+local pinval
+local lastpush = millis()
+-- define the pin mode
+pinMode(pin, INPUT_PULLUP)
+-- Main loop
+while (true) do
+    -- read the pin value
+    pinval = digitalRead(pin)
+    -- if the pin value is `trigger_value` then send the command
+    if (pinval == trigger_value) then
+        -- do not overflow the system so only send command if at least 1 second elapsed since last one
+        if ((millis()-lastpush) > 1000) then
+            lastpush = millis()
+            -- send the command to the esp3d
+            print(command)
+        end
+    end
+    -- yield to other tasks
+    yield()
+end
+```

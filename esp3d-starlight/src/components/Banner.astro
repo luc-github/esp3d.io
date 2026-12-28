@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Banner.astro';
 import AdSense from './AdSense.astro';
+import SupportNotice from './SupportNotice.astro';
 
 const bannerAdSlot = '1983859643';
 ---
@@ -8,6 +9,8 @@ const bannerAdSlot = '1983859643';
 <Default>
   <slot />
 </Default>
+
+<SupportNotice />
 
 {
   bannerAdSlot && (

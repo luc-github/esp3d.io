@@ -1,0 +1,92 @@
+---
+title : "Lilygo T-ETH Lite"
+description :  "Placa ethernet de Lilygo"
+---
+
+De [Lilygo](https://www.lilygo.cc/products/t-eth-lite)
+
+[Github](https://github.com/Xinyuan-LilyGO/LilyGO-T-ETH-Series)
+
+## Especificaciones
+* ESP32 con memoria flash de 16MB y 8MB PSRAM (OPI), lector de tarjetas Micro SPI, antena cerámica, puerto ethernet RJ45
+
+<aside class="info-panel">
+  <p><strong>Información:</strong></p>
+
+    La red está disponible solo para un periférico a la vez. Solo admite comunicaciones Wi-Fi, o solo comunicaciones Ethernet, o comunicaciones Bluetooth, no todas a la vez.
+</aside>
+
+![image](/img/hardware/esp_boards/esp32-s3/lilygo_t-eth-lite/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/lilygo_t-eth-lite/pinout.png)
+
+SD (SPI):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Función</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MISO</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>CS</td>
+      <td>42</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="warning-panel">
+  <p><strong>Advertencia:</strong></p>
+
+    El SPI de Ethernet no se puede compartir con el SPI de la tarjeta SD. Si desea usar la tarjeta SD y ethernet al mismo tiempo, utilice SPI2 en lugar de SPI para ethernet, dejando SPI para la tarjeta SD.
+</aside>
+
+## ¿Cómo activarlo?
+
+En configuration.h:
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_W5500
+
+//Ethernet SPI
+#define ETH_SPI_SCK 10
+#define ETH_SPI_MISO 11
+#define ETH_SPI_MOSI 12
+#define ETH_PHY_CS 9
+
+// If use SD card and ethernet at the same time, ethernet need dedicated SPI, so we use SPI2
+#define ETHERNET_SPI_USE_SPI2 1
+
+// Ethernet board INTERRUPT
+#define ETH_PHY_IRQ 13
+
+// Ethernet board RESET
+#define ETH_PHY_RST 14
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 1
+```

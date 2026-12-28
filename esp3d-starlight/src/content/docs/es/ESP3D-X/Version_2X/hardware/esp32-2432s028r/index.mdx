@@ -1,0 +1,332 @@
+---
+title: "2.8' ESP32-2432S028R"
+description: "ESP32 - 2.8' (320x240) TFT"
+---
+
+## Compatibilidad con ESP3D-X
+
+| | |
+|---|---|
+| Carpeta de la placa | [`boards/esp32_2432s028r`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32_2432s028r) |
+| Opción de CMake | `ESP32_2432S028R` |
+| Estado | ✅ Con compatibilidad |
+| App de fábrica | ✅ App de recuperación de fábrica portada (variante `factory_<N>mb`) |
+| Entradas | Solo táctil: los botones del mando, el codificador y el interruptor se emulan en pantalla |
+
+### Variantes de compilación
+
+| Variante | Flash | Conexión CNC | Firmware de destino |
+|---|---|---|---|
+| `4mb_serial_fluidnc` | 4 MB | Serie | FluidNC |
+| `4mb_serial_grbl` | 4 MB | Serie | grbl |
+| `4mb_serial_marlin` | 4 MB | Serie | Marlin |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi (socket TCP con la CNC) | FluidNC |
+| `4mb_wifi_grblhal` | 4 MB | WiFi (socket TCP con la CNC) | grblHAL |
+
+Consulte [Instalación](/esp3d-x/version_2x/installation/) para compilar y grabar una variante.
+
+## Hardware
+
+:::note
+La descripción de hardware que aparece a continuación procede de la [página de ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32/sunton-28-2432/) correspondiente a esta placa. No todas las modificaciones y opciones de hardware mencionadas allí se han vuelto a comprobar con ESP3D-X.
+:::
+
+* Basada en ESP32 + SDReader + TFT de 2.8' (320x240) con pantalla táctil resistiva
+  * [Aliexpress](https://www.aliexpress.com/item/3256804315935867.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/back.jpg)
+
+### Características
+
+* ESP32
+* FLASH: 4MB* (*Hasta 16MB con modificación de hardware)
+* PSRAM: NO* (*Hasta 8MB con modificación de hardware - Vea la sección Modificación de hardware más abajo...)
+* Ranura para tarjeta Micro-SD (SPI)
+* Pantalla TFT de 2,8 pulgadas 320x240 - ILI9341 (SPI)   
+* Panel táctil resistivo - XPT2046 (SPI)
+* 1 LED RGB
+* 1 USB-Micro a Serie 0 (CH340C)
+* Botones de arranque y de reinicio
+* Alimentación: 5V / 1A
+* Cabecera P3 : GND - GPIO 35 - GPIO 22 - GPIO 21 
+* Cabecera CN1 :  GND - NC (o GPIO 22 en algunas placas) - GPIO 27 - V3.3
+* Cabecera de alimentación : VIN - TX - RX - GND
+
+### Pines
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Pin ESP</th>
+      <th>GPIO</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>Tierra</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST (Reinicio / LCD)</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / TP_IRQ (Pantalla táctil)</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN / TP_OUT (Pantalla táctil)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>Pin 3 de la cabecera P3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>TP_DIN (Pantalla táctil)</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>TP_CS (Pantalla táctil)</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>TP_CLK (Pantalla táctil)</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>Pin 2 de la cabecera CN1</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK (TFT)</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO (TFT)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>Tierra</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI (TFT)</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD (Flash SPI / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP (Flash SPI / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS (Flash SPI)</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK (Flash SPI)</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO (Flash SPI / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI (Flash SPI / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS (TFT)</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS (TFT)</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB (PSRAM_CS*)</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB (PSRAM_SCK*)</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS (Tarjeta SD)</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK (Tarjeta SD)</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO (Tarjeta SD)</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>NA</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>TFT_BL (TFT) / Pin 1 de la cabecera P3</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 Pin 3 de la cabecera P1</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 Pin 2 de la cabecera P1</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>Pin 2 de la cabecera P3 (también Pin 3 de la cabecera CN1 en algunas placas)</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI (Tarjeta SD)</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>Tierra</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>Tierra</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* Requiere modificación de hardware
+
+### Modificación de hardware (añadir PSRAM externa)
+Esta placa tiene una huella externa SOIC-8 cerca del módulo ESP32 que está conectada en paralelo a la memoria flash SPI integrada. Se puede utilizar (con algunas modificaciones) para añadir una PSRAM SPI externa y así disponer de más memoria disponible.
+
+NOTA: Existen (al menos) dos revisiones de esta placa.
+
+* En una revisión, la huella externa SOIC-8 está poblada con el CI de flash SPI. Consulte la Opción 1 más abajo para ver los detalles de la modificación.
+* En otra revisión, la huella externa SOIC-8 no está poblada (la flash SPI está integrada en el módulo ESP32). Consulte la Opción 2 más abajo para ver los detalles de la modificación.
+
+En cualquier caso, primero será necesario conseguir un CI de PSRAM compatible. Se puede desoldar de una placa ya existente (por ejemplo, una placa ESP32-CAM) o adquirirlo por separado. Asegúrese de que el CI que elija sea compatible con 3,3 V y con al menos 80 MHz. Idealmente, también debería admitir Quad SPI (QIO).
+
+Algunos CI de PSRAM de 8MB compatibles son:
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+NOTA: Recuerde elegir la variante correcta en CMakeLists.txt para habilitar la compatibilidad con PSRAM.
+
+#### Opción 1
+En esta revisión, la PSRAM debe apilarse encima del CI de flash externo.
+
+* Coloque el CI de PSRAM directamente encima del CI de flash (con la misma orientación para el Pin 1).
+* Conecte todos los Pines (excepto los Pines 1 y 6) directamente a los pines correspondientes del CI de flash que hay debajo.
+* Retire el LED RGB, ya que entra en conflicto con los GPIO 16 y 17 que se necesitan para el nuevo CI de PSRAM.
+* Conecte un puente desde el Pin 1 hasta el GPIO 16 (se puede usar la pista del LED RGB más cercana al módulo ESP32).
+* Conecte un puente desde el Pin 6 hasta el GPIO 17 (se puede usar la pista del LED RGB más alejada del módulo ESP32, en la fila inferior).
+* Coloque una resistencia de 10k entre los Pines 1 y 8 del CI de PSRAM. Se trata de una resistencia de pull-up que garantiza que la PSRAM quede deseleccionada de forma predeterminada (es decir, cuando el CI de flash está en uso).
+
+#### Opción 2
+En esta revisión, la PSRAM se puede soldar en la huella SOIC-8 no poblada.
+
+* Corte la pista de la PCB que va al Pin 1, así como la pista de la PCB que va al Pin 6.
+* Suelde el CI de PSRAM en la huella SOIC-8 (asegurándose de que el Pin 1 esté en la orientación correcta).
+* Retire el LED RGB, ya que entra en conflicto con los GPIO 16 y 17 que se necesitan para el nuevo CI de PSRAM.
+* Conecte un puente desde el Pin 1 hasta el GPIO 16 (se puede usar la pista del LED RGB más cercana al módulo ESP32).
+* Conecte un puente desde el Pin 6 hasta el GPIO 17 (se puede usar la pista del LED RGB más alejada del módulo ESP32, en la fila inferior).
+* Coloque una resistencia de 10k entre los Pines 1 y 8 del CI de PSRAM. Se trata de una resistencia de pull-up que garantiza que la PSRAM quede deseleccionada de forma predeterminada (es decir, cuando el CI de flash está en uso).
+
+##### Antes:
+![image-before](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/opt2-before-mod.jpg)   
+
+##### Después:
+![image-after](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/opt2-after-mod.jpg)
+
+<aside class="warning-panel">
+  <strong>Aviso:</strong>
+
+  Parece que existen varias versiones de esta placa; yo solo tengo una.
+
+  El pinout es diferente del de las imágenes y los controladores pueden ser distintos.
+  
+  Los pinouts de las placas están [aquí](https://github.com/rzeldent/platformio-espressif32-sunton)
+
+</aside>
+Como no dispongo de las otras 2 placas, no puedo hacer una actualización aquí; si usted puede hacerlo, póngase en contacto conmigo y actualizaré la documentación con gusto.
+
+También incluyo aquí los archivos como referencia:

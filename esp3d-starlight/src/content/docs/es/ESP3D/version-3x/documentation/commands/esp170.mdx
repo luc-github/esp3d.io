@@ -1,0 +1,71 @@
+---
+title : "[ESP170]"
+description : "Comandos/valores de cámara Get/Set"
+---
+Obtener/establecer el valor del comando de cámara / listar todos los valores en JSON/texto sin formato
+
+## Entrada
+`[ESP170](label=value) (json=no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+ * label
+    * si label está vacío, se mostrará el valor actual
+    * si label no está vacío, se establecerá el valor
+
+    label puede ser: light/framesize/quality/contrast/brightness/saturation/gainceiling/colorbar/awb/agc/aec/hmirror/vflip/awb_gain/agc_gain/aec_value/aec2/cw/bpc/wpc/raw_gma/lenc/special_effect/wb_mode/ae_level    
+    el valor depende del label   
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"170",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `170`
+* `status` estado del comando, debería ser `ok`
+| `data` contenido de la respuesta, aquí `ok`
+
+
+# Framesize
+Framesize puede ser:
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>Valor</td><td>Descripción</td><td>resolución</td></tr>
+</tbody>
+</table>
+</div>
+| 0 | FRAMESIZE_96X96|     96x96
+    | 1 | FRAMESIZE_QQVGA|     160x120
+    | 2 | FRAMESIZE_QCIF|      176x144
+    | 3 | FRAMESIZE_HQVGA|     240x176
+    | 4 | FRAMESIZE_240X240|   240x240
+    | 5 | FRAMESIZE_QVGA|      320x240
+    | 6 | FRAMESIZE_CIF|       400x296
+    | 7 | FRAMESIZE_HVGA|      480x320
+    | 8 |FRAMESIZE_VGA|       640x480
+    | 9 | FRAMESIZE_SVGA|      800x600
+    | 10 | FRAMESIZE_XGA|       1024x768
+    | 11 | FRAMESIZE_HD|        1280x720
+    | 12 | FRAMESIZE_SXGA|      1280x1024
+    | 13 | FRAMESIZE_UXGA|      1600x1200
+    | 14 | FRAMESIZE_FHD|       1920x1080
+    | 15 | FRAMESIZE_P_HD|       720x1280
+    | 16 | FRAMESIZE_P_3MP|      864x1536
+    | 17 | FRAMESIZE_QXGA|      2048x1536
+    | 18 | FRAMESIZE_QHD|       2560x1440
+    | 19 | FRAMESIZE_WQXGA|     2560x1600
+    | 20 | FRAMESIZE_P_FHD|     1080x1920
+    | 21 | FRAMESIZE_QSXGA|     2560x1920

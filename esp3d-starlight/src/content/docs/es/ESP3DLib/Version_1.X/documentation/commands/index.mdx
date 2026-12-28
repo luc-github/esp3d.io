@@ -1,0 +1,104 @@
+---
+title: "Comandos de ESP3D"
+description: "Sintaxis y parámetros"
+---
+
+## Convenciones
+Añada un espacio para separar los parámetros
+
+### Mostrar la lista de comandos   
+`[ESP]`
+
+### Establecer/Obtener el SSID de STA   
+``[ESP100](SSID)`
+
+### Establecer la contraseña de STA   
+`[ESP101](Password)`
+
+### Establecer/Obtener el modo IP de STA (DHCP/STATIC)   
+`[ESP102](mode)`
+
+### Establecer/Obtener IP/Máscara/Puerta de enlace de STA   
+`[ESP103]IP=(IP) MSK=(IP) GW=(IP)`
+
+### Establecer/Obtener el SSID de AP   
+`[ESP105](SSID)`
+
+### Cambiar la contraseña de AP   
+`[ESP106](Password)`
+
+### Establecer/Obtener la IP de AP   
+`[ESP107](IP)`
+
+### Establecer/Obtener el canal de AP    
+`[ESP108](channel)`
+
+### Establecer/Obtener el estado de la radio, que puede ser STA, AP u OFF  
+`[ESP110](state)`
+
+### Obtener la IP actual  
+`[ESP111]`
+
+### Obtener/Establecer el nombre de host  
+`[ESP112](Hostname)` 
+
+### Obtener/Establecer el estado de HTTP, que puede ser ON u OFF  
+`[ESP120](state)`
+
+### Obtener/Establecer el puerto HTTP   
+`[ESP121](port)`
+
+### Obtener el estado de la tarjeta SD   
+`[ESP200]`
+
+### Obtener el contenido completo de los ajustes de la EEPROM     
+Nota: no proporciona ninguna contraseña   
+`[ESP400]`
+
+### Establecer un ajuste de la EEPROM   
+Usando la posición en la EEPROM, tipo: B(byte), I(entero/largo), S(cadena), A(dirección IP / máscara)  
+
+`[ESP401]P=(position) T=(type) V=(value)`
+```cpp
+Description:        Positions:
+HOSTNAME_ENTRY      "ESP_HOSTNAME"
+STA_SSID_ENTRY      "STA_SSID"
+STA_PWD_ENTRY       "STA_PWD"
+STA_IP_ENTRY        "STA_IP"
+STA_GW_ENTRY        "STA_GW"
+STA_MK_ENTRY        "STA_MK"
+ESP_RADIO_MODE      "WIFI_MODE"
+AP_SSID_ENTRY       "AP_SSID"
+AP_PWD_ENTRY        "AP_PWD"
+AP_IP_ENTRY         "AP_IP"
+AP_CHANNEL_ENTRY    "AP_CHANNEL"
+HTTP_ENABLE_ENTRY   "HTTP_ON"
+HTTP_PORT_ENTRY     "HTTP_PORT"
+TELNET_ENABLE_ENTRY "TELNET_ON"
+TELNET_PORT_ENTRY   "TELNET_PORT"
+STA_IP_MODE_ENTRY   "STA_IP_MODE"
+```
+
+### Obtener la lista de AP disponibles (limitada a 30)   
+La salida es JSON o texto sin formato según el parámetro   
+`[ESP410](plain)`
+
+### Obtener los ajustes actuales de ESP3D   
+La salida es texto sin formato   
+`[ESP420]`
+
+### Establecer el estado de ESP3D
+El comando es RESTART / RESET   
+`[ESP444](cmd)`
+
+### Cambiar la contraseña de administrador
+`[ESP550](password)`   
+
+### Cambiar la contraseña de usuario  
+`[ESP555](password)`   
+
+### Formatear el sistema de archivos de ESP3D  
+`[ESP710]FORMAT`   
+
+### Información del firmware  
+`[ESP800](plain)`

@@ -1,0 +1,45 @@
+---
+title: Detección SSDP
+description: Encuentre su dispositivo ESP3D mediante SSDP (Simple Service Discovery Protocol)
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Icon } from 'astro-icon/components';
+
+SSDP (Simple Service Discovery Protocol) es un protocolo basado en UPnP que permite a los dispositivos anunciarse en la red local. ESP3D difunde una respuesta SSDP para que pueda encontrar su dirección IP sin ninguna configuración previa.
+
+---
+
+## Por sistema operativo
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    Compatibilidad nativa — abra **Explorador de archivos → Red** para ver su dispositivo ESP3D listado en *Otros dispositivos*.
+
+    Haga clic en el dispositivo para abrir su interfaz web directamente.
+
+    ![SSDP on Windows](/img/discovery/ssdp-win.png)
+  </Card>
+  <Card title="Linux" icon="linux">
+    Instale `gupnp-tools` y ejecute `gssdp-discover`:
+
+    ```bash
+    sudo apt install gupnp-tools
+    gssdp-discover -i <interface> --timeout=3
+    ```
+  </Card>
+  <Card title="macOS" icon="apple">
+    No hay un explorador UPnP/SSDP nativo. Use una herramienta de terceros de la Mac App Store, como **Network Radar** o **LanScan**.
+  </Card>
+  <Card title="">
+    <span class="card-platform-header"><span class="card-platform-icon"><Icon name="simple-icons:android" /></span><span class="card-platform-title">Android</span></span>
+
+    Use **[SSDP/UPnP Scanner](https://play.google.com/store/apps/details?id=com.vgc.ssdpscan)** — aplicación gratuita que lista todos los dispositivos UPnP de su red con su dirección IP y un enlace directo.
+
+    ![SSDP on Android](/img/discovery/ssdp-android.jpg)
+  </Card>
+</CardGrid>
+
+<Aside type="note">
+  SSDP debe estar habilitado en la configuración de ESP3D. Revise los ajustes del firmware si el dispositivo no aparece.
+</Aside>

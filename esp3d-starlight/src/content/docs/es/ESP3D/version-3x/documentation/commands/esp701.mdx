@@ -1,0 +1,48 @@
+---
+title : "[ESP701]"
+description : "Consultar y controlar el flujo ESP700"
+---
+Consultar y controlar el flujo ESP700
+
+## Entrada
+`[ESP701]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está habilitada
+
+* action
+  * si action está vacío, se mostrará el estado actual
+  * si action no está vacío, se establecerá la acción
+  actualmente solo se admiten estas acciones:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * si CLEAR_ERROR está presente, se borrará el estado de error actual
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"701",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myfile.gco"
+   }
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `701`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el estado actual del flujo

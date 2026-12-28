@@ -1,0 +1,68 @@
+---
+title : "Seeed Studio XIAO ESP32S3 Sense"
+description :  "Seeed Studio XIAO ESP32S3 Sense"
+---
+[Documentación](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html)
+
+## Especificaciones
+* ESP32-S3 con 8MB de memoria flash, 8MB de PSRAM (opi), antena con conector ipex, cámara oV2640, micrófono digital, lector de tarjetas SD
+
+
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/back.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/pinout.png)
+
+
+SD (SPI):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Función</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CS</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>MISO</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Cámara: CAMERA_MODEL_XIAO_ESP32S3
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+
+    La placa no tiene chip USB-UART; el puerto USB es el USB nativo del ESP32-S3. Se puede utilizar de dos formas:
+
+    * Como puerto serie para un ordenador (cliente USB CDC): compilar con `USB_CDC_CLIENT_FEATURE` y `ARDUINO_USB_CDC_ON_BOOT=1`, la impresora / CNC se conecta entonces a los pines serie (UART0 es `Serial0`); consulte [USB](../../../../documentation/usb/#usb-cdc) y [[ESP935]](../../../../documentation/commands/esp935/).
+    * Como USB Serial OTG: compilar con `USB_SERIAL_FEATURE`, la placa se conecta al puerto USB de la impresora/CNC si hay compatibilidad; consulte [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel" data-icon="tip">
+  <p><strong>Nota 2:</strong></p>
+
+    El puerto USB de la impresora / CNC normalmente no proporciona alimentación, por lo que puede que sea necesario alimentar la placa para que funcione.
+    </aside>

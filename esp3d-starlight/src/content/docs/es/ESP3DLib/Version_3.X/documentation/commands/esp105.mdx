@@ -1,0 +1,36 @@
+---
+title: "[ESP105]"
+description: "Establecer / Mostrar el SSID del punto de acceso"
+---
+
+Establecer / Mostrar el SSID del punto de acceso
+
+## Entrada
+`[ESP105](SSID) json=(no) pwd=(admin/user password)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está activada
+
+* SSID
+  * si SSID está vacío, mostrará el SSID actual
+  * si SSID no está vacío, establecerá el SSID
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"105",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `105`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el SSID

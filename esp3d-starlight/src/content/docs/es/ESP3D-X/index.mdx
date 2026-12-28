@@ -1,0 +1,56 @@
+---
+title: "ESP3D-X"
+---
+
+### ¿Qué es ESP3D-X?
+
+ESP3D-X es el firmware de nueva generación para mandos basados en ESP32 con pantallas TFT, diseñado como el sucesor de **ESP3D-TFT**.
+
+Ofrece una interfaz completa de control táctil y físico para **máquinas CNC** que ejecutan FluidNC o grblHAL, y está arquitecturado para admitir también impresoras 3D en el futuro.
+
+ESP3D-X está construido sobre el framework **ESP-IDF 5.4.x** y utiliza **LVGL 9.2.x** para la interfaz de usuario, lo que ofrece una experiencia moderna, receptiva y muy configurable.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Estado pre-alpha</h4>
+  <p>ESP3D-X se encuentra actualmente en fase <strong>pre-alpha</strong>. Las funciones, las API y la compatibilidad con hardware pueden cambiar de forma significativa. Se agradecen los comentarios y las contribuciones.</p>
+</aside>
+
+### Estado actual
+
+- **Versión:** 2.0 (pre-alpha)
+- **Placa principal compatible:** [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+- **Firmwares de máquina compatibles:** FluidNC, grblHAL(En progreso), Marlin (Pendiente), Repetier (Pendiente), Smoothieware (Pendiente),
+- **Placas adicionales:** La compatibilidad con más placas se irá adaptando progresivamente
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_X-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-X?style=flat-square)](https://github.com/luc-github/ESP3D-X/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-x?style=flat-square)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+### Preocupaciones de ciberseguridad
+
+<aside class="info-panel">
+  <h4>Ciberseguridad</h4>
+  <p>Si planea acceder a su ESP desde fuera de su red privada, debe aplicar algunas reglas básicas de seguridad para evitar que cualquier persona pueda acceder a su ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Descargo de responsabilidad</h4>
+  <p>Esto es solo orientativo — usted es responsable de su placa y de su red de Internet; no somos responsables de ningún daño en los dispositivos de su red.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Recomendaciones</h4>
+  <p>Deben realizarse los siguientes pasos antes de que su ESP sea visible desde Internet público:</p>
+  <ul>
+    <li>Activar la autenticación en el archivo de configuración antes de la grabación</li>
+    <li>Cambiar el usuario y la contraseña predeterminados (puede hacerse con comandos o con la interfaz web)</li>
+  </ul>
+  <p>También se recomienda encarecidamente:</p>
+  <ul>
+    <li>Utilizar contraseñas seguras</li>
+    <li>Utilizar contraseñas únicas, distintas de las de otras cuentas</li>
+    <li>Cambiar la contraseña con regularidad</li>
+    <li>Configurar su caja para redirigir un puerto distinto del 80 al puerto 80 del ESP</li>
+  </ul>
+</aside>

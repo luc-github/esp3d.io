@@ -1,0 +1,52 @@
+---
+title : "VSCode & Platformio"
+---
+
+## Preparar el entorno de desarrollo
+
+* Descargue e instale [VSCode](https://code.visualstudio.com/download)
+
+* Añada la [extensión PlatformIO IDE](https://platformio.org/install/ide?install=vscode) a VSCode
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+    Platformio dejó de tener compatibilidad con espressif para esp32 desde la actualización del core 3.0; en su lugar se utiliza ahora un proyecto comunitario, [pioarduino](https://github.com/pioarduino/platform-espressif32), para esp32; las pruebas se realizan con el core arduino esp32 3.0.4 / IDF 5.1.4.
+
+    `platform = https://github.com/pioarduino/platform-espressif32/releases/download/51.03.04/platform-espressif32.zip`
+</aside>
+
+## Abrir la carpeta del directorio de ESP3D en VSCode
+La primera vez que abra el proyecto, vscode debe descargar todos los archivos necesarios, así que tenga paciencia
+
+<img src="/img/installation/open_vscode2_1.png" alt="Abrir ESP3D en VSCode" class="img-medium" />
+
+## Configuración de ESP3D   
+
+Abra esp3d/configuration.h y establezca las funciones que desee.
+
+También puede generarlo utilizando el configurador de ESP3D, lo que simplifica mucho este paso.  
+
+[![badge](https://img.shields.io/badge/ESP3D-Configurator-red?plastic&logo=preact)](https://luc-github.github.io/)
+
+Consulte [configuración](./configuration/).
+
+## Seleccionar el destino en VSCode
+
+<img src="/img/installation/vscode2_1.png" alt="Selección del destino de PlatformIO en VSCode" class="img-medium" />
+
+
+* [env:esp32dev] para placas ESP32   
+* [env:esp32cam] para placas ESP32 Camera   
+* [env:esp32-TTGO_T_Display] para placas ESP32 con pantalla TTGO_T   
+* [env:esp32-ST7789] para placas ESP32 con pantalla ST7789   
+* [env:esp32-s2] para placas ESP32-S2   
+* [env:esp32-s3] para placas ESP32-S3  
+* [env:esp32-c3] para placas ESP32-C3  
+* [env:esp8266] para placas ESP8266 con 4MB de memoria flash    
+* [env:esp01s_160mhz] para placas ESP8266 con 1MB de memoria flash   
+
+## Conectar su placa
+
+## Compilar y grabar su módulo
+
+Utilice Upload and monitor del entorno de destino que haya seleccionado para compilar y grabar su módulo.

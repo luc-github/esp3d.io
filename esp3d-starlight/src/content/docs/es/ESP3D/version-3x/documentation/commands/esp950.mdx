@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "Obtener/establecer la salida predeterminada"
+---
+Obtener/establecer la salida predeterminada, que puede ser USB o serie. Solo en placas ESP32 S2-S3.
+
+## Entrada
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de la salida
+
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está habilitada
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `950`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el modo de salida actual
+
+ - formato de texto sin formato
+
+```Text
+SERIAL
+```
+
+Es necesario reiniciar el sistema para aplicar el cambio.

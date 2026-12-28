@@ -1,0 +1,35 @@
+---
+title : "[ESP118]"
+description : "Establecer el estado del modo alternativo de la estación ethernet en el arranque"
+---
+Establece el estado del modo alternativo de la estación ethernet en el arranque, que puede ser BT u OFF
+
+## Entrada
+`[ESP118](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+el formato de salida   
+puede ser en JSON o en texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* mode
+  * si mode está vacío, se mostrará el modo actual
+  * si mode no está vacío, se establecerá el ajuste de modo: `BT`, `WIFI-SETUP` u `OFF`
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"118",
+   "status":"ok",
+   "data":"OFF"
+}
+``` 
+
+* `cmd` Id del comando solicitado, debería ser `118`  
+* `status` estado del comando, debería ser `ok`  
+* `data` contenido de la respuesta, aquí el modo

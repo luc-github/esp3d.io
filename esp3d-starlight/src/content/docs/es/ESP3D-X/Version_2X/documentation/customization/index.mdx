@@ -1,0 +1,253 @@
+---
+title: "Personalización"
+---
+
+# Personalización
+
+El aspecto y el sonido del mando se pueden personalizar **sin reinstalar el firmware**: colores del tema, sonidos, idiomas de la pantalla, iconos, logotipo y fuentes. Todo se aplica desde la tarjeta SD al encender.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>ESP3D-X está en desarrollo activo. Los detalles de personalización pueden cambiar.</p>
+</aside>
+
+## Descripción general
+
+| Qué | Archivo(s) en la raíz de la tarjeta SD | ¿Necesita un PC? |
+|:-----|:----------------------------|:------------|
+| [Colores del tema](#colores-del-tema) | `esp3dtheme.ini` | No — archivo de texto sin formato |
+| [Sonidos](#sonidos) | `esp3dsound.ini` | No — archivo de texto sin formato |
+| [Idiomas de la pantalla](#idiomas-de-la-pantalla) | `ui_<code>.lng` (p. ej. `ui_de.lng`) | No — archivo de texto sin formato |
+| [Iconos, logotipo, fuentes](#iconos-logotipo-y-fuentes) | `ui_resources.bin`, o parches individuales en una carpeta `esp3dres/` | Sí — Python + el kit de personalización |
+
+**Cómo se ejecuta una actualización desde la SD:**
+
+1. Copie el archivo a la **raíz** de la tarjeta SD (no en una subcarpeta), conservando el nombre exacto del archivo.
+2. Inserte la tarjeta y encienda el mando.
+3. Aparece la pantalla de actualización, se escribe el cambio y el mando **se reinicia automáticamente**.
+4. El archivo se renombra para que no se vuelva a ejecutar: `.ok` si todo fue bien, `.bad` si se rechazó (en ese caso no se cambió nada).
+
+:::note[Una actualización por arranque]
+Si hay varios archivos de actualización en la tarjeta, se aplican uno por reinicio, en este orden: firmware (`esp3dfw.bin`), ajustes (`esp3dcnf.ini`), `ui_resources.bin`, `esp3dtheme.ini`, paquetes de idiomas, `esp3dsound.ini` y después los parches de `esp3dres/`. Simplemente deje la tarjeta puesta: el mando encadena los reinicios por sí solo.
+:::
+
+Todas estas personalizaciones se guardan en el área `ui_resources` del mando, aparte de los ajustes. Sobreviven a las actualizaciones de firmware hechas desde la tarjeta SD y se restablecen cuando se vuelve a grabar `ui_resources` (por ejemplo, con una instalación completa mediante el [Web Installer](/esp3d-x/version_2x/installation/)).
+
+Las personalizaciones solo se aplican a mandos con ranura para tarjeta SD. Los sonidos solo se aplican a mandos con zumbador.
+
+---
+
+## Colores del tema
+
+El mando tiene 4 temas ("Tema 1" a "Tema 4", seleccionados en [Ajustes → Tema](/esp3d-x/version_2x/user-guide/#theme-selection)), y **cada uno de ellos es personalizable**.
+
+Cree un archivo de texto llamado `esp3dtheme.ini` con una sección por cada tema que quiera cambiar, y solo los colores que quiera cambiar — todo lo que no mencione conserva su valor actual:
+
+```ini
+[theme2]
+accent_active = 0x00FF88
+text_primary  = 0xDDDDDD
+
+[theme4]
+bg_main = 0x101020
+```
+
+- Secciones: de `[theme1]` a `[theme4]`.
+- Los colores son hexadecimales `0xRRGGBB`. Se puede añadir una opacidad opcional como último byte, `0xRRGGBBAA` (p. ej. `0x00FF004C` = verde al 30%).
+- Una clave opcional `name = My Theme` da al tema un nombre de visualización personalizado.
+
+Los 26 nombres de color:
+
+| Grupo | Nombres |
+|:------|:------|
+| Fondos | `bg_main`, `bg_panel`, `bg_overlay`, `bg_disabled` |
+| Texto e iconos | `text_primary`, `text_secondary`, `text_disabled`, `icon_idle` |
+| Bordes | `border_idle`, `border_focus` |
+| Acentos (estados del botón) | `accent_select`, `accent_active`, `accent_alert`, `accent_action` |
+| Halos alrededor de los acentos | `glow_select`, `glow_active`, `glow_alert`, `glow_action` |
+| Texto dibujado sobre un acento | `text_on_select`, `text_on_active`, `text_on_alert`, `text_on_action` |
+| Indicadores de estado | `indicator_success`, `indicator_info`, `indicator_error`, `indicator_warning` |
+
+:::tip
+Defina cada color `text_on_*` de forma explícita para obtener un buen contraste con el fondo `accent_*` correspondiente. Los valores predeterminados de cada tema están en `defaults/themes_default.ini` del kit de personalización: copie una sección de ahí como punto de partida, o para restaurar un tema.
+:::
+
+---
+
+## Sonidos
+
+En los mandos con zumbador, cada sonido se puede cambiar o silenciar de forma individual. El ajuste global de sonido activado/desactivado ([Ajustes → Sonido](/esp3d-x/version_2x/user-guide/#sound-control)) sigue aplicándose por encima.
+
+Cree un archivo de texto llamado `esp3dsound.ini` con una sección por cada sonido que quiera cambiar — cada sonido que no mencione conserva su valor actual:
+
+```ini
+# Triple beep on error
+[error]
+notes = 200:100, 0:50, 200:100, 0:50, 200:100
+
+# Silent encoder in one direction
+[forward]
+notes = off
+
+# New startup melody
+[startup]
+notes = C5:100, E5:100, G5:100, C6:300
+```
+
+Cómo escribir `notes`:
+
+- Una lista de pares `frequency:duration` separados por comas; la duración está en milisegundos.
+- La frecuencia está en Hz (de 100 a 5000), o el nombre de una nota de `C3` a `B8`, con `#` para los sostenidos (`C#5`). `0` es silencio.
+- `notes = off` silencia ese sonido.
+- Una línea admite como máximo 127 caracteres. Para una melodía larga, añada más líneas `notes =` en la misma sección: se añaden a la primera.
+- Los comentarios van solo en su propia línea (`#` también es el signo de sostenido).
+
+Los sonidos y sus límites (todo lo que sea más largo se corta desde el firmware, así que un sonido nunca puede bloquear la pantalla):
+
+| Sección | Cuándo suena | Máx. |
+|:--------|:--------------|:----|
+| `forward`, `backward` | Paso del codificador, en cada dirección | 1 nota, 40 ms |
+| `selection` | Pulsación de botón / validación | 2 notas, 150 ms |
+| `back` | Al salir de una pantalla | 2 notas, 150 ms |
+| `active_item` | Valor elegido en una lista | 2 notas, 150 ms |
+| `response_no` | "No" / cancelar en un diálogo | 2 notas, 150 ms |
+| `error` | Error (comando rechazado, alarma, fallo) | 5 notas, 800 ms |
+| `lock` | Bloqueo activado, o acción bloqueada por el bloqueo | 5 notas, 800 ms |
+| `unlock` | Bloqueo liberado | 5 notas, 800 ms |
+| `wakeup` | Activación de la pantalla | 5 notas, 1 s |
+| `success` | Actualización finalizada | 5 notas, 1 s |
+| `startup` | Melodía de encendido | 16 notas, 3 s |
+
+Los sonidos predeterminados:
+
+```ini
+[selection]
+notes = C5:50
+[forward]
+notes = 500:20
+[backward]
+notes = 600:20
+[active_item]
+notes = 600:100
+[back]
+notes = 300:50
+[response_no]
+notes = C4:100
+[error]
+notes = 100:200
+[lock]
+notes = 150:80, 0:40, 150:80
+[unlock]
+notes = 150:80, 0:40, 300:80
+[wakeup]
+notes = C5:50, E5:50, G5:80
+[success]
+notes = C5:100, E5:100, G5:200
+[startup]
+notes = E5:150, E5:150, 0:75, E5:150, 0:75, C5:150, E5:300, G5:300
+```
+
+:::tip
+Para probar una frecuencia antes de escribirla, envíe [`[ESP250]F=<Hz> D=<ms>`](/esp3d-x/version_2x/documentation/commands/esp250/) al mando (una nota cada vez). Para restaurar todos los sonidos predeterminados, ponga el bloque anterior en `esp3dsound.ini`.
+:::
+
+---
+
+## Idiomas de la pantalla
+
+Las pantallas se muestran **en inglés de forma predeterminada** — viene integrado en el firmware y siempre está disponible. Se guardan hasta **3 idiomas adicionales** en el mando (francés, español e italiano se incluyen de forma predeterminada) y se seleccionan en [Ajustes → Idioma](/esp3d-x/version_2x/user-guide/#languages-screen).
+
+**Instalar o sustituir un idioma:**
+
+1. Consiga un archivo `ui_<code>.lng`, p. ej. `ui_de.lng` para alemán.
+2. Cópielo a la raíz de la tarjeta SD, inserte la tarjeta y encienda el mando.
+3. Tras el reinicio automático, el archivo se renombra a `ui_de.ok` (o `ui_de.bad` si se rechazó).
+4. Seleccione el nuevo idioma en **Ajustes → Idioma**.
+
+Cada paquete declara cuál de las 3 ranuras utiliza (`target_slot`): instalar un paquete **sustituye** el idioma que haya en esa ranura. El inglés nunca se ve afectado. Se pueden instalar hasta 3 archivos `.lng` a la vez (uno por ranura).
+
+**Escribir su propia traducción** — un archivo `.lng` es texto sin formato:
+
+```ini
+[info]
+code=de
+name=Deutsch
+target_slot=1
+
+[translations]
+l_0=Deutsch
+l_1=Einstellungen
+```
+
+- `code` es el código corto de idioma que se usa en el nombre del archivo (`ui_<code>.lng`), `name` se muestra en la lista de idiomas y `target_slot` es 1, 2 o 3 (valores predeterminados: francés = 1, español = 2, italiano = 3).
+- Parta de la plantilla `tools/language_packs/template.lng` del repositorio del firmware: enumera todos los textos (unos 170) con su valor predeterminado en inglés. Cualquier línea que falte vuelve al inglés.
+- Conserve los marcadores de posición `%d`, `%s`, `%c` exactamente igual que en el texto en inglés.
+- Solo se admiten caracteres latinos (ASCII, letras acentuadas que se usan en francés/español/alemán/italiano/portugués, `°`, `¡`, `¿`). Evite comillas tipográficas, `«»`, `œ`/`æ` y escrituras no latinas.
+- Mantenga las traducciones cortas: los textos largos se cortan con `...` en la pantalla pequeña.
+- Un paquete está limitado a 8 KB.
+
+---
+
+## Iconos, logotipo y fuentes
+
+Las imágenes y las fuentes se convierten en un PC con el **kit de personalización** (`ui_resources_kit`), que se incluye con cada versión de firmware (un kit por variante de firmware). El kit contiene un manifiesto, scripts de Python y una carpeta `defaults/` con todas las imágenes, fuentes, temas y sonidos que usa su firmware. Necesita Python 3 (`pip install -r requirements.txt`), no las fuentes del firmware.
+
+:::caution
+Use siempre el kit que corresponde al firmware **instalado actualmente** (misma versión, mismo tipo de conexión, mismo firmware de CNC); de lo contrario, los iconos pueden mostrarse incorrectamente.
+:::
+
+### Reconstrucción completa
+
+1. Cree una carpeta, p. ej. `my_files/`, y ponga en ella sus archivos de sustitución con **exactamente el mismo nombre** que el original en `defaults/`:
+   - imágenes: PNG con **exactamente las mismas dimensiones** que el original;
+   - fuentes: un archivo `.c` generado con [lv_font_conv](https://github.com/lvgl/lv_font_conv) usando las opciones que aparecen al principio del archivo `.c` original, o un archivo `.fnt` producido por `ttf_to_fnt.py` del kit (no se necesita Node.js);
+   - opcionalmente su `esp3dtheme.ini` y su `esp3dsound.ini`, que también se integran.
+2. En la carpeta del kit, ejecute:
+
+   ```bash
+   python build_ui_resources_from_manifest.py --manifest ui_resources_manifest_XXXXX.json --defaults defaults/ --overrides my_files/ --out ui_resources.bin
+   ```
+
+   El script comprueba cada archivo (dimensiones, formato) y no escribe nada si algo no coincide. Añada `--dry-run` para comprobar sin escribir.
+3. Copie `ui_resources.bin` a la raíz de la tarjeta SD, inserte la tarjeta y encienda el mando.
+
+### Icono o fuente individual
+
+Para cambiar solo una imagen (p. ej. el logotipo) sin una reconstrucción completa:
+
+```bash
+python generate_single_resource.py image --name logo --png my_logo.png --manifest ui_resources_manifest_XXXXX.json --out logo.bin
+```
+
+Copie el resultado a una carpeta llamada `esp3dres` en la raíz de la tarjeta SD (se pueden aplicar varios archivos a la vez). `python generate_single_resource.py list --manifest ...` lista los nombres disponibles.
+
+El `README.md` del propio kit detalla cada imagen (nombre, tamaño, dónde se usa) y las opciones de fuente.
+
+---
+
+## Restaurar los valores predeterminados
+
+| Qué | Cómo |
+|:-----|:----|
+| Un tema | Copie su sección desde `defaults/themes_default.ini` del kit a `esp3dtheme.ini` |
+| Sonidos | Ponga el bloque de [sonidos predeterminados](#sonidos) en `esp3dsound.ini` |
+| Un idioma | Vuelva a instalar el `ui_fr.lng` / `ui_es.lng` / `ui_it.lng` original |
+| Todo | Reconstruya `ui_resources.bin` desde el kit **sin** `--overrides`, o vuelva a grabar el área `ui_resources` |
+
+---
+
+## Solución de problemas
+
+| Síntoma | Causa probable | Solución |
+|:--------|:-------------|:---------|
+| No ocurre nada al encender | El archivo no está en la raíz de la tarjeta SD, o el nombre es incorrecto | Compruebe el nombre exacto (`esp3dtheme.ini`, `esp3dsound.ini`, `ui_<code>.lng`, `ui_resources.bin`) y la ubicación |
+| `esp3dsound.bad` | Error de sintaxis (falta `:`, nombre de nota desconocido, más de 16 notas, línea de más de 127 caracteres), o un área `ui_resources` anterior a la personalización de sonidos | Corrija el archivo y renómbrelo de nuevo a `.ini`; si sigue fallando, actualice `ui_resources` (instalación completa o un `ui_resources.bin` del kit actual) |
+| `esp3dtheme.bad` | Archivo no válido | Compruebe los nombres de las secciones (`[theme1]`…`[theme4]`) y los valores de color |
+| `ui_<code>.bad` | Falta `target_slot` o no es 1–3, faltan `code`/`name`, o el archivo supera los 8 KB | Complete la sección `[info]`, acorte el archivo |
+| El script del kit se niega a compilar | Una imagen no tiene las dimensiones originales, o una fuente tiene un formato de color incorrecto | Redimensionar la imagen / regenerar la fuente con las opciones originales |
+| Los iconos se ven mal después de una actualización | El kit no corresponde al firmware instalado | Use el kit de **su** versión de firmware |
+| Un sonido es más corto de lo escrito | Supera su [límite](#sonidos) | Acórtele |
+
+:::tip[Detalles técnicos]
+Para conocer los detalles de implementación, consulte el CodeWiki: [Servicio de actualización](/esp3d-x/version_2x/documentation/codewiki/update_service/), [Zumbador](/esp3d-x/version_2x/documentation/codewiki/buzzer/), [Traducciones](/esp3d-x/version_2x/documentation/codewiki/translations/), [Herramientas de recursos de la UI](/esp3d-x/version_2x/documentation/codewiki/tools_build_scripts_ui_resources/).
+:::

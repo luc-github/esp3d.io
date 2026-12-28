@@ -1,0 +1,38 @@
+---
+title: "[ESP500]"
+description: "Obtener el estado de autenticación"
+---
+
+Obtener el estado de autenticación
+
+## Entrada
+`[ESP500] json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `500`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el usuario actual autenticado
+
+ - formato de texto sin formato
+
+```Text  
+admin
+```

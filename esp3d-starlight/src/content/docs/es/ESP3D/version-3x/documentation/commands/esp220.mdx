@@ -1,0 +1,66 @@
+---
+title : "[ESP220]"
+description : "Obtener la definición de los pines de ESP3D"
+---
+Obtener la definición de los pines de ESP3D
+
+## Entrada
+`[ESP220] json=(no) pwd=(admin password)`
+
+* json=no
+el formato de la salida
+puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+## Salida
+
+- En formato json
+```json
+{
+ "cmd": "220",
+ "status": "ok",
+ "data": [
+  {
+   "id": "SD CS",
+   "value": "13"
+  },
+  {
+   "id": "SD MOSI",
+   "value": "15"
+  },
+  {
+   "id": "SD MISO",
+   "value": "2"
+  },
+  {
+   "id": "SD SCK",
+   "value": "14"
+  },
+  {
+   "id": "SD DETECT",
+   "value": "-1"
+  },
+  {
+   "id": "SD SWITCH",
+   "value": "26"
+  }
+ ]
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `220`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí las definiciones de los pines
+
+ - formato de texto sin formato
+
+```text
+SD CS: 13
+SD MOSI: 15
+SD MISO: 2
+SD SCK: 14
+SD DETECT: -1
+SD SWITCH: 26
+```

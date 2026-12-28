@@ -1,0 +1,54 @@
+---
+title : "[ESP902]"
+description : "Establece la velocidad de baudios del puerto serie USB para la comunicación serie principal"
+---
+ Establece la velocidad de baudios del puerto serie USB para la comunicación serie principal. Solo en placas ESP32 S2-S3.
+
+## Entrada
+`[ESP902](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* baudrate
+  * si baudrate está vacío, mostrará la velocidad de baudios actual
+  * si baudrate no está vacío, establecerá la velocidad de baudios
+  actualmente solo se admiten estas velocidades de baudios:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"902",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` id del comando solicitado, debería ser `902`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la velocidad de baudios actual
+
+ - formato de texto sin formato
+
+```Text
+115200
+```

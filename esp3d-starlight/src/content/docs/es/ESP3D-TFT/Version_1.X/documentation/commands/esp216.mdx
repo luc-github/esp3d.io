@@ -1,0 +1,42 @@
+---
+title: "[ESP216]"
+description: "Hacer una instantánea de la pantalla actual"
+---
+
+Hace una instantánea de la pantalla actual y la guarda en la tarjeta SD; es necesario activar `LV_USE_SNAPSHOT=1` en cmake\dev_tools.make 
+
+## Entrada
+`[ESP216]<SNAP> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=`<admin/user password>`
+la contraseña de administrador si la autenticación está activada
+
+* SNAP
+  * si SNAP está definido, se tomará una instantánea
+  * si SNAP no está definido, no se tomará una instantánea
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"216",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `216`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`
+
+Además, se guardará en la tarjeta SD un archivo sin formato llamado `snapshot<timestamp>.raw` si la instantánea está activada
+
+El archivo sin formato se puede convertir a un archivo png usando el script `tools/imageconv/conv.py`    
+p. ej. `python conv.py snapshot<timestamp>.raw` generará un archivo:   
+`snapshot<timestamp>.raw.png`

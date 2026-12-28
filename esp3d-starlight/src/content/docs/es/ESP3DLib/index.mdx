@@ -1,0 +1,68 @@
+---
+title: "ESP3DLib"
+---
+
+### ¿Qué es ESP3DLib?
+
+ESP3DLib es una biblioteca de Marlin para placas ESP32 que usan Marlin 2.x, que permite las funciones de ESP3D como WiFi y WebUI.
+Las funciones dependen de la versión de ESP3DLib instalada.
+
+Marlin usa el framework de arduino y el sistema platformio
+
+### Placas probadas
+
+La lista está [aquí](./Version_1.X/hardware/) para 1.0, y [aquí](./Version_3.X/hardware/) para 3.0
+
+Consulte la documentación de Marlin para obtener más información sobre las configuraciones específicas de cada placa.
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3DLib-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3DLib?style=flat-square)](https://github.com/luc-github/ESP3DLib/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3dlib?style=flat-square)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="warning-panel">
+  <strong>Aviso:</strong>
+
+  Esto NO es para placas esp8266, esp8285, esp32 como placas hijas conectadas a su placa principal.
+
+</aside>
+
+Hay una versión de producción y una versión de desarrollo.
+
+### Preocupaciones de ciberseguridad
+
+<aside class="info-panel">
+  <h4>Ciberseguridad</h4>
+
+  <p>Si planea tener acceso a su ESP desde fuera de su red privada, entonces debe aplicar algunas reglas básicas de seguridad para evitar que cualquiera pueda acceder a su ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Descargo de responsabilidad</h4>
+
+  <p>Esto es solo una referencia: usted es responsable de su placa y de su red de Internet; no somos responsables de ningún daño a ningún dispositivo de su red.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Recomendaciones</h4>
+
+  <p>Los siguientes pasos deben realizarse antes de que su ESP sea visible desde Internet público:</p>
+  <ul>
+    <li>Active la autenticación en el archivo de configuración antes de grabar el firmware</li>
+    <li>Cambie el usuario y la contraseña predeterminados (esto se puede hacer con comandos o con la interfaz web)</li>
+  </ul>
+
+  <p>También se recomienda encarecidamente:</p>
+  <ul>
+    <li>Usar contraseñas seguras</li>
+    <li>Usar contraseñas únicas, no las mismas que para otras cuentas</li>
+    <li>Cambiar la contraseña con regularidad</li>
+    <li>Configurar su router para redirigir un puerto distinto del 80 al puerto 80 del ESP</li>
+    <li>Usar la función DMZ de su router</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>Consejos adicionales</h4>
+
+  <p>Recuerde que el servidor web no usa HTTPS, esto significa que el servidor nunca será completamente seguro. En particular, evite conectarse a su impresora desde cualquier red pública que no le pertenezca. Quédese en su red 4G u otros lugares seguros para evitar un ataque MITM.</p>
+</aside>

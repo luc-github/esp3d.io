@@ -1,0 +1,36 @@
+---
+title: "[ESP120]"
+description: "Obtener/establecer el estado HTTP"
+---
+
+Obtener/establecer el estado HTTP, que puede ser ON u OFF
+
+## Entrada
+`[ESP120]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está habilitada
+
+* mode
+  * si mode está vacío, se mostrará el modo actual
+  * si mode no está vacío, se establecerá el ajuste de modo: `ON` u `OFF`
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"120",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` id del comando solicitado, debería ser `120`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el modo

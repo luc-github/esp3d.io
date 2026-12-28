@@ -1,0 +1,44 @@
+---
+title: "Notificaciones"
+---
+
+# Notificaciones
+
+ESP3D-X puede enviar notificaciones push cuando se producen eventos (p. ej., impresión finalizada, alarma).
+
+## Servicios admitidos
+
+- [Email / SMTP](/esp3d-x/version_2x/documentation/notifications/email_and_smtp/)
+- [Pushover](/esp3d-x/version_2x/documentation/notifications/pushover/)
+- [Telegram](/esp3d-x/version_2x/documentation/notifications/telegram/)
+- [IFTTT](/esp3d-x/version_2x/documentation/notifications/ifttt/)
+- [WhatsApp](/esp3d-x/version_2x/documentation/notifications/whatsapp/)
+- [Home Assistant](/esp3d-x/version_2x/documentation/notifications/homeassistant/)
+
+Un servicio a la vez. Las notificaciones necesitan una conexión a Internet (o, para Home Assistant, a una red local): solo compilaciones WiFi.
+
+| Tipo | `T1` | `T2` | `TS` |
+|---|---|---|---|
+| `PUSHOVER` | Clave de usuario | Token de API | — |
+| `TELEGRAM` | Token del bot | ID del chat | — |
+| `IFTTT` | Nombre del evento del webhook | Clave del webhook | — |
+| `WHATSAPP` | Número de teléfono con el código de país | Clave de API de CallMeBot | — |
+| `EMAIL` | Inicio de sesión SMTP | Contraseña SMTP | `recipient#server:port[:method]` (método `SSL`, predeterminado, o `TLS` = STARTTLS) |
+| `HOMEASSISTANT` | Token de acceso de larga duración | — | `server:port` |
+
+`AUTO=YES` ([ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)) envía una notificación automáticamente cuando el dispositivo está en línea.
+
+## Comandos
+
+- [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) — Enviar notificación
+- [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) — Configurar los ajustes de notificación
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles de las notificaciones pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>
+
+
+:::tip[Detalles técnicos internos]
+Para los detalles de implementación —arquitectura, flujos de datos, referencias al código fuente—, consulte el análisis profundo de CodeWiki: [Módulo de notificaciones](/esp3d-x/version_2x/documentation/codewiki/notifications/).
+:::

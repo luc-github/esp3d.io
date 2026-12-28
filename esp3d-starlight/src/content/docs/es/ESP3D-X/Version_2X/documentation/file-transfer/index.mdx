@@ -1,0 +1,90 @@
+---
+title: "Transferencia de archivos"
+---
+
+# Transferencia de archivos
+
+ESP3D-X admite varios métodos para transferir archivos hacia y desde el dispositivo.
+
+## Subida multipart HTTP
+
+### Subida al sistema de archivos flash
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+Campos del formulario:
+- `path` — Ruta del directorio de destino
+- `myfiles` — Archivo(s) a subir
+- `<path><name>S` — Campo de tamaño para cada archivo
+
+### Subida a la tarjeta SD
+
+```http
+POST /sdfiles
+```
+
+Mismo formato multipart que la subida al sistema de archivos flash.
+
+### Actualización de firmware
+
+```http
+POST /updatefw
+```
+
+Suba un archivo de firmware `.bin` para una actualización OTA.
+
+## WebDAV
+
+WebDAV proporciona operaciones estándar de archivos mediante métodos HTTP:
+
+| Método | Acción |
+|--------|--------|
+| GET | Leer archivo / listar directorio |
+| PUT | Escribir archivo |
+| DELETE | Eliminar archivo/directorio |
+| MKCOL | Crear directorio |
+| PROPFIND | Listar propiedades |
+
+URL base: `http://<esp-ip>/webdav/`
+
+Habilitar con: `[ESP190]STATE=ON`
+
+## Transferencia binaria por WebSocket V1
+
+El endpoint `/wsdata` (subprotocolo `esp3d-v1`) admite la transferencia binaria de archivos a alta velocidad mediante el ESP3D WebSocket Protocol V1.
+
+### Secuencia de subida
+
+1. **Sondeo** — Enviar `SR`, recibir `RS` con estado de inactividad
+2. **Inicio** — Enviar `SU` con ruta + nombre de archivo + tamaño total → recibir `US` (acuse)
+3. **Paquetes** — Enviar `UP` con ID de paquete + datos → recibir acuse `PU`
+4. **Fin** — Enviar `EU` → recibir `UE`
+
+### Secuencia de descarga
+
+1. **Sondeo** — Enviar `SR`, recibir `RS` con estado de inactividad
+2. **Inicio** — Enviar `SD` con ruta + nombre de archivo → recibir `DS` (acuse)
+3. **Paquetes** — El servidor envía `DP` con ID de paquete + datos → el cliente envía el acuse `PD`
+4. **Fin** — El servidor envía `ED` → el cliente envía `DE`
+
+Consulte [API de WebSockets](/esp3d-x/version_2x/documentation/api/websockets/) para conocer el formato completo de trama V1.
+
+## Herramientas SD
+
+Los archivos de la tarjeta SD también se pueden gestionar mediante comandos ESP:
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — Listar el sistema de archivos flash
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — Listar el sistema de archivos SD
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — Operaciones de archivos SD (remove, mkdir, etc.)
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los métodos de transferencia y los detalles del protocolo pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>
+
+
+:::tip[Detalles técnicos internos]
+Para conocer los detalles de implementación —niveles de almacenamiento, enrutamiento de rutas, controladores de backend—, consulte el análisis profundo de CodeWiki: [Módulo de sistema de archivos](/esp3d-x/version_2x/documentation/codewiki/filesystem/).
+:::

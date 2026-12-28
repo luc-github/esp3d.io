@@ -1,0 +1,35 @@
+---
+title : "[ESP161]"
+description : "Obtener/establecer el puerto WebSocket"
+---
+Obtener/establecer el puerto WebSocket
+
+## Entrada
+`[ESP161]<port> json=<no> pwd=<admin/user password>`  
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* port
+  * si el puerto está vacío, se mostrará el puerto actual
+  * si el puerto no está vacío, se establecerá el puerto
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `161`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el puerto

@@ -1,0 +1,77 @@
+---
+description : "USB Serial OTG y USB CDC"
+title : "Acerca de USB"
+weight : 10
+---
+
+En ESP32-S2/S3 (y en ESP32-C3/C6 para USB CDC), ESP3D puede utilizar el puerto USB nativo de dos formas diferentes, según lo que se conecte a él:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Modo</th>
+      <th>Rol de ESP</th>
+      <th>Conectado a</th>
+      <th>Función</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[USB Serial OTG](#usb-serial-otg)</td>
+      <td>Host USB</td>
+      <td>Puerto USB de impresora 3D / CNC</td>
+      <td>`USB_SERIAL_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>[USB CDC](#usb-cdc)</td>
+      <td>Dispositivo USB</td>
+      <td>Computadora</td>
+      <td>`USB_CDC_CLIENT_FEATURE`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Los dos modos no se pueden usar a la vez.
+
+## USB Serial OTG
+
+En ESP32-S2 y ESP32-S3 se puede habilitar USB Serial OTG.
+Esto permite conectar el puerto USB OTG al puerto USB de la impresora 3D/CNC si este tiene un conversor USB a UART Silicon Labs CP210x, FTDI FT23x o CP34x.
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+
+    Nota: el puerto USB de la impresora 3D/CNC puede no proporcionar corriente suficiente para alimentar la placa ESP. Por eso puede ser necesario añadir una fuente de alimentación externa a la placa ESP3D.
+</aside>
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+
+    Habilitar USB Serial OTG en la compilación no activa la salida predeterminada como USB Serial; de forma predeterminada es la salida serie.   
+    Para permitir la configuración manual, hay que habilitar la salida USB mediante WebUI o con el comando [[ESP950]](../commands/esp950/)
+</aside>
+
+Consulte [Módulo cliente](../module-client/#usb-serial) para ver los detalles de la implementación.
+
+## USB CDC
+
+El puerto USB nativo de la **ESP32-S2/S3/C3/C6** se utiliza como puerto serie (dispositivo USB CDC), igual que en la Wemos S2 mini o la Waveshare ESP32-S3-Touch-LCD-1.47.
+Una computadora conectada a este puerto USB puede enviar comandos de ESP3D y recibir la salida de la impresora/CNC, como un terminal serie. La impresora/CNC se conecta entonces al UART de la placa.
+
+### Configuración
+
+* `USB_CDC_CLIENT_FEATURE` en `configuration.h`
+* la placa debe compilarse con `ARDUINO_USB_CDC_ON_BOOT=1`; entonces `Serial` es el USB nativo y UART0 es `Serial0`
+* no se puede usar con `USB_SERIAL_FEATURE`
+
+El cliente está habilitado de forma predeterminada; se puede habilitar / deshabilitar con [[ESP935]](../commands/esp935/) o con el ajuste `service/usb_cdc/enable` de [[ESP401]](../commands/esp401/).
+
+El puerto USB en sí nunca se detiene, porque también se utiliza para la salida de registro y para grabar el firmware en la placa; solo se detiene el cliente.
+
+### Salida de registro
+
+El registro puede utilizar el puerto USB nativo con `LOG_OUTPUT_USB_CDC` en `configuration.h`; también necesita `ARDUINO_USB_CDC_ON_BOOT=1`.
+Se puede definir `LOG_USB_CDC_WAIT_MS` para esperar hasta x ms durante el arranque a que el host abra el puerto, de modo que no se pierdan los primeros registros.
+
+Consulte [Módulo cliente](../module-client/#usb-cdc-client) para ver el comportamiento del cliente.

@@ -1,0 +1,165 @@
+---
+title: "Temas"
+description: "Descripción de los temas"
+weight: 1
+---
+
+Los temas son archivos almacenados en el subdirectorio `themes/` de la ruta de carga, o en la raíz como alternativa. Su nombre debe empezar por `theme-` para que se reconozcan.
+
+## Nombre de los archivos
+
+```
+theme-<name>            plain file (CSS or JSON bundle)
+theme-<name>.json       JSON bundle — explicit extension, also accepted
+theme-<name>.gz         gzip-compressed plain file
+theme-<name>.json.gz    gzip-compressed JSON bundle
+```
+
+> **Importante:** la parte `<name>` no debe contener puntos. Las únicas extensiones aceptadas son `.json` (para un bundle JSON explícito) y `.gz` (para compresión). Cualquier otra extensión hará que el escáner ignore el archivo.
+>
+> Válido: `theme-dark`, `theme-dark.json`, `theme-dark.gz`, `theme-dark.json.gz`
+> No válido: `theme-dark.css`, `theme-dark.v2`, `theme-dark.tar.gz`
+
+## Formatos de archivo
+
+### Formato antiguo (solo CSS)
+
+Un archivo CSS simple. Sigue admitido completamente. Se aplica directamente como una anulación `<style>` por encima de la hoja de estilos integrada.
+
+```css
+body, html {
+    background-color: #222;
+    color: #eee;
+}
+```
+
+### Formato bundle (JSON)
+
+Un archivo JSON que contiene todos los recursos. Se detecta automáticamente cuando el archivo se analiza como JSON válido.
+
+```json
+{
+    "manifest": {
+        "name": "Dark Blue",
+        "version": "1.0.0",
+        "owner": "ESP3D",
+        "github": "https://github.com/luc-github/ESP3D-WEBUI",
+        "description": "Dark theme with custom font and controls overrides.",
+        "supportedVersion": "3.*",
+        "targetSystem": "*"
+    },
+    "variables": {
+        "--accent": "#e8622a",
+        "--accent-hover": "#c04d1e"
+    },
+    "css": "body, html { background-color: #222; color: #eee; } .btn.btn-primary { background: var(--accent) !important; }",
+    "fonts": [
+        {
+            "family": "MyFont",
+            "data": "<base64-encoded font file>",
+            "format": "woff2",
+            "weight": "400",
+            "style": "normal",
+            "display": "swap"
+        }
+    ],
+    "scripts": ["https://cdn.jsdelivr.net/npm/animejs@3/lib/anime.min.js"],
+    "js": "console.log('theme loaded');"
+}
+```
+
+Todos los campos son opcionales. Orden de inyección: `variables` → `css` → `fonts` → `scripts` (secuencial) → `js`.
+
+### Campos del bundle
+
+#### `manifest` (objeto opcional)
+
+Metadatos y restricciones de compatibilidad. Si está ausente, el tema siempre se acepta.
+
+| Campo | Obligatorio | Descripción |
+|---|---|---|
+| `name` | no | Nombre para mostrar |
+| `version` | no | Versión del tema (semver) |
+| `owner` | no | Autor / mantenedor |
+| `github` | no | URL del repositorio o de la página de inicio |
+| `description` | no | Descripción breve |
+| `supportedVersion` | no | Patrón de versión de WebUI (p. ej. `3.*`, `3.1.*`). Si está ausente → se acepta en cualquier versión |
+| `targetSystem` | no | Destinos separados por comas (p. ej. `*`, `3d printer`, `cnc`, `sand table`). Si está ausente → se acepta en cualquier destino |
+
+#### `variables` (objeto opcional)
+
+Propiedades personalizadas de CSS inyectadas en `:root` antes del CSS, como `<style id="themevariables">`. Las claves deben empezar por `--`.
+
+```json
+"variables": {
+    "--accent": "#e8622a",
+    "--accent-hover": "#c04d1e",
+    "--font-size-base": "14px"
+}
+```
+
+#### `css` (cadena opcional)
+
+Contenido CSS inyectado como `<style id="themestyle">` después de `variables`. Sustituye la hoja de estilos integrada. Use `!important` donde sea necesario.
+
+#### `fonts` (matriz opcional de objetos)
+
+Fuentes personalizadas inyectadas como reglas `@font-face` en `<style id="themefonts">`.
+
+Cada objeto de fuente admite tres formatos de origen:
+
+| Campo | Descripción |
+|---|---|
+| `data` | Bytes de la fuente codificados en Base64 (sin conexión, autónomo) |
+| `src` | URL del archivo de la fuente (sistemas en línea, bundle más ligero) |
+| `sources` | Matriz de objetos `{ src, format }` o `{ data, format }` para respaldo con varios formatos |
+
+Campos comunes: `family`, `format` (predeterminado `woff2`), `weight` (predeterminado `400`), `style` (predeterminado `normal`), `display` (predeterminado `auto`).
+
+#### `scripts` (matriz opcional de cadenas)
+
+URLs de JavaScript externas que se cargan secuencialmente antes del campo `js` en línea.
+
+#### `js` (cadena opcional)
+
+JavaScript inyectado como `<script id="themescript">` después de que se carguen todos los `scripts`. Se ejecuta en el contexto del documento principal.
+
+> **Importante:** el JS del tema se ejecuta fuera del DOM virtual de Preact. No elimine nodos que pertenezcan a Preact: use `display: none` en su lugar. Use un `MutationObserver` si necesita reaccionar a cambios del DOM.
+
+### Inyección en extensiones
+
+Cuando se carga un iframe de una extensión, WebUI inyecta automáticamente en él el tema completo (variables, style, fonts, scripts, js). Las extensiones reciben el tema completo sin ninguna configuración adicional.
+
+## Búsqueda de temas
+
+A partir de WebUI 3.1, WebUI puede buscar temas en `/themes` (o en la raíz `/` como alternativa). El escaneo filtra los temas por `supportedVersion` y `targetSystem` si están presentes en el manifest. Los temas sin manifest siempre se aceptan.
+
+## Cómo establecer un nuevo tema
+
+### Subir el tema
+
+Suba el archivo del tema usando el panel del sistema de archivos flash en el panel de control.
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/upload_theme.png)
+
+### Seleccionar el tema
+
+Seleccione el tema en los ajustes de la interfaz
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/select_theme_1.png)
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/select_theme_2.png)
+
+Una vez aplicados los cambios, WebUI se reiniciará automáticamente
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/themes/black_theme.png)
+
+Hay más temas disponibles en la [galería de temas](/esp3d-webui/version_3x/showcase/themes/).
+
+### Algunos temas como ejemplos:
+
+| Tema | Formato | Descarga |
+|---|---|---|
+| **Dark** | CSS antiguo (comprimido con gzip) | [theme-dark.gz](/esp3d-webui/version_3x/documentation/themes/attachments/theme-dark.gz) |
+| **MNJ** | CSS antiguo | [theme-mnj](/esp3d-webui/version_3x/documentation/themes/attachments/theme-mnj) |
+| **Orca** | CSS antiguo (comprimido con gzip) | [theme-orca.gz](/esp3d-webui/version_3x/documentation/themes/attachments/theme-orca.gz) |
+| **Purple** | CSS antiguo | [theme-purple](/esp3d-webui/version_3x/documentation/themes/attachments/theme-purple) |
+
+Consulte también la [página de la galería del tema Orca](/esp3d-webui/version_3x/showcase/themes/orca/) para más detalles.

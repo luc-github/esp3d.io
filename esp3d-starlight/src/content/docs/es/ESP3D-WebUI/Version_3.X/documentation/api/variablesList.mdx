@@ -1,0 +1,30 @@
+---
+title: "Lista de variables"
+description: "Descripción y sintaxis"
+weight: 4
+---
+
+Hay varias variables disponibles según el destino de WebUI
+
+### CNC
+-   Desde la salida:
+
+    -   [PRB:0.000,0.000,0.000:0]  
+        #prb_x#, #prb_y#,#prb_z#  
+        opcionales según la definición de ejes #prb_a#,#prb_b#,#prb_c#
+
+    -   desde el informe ? MPos:0.000,0.000,0.000,0.000,0.000,0.000  
+        #pos_x#, #pos_y#, #pos_z#, #pos_a#, #pos_b#, #pos_c#,
+        #pos_wx#, #pos_wy#, #pos_wz#, #pos_wa#, #pos_wb#, #pos_wc#,  
+        opcionales según la definición de ejes #pos_u#,#pos_v#,#pos_w#, #pos_wu#,#pos_wv#,#pos_ww#
+
+Nota: si la variable es desconocida, se establece en `0`
+
+-   Desde la interfaz web
+
+    -   Panel de sonda  
+        Grosor de la sonda : #probe_thickness#  
+        Eje seleccionado : #selected_axis#
+
+    -   Panel de láser CNC  
+        Valor máximo del láser: #laser_max#

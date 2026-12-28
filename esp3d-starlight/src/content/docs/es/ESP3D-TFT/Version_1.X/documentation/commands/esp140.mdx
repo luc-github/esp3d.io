@@ -1,0 +1,54 @@
+---
+title: "[ESP140]"
+description: "Sincronizar / Establecer / Obtener la hora actual"
+---
+
+Sincronizar / Establecer / Obtener la hora actual
+
+## Entrada
+`[ESP140]<SYNC> <srv1=XXXXX> <srv2=XXXXX> <srv3=XXXXX> <tzone=+HH:SS> <ntp=YES/NO> <time=YYYY-MM-DDTHH:mm:ss> NOW json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está habilitada
+
+ * srv1 / srv2 / srv3
+    * si srv1 / srv2 / srv3 están vacíos, mostrará los servidores NTP actuales
+    * si srv1 / srv2 / srv3 no están vacíos, establecerá los servidores NTP
+
+* tzone
+    * si tzone está vacío, mostrará la zona horaria actual
+    * si tzone no está vacío, establecerá la zona horaria
+
+* time
+    * si time está vacío, mostrará la hora actual
+    * si time no está vacío, establecerá la hora
+
+* ntp
+    * si ntp está vacío, mostrará el estado actual de NTP
+    * si ntp no está vacío, establecerá el estado de NTP
+
+* SYNC
+    * si SYNC, reiniciará el servicio NTP para sincronizar la hora
+
+* NOW
+    * si NOW, mostrará la hora actual en formato ISO 8601 con la zona horaria
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"140",
+   "status":"ok",
+   "data":"2020-01-01T00:00:00 (+08:00)"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `140`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la hora

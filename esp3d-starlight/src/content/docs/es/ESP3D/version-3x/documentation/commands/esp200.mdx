@@ -1,0 +1,39 @@
+---
+title : "[ESP200]"
+description : "Obtener/establecer el estado de SD"
+---
+Obtener/establecer el estado de SD
+
+## Entrada
+`[ESP200] json=(YES/NO) (RELEASESD) (REFRESH) pwd=(user/admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+  * RELEASESD
+      * si RELEASESD está presente, se liberará la tarjeta SD (SD compartida). Una transmisión SD en curso se aborta y, primero, se cierran todos los archivos SD abiertos, de modo que nada sigue leyendo la tarjeta liberada. Una transferencia de archivos hacia o desde la SD en ese momento falla
+
+  * REFRESH
+      * si REFRESH está presente, se actualizará la tarjeta SD
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"200",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+los estados pueden ser: `Busy`. `"Not available`, `ok`, `No SD card`
+
+* `cmd` Id del comando solicitado, debería ser `200`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`

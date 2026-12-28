@@ -1,0 +1,48 @@
+---
+title : "[ESP301]"
+description : "Consultar y controlar el script ESP300"
+---
+Consultar y controlar el script ESP300
+
+## Entrada
+`[ESP301]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está habilitada
+
+* action
+  * si action está vacío, se mostrará el estado actual
+  * si action no está vacío, se establecerá la acción
+  actualmente solo se admiten estas acciones:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * si CLEAR_ERROR está presente, se limpiará el estado de error actual
+
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"301",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myscript.lua"
+   }
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `301`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el estado actual del script

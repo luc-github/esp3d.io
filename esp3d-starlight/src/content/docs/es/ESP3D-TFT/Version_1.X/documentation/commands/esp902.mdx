@@ -1,0 +1,54 @@
+---
+title: "[ESP902]"
+description: "Obtener/establecer la velocidad del puerto serie USB"
+---
+
+Obtener/establecer la velocidad del puerto serie USB
+
+## Entrada
+`[ESP902]<baudrate> json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* baudrate
+  * si baudrate está vacío, mostrará la velocidad actual
+  * si baudrate no está vacío, establecerá la velocidad
+  actualmente solo son compatibles estas velocidades:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"902",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `902`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la velocidad actual
+
+ - formato de texto sin formato
+
+```Text
+115200
+```

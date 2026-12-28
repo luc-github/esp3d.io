@@ -1,0 +1,35 @@
+---
+title: "[ESP104]"
+description: "Establecer el estado del modo alternativo de la estación al arrancar"
+---
+
+Establece el estado del modo alternativo de la estación al arrancar, que puede ser BT, CONFIG u OFF
+
+## Entrada
+`[ESP104]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de la salida   
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* mode
+  * si mode está vacío, se mostrará el modo actual
+  * si mode no está vacío, se establecerá el ajuste del modo: `BT`, `CCONFIG` u `OFF`
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` Id del comando solicitado, debería ser `104`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el modo

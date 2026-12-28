@@ -1,0 +1,36 @@
+---
+title: "[ESP111]"
+description: "Muestra la IP actual"
+---
+
+Muestra la IP actual
+
+## Entrada
+
+`[ESP111]<ALL> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* ALL
+  * si se indica, mostrará IP, GW, MSK, DNS ip
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"111",
+   "status":"ok",
+   "data":"192.168.0.1"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `111`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí la IP

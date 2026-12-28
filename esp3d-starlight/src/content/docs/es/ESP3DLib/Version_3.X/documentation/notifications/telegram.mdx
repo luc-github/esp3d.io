@@ -1,0 +1,48 @@
+---
+title: " Notificación de Telegram"
+---
+
+[Telegram](https://telegram.org/) es un servicio gratuito
+
+Suponiendo que tiene una cuenta de Telegram y ya ha instalado Telegram en su teléfono/PC:   
+
+Necesita un token de bot y un id de canal:  
+1 - Cree un bot con [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot)
+
+* Abra la aplicación de Telegram y abra un chat con Botfather.  
+* Escriba o seleccione `/newbot`  
+  ![image]/img/notifications/telegram/newbot.jpg)
+* Escriba el nombre del bot (2) y su nombre de usuario (3)  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* Al hacer esto obtendrá el token de su bot (4) que necesita para `T1=<bot token>`
+
+2 - Cree un canal público
+
+* En Telegram seleccione un canal nuevo  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* Escriba el nombre del canal (1) y la descripción (2)  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* Haga el canal público y cree su channelid/chatid
+![image](/img/notifications/telegram/create_channel_2.png)  
+* Ahora ya tiene su chatid sin el `@`
+3 - Asigne su bot como administrador de su canal para que pueda usarlo
+* Pulse el título de su canal, se desplegará el banner superior  
+![image](/img/notifications/telegram/channel.jpg)  
+* Seleccione gestionar canal
+![image](/img/notifications/telegram/create_channel_3.png)  
+* Pulse Administradores  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* Busque su bot en la búsqueda y añádalo  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* Verifique que el bot puede tener acceso al canal
+![image](/img/notifications/telegram/create_channel_5.png)  
+* Verifique que el bot puede administrar el canal
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - Guarde en ESP3D el token y el chatID generados, y establezca Telegram como proveedor de notificaciones  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>`
+
+5 - Escriba `[ESP610]` para verificar (T1/T2 no se mostrarán)  
+
+6 - Intente enviar un mensaje:  
+`[ESP600]Hi there, test from ESP3D`

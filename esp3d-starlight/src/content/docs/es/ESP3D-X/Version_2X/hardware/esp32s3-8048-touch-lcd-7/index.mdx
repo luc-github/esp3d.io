@@ -1,0 +1,102 @@
+---
+title: "7.0' Waveshare ESP32-S3-Touch-LCD-7 V1.1"
+description: "ESP32-S3 7' (800×480) TFT"
+---
+
+## Compatibilidad con ESP3D-X
+
+| | |
+|---|---|
+| Carpeta de la placa | [`boards/esp32s3_8048_touch_lcd_7`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_8048_touch_lcd_7) |
+| Opción de CMake | `ESP32S3_8048_TOUCH_LCD_7` |
+| Estado | ✅ Con compatibilidad |
+| App de fábrica | ✅ App de recuperación de fábrica portada (variante `factory_<N>mb`) |
+| Entradas | Solo táctil: los botones del mando, el codificador y el interruptor se emulan en la pantalla |
+
+### Variantes de compilación
+
+| Variante | Flash | Conexión CNC | Firmware de destino |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | Serie | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Serie | grbl |
+| `8mb_serial_marlin` | 8 MB | Serie | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (socket TCP con la CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (socket TCP con la CNC) | grblHAL |
+
+Consulte [Instalación](/esp3d-x/version_2x/installation/) para compilar y grabar una variante.
+
+## Hardware
+
+:::note
+La descripción de hardware que aparece a continuación procede de la [página de ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32-s3/waveshare-70-8048/) correspondiente a esta placa. No todas las modificaciones y opciones de hardware mencionadas allí se han vuelto a comprobar con ESP3D-X.
+:::
+
+* Basada en ESP32-S3 + SDReader + PSRAM + TFT de 7' (800x480) con pantalla táctil capacitiva
+  * [Wavesshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-7)   
+  * [Aliexpress](https://www.aliexpress.com/item/1005007096249725.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/front.png)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/back.png)
+
+## Características
+* Microprocesador ESP32-S3 de doble núcleo Xtensa de 32 bits LX7, hasta 240 MHz, con 384KB de ROM y 512KB de SRAM. WiFi de 2,4GHz y Bluetooth 5
+* FLASH: 8MB
+* PSRAM: 8MB(OPI)
+* Ranura para tarjeta micro-SD (SPI)
+* Pantalla TFT de 7 pulgadas 800x480 - EK9716 (interfaz Parallel RGB-565)
+* Panel táctil capacitivo - GT911 (I2C - 0x5D o 0x14)
+* Expansor de E/S: CH422G (I2C - 0x24)
+* 1 USB-C a serie 0 (CH343P)
+* 1 USB-C OTG
+* I2C / SPI / GPIOs
+* Botones de arranque y de reinicio
+* Interruptor UART1/2 
+* Dimensiones: 192.96mm x 110.76mm
+* Cabecera P1 (4 pines) (UART2): Gnd, Rx, Tx, +3.3V
+* Cabecera P2 (3 pines) (Sensor AD): 3.3v, Gnd, AD
+* Cabecera P3 (2 pines) (CAN): L, H\
+* Cabecera P4 (4 pines) (I2C): VCC,Gnd, SDA, SCL
+* Cabecera P5 (2 pines) (RS-485): A, B
+* Cabecera P6 (2 pines) (Batería): A, B
+
+## Pines
+Pin | Uso
+----|-----
+GPIO 0 | G1 / D6
+GPIO 1 | R0 / D9
+GPIO 2 | R1 / D10
+GPIO 3 | VSYNC
+GPIO 4 | TP_IRQ
+GPIO 5 | DE
+GPIO 6 | AD
+GPIO 7 | PCLK
+GPIO 8 | TP_SDA
+GPIO 9 | TP_SCL
+GPIO 10 | B4 / D4
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | B0 / D0
+GPIO 15 | RS485_TX
+GPIO 16 | RS485_RX
+GPIO 17 | B3 / D3
+GPIO 18 | B2 / D2
+GPIO 19 | USB_DN/CANRX
+GPIO 20 | USB_DP/CANTX
+GPIO 21 | G5 / D10
+GPIO 38 | B1 / D1
+GPIO 39 | G0 / D5
+GPIO 40 | R4 / D15
+GPIO 41 | R3 / D14
+GPIO 42 | R2 / D13
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | G2 / D7
+GPIO 46 | HSYNC
+GPIO 47 | G4 / D9
+GPIO 48 | G3 / D8
+EXI01   | TP_RST
+EXI02   | DISP
+EXI03   | LCD_RST
+EXI04   | SD_CS
+EXI05   | USB (Low) / CAN (High)

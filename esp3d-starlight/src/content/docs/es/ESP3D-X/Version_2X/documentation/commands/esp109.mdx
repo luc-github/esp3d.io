@@ -1,0 +1,49 @@
+---
+title: "ESP109"
+---
+
+# [ESP109]
+
+**Sintaxis:** `[ESP109](State) json=(no) pwd=(admin password)`
+
+**Descripción:** mostrar/establecer el reingreso de la estación desde el fallback de configuración, que puede estar en ON u OFF
+
+Cuando está en `ON` y la conexión de la estación ha fallado y ha pasado al punto de acceso de configuración ([ESP104] `WIFI-SETUP`), ESP3D-X busca la red de la estación cada 2 minutos y se reconecta cuando vuelve a estar visible. Si ese intento falla, vuelve al punto de acceso de configuración.
+
+* El escaneo solo se ejecuta mientras ningún cliente esté conectado al punto de acceso de configuración, porque escanear cambia el canal del WiFi y perturbaría a ese cliente.
+* `Waiting for STA network` (cuando el fallback de configuración se inicia con el ajuste `ON`) y `STA network found, reconnecting` se envían a todos los clientes, incluida la serie.
+* Una contraseña incorrecta no se detecta mediante el escaneo: la red es visible, así que el dispositivo abandona el punto de acceso de configuración cada 2 minutos para realizar un nuevo intento.
+* Predeterminado: `OFF`. Mismo ajuste que `network/sta` "sta fallback retry" en [ESP400], y `sta_fallback_retry` en la sección `[network]` de `esp3dcnf.ini`.
+
+## Entrada
+
+* `State`
+  * vacío: muestra el estado actual
+  * `ON` u `OFF`: establece el estado
+* `json=no`: formato de salida, JSON o texto sin formato
+* `pwd=(admin password)`: la contraseña de administrador si la autenticación está activada
+
+## Acceso
+
+| Invitado | Usuario | Administrador |
+|---|---|---|
+| No | Get | Get/Set |
+
+## Salida
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd`: id del comando solicitado, debería ser `109`
+* `status`: estado del comando, debería ser `ok`
+* `data`: contenido de la respuesta, aquí el estado
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles del comando pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>

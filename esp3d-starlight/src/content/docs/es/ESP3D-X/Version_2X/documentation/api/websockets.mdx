@@ -1,0 +1,167 @@
+---
+title: "WebSockets"
+---
+
+# Protocolo WebSocket
+
+ESP3D-X expone **dos endpoints WebSocket separados** en el mismo puerto HTTP. Utilizan rutas URI y subprotocolos diferentes. Un cliente **debe** usar el par correcto.
+
+| Endpoint | URI | Subprotocolo (`Sec-WebSocket-Protocol`) | Rol |
+|----------|-----|----------------------------------------|------|
+| **Terminal / WebUI** | `/ws` | `webui-v3` | Flujo de máquina/serie + mensajes de WebUI |
+| **Datos (herramientas)** | `/wsdata` | `esp3d-v1` | Comandos ESP + transferencia binaria de archivos V1 |
+
+**Error común:** enviar opcodes binarios V1 en `/ws`. El servidor trata lo binario como datos sin procesar del flujo — **las transferencias son imposibles en ese socket por diseño**.
+
+---
+
+## 1. WebSocket de terminal — `/ws`, subprotocolo `webui-v3`
+
+### Tramas de texto (ESP → WebUI)
+
+Formato: `<label>:<message>`
+
+| Mensaje | Descripción |
+|---------|-------------|
+| `currentID:<id>` | Se envía al conectar; último ID de sesión usado |
+| `activeID:<id>` | Se difunde cuando un nuevo cliente se conecta; los IDs que no coincidan deberían desconectarse |
+| `PING:<time_left>:<timeout>` | Respuesta de keepalive de autenticación |
+| `PONG:<server_millis>` | Respuesta de keepalive cuando la autenticación está desactivada |
+| `ERROR:<code>:<message>` | Error de subida (p. ej., cancelación HTTP no posible) |
+| `NOTIFICATION:<message>` | Mensaje `[ESP600]` reenviado para toast de WebUI |
+| `SENSOR:<value>[<unit>]` | Datos del sensor (p. ej., DHT22) |
+
+### Tramas de texto (WebUI → ESP)
+
+| Mensaje | Descripción |
+|---------|-------------|
+| `PING:<sessionId>` | Keepalive con autenticación activada |
+| `PING:0` | Keepalive sin autenticación |
+
+### Tramas binarias
+
+**ESP → cliente:** bytes sin procesar del flujo CNC/serie. Sin cabecera de aplicación.
+
+**Cliente → ESP:** el binario entrante no se interpreta; envíe los comandos como TEXT con final de línea `\n`.
+
+### Comandos en tiempo real (ambos endpoints)
+
+Un comando en tiempo real (`?`, `!`, `~`, `0x18`, y los comandos extendidos `0x80`–`0xA4`: overrides, acuse de cambio de herramienta, …) se envía **solo**, al inicio de una línea, sin `\n`; va directamente al controlador. Una trama de texto es UTF-8, por lo que un navegador envía un byte `0x80`–`0xA4` como el par `C2 xx`: el par es un comando en tiempo real solo cuando `xx` es el **último byte de su trama**; si va seguido de cualquier otra cosa, es texto (`¡Hola`, `£5`). Sobre HTTP, el parámetro `cmd=` de `/command` debe contener exactamente el comando en tiempo real.
+
+Protocolo completo (compartido con ESP3D): [Protocolo WebSocket V1](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md).
+
+---
+
+## 2. WebSocket de datos — `/wsdata`, subprotocolo `esp3d-v1`
+
+Este endpoint transporta el **Protocolo WebSocket V1 de ESP3D**: tramas binarias de transferencia de archivos y de estado, además de un canal de texto para comandos ESP.
+
+### Al conectar
+
+El servidor envía primero **una trama TEXT**: una línea de bienvenida (`Welcome to ESP3D-X V…`). Léala antes de suponer que el siguiente mensaje es una respuesta a un comando.
+
+### Modo de texto
+
+Se usa para comandos ESP y retransmisión de G-code (p. ej., `[ESP720]` listar flash, `[ESP740]` listar SD). Use `json=yes` para listados de directorio.
+
+Terminación de línea: el TEXT del cliente se acumula hasta `\n` o `\r`.
+
+### Modo binario — formato de trama V1
+
+El tamaño de datos del paquete es **1024 bytes** de forma predeterminada.
+
+Todas las tramas comparten la misma cabecera:
+
+| Desplazamiento | Tamaño | Contenido |
+|--------|------|---------|
+| 0 | 2 | Opcode ASCII (p. ej., `SR`, `RS`) |
+| 2 | 2 | Longitud de la carga útil, **little-endian** |
+| 4 | N | Carga útil |
+
+**Byte de estado** (primer byte de la carga útil de `US`, `DS`, `PU`, `UE`):
+
+| Byte | Hex | Significado |
+|------|-----|---------|
+| `O` | 0x4F | ok / inactivo |
+| `E` | 0x45 | error |
+| `B` | 0x42 | ocupado |
+| `A` | 0x41 | abortar |
+
+#### Tipos de trama
+
+**SR — Solicitud de estado (cliente → ESP)**
+```
+| S | R | 0 | 0 |
+```
+
+**RS — Respuesta de estado (ESP → cliente)**
+- Inactivo V1: carga útil = `O` + `1` (2 bytes)
+- Antiguo: carga útil = `O` (1 byte)
+- Subida en curso: `U` + ruta + nombre de archivo + tamaños
+- Descarga en curso: `D` + ruta + nombre de archivo + tamaños
+
+**SU — Inicio de subida (cliente → ESP)**
+```
+| S | U | len | path_len | path... | name_len | name... | total_size(4B LE) |
+```
+
+**US — ACK de inicio de subida (ESP → cliente)**
+```
+| U | S | 0 | 1 | O |
+```
+
+**UP — Paquete de subida (cliente → ESP)**
+```
+| U | P | len | packet_id(4B LE) | data... |
+```
+
+**PU — ACK de paquete de subida (ESP → cliente)**
+```
+| P | U | 0 | 5 | O | id | id | id | id |
+```
+
+**EU / UE — Fin de subida**
+Intercambio estándar de fin de transferencia.
+
+**SD — Inicio de descarga (cliente → ESP)**
+```
+| S | D | len | path_len | path... | name_len | name... |
+```
+
+**DS — ACK de inicio de descarga (ESP → cliente)**
+```
+| D | S | 0 | 1 | O |
+```
+
+**DP — Paquete de descarga (ESP → cliente)**
+```
+| D | P | len | packet_id(4B LE) | data... |
+```
+
+**PD — ACK de paquete de descarga (cliente → ESP)**
+```
+| P | D | 0 | 5 | O | id | id | id | id |
+```
+
+**CM — Comando (cliente → ESP)**
+```
+| C | M | 0 | 1 | A |   ← abort
+```
+
+### Sonda de capacidades
+
+1. Abra WebSocket en `/wsdata` con el subprotocolo `esp3d-v1`.
+2. Consuma la trama TEXT de bienvenida obligatoria.
+3. Envíe el binario `SR` (`53 52 00 00`).
+4. Espere el binario `RS` (timeout: 2–5 s).
+5. Si la carga útil de `RS` ≥ 2 bytes y el byte 1 = `1`, el servidor admite la transferencia binaria V1.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles del protocolo WebSocket pueden cambiar ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>
+
+
+:::tip[Detalles internos técnicos]
+Para los detalles de implementación — arquitectura, flujos de datos, referencias al código — consulte el análisis en profundidad de CodeWiki: [Módulo del servidor WebSocket](/esp3d-x/version_2x/documentation/codewiki/websocket_server/).
+:::

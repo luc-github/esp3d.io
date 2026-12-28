@@ -1,0 +1,35 @@
+---
+title: "[ESP100]"
+description: "Establecer / mostrar el SSID de la estación"
+---
+
+Establecer / mostrar el SSID de la estación
+
+## Entrada
+`[ESP100]<SSID> json=<no> pwd=<admin/user password>`
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* SSID
+  * si SSID está vacío, mostrará el SSID actual
+  * si SSID no está vacío, establecerá el SSID
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"100",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `100`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el SSID

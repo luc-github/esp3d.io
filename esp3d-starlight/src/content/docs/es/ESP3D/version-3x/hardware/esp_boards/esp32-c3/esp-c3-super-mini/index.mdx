@@ -1,0 +1,26 @@
+---
+title : "ESP-C3-Super-Mini"
+description :  "ESP-C3-Super-Mini"
+---
+
+[Especificaciones](https://www.tindie.com/products/adz1122/esp32-c3-development-board-esp32-supermini/)
+
+## Especificaciones
+* ESP32-C3 (de un solo núcleo) con 4MB de memoria flash, antena cerámica, el puerto USB es USB y no UART
+
+
+![image](/img/hardware/esp_boards/esp32-c3/esp-c3-super-mini/front.jpeg)
+![image](/img/hardware/esp_boards/esp32-c3/esp-c3-super-mini/back.png)
+
+
+<aside class="warning-panel">
+  <p><strong>Advertencia:</strong></p>
+
+    Se ha informado de que esta placa presenta problemas de hardware, consulte el [foro](https://github.com/espressif/arduino-esp32/issues/6430) para obtener más información.
+</aside>
+
+    Una solución alternativa es añadir o habilitar en configuration.h:
+
+    `#define ESP32_WIFI_TX_POWER WIFI_POWER_15dBm`
+
+    También puede ser necesario reducir el valor si no funciona; los valores posibles son `WIFI_POWER_5dBm`, `WIFI_POWER_8_5dBm`, `WIFI_POWER_15dBm`

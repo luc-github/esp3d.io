@@ -1,0 +1,49 @@
+---
+title: "Autenticación"
+---
+
+# Autenticación
+
+ESP3D-X admite una autenticación opcional para proteger el acceso al dispositivo.
+
+## Niveles
+
+- **Admin** — Acceso completo a todos los comandos y ajustes
+- **User** — Acceso limitado (puede ver el estado, no puede cambiar ajustes críticos)
+- **Guest** — Acceso de solo lectura
+
+## Comandos
+
+- [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) — Establecer la contraseña de administrador
+- [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) — Establecer la contraseña de usuario
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) — Mostrar el nivel, autenticarse o cerrar sesión (`[ESP500]LOGOUT`)
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) — Tiempos de espera de inactividad de HTTP y del stream (`[ESP510]HTTP=<minutes> STREAM=<minutes>`)
+
+## Interfaz web (HTTP, `/ws`)
+
+La WebUI inicia sesión una sola vez y mantiene una sesión; la sesión caduca tras el tiempo de espera de HTTP (3 minutos de forma predeterminada) y se mantiene viva mientras la página está abierta.
+
+## Streams (telnet, WebSocket `/wsdata`, USB CDC, consola serie)
+
+- El nivel se comprueba en **cada línea**. Un cliente Guest solo puede enviar comandos ESP: se autentica con `[ESP500] pwd=<password>` (o `pwd=` en cualquier comando ESP).
+- Una **contraseña incorrecta** responde `Wrong password`: el comando no se ejecuta y el cliente **mantiene su nivel**.
+- `[ESP500]LOGOUT` borra la sesión únicamente de este cliente; la conexión sigue abierta y el cliente vuelve a ser Guest.
+- **Tiempo de espera de inactividad** (`[ESP510]STREAM=<minutes>`, 0 de forma predeterminada = sin caducidad): cada línea recibida lo reinicia. Al caducar, el cliente recibe `session expired` en su siguiente línea o frame y debe autenticarse de nuevo. Los datos de difusión solo se envían a clientes autenticados y no caducados.
+- **Un cliente telnet y un cliente `/wsdata`** a la vez: un segundo recibe `error: another client is already connected` y se cierra.
+- La consola serie y la consola USB CDC siguen las mismas reglas cuando la autenticación serie está activada en tiempo de compilación.
+
+Referencia de diseño: [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
+
+## Recomendaciones
+
+Active siempre la autenticación si el dispositivo es accesible desde una red pública.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles de la autenticación pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>
+
+
+:::tip[Internos técnicos]
+Para conocer los detalles de implementación —arquitectura, flujos de datos, referencias al código fuente—, consulte el análisis profundo del CodeWiki: [Módulo de autenticación](/esp3d-x/version_2x/documentation/codewiki/authentication/).
+:::

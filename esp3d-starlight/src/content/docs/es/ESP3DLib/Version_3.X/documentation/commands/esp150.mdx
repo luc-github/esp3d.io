@@ -1,0 +1,43 @@
+---
+title: "[ESP150]"
+description: "Obtener/establecer el retardo de arranque en ms / Arranque detallado"
+---
+
+ Obtener/establecer el retardo de arranque en ms / Arranque detallado
+
+## Entrada
+`[ESP150](delay=time in milliseconds) (verbose=ON/OFF) json=(no) pwd=(admin/user password)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está activada
+
+ * delay
+    * si delay está vacío, se mostrará el retardo actual
+    * si delay no está vacío, se establecerá el retardo
+
+* verbose
+    * si verbose está vacío, se mostrará el estado actual de verbose
+    * si verbose no está vacío, se establecerá el estado de verbose
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"150",
+   "status":"ok",
+   "data": {
+      "delay": "100",
+      "verbose": "OFF"
+    }
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `150`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el retardo y el estado de verbose

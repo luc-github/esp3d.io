@@ -1,0 +1,170 @@
+---
+title: Comandos de ESP3D
+description: Referencia de comandos de ESP3D 2.1.X
+---
+
+### Convenciones
+
+Tenga en cuenta que todos los comandos están en el formato `[ESPxx]`. Estos primeros corchetes `[]` no son opcionales.  
+La mayoría de las veces, no indicar ningún argumento devolverá la configuración actual. Si la autenticación está activada, algunos comandos necesitarán la contraseña de administrador. Se reconocen por el argumento opcional `pwd=<admin password>` en la línea de comandos.
+
+### Comandos
+
+* Obtener/cambiar el SSID de STA   
+`[ESP100] <SSID> pwd=<admin password>`
+
+* Cambiar la contraseña de STA   
+`[ESP101] <Password> pwd=<admin password>`
+
+* Obtener/cambiar el nombre de host   
+`[ESP102] <hostname> pwd=<admin password>`
+
+* Obtener/cambiar el modo WiFi (STA/AP)   
+`[ESP103] <mode> pwd=<admin password>`
+
+* Obtener/cambiar el modo IP de STA (DHCP/STATIC)   
+`[ESP104] <mode> pwd=<admin password>`
+
+* Obtener/cambiar el SSID de AP   
+`[ESP105] <SSID> pwd=<admin password>`
+
+* Cambiar la contraseña de AP   
+`[ESP106] <Password> pwd=<admin password>`
+
+* Obtener/cambiar el modo IP de AP (DHCP/STATIC)   
+`[ESP107] <mode> pwd=<admin password>`
+
+* Obtener/cambiar el estado del WiFi (activado/desactivado)   
+`[ESP110] <state> pwd=<admin password>`
+
+* Obtener la IP actual   
+`[ESP111]`
+
+* Obtener/cambiar el nombre de host   
+`[ESP112] <hostname>`
+
+* Obtener/establecer el valor de un pin   
+`[ESP201] P<pin> V<value> PULLUP=<YES/NO> RAW=<YES/NO> ANALOG=<NO/YES> ANALOG_RANGE=[255/1024] CLEARCHANNELS=<NO/YES> pwd=<admin password>`  
+si no hay `V<value>`, obtiene el valor de `P<pin>`  
+si `V<value>` es 0/1, establece el valor INPUT_PULLUP, pero para GPIO16 INPUT_PULLDOWN_16
+GPIO1 y GPIO3 no se pueden usar porque se utilizan para el puerto serie  
+si PULLUP=YES, establece la entrada con pull up; si no, establece la entrada  
+si RAW=YES, no establece el modo del pin, solo lee el valor
+
+* Salida en la columna C y la línea L de la oled   
+`[ESP210] C=<col> L=<line> T=<Text>`
+
+* Salida en la línea 1 de la oled   
+`[ESP211] <Text>`
+
+* Salida en la línea 2 de la oled   
+`[ESP212] <Text>`
+
+* Salida en la línea 3 de la oled   
+`[ESP213] <Text>`
+
+* Salida en la línea 4 de la oled   
+`[ESP214] <Text>`
+
+* Retardo   
+`[ESP290] <delayMs> pwd=<admin password>`
+
+* Obtener la versión del mapeo de EEPROM   
+`[ESP300]`
+
+* Obtener el contenido completo de los ajustes de EEPROM    
+pero sin indicar ninguna contraseña
+se puede filtrar si solo se necesita wifi o impresora
+`[ESP400] <network/printer>`
+
+* Establecer un ajuste de EEPROM   
+`[ESP401] P=<position> T={B | I | S | A} V=<value> pwd=<user/admin password>`  
+`T` tipo: B(byte), I(entero/largo), S(cadena), A(dirección IP / máscara)  
+`P` posición: dirección en EEPROM  
+
+```cpp
+     Description:        Positions: 
+    EP_WIFI_MODE             0    //1 byte = flag
+    EP_STA_SSID              1    //33 bytes 32+1 = string  ; warning does not support multibyte char like chinese
+    EP_STA_PASSWORD          34   //65 bytes 64 +1 = string ;warning does not support multibyte char like chinese
+    EP_STA_IP_MODE           99   //1 byte = flag
+    EP_STA_IP_VALUE          100  //4  bytes xxx.xxx.xxx.xxx
+    EP_STA_MASK_VALUE        104  //4  bytes xxx.xxx.xxx.xxx
+    EP_STA_GATEWAY_VALUE     108  //4  bytes xxx.xxx.xxx.xxx
+    EP_BAUD_RATE             112  //4  bytes = int
+    EP_STA_PHY_MODE          116  //1 byte = flag
+    EP_SLEEP_MODE            117  //1 byte = flag
+    EP_CHANNEL               118   //1 byte = flag
+    EP_AUTH_TYPE             119  //1 byte = flag
+    EP_SSID_VISIBLE          120  //1 byte = flag
+    EP_WEB_PORT              121  //4  bytes = int
+    EP_DATA_PORT             125  //4  bytes = int
+    EP_OUTPUT_FLAG           129  //1  bytes = flag
+    EP_HOSTNAME              130  //33 bytes 32+1 = string  ; warning does  not support multibyte char like chinese
+    EP_DHT_INTERVAL          164  //4  bytes = int
+    EP_FREE_INT2             168  //4  bytes = int
+    EP_FREE_INT3             172  //4  bytes = int
+    EP_ADMIN_PWD             176  //21  bytes 20+1 = string  ; warning does  not support multibyte char like chinese
+    EP_USER_PWD              197  //21  bytes 20+1 = string  ; warning does not support multibyte char like chinese
+    EP_AP_SSID               218  //33 bytes 32+1 = string  ; warning does not support multibyte char like chinese
+    EP_AP_PASSWORD           251  //65 bytes 64 +1 = string ;warning does not support multibyte char like chinese
+    EP_AP_IP_VALUE           316  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_MASK_VALUE         320  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_GATEWAY_VALUE      324  //4  bytes xxx.xxx.xxx.xxx
+    EP_AP_IP_MODE            329  //1 byte = flag
+    EP_AP_PHY_MODE           330  //1 byte = flag
+    EP_FREE_STRING1          331  //129 bytes 128+1 = string  ; warning does not support multibyte char like chinese
+    EP_DHT_TYPE              460  //1  bytes = flag
+    EP_TARGET_FW             461  //1  bytes = flag
+```
+
+* Obtener la lista de AP disponibles (limitada a 30)    
+`[ESP410]<plain>`  
+La salida es JSON o texto sin formato según el parámetro   
+
+* Obtener los ajustes actuales de ESP3D   
+`[ESP420]<plain>`  
+La salida es JSON o texto sin formato según el parámetro   
+
+* Obtener/establecer el modo de ESP (RESET, SAFEMODE, CONFIG, RESTART)   
+`[ESP444] <mode> pwd=<admin password>`  
+si la autenticación está activada, se necesita la contraseña de administrador para RESET, RESTART y SAFEMODE  
+
+* Enviar GCode con suma de comprobación, guardando en caché la numeración correcta de líneas   
+`[ESP500] <gcode>`
+
+* Enviar la suma de comprobación de una línea   
+`[ESP501] <line>`
+
+* Cambiar / restablecer la contraseña   
+`[ESP550] <password> pwd=<admin password>`  
+Si no se establece ninguna contraseña, se usa la predeterminada
+
+* Cambiar / restablecer la contraseña de usuario   
+`[ESP555] <password> pwd=<admin/user password>`  
+Si no se establece ninguna contraseña, se usa la predeterminada
+
+* Enviar notificación    
+`[ESP600] <message> pwd=<admin password>`
+
+* Establecer/obtener los ajustes de notificación (el tipo puede ser NONE, PUSHOVER, EMAIL, WHATSAPP)   
+`[ESP610] type=<type> T1=<token1> T2=<token2> TS=<Settings> pwd=<admin password>`
+Al obtener, solo se devuelve el tipo y los ajustes, no los T1/T2 protegidos
+
+* Leer un archivo SPIFFS y enviar cada línea al puerto serie   
+`[ESP700] <filename>`
+
+* Formatear SPIFFS   
+`[ESP710] FORMAT pwd=<admin password>`
+
+* Obtener el tamaño total y el tamaño usado de SPIFFS   
+`[ESP720]`
+
+* Obtener la versión del firmware e información básica   
+`[ESP800]`
+
+* Obtener el destino del firmware   
+`[ESP801]`
+
+* Obtener el estado / habilitar / deshabilitar la comunicación serie (estado: `{ENABLE, DISABLE}`)   
+`[ESP900] <state>`

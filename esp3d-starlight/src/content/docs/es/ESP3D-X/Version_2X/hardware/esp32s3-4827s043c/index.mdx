@@ -1,0 +1,113 @@
+---
+title: "4.3' ESP32-4827S043R/C"
+description: "ESP32-S3 4.3' (480x272) TFT"
+---
+
+## Compatibilidad con ESP3D-X
+
+| | |
+|---|---|
+| Carpeta de la placa | [`boards/esp32s3_4827s043c`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_4827s043c) |
+| Opción de CMake | `ESP32S3_4827S043C` |
+| Estado | ✅ Con compatibilidad |
+| Aplicación de fábrica | ✅ Aplicación de recuperación de fábrica portada (variante `factory_<N>mb`) |
+| Entradas | Solo táctil: los botones del mando, el codificador y el interruptor se emulan en pantalla |
+
+### Variantes de compilación
+
+| Variante | Flash | Conexión CNC | Firmware de destino |
+|---|---|---|---|
+| `16mb_serial_fluidnc` | 16 MB | Serie | FluidNC |
+| `16mb_serial_grbl` | 16 MB | Serie | grbl |
+| `16mb_serial_marlin` | 16 MB | Serie | Marlin |
+| `16mb_wifi_fluidnc` | 16 MB | WiFi (socket TCP con la CNC) | FluidNC |
+| `16mb_wifi_grblhal` | 16 MB | WiFi (socket TCP con la CNC) | grblHAL |
+
+Consulte [Instalación](/esp3d-x/version_2x/installation/) para compilar y grabar una variante.
+
+## Hardware
+
+:::note
+La descripción de hardware que aparece a continuación procede de la [página de ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32-s3/sunton-43-4827/) correspondiente a esta placa. No todas las modificaciones y opciones de hardware mencionadas allí se han vuelto a comprobar con ESP3D-X.
+:::
+
+* Basada en ESP32-S3 + SDReader + PSRAM + TFT de 4.3' (470x272) con pantalla táctil resistiva o capacitiva
+  * [Aliexpress](https://www.aliexpress.com/item/1005004788147691.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-4827s043c/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-4827s043c/back.jpg)
+
+## Características
+* Microprocesador ESP32-S3 de doble núcleo Xtensa LX7 de 32 bits, hasta 240 MHz, con 384KB de ROM y 512KB de SRAM. WiFi de 2,4GHz y Bluetooth 5
+* FLASH: 16MB
+* PSRAM: 8MB
+* Ranura para tarjeta micro-SD (SPI)
+* Pantalla TFT de 4,3 pulgadas 480x272 - ILI9485 (interfaz Parallel RGB-565)
+  * (https://lang-ship.com/blog/work/esp32-4827s043/)
+* Opciones de panel táctil:
+  * ESP32-4827S043R - Panel táctil resistivo - XPT2046 (SPI) - aún sin compatibilidad
+  * ESP32-4827S043C - Panel táctil capacitivo - GT911 (i2C - 0x5D o 0x14)
+* 1 USB-C a Serie 0 (CH340C)
+* I2C / SPI / GPIOs
+* Botones de arranque y de reinicio
+* Dimensiones: 181.0mm x 108.0mm
+* Cabecera P1 (4 pines) (UART): Gnd, Rx, Tx, +5V
+* Cabecera P2 (4 pines) (SPI): IO13, IO12, IO11, IO19
+* Cabecera P3 (4 pines) (USB/UART): IO20, IO19, IO18, IO17
+* Cabecera P4 (4 pines): IO18, IO17, +3.3v, Gnd
+
+## Pines
+Pin | Uso
+----|-----
+GPIO 0 | BOOT_BTN
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | NC
+GPIO 18 | CTP_INT*
+GPIO 19 | CTP_SDA
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* Requiere una modificación de hardware
+
+### Modificación de hardware (añadir una interrupción por hardware para GT911)
+NOTA: Esto solo se aplica a la pantalla con panel táctil capacitivo (ESP32_4827S043C)
+
+De forma predeterminada, esta placa no conecta el pin de interrupción del GT911 de la pantalla táctil capacitiva a ningún pin GPIO. Esto significa que el código debe usar sondeo (polling) en lugar de interrupciones por hardware para determinar cuándo se toca la pantalla. Como resultado, el uso de la CPU es excesivo, superior al 80%. Realizar las modificaciones indicadas a continuación reduce de forma significativa el uso de la CPU, por debajo del 10 % de media (en pantallas estáticas).
+
+#### Pasos (ver la imagen)
+* Instale una resistencia de 0 ohmios o un puente de soldadura en R17. Esto conecta el pin INT del GT911 con GPIO18.
+* (Si está instalada) Retire la resistencia (pull-up) R5 (GPIO18 a 3V3). El pin INT del GT911 no es lo bastante fuerte para llevar GPIO18 a nivel bajo con esta resistencia instalada.
+* (Si está instalado) Retire U1 (XPT2046). No es necesario para el panel táctil capacitivo y puede entrar en conflicto con GPIO18 si se deja en la placa.
+
+NOTA: Recuerde habilitar la opción HARDWARE_MOD_GT911_INT en CMakeLists.txt

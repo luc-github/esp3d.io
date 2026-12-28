@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "Define los scripts que se usan cuando el flujo se pausa/aborta/reanuda"
+---
+
+Define los scripts que se usan cuando el flujo se pausa/aborta/reanuda
+
+## Entrada
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida puede ser JSON o texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* action (pause/stop/resume)
+ asigna un script a la acción
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `702`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí los scripts actuales de cada acción

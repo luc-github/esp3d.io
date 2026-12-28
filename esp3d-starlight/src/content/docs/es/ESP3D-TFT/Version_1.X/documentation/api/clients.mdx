@@ -1,0 +1,44 @@
+---
+title: "Clientes"
+description: "Descripción de los clientes, mensajes y parámetros"
+---
+
+### Flujo
+
+```mermaid
+graph LR
+    A[Serie]
+    B[USB]
+    C[Analizador GCode]
+    D[Stream]
+    E[Comando]
+    F[Sistema]
+    G[Telnet]
+    H[WebUI]
+    I[WebUI WebSocket]
+    K[WebSocket]
+    M[Tarjeta SD]
+    D-->|S|B
+    D-->|S|A
+    H-->|S|D
+    G-->|S|D
+    K-->|S|D
+    M-->|S|D
+    E-->|R|I
+    F-->|R|I
+    A-->|R|C
+    B-->|R|C
+    E-->|R|K
+    E-->|R|G
+    E-->|R|K
+    E-->|R|G
+    
+    F-->|R|K
+    F-->|R|G
+    F-->|R|K
+    F-->|R|G
+    C-->|R|D
+    C-->|R|G
+    C-->|R|I
+    C-->|R|K
+```

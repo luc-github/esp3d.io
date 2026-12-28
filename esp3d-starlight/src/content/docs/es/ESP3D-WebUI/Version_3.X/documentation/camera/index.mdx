@@ -1,0 +1,33 @@
+---
+title: "Compatibilidad con la cámara"
+description: "Configuración de la cámara"
+weight: 4
+---
+
+Puede mostrar el flujo de su cámara mediante un panel adicional o una página adicional.
+
+### ESPCAM32
+Si su placa es una placa ESPCAM32 y ha activado la función de cámara, puede configurarla de la siguiente forma:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  No ponga refresh por debajo de 200ms, porque no se procesará tan rápido y simplemente hará varios reintentos antes de tener éxito
+
+</aside>
+En Dashboard se mostrará así:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### Cámara IP externa
+Se admitirá cualquier cámara con una dirección IP y una página de flujo; en ese caso no es necesario usar ningún ajuste de refresh.   
+* Si su cámara emite un flujo mjpg (muchos fotogramas jpeg), use estos ajustes, con la dirección correspondiente a su cámara.   
+p. ej.:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* Si su cámara tiene una página web para mostrar la salida del flujo, use estos ajustes, con la dirección correspondiente a su cámara.   
+p. ej.:   
+   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

@@ -1,0 +1,48 @@
+---
+title: "[ESP715]"
+description: "Formatear la tarjeta SD"
+---
+
+Formatear la tarjeta SD, esto depende del formato de la tarjeta SD definido en configuration.h
+
+## Entrada
+`[ESP715]FORMATSD json=(no) pwd=(admin password)`
+
+* json=no
+el formato de la salida puede ser JSON o texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está activada
+
+* FORMATSD
+   * si FORMATSD está presente, formateará la tarjeta SD
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"715",
+   "status":"ok",
+   "data":"Starting formating..."
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `715`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `Starting formating...` cuando la tarjeta SD está empezando
+
+se envía un nuevo mensaje cuando el formateo se ha completado
+
+```json
+{
+   "cmd":"715",
+   "status":"ok",
+   "data":"Formating done"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `715`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `Formating done` cuando la tarjeta SD ha terminado

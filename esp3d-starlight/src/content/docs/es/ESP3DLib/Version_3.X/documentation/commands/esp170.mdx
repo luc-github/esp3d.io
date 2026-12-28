@@ -1,0 +1,39 @@
+---
+title: "[ESP170]"
+description: "Comandos/valores de la cámara para obtener/establecer"
+---
+
+Obtener/establecer el valor del comando de la cámara / listar todos los valores en JSON/texto sin formato
+
+## Entrada
+`[ESP170](label=value) (json=no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está habilitada
+
+ * label
+    * si label está vacío, se mostrará el valor actual
+    * si label no está vacío, se establecerá el valor
+
+    label puede ser: light/framesize/quality/contrast/brightness/saturation/gainceiling/colorbar/awb/agc/aec/hmirror/vflip/awb_gain/agc_gain/aec_value/aec2/cw/bpc/wpc/raw_gma/lenc/special_effect/wb_mode/ae_level    
+    el valor depende de label   
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"170",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identificador del comando solicitado, debería ser `170`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`

@@ -1,0 +1,36 @@
+---
+title: "[ESP108]"
+description: "Establecer / Mostrar el valor del canal del punto de acceso"
+---
+
+Establecer / Mostrar el valor del canal del punto de acceso
+
+## Entrada
+`[ESP108]<channel> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto plano
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* channel
+  * si el canal está vacío, se mostrará el canal definido
+  * si el canal no está vacío, se establecerá el canal
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"108",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `108`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el canal

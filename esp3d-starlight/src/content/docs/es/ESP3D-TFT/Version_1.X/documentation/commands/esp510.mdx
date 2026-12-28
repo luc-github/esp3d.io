@@ -1,0 +1,42 @@
+---
+title: "[ESP510]"
+description: "Establecer/Obtener el tiempo de espera de la sesión"
+---
+
+Establecer/mostrar el tiempo de espera de la sesión
+
+## Entrada
+`[ESP510]<timeout> json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* timeout
+  * si timeout está vacío, se mostrará el tiempo de espera actual (0~255 minutos); 0 significa desactivar el tiempo de espera
+  * si timeout no está vacío, se establecerá el tiempo de espera
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":"10"
+}
+```
+
+* `cmd` Id del comando solicitado, debe ser `510`
+* `status` estado del comando, debe ser `ok`
+* `data` contenido de la respuesta, aquí el tiempo de espera actual
+
+ - En formato de texto sin formato
+
+```Text
+10
+```

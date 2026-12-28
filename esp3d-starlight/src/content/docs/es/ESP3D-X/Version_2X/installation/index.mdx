@@ -1,0 +1,158 @@
+---
+title: "Instalación"
+---
+
+Hay tres formas de instalar ESP3D-X, de la más sencilla a la más técnica:
+
+| Método | Para | Herramientas necesarias | Placas |
+|---|---|---|---|
+| [Instalador web](#instalador-web) | Usuarios finales | Un navegador basado en Chromium (Chrome, Edge) | PiBot CNC Pendant V1 |
+| [Grabar con `flash_mgr.py`](#grabar-con-flash_mgrpy) | Usuarios con binarios ya compilados | Python 3.8+ y `esptool` | Todas las placas |
+| [Compilar desde el código fuente](#compilar-desde-el-código-fuente) | Desarrolladores, placas sin binarios publicados | ESP-IDF 5.4.3 + Python | Todas las placas |
+
+Consulte [Hardware](/esp3d-x/version_2x/hardware/) para ver la lista de placas compatibles y sus variantes.
+
+## Instalador web
+
+El instalador web graba el firmware completo (bootloader, tabla de particiones, firmware, recursos de la interfaz y aplicación de fábrica) directamente desde el navegador, por USB, sin necesidad de instalar nada.
+
+1. Conecte la placa a su ordenador con un cable USB de datos.
+2. Abra [webinstaller.esp3d.io](https://webinstaller.esp3d.io) en Chrome o Edge (Web Serial no está disponible en Firefox ni en Safari).
+3. Elija la tarjeta que corresponda a su placa, a su firmware CNC, al tamaño de su memoria flash y a su conexión (Serial, WiFi, Bluetooth Serial, Bluetooth BLE).
+4. Haga clic en **Connect**, seleccione el puerto serie de la placa y después **Install**.
+
+Cada tarjeta también incluye un enlace de descarga a un zip con `esp3dfw.bin` (para una [actualización por tarjeta SD](/esp3d-x/version_2x/documentation/update/)), los símbolos `firmware_*.elf` (para descodificar un informe de fallo) y la carpeta `ui_resources_kit/` (para [personalizar](/esp3d-x/version_2x/documentation/customization/) iconos y fuentes).
+
+:::note
+El instalador web publica actualmente solo las variantes de PiBot CNC Pendant V1. Para cualquier otra placa, compile el firmware desde el código fuente.
+:::
+
+## Grabar con `flash_mgr.py`
+
+`tools/flash_scripts/flash_mgr.py` graba una variante completa (bootloader + tabla de particiones + datos OTA + firmware + recursos de la interfaz + aplicación de fábrica) en un solo comando con `esptool`. Lee los desplazamientos reales de la memoria flash a partir de la tabla de particiones de la variante y elige el desplazamiento de bootloader correcto para el chip (`0x1000` en ESP32, `0x0` en ESP32-S3 / C3).
+
+Funciona con las carpetas de variantes de `installer/`, que [`build_mgr.py`](#compilar-desde-el-código-fuente) genera: una carpeta por variante, con el nombre `<BOARD>_<N>MB_<connection>_<firmware>` (por ejemplo `ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc`).
+
+### Modo interactivo
+
+```bash
+python tools/flash_scripts/flash_mgr.py
+```
+
+El script pregunta, en este orden:
+
+1. la **variante** (a partir de las carpetas encontradas en `installer/`),
+2. el **puerto serie** (se listan los puertos detectados),
+3. la **velocidad en baudios** (921600 de forma predeterminada; use una inferior, como 460800, si la grabación falla),
+4. si se va a **borrar toda la memoria flash** primero (recomendado en una primera instalación o al cambiar la distribución de la placa).
+
+Todas las preguntas excepto la primera incluyen la opción `B) Back` (en las preguntas de sí/no escriba `b`). Al final se muestra siempre un resumen de todas las elecciones: **Enter** inicia, un número cambia esa elección, `B` vuelve atrás y `Q` sale. Las elecciones se guardan como valores predeterminados para la próxima ejecución una vez confirmado el resumen.
+
+### Línea de comandos
+
+```bash
+# List the variants available in installer/
+python tools/flash_scripts/flash_mgr.py --list
+
+# Flash a variant (port is required)
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5 --baud 460800
+
+# Erase the whole flash before writing
+python tools/flash_scripts/flash_mgr.py --variant ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5 --erase-flash
+
+# Use a variant folder outside installer/
+python tools/flash_scripts/flash_mgr.py --variant-dir path/to/ESP32_PIBOT_CNC_PENDANT_V1_8MB_wifi_fluidnc --port COM5
+```
+
+En Linux / macOS el puerto tiene el aspecto de `/dev/ttyUSB0` o `/dev/ttyACM0`.
+
+`esptool` se toma de `$IDF_PATH/components/esptool_py/esptool/esptool.py` cuando `IDF_PATH` está definido; si no, de `python -m esptool` (`pip install esptool`).
+
+:::tip
+Si una placa no entra en modo de descarga por sí sola, mantenga pulsado **BOOT**, pulse y suelte **RESET**, y después suelte **BOOT** antes de iniciar la grabación.
+:::
+
+## Compilar desde el código fuente
+
+### Requisitos previos
+
+- [ESP-IDF 5.4.3](https://docs.espressif.com/projects/esp-idf/en/v5.4.3/esp32/get-started/index.html), instalado y exportado en el terminal desde el que compila
+- Python 3.8+
+- Git
+
+:::caution[Windows]
+Compile desde **ESP-IDF PowerShell** (o desde un PowerShell donde se haya ejecutado `export.ps1`). `idf.py` no hace nada en Git Bash / MSYS.
+:::
+
+### Clonar el repositorio
+
+```bash
+git clone https://github.com/luc-github/ESP3D-X.git
+cd ESP3D-X
+```
+
+### Compilar con `build_mgr.py`
+
+`tools/build_scripts/build_mgr.py` compila cualquier placa y cualquier variante. Las variantes se detectan automáticamente a partir de `boards/<board>/build_scripts/variants.py` de cada placa.
+
+#### Modo interactivo
+
+```bash
+python tools/build_scripts/build_mgr.py
+```
+
+El script pregunta, en este orden:
+
+1. la **acción**: Build, Clean o Check,
+2. la **placa** (o *All boards*),
+3. la **variante** de esa placa (o *All variants*); se omite con *All boards*,
+4. **Dev mode** (mantiene las herramientas de desarrollo activadas); solo en Build,
+5. **Clean before build** (sin caché); solo en Build,
+6. **Stop on first error**.
+
+La navegación es la misma que en `flash_mgr.py`: `B) Back` y después un resumen donde **Enter** inicia, un número cambia una elección y `Q` sale. Las últimas elecciones pasan a ser los valores predeterminados de la próxima ejecución.
+
+#### Línea de comandos
+
+```bash
+# List all boards and variants
+python tools/build_scripts/build_mgr.py --list
+
+# Build
+python tools/build_scripts/build_mgr.py --build_all
+python tools/build_scripts/build_mgr.py --build_board pibot_pendant_v1_0
+python tools/build_scripts/build_mgr.py --build_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+
+# Build without cache (clean the selected variants first)
+python tools/build_scripts/build_mgr.py --build_board pibot_pendant_v1_0 --clean_first
+
+# Clean only (removes build + installer folders, does not rebuild)
+python tools/build_scripts/build_mgr.py --clean_all
+python tools/build_scripts/build_mgr.py --clean_board pibot_pendant_v1_0
+python tools/build_scripts/build_mgr.py --clean_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+```
+
+#### Salida
+
+- Firmware principal: `installer/<VARIANT>/` (todos los archivos de grabación, el JSON del mapa de flash, `esp3dfw.bin` para la actualización por tarjeta SD, los símbolos `firmware_*.elf` y `ui_resources_kit/`).
+- Aplicación de fábrica: `boards/<board>/Factory/installer/`.
+
+En las placas con aplicación de fábrica, las variantes de fábrica (`factory_<N>mb`) se compilan antes que las variantes principales, porque la carpeta de la variante principal recibe los binarios de fábrica (bootloader, tabla de particiones, aplicación de fábrica). Cuando compila una única variante principal y faltan los binarios de fábrica, la variante de fábrica correspondiente se compila automáticamente primero.
+
+Una compilación con los registros activados añade `_LOG_<LEVEL>` al nombre de su carpeta, de modo que nunca sobrescribe la misma variante compilada sin registros.
+
+Después grabe el resultado con [`flash_mgr.py`](#grabar-con-flash_mgrpy).
+
+Consulte [Compilation](/esp3d-x/version_2x/documentation/compilation/) para ver las opciones de compilación y [Porting](/esp3d-x/version_2x/documentation/porting/) para añadir una placa o una variante.
+
+## Primer arranque
+
+En el primer arranque, el mando creará un punto de acceso WiFi (si WiFi está activado) o esperará una conexión Bluetooth/Serie. Use la [Guía de usuario](/esp3d-x/version_2x/user-guide/) para aprender a navegar por la interfaz y configurar la conexión de su máquina.
+
+## Configuración
+
+El mando se puede configurar mediante:
+- Menús de ajustes en pantalla
+- Archivo `esp3dcnf.ini` en la tarjeta SD
+- WebUI integrada (cuando WiFi está activado)

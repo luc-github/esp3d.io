@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: Referencia de la API de ESP3D 2.1.X
+---
+
+## Manejadores web 
+
+### / (GET)
+La raíz es el manejador predeterminado donde se sirven todos los archivos. Si no se define ningún archivo, busca index.html o index.html.gz (comprimido).
+Si se llama a un archivo específico, busca filename y filename.gz (comprimido).
+Si no se define ningún archivo y no existe index.html(.gz), muestra la página integrada.
+Otra forma de mostrar la página integrada es /?forcefallback=yes.
+
+
+### /files (GET/POST)
+Este manejador procesa todos los comandos del sistema de archivos (FS), incluidas las subidas.   
+    Las opciones/argumentos posibles son:   
+- `quiet=yes` se puede usar cuando no se quieren listar los archivos, sino solo subirlos    
+- `path=...` define la ruta del archivo    
+- `action=...` define la acción a ejecutar, que puede ser:  
+        - `delete`   
+            elimina el archivo definido por `filename=...`; también usará `path=...` para formar la ruta completa    
+        - `deletedir`  
+            elimina el directorio definido por `filename=...`; también usará `path=...` para formar la ruta completa    
+        - `createdir`
+             crea el directorio definido por `filename=...`; también usará `path=...` para formar la ruta completa  
+- `<filename>S=...` indica el tamaño del archivo subido con el nombre `<filename>`; debe establecerse antes de que se suba el archivo, solo POST    
+
+La salida es un objeto JSON:  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+este manejador es para subir archivos a la SD de la impresora mediante el protocolo M28/M29
+
+### /command (GET)
+Este manejador es para todos los comandos. El parámetro es `commandText=...`
+si es un comando `[ESPXXX]`, la respuesta es la respuesta de `[ESPXXX]`
+si no es un comando `[ESPXXX]`, la respuesta es `ESP3D says: command forwarded` y se puede ignorar
+
+### /login (GET/POST)
+Este manejador gestiona la autenticación cuando está habilitada.
+    Las opciones/argumentos posibles son:  
+        - `DISCONNECT=YES`
+            borra la sesión actual, elimina la cookie de autenticación, establece el estado en `disconnected` y el código de respuesta en 401
+        - `SUBMIT=YES`
+            para iniciar sesión también necesitará `PASSWORD=...` y `USER=...`; la respuesta será 200 si tiene éxito y 401 si falla
+            si el usuario ya está autenticado, puede usar `NEWPASSWORD=...` en lugar de `PASSWORD=...` para cambiar su contraseña; si se realiza correctamente, la respuesta se devolverá con el código 200 y, en caso contrario, el código será 500 si el cambio falla o si el formato de la contraseña no es válido
+
+### /config (GET)
+este manejador es un atajo al comando [ESP420] en modo de texto; para obtener la salida en json añada `json=yes`
+
+### /updatefw (POST)
+Este manejador es para la subida y la actualización del firmware.
+
+### /description.xml (GET)
+Este manejador es para SSDP (si está habilitado) y sirve para presentar la información del dispositivo.   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Manejadores para omitir el portal cautivo
+Para evitar la redirección a index.html (y por tanto la actualización de la página), se han añadido algunos manejadores clásicos; todos apuntan a /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web Socket 
+**Solo para WebUI, no para datos del bridge**
+
+use el subprotocolo `arduino` y el puerto web +1 (p. ej.: 80+1=>81)
+
+### <u>modo de texto</u>
+
+Reservado
+Mensajes entre WebUI / ESP
+Formato: `<label>:<message>`
+
+-   de ESP a WebUI
+
+    -   `CURRENT_ID:<id>`
+        Se envía cuando el cliente se conecta; es el último ID usado y pasa a ser el ID activo
+
+    -   `ACTIVE_ID:<id>`
+        Difunde el ID activo actual; cuando se conecta un nuevo cliente, el cliente que no tenga este `<id>` debe cerrarse; el servidor WS de ESP cierra todas las conexiones WS abiertas, pero también esta
+
+    -   `ERROR:<code>:<message>`
+        Si se produce un error durante la subida, informa al cliente de que debe detenerla, porque a veces la respuesta http no es posible
+        o no se puede cancelar la subida; esto es una solución alternativa, ya que no hay ninguna API en el servidor web actual para cancelar una subida activa
+
+    -   `DHT: <value>C`
+        El sensor DHT conectado al ESP, como DHT22
+
+
+### <u>modo binario</u>
+
+Reservado
+
+-   de ESP a WebUI
+    datos del flujo serie de ESP a WebUI
+
+-   de WEBUI a ESP  
+    [No usado]

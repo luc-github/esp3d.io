@@ -1,0 +1,40 @@
+---
+title: "[ESP106]"
+description: "Establecer la contraseña del punto de acceso"
+---
+
+Establecer la contraseña del punto de acceso
+
+## Entrada
+`[ESP106]<password> <NOPASSWORD> json=<no> pwd=<admin/user password>`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada 
+
+* password
+  * si password no está vacío, se establecerá la contraseña
+
+* NOPASSWORD
+  * si NOPASSWORD está presente, se eliminará la contraseña
+
+* si password está vacío y NOPASSWORD no está presente, se producirá un error: `Password not displayable``
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"106",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `106`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`

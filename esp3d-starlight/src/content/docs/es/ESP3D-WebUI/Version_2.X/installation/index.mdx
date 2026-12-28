@@ -1,0 +1,33 @@
+---
+title: "Instalación"
+---
+
+La Web UI está representada por un archivo: index.html.gz   
+
+El paquete completo con todos los idiomas está disponible [aquí](https://github.com/luc-github/ESP3D-WEBUI/blob/2.1/languages/multi/index.html.gz)    
+
+Pero puede que no quepa en el espacio disponible de su memoria flash, así que puede seleccionar un paquete de un solo idioma [aquí](https://github.com/luc-github/ESP3D-WEBUI/tree/2.1/languages), que es más ligero y cabrá en las placas más pequeñas.
+
+### Subir index.html.gz
+
+#### Usar el cargador integrado
+
+![image](../../../../ESP3D-WebUI/Version_2.X/installation/embedded_fs.png)
+
+Si el integrado no está visible, puede acceder a él en cualquier momento usando:
+`http://your_IP_address?forcefallback=yes`
+
+#### Usar la Web UI
+Puede subir el archivo usando la Web UI
+
+![image](../../../../ESP3D-WebUI/Version_2.X/installation/spiffs_access.png)
+
+![image](../../../../ESP3D-WebUI/Version_2.X/installation/spiffs_modal.png)
+
+### Finalizar la actualización
+
+Actualice la página en `http://your_IP` para mostrar la interfaz web actualizada.
+
+![image](../../../../ESP3D-WebUI/Version_2.X/installation/full.png)
+
+Nota: también puede subir un `favicon.ico` personalizado

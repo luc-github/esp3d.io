@@ -1,0 +1,72 @@
+---
+title: "Convenciones de sintaxis"
+description: "Convenciones de sintaxis en los lenguajes utilizados"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Este documento es una receta de convenciones que puede que no estén implementadas todavía, pero lo serán de ahora en adelante; el código actual se actualizará de acuerdo con ellas antes del estado beta.
+
+</aside>
+El estilo también debería aplicarse
+
+## Javascript
+
+### Estilo
+* Instalar la extensión prettier
+ `Prettier - Formateador de código de Prettier
+* Definir el archivo de configuración
+ Seleccionar `.prettierrc` si está presente en el directorio raíz
+
+### General
+* Usar DOM tanto como sea posible, no usar `document.getElementById` 
+* Evitar la sentencia switch, usar en su lugar un objeto con el método correspondiente
+* Las etiquetas HTML nativas deben ir en minúsculas
+
+### Nombre del archivo 
+* Usar un archivo o un directorio por componente principal
+* Dividir el componente en la mayor medida posible en múltiples componentes
+* Usar el mismo nombre de archivo que el nombre del componente
+* Si el archivo no contiene componentes, la primera letra del nombre del archivo debe ser minúscula
+* Los nombres de archivo / directorio JSON van en minúsculas
+
+### Variable
+* El primer carácter del nombre debe ser minúscula.
+* Usar letra mayúscula como separador de palabras
+* Todo nombre debe comenzar con una letra.
+* Se pueden usar dígitos en el nombre, pero solo después de las letras.
+* No se pueden usar símbolos especiales / palabras clave en los nombres
+
+### Constante
+* El primer carácter del nombre debe ser minúscula.
+* Usar letra mayúscula como separador de palabras
+* Todo nombre debe comenzar con una letra.
+* Se pueden usar dígitos en el nombre, pero solo después de las letras.
+* No se pueden usar símbolos especiales / palabras clave en los nombres
+
+### Objeto JSON
+* Comenzar el nombre con la primera letra en mayúscula
+* Usar la primera letra en mayúscula para separar palabras
+* No usar guion bajo / guion en el nombre
+
+### Componente
+* No usar class / render, sino Fragments / Elements
+* Comenzar el nombre con la primera letra en mayúscula
+* Usar la primera letra en mayúscula para separar palabras
+* No usar guion bajo / guion en el nombre
+* Exportar solo lo que sea necesario
+
+### Función/Procedimiento
+* El primer carácter del nombre debe ser minúscula si tiene más de una letra, o mayúscula.
+* Usar letra mayúscula como separador de palabras.
+* Todo nombre debe comenzar con una letra.
+* Se pueden usar dígitos en el nombre, pero solo después de las letras.
+* No se pueden usar símbolos especiales / palabras clave en los nombres
+
+Inspirado en :   
+
+* [Google JavaScript Style Guide+](https://google.github.io/styleguide/jsguide.html)
+* [Convenciones de nombres en React JS - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

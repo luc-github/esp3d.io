@@ -1,0 +1,188 @@
+---
+title: NetNeighbor
+description: Descubra y supervise los dispositivos de su red local — aplicación de escritorio gratuita para Windows, Linux y macOS (Apple Silicon e Intel).
+---
+
+import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
+
+**Descubra y supervise los dispositivos de su red local.**
+
+NetNeighbor es una aplicación de escritorio gratuita que encuentra automáticamente todos los
+dispositivos de su red y los muestra con iconos o en una lista: impresoras, unidades NAS,
+cámaras, routers, impresoras 3D y más.
+
+![Ventana principal de NetNeighbor](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+---
+
+## Características
+
+<CardGrid>
+  <Card title="Visualización instantánea" icon="rocket">
+    Los dispositivos vistos previamente aparecen de inmediato al iniciar desde la caché local, sin
+    esperar a que finalice el descubrimiento.
+  </Card>
+  <Card title="Descubrimiento automático" icon="magnifier">
+    Encuentra dispositivos sin ninguna configuración ni escaneo activo de puertos (SSDP, mDNS,
+    WS-Discovery, NetBIOS).
+  </Card>
+  <Card title="Conexión con un clic" icon="external">
+    Abre HTTP, HTTPS, SMB, SSH, FTP, SFTP y Telnet con un doble clic.
+    Configurable por dispositivo y por esquema.
+  </Card>
+  <Card title="Paquetes de iconos" icon="seti:image">
+    Cambie entre temas de iconos. Instale paquetes de la comunidad o cree los suyos propios.
+    Anulación del icono por dispositivo con un selector visual.
+  </Card>
+  <Card title="Gestión de dispositivos" icon="setting">
+    Cambie el nombre de los dispositivos, etiquételos por ubicación, asigne un icono o un tipo
+    personalizado. Los ajustes se guardan localmente y se conservan tras los reinicios.
+  </Card>
+  <Card title="Bandeja del sistema" icon="laptop">
+    Se ejecuta en segundo plano de forma silenciosa. Inicio automático opcional al iniciar sesión
+    y minimizar a la bandeja.
+  </Card>
+  <Card title="Multiplataforma" icon="puzzle">
+    Se ejecuta en Windows, Linux y macOS. Diálogo nativo de credenciales SMB en Windows.
+  </Card>
+  <Card title="Idiomas compatibles" icon="translate">
+    Inglés, francés, español, alemán, italiano, neerlandés, japonés, chino simplificado y chino
+    tradicional.
+  </Card>
+</CardGrid>
+
+---
+
+## Capturas de pantalla
+
+### Ventana principal — cuadrícula de iconos
+
+![Vista de cuadrícula de iconos de NetNeighbor](../../../../tools/discovery/netneighbor/overview-hero.png)
+
+Cuadrícula de iconos con los dispositivos agrupados por tipo. Cambie a la vista sin ordenar o a la
+vista de lista desde el menú **View**.
+
+### Lista de dispositivos con barra lateral
+
+![Lista de dispositivos con barra lateral](../../../../tools/discovery/netneighbor/main-list.png)
+
+La barra lateral agrupa los dispositivos por tipo o por ubicación. Ordene por cualquier columna en
+la vista de lista.
+
+### Menú de clic derecho
+
+![Menú contextual de clic derecho](../../../../tools/discovery/netneighbor/context-menu.png)
+
+Haga clic derecho en cualquier dispositivo para abrirlo, ver sus detalles, cambiarle el nombre,
+modificar su tipo, asignarle una ubicación o ejecutar un comando personalizado.
+
+### Preferencias — General
+
+![Pestaña general de preferencias](../../../../tools/discovery/netneighbor/preferences-general.png)
+
+Cambie los paquetes de iconos, elija un tema claro/oscuro/auto y administre el inicio automático de
+la sesión.
+
+### Bandeja del sistema
+
+![Menú de la bandeja del sistema](../../../../tools/discovery/netneighbor/tray-menu.png)
+
+NetNeighbor puede minimizarse a la bandeja del sistema e iniciarse silenciosamente al iniciar
+sesión.
+
+---
+
+## Descarga
+
+[![Última versión](https://img.shields.io/github/v/release/luc-github/NetNeighbor?style=flat-square)](https://github.com/luc-github/NetNeighbor/releases/latest)
+
+<CardGrid>
+  <Card title="Instalador de Windows" icon="seti:windows">
+    **Recomendado** para Windows 10/11. Se instala como una aplicación estándar.
+
+    ```
+    NetNeighbor-2.x.y-win64-setup.exe
+    ```
+
+    > Sin firma de código: SmartScreen puede mostrar un aviso: haga clic en **More info** → **Run anyway**.
+  </Card>
+  <Card title="DMG de macOS" icon="apple">
+    Arrastre NetNeighbor a Aplicaciones y ejecútela.
+
+    - `NetNeighbor-2.x.y-macos-arm64.dmg` — Apple Silicon (macOS 12+)
+    - `NetNeighbor-2.x.y-macos-intel.dmg` — Intel (macOS 11+)
+
+    > Sin notarizar: si Gatekeeper lo bloquea, haga clic derecho → **Open** → **Open**, o ejecute `xattr -cr /Applications/NetNeighbor.app` en Terminal.
+  </Card>
+  <Card title="Paquete .deb" icon="linux">
+    **Recomendado** para Ubuntu, Linux Mint y Debian.
+    Las dependencias se instalan automáticamente.
+
+    ```bash
+    sudo dpkg -i netneighbor_2.x.y_amd64.deb
+    ```
+  </Card>
+  <Card title="AppImage" icon="puzzle">
+    Se ejecuta en cualquier distribución de Linux.
+
+    ```bash
+    chmod +x NetNeighbor-2.x.y-x86_64.AppImage
+    ./NetNeighbor-2.x.y-x86_64.AppImage
+    ```
+  </Card>
+  <Card title="Ejecutar desde el código fuente" icon="github">
+    Windows, Linux y macOS.
+
+    ```bash
+    pip install -r requirements.txt
+    python app/main.py
+    ```
+  </Card>
+</CardGrid>
+
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases/latest" icon="github" variant="primary">
+  Descargar desde GitHub Releases
+</LinkButton>
+<LinkButton href="https://github.com/luc-github/NetNeighbor/releases" icon="list-format" variant="minimal">
+  Todas las versiones y sumas de comprobación
+</LinkButton>
+
+---
+
+## Requisitos
+
+| Plataforma | Requisito |
+|----------|-------------|
+| **Windows** | Windows 10 o posterior |
+| **Linux** | Ubuntu 22.04+, Linux Mint 21+, Debian 12+ o equivalente |
+| **macOS (Apple Silicon)** | macOS 12 (Monterey) o posterior |
+| **macOS (Intel)** | macOS 11 (Big Sur) o posterior |
+| **Desde el código fuente** | Python 3.10+ · PySide6 6.5+ |
+
+Para la **resolución de nombres NetBIOS** en Linux (nombres de dispositivos Windows):
+```bash
+sudo apt install samba-common-bin
+```
+
+---
+
+## Documentación
+
+<CardGrid>
+  <Card title="Documentación de usuario" icon="open-book">
+    Guía detallada que cubre todas las funciones, diálogos, preferencias y la solución de
+    problemas.
+
+    [Leer la guía de usuario →](/tools/discovery/netneighbor/user-guide/)
+  </Card>
+  <Card title="Paquetes de iconos" icon="seti:image">
+    Cómo instalar paquetes de iconos de la comunidad o crear los suyos propios.
+
+    [Leer CONTRIBUTING_ICONS →](https://github.com/luc-github/NetNeighbor/blob/2.X/docs/contributing/CONTRIBUTING_ICONS.md)
+  </Card>
+  <Card title="Código fuente" icon="github">
+    LGPL-3.0, las contribuciones son bienvenidas.
+
+    [github.com/luc-github/NetNeighbor →](https://github.com/luc-github/NetNeighbor)
+  </Card>
+</CardGrid>

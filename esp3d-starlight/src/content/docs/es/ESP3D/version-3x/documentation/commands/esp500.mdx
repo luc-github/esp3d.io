@@ -1,0 +1,41 @@
+---
+title : "[ESP500]"
+description : "Obtener el estado de autenticación / inicio de sesión / cierre de sesión"
+---
+Obtener el estado de autenticación, iniciar sesión o cerrar sesión
+
+## Entrada
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* `pwd=(user/admin password)`
+inicio de sesión: el cliente obtiene el nivel de esta contraseña (usuario o administrador) y lo conserva para su sesión. Una contraseña incorrecta responde `Wrong password` y el nivel no cambia. Desde un cliente de flujo (telnet, WebSocket, Bluetooth, USB CDC, puente serie), así se autentica; consulte [Autenticación](../../authentication/)
+
+* LOGOUT
+el cliente vuelve a invitado. Desde la interfaz web, también cierra la sesión web y el WebSocket de la terminal. Un enlace serie sin protección sigue siendo administrador
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `500`
+* `status` estado del comando, debería ser `ok`
+* `data` el nivel actual de este cliente: `admin`, `user`, `guest` o `Not authenticated`
+
+ - formato de texto sin formato
+
+```Text
+admin
+```

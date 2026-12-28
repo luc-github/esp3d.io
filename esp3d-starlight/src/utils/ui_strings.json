@@ -2,11 +2,23 @@
   "Support ESP3D-X": {
     "zh-TW": "支援 ESP3D-X",
     "fr": "Soutenir ESP3D-X",
-    "zh-CN": "支持 ESP3D-X"
+    "zh-CN": "支持 ESP3D-X",
+    "es": "Apoyar ESP3D-X"
   },
   "Donate with PayPal": {
     "zh-TW": "以 PayPal 捐款",
     "fr": "Faire un don avec PayPal",
-    "zh-CN": "通过 PayPal 捐赠"
+    "zh-CN": "通过 PayPal 捐赠",
+    "es": "Donar con PayPal"
+  },
+  "Ad blocker detected. Ads help fund the development of ESP3D: please consider disabling it on this site. The site works the same either way.": {
+    "zh-TW": "偵測到廣告封鎖程式。廣告有助於資助 ESP3D 的開發：請考慮在本網站停用封鎖程式。無論是否停用，網站功能都相同。",
+    "fr": "Bloqueur de publicités détecté. Les publicités aident à financer le développement d’ESP3D : merci d’envisager de le désactiver sur ce site. Le site fonctionne de la même façon dans les deux cas.",
+    "zh-CN": "检测到广告拦截器。广告有助于资助 ESP3D 的开发：请考虑在本网站停用拦截器。无论是否停用，网站功能都相同。"
+  },
+  "Close": {
+    "zh-TW": "關閉",
+    "fr": "Fermer",
+    "zh-CN": "关闭"
   }
 }

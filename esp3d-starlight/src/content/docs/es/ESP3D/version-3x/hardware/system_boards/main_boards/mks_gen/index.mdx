@@ -1,0 +1,52 @@
+---
+title : "Placa MKS GEN v1.2 a 1.4"
+description : "No hay socket disponible"
+---
+
+
+Un ESP12E con los esquemas estándar, en el que las dos resistencias conectadas al pin RX se sustituyen por un diodo 1N4148, como en la placa Adafruit Huzzah.  
+
+![paso1](/img/hardware/system_boards/main_boards/mks_gen/wires.png)
+
+El ESP12E se conecta a AUX1
+
+El RX del ESP12E se conecta al pin NEAR GND de la fila superior (marcado TXD en el pinout).  
+El TX del ESP12E se conecta al pin adyacente del extremo de la fila superior (marcado RXD en el pinout).
+
+![paso2](/img/hardware/system_boards/main_boards/mks_gen/board.png)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tensión de los pines de la placa</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>Firmware de la placa</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Nota de configuración de la placa</td>
+      <td>Ninguna, utiliza el mismo serie que el puerto USB, así que no los utilice ambos a la vez</td>
+    </tr>
+    <tr>
+      <td>Nota de configuración de ESP3D</td>
+      <td>Serie sin procesar, sin SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

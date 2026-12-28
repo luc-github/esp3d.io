@@ -1,0 +1,120 @@
+---
+// Ad blocker notice: information only, nothing is disabled when ads are blocked.
+// Same behaviour as webinstaller.esp3d.io (js/script.js, checkSupportNotice).
+// Names avoid "ad"/"adblock" so that filter lists do not hide the notice itself.
+// Texts: src/utils/ui_strings.json, keyed by the English text.
+import strings from '../utils/ui_strings.json';
+
+const lang = Astro.locals.starlightRoute.lang;
+const t = (text: string) => (strings as Record<string, Record<string, string>>)[text]?.[lang] ?? text;
+
+// Dev mode shows ad placeholders, so there is nothing to detect.
+const enabled = !import.meta.env.DEV;
+---
+
+{
+  enabled && (
+    <div
+      id="supportNotice"
+      class="support-notice not-content print:hidden"
+      role="status"
+      lang={lang}
+      data-pagefind-ignore
+      hidden
+    >
+      <p>
+        {t('Ad blocker detected. Ads help fund the development of ESP3D: please consider disabling it on this site. The site works the same either way.')}
+      </p>
+      <button type="button" class="support-notice-close" title={t('Close')} aria-label={t('Close')}>
+        ✕
+      </button>
+    </div>
+  )
+}
+
+<script>
+  const DISMISSED_KEY = 'supportNoticeDismissedAt';
+  const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
+
+  // localStorage access throws when site data is blocked in the browser
+  function getDismissedAt() {
+    try {
+      return Number(localStorage.getItem(DISMISSED_KEY)) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function areBannersBlocked() {
+    // Set by the onload/onerror of the Google script tag (astro.config.mjs, head).
+    // Undefined = still loading (slow network): not a block.
+    const state = (window as any).bannerState;
+    if (state === 'failed') return true;
+    if (state !== 'loaded') return false;
+    // Script allowed or replaced by a stub, but the slot hidden by a cosmetic filter.
+    // A slot with a status was answered by Google ("unfilled" is not a block).
+    const slot = document.querySelector<HTMLElement>('.top-banner-adsense ins');
+    return !!slot && !slot.dataset.adStatus && slot.getClientRects().length === 0;
+  }
+
+  const notice = document.getElementById('supportNotice');
+  if (notice && Date.now() - getDismissedAt() >= SNOOZE_MS) {
+    notice.querySelector('button')?.addEventListener('click', () => {
+      notice.hidden = true;
+      try {
+        localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+      } catch {
+        // Not remembered: the notice comes back on the next page
+      }
+    });
+
+    // Wait for the page load, then leave time for the ad script to settle
+    const start = () =>
+      setTimeout(() => {
+        if (areBannersBlocked()) notice.hidden = false;
+      }, 2000);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  }
+</script>
+
+<style>
+  .support-notice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem auto;
+    padding: 0.6rem 1rem;
+    width: calc(100% - 2rem);
+    max-width: var(--sl-content-width);
+    background: #2a2214;
+    border: 1px solid #8a5a16;
+    border-radius: 0.5rem;
+    color: #fde68a;
+    font-size: var(--sl-text-sm);
+  }
+
+  .support-notice[hidden] {
+    display: none;
+  }
+
+  :global([data-theme='light']) .support-notice {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #664d03;
+  }
+
+  .support-notice p {
+    flex: 1;
+    margin: 0;
+  }
+
+  .support-notice-close {
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.1em;
+    cursor: pointer;
+  }
+</style>

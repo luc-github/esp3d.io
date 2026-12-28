@@ -1,0 +1,284 @@
+---
+description : "Descubrimiento y servicios mDNS"
+title : "mDNS"
+weight : 9
+---
+
+## Acerca de mDNS
+
+ESP3D utiliza mDNS (DNS-SD) para el descubrimiento en la red: la placa se puede alcanzar como `hostname.local` y los servicios que ofrece los puede encontrar cualquier navegador mDNS.
+En Windows necesita el servicio `bonjour`, en Linux `avahi`.
+
+Necesita `MDNS_FEATURE` en `configuration.h`. Funciona sin HTTP: basta con cualquier servicio de red activo (Telnet, WebSocket, etc.).
+mDNS solo se inicia en modo estación (WiFi cliente o Ethernet), no en modo punto de acceso.
+
+Para encontrar su placa desde un ordenador, un teléfono o una tablet, consulte [Descubrimiento mDNS](/tools/discovery/mdns/).
+
+Su estado se informa mediante [[ESP420]](../commands/esp420/) como `MDNS`, y [[ESP450]](../commands/esp450/) lista las demás placas ESP3D (servicios `_esp3d._tcp`) en la red.
+
+## Servicios registrados
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Servicio</th>
+      <th>Puerto</th>
+      <th>Condición</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`_esp3d._tcp`</td>
+      <td>puerto principal</td>
+      <td>siempre</td>
+    </tr>
+    <tr>
+      <td>`_http._tcp`</td>
+      <td>puerto HTTP</td>
+      <td>`HTTP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_ftp._tcp`</td>
+      <td>puerto de control FTP</td>
+      <td>`FTP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_telnet._tcp`</td>
+      <td>puerto Telnet</td>
+      <td>`TELNET_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_webdav._tcp`</td>
+      <td>puerto WebDAV</td>
+      <td>`WEBDAV_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_websocket._tcp`</td>
+      <td>puerto WebSocket</td>
+      <td>`WS_DATA_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`_device-info._tcp`</td>
+      <td>puerto principal</td>
+      <td>siempre (ver la limitación de ESP8266)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+El puerto principal es el puerto del primer servicio activo en este orden: HTTP, FTP, Telnet, WebDAV, WebSocket. Si ninguno está activo, se usa el 8080, porque la pila mDNS del ESP no acepta el puerto 0.
+
+## Registros TXT de `_esp3d._tcp`
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`firmware`</td>
+      <td>`ESP3D` o `ESP3DLib`</td>
+    </tr>
+    <tr>
+      <td>`version`</td>
+      <td>p. ej. `3.1.1`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Registros TXT de `_websocket._tcp`
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`uri`</td>
+      <td>`/`</td>
+    </tr>
+    <tr>
+      <td>`subprotocol`</td>
+      <td>`arduino`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Registros TXT de `_device-info._tcp`
+
+Este servicio describe la placa y sus funcionalidades; no es un endpoint TCP real, su puerto es el puerto principal.
+
+### Siempre presente (ESP32)
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`name`</td>
+      <td>nombre de host</td>
+    </tr>
+    <tr>
+      <td>`board`</td>
+      <td>p. ej. `ESP32`, `ESP32-S3`</td>
+    </tr>
+    <tr>
+      <td>`chip`</td>
+      <td>p. ej. `ESP32-S3`</td>
+    </tr>
+    <tr>
+      <td>`fw`</td>
+      <td>`ESP3D` o `ESP3DLib`</td>
+    </tr>
+    <tr>
+      <td>`ver`</td>
+      <td>p. ej. `3.1.1`</td>
+    </tr>
+    <tr>
+      <td>`target`</td>
+      <td>`marlin`, `grbl`, `grblhal`, `smoothieware`, `repetier`, `unknown`</td>
+    </tr>
+    <tr>
+      <td>`sdk`</td>
+      <td>p. ej. `v5.1.2`</td>
+    </tr>
+    <tr>
+      <td>`core`</td>
+      <td>Versión del core de Arduino</td>
+    </tr>
+    <tr>
+      <td>`flash`</td>
+      <td>p. ej. `4.00 MB`</td>
+    </tr>
+    <tr>
+      <td>`auth`</td>
+      <td>`enabled` o `disabled`</td>
+    </tr>
+    <tr>
+      <td>`log`</td>
+      <td>p. ej. `serial0/debug`, `telnet/verbose`, `none`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+`auth` y `log` están siempre presentes, por lo que una autenticación ausente es visible y los problemas de comunicación se pueden diagnosticar sin acceso físico a la placa.
+
+### Presente solo si la funcionalidad está en el firmware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Clave</th>
+      <th>Valor</th>
+      <th>Funcionalidad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`psram`</td>
+      <td>p. ej. `8.00 MB`</td>
+      <td>ESP32 con `BOARD_HAS_PSRAM`</td>
+    </tr>
+    <tr>
+      <td>`fs`</td>
+      <td>p. ej. `1.44 MB`</td>
+      <td>`FILESYSTEM_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`notification`</td>
+      <td>`telegram`, `email`, `pushover`, `ifttt`, `homeassistant`, `whatsapp`, `none`</td>
+      <td>`NOTIFICATION_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`camera`</td>
+      <td>p. ej. `ESP32 Cam`, `ESP Eye`, `M5Stack`</td>
+      <td>`CAMERA_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`bt`</td>
+      <td>`hostname/AA:BB:CC:DD:EE:FF`</td>
+      <td>`BLUETOOTH_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`sensor`</td>
+      <td>`DHT11`, `DHT22`, `ANALOG`, `BMP280`, `BME280`</td>
+      <td>`SENSOR_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`sd-update`</td>
+      <td>`ON` u `OFF`</td>
+      <td>`SD_UPDATE_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`web-update`</td>
+      <td>`enabled`</td>
+      <td>`WEB_UPDATE_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`time`</td>
+      <td>`ntp` o `manual`</td>
+      <td>`TIMESTAMP_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`sd`</td>
+      <td>`SPI`, `SDIO`, `SPI-SdFat`</td>
+      <td>`SD_DEVICE`</td>
+    </tr>
+    <tr>
+      <td>`lua`</td>
+      <td>`enabled`</td>
+      <td>`LUA_INTERPRETER_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`usb`</td>
+      <td>`enabled`</td>
+      <td>`USB_SERIAL_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`usb-cdc`</td>
+      <td>`enabled`</td>
+      <td>`USB_CDC_CLIENT_FEATURE`</td>
+    </tr>
+    <tr>
+      <td>`ssdp`</td>
+      <td>`enabled`</td>
+      <td>`SSDP_FEATURE`</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Limitación de ESP8266
+
+En ESP8266, `_device-info._tcp` tiene un único registro: `board` = `ESP82XX`.
+El ESP8266 dispone de unos 40-50 KB de memoria libre en tiempo de ejecución, y muchos registros TXT hacen que la pila mDNS se bloquee al analizar el primer paquete mDNS entrante después del arranque.
+
+## Ejemplo
+
+En Linux:
+```bash
+avahi-browse -rt _device-info._tcp
+```
+
+En Windows / macOS (con bonjour):
+```bash
+dns-sd -B _esp3d._tcp
+```

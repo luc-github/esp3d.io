@@ -1,0 +1,35 @@
+---
+title : "[ESP402]"
+description : "Obtener/establecer la comprobación del actualizador SD al arrancar"
+---
+ Obtener/establecer la comprobación del actualizador SD al arrancar
+
+## Entrada
+`[ESP402](state) json=(no) pwd=(admin password)`   
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está habilitada
+
+* state
+  * si state está vacío, se mostrará el estado actual
+  * si state no está vacío, establecerá el estado  ON, OFF
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"402",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando solicitado, debe ser `402`
+* `status` estado del comando, debe ser `ok`
+* `data` contenido de la respuesta, aquí el estado

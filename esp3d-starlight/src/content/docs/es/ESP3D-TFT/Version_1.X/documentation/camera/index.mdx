@@ -1,0 +1,16 @@
+---
+title: "Compatibilidad con la cámara"
+description: "Configuración de la cámara"
+weight: 3
+---
+
+<aside class="warning-panel">
+  <strong>Nota:</strong>
+
+  En ESP3D solo se admiten cámaras con PSRAM, debido a los problemas de rendimiento que se producen sin PSRAM.
+
+</aside>
+La cámara en realidad no emite un flujo de vídeo, sino solo fotogramas. El propósito es dar más tiempo al MCU para supervisar y controlar el sistema de destino.
+La velocidad máxima es de 5 fotogramas por segundo, más que suficiente para capturar estados para un timelapse o para la supervisión.
+
+Si desea un flujo continuo, utilice una cámara aparte dedicada a esta función y añada el flujo a la interfaz web.

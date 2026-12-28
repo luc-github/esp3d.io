@@ -1,0 +1,181 @@
+---
+title: "Compatibilidad con actualización"
+description: "Descripción de la función de actualización"
+weight: 7
+---
+
+Puede actualizar ESP3D-TFT mediante la página de mantenimiento, la interfaz web y el proceso de tarjeta SD y OTA.
+
+### Página de mantenimiento
+Puede actualizar/gestionar el contenido del sistema de archivos flash y actualizar el firmware.
+
+Esta página está disponible automáticamente si no hay ningún index.html / index.html.gz en el sistema de archivos flash.  
+Otra forma de acceder a ella es añadir el parámetro `?forcefallback=yes` a su dirección IP en el navegador.  
+![image](../../../../../ESP3D-TFT/Version_1.X/documentation/update/embedded.png)
+
+### Web UI
+
+Es necesario tener habilitada la función de actualización web.
+
+Puede actualizar/gestionar el contenido del sistema de archivos flash y actualizar el firmware.  
+![image](../../../../../ESP3D-TFT/Version_1.X/documentation/update/webui-update.png)
+
+### Tarjeta SD  
+Es necesario tener habilitada la tarjeta SD y la función de actualización desde SD en `configuration.h`.
+
+#### Ajustes
+Puede actualizar todos los ajustes de esp3d cuando la placa arranca mediante un archivo ini llamado `esp3dcnf.ini` en la raíz de la tarjeta SD.
+
+```ini
+```ini
+[network]
+#Hostname string of 32 chars max
+hostname = myesp
+
+#Radio mode BT, STA, AP, SETUP, OFF
+radio_mode = STA 
+
+#Station fallback mode BT, SETUP, OFF
+sta_fallback  = SETUP
+#Active when boot device or not  Yes / No
+Radio_enabled = Yes
+
+#STA SSID string of 32 chars max 
+STA_SSID = myssid
+
+#STA Password string of 64 chars max, minimum  0 or 8 chars 
+STA_Password = *******
+
+#STA IP Mode DHCP / STATIC
+STA_IP_mode = DHCP
+
+#STA static IP
+STA_IP = 192.168.0.2
+
+#STA static gateway
+STA_GW = 192.168.0.1
+
+#STA static mask
+STA_MSK = 255.255.255.0
+
+#STA static dns
+STA_DNS = 192.168.0.1
+
+#AP SSID string of 32 chars max 
+AP_SSID = myssid
+
+#AP Password string of 64 chars max, minimum  0 or 8 chars
+AP_Password = 12345678
+
+#AP static IP
+AP_IP = 192.168.0.1
+
+#AP channel 1~14
+AP_channel = 11
+
+[services] 
+#Active or not HTTP Yes / No
+HTTP_active = Yes
+
+#HTTP Port
+HTTP_Port = 80
+
+#Active or not Telnet Yes / No
+TELNET_active = Yes
+
+#Telnet Port
+TELNET_Port = 23
+
+#Active or not WebSocket Yes / No
+WebSocket_active = Yes
+
+#WebSocket Port
+WebSocket_Port = 8282
+
+#Active or not WebDav Yes / No
+WebDav_active = Yes
+
+#WebSocket Port
+WebDav_Port = 8282
+
+#Active or not FTP Yes / No
+FTP_active = Yes
+
+#FTP control Port
+FTP_Control_Port = 21
+
+#FTP active Port
+FTP_Active_Port = 20
+
+#FTP passive Port
+FTP_Passive_Port = 55600
+
+#Auto notification
+AUTONOTIFICATION = Yes
+
+#Notification type None / PushOver / Email / Telegram /IFTTT
+NOTIF_TYPE = None 
+
+#Notification token 1 string of 64 chars max
+NOTIF_TOKEN1 = 
+
+#Notification token 2 string of 64 chars max
+NOTIF_TOKEN2 = 
+
+#Notification settings string of 127 chars max
+NOTIF_TOKEN_Settings= 
+
+#SD card Speed factor 1 2 4 6 8 16 32
+SD_SPEED = 4
+
+#Check update from SD Yes / No
+CHECK_FOR_UPDATE = Yes
+
+#Enable Buzzer Yes / No
+Active_buzzer = yes
+
+#Active Internet time Yes / No
+Active_Internet_time = yes
+
+#Time servers string of 127 chars max
+Time_server1 = 1.pool.ntp.org
+Time_server2 = 2.pool.ntp.org
+Time_server3 = 3.pool.ntp.org
+
+#time zone +/-HH:mm
+Time_zone = +08:00
+
+#Authentication passwords string of 20 chars max
+ADMIN_PASSWORD = xxxxxxx
+USER_PASSWORD = xxxxxxx
+#session time out in min
+Sesion_timeout = 3
+
+[system]
+#Target Firmware: Marlin / Repetier  / Smoothieware / GRBL / grblHAL / HP_GL
+TargetFW=Marlin
+
+#Output: SERIAL / USB
+output=SERIAL
+
+#Baud Rate
+Baud_rate = 115200
+
+#Baud Rate
+USB_Serial_Baud_rate = 115200
+```
+```
+
+Una vez realizada la actualización, todas las contraseñas definidas en el archivo se reemplazarán por `********`.
+
+ 
+
+#### Firmware
+Puede actualizar el firmware de esp3d cuando la placa arranca mediante un archivo de imagen binaria del firmware `esp3dfw.bin` en la raíz de la tarjeta SD.
+Si la actualización se realiza correctamente, el archivo se renombrará a `esp3dfw.ok`; si `esp3dfw.ok` ya existe, se renombrará previamente añadiendo algún índice.
+Si la actualización falla, el archivo se renombra a `esp3dfw.bad` para evitar intentar actualizar en cada arranque.
+
+#### Sistema de archivos flash
+Puede actualizar el sistema de archivos flash de esp3d cuando la placa arranca mediante un archivo de imagen binaria del sistema de archivos `esp3dfs.bin` en la raíz de la tarjeta SD.
+Si la actualización se realiza correctamente, el archivo se renombrará a `esp3dfs.ok`; si `esp3dfs.ok` ya existe, se renombrará previamente añadiendo algún índice.
+Si la actualización falla, el archivo se renombra a `esp3dfs.bad` para evitar intentar actualizar en cada arranque.

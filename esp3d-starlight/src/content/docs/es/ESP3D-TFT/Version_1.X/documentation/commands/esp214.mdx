@@ -1,0 +1,36 @@
+---
+title: "[ESP214]"
+description: "Salida al estado de la pantalla de ESP3D"
+---
+
+Salida al estado de la pantalla de esp
+
+## Entrada
+`[ESP214]<Text> json=<no> pwd=<admin password>`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=`<admin password>`
+la contraseña de administrador si la autenticación está activada
+
+* Text
+  * si Text no está vacío, establecerá el Text
+  * si Text está vacío, borrará el Text actual
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"214",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `214`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok`

@@ -1,0 +1,26 @@
+---
+title: "Correo electrónico y SMTP"
+---
+
+# Correo electrónico y SMTP
+
+Envíe notificaciones por correo electrónico a través de su servidor SMTP.
+
+## Configuración
+
+Utilice [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) con `type=EMAIL` para configurar los ajustes de SMTP.
+
+`[ESP610]type=EMAIL T1=<smtp login> T2=<smtp password> TS=<recipient>#<server>:<port>[:<method>]`
+
+| Parámetro | Significado |
+|---|---|
+| `T1` | Inicio de sesión SMTP |
+| `T2` | Contraseña SMTP |
+| `TS` | Dirección del destinatario, `#`, servidor SMTP y puerto, opcionalmente `:SSL` (predeterminado, TLS desde el inicio, p. ej. el puerto 465) o `:TLS` (STARTTLS, p. ej. el puerto 587) |
+
+Ejemplo: `[ESP610]type=EMAIL T1=me@example.com T2=secret TS=me@example.com#smtp.example.com:587:TLS`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentación prealfa</h4>
+  <p>Los detalles pueden cambiar, ya que ESP3D-X sigue en desarrollo activo.</p>
+</aside>

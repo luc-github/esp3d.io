@@ -1,0 +1,78 @@
+---
+title : "Características"
+
+---
+Las características de la V3.X son:  
+
+* Página de mantenimiento integrada (terminal / actualización del FS local / actualización del firmware de ESP3D)
+* Compatibilidad con WebUI
+    * Nota: el servidor web integrado **no** sirve recursos comprimidos con Brotli (`.br`). Brotli requiere HTTPS con un certificado válido (no autofirmado) y memoria adicional, de la que ESP3D no dispone por el momento:
+        * **ESP8266 / ESP8285**: memoria insuficiente para HTTPS → no admitido
+        * **ESP32**: actualmente no hay ningún servidor HTTPS implementado → posible adición futura
+* Compatibilidad con ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3
+* Compatibilidad con Wifi / ethernet
+* Compatibilidad con puente Raw TCP / serie (telnet ligero)
+* Configuración del retardo de arranque
+* Compatibilidad con puente Websocket / serie
+* Compatibilidad con serie / puente serie
+* Compatibilidad con puente serie Bluetooth (cuando BT es compatible)
+* Compatibilidad con transferencia de archivos por WebSocket (protocolo binario V1 en `/wsdata`)
+* Compatibilidad con el protocolo serie MKS
+* Configuraciones de comandos serie
+* Compatibilidad con autenticación (administrador / usuario)
+* Compatibilidad con FTP (limitada a 1 conexión a la vez)
+* Compatibilidad con WebDav
+* Compatibilidad con FS local:
+    * Little FS
+    * Fat (solo ESP32)
+* Compatibilidad con SD
+    * Formato de archivo
+      * SPI nativo
+      * SDIO nativo (solo ESP32)
+      * SDFat 2.x
+    * Conexión
+      * Conexión directa
+        * p. ej.: ESP32cam
+      * Conexión compartida mediante conmutador de hardware (mecanismo V2.2)
+        * p. ej.: Panucatt Wifi Backpack / Azteeg X5 WiFi
+        * FYSETC WiFi SD
+      * Carga rápida MKS por serie
+    * YA NO ADMITIDO
+        * Protocolo de transferencia de archivos M28/M29
+    * Transferencia de archivos por WebSocket mediante el protocolo binario V1 en `/wsdata`
+* Compatibilidad con USB (solo ESP32-S2/S3)
+    * USB serie: el ESP es host USB, la impresora se conecta al puerto OTG, consulte [USB](../documentation/usb/#usb-serial-otg)
+    * Cliente USB CDC: el ESP es un dispositivo USB, un ordenador conectado a su puerto USB nativo puede enviar comandos (ESP32-S2/S3/C3/C6), consulte [USB](../documentation/usb/#usb-cdc)
+* FS global bajo FTP / Webdav: SD + FS local en el mismo directorio
+* Compatibilidad con zumbador
+* Compatibilidad con pin de recuperación
+* Control de pines por comandos
+* Compatibilidad con la cámara ESP32 (solo con PSRAM)
+* Compatibilidad básica con pantallas oled
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* Compatibilidad básica con pantallas tft
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* Compatibilidad con la sincronización horaria (manual / servidor de Internet)
+* Compatibilidad con el intérprete Lua (en desarrollo)
+* Compatibilidad con notificaciones
+    * WebUI
+    * TFT/OLED
+    * Correo electrónico
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+    * Home Assistant
+* Compatibilidad con sensores
+    * DHT 11/22
+    * Analógico
+    * BMX280
+* Compatibilidad con script automático al inicio
+* Transmisión GCODE de host básica para macros alojadas en el FS local (en desarrollo)
+* Actualización
+    * Configuración de ESP3D mediante un archivo ini en la SD
+    * Actualización de ESP3D mediante un archivo binario en la SD
+    * Compatibilidad con OTA
+    * Actualización por WebUI

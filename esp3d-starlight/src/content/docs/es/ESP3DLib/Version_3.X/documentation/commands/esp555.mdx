@@ -1,0 +1,35 @@
+---
+title: "[ESP555]"
+description: "Establecer/cambiar la contraseña de usuario"
+---
+
+Establecer/cambiar la contraseña de usuario, solo un administrador/usuario autenticado puede cambiar la contraseña
+
+## Entrada
+`[ESP555](password) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* pwd=(admin password)
+la contraseña de administrador si la autenticación está habilitada
+
+* password
+  para el usuario, limitado a 20 caracteres
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"555",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `555`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí `ok` cuando la contraseña se ha cambiado

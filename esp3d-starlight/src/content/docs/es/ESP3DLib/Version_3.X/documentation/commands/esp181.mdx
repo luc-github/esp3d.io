@@ -1,0 +1,44 @@
+---
+title: "[ESP181]"
+description: "Obtener/establecer los puertos FTP"
+---
+
+Obtener/establecer los puertos FTP
+
+## Entrada
+`ESP181]ctrl=(port) active=(port) passive=(port) json=(no) pwd=(admin password)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* pwd=(contraseña de administrador)
+la contraseña de administrador si la autenticación está activada
+
+* ctrl
+  * si ctrl está vacío, se mostrará el puerto ctrl actual
+  * si ctrl no está vacío, se establecerá el puerto ctrl
+
+* active
+  * si active está vacío, se mostrará el puerto active actual
+  * si active no está vacío, se establecerá el puerto active
+
+* passive
+  * si passive está vacío, se mostrará el puerto passive actual
+  * si passive no está vacío, se establecerá el puerto passive
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

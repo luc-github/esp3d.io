@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "Establecer / Mostrar la reconexión de la estación desde el fallback de configuración"
+---
+Establecer / Mostrar la reconexión de la estación desde el fallback de configuración, que puede estar en ON u OFF
+
+Cuando la conexión de la estación falla y el modo de fallback de la estación es `WIFI-SETUP` (consulte [[ESP104]](../esp104/)), ESP3D inicia el punto de acceso de configuración.
+Si este ajuste está en `ON`, ESP3D busca entonces la red de la estación cada 2 minutos, pero solo mientras ningún cliente esté conectado al punto de acceso de configuración, de modo que un usuario que esté configurando la placa no se desconecte.
+Cuando el SSID configurado vuelve a ser visible, ESP3D reinicia la red y se reconecta a ella. Si este intento falla, vuelve al modo de configuración como antes.
+
+Estos mensajes se envían a todos los clientes, incluido el puerto serie:
+* `Waiting for STA network` cuando el fallback de configuración se inicia con este ajuste en `ON`
+* `STA network found, reconnecting` cuando la red de la estación vuelve a ser visible
+
+El valor predeterminado es `OFF`.
+
+## Entrada
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+el formato de salida
+puede ser JSON o texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+* state
+  * si state está vacío, mostrará el estado actual
+  * si state no está vacío, establecerá el estado: `ON` u `OFF`
+
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `109`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el estado

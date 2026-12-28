@@ -1,0 +1,88 @@
+---
+title: ifttt
+---
+
+---
+archetype : "section"
+title : " Notificación de IFTTT"
+weight : 4
+---
+[IFTTT](https://ifttt.com) es un servicio gratuito con hasta 5 applets  
+
+[IFTTT](https://ifttt.com) es un envoltorio que permite varios tipos de notificaciones; consulte su [documentación](https://platform.ifttt.com/docs).   
+ESP3D utiliza el método de webhook.
+
+1 - Si no tiene una cuenta de IFTTT, puede crearla de forma gratuita para usar hasta 5 applets.
+![Paso de creación de la cuenta de IFTTT](/img/notifications/ifttt/accountcreation1.png)
+
+2 - Crear una applet nueva  
+![Crear applet](/img/notifications/ifttt/createwebhook1.png)
+
+* Crear un nuevo disparador  
+  ![crear disparador](/img/notifications/ifttt/createwebhook2.png)
+
+* El disparador es un webhook  
+  ![el disparador es un webhook](/img/notifications/ifttt/createwebhook3.png)
+
+* Elegir Web request  
+  ![elegir web request](/img/notifications/ifttt/createwebhook4.png)
+
+* Establezca el nombre del evento
+  ![establecer el nombre del evento](/img/notifications/ifttt/createwebhook5.png)
+
+* Defina la acción que desea
+   ![definir la acción deseada](/img/notifications/ifttt/createwebhook6.png)
+
+* Seleccione el servicio que desea usar  
+  Como puede ver, hay muchos; usaremos el correo electrónico como ejemplo, pero puede elegir cualquiera que se ajuste a sus necesidades
+  ![seleccionar dispositivo](/img/notifications/ifttt/createwebhook7.png)
+  ![seleccionar dispositivo](/img/notifications/ifttt/createwebhook8.png)
+
+* Defina el mensaje  
+  IFTTT admite algunas variables:
+  * título de ESP3D --> value1
+  * mensaje de ESP3D --> value2  
+  * nombre de host de ESP3D --> value3  
+ 
+  ![definir el mensaje](/img/notifications/ifttt/createwebhook9.png)
+
+* La applet está creada
+  ![applet creada](/img/notifications/ifttt/createwebhook11.png)
+
+3 - Obtener la clave del webhook
+
+* Vaya a los ajustes
+   ![ajustes](/img/notifications/ifttt/createwebhook12.png)
+
+* Seleccionar servicio
+   ![servicio](/img/notifications/ifttt/manageservice.png)
+
+* Seleccionar webhook
+   ![webhook](/img/notifications/ifttt/manageservice1.png)
+
+* Elegir documentación
+   ![documentación](/img/notifications/ifttt/manageservice2.png)
+
+* Copiar la clave
+   ![copiar la clave](/img/notifications/ifttt/manageservice3.png)
+
+4 - Guarde en ESP3D el token y el chatID generados, y establezca IFTTT como proveedor de notificaciones  
+`[ESP610]type=IFTTT T1=\{event\} T2=\{webhooks_key\}`
+
+5 - Escriba `[ESP610]` para verificar (T1/T2 no se mostrarán)  
+
+6 - Intente enviar un mensaje:  
+`[ESP600]Hi there, test from ESP3D`
+
+7 - Verifique el flujo de trabajo
+
+* Vaya a Applets  
+   ![applets](/img/notifications/ifttt/applets.png)
+* Seleccionar Activity  
+   ![activity](/img/notifications/ifttt/activity1.png)
+* Seleccionar el flujo a mostrar  
+   ![flujo a mostrar](/img/notifications/ifttt/activity2.png)
+
+Nota: Esta documentación no es exhaustiva debido a las enormes posibilidades del servicio de notificaciones de IFTTT, pero la base es siempre la misma:
+
+    IFThis => webhooks basados en webrequest THENThat => servicio de notificaciones IFTTT

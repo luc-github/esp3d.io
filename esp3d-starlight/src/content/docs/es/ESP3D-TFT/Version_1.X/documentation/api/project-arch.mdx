@@ -1,0 +1,1656 @@
+---
+title: "Referencia de la arquitectura del proyecto"
+description: "Organización del contenido y los archivos del proyecto"
+---
+
+## Introducción
+
+El objetivo de este documento es ofrecer una descripción general de alto nivel de la arquitectura del proyecto. Este documento está en desarrollo y se actualizará a medida que el proyecto evolucione.
+
+## Archivos y directorios
+
+El proyecto está organizado en los siguientes directorios:
+
+- `cmake`: contiene los archivos cmake del proyecto y de cada destino
+- `components`: contiene los componentes principales del proyecto
+- `customization`: contiene los archivos de personalización del proyecto para evitar modificar el código fuente
+- `docs`: contiene la documentación del proyecto
+- `embedded`: contiene el código de la página web de mantenimiento integrado del firmware
+- `hardware`: contiene los archivos específicos de hardware, como controladores, descripción de particiones, sdkconfig específico, archivos de configuración de hardware
+- `resources`: contiene los recursos gráficos, como el logotipo para la pantalla de arranque, iconos, etc.
+- `main`: contiene el código principal del proyecto   
+- `scripts`: contiene los scripts utilizados para el proyecto, como el generador de fuentes, el generador de paquetes de idioma, etc.
+- `tools`: contiene las herramientas utilizadas en el proyecto para probar funciones 
+- `translations`: contiene los archivos de idioma del firmware
+- `CMakelists.txt`: el archivo CMake principal del proyecto
+- `LICENSE`: el archivo de licencia del proyecto
+- `README.md`: el archivo readme principal del proyecto
+- `.gitignore`: el archivo git ignore del proyecto
+- `.gitmodules`: el archivo de submódulos de git del proyecto
+- `.github`: el directorio de github actions del proyecto
+
+### Directorio cmake
+
+El directorio `cmake` contiene los archivos cmake del proyecto y de cada destino. Los archivos cmake están organizados en los siguientes archivos y subdirectorios:
+- `dev_tools.cmake`: contiene el archivo cmake para las herramientas de desarrollo (nivel de registro, benchmark, color del registro, etc.); este archivo se puede editar, pero solo con fines de depuración
+- `features.cmake`: contiene el archivo cmake para las funciones del proyecto (wifi, webserver, etc.)
+- `sanity_check.cmake`: contiene el archivo cmake para la comprobación de integridad del proyecto
+- `targets.cmake`: completa el archivo cmake del proyecto según la placa de destino
+- Directorio `targets`: contiene el archivo cmake de cada placa de destino; el archivo se nombra con el nombre de la placa de destino
+
+Cada archivo de destino contiene las siguientes secciones:
+```
+# Ensure the board is enabled in CMakeLists.txt
+if(<BOARD_NAME>) #<BOARD_NAME> is enabled or not in CMakeLists.txt
+    # Add board name (Mandatory)
+    set(TFT_TARGET "<BOARD_NAME>")
+    # Add the sdkconfig file path (Mandatory), it can be specific or based on one of the common sdkconfig   
+    set(SDKCONFIG  ${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/sdkconfig)
+    # Add Specific Components if any for the board (Mandatory)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/components)
+    # Add specific usb driver for otg (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/drivers_usb_otg)
+    # Add specific video driver for i80 (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/drivers_video_i80)
+    # Add specific video driver for rgb (Only if needed)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_SOURCE_DIR}/hardware/rgb)
+    # Add specific bsp path for board definition (Mandatory)
+    add_compile_options("-I${CMAKE_SOURCE_DIR}/hardware/<BOARD_NAME>/components/bsp")
+    # Enable USB-OTG as serial alternative for communications (Only if needed)
+    add_compile_options(-DESP3D_USB_SERIAL_FEATURE=1)
+endif()
+```
+
+### directorio components
+
+El directorio `components` contiene los componentes principales del proyecto. Los componentes están organizados en los siguientes subdirectorios:
+
+- `esp_litlefs`: Contiene el código del sistema de archivos LittleFS
+- `esp3d_log`: Contiene el código del sistema de registro
+- `lvgl`: Contiene el código de la biblioteca gráfica LittlevGL
+- `mdns`: Contiene el código del servicio mDNS
+- `SSDP_IDF`: Contiene el código del servicio SSDP
+
+Tenga en cuenta que SSDP_IDF y esp_littlefs están definidos en realidad como submódulos de git.
+
+### directorio customizations
+
+El directorio `customizations` contiene los archivos de personalización del proyecto. Los archivos de personalización están organizados en los siguientes subdirectorios:
+- `notifications`: Contiene las cadenas de personalización para las notificaciones
+- `ssdp`: Contiene las cadenas de personalización para el servicio SSDP
+
+### directorio docs
+
+#### directorio embedded
+
+El directorio `embedded` contiene el código de la página web de mantenimiento integrada del firmware. El código está organizado en los siguientes subdirectorios:
+- `assets`: Contiene los recursos de la página web de mantenimiento integrada
+    * `favicon.ico`: El favicon de la página web de mantenimiento integrada
+    * `header.txt`: La cabecera de la página web de mantenimiento integrada
+    * `footer.txt`: El pie de página de la página web de mantenimiento integrada
+
+- `config`: Contiene los archivos de configuración para el servidor de pruebas y la página de producción
+    * `buildassets.js`: Este script convierte los recursos binarios en un archivo de cabecera C
+    * `server.js`: El servidor de pruebas para la página web de mantenimiento integrada
+    * `webpack.dev.js`: La configuración de webpack para el servidor de pruebas y la página de pruebas
+    * `webpack.prod.js`: La configuración de webpack para la página de producción
+- `dist`: Contiene el archivo de distribución binaria para la página web de mantenimiento integrada
+- `server`: Es el directorio que simula el sistema de grabación local para la subida
+- `src`: Contiene el código fuente de la página web de mantenimiento integrada
+    * `index.html`: El archivo html principal de la página web de mantenimiento integrada
+    * `index.js`: El archivo javascript principal de la página web de mantenimiento integrada
+    * `menu.js`: El archivo javascript del menú de la página web de mantenimiento integrada
+    * `style.css`: El archivo css principal de la página web de mantenimiento integrada
+- `package.json`: El archivo de paquete para la página web de mantenimiento integrada
+- `Notes.txt`: El archivo de notas para la página web de mantenimiento integrada
+- `.gitignore`: El archivo git ignore para la página web de mantenimiento integrada
+
+#### directorio hardware
+
+El directorio `hardware` contiene los archivos específicos de hardware, como controladores, descripciones de particiones, sdkconfig específicos y archivos de configuración de hardware. Los archivos específicos de hardware están organizados en un subdirectorio común y un subdirectorio para cada plataforma de hardware admitida.
+- `common`: Contiene los archivos comunes específicos de hardware, como descripciones de particiones, sdkconfig específico
+- `drivers_common`: Contiene los controladores comunes para todas las placas
+- `drivers_video_i80`: Contiene los controladores para los controladores de vídeo i80, que no pueden estar en los controladores comunes debido al sdkconfig específico
+- `drivers_video_rgb`: Contiene los controladores para los controladores de vídeo rgb, que no pueden estar en los controladores comunes debido al sdkconfig específico
+- `drivers_usb_otg`: Contiene los controladores para el usb otg, que no pueden estar en los controladores comunes debido al sdkconfig y al hardware específicos
+- `<BOARD_NAME>`: Contiene los archivos específicos de controladores de hardware, definiciones, particiones y sdkconfig para la placa `<BOARD_NAME>`
+- ...
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Controladores</th>
+      <th>Tipo</th>
+      <th>Depende</th>
+      <th>ESP32_2432S028R</th>
+      <th>ESP32_3248S035C</th>
+      <th>ESP32_3248S035R</th>
+      <th>ESP32_ROTRICS_DEXARM35</th>
+      <th>ESP32_CUSTOM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>disp_backlight</td>
+      <td>Componente de pantalla</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>disp_spi</td>
+      <td></td>
+      <td>esp3d_log driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9341</td>
+      <td>Pantalla SPI</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9488</td>
+      <td></td>
+      <td>esp3d_log lvgl disp_spi</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7796</td>
+      <td>Pantalla SPI</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>xpt2046</td>
+      <td>Táctil SPI</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>gt911</td>
+      <td></td>
+      <td>esp3d_log i2c_bus</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|ft5x06||esp3d_log lvgl i2c_bus| O |  O | O | O| O
+|i2c_bus||esp3d_log driver| O | X | O| O| O |
+|spi_bus|Bus SPI|esp3d_log driver| X |  X | X | X| O
+|sw_spi|SPI de software|esp3d_log driver| X |  O | O | O| O
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Controladores</th>
+      <th>Tipo</th>
+      <th>Depende</th>
+      <th>ESP32S3_4827S043C</th>
+      <th>ESP32S3_8048S043C</th>
+      <th>ESP32S3_8048S050C</th>
+      <th>ESP32S3_8048S070C</th>
+      <th>ESP32S3_BZM_TFT35_GT911</th>
+      <th>ESP32S3_HMI43V3</th>
+      <th>ESP32S3_ZX3D50CE02S_USRC_4832</th>
+      <th>ESP32S3_CUSTOM</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>disp_backlight</td>
+      <td>Componente de pantalla</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7796</td>
+      <td>Pantalla i80</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ili9485</td>
+      <td>Pantalla RGB</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>st7262</td>
+      <td>Pantalla RGB</td>
+      <td>esp3d_log esp_lcd driver</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ek9716</td>
+      <td>Pantalla RGB</td>
+      <td>esp3d_log lvgl esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>rm68120</td>
+      <td>Pantalla i80</td>
+      <td>esp3d_log lvgl esp_lcd driver</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>ft5x06</td>
+      <td>Táctil i2c</td>
+      <td>esp3d_log lvgl i2c_bus</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>gt911</td>
+      <td>Táctil i2c</td>
+      <td>esp3d_log i2c_bus</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>tca9554</td>
+      <td>Expansor de IO</td>
+      <td>esp3d_log i2c_bus</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>O</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>i2c_bus</td>
+      <td>Bus i2c</td>
+      <td>esp3d_log driver</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>O</td>
+    </tr>
+    <tr>
+      <td>usb_serial</td>
+      <td>Host OTG</td>
+      <td>esp3d_log</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>O</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+      <td>X</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### Controladores de bus
+* spi_bus driver
+El controlador `spi_bus` es un controlador de bus SPI que se usa para controlar el bus SPI. La configuración del controlador `spi_bus` forma parte de la configuración del controlador de pantalla.
+en disp_def.h:
+```cpp
+// SPI (dedicated or shared)
+.spi_bus_config =
+    {
+        .spi_host_index = SPI2_HOST,
+        .pin_miso = 12,                       /**< MISO pin number */
+        .pin_mosi = 13,                       /**< MOSI pin number */
+        .pin_clk = 14,                        /**< CLK pin number */
+        .is_master = true,                    /**< SPI master mode */
+        .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+        .dma_channel = 1,                     /**< DMA channel */
+        .quadwp_io_num = -1,                  /**< QuadWP pin number */
+        .quadhd_io_num = -1                   /**< QuadHD pin number */
+    },
+```
+
+* sw_spi driver
+El controlador `sw_spi` es un controlador SPI por software que se usa para controlar el bus SPI. La configuración del controlador `sw_spi` forma parte del archivo de configuración del controlador que lo usa.
+
+por ejemplo: el controlador táctil lo usa, por lo que puede formar parte de la configuración del controlador táctil.   
+
+touch_def.h:
+```cpp
+// SPI (BitBang)
+const sw_spi_config_t touch_spi_cfg = {
+    .cs_pin = 33,   // GPIO 33
+    .clk_pin = 25,  // GPIO 25
+    .mosi_pin = 32, // GPIO 33
+    .miso_pin = 39, // GPIO 39
+};
+```
+
+* i2c_bus driver
+El controlador `i2c_bus` es un controlador de bus I2C que se usa para controlar el bus I2C. El archivo de configuración del controlador `i2c_bus` es i2c_def.h.
+
+bsp.c:
+```cpp
+//define the I2C bus 
+#define I2C_PORT_NUMBER   0
+
+// I2C pins definition
+const i2c_config_t i2c_cfg = {
+    .mode = I2C_MODE_MASTER,
+    .scl_io_num = 20, // GPIO 20
+    .sda_io_num = 19, // GPIO 19
+    .scl_pullup_en = GPIO_PULLUP_ENABLE,
+    .sda_pullup_en = GPIO_PULLUP_ENABLE,
+    .master.clk_speed = 400*1000
+};
+
+```
+
+* controlador tca9554
+El controlador `tca9554` es un controlador de expansor GPIO I2C que se utiliza para controlar el expansor GPIO TCA9554. El archivo de configuración del controlador `tca9554` es tca9554_def.h.
+
+tca9554_def.h:
+```cpp
+const tca9554_config_t tca9554_cfg = {.i2c_clk_speed = 400 * 1000,
+                                      .i2c_addr = (uint8_t[]){0x3C, 0x24, 0}};
+```
+
+* controlador usb_serial
+El controlador `usb_serial` es un controlador serie USB que se utiliza para controlar el puerto serie USB OTG. La configuración del controlador `usb_serial` es usb_serial_def.h.
+
+usb_serial_def.h:
+```cpp
+#define ESP3D_USB_SERIAL_BAUDRATE "115200"
+#define ESP3D_USB_SERIAL_DATA_BITS (8)
+#define ESP3D_USB_SERIAL_PARITY \
+  (0)  // 0: 1 stopbit, 1: 1.5 stopbits, 2: 2 stopbits
+#define ESP3D_USB_SERIAL_STOP_BITS \
+  (0)  // 0: None, 1: Odd, 2: Even, 3: Mark, 4: Space
+  ```
+
+### Controladores de pantalla SPI
+* controlador ili9341
+El controlador `ili9341` es un controlador de pantalla SPI que se utiliza para controlar la pantalla ILI9341. La configuración del controlador `ili9341` forma parte de la configuración del controlador de pantalla.
+
+en disp_def.h:
+```cpp
+#define DISP_HOR_RES_MAX 320
+#define DISP_VER_RES_MAX 240
+
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+#if WITH_PSRAM
+// 1/10 (24-line) buffer (15KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 10)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_SPIRAM
+#else
+// 1/20 (12-line) buffer (7.5KB) in internal DRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * 12)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_DMA
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+// Display configuration
+esp_spi_ili9341_config_t display_spi_ili9341_cfg = {
+    .panel_dev_config = {.reset_gpio_num =
+                             4,  // GPIO 4
+                         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+                         .data_endian = LCD_RGB_DATA_ENDIAN_BIG,
+                         .bits_per_pixel = 16,
+                         .flags = {.reset_active_high = 0},
+                         .vendor_config = NULL},
+
+    .spi_bus_config =
+        {
+            .spi_host_index = SPI2_HOST,
+            .pin_miso = 12,                       /**< MISO pin number */
+            .pin_mosi = 13,                       /**< MOSI pin number */
+            .pin_clk = 14,                        /**< CLK pin number */
+            .is_master = true,                    /**< SPI master mode */
+            .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+            .dma_channel = 1,                     /**< DMA channel */
+            .quadwp_io_num = -1,                  /**< QuadWP pin number */
+            .quadhd_io_num = -1                   /**< QuadHD pin number */
+        },
+    .disp_spi_cfg =
+        {.dc_gpio_num = 2, /*!< GPIO used to select the D/C line, set this to -1
+                              if the D/C line is not used */
+         .cs_gpio_num = 15, /*!< GPIO used for CS line */
+
+         .spi_mode = 0,               /*!< Traditional SPI mode (0~3) */
+         .pclk_hz = 40 * 1000 * 1000, /*!< Frequency of pixel clock */
+         .trans_queue_depth = 10,     /*!< Size of internal transaction queue */
+         .on_color_trans_done = NULL, /*!< Callback invoked when color data
+                                         transfer has finished */
+         .user_ctx = NULL,            /*!< User private data, passed directly to
+                                         on_color_trans_done's user_ctx */
+         .lcd_cmd_bits = 8,           /*!< Bit-width of LCD command */
+         .lcd_param_bits = 8,         /*!< Bit-width of LCD parameter */
+         .flags =
+             {
+                 /*!< Extra flags to fine-tune the SPI device */
+                 .dc_low_on_data = 0, /*!< If this flag is enabled, DC line = 0
+                                         means transfer data, DC line = 1 means
+                                         transfer command; vice versa */
+                 .octal_mode =
+                     0, /*!< transmit with octal mode (8 data lines), this mode
+                           is used to simulate Intel 8080 timing */
+                 .quad_mode =
+                     0, /*!< transmit with quad mode (4 data lines), this mode
+                           is useful when transmitting LCD parameters (Only use
+                           one line for command) */
+                 .sio_mode =
+                     0, /*!< Read and write through a single data line (MOSI) */
+                 .lsb_first = 0,      /*!< transmit LSB bit first */
+                 .cs_high_active = 0, /*!< CS line is high active */
+             }
+
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+* controlador SPI st7796
+El controlador `st7796` es un controlador de pantalla que se utiliza para controlar la pantalla ST7796. La configuración del controlador `st7796` forma parte de la configuración del controlador de pantalla.
+
+disp_def.h:
+```cpp
+
+#define DISP_HOR_RES_MAX 480
+#define DISP_VER_RES_MAX 320
+
+// Display interface
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+#if WITH_PSRAM
+// 1/10 (32-line) buffer (30KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 10)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_SPIRAM
+#else
+// 1/40 (8-line) buffer (7.5KB) in internal DRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * 8)
+#define DISP_BUF_MALLOC_TYPE MALLOC_CAP_DMA
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+// LCD panel configuration
+esp_spi_st7262_config_t display_spi_st7262_cfg = {
+    .panel_dev_config = {.reset_gpio_num = -1,
+                         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+                         .data_endian = LCD_RGB_DATA_ENDIAN_BIG,
+                         .bits_per_pixel = 16,
+                         .flags = {.reset_active_high = 0},
+                         .vendor_config = NULL},
+
+    .spi_bus_config =  // SPI (shared with Touch)
+    {
+        .spi_host_index = SPI2_HOST,
+        .pin_miso = 12,                       /**< MISO pin number */
+        .pin_mosi = 13,                       /**< MOSI pin number */
+        .pin_clk = 14,                        /**< CLK pin number */
+        .is_master = true,                    /**< SPI master mode */
+        .max_transfer_sz = DISP_BUF_SIZE * 2, /**< Maximum transfer size */
+        .dma_channel = 1,                     /**< DMA channel */
+        .quadwp_io_num = -1,                  /**< QuadWP pin number */
+        .quadhd_io_num = -1                   /**< QuadHD pin number */
+    },
+    .disp_spi_cfg =
+        {.cs_gpio_num = 15, /*!< GPIO used for CS line */
+         .dc_gpio_num = 2, /*!< GPIO used to select the D/C line, set this to -1
+                              if the D/C line is not used */
+         .spi_mode = 0,    /*!< Traditional SPI mode (0~3) */
+         .pclk_hz = 40 * 1000 * 1000, /*!< Frequency of pixel clock */
+         .trans_queue_depth = 10,     /*!< Size of internal transaction queue */
+         .on_color_trans_done = NULL, /*!< Callback invoked when color data
+                                         transfer has finished */
+         .user_ctx = NULL,            /*!< User private data, passed directly to
+                                         on_color_trans_done's user_ctx */
+         .lcd_cmd_bits = 8,           /*!< Bit-width of LCD command */
+         .lcd_param_bits = 8,         /*!< Bit-width of LCD parameter */
+         .flags =
+             {
+                 /*!< Extra flags to fine-tune the SPI device */
+                 .dc_low_on_data = 0, /*!< If this flag is enabled, DC line = 0
+                                         means transfer data, DC line = 1 means
+                                         transfer command; vice versa */
+                 .octal_mode =
+                     0, /*!< transmit with octal mode (8 data lines), this mode
+                           is used to simulate Intel 8080 timing */
+                 .quad_mode =
+                     0, /*!< transmit with quad mode (4 data lines), this mode
+                           is useful when transmitting LCD parameters (Only use
+                           one line for command) */
+                 .sio_mode =
+                     0, /*!< Read and write through a single data line (MOSI) */
+                 .lsb_first = 0,      /*!< transmit LSB bit first */
+                 .cs_high_active = 0, /*!< CS line is high active */
+             }},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+### Controladores de pantalla RGB
+* controlador st7262
+El controlador `st7262` es un controlador de pantalla RGB que se utiliza para controlar la pantalla ST7262. La configuración del controlador `st7262` forma parte de la configuración del controlador de pantalla.
+
+en disp_def.h:
+```cpp
+#define DISP_HOR_RES_MAX 800
+#define DISP_VER_RES_MAX 480
+
+#define DISP_CLK_FREQ (14 * 1000 * 1000)
+#define DISP_AVOID_TEAR_EFFECT_WITH_SEM (true)
+#define DISP_USE_BOUNCE_BUFFER (false)
+#define DISP_USE_DOUBLE_BUFFER (true)
+#define DISP_NUM_FB (1)
+
+#define DISP_PATCH_FS_FREQ (6 * 1000 * 1000)  // 6MHz
+#define DISP_PATCH_FS_DELAY (40)
+
+#if DISP_NUM_FB == 2
+// Full frame buffer (255KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX)
+#else
+// 1/4 (68-line) buffer (63.75KB) in external PSRAM
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 4)
+#endif  // WITH_PSRAM
+#define DISP_BUF_SIZE_BYTES (DISP_BUF_SIZE * 2)
+
+const esp_rgb_st7262_config_t disp_panel_cfg = {
+    .panel_config =
+        {.clk_src = LCD_CLK_SRC_DEFAULT,
+         .timings =
+             {
+                 .pclk_hz = DISP_CLK_FREQ,
+                 .h_res = DISP_HOR_RES_MAX,
+                 .v_res = DISP_VER_RES_MAX,
+                 .hsync_pulse_width = 4,
+                 .hsync_back_porch = 8,
+                 .hsync_front_porch = 8,
+                 .vsync_pulse_width = 4,
+                 .vsync_back_porch = 8,
+                 .vsync_front_porch = 8,
+                 .flags =
+                     {
+                         .hsync_idle_low = 0,
+                         .vsync_idle_low = 0,
+                         .de_idle_high = 0,
+                         .pclk_active_neg = true,
+                         .pclk_idle_high = 0,
+                     },
+             },
+         .data_width = 16,  // RGB565 in parallel mode
+         .bits_per_pixel = 0,
+         .num_fbs = DISP_NUM_FB,
+#if DISP_USE_BOUNCE_BUFFER
+         .bounce_buffer_size_px = DISP_BUF_SIZE,
+#else
+          .bounce_buffer_size_px = 0,
+#endif
+         .sram_trans_align = 0,
+         .psram_trans_align = 64,
+         .hsync_gpio_num = 39,  // GPIO 39
+         .vsync_gpio_num = 41,  // GPIO 41
+         .de_gpio_num = 40,     // GPIO 40
+         .pclk_gpio_num = 42,   // GPIO 42
+         .disp_gpio_num = -1,   // EN pin not connected
+         .data_gpio_nums =
+             {
+                 8,   // D0  (B0) - GPIO 8
+                 3,   // D1  (B1) - GPIO 3
+                 46,  // D2  (B2) - GPIO 46
+                 9,   // D3  (B3) - GPIO 9
+                 1,   // D4  (B4) - GPIO 1
+                 5,   // D5  (G0) - GPIO 5
+                 6,   // D6  (G1) - GPIO 6
+                 7,   // D7  (G2) - GPIO 7
+                 15,  // D8  (G3) - GPIO 15
+                 16,  // D9  (G4) - GPIO 16
+                 4,   // D10 (G5) - GPIO 4
+                 45,  // D11 (R0) - GPIO 45
+                 48,  // D12 (R1) - GPIO 48
+                 47,  // D13 (R2) - GPIO 47
+                 21,  // D14 (R3) - GPIO 21
+                 14,  // D15 (R4) - GPIO 14
+             },
+         .flags =
+             {
+                 .disp_active_low = (uint32_t)NULL,
+                 .refresh_on_demand = (uint32_t)NULL,
+                 .fb_in_psram =
+                     true,  // Do not change this, as it is mandatory for RGB
+                            // parallel interface and octal PSRAM
+                 .double_fb = (uint32_t)NULL,
+                 .no_fb = (uint32_t)NULL,
+                 .bb_invalidate_cache = (uint32_t)NULL,
+             }},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+ * controlador ek9716
+El controlador `ek9716` es un controlador de pantalla RGB que se utiliza para controlar la pantalla EK9716. La configuración del controlador `ek9716` forma parte de la configuración del controlador de pantalla.
+
+en disp_def.h:
+```cpp
+#define DISP_HOR_RES_MAX 800
+#define DISP_VER_RES_MAX 480
+
+#define DISP_AVOID_TEAR_EFFECT_WITH_SEM (true)
+#define DISP_USE_BOUNCE_BUFFER  (false)
+
+#define DISP_USE_DOUBLE_BUFFER  (true)
+#define DISP_NUM_FB             (1)
+
+#define DISP_CLK_FREQ (16 * 1000 * 1000)
+
+#define DISP_PATCH_FS_FREQ (6 * 1000 * 1000)  // 6MHz
+#define DISP_PATCH_FS_DELAY  (40)
+
+#if DISP_NUM_FB == 2
+  // Full frame buffer (255KB) in external PSRAM
+  #define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX)
+#else
+  // 1/4 (68-line) buffer (63.75KB) in external PSRAM
+  #define DISP_BUF_SIZE (DISP_HOR_RES_MAX * DISP_VER_RES_MAX / 4)
+#endif  // WITH_PSRAM
+
+#define DISP_BUF_SIZE_BYTES    (DISP_BUF_SIZE * 2)
+//Panel configuration
+const esp_rgb_ek9716_config_t disp_panel_cfg = {
+    .panel_config = {
+    .clk_src = LCD_CLK_SRC_DEFAULT,
+    .timings = {
+        .pclk_hz = DISP_CLK_FREQ ,
+        .h_res = DISP_HOR_RES_MAX,
+        .v_res = DISP_VER_RES_MAX,
+        .hsync_pulse_width = 30,
+        .hsync_back_porch = 16,
+        .hsync_front_porch = 210,
+        .vsync_pulse_width = 13,
+        .vsync_back_porch = 10,
+        .vsync_front_porch = 22,
+        .flags = {
+            .hsync_idle_low = 0,
+            .vsync_idle_low = 0,
+            .de_idle_high = 0,
+            .pclk_active_neg = true,
+            .pclk_idle_high = 0,
+        },
+    },
+    .data_width = 16, // RGB565 in parallel mode
+    .bits_per_pixel = 0,
+    .num_fbs = DISP_NUM_FB,
+#if DISP_USE_BOUNCE_BUFFER
+    .bounce_buffer_size_px = DISP_BUF_SIZE,
+#else
+    .bounce_buffer_size_px = 0,
+#endif
+    .sram_trans_align = 0,
+    .psram_trans_align = 64,
+    .hsync_gpio_num = 39, // GPIO 39
+    .vsync_gpio_num = 40, // GPIO 40
+    .de_gpio_num = 41, // GPIO 41
+    .pclk_gpio_num = 42, // GPIO 42
+    .disp_gpio_num = -1, // EN pin not connected
+    .data_gpio_nums = {
+        15, // D0  (B0) - GPIO 15
+        7,  // D1  (B1) - GPIO 7
+        6,  // D2  (B2) - GPIO 6
+        5,  // D3  (B3) - GPIO 5
+        4,  // D4  (B4) - GPIO 4
+        9,  // D5  (G0) - GPIO 9
+        46, // D6  (G1) - GPIO 46
+        3,  // D7  (G2) - GPIO 3
+        8,  // D8  (G3) - GPIO 8
+        16, // D9  (G4) - GPIO 16
+        1,  // D10 (G5) - GPIO 1
+        14, // D11 (R0) - GPIO 14
+        21, // D12 (R1) - GPIO 21
+        47, // D13 (R2) - GPIO 47
+        48, // D14 (R3) - GPIO 48
+        45, // D15 (R4) - GPIO 45
+    },
+    .flags = {
+        .disp_active_low = (uint32_t)NULL,
+        .refresh_on_demand = (uint32_t)NULL,
+        .fb_in_psram = true, // Do not change this, as it is mandatory for RGB parallel interface and octal PSRAM
+        .double_fb = (uint32_t)NULL,
+        .no_fb = (uint32_t)NULL,
+        .bb_invalidate_cache = (uint32_t)NULL,
+    }
+},
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+### Controladores de pantalla i80
+
+* controlador rm68120
+El controlador `rm68120` es un controlador de pantalla que se utiliza para controlar la pantalla RM68120. La configuración del controlador `rm68120` forma parte de la configuración del controlador de pantalla.
+
+disp_def.h:
+```cpp
+#define DISP_HOR_RES_MAX (800)
+#define DISP_VER_RES_MAX (480)
+
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * (DISP_VER_RES_MAX / 10))
+#define DISP_USE_DOUBLE_BUFFER (true)
+
+const esp_i80_rm68120_config_t rm68120_cfg = {
+    .bus_config =
+        {
+            .clk_src = LCD_CLK_SRC_DEFAULT,
+            .dc_gpio_num = 38,  // DISP_RS_PIN=GPIO38
+            .wr_gpio_num = 17,  // DISP_WR_PIN=GPIO17
+            .data_gpio_nums =
+                {
+                    1,   // DISP_D00_PIN = GPIO1
+                    9,   // DISP_D01_PIN = GPIO9
+                    2,   // DISP_D02_PIN = GPIO2
+                    10,  // DISP_D03_PIN = GPIO10
+                    3,   // DISP_D04_PIN = GPIO3
+                    11,  // DISP_D05_PIN = GPIO11
+                    4,   // DISP_D06_PIN = GPIO4
+                    12,  // DISP_D07_PIN = GPIO12
+                    5,   // DISP_D08_PIN = GPIO5
+                    13,  // DISP_D09_PIN = GPIO13
+                    6,   // DISP_D10_PIN = GPIO6
+                    14,  // DISP_D11_PIN = GPIO14
+                    7,   // DISP_D12_PIN = GPIO7
+                    15,  // DISP_D13_PIN = GPIO15
+                    8,   // DISP_D14_PIN = GPIO8
+                    16,  // DISP_D15_PIN = GPIO16
+                },
+            .bus_width = 16,  // DISP_BITS_WIDTH
+            .max_transfer_bytes = DISP_BUF_SIZE * sizeof(uint16_t),
+            .psram_trans_align = 64,
+            .sram_trans_align = 4,
+        },
+    .io_config =
+        {
+            .cs_gpio_num = -1,
+            .pclk_hz =
+                (8 * 1000 *
+                 1000),  // could be 10 if no PSRAM memory= DISP_CLK_FREQ,
+            .trans_queue_depth = 10,
+            .dc_levels =
+                {
+                    .dc_idle_level = 0,
+                    .dc_cmd_level = 0,
+                    .dc_dummy_level = 0,
+                    .dc_data_level = 1,
+                },
+            .on_color_trans_done =
+                NULL,  // Callback invoked when color data
+                       // transfer has finished updated in bdsp.c
+            .user_ctx =
+                NULL,  // User private data, passed directly to
+                       // on_color_trans_done’s user_ctx updated in bdsp.c
+            .lcd_cmd_bits = 16,    // DISP_CMD_BITS_WIDTH
+            .lcd_param_bits = 16,  // DISP_PARAM_BITS_WIDTH
+        },
+    .panel_config =
+        {
+            .reset_gpio_num = 21,  // DISP_RST_PIN = GPIO21
+            .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+            .data_endian =
+                0, /*!< Set the data endian for color data larger than 1 byte */
+            .bits_per_pixel = 16, /*!< Color depth, in bpp */
+            .flags =
+                {
+                    .reset_active_high = 0, /*!< Setting this if the panel reset
+                                               is high level active */
+                },
+            .vendor_config = NULL, /*!< Vendor specific configuration */
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+```
+
+* controlador st7796 i80
+El controlador `st7796` es un controlador de pantalla que se utiliza para controlar la pantalla ST7796. La configuración del controlador `st7796` forma parte de la configuración del controlador de pantalla.
+
+disp_def.h:
+```cpp
+#define DISP_HOR_RES_MAX (480)
+#define DISP_VER_RES_MAX (320)
+
+#define DISP_BUF_SIZE (DISP_HOR_RES_MAX * (DISP_VER_RES_MAX / 10))
+
+const esp_i80_st7796_config_t st7796_cfg = {
+    .bus_config =
+        {
+            .clk_src = LCD_CLK_SRC_DEFAULT,
+            .dc_gpio_num = 0,  // DISP_RS_PIN=0
+            .wr_gpio_num = 47,  // DISP_WR_PIN=GPIO47
+            .data_gpio_nums =
+                {
+                    9,   // DISP_D00_PIN = GPIO9
+                    46,   // DISP_D01_PIN = GPIO46
+                    3,   // DISP_D02_PIN = GPIO3
+                    8,  // DISP_D03_PIN = GPIO8
+                    18,   // DISP_D04_PIN = GPIO18
+                    17,  // DISP_D05_PIN = GPIO17
+                    16,   // DISP_D06_PIN = GPIO16
+                    15,  // DISP_D07_PIN = GPIO15
+                    -1,   // DISP_D08_PIN = N/C
+                    -1,  // DISP_D09_PIN = N/C
+                    -1,   // DISP_D10_PIN = N/C
+                    -1,  // DISP_D11_PIN = N/C
+                    -1,   // DISP_D12_PIN = N/C
+                    -1,  // DISP_D13_PIN = N/C
+                    -1,   // DISP_D14_PIN = N/C
+                    -1,  // DISP_D15_PIN = N/C
+                },
+            .bus_width = 8,  // DISP_BITS_WIDTH
+            .max_transfer_bytes = DISP_BUF_SIZE * sizeof(uint16_t),
+            .psram_trans_align = 64,
+            .sram_trans_align = 4,
+        },
+    .io_config =
+        {
+            .cs_gpio_num = 48, //DISP_CS_PIN
+            .pclk_hz =
+                (8 * 1000 *
+                 1000),  // could be 10 if no PSRAM memory= DISP_CLK_FREQ,
+            .trans_queue_depth = 10,
+            .dc_levels =
+                {
+                    .dc_idle_level = 0,
+                    .dc_cmd_level = 0,
+                    .dc_dummy_level = 0,
+                    .dc_data_level = 1,
+                },
+            .on_color_trans_done =
+                NULL,  // Callback invoked when color data
+                       // transfer has finished updated in bdsp.c
+            .user_ctx =
+                NULL,  // User private data, passed directly to
+                       // on_color_trans_done’s user_ctx updated in bdsp.c
+            .lcd_cmd_bits = 8,    // DISP_CMD_BITS_WIDTH
+            .lcd_param_bits = 8,  // DISP_PARAM_BITS_WIDTH
+        },
+    .panel_config =
+        {
+            .reset_gpio_num = 4,  // DISP_RST_PIN = GPIO4 - Same as touch
+            .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_BGR,
+            .data_endian =
+                0, /*!< Set the data endian for color data larger than 1 byte */
+            .bits_per_pixel = 16, /*!< Color depth, in bpp */
+            .flags =
+                {
+                    .reset_active_high = 0, /*!< Setting this if the panel reset
+                                               is high level active */
+                },
+            .vendor_config = NULL, /*!< Vendor specific configuration */
+        },
+    .orientation = orientation_landscape,
+    .hor_res = DISP_HOR_RES_MAX,
+    .ver_res = DISP_VER_RES_MAX,
+};
+
+### Backlight drivers
+The `disp_backlight` driver is a display component that is used by the display drivers to control the backlight of the display. The `disp_backlight` driver configuration is part of display driver configuration.
+
+in disp_def.h:
+```cpp
+// Default backlight level value in percentage
+#define DISP_BCKL_DEFAULT_DUTY 100  //%
+
+// Backlight configuration
+const disp_backlight_config_t disp_bcklt_cfg = \{
+    .pwm_control = false,   // true: LEDC is used, false: GPIO is used
+    .output_invert = false, // true: LEDC output is inverted, false: LEDC output is not inverted
+    .gpio_num = 21,         // GPIO number for backlight control
+    // Relevant only for PWM controlled backlight
+    // Ignored for switch (ON/OFF) backlight control
+    .timer_idx = 0,         // LEDC timer index
+    .channel_idx = 0        // LEDC channel index    
+\};
+```
+
+### Controladores táctiles SPI
+* controlador xpt2046
+El controlador `xpt2046` es un controlador táctil que se utiliza para controlar el controlador táctil XPT2046. La configuración del controlador `xpt2046` forma parte de la configuración del controlador táctil.
+
+touch_def.h:
+```cpp
+xpt2046_config_t xpt2046_cfg = \{
+    .irq_pin = 36,           // GPIO 36
+    .touch_threshold = 300,  // Threshold for touch detection
+    .swap_xy = true,
+    .invert_x = false,
+    .invert_y = false,
+    .x_max = 480,
+    .y_max = 320,
+    .calibration_x_min = 140,
+    .calibration_y_min = 290,
+    .calibration_x_max = 3950,
+    .calibration_y_max = 3890,
+\};
+```
+
+### Controladores táctiles I2C
+
+* controlador gt911
+El controlador `gt911` es un controlador táctil que se utiliza para controlar el controlador táctil GT911. La configuración del controlador `gt911` forma parte del archivo de configuración del controlador táctil: touch_def.h.
+
+touch_def.h:
+```cpp
+// GT911 touch controller configuration
+const gt911_config_t gt911_cfg = \{
+    .i2c_clk_speed = 400*1000,
+    .i2c_addr = (uint8_t[])\{0x5D, 0X14,0\},  // Floating or mis-configured INT pin may cause GT911 to come up at address 0x14 instead of 0x5D, so check there as well.
+    .rst_pin = 38, // GPIO 38
+#if WITH_GT911_INT
+    .int_pin = 18, // GPIO 18
+#else
+    .int_pin = -1, // INT pin not connected (by default)
+#endif
+    .swap_xy = false,
+    .invert_x = false,
+    .invert_y = false,   
+    .x_max = 0,//auto detect
+    .y_max = 0,//auto detect    
+\};
+```
+
+* controlador ft5x06
+El controlador `ft5x06` es un controlador táctil que se utiliza para controlar el controlador táctil FT5x06. La configuración del controlador `ft5x06` forma parte del archivo de configuración del controlador táctil: touch_def.h.
+
+touch_def.h:
+```cpp
+const ft5x06_config_t ft5x06_cfg = \{
+    .i2c_clk_speed = 400*1000,
+    .i2c_addr =
+        (uint8_t[])\{
+            0x38,
+            0\}, 
+    .rst_pin = -1, // GPIO 38
+#if WITH_FT5X06_INT
+    .int_pin = 18, // GPIO 18
+#else
+    .int_pin = -1, // INT pin not connected (by default)
+#endif
+    .swap_xy = true,
+    .invert_x = false,
+    .invert_y = false,
+    .x_max = 480,
+    .y_max = 800,     
+\};    
+```
+
+### Cámara
+El controlador `esp3d_camera` es un controlador de cámara que se utiliza para controlar la cámara. La configuración del controlador `esp3d_camera` forma parte del archivo de configuración del controlador de cámara: camera_def.h.
+
+camera_def.h:
+```cpp
+// Camera configuration
+const esp32_camera_config_t camera_config = \{
+    .hw_config =
+        \{
+            .pin_pwdn = -1,     /*!< GPIO pin for camera power down line */
+            .pin_reset = -1,    /*!< GPIO pin for camera reset line */
+            .pin_xclk = 8,      /*!< GPIO pin for camera XCLK line */
+            .pin_sccb_sda = 47, /*!< GPIO pin for camera SDA line */
+            .pin_sccb_scl = 21, /*!< GPIO pin for camera SCL line */
+            .pin_d7 = 3,        /*!< GPIO pin for camera D7 line */
+            .pin_d6 = 18,       /*!< GPIO pin for camera D6 line */
+            .pin_d5 = 17,       /*!< GPIO pin for camera D5 line */
+            .pin_d4 = 15,       /*!< GPIO pin for camera D4 line */
+            .pin_d3 = 6,        /*!< GPIO pin for camera D3 line */
+            .pin_d2 = 5,        /*!< GPIO pin for camera D2 line */
+            .pin_d1 = 4,        /*!< GPIO pin for camera D1 line */
+            .pin_d0 = 7,        /*!< GPIO pin for camera D0 line */
+            .pin_vsync = 9,     /*!< GPIO pin for camera VSYNC line */
+            .pin_href = 46,     /*!< GPIO pin for camera HREF line */
+            .pin_pclk = 16,     /*!< GPIO pin for camera PCLK line */
+
+            .xclk_freq_hz =
+                20 * 1000 *
+                1000, /*!< Frequency of XCLK signal, in Hz. EXPERIMENTAL: Set to
+                         16MHz on ESP32-S2 or ESP32-S3 to enable EDMA mode */
+
+            .ledc_timer =
+                LEDC_TIMER_0, /*!< LEDC timer to be used for generating XCLK  */
+            .ledc_channel = LEDC_CHANNEL_0, /*!< LEDC channel to be used for
+                                               generating XCLK  */
+
+            .pixel_format =
+                PIXFORMAT_JPEG, /*!< Format of the pixel data: PIXFORMAT_ +
+                                   YUV422|GRAYSCALE|RGB565|JPEG  */
+            .frame_size =
+                FRAMESIZE_VGA, /*!< Size of the output image: FRAMESIZE_ +
+                                  QVGA|CIF|VGA|SVGA|XGA|SXGA|UXGA  */
+
+            .jpeg_quality = 12, /*!< Quality of JPEG output. 0-63 lower means
+                                   higher quality  */
+            .fb_count =
+                1, /*!< Number of frame buffers to be allocated. If more than
+                      one, then each frame will be acquired (double speed)  */
+            .fb_location = CAMERA_FB_IN_PSRAM, /*!< The location where the frame
+                                                  buffer will be allocated */
+            .grab_mode =
+                CAMERA_GRAB_WHEN_EMPTY, /*!< When buffers should be filled */
+#if CONFIG_CAMERA_CONVERTER_ENABLED
+            .conv_mode = 0, /*!< RGB<->YUV Conversion mode */
+#endif
+
+            .sccb_i2c_port = 0, /*!< If pin_sccb_sda is -1, use the already
+                                   configured I2C bus by number */
+        \},
+    .pin_pullup_1 = -1, /* if any need */
+    .pin_pullup_2 = -1, /* if any need */
+    .pin_led = -1,
+    .flip_horizontaly = false, // if horizontal flip is needed
+    .flip_vertically = false, // if vertical flip is needed
+    .brightness = 0, // default value is 0
+    .contrast = 0,  // default value is 0
+\} ;
+```
+
+#### directorio main
+
+El directorio main contiene el código de la aplicación principal. El código de la aplicación principal es el código que se ejecuta cuando la aplicación se inicia. El código de la aplicación principal se encarga de inicializar la aplicación y de iniciar las tareas de la aplicación. El código de la aplicación principal también se encarga de gestionar los eventos de la aplicación y de actualizar el estado de la aplicación.
+
+El código de la aplicación principal suele organizarse en los siguientes archivos:
+* directorio core, que contiene el código de la aplicación principal, todas las funciones comunes y los comandos ESP3D.
+  el directorio core contiene los siguientes archivos:
+    * directorio commands, que contiene los comandos ESP3D.
+    * directorio includes, que contiene los archivos include de los archivos del core
+    * archivo esp3d_client.cpp, que contiene la API de mensajería interna
+    * archivo esp3d_commands.cpp, que contiene el manejo de los comandos ESP3D y también la API para los comandos
+    * archivo esp3d_hal.cpp, que contiene la API de la capa de abstracción de hardware para todo el hardware compatible
+    * archivo esp3d_json_settings.cpp, que contiene la API para leer ajustes del archivo JSON, como preferences.json
+    * archivo esp3d_string.h, que contiene las funciones auxiliares para manipular cadenas y matrices de caracteres
+    * archivo esp3d_tft.cpp, que contiene la inicialización principal del programa principal
+    * archivo esp3d_values.cpp, que contiene la API para almacenar y distribuir los valores utilizados en el TFT
+
+* directorio display, que contiene el código de la interfaz de usuario para la pantalla TFT.
+  el directorio display contiene los siguientes archivos:
+    *  archivo esp3d_tft.ui.cpp, que contiene el código de la interfaz de usuario para la pantalla TFT
+    *  archivo esp3d_tft.ui.h, que contiene el código de la cabecera para la pantalla TFT
+    * directorio components, que contiene los componentes comunes de la interfaz de usuario para la pantalla TFT
+    * directorio screens, que contiene las pantallas comunes que se muestran en la pantalla TFT
+    * directorio 3dprinter, que contiene el código de la interfaz de usuario para la pantalla TFT de la impresora 3D
+      este directorio contiene un directorio para cada firmware de destino:
+        * directorio marlin, que contiene el código de la interfaz de usuario para la pantalla TFT de Marlin
+        * directorio repetier, que contiene el código de la interfaz de usuario para la pantalla TFT de Repetier
+        * directorio smoothieware, que contiene el código de la interfaz de usuario para la pantalla TFT de Smoothieware
+
+        cada directorio de destino contiene el código de la interfaz de usuario, el estilo que se debe usar, los recursos para cada resolución y las pantallas que se muestran:
+        * directorio res_320_240, que contiene los recursos para la resolución 320x240
+            El directorio de cada resolución contiene los siguientes archivos:   
+            * archivo esp3d_style.h, que contiene el estilo específico que se debe usar en esta resolución  
+            * archivo logo_320_240.h, que contiene el logotipo que se muestra en la pantalla TFT en esta resolución  
+        * directorio res_480_272, que contiene los recursos para la resolución 480x272  
+        * directorio res_480_320, que contiene los recursos para la resolución 480x320  
+        * directorio res_800_480, que contiene los recursos para la resolución 800x480
+        * directorio screens, que contiene las pantallas específicas que se muestran en la pantalla TFT
+        * archivos esp3d_style.cpp/.h, que contienen el estilo común que se debe usar en la pantalla TFT
+        * archivo esp3d_tft_ui.cpp, que contiene el código principal de la interfaz de usuario para la pantalla TFT
+
+    * directorio cnc, que contiene el código de la interfaz de usuario para la pantalla TFT de CNC
+      Igual que arriba, pero para el firmware CNC
+
+* directorio embedded, que contiene los recursos integrados para el ESP32.
+  el directorio embedded contiene los siguientes archivos:
+    * archivo favicon.ico.gz, que contiene el favicon para la interfaz web
+    * archivo index.html.gz, que contiene la página index para la interfaz web
+
+* directorio modules, que contiene el código de los módulos para la pantalla TFT. Cada subdirectorio contiene el código de un módulo / función específico.
+  el directorio modules contiene los siguientes archivos:
+    * directorio authentication, que contiene el código de la función de autenticación
+    * directorio camera, que contiene el código de la función de cámara
+    * directorio config_files, que contiene el código de la función de archivos de configuración, que permite aplicar ajustes usando un archivo ini
+    * directorio filesystem, que contiene el código de la función de sistema de archivos: SD y flash
+    * directorio gcode_host, que contiene el código de la función de transmisión de gcode
+    * directorio http, que contiene el código de la función de servidor http; los distintos controladores de la interfaz web se dividen en diferentes subdirectorios / archivos según el uso \
+       * directorio authentication, que contiene los controladores de autenticación
+       * directorio camera, que contiene el controlador de la cámara
+       * directorio flash, que contiene el controlador de gestión de archivos flash
+       * directorio sd, que contiene el controlador de gestión de archivos sd
+       * directorio ssdp, que contiene el controlador del servicio ssdp
+       * directorio update, que contiene el controlador de actualización del firmware
+       * directorio webdav, que contiene el controlador del protocolo webdav
+       * directorio ws, que contiene el controlador de websocket (solo datos, no webui)
+       * archivo esp3d_commands.cpp, que gestiona el controlador de comandos web
+       * archivo esp3d_config.cpp, que gestiona el controlador de configuración (atajo a [ESP420])
+       * archivo esp3d_favicon.cpp, que gestiona el controlador del favicon
+       * archivo esp3d_file_not_found.cpp, que gestiona el controlador de archivo no encontrado (que también gestiona la descarga de los archivos)
+       * archivo esp3d_root.cpp, que gestiona el controlador raíz (incluido el modo de mantenimiento)
+       * archivo esp3d_websocket_webui.cpp, que gestiona el controlador de websocket para la webui
+    * directorio mdns, que contiene el código de la función mdns
+    * directorio network, que contiene el código de la función de red 
+    * directorio notifications, que contiene el código de la función de notificaciones
+    * directorio rendering, que contiene el código de la función de renderizado (Display)
+    * directorio serial, que contiene el código de la función de comunicaciones serie
+    * directorio socket_server, que contiene el código de la función de servidor de sockets (Telnet)
+    * directorio ssdp, que contiene el código de la función del protocolo ssdp
+    * directorio time, que contiene el código de la función de hora (NTP)
+    * directorio translation, que contiene el código de la función de traducción
+    * directorio update, que contiene el código de la función de actualización
+    * directorio usb_serial, que contiene el código de la función de puerto serie usb (OTG)
+    * directorio webdav, que contiene el código de la función del protocolo webdav
+    * directorio websocket, que contiene el código de la función de websocket (webui y datos)
+
+* directorio target, que contiene las acciones específicas del código de destino. Cada subdirectorio contiene el código de un destino específico.
+  el directorio target contiene los siguientes archivos:
+  * directorio 3dprinter, que contiene el código del destino de impresora 3D:
+    * directorio marlin, que contiene el código del destino de Marlin
+    * directorio repetier, que contiene el código del destino de Repetier
+    * directorio smoothieware, que contiene el código del destino de Smoothieware
+* directorio cnc, que contiene el código del destino de CNC:
+    * directorio grbl, que contiene el código del destino de Grbl
+
+#### directorio scripts
+
+El directorio scripts contiene los scripts utilizados para compilar el firmware. El directorio scripts contiene los siguientes archivos / directorios:
+
+* directorio fonts_builder, que contiene los scripts utilizados para generar las fuentes para la pantalla TFT
+   los scripts generan el código c de las fuentes que se usarán en la pantalla TFT; los archivos generados se colocarán en el directorio fonts
+   Los tamaños generados son "8","10","12","14","16","18","20","22","24","26","28","30","32","34","36","38","40","42","44","46","48" píxeles.
+   * Usa Montserrat-Medium.ttf como fuente base:
+    - Los caracteres genéricos van de 0x20 a 0x7F y con 0xB0.
+    - Los caracteres franceses son 0xE0,0xE7,0xE8,0xE9,0xEA,0xF4
+   * También se usa FreeSerifBold.ttf  para el carácter 0x2022
+   * para los símbolos se usan las fuentes fa-solid-900 y fa-brands-400.ttf:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>código</th>
+      <th>SÍMBOLO</th>
+      <th>fuente</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0xe568</td>
+      <td>HEAT_BED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2c9</td>
+      <td>EXTRUDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0ca</td>
+      <td>LIST</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf715</td>
+      <td>SLASH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf012</td>
+      <td>STATION_MODE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf519</td>
+      <td>ACCESS_POINT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf00c</td>
+      <td>OK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe596</td>
+      <td>PROBE_CHECK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf00d</td>
+      <td>CLOSE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf011</td>
+      <td>POWER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf028</td>
+      <td>VOLUME_HIGH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf027</td>
+      <td>VOLUME_LOW</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf6a9</td>
+      <td>VOLUME_OFF</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf013</td>
+      <td>SETTINGS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2d1</td>
+      <td>NO_HEAT_BED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe040</td>
+      <td>HEAT_EXTRUDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2ed</td>
+      <td>TRASH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe3af</td>
+      <td>HOME</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf019</td>
+      <td>DOWNLOAD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf021</td>
+      <td>REFRESH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf304</td>
+      <td>EDIT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf048</td>
+      <td>PREVIOUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf051</td>
+      <td>NEXT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04b</td>
+      <td>PLAY</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04c</td>
+      <td>PAUSE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0c7</td>
+      <td>SAVE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0e0</td>
+      <td>MESSAGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0e7</td>
+      <td>LASER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf76f</td>
+      <td>VACCUM</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1f6</td>
+      <td>DISABLE_ALERT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf023</td>
+      <td>LOCK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2dc</td>
+      <td>COOLANT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf04d</td>
+      <td>STOP</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1eb</td>
+      <td>WIFI</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf071</td>
+      <td>WARNING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf07b</td>
+      <td>FOLDER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf15b</td>
+      <td>FILE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf11c</td>
+      <td>KEYBOARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf55a</td>
+      <td>BACKSPACE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf7c2</td>
+      <td>SD_CARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0b2</td>
+      <td>JOG</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf077</td>
+      <td>UP</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf078</td>
+      <td>DOWN</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf053</td>
+      <td>LEFT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf054</td>
+      <td>RIGHT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf120</td>
+      <td>COMMAND</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf624</td>
+      <td>GAUGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf1ab</td>
+      <td>LANGUAGE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf863</td>
+      <td>FAN</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf48b</td>
+      <td>SPEED</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf72b</td>
+      <td>WIZARD</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf185</td>
+      <td>LIGHT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf5c1</td>
+      <td>ENGINE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf5fd</td>
+      <td>LAYERS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4b8</td>
+      <td>LEVELING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf4db</td>
+      <td>FILAMENT</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4bd</td>
+      <td>CENTER</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf002</td>
+      <td>SEARCH</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf4d7</td>
+      <td>FILAMENT_SENSOR</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf2cc</td>
+      <td>MIST</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf13e</td>
+      <td>UNLOCK</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf192</td>
+      <td>LASER_2</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xe4c3</td>
+      <td>MILLING</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf3e5</td>
+      <td>NEW_LINE</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf293</td>
+      <td>BLUETOOTH</td>
+      <td>fa-brands-400.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf287</td>
+      <td>USB</td>
+      <td>fa-brands-400.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf0a1</td>
+      <td>MORE_INFO</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf055</td>
+      <td>PLUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf056</td>
+      <td>MINUS</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf256</td>
+      <td>MANUAL</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+    <tr>
+      <td>0xf544</td>
+      <td>AUTOMATIC</td>
+      <td>fa-solid-900.ttf</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+    

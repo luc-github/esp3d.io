@@ -1,0 +1,49 @@
+---
+title : "[ESP201]"
+description : "Obtener/establecer el valor del pin"
+---
+Obtener/establecer el valor del pin
+
+## Entrada
+`[ESP201]P=<pin> V=<value> <json=YES/NO> <PULLUP=YES> <RAW=YES> <ANALOG=NO> <ANALOG_RANGE=255>  pwd=<admin password> Range can be 255 / 1024 / 2047 / 4095 / 8191`
+
+* json=no
+el formato de salida
+puede ser en JSON o en texto sin formato
+
+* `pwd=(admin password)`
+la contraseña de administrador si la autenticación está activada
+
+  * P
+      * si P no está vacío, se usará el valor del pin
+
+  * V
+      * si V está vacío, se mostrará el valor actual del pin
+      * si V no está vacío, se establecerá el valor del pin
+ * RAW
+      * si RAW está presente, se establecerá el modo del pin
+
+  * PULLUP
+      * si PULLUP está presente, se establecerá el modo de pullup del pin
+
+  * ANALOG
+      * si ANALOG está presente, se establecerá ANALOG del pin
+
+  * ANALOG_RANGE
+      * si ANALOG_RANGE no está vacío, se establecerá ANALOG_RANGE
+  
+## Salida
+
+- En formato json
+
+```json
+{
+   "cmd":"201",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` Id del comando solicitado, debería ser `201`
+* `status` estado del comando, debería ser `ok`
+* `data` contenido de la respuesta, aquí el valor del pin es 1 o High
