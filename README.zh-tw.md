@@ -1,4 +1,4 @@
-[English](README.md) | [Français](README.fr.md) | [简体中文](README.zh-cn.md) | **繁體中文**
+[English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [简体中文](README.zh-cn.md) | **繁體中文**
 
 # esp3d.io
 
@@ -8,7 +8,7 @@
 
 [esp3d.io](https://esp3d.io/zh-tw/) 的原始碼。該網站是 ESP3D 生態系統的文件網站，涵蓋 ESP3D、ESP3D-WebUI、ESP3D-X、ESP3DLib、ESP3D-TFT 及其工具。
 
-網站使用 [Astro](https://astro.build) 與 [Starlight](https://starlight.astro.build) 建置，提供英文、法文、簡體中文與繁體中文版本。
+網站使用 [Astro](https://astro.build) 與 [Starlight](https://starlight.astro.build) 建置，提供英文、法文、西班牙文、簡體中文與繁體中文版本。
 
 ## 在本機執行網站
 
@@ -38,7 +38,7 @@ npm run build
 | 資料夾或檔案 | 內容 |
 |---|---|
 | `src/content/docs/` | 英文頁面，每個產品一個資料夾 |
-| `src/content/docs/fr/`、`zh-cn/`、`zh-tw/` | 翻譯頁面，路徑與英文頁面相同 |
+| `src/content/docs/fr/`、`es/`、`zh-cn/`、`zh-tw/` | 翻譯頁面，路徑與英文頁面相同 |
 | `astro.config.mjs` | 網站設定與側邊欄 |
 | `docs/` | ESP3D 各專案共用的規格（不作為頁面發布） |
 

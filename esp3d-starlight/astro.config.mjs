@@ -8,6 +8,7 @@ import astroRehypeMermaid from './integrations/astro-rehype-mermaid.js';
 import remarkRelativeMdLinks from './integrations/remark-relative-md-links.js';
 import remarkSiteLinks from './integrations/remark-site-links.js';
 import { locales, localeKeys } from './src/utils/i18n.mjs';
+import { siteMeta, siteTitles } from './src/utils/site_meta.mjs';
 import icon from 'astro-icon';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -61,8 +62,10 @@ export default defineConfig({
     }),
     starlight({
       plugins: [starlightThemeGalaxy()],
-      title: 'ESP3D Ecosystem',
-      description: 'Official documentation of the ESP3D Ecosystem',
+      // Per language: src/utils/site_meta.mjs (the description through the route middleware).
+      title: siteTitles,
+      description: siteMeta.en.description,
+      routeMiddleware: './src/starlightRouteData.ts',
 
       // i18n (docs/roadmap/multilingual_i18n_plan.md): English stays at the root,
       // other locales get a URL prefix (`fr`, `zh-tw`).
