@@ -1,0 +1,47 @@
+---
+title: "Aggiornamento"
+---
+
+# Aggiornamento
+
+ESP3D-X supporta gli aggiornamenti del firmware e della WebUI tramite scheda SD o OTA.
+
+## Aggiornamento da scheda SD
+
+Copia il file nella **radice** della scheda SD e riavvia il dispositivo: l'aggiornamento viene eseguito all'avvio. Per ogni avvio viene applicato un solo aggiornamento, in questo ordine:
+
+| Priorità | File | Che cosa aggiorna |
+|---|---|---|
+| 1 | `esp3dfw.bin` | Firmware (richiede una seconda partizione app, vedi sotto) |
+| 2 | `esp3dcnf.ini` | Tutte le impostazioni |
+| 3 | `ui_resources.bin` | L'intera partizione delle risorse dell'interfaccia (icone, font, colori, lingue, suoni) |
+| 4 | `esp3dtheme.ini` | Colori del tema |
+| 5 | `ui_*.lng` | Pacchetti di lingua |
+| 6 | `esp3dsound.ini` | Suoni dell'interfaccia (gli eventi non elencati mantengono il loro suono) |
+| 7 | `esp3dres/*.bin`, `esp3dres/*.fnt` | Singole icone o font |
+
+Dopo l'aggiornamento il file viene rinominato `.ok` (successo; le password di `esp3dcnf.ok` sono offuscate) oppure `.bad` (errore). Un `.ok` / `.bad` precedente viene conservato come `.ok1`, `.ok2`, …
+
+**Le schede con una sola partizione app** non possono flashare `esp3dfw.bin` direttamente: usa l'**app di recupero di fabbrica** (`[ESP444]FACTORY` o il menu TFT), che flasha il firmware dalla scheda SD. Gli altri file vengono comunque aggiornati dal firmware principale.
+
+## Aggiornamento OTA
+
+Quando il WiFi è abilitato, gli aggiornamenti del firmware possono essere eseguiti over-the-air.
+
+## File di personalizzazione
+
+Lo stesso meccanismo della scheda SD si applica a colori del tema, suoni, pacchetti di lingua, icone, logo e font — vedi [Personalizzazione](/esp3d-x/version_2x/documentation/customization/).
+
+## Comandi
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — Controlla lo stato dell'aggiornamento all'avvio
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I dettagli dell'aggiornamento possono cambiare poiché ESP3D-X è ancora in fase di sviluppo attivo.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — architettura, flussi di dati, riferimenti al codice sorgente — consulta l'approfondimento del CodeWiki: [Servizio di aggiornamento](/esp3d-x/version_2x/documentation/codewiki/update_service/).
+:::

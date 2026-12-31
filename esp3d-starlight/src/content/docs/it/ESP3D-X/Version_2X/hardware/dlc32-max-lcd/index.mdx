@@ -1,0 +1,64 @@
+---
+title: "3.5' DLC32 MAX LCD (MKS ESP-TFT35)"
+description: "ESP32 - 3.5' (480x320) TFT"
+---
+
+## Supporto ESP3D-X
+
+| | |
+|---|---|
+| Cartella della scheda | [`boards/dlc32_max_lcd`](https://github.com/luc-github/ESP3D-X/tree/main/boards/dlc32_max_lcd) |
+| Opzione CMake | `DLC32_MAX_LCD` |
+| Stato | ✅ Supportato |
+| App di fabbrica | — Nessuno slot per scheda SD su questa scheda, quindi nessuna app di recupero di fabbrica. |
+| Input | Solo touch: i pulsanti della pulsantiera, l'encoder e l'interruttore sono emulati sullo schermo |
+
+### Varianti di build
+
+| Variante | Flash | Connessione CNC | Firmware di destinazione |
+|---|---|---|---|
+| `8mb_bt_ble_fluidnc` | 8 MB | Bluetooth BLE | FluidNC |
+| `8mb_bt_ble_grblhal` | 8 MB | Bluetooth BLE | grblHAL |
+| `8mb_bt_fluidnc` | 8 MB | Bluetooth (seriale + BLE) | FluidNC |
+| `8mb_bt_grblhal` | 8 MB | Bluetooth (seriale + BLE) | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | Bluetooth seriale | FluidNC |
+| `8mb_bt_serial_grblhal` | 8 MB | Bluetooth seriale | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | Seriale | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Seriale | grbl |
+| `8mb_serial_grblhal` | 8 MB | Seriale | grblHAL |
+| `8mb_serial_marlin` | 8 MB | Seriale | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (socket TCP verso la CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (socket TCP verso la CNC) | grblHAL |
+
+Consulta [Installazione](/esp3d-x/version_2x/installation/) per compilare e flashare una variante.
+
+## Hardware
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/dlc32-max-lcd/front.png)
+
+* Scheda MKS ESP-TFT35 V4.1 con un pannello TS35 da 3.5', usata come pulsantiera DLC32 MAX
+* ESP32-WROOM-32U-N8: 8MB di flash, nessuna PSRAM
+* Display TFT 320x480 da 3,5 pollici - ST7796 (SPI, 20 MHz)
+* Pannello touch capacitivo - FT6336U (I2C) - il controller resistivo XPT2046 non è montato
+* Retroilluminazione con regolazione PWM (attivo basso)
+* Nessuno slot per scheda Micro-SD
+* Collegamento CNC: UART2 sul connettore RJ11 (UART0 è usata solo per i log)
+
+## Pin
+
+Pin | Utilizzo
+----|-----
+GPIO 0 | TOUCH_SDA
+GPIO 4 | TOUCH_SCL
+GPIO 5 | TFT_BL (attivo basso, PWM)
+GPIO 14 | TOUCH_RST
+GPIO 16 | UART2_RX (CNC)
+GPIO 17 | UART2_TX (CNC)
+GPIO 18 | TFT_CLK
+GPIO 19 | TFT_MISO
+GPIO 21 | TOUCH_IRQ
+GPIO 23 | TFT_MOSI
+GPIO 25 | TFT_CS
+GPIO 27 | TFT_RST
+GPIO 33 | TFT_DC
+GPIO 35 | BUTTON

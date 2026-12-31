@@ -1,0 +1,35 @@
+---
+title : "[ESP290]"
+description : "Comando di ritardo/pausa"
+---
+Comando di ritardo/pausa
+
+## Ingresso
+`[ESP290](delay in ms) json=(no) pwd=(user password)`
+
+* json=no
+il formato dell'output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* delay
+    * se delay è vuoto, userà un ritardo di 0
+    * se delay non è vuoto, userà il ritardo indicato
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"290",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `290`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok`

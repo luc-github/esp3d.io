@@ -1,0 +1,72 @@
+---
+title: "Funzionalità"
+---
+
+Le funzionalità della V3.X sono:
+
+* Pagina di manutenzione integrata (terminale / aggiornamento del FS locale / aggiornamento del firmware ESP3D)
+* Supporto per WebUI
+* Supporto per ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3
+* Supporto per Wifi / ethernet
+* Supporto per bridge TCP raw / seriale (telnet leggero)
+* Configurazione del ritardo di boot
+* Supporto per bridge Websocket / seriale
+* Supporto per bridge Seriale / Seriale
+* Supporto per bridge seriale Bluetooth (quando il BT è supportato)
+* Supporto per il protocollo seriale MKS
+* Configurazioni dei comandi seriali
+* Supporto per l'autenticazione (admin / utente)
+* Supporto per FTP (limitato a 1 connessione alla volta)
+* Supporto per WebDav
+* Supporto per il FS locale:
+    * Little FS
+    * Fat (solo ESP32)
+* Supporto per SD
+    * Formato file
+      * SPI nativo
+      * SDIO nativo (solo ESP32)
+      * SDFat 1.x
+      * SDFat 2.x
+    * Connessione
+      * Connessione diretta
+        * ad es.: ESP32cam
+      * Connessione condivisa tramite switch hardware
+        * ad es.: Panucatt Wifi Backpack / Azteeg X5 WiFi
+      * Caricamento rapido MKS via seriale
+    * NON PIÙ SUPPORTATO
+        * Protocollo di trasferimento file M28/M29
+    * Trasferimento di file via seriale con protocollo personalizzato (previsto)
+* Supporto per USB
+    * previsto
+* FS globale sotto FTP / Webdav: SD + FS locale nella stessa directory
+* Supporto per il buzzer
+* Supporto per il pin di recovery
+* Controllo dei pin tramite comandi
+* Supporto per la fotocamera ESP32 (solo con PSRAM)
+* Supporto di base per schermo oled
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* Supporto di base per schermo tft
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* Supporto per la sincronizzazione dell'ora (manuale / server Internet)
+* Supporto per l'interprete Lua (lavoro in corso)
+* Supporto per le notifiche
+    * WebUI
+    * TFT/OLED
+    * Email
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+* Supporto per i sensori
+    * DHT 11/22
+    * Analogico
+    * BMX280
+* Supporto per script automatici all'avvio
+* Host GCODE stream di base per le macro ospitate sul FS locale (lavoro in corso)
+* Aggiornamento
+    * Configurazione di ESP3D tramite file ini su SD
+    * Aggiornamento di ESP3D tramite file binario su SD
+    * Supporto per OTA
+    * Aggiornamento tramite WebUI

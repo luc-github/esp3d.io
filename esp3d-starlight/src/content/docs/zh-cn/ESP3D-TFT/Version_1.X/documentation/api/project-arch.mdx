@@ -1010,11 +1010,12 @@ const esp_i80_st7796_config_t st7796_cfg = {
     .hor_res = DISP_HOR_RES_MAX,
     .ver_res = DISP_VER_RES_MAX,
 };
+```
 
-### Backlight drivers
-The `disp_backlight` driver is a display component that is used by the display drivers to control the backlight of the display. The `disp_backlight` driver configuration is part of display driver configuration.
+### 背光驱动
+`disp_backlight` 驱动是一个显示组件，供显示驱动用于控制显示屏的背光。`disp_backlight` 驱动的配置属于显示驱动配置的一部分。
 
-in disp_def.h:
+在 disp_def.h 中：
 ```cpp
 // Default backlight level value in percentage
 #define DISP_BCKL_DEFAULT_DUTY 100  //%

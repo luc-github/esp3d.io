@@ -1,0 +1,90 @@
+---
+title: "Trasferimento file"
+---
+
+# Trasferimento file
+
+ESP3D-X supporta diversi metodi per trasferire file verso e dal dispositivo.
+
+## Caricamento multipart HTTP
+
+### Caricamento nel filesystem flash
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+Campi del modulo:
+- `path` — Percorso della directory di destinazione
+- `myfiles` — File da caricare
+- `<path><name>S` — Campo dimensione per ogni file
+
+### Caricamento sulla scheda SD
+
+```http
+POST /sdfiles
+```
+
+Stesso formato multipart del caricamento su flash.
+
+### Aggiornamento del firmware
+
+```http
+POST /updatefw
+```
+
+Carica un file firmware `.bin` per l'aggiornamento OTA.
+
+## WebDAV
+
+WebDAV fornisce operazioni standard sui file tramite i metodi HTTP:
+
+| Metodo | Azione |
+|--------|--------|
+| GET | Lettura file / elenco directory |
+| PUT | Scrittura file |
+| DELETE | Eliminazione file/directory |
+| MKCOL | Creazione directory |
+| PROPFIND | Elenco delle proprietà |
+
+URL base: `http://<esp-ip>/webdav/`
+
+Per abilitarlo: `[ESP190]STATE=ON`
+
+## Trasferimento binario WebSocket V1
+
+L'endpoint `/wsdata` (sottoprocollo `esp3d-v1`) supporta il trasferimento binario di file ad alta velocità tramite ESP3D WebSocket Protocol V1.
+
+### Sequenza di caricamento
+
+1. **Rilevamento** — invia `SR`, ricevi `RS` con stato di inattività
+2. **Avvio** — invia `SU` con percorso + nome file + dimensione totale → ricevi `US` (ack)
+3. **Pacchetti** — invia `UP` con ID del pacchetto + dati → ricevi l'ack `PU`
+4. **Fine** — invia `EU` → ricevi `UE`
+
+### Sequenza di scaricamento
+
+1. **Rilevamento** — invia `SR`, ricevi `RS` con stato di inattività
+2. **Avvio** — invia `SD` con percorso + nome file → ricevi `DS` (ack)
+3. **Pacchetti** — il server invia `DP` con ID del pacchetto + dati → il client invia l'ack `PD`
+4. **Fine** — il server invia `ED` → il client invia `DE`
+
+Vedi [WebSockets API](/esp3d-x/version_2x/documentation/api/websockets/) per il formato completo dei frame V1.
+
+## Strumenti SD
+
+Anche i file della scheda SD possono essere gestiti tramite i comandi ESP:
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — Elenco del filesystem flash
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — Elenco del filesystem SD
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — Operazioni sui file SD (remove, mkdir, ecc.)
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I metodi di trasferimento e i dettagli del protocollo possono cambiare, poiché ESP3D-X è ancora in fase di sviluppo attivo.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — livelli di archiviazione, instradamento dei percorsi, driver backend — consulta l'approfondimento CodeWiki: [Modulo filesystem](/esp3d-x/version_2x/documentation/codewiki/filesystem/).
+:::

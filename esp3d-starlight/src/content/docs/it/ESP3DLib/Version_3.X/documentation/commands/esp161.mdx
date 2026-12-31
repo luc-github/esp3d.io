@@ -1,0 +1,36 @@
+---
+title: "[ESP161]"
+description: "Ottieni/Imposta la porta WebSocket"
+---
+
+Ottieni/Imposta la porta WebSocket
+
+## Input
+`[ESP161](port) json=(no) pwd=(admin/user password)`  
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+* port
+  * se port è vuoto, mostra la porta corrente
+  * se port non è vuoto, imposta la porta
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` ID del comando richiesto, dovrebbe essere `161`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la porta

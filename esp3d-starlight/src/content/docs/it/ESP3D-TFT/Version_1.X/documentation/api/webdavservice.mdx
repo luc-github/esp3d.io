@@ -1,0 +1,245 @@
+---
+title: "WebDAV API"
+description: "Utilizzo e API di WebDav"
+---
+
+Il server WebDAV serve flash e sd contemporaneamente.
+
+## Introduzione
+Il protocollo si basa su HTTP ed è progettato per consentire ai client di eseguire operazioni di authoring remoto di contenuti Web.   
+Il protocollo WebDav fornisce funzioni per copiare, spostare ed eliminare risorse, oltre a interrogare e impostare proprietà sulle risorse.   
+Questo protocollo ha diverse funzionalità ma molte sono inutili per lo scopo di questo progetto, quindi il protocollo sarà seguito usando solo le funzionalità necessarie.   
+
+L'autenticazione non è ancora implementata.   
+
+Non sarebbe previsto alcun namespace per i tag xml, perché non è possibile alcun conflitto nelle richieste/risposte webdav, ma Windows sembra richiederli, quindi sono stati aggiunti.  
+
+Trattandosi di un sistema embedded su rete locale, l'header `Date` non è supportato; infatti non ha senso fornire una data basata sull'anno 1970 se la data di sistema non è inizializzata.
+
+## Versione di WebDav
+La versione di WebDav che sarà utilizzata è la 1, perché non servono i metodi PROPATCH, LOCK e UNLOCK.
+L'header DAV sarà impostato a 1.
+L'header allow sarà impostato su GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, MKCOL, COPY, MOVE.
+
+## Formato del tempo
+Il formato della data per WebDav, come la data di ultima modifica e di creazione, è il formato GMT con il nome del giorno e del mese in inglese: `Thu, 01 Jan 1970 00:04:34 GMT`, perché anche se la rfc dice che può essere in questo formato: `1997-12-01T17:42:21-08:00`, sembra non utilizzabile né su Filezilla Pro né su Windows, quindi la data in inglese è indispensabile.
+
+## Metodo GET
+Il metodo GET viene utilizzato per recuperare le informazioni sulla risorsa identificata dalla Request-URI. Il contenuto della risorsa viene restituito come corpo della risposta.
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (se la risorsa è un file)
+- Content-Type (se la risorsa è un file)
+
+Il contenuto della risposta è:
+ - il file se la risorsa è un file
+ - vuoto se la risorsa è una directory
+
+Il codice di risposta è:
+- 200 se la risorsa è un file o una directory e la richiesta è andata a buon fine
+- 404 se la risorsa non esiste
+- 500 se si verifica un errore durante lo streaming del file
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+
+## Metodo HEAD
+Il metodo HEAD viene utilizzato per recuperare le informazioni sulla risorsa identificata dalla Request-URI. 
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (se la risorsa è un file)
+- Content-Type (se la risorsa è un file)
+
+A differenza del metodo GET, il metodo HEAD non restituisce il contenuto della risorsa.
+
+Il codice di risposta è:
+- 200 se la risorsa è un file o una directory e la richiesta è andata a buon fine
+- 404 se la risorsa non esiste
+- 500 se si verifica un errore durante lo streaming del file
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+
+## Metodo OPTIONS
+Il metodo OPTIONS viene utilizzato per recuperare le opzioni di comunicazione per WebDav.
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+Nessun contenuto
+Il codice di risposta è sempre 200.
+
+## Metodo DELETE
+Il metodo DELETE viene utilizzato per eliminare la risorsa identificata dalla Request-URI.
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+Nessun contenuto
+Il codice di risposta è:
+- 204 in caso di successo
+- 404 se la risorsa non esiste
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+- 500 se si verifica un errore durante l'eliminazione del file/della directory
+- 400 se la risorsa è / o /sd o /fs
+
+## Metodo MKCOL
+Il metodo MKCOL viene utilizzato per creare una nuova risorsa collection nella posizione specificata dalla Request-URI.
+La richiesta ha i seguenti header:   
+- Destination è il percorso della risorsa da creare. Da usare al posto della Request-URI se presente.
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+Nessun contenuto
+Il codice di risposta è:
+- 201 in caso di successo
+- 409 se la risorsa esiste già
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+- 500 se si verifica un errore durante la creazione della directory
+- 400 se la risorsa è / o /sd o /fs
+
+## Metodo PUT
+Il metodo PUT viene utilizzato per creare una nuova risorsa non-collection nella posizione specificata dalla Request-URI.
+La richiesta ha i seguenti header:   
+- Content-Length è la dimensione del file.
+- Content-Type è il tipo del file.
+
+Nessun header Overwrite, perché sovrascriviamo sempre il file.
+
+Il contenuto della richiesta è il contenuto della risorsa da creare.
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+- Last-Modified
+Nessun contenuto
+Il codice di risposta è:
+- 201 in caso di successo e il file viene creato
+- 204 in caso di successo e il file viene sovrascritto
+- 412 se la risorsa è una directory
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+- 500 se si verifica un errore durante la creazione del file
+- 507 se il file è troppo grande per il file system di destinazione
+
+## Metodo PROPFIND
+Il metodo PROPFIND recupera le proprietà definite sulla risorsa identificata dalla Request-URI; se la Request-URI è una collection restituisce le proprietà della collection e le proprietà dei membri della collection.
+La richiesta ha i seguenti header:
+- Depth può essere 0, 1 o infinity, ma non supportiamo infinity, quindi usiamo 1 e questo valore verrà restituito come depth nella risposta PROPFIND
+- Content-Type è il tipo del corpo della richiesta. Può essere text/xml o application/xml o application/x-www-form-urlencoded o multipart/form-data, ma supportiamo solo text/xml.
+Questo contenuto può essere ignorato, perché restituiremo sempre lo stesso tipo di contenuto.
+- Content-Length è la dimensione del corpo della richiesta.
+
+Il corpo della richiesta può essere ignorato, perché restituiremo sempre lo stesso contenuto
+
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+- Content-Type è text/xml
+- Connection: close
+- Content-Length è la dimensione del corpo della risposta, ma poiché non è possibile conoscerla prima di generare il corpo della risposta (non conosciamo il numero di risorse nella directory), useremo la chunked transfer encoding. Quindi questo header non sarà presente nella risposta.
+ - depth=1 verrà aggiunto solo nel caso di una richiesta con depth=infinity
+
+Il corpo della risposta è un documento xml contenente le proprietà della risorsa.
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>/</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/fs</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 31 Dec 1969 23:59:59 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>fs</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/sd</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>sd</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+</D:multistatus>
+
+```
+
+Il codice di risposta è:
+- 207 in caso di successo
+- 404 se la risorsa non esiste
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+
+## Metodo COPY
+Il metodo COPY viene utilizzato per copiare la risorsa identificata dalla Request-URI nella URI di destinazione.
+La copia è consentita solo per un file, non per una directory.
+È possibile copiare solo /fs in /fs e /sd in /sd
+
+La richiesta ha i seguenti header:
+- Destination è il percorso della risorsa da creare. Da usare al posto della Request-URI se presente.
+- Overwrite è un booleano che indica se la risorsa di destinazione deve essere sovrascritta se esiste già. Se l'header non è presente, il valore predefinito è false.
+- Depth può essere 0, 1 o infinity, ma non supportiamo la copia di collection, quindi questo header viene ignorato 
+
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+
+Nessun contenuto
+
+Il codice di risposta è:
+- 201 in caso di successo e il file viene creato
+- 204 in caso di successo e il file viene sovrascritto
+- 404 se la risorsa non esiste
+- 413 se la risorsa è una directory
+- 412 se la risorsa di destinazione esiste già e overwrite è false
+- 409 se overwrite è true e la destinazione e l'origine sono di tipi diversi (file o directory)
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+- 500 se si verifica un errore durante la creazione del file
+- 507 se il file è troppo grande per il file system di destinazione
+- 400 se l'origine o la destinazione è / o /sd o /fs, oppure se si prova a fare /sd in /fs o /fs in /sd
+
+## Metodo MOVE
+Il metodo MOVE viene utilizzato per spostare la risorsa identificata dalla Request-URI nella URI di destinazione.
+Non c'è unione tra la risorsa di destinazione e la risorsa di origine, ma la risorsa di destinazione viene sovrascritta/sostituita se esiste già.
+È possibile spostare solo /fs in /fs e /sd in /sd
+
+La richiesta ha i seguenti header:
+- Destination è il percorso della risorsa da creare. Da usare al posto della Request-URI se presente.
+- Overwrite è un booleano che indica se la risorsa di destinazione deve essere sovrascritta se esiste già. Se l'header non è presente, il valore predefinito è false.
+
+Gli header necessari nella risposta sono:
+- DAV
+- Allow
+
+Nessun contenuto
+
+Il codice di risposta è:
+- 201 in caso di successo e il file viene creato
+- 204 in caso di successo e il file viene sovrascritto
+- 404 se la risorsa non esiste
+- 412 se la risorsa di destinazione esiste già e overwrite è false
+- 409 se overwrite è true e la destinazione e l'origine sono di tipi diversi (file o directory)
+- 503 se si verifica un errore nell'accesso al file system locale (ad esempio accesso negato)
+- 500 se si verifica un errore durante la creazione del file
+- 400 se l'origine o la destinazione è / o /sd o /fs, oppure se si prova a spostare /sd in /fs o /fs in /sd

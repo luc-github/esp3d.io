@@ -1,0 +1,24 @@
+---
+title: Notifiche
+description: Servizi di notifica di ESP3D 2.1.X
+---
+
+La sezione delle notifiche descrive i servizi di avviso e i canali di notifica di ESP3D 2.1.X.
+È possibile configurare un tipo di notifica alla volta.
+
+### Servizi di notifica supportati
+
+- [Pushover](./pushover/)
+- [WhatsApp](./whatsapp/)
+- [Email / SMTP](./email_and_smtp/)
+- [IFTTT](./ifttt/)
+
+### Invia una notifica
+Aggiungi semplicemente il comando seguente nello script di fine del tuo slicer oppure manualmente in un file GCODE:  
+`[ESP600]msg pwd=<admin password>`
+
+### Usare i comandi di notifica da SD
+
+- su Repetier: `M118 [ESP600]msg`
+- su Marlin: `M118 P0 [ESP600]msg`
+- su Smoothieware: `echo [ESP600]msg`

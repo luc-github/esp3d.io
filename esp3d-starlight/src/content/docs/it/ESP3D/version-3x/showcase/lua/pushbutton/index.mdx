@@ -1,0 +1,53 @@
+---
+title : "Push button"
+description : "Esempio di push button"
+
+---
+### Rilevamento del push button
+
+Questo esempio rileva un push button collegato al pin 4 e invia il comando
+alla schermata della stampante quando il pulsante viene premuto.
+
+Il push button è collegato al pin 4 e il valore LOW corrisponde al momento
+in cui il pulsante viene premuto.
+
+Inserisci questo script nel file system flash di ESP3D e chiamalo dallo script di init in 
+configuration.h.   
+`#define ESP_AUTOSTART_SCRIPT "[ESP300]/FS/detectpush.lua"`
+
+Puoi anche avviarlo manualmente dal monitor seriale digitando:  
+`[ESP300]/FS/detectpush.lua`
+
+Assicurati che la seguente riga sia commentata in configure.h:   
+`#define ESP_LUA_INTERPRETER_FEATURE`
+
+```lua
+-- Setup
+-- pin 0 is connected to the push button
+local pin = 0
+-- LOW is the value when the button is pressed
+local trigger_value = LOW
+-- send ESP3D command to display current IP address to the printer screen
+local command = "[ESP212]IP:%ESP_IP%\n"
+-- variable to read the pin value
+local pinval
+local lastpush = millis()
+-- define the pin mode
+pinMode(pin, INPUT_PULLUP)
+-- Main loop
+while (true) do
+    -- read the pin value
+    pinval = digitalRead(pin)
+    -- if the pin value is `trigger_value` then send the command
+    if (pinval == trigger_value) then
+        -- do not overflow the system so only send command if at least 1 second elapsed since last one
+        if ((millis()-lastpush) > 1000) then
+            lastpush = millis()
+            -- send the command to the esp3d
+            print(command)
+        end
+    end
+    -- yield to other tasks
+    yield()
+end
+```

@@ -1,0 +1,35 @@
+---
+title : "[ESP121]"
+description : "Ottieni/Imposta la porta HTTP"
+---
+Ottieni/Imposta la porta HTTP
+
+## Input
+`[ESP121]<port> json=<no> pwd=<admin/user password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+* port
+  * se la porta è vuota, visualizza la porta attuale
+  * se la porta non è vuota, imposta la porta
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"121",
+   "status":"ok",
+   "data":"80"
+}
+```
+
+* `cmd` ID del comando richiesto, dovrebbe essere `121`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la porta

@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "Imposta / visualizza il rientro della station dal fallback di setup"
+---
+Imposta / visualizza il rientro della station dal fallback di setup, che può essere ON o OFF
+
+Quando la connessione della station fallisce e la modalità di fallback della station è `WIFI-SETUP` (vedi [[ESP104]](../esp104/)), ESP3D avvia l'access point di setup.
+Se questa impostazione è `ON`, ESP3D cerca quindi la rete della station ogni 2 minuti, ma solo finché nessun client è connesso all'access point di setup, così un utente che sta configurando la scheda non viene disconnesso.
+Quando la SSID configurata è di nuovo visibile, ESP3D riavvia la rete e si riconnette ad essa. Se questo tentativo fallisce, torna alla modalità di setup come prima.
+
+Questi messaggi vengono inviati a tutti i client, inclusa la seriale:
+* `Waiting for STA network` quando il fallback di setup inizia con questa impostazione `ON`
+* `STA network found, reconnecting` quando la rete della station è di nuovo visibile
+
+Il valore predefinito è `OFF`.
+
+## Input
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+* state
+  * se state è vuoto, visualizza lo stato corrente
+  * se state non è vuoto, imposta lo stato: `ON` o `OFF`
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `109`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato

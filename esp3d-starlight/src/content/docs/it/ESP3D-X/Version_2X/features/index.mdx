@@ -1,0 +1,144 @@
+---
+title: "Funzionalità"
+---
+
+# Funzionalità di ESP3D-X
+
+Una panoramica concisa di ciò che ESP3D-X può fare. La disponibilità dipende dal **profilo hardware**, dal **target della macchina** e dalla configurazione della build — vedi sotto.
+
+## Profili hardware
+
+Lo stesso firmware si adatta a schede molto diverse tra loro:
+
+| Profilo | Che cos'è | Esempio |
+|---|---|---|
+| **Pulsantiera completa** | Touchscreen TFT + encoder rotativo + pulsanti + interruttore + potenziometro + buzzer | PiBot Pendant V1 |
+| **Pulsantiera touch** | Solo touchscreen TFT — controlli fisici emulati sullo schermo | Schede touch ESP32-S3 |
+| **Scheda headless** | Nessuna schermata, nessun LVGL — bridge WiFi↔seriale puro gestito dalla WebUI | ESP32-C3 Bare |
+
+I gruppi di funzionalità contrassegnati con 🖥️ richiedono un display; tutto il resto funziona anche in modalità headless.
+
+## Controllo della macchina — CNC
+
+Disponibile con i target FluidNC, grblHAL e grbl:
+
+* **Jogging** — modalità continua, a passo e rapida, fino a 4 assi, passi di jog e velocità di avanzamento configurabili (un elenco per unità), passo e velocità di avanzamento manuali (Custom), Stop Jog / Stop Home
+* **Jog con volantino** — l'encoder gestisce il jog, con una sensibilità regolabile (0 = jog a passo classico, 1–100 = avanzamento proporzionale alla velocità del volantino)
+* **Inch / mm** — unità di lavoro (G20/G21) e unità di report (`$13` / `report_inches`) gestite ovunque; unità mostrata accanto alle posizioni; assi rotativi in gradi
+* **Schermata GC State** — sistema di coordinate di lavoro (G54–G59) e cambio di unità; azzeramento nel WCS attivo (`G10 L20 P0`)
+* **Modalità MPG di grblHAL** — la pulsantiera prende e restituisce il controllo automaticamente
+* **Stato in tempo reale** — posizione (WPos/MPos), velocità di avanzamento, mandrino, override, stato dei pin, avanzamento del lavoro
+* **Controllo homing**
+* **Flusso di lavoro con sonda** — sondaggio guidato con parametri di offset, corsa massima, rientro e velocità di avanzamento
+* **Flusso di lavoro per il cambio utensile** — cambio utensile manuale assistito con sonda opzionale
+* **Macro** — memorizza, organizza ed esegue in streaming macro G-code dal filesystem della scheda SD locale
+* **Streaming G-code** — streaming avviato dall'host con controllo di flusso, pausa / ripresa / interruzione
+* **Avvio di lavori da SD** — esegui i lavori dalla scheda SD del controller (`$SD/Run` su FluidNC/grblHAL)
+
+## Controllo della macchina — Stampanti 3D 🚧
+
+* **Livello di protocollo** — i gestori di comandi per Marlin, Repetier e Smoothieware sono presenti nel codice
+* **UI 3D dedicata** (temperature, piano, flussi del filamento) — **in sviluppo**, non ancora disponibile nelle build attuali
+
+## Connettività (verso la macchina)
+
+* **Seriale UART** — collegamento cablato al controller (RJ11), baud rate configurabile, scambio dei pin RX/TX
+* **Bluetooth Classic SPP** — collegamento seriale wireless al controller
+* **Bluetooth LE (GATT)** — collegamento wireless a basso consumo verso il controller
+* **Client socket TCP** — CNC su WiFi (TCP raw)
+* **Client WebSocket** — CNC su WiFi (`ws://`), con discovery del server tramite mDNS
+* **Selezione dell'output** — cambia il trasporto attivo (dall'interfaccia 🖥️ o con un comando)
+* **Modalità bridge** — con `TARGET_FW_NONE`, la scheda funziona da bridge WiFi+SD autonomo
+
+## Rete e servizi web
+
+* **WiFi** — modalità Station e Access Point, IP statico o DHCP (scansione a schermo 🖥️)
+* **Fallback di configurazione WiFi** — se la connessione in modalità station fallisce all'avvio, viene avviato un access point di configurazione ([ESP104](/esp3d-x/version_2x/documentation/commands/esp104/)); opzionalmente il dispositivo si riconnette da solo quando il router torna disponibile ([ESP109](/esp3d-x/version_2x/documentation/commands/esp109/))
+* **WebUI integrata** — interfaccia web monolitica compressa in gzip, servita dalla memoria flash, funziona offline in LAN
+* **Server HTTP** — endpoint in stile REST per comandi, file, configurazione e aggiornamento
+* **Server WebSocket** — endpoint terminale `/ws` (WebUI) ed endpoint binario `/wsdata` (protocollo V1 per gli strumenti esterni)
+* **WebDAV** — monta il filesystem del dispositivo e la scheda SD da qualsiasi client WebDAV
+* **Telnet** — bridge leggero su socket TCP
+* **mDNS / SSDP** — discovery della rete senza configurazione
+* **Sincronizzazione oraria NTP** — ora da Internet con supporto per il fuso orario (modalità STA)
+* **HTTPS / WSS** — TLS per il server integrato (opzionale, richiede schede con PSRAM)
+
+## Display e UI 🖥️
+
+* **UI touchscreen LVGL 9.6** — schermate dedicate: splash, menu principale, jog, stato, GC state, file, macro, sonda, cambio utensile, impostazioni
+* **Temi** — 4 temi, ciascuno completamente personalizzabile (26 token di colore, `esp3dtheme.ini` sulla scheda SD)
+* **Risorse UI personalizzabili** — icone, font, colori dei temi, pacchetti linguistici e suoni dell'interfaccia si trovano in una partizione `ui_resources` e possono essere sostituiti dalla scheda SD, con il kit di personalizzazione fornito con ogni firmware o con UI Studio ([Personalizzazione](/esp3d-x/version_2x/documentation/customization/))
+* **Multi-lingua** — pacchetti linguistici integrati, sostituibili o aggiungibili dalla scheda SD (`ui_*.lng`)
+* **Inserimento manuale** — nelle scansioni WiFi, server e Bluetooth: SSID nascosto, server senza mDNS, indirizzo host Bluetooth
+* **UI dashboard ridotta** — una schermata di stato in sola lettura per schermi molto piccoli (schede da 1,47")
+* **Rotazione dello schermo** — 0°, 90°, 180°, 270°
+* **Controllo della luminosità e timeout dello schermo**
+* **Blocco dello schermo** — con modalità di blocco nascosta opzionale
+* **Pulsanti virtuali** — replica a schermo dei controlli fisici, oppure funzionamento completo solo touch
+
+## Ingressi hardware 🖥️
+
+* **Encoder rotativo** — navigazione nei menu, regolazione dei valori, jog a passi
+* **Pulsanti fisici** — navigazione, selezione e azioni rapide
+* **Interruttore a 4 posizioni** — selezione contestuale (asse, vista, modalità)
+* **Potenziometro** — controllo analogico per le viste di dettaglio e le modalità di azione
+* **Buzzer** — feedback acustico e allarmi
+* **Emulazione degli ingressi** — le schede senza ingressi fisici espongono equivalenti a schermo (`ESP3D_EMULATE_HARDWARE`)
+
+## File e archiviazione
+
+* **Scheda microSD** — SPI (SDIO dove la scheda lo consente)
+* **Filesystem su flash** — LittleFS (predefinito) o FAT
+* **Filesystem globale** — vista unificata di SD e flash tramite WebDAV
+* **Trasferimento file** — upload HTTP multipart, WebDAV o protocollo binario WebSocket V1 ad alta velocità
+* **File di configurazione** — `esp3dcnf.ini` sulla SD per la configurazione iniziale
+
+## Aggiornamenti
+
+* **Aggiornamento OTA** — upload del firmware via HTTP (WebUI o API)
+* **Aggiornamento da scheda SD** — firmware flashato dalla SD all'avvio
+* **Modalità partizione factory** — aggiornamenti da SD senza partizioni APP doppie, con risparmio di memoria flash sulle schede più limitate
+* **App di recovery factory** 🖥️ — un piccolo firmware di recovery sulla maggior parte delle schede con display (`[ESP444]FACTORY` o dal menu TFT): flash dalla SD, cambio di partizione
+* **Aggiornamento della WebUI** — l'interfaccia web integrata può essere aggiornata in modo indipendente
+* **Controllo degli aggiornamenti all'avvio** — opzionale
+
+## Scripting e automazione
+
+* **Interprete Lua 5.4** — esegui script sul dispositivo con messaggistica verso la macchina e accesso ai GPIO
+* **Script di avvio automatico** — avvia automaticamente uno script Lua all'avvio
+* **Comandi [ESPxxx]** — set completo di comandi su qualsiasi trasporto (seriale, BT, USB, TCP, WebSocket, HTTP)
+* **USB CDC nativo** — sulle schede ESP32-S2/S3, la porta USB nativa è una console di comandi per un computer ([ESP935](/esp3d-x/version_2x/documentation/commands/esp935/)) o il collegamento CNC (`[ESP950]USB-CDC`) 🚧
+
+## Notifiche
+
+* **Toast a schermo** 🖥️ e notifiche WebUI
+* **Email (SMTP)**, **Pushover**, **Telegram**, **IFTTT**, **WhatsApp**, **Home Assistant**
+* **Auto-notifica** sugli eventi (lavoro completato, errori, avvio)
+
+## Sicurezza
+
+* **Autenticazione** — livelli admin / utente / ospite
+* **Autenticazione dello stream** — livello controllato a ogni riga per telnet, WebSocket e console; `[ESP500]LOGOUT`; timeout di inattività separati per HTTP e stream ([ESP510](/esp3d-x/version_2x/documentation/commands/esp510/)); vedi [Autenticazione](/esp3d-x/version_2x/documentation/authentication/)
+* **AP WiFi protetto da password**
+* **PIN Bluetooth** — PIN opzionale per l'accoppiamento Bluetooth Serial e BLE
+
+## Sensori (opzionali)
+
+Un solo tipo di sensore per build.
+
+* **DHT11 / DHT22** — temperatura e umidità
+* **BMP280 / BME280** — pressione e temperatura
+* **Ingresso analogico** — sensore analogico generico
+
+## Fotocamera (prevista)
+
+* **Cattura di snapshot** via HTTP/WebUI — richiede una scheda ESP32-S3 con PSRAM e BSP per la fotocamera
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Disponibilità delle funzionalità</h4>
+  <p>Non tutte le funzionalità sono disponibili su tutte le schede: le opzioni di connettività sono mutuamente esclusive sull'hardware con memoria limitata (ad esempio WiFi e Bluetooth non possono funzionare insieme senza PSRAM) e alcuni servizi sono opzioni di compilazione. Consulta la <a href="https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md">matrice funzionalità × SKU</a> per i dettagli sulla singola scheda.</p>
+</aside>
+
+:::tip[Dettagli tecnici]
+Per i dettagli implementativi di qualsiasi funzionalità — architettura, flussi di dati, riferimenti al codice — consulta il [Riferimento al codice](/esp3d-x/version_2x/documentation/codewiki/).
+:::

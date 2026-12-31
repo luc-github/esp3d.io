@@ -1,0 +1,52 @@
+---
+title: "[ESP610]"
+description: "Imposta/Ottieni le impostazioni di notifica"
+---
+
+ Imposta/Ottieni le impostazioni di notifica
+
+## Ingresso
+`[ESP610]type=(NONE/PUSHOVER/EMAIL/WHATSAPP/TELEGRAM/IFTTT/HOMEASSISTANT) T1=(token1) T2=(token2) TS=(Settings) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di uscita
+può essere in JSON o in testo semplice
+
+* type
+  * se type è vuoto, mostra il tipo attuale
+  * se type non è vuoto, imposta il tipo
+  attualmente sono supportati solo questi tipi:
+    - NONE
+    - PUSHOVER
+    - EMAIL
+    - TELEGRAM
+    - IFTTT (tramite webhook)
+    * HOMEASSISTANT (tramite webhook)
+
+* T1
+   * se T1 non è vuoto, imposta il token1 che dipende da [tipo di notifica](/esp3dlib/version_3x/documentation/notifications/) 
+
+* T2
+   * se T2 non è vuoto, imposta il token2 che dipende da [tipo di notifica](/esp3dlib/version_3x/documentation/notifications/) 
+
+* TS
+ se TS non è vuoto, imposta il token delle impostazioni che dipende da [tipo di notifica](/esp3dlib/version_3x/documentation/notifications/) 
+
+* pwd=(admin password)
+la password di amministrazione se l'autenticazione è abilitata
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"610",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `610`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok` quando la notifica viene inviata

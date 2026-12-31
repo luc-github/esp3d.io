@@ -1,0 +1,180 @@
+---
+title: "Scripting Lua"
+description: "Interprete Lua e API di scripting per ESP3D-X"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## Informazioni sull'interprete Lua
+
+ESP3D-X integra un motore di scripting **Lua 5.4** in grado di eseguire script Lua direttamente sul dispositivo. Gli script vengono eseguiti in modo asincrono in un task dedicato e possono comunicare con la macchina collegata (FluidNC, grblHAL, …) tramite il bus di messaggi di ESP3D-X.
+
+Lua è un linguaggio di programmazione leggero, di alto livello e multi-paradigma, progettato per l'uso embedded. Per ulteriori informazioni sul linguaggio, consulta [Lua](https://www.lua.org/).
+
+Oltre alle librerie Lua standard, ESP3D-X espone alcune funzioni e costanti aggiuntive che permettono a uno script di interagire con la macchina e con i GPIO della scheda.
+
+## Funzioni di ESP3D-X
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>print(...)</code></td>
+      <td>Invia del testo all'output della macchina. Non dimenticare di aggiungere <code>\n</code> alla fine di una riga di comando.</td>
+    </tr>
+    <tr>
+      <td><code>available()</code></td>
+      <td>Restituisce il numero di messaggi in arrivo in attesa di essere letti.</td>
+    </tr>
+    <tr>
+      <td><code>readData()</code></td>
+      <td>Legge il prossimo messaggio in arrivo (restituisce una stringa, oppure <code>nil</code> se non ce ne sono).</td>
+    </tr>
+    <tr>
+      <td><code>delay(ms)</code></td>
+      <td>Attende un numero di millisecondi (controlla pausa/arresto durante l'attesa).</td>
+    </tr>
+    <tr>
+      <td><code>yield()</code></td>
+      <td>Rilascia l'esecuzione per consentire al sistema di funzionare.</td>
+    </tr>
+    <tr>
+      <td><code>millis()</code></td>
+      <td>Restituisce il numero di millisecondi trascorsi dall'avvio della scheda.</td>
+    </tr>
+    <tr>
+      <td><code>pinMode(pin, mode)</code></td>
+      <td>Configura la modalità di un pin GPIO.</td>
+    </tr>
+    <tr>
+      <td><code>digitalWrite(pin, value)</code></td>
+      <td>Imposta il livello di un pin GPIO.</td>
+    </tr>
+    <tr>
+      <td><code>digitalRead(pin)</code></td>
+      <td>Legge il livello di un pin GPIO.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Costanti
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Costante</th>
+      <th>Valore</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>HIGH</code></td><td>1</td></tr>
+    <tr><td><code>LOW</code></td><td>0</td></tr>
+    <tr><td><code>INPUT</code></td><td>input flottante</td></tr>
+    <tr><td><code>OUTPUT</code></td><td>output</td></tr>
+    <tr><td><code>INPUT_PULLUP</code></td><td>input con pull-up</td></tr>
+    <tr><td><code>INPUT_PULLDOWN</code></td><td>input con pull-down</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Librerie Lua standard
+
+Le seguenti librerie Lua standard sono disponibili per gli script:
+
+`base`, `table`, `string`, `math`, `utf8`.
+
+<Aside type="caution">
+  Per motivi di sicurezza e di memoria, le librerie `io`, `os`, `package`, `debug` e `coroutine` **non** vengono volutamente caricate.
+</Aside>
+
+## Esecuzione degli script
+
+Gli script vengono eseguiti dal filesystem tramite i comandi ESP3D:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>[ESP300]&lt;path&gt;</code></td>
+      <td>Esegue lo script situato in <code>&lt;path&gt;</code> (ad es. <code>[ESP300]/fs/script.lua</code>).</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]</code></td>
+      <td>Interroga lo stato dell'interprete (<code>idle</code> / <code>running</code> / <code>paused</code> / <code>error</code>).</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=PAUSE</code></td>
+      <td>Mette in pausa lo script in esecuzione al prossimo checkpoint.</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=RESUME</code></td>
+      <td>Riprende uno script in pausa.</td>
+    </tr>
+    <tr>
+      <td><code>[ESP301]action=ABORT</code></td>
+      <td>Arresta immediatamente lo script in esecuzione.</td>
+    </tr>
+    <tr>
+      <td><code>[ESP420]</code></td>
+      <td>Stato del sistema — mostra <code>lua: idle</code> oppure <code>lua: running (&lt;path&gt;)</code>.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Avvio automatico
+
+Uno script può essere avviato automaticamente all'avvio. Questo viene definito in fase di build nel file `customizations/lua/customizations.h`:
+
+```c
+#define ESP3D_LUA_AUTOSTART_SCRIPT "/fs/init.lua"
+```
+
+Lo script di avvio automatico viene eseguito in modo asincrono e non blocca la sequenza di avvio.
+
+## Limitazioni
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Vincolo</th>
+      <th>Valore</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Script concorrenti</td><td>1 (una nuova esecuzione viene rifiutata mentre una è attiva)</td></tr>
+    <tr><td>Dimensione massima del file dello script</td><td>2048 byte</td></tr>
+    <tr><td>Dimensione massima dei messaggi in arrivo</td><td>128 byte (i messaggi più lunghi vengono troncati)</td></tr>
+    <tr><td><code>analogWrite</code></td><td>non implementato (conflitto LEDC con il buzzer)</td></tr>
+    <tr><td><code>analogRead</code></td><td>non implementato</td></tr>
+  </tbody>
+</table>
+</div>
+
+<Aside type="note">
+  Poiché uno script viene eseguito in un task indipendente, usa `delay(ms)` o `yield()` all'interno di cicli lunghi per evitare di attivare il watchdog dell'ESP32.
+</Aside>
+
+<Aside type="caution">
+  L'interprete Lua richiede che la funzionalità `LUA_INTERPRETER_SERVICE` sia abilitata in fase di build. Nelle build solo Bluetooth la memoria libera è limitata: usa lo scripting con cautela.
+</Aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — architettura, flussi di dati, riferimenti al codice sorgente — consulta l'approfondimento del CodeWiki: [Lua Engine](/esp3d-x/version_2x/documentation/codewiki/lua_engine/).
+:::

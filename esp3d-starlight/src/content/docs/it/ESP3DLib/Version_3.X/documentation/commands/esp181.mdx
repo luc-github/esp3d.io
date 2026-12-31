@@ -1,0 +1,44 @@
+---
+title: "[ESP181]"
+description: "Ottieni/Imposta le porte Ftp"
+---
+
+Ottieni/Imposta le porte Ftp
+
+## Input
+`ESP181]ctrl=(port) active=(port) passive=(port) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+* ctrl
+  * se ctrl è vuoto, mostra la porta ctrl corrente
+  * se ctrl non è vuoto, imposta la porta ctrl
+
+* active
+  * se active è vuoto, mostra la porta active corrente
+  * se active non è vuoto, imposta la porta active
+
+* passive
+  * se passive è vuoto, mostra la porta passive corrente
+  * se passive non è vuoto, imposta la porta passive
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

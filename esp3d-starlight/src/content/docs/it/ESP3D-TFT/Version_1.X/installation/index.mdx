@@ -1,0 +1,181 @@
+---
+title: "Installazione"
+---
+
+### Scarica il progetto
+
+#### Usando git
+* Clona il repository   
+`git clone https://github.com/luc-github/ESP3D-TFT.git ESP3D-TFT`
+* Vai al progetto   
+`cd ESP3D-TFT`
+* Aggiorna le sottounità del progetto   
+`git submodule update --init --recursive`
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Se hai un accesso alla rete limitato e hai problemi a connetterti a GitHub, è consigliabile usare il software [dev sidecar](https://github.com/docmirror/dev-sidecar).
+
+</aside>
+#### Usando il pacchetto di release
+
+*Non è ancora pronto, sii paziente*
+
+### Configura il tuo ambiente di sviluppo
+
+<a href="https://code.visualstudio.com/download"><img src="/img/installation/visual_studio_code.png" width="100px"/>Visual Studio Code</a>    
+
+Scarica e installa [VSCode](https://code.visualstudio.com/download)
+
+### Installa l'estensione espressif per vscode
+
+L'[estensione espressif](https://github.com/espressif/vscode-esp-idf-extension) può essere installata usando il gestore delle estensioni.    
+
+<a href="https://github.com/espressif/vscode-esp-idf-extension"><img src="/img/installation/espressif.png" width="100px"/>Espressif Extension</a>    
+
+Segui il [tutorial ufficiale](https://github.com/espressif/vscode-esp-idf-extension/blob/master/docs/tutorial/install.md)
+
+Puoi anche installare ESP-IDF offline. È particolarmente adatto a chi ha velocità di download lente.
+- Scarica [l'installer](https://dl.espressif.cn/dl/esp-idf/).
+- Installa l'installer.
+### Installa l'estensione CMake e l'estensione CMake Tools in vscode
+
+CMake può scaricare automaticamente i componenti richiesti per ESP3D, come la telecamera e l'host USB.
+
+### Configura l'estensione
+- Seleziona: View->Command palette 
+- Digita: configure esp
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Attualmente ESP3D-TFT usa la versione **5.1.2** pubblicata dell'IDF; l'uso di un'altra versione di release dell'IDF non è supportato.
+
+</aside>
+Se installi ESP-IDF offline, devi selezionare "UseExitSetup"
+
+
+![step1](/img/installation/UseExistSetup.png)
+
+Quindi seleziona il percorso di installazione di ESP IDF
+
+### Apri il progetto ESP3D-TFT
+- Vai su file e seleziona open folder, indicando la cartella in cui si trova il progetto
+
+### Configura il CMakeLists.txt
+Seleziona il [target](/esp3d-tft/version_1x/hardware/) in base all'hardware
+```cmake
+```txt
+# #######################################
+# Select the targeted hardware
+# #######################################
+
+# With TFT:
+OPTION(ESP32S3_HMI43V3 "TFT TARGET is ESP32S3 HMI 4.3inches" OFF)
+OPTION(ESP32_ROTRICS_DEXARM35 "TFT TARGET is ESP32 Rotrics DexArm 3.5inches" OFF)
+OPTION(ESP32S3_ZX3D50CE02S_USRC_4832 "TFT TARGET is ESP32S3 Panlee ZX3D50CE02S-SRC-4832 3.5inches" ON)
+OPTION(ESP32S3_BZM_TFT35_GT911 "TFT TARGET is ESP32S3 Panlee BZM 3.5inches" OFF)
+OPTION(ESP32S3_8048S070C "TFT TARGET is ESP32S3_8048S070C - 7.0in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_8048S050C "TFT TARGET is ESP32S3_8048S050C - 5.0in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_8048S043C "TFT TARGET is ESP32S3_8048S043C - 4.3in. 800x480 (Capacitive)" OFF)
+OPTION(ESP32S3_4827S043C "TFT TARGET is ESP32S3_4827S043C - 4.3in. 480x272 (Capacitive)" OFF)
+OPTION(ESP32_3248S035C "TFT TARGET is ESP32_3248S035C - 3.5in. 480x320 (Capacitive)" OFF)
+OPTION(ESP32_3248S035R "TFT TARGET is ESP32_3248S035R - 3.5in. 480x320 (Resistive)" OFF)
+OPTION(ESP32_2432S028R "TFT TARGET is ESP32_2432S028R - 2.8in. 320x240 (Resistive)" OFF)
+
+# Without TFT:
+OPTION(ESP32S3_FREENOVE_1_1 "HARDWARE TARGET is ESP32S3 Freenove v1.1" OFF)
+OPTION(ESP32S3_CUSTOM "HARDWARE TARGET is ESP32S3 custom board" OFF)
+OPTION(ESP32_CUSTOM "HARDWARE TARGET is ESP32 custom board" OFF)
+
+# #######################################
+# Optionally: Select hardware mods applied
+# #######################################
+#only for ESP32S3_8048S070C OR ESP32S3_8048S050C OR ESP32S3_8048S043C OR ESP32S3_4827S043C OR ESP32_3248S035C
+OPTION(HARDWARE_MOD_GT911_INT "Hardware Mod: GT911 INT pin" OFF)
+
+#Only for ESP32_3248S035C OR ESP32_3248S035R OR ESP32_2432S028R
+# 4MB Flash, no PSRAM by default
+OPTION(HARDWARE_MOD_8MB_FLASH "Hardware Mod: 8MB Flash Upgrade" OFF)
+OPTION(HARDWARE_MOD_16MB_FLASH "Hardware Mod: 16MB Flash Upgrade" OFF)
+OPTION(HARDWARE_MOD_EXT_PSRAM "Hardware Mod: External PSRAM" OFF)
+
+# #######################################
+# Select the targeted firmware
+# #######################################
+OPTION(TARGET_FW_MARLIN "Marlin firmware" ON)
+OPTION(TARGET_FW_REPETIER "Repetier firmware" OFF)
+OPTION(TARGET_FW_SMOOTHIEWARE "Smoothieware firmware" OFF)
+OPTION(TARGET_FW_GRBL "GRBL firmware" OFF)
+
+# #######################################
+# Select the Features
+# #######################################
+OPTION(ESP3D_AUTHENTICATION "Authentication on all clients" OFF)
+OPTION(DISABLE_SERIAL_AUTHENTICATION "Disable Serial Authentication" ON)
+OPTION(TIME_SERVICE  "Time service" ON)
+OPTION(SSDP_SERVICE "SSDP service" ON)
+OPTION(MDNS_SERVICE "MDNS service" ON)
+OPTION(WIFI_SERVICE "WiFi service" ON)
+OPTION(BT_SERVICE "Bluetooth service" ON)
+OPTION(WEB_SERVICES "Web Services http/websocket/webdav" ON)
+OPTION(WEBDAV_SERVICES "WebDav Services" ON)
+OPTION(TELNET_SERVICE "Telnet service" ON)
+OPTION(WS_SERVICE "WebSocket data service" ON)
+OPTION(TFT_UI_SERVICE "TFT UI service" ON)
+OPTION(SD_CARD_SERVICE "SD card service" ON)
+OPTION(NOTIFICATIONS_SERVICE "Notifications service" ON)
+OPTION(UPDATE_SERVICE "Update service" ON)
+OPTION(USE_FAT_INSTEAD_OF_LITTLEFS "Use FAT instead of LittleFS" OFF)
+
+# #######################################
+# Do not change anything below this line
+# #######################################
+cmake_minimum_required(VERSION 3.12.4)
+set(CMAKE_CXX_STANDARD 20)
+
+include (cmake/targets.cmake)
+
+include($ENV\{IDF_PATH\}/tools/cmake/project.cmake)
+
+include (cmake/features.cmake)
+
+project(ESP3D-TFT
+    VERSION 1.0
+    DESCRIPTION "ESP3D TFT")
+```
+```
+
+### Pulisci / Compila / Flasha
+- Seleziona: View->Command palette 
+    - Digita: ESP-IDF: (Clean / Build / Flash..)    
+
+oppure
+
+- Usa semplicemente il menu in basso per tutti i comandi
+
+![image](vscodeInterface.png)
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  A volte il pulsante di build non funziona e devi eliminare manualmente la directory di build
+
+</aside>
+Se la compilazione fallisce per la mancanza di componenti come ssdp o LittleFS, significa che non hai eseguito `git submodule update --init --recursive`
+
+Se la compilazione fallisce per un elemento di configurazione non dichiarato come  `CONFIG_FATFS_MAX_LFN`,  significa che il tuo sdkconfig è corrotto; succede quando cambi il target esp, potresti vedere un nuovo file con `.old` alla fine, è un bug dell'estensione, basta annullare tutte le modifiche fatte nel repository.
+
+Puoi controllare usando il comando `git status -s` per vedere se ci sono modifiche nel repository
+
+Se usi l'applicazione GitHub Desktop, annulla tutte le modifiche nel repository; se hai usato git, puoi annullare tutte le modifiche con `git reset --hard HEAD`
+Devi aggiornare il CMakeLists.txt per adattarlo al tuo hardware, perché il comando di annullamento ha rimosso le tue ultime modifiche.
+
+### Collega il TFT
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Se usi una connessione seriale, per essere sicuro che la scheda esp e la scheda collegata possano comunicare, verifica che entrambe le schede usino la stessa velocità in baud.
+</aside>

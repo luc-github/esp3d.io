@@ -1,0 +1,1374 @@
+---
+title: "API delle estensioni"
+description: "Descrizione ed esempio di codice"
+weight: 8
+---
+
+## Manifest dell'estensione
+
+A partire da WebUI 3.1, ogni estensione **deve includere un manifest** che dichiara la sua compatibilità e i metadati. Quando usi **Scan for extensions** in Settings → Interface → Extra content, la WebUI legge il manifest di ciascun file di estensione. Il manifest può trovarsi **dentro l'HTML dell'estensione** (consigliato) oppure in un **file JSON esterno** (fallback).
+
+### Manifest incorporato (consigliato)
+
+Metti il manifest **dentro** l'HTML della tua estensione, così che codice e metadati restino in un unico file. Aggiungi un blocco `<script>` con `id="esp3dext-manifest"` e `type="application/json"`:
+
+```html
+<script type="application/json" id="esp3dext-manifest">
+{
+  "name": "My Extension",
+  "owner": "MyName",
+  "version": "1.0.0",
+  "github": "https://github.com/...",
+  "description": "What this extension does.",
+  "icon": "Tool",
+  "target": "panel",
+  "refreshtime": "0",
+  "supportedVersion": "3.*",
+  "targetSystem": "*"
+}
+</script>
+```
+
+La WebUI scarica il file dell'estensione e cerca prima questo blocco. Se lo trova, lo utilizza e non richiede un file `.json` separato.
+
+### Manifest esterno di accompagnamento (fallback)
+
+Se non viene trovato alcun manifest incorporato, la WebUI cerca un file JSON con lo stesso nome base del file dell'estensione (ad es. `esp3dext-myplugin.json` per `esp3dext-myplugin.html`).
+
+- **Percorso:** Stessa directory del file `.html` / `.html.gz` dell'estensione.
+- **Nome:** Stesso nome base, estensione `.json`.
+
+### Formato del manifest
+
+| Campo | Obbligatorio | Descrizione |
+|---|---|---|
+| `name` | **Sì** | Nome visualizzato dell'estensione nell'interfaccia. |
+| `target` | **Sì** | Posizionamento: `panel`, `page` oppure `content`. |
+| `supportedVersion` | **Sì** | Pattern della versione della WebUI. `*` = qualsiasi versione; `3.*` = qualsiasi 3.x; `3.1.*` = qualsiasi 3.1.x. |
+| `targetSystem` | **Sì** | Filtro di destinazione: `*` (tutte), `3d printer`, `cnc`, `sand table`, `marlin`, `grbl`, `grblhal`. Valori multipli: `"3d printer, cnc"`. |
+| `owner` | No | Nome dell'autore. |
+| `version` | No | Versione dell'estensione (ad es. `"1.0.0"`). |
+| `github` | No | URL del repository o della pagina iniziale. |
+| `description` | No | Descrizione breve. |
+| `icon` | No | ID dell'icona nel set di icone della WebUI. Predefinito: `"Meh"`. |
+| `refreshtime` | No | Intervallo di aggiornamento in ms, oppure `"0"` per nessun aggiornamento. |
+
+Se il manifest manca, non è valido o è privo di un campo obbligatorio, l'estensione viene mostrata come **Unsupported**. Se `supportedVersion` o `targetSystem` non corrisponde alla versione o alla destinazione corrente della WebUI, l'estensione non viene aggiunta dalla scansione.
+
+Consulta la [Documentazione delle estensioni](/esp3d-webui/version_3x/documentation/extensions/#extension-manifest) per ulteriori dettagli sulla denominazione dei file, sul comportamento della scansione e sull'installazione.
+
+- [Codice base](#codice-base)
+- [Invia messaggio](#invio-messaggio)
+- [Invia un comando GCODE o un comando ESP](#invio-di-un-comando-gcode-o-di-un-comando-esp)
+- [Invia una query web](#invia-query-web)
+- [Invia un upload web](#invio-di-upload-web)
+- [Invia una richiesta di webdownload](#send-webdownload-request)
+- [Invia una notifica sonora](#invio-notifica-sonora)
+- [Invia una notifica toast](#invio-notifica-toast)
+- [Invia una richiesta di traduzione](#invio-richiesta-di-traduzione)
+- [Invia una richiesta di capabilities](#invio-di-una-richiesta-di-capacità)
+- [Salva le impostazioni dell'estensione in preferences.json](#salvare-le-impostazioni-dellestensione-in-preferencesjson)
+- [Invia una richiesta di icona](#invio-di-una-richiesta-di-icona)
+- [Invia un messaggio ad altre estensioni](#invio-di-messaggi-ad-altre-estensioni)
+- [Documentazione della finestra di dialogo modale](#documentazione-della-finestra-di-dialogo-modale)
+  - [Tipi di modale](#tipi-di-modale)
+  - [Invio di messaggi](#invio-di-messaggi)
+  - [Contenuto del modale](#contenuto-del-modale)
+  - [Tipi di campi e opzioni](#tipi-e-opzioni-dei-campi)
+  - [Gestione dei messaggi](#gestione-dei-messaggi)
+- [Codici di esempio](#codici-di-esempio)
+
+## Codice base
+Ecco un codice base per un'estensione per comunicare con la Web UI.
+
+```
+<script type="text/javascript">
+
+//Send message to web ui
+function sendMessage(msg){
+    window.parent.postMessage(msg, '*');
+}
+
+//Process Message coming from webUI
+function processMessage(eventMsg){
+    //now process eventMsg.data
+}
+
+//Setup message listener from webUI
+window.onload = (event) => {
+  window.addEventListener("message", processMessage, false);
+};
+
+</script>
+
+<div class="container">
+Display your HTML here
+</div>
+
+```
+
+Come puoi vedere, il codice è minimo. Può essere inserito sia in un pannello sia in una pagina. I CSS/tema di WebUI vengono aggiunti da WebUI dopo il caricamento, quindi non è necessario aggiungere alcuno stile. Puoi usare qualsiasi classe esistente disponibile in WebUI.
+
+La comunicazione tra il frame e la finestra principale avviene tramite messaggi che usano oggetti (basati su stringhe/array). Non usare oggetti che non possono essere clonati, altrimenti il caricamento fallirà.
+
+Un caso d'uso tipico è quando WebUI invia notifiche a un'estensione per indicare se è visibile, così l'estensione può adattare di conseguenza il proprio comportamento.
+
+Il messaggio di notifica (eventMsg.data) ha la seguente struttura:
+```
+{
+    type: 'notification',
+    content: {
+      isVisible: true | false,
+    },
+    id: 'extra_content_XXXXX'
+}
+```
+
+Il `id` è l'ID del nodo che contiene l'iframe. A differenza degli altri messaggi, una notifica con un ID specifico è indirizzata all'iframe di quel nodo e non viene trasmessa a tutti gli iframe. Se non viene fornito un ID, l'ID sarà `all`.
+Attualmente le notifiche sono limitate a isVisible e isConnected, ma è possibile aggiungere altre notifiche in futuro.
+
+Ecco un esempio di un'estensione che mostra tutte le notifiche in un elenco:
+```html
+<script type="text/javascript">
+let output = ""
+//Process Message coming from webUI
+function processMessage(eventMsg){
+    //now process eventMsg.data
+    if (eventMsg.data.type && eventMsg.data.type == "notification"){
+        if (eventMsg.data.content){
+            if (typeof eventMsg.data.content.isVisible != 'undefined'){
+                output+="Visible:" + eventMsg.data.content.isVisible + "\n";
+                }
+            if (typeof eventMsg.data.content.isConnected != 'undefined'){
+                output+="Connected:" + eventMsg.data.content.isConnected + "\n";
+                }
+            document.getElementById("notificationsApi").innerHTML=  output;
+        }
+    }
+}
+//Setup message listener from webUI
+window.onload = (event) => {
+  window.addEventListener("message", processMessage, false);
+};
+</script>
+
+<div class="container">
+<pre id="notificationsApi"></pre>
+</div>
+```
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/api/extensions/test_extension.png)
+
+---
+
+## Invio messaggio
+La struttura del messaggio usata da `window.parent.postMessage(msg, '*');` ha un formato definito: alcuni parametri sono obbligatori, altri sono opzionali e altri dipendono dal tipo di messaggio:   
+`\{type:'<message type>', target:'webui', id:'[origin]', noDispatch:[true], XXX:YYY\}`   
+`<message type>` è obbligatorio, definisce lo scopo del messaggio  
+`target:'webui'` è obbligatorio, aiuta a filtrare il messaggio    
+`id:'[origin]'` è opzionale; definisce quale ID dovrebbe leggere la risposta, se presente. Se è presente, può essere usato dall'estensione per filtrare i messaggi. Nessun ID significa che il messaggio è destinato a tutti   
+`noDispatch:[true]` è opzionale; se true, impedisce l'invio di una risposta, se presente. Se omesso o impostato su false, invia un messaggio di risposta, se presente   
+`XXX:YYY` è opzionale o obbligatorio a seconda del tipo di messaggio   
+
+---
+
+### Invio di un comando GCODE o di un comando ESP
+Esempio: `\{type:'cmd', target:'webui',id:'terminal', content:'[ESP111]'\}`   
+**type** è `cmd` (obbligatorio)  
+**target** è `webui` (obbligatorio)  
+**id** è `terminal` (opzionale)  
+**content** è il comando da inviare, in questo caso `[ESP111]` (obbligatorio)
+
+Nota: non è presente `noDispatch:true`, quindi qualsiasi risposta dal firmware ESP verrà inviata.   
+Nota 2: non c'è modo di impedire che la risposta venga trasmessa se proviene da una scheda esterna tramite seriale, anche se `id` e `noDispatch` sono impostati.
+
+* Formato della risposta: controlla `eventMsg.data`    
+
+  - in caso di successo
+    ```
+    {
+        "type": "cmd",
+        "content": {
+            "status": "success"
+            "response": "192.168.1.111",
+            "initiator": {  
+                            "content":"[ESP111]",
+                            "id":"terminal",
+                            "target":"webui", 
+                            "type":"cmd", 
+                        }
+        },
+        "id": "terminal"
+    }  
+    ```
+    **type** è `cmd`   
+    **id** è l'id impostato nel messaggio del comando per aiutare lo schermo    
+    **content** contiene lo **status** della risposta che è `success`, la risposta stessa **response**, nel nostro caso `192.168.1.111`  e anche l'  **initiator** è il comando iniziale per riferimento   
+  - in caso di errore  
+  
+    ```
+    { 
+        "type": "cmd", 
+        "content": { 
+            "status": "error", 
+            "error":"Cannot connect", 
+            "initiator": {  
+                            "content":"[ESP111]",
+                            "id":"terminal",
+                            "target":"webui", 
+                            "type":"cmd", 
+                        }
+        }, 
+        "id":"terminal"
+    }
+    ```
+
+    **type** è `error` per qualsiasi comando di errore   
+    **id** è l'id impostato nel messaggio del comando per aiutare lo schermo    
+    **content** contiene lo **status** della risposta che è `error`, e l'errore stesso **error**, nel nostro caso `Cannot connect` e anche l'  **initiator** è il comando iniziale per riferimento
+
+---
+
+### Invia query web
+Esempio: `\{type:'query', target:'webui', id:'filemanager', url:'files', args:\{action:'list', path:'/'\}\}`   
+**type** è `query` (obbligatorio)    
+**target** è `webui` (obbligatorio)    
+**id** è `terminal` (facoltativo)    
+**url** è l'url base, nel nostro caso `files` per `/files` (obbligatorio)     
+**args** è l'insieme degli argomenti URL, in questo caso `\{action:'list', path:'/'\}` per `/files?action=list&path=/` (facoltativo per la query)     
+
+Nota:  `noDispatch:true` e `id:'term'` sono applicabili in questo caso, se necessario     
+
+* Formato della risposta: controlla `eventMsg.data`   
+  - in caso di successo   
+  
+    ```
+    {
+        "type": "query",
+        "response": {
+            "status": "success",
+            "response": "{\"files\":[{\"name\":\"config.yaml\",\"size\":\"1.55 KB\"}],\"path\":\"/\",\"occupation\":\"35\",\"status\":\"ok\",\"total\":\"1.31 MB\",\"used\":\"470.08 KB\"}",
+            "initiator": {
+                            "type": "query", 
+                            "target": "webui", 
+                            "id": "filemanager", 
+                            "url": "files", 
+                            "args": {
+                                        "action": "list", 
+                                        "path": "/"
+                                    }
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `query`   
+    **id** è l'id impostato nel messaggio di output per aiutare lo schermo      
+    **content** contiene lo **status** della risposta, che è `success`, la risposta stessa **response**, nel nostro caso un JSON,  e anche l'**initiator** è il comando iniziale per riferimento   
+    
+  - in caso di errore   
+  
+    ```
+    {
+        "type": "query",
+        "response": {
+            "status": "error",
+            "error": "Cannot connect",
+            "initiator": {
+                            "type": "query", 
+                            "target": "webui", 
+                            "id": "filemanager", 
+                            "url": "files", 
+                            "args": {
+                                        "action": "list", 
+                                        "path": "/"
+                                    }
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+        
+    **type** è `query`   
+    **id** è l'id impostato nel messaggio di output per aiutare lo schermo      
+    **content** contiene lo **status** della risposta, che è `error`, e l'errore stesso **error**, nel nostro caso `Cannot connect` e anche l'**initiator** è il comando iniziale per riferimento
+
+---
+
+### Invio di upload web
+Esempio: 
+`\{type:'upload', target:'webui', id:'filemanager', url:'files', content:[...],size:500, path:"/", filename:'file.txt'\}`
+
+**type** è `upload` (obbligatorio)    
+**target** è `webui` (obbligatorio)    
+**id** è `filemanager` (facoltativo)    
+**url** è l'url base, nel nostro caso `files` per `/files` (obbligatorio per l'upload)     
+**content** è il file come oggetto array (obbligatorio)   
+**size** è la dimensione del file (obbligatorio)     
+**path** è il percorso di destinazione del file (senza includere il nome) (obbligatorio)   
+**filename** è il nome del file (senza percorso) (obbligatorio)   
+**args** è un oggetto con argomenti facoltativi come nella query; non vengono usati nel corpo POST ma nell'URL stesso   
+
+Nota:  `noDispatch:true` e `id:'filemanager'` sono applicabili in questo caso, se necessario    
+
+* Formato della risposta: controlla `eventMsg.data`   
+    Per l'upload, l'iniziatore non contiene il contenuto del file.
+  - se ha successo   
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "success",
+            "response": "{\"files\":[{\"name\":\"config.yaml\",\"size\":\"1.55 KB\"},{\"name\":\"file.txt\",\"size\":\"500B\"}],\"path\":\"/\",\"occupation\":\"35\",\"status\":\"ok\",\"total\":\"1.31 MB\",\"used\":\"470.08 KB\"}",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `upload`    
+    **id** è l'id impostato nel messaggio di output per facilitare lo schermo      
+    **content** contiene lo **status** della risposta, che è `success`, la risposta stessa **response**, nel nostro caso un JSON, e anche l' **initiator** è il comando iniziale a titolo di riferimento ma senza il contenuto del file   
+    
+  - messaggio di avanzamento  
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "progress",
+            "progress": "100",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `upload`    
+    **id** è l'id impostato nel messaggio di output per facilitare lo schermo      
+    **content** contiene lo **status** della risposta, che è `progress`, e il progresso stesso **progress**, nel nostro caso `100` = 100% e anche l' **initiator** è il comando iniziale a titolo di riferimento ma senza il contenuto del file  
+
+  - in caso di errore   
+  
+    ```
+    {
+        "type": "upload",
+        "response": {
+            "status": "error",
+            "error": "Cannot connect",
+            "initiator": {
+                            "type":"upload", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"files",
+                            "size":500, 
+                            "path":"/", 
+                            "filename":"file.txt"
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `upload`    
+    **id** è l'id impostato nel messaggio di output per facilitare l'identificazione    
+    **content** contiene lo **status** della risposta, che è `error`, e l'errore stesso **error**, nel nostro caso `Cannot connect`, e inoltre l'**initiator** è il comando iniziale per riferimento, ma senza il contenuto del file   
+    
+---
+### Invio di una richiesta di download web   
+Esempio:   
+`\{type:'download', target:'webui', id:'filemanager', url:'preferences.json'\}`   
+
+**type** è `download` (obbligatorio)    
+**target** è `webui` (obbligatorio)    
+**id** è `filemanager` (facoltativo)    
+**url** è l'URL del file, in questo caso `preferences.json` per `/preferences.json` (obbligatorio)     
+**args** è un oggetto con argomenti facoltativi, come per la query   
+
+Nota:  `id:'filemanager'` è applicabile in questo caso se necessario, ma non  `noDispatch:true` poiché lo scopo è ottenere la risposta   
+
+* Formato della risposta: controlla `eventMsg.data`     
+  - se ha successo   
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "success",
+            "response": [...],
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+**type** è `download`    
+    **id** è l'id impostato nel messaggio di output per aiutare lo schermo       
+    **content** contiene lo **status** della risposta (`success`), la risposta stessa (`response`) - in questo caso un blob che deve essere letto correttamente - e l'**initiator** (il comando iniziale, per riferimento)    
+    
+  - messaggio di avanzamento  
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "progress",
+            "progress": "100",
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `download`    
+    **id** è l'id impostato nel messaggio di output per aiutare lo schermo      
+    **content** contiene lo **status** della risposta, che è `progress`, e l'avanzamento stesso **progress**, nel nostro caso `100` = 100%, e inoltre l'**initiator** è il comando iniziale, per riferimento   
+
+  - in caso di errore   
+  
+    ```
+    {
+        "type": "download",
+        "response": {
+            "status": "error",
+            "error": "404",
+            "initiator": {
+                            "type":"download", 
+                            "target":"webui", 
+                            "id":"filemanager", 
+                            "url":"preferences.json",
+                        }
+        },
+        "id": "filemanager"
+    }
+    ```
+    
+    **type** è `download`    
+    **id** è l'id impostato nel messaggio di output per aiutare a identificare la schermata       
+    **content** contiene lo **status** della risposta, che è `error`, e l'errore stesso **error**, nel nostro caso `404` (file non trovato) e inoltre **initiator** è il comando iniziale per riferimento
+
+---
+### Invio notifica sonora
+Non c'è risposta per questo messaggio, quindi `id` non è richiesto.  
+
+  - Genera una notifica beep    
+    Esempio:    
+    `\{type:'sound', target:'webui', content:'beep'\}`   
+
+    **type** è `sound` (obbligatorio)    
+    **target** è `webui` (obbligatorio)    
+    **sound** è il tipo di suono, nel nostro caso `beep` (obbligatorio)      
+
+  - Genera una notifica di errore beep     
+    Esempio:    
+    `\{type:'sound', target:'webui', content:'error'\}`    
+
+    **type** è `sound` (obbligatorio)     
+    **target** è `webui` (obbligatorio)     
+    **sound** è il tipo di suono, nel nostro caso `error` (obbligatorio)     
+
+  - Genera una notifica con sequenza di beep    
+    Esempio:    
+    `\{type:'sound', target:'webui', content:'beep', seq:[\{ f: 1046, d: 200 \},\{ f: 1318, d: 100 \}]\}`    
+
+    **type** è `sound` (obbligatorio)     
+    **target** è `webui` (obbligatorio)     
+    **sound** è il tipo di suono, nel nostro caso `seq` (obbligatorio)     
+    **seq** è un array di sequenze di beep, in questo caso `[\{ f: 1046, d: 200 \},\{ f: 1318, d: 100 \}]` (obbligatorio). `f` è la frequenza e `d` è la durata del beep   
+
+---
+### Invio notifica toast
+
+Non c'è risposta per questo messaggio, quindi `id` non è richiesto.     
+
+  - Genera una notifica toast di successo   
+    Esempio:    
+    `\{type:'toast', target:'webui', content:\{text:'This is a success', type:'success'\}\}`   
+
+    **type** è `toast` (obbligatorio)    
+    **target** è `webui` (obbligatorio)    
+    **content** contiene il **type** del toast, nel nostro caso `success`, e il **text** da visualizzare, nel nostro caso `This is a success` (obbligatorio)     
+
+- Genera una notifica toast di errore   
+    Esempio:    
+    `\{type:'toast', target:'webui', content:\{text:'This is an error', type:'error'\}\}`    
+
+    **type** è `toast` (obbligatorio)     
+    **target** è `webui` (obbligatorio)     
+    **content** contiene il **type** del toast, nel nostro caso `error`, e il **text** da visualizzare, nel nostro caso `This is an error` (obbligatorio)     
+  
+- Genera una notifica toast normale     
+    Esempio:    
+    `\{type:'toast', target:'webui', content:\{text:'This is a toast', type:'default'\}\}`   
+    **type** è `toast` (obbligatorio)     
+    **target** è `webui` (obbligatorio)    
+    **content** contiene il **type** del toast, nel nostro caso `default`, e il **text** da visualizzare, nel nostro caso `This is a toast` (obbligatorio)   
+
+---
+### Invio richiesta di traduzione
+- Traduzione semplice
+    Esempio:    
+    `\{type:'translate', target:'webui', id:'transpanel', content:'S153'\}`   
+
+    **type** è `translate` (obbligatorio)     
+    **target** è `webui` (obbligatorio)      
+    **id** è `transpanel` (facoltativo)     
+    **content** è il testo da tradurre, in questo caso `S153` (obbligatorio)    
+
+    * Formato della risposta: controlla `eventMsg.data`   
+
+        ```
+        {
+            "type": "translate",
+            "content": {
+                "response": "Your session will end soon, do you want to stay connected ?",
+                "initiator": {
+                                "type":"translate", 
+                                "target":"webui", 
+                                "id":"transpanel", 
+                                "content":"S153"
+                            }
+            },
+            "id": "transpanel"
+        }  
+        ```
+
+        **type** è `translate`     
+**id** è l'id impostato nel messaggio del comando per aiutare a identificare la schermata    
+**content** contiene la risposta stessa **response**, nel nostro caso `Your session will end soon, do you want to stay connected ?` e inoltre **initiator** è il comando iniziale di riferimento   
+
+- Dump completo delle traduzioni  
+    Esempio:    
+    `\{type:'translate', target:'webui', id:'transpanel', all:'true'\}`    
+
+    **type** è `translate` (obbligatorio)     
+    **target** è `webui` (obbligatorio)     
+    **id** è `transpanel` (facoltativo)     
+    **all** per prendere tutte le traduzioni (obbligatorio)    
+
+    * Formato della risposta: controlla `eventMsg.data`   
+
+        ```
+        {
+            "type": "translate",
+            "content": {
+                "response": "Your session will end soon, do you want to stay connected ?",
+                "initiator": {
+                                "type":"translate", 
+                                "target":"webui", 
+                                "id":"transpanel", 
+                                "content":[....]
+                            }
+            },
+            "id": "transpanel"
+        }  
+        ```
+        **type** è `translate`     
+**id** è l'id impostato nel messaggio del comando per aiutare a identificare la schermata      
+**content** contiene la risposta stessa **response**, nel nostro caso un array di tutte le traduzioni, e inoltre **initiator** è il comando iniziale di riferimento      
+
+---
+### Invio di una richiesta di capacità   
+
+Questo permette di raccogliere tutte le capacità relative a un argomento specifico:   
+
+* se l'id è `connection` otterrai il json della risposta [ESP800] convertito in json   
+* se l'id è `features` otterrai la risposta [ESP400] convertita in json   
+* se l'id è `interface` otterrai le impostazioni da preferences.json convertite in json   
+* se l'id è `settings` otterrai le impostazioni specifiche del firmware di destinazione in formato json   
+* se l'id è `extensions` otterrai le estensioni da preferences.json convertite in json relative alle estensioni `name`   
+
+Nota: questa API raccoglie solo dati esistenti. Quindi per `features`, `interface`, `extensions` e `settings` potresti ricevere una risposta vuota se la query corrispondente non è stata eseguita.
+
+Per le impostazioni, il formato può differire da un firmware all'altro, quindi è necessario controllare la risposta per sapere come utilizzarla. La risposta è sempre una variabile denominata `machineSettings` e i contenuti importanti si trovano di solito in `machineSettings.cache`.    
+
+Esempio:    
+`\{type:'capabilities', target:'webui', id:'connection'\}`     
+
+**type** è `capabilities` (obbligatorio)     
+**target** è `webui` (obbligatorio)    
+**id** è `connection` (obbligatorio)     
+
+* Formato della risposta: controlla `eventMsg.data`     
+
+    ```
+    {
+        "type": "capabilities",
+        "content": {
+            "response": "{
+                "FWVersion": "3.0.0.a111",
+                "FWTarget": "marlin",
+                "FWTargetID": "40",
+                "Setup": "Enabled",
+                "Screen": "HMI V3",
+                "Streaming": "Enabled",
+                "SDConnection": "direct",
+                "SerialProtocol": "Raw",
+                "Authentication": "Disabled",
+                "WebCommunication": "Asynchronous",
+                "WebSocketIP": "localhost",
+                "WebSocketPort": "81",
+                "Hostname": "esp3d",
+                "WiFiMode": "STA",
+                "WebUpdate": "Enabled",
+                "FlashFileSystem": "LittleFS",
+                "HostPath": "/",
+                "Time": "none",
+                "HostTarget": "files",
+                "HostUploadPath": "/",
+                "HostDownloadPath": "/",
+                "wsID": "0"
+            }",
+            "initiator": {
+                            "type":"capabilities", 
+                            "target":"webui", 
+                            "id":"connection"
+                        }
+        },
+        "id": "connection"
+    }  
+    ```
+
+    **type** è `capabilities`     
+    **id** è l'id della capability richiesta    
+    **content** contiene la risposta stessa **response**, nel nostro caso un JSON, e anche l' **initiator** è il comando iniziale di riferimento   
+
+---
+### Salvare le impostazioni dell'estensione in preferences.json
+
+Questo consente di salvare le impostazioni dell'estensione in preferences.json. È un modo per memorizzare le impostazioni dell'estensione per la sessione successiva:   
+
+Esempio:     
+`\{type:'extensionsData', target:'webui', id:'myextension', content:'\{"setting1":"value1","setting2":"value2"\}'\}`      
+
+**type** è `extensionsData` (obbligatorio)    
+**target** è `webui` (obbligatorio)     
+**id** è `myextension` (obbligatorio)     
+**content** sono le impostazioni da salvare, in formato JSON serializzato, nel nostro caso `\{"setting1":"value1","setting2":"value2"\}` (obbligatorio)   
+
+* Formato della risposta: controlla `eventMsg.data`    
+
+    ```
+    {
+        "type": "extensionsData",
+        "content": {
+            "response": "{
+                "status": "success"
+            }",
+            "initiator": {
+                            "type":"extensionsData", 
+                            "target":"webui", 
+                            "id":"myextension",
+                            "content":"{"setting1":"value1","setting2":"value2"}"
+                        }
+        },
+        "id": "myextension"
+    }  
+    ```
+
+    **type** è `extensionsData`     
+    **id** è l'id dell'estensione che ha salvato le impostazioni   
+    **content** contiene la risposta, che è lo stato, e inoltre  **initiator** è il comando iniziale, a titolo di riferimento    
+
+---
+### Invio di una richiesta di icona
+
+WebUI include già un set di icone, quindi non è necessario aggiungerne di nuove. Se serve, puoi richiedere un'icona specifica.
+
+Nota: alcune icone possono essere specifiche di un sistema, quindi potrebbero non essere disponibili ovunque. L'icona SVG viene restituita nella risposta usando apici nel tag SVG, quindi assicurati di usarla correttamente.
+
+Le icone principali sono:
+```
+None: null,
+Activity: <Activity />,
+AlertCircle: <AlertCircle />,
+Anchor: <Anchor />,
+Aperture: <Aperture />,
+Award: <Award />,
+BarChart: <BarChart />,
+BellOff: <BellOff />,
+Bell: <Bell />,
+Bluetooth: <Bluetooth />,
+Bookmark: <Bookmark />,
+Box: <Box />,
+Camera: <Camera />,
+Cast: <Cast />,
+ChevronDown: <ChevronDown />,
+ChevronLeft: <ChevronLeft />,
+ChevronRight: <ChevronRight />,
+ChevronUp: <ChevronUp />,
+ChevronsDown: <ChevronsDown />,
+ChevronsLeft: <ChevronsLeft />,
+ChevronsRight: <ChevronsRight />,
+ChevronsUp: <ChevronsUp />,
+Clipboard: <Clipboard />,
+Clock: <Clock />,
+Cpu: <Cpu />,
+Crosshair: <Crosshair />,
+Database: <Database />,
+Delete: <Delete />,
+Download: <Download />,
+Droplet: <Droplet />,
+Edit: <Edit />,
+EyeOff: <EyeOff />,
+Eye: <Eye />,
+File: <File />,
+Filter: <Filter />,
+Flag: <Flag />,
+Frown: <Frown />,
+GitCommit: <GitCommit />,
+Globe: <Globe />,
+Grid: <Grid />,
+HardDrive: <HardDrive />,
+Hash: <Hash />,
+Heart: <Heart />,
+HelpCircle: <HelpCircle />,
+Home: <Home />,
+Image: <Image />,
+Info: <Info />,
+Layers: <Layers />,
+LifeBuoy: <LifeBuoy />,
+List: <List />,
+Loader: <Loader />,
+Lock: <Lock />,
+LogIn: <LogIn />,
+LogOut: <LogOut />,
+Mail: <Mail />,
+MapPin: <MapPin />,
+Meh: <Meh />,
+Menu: <Menu />,
+MessageSquare: <MessageSquare />,
+MinusCircle: <MinusCircle />,
+Monitor: <Monitor />,
+Moon: <Moon />,
+MoreHorizontal: <MoreHorizontal />,
+MoreVertical: <MoreVertical />,
+Move: <Move />,
+PauseCircle: <PauseCircle />,
+Percent: <Percent />,
+PlayCircle: <PlayCircle />,
+PlusCircle: <PlusCircle />,
+Power: <Power />,
+Printer: <Printer />,
+Radio: <Radio />,
+RefreshCw: <RefreshCw />,
+Repeat: <Repeat />,
+RotateCcw: <RotateCcw />,
+Save: <Save />,
+Scissors: <Scissors />,
+Send: <Send />,
+Server: <Server />,
+Settings: <Settings />,
+Share: <Share />,
+Slash: <Slash />,
+Sliders: <Sliders />,
+Smile: <Smile />,
+Star: <Star />,
+StopCircle: <StopCircle />,
+Sun: <Sun />,
+Sunrise: <Sunrise />,
+Sunset: <Sunset />,
+Tag: <Tag />,
+Target: <Target />,
+Terminal: <Terminal />,
+Thermometer: <Thermometer />,
+Tool: <Tool />,
+Trash2: <Trash2 />,
+Underline: <Underline />,
+Upload: <Upload />,
+VideoOff: <VideoOff />,
+Video: <Video />,
+VolumeX: <VolumeX />,
+Volume: <Volume />,
+WifiOff: <WifiOff />,
+Wifi: <Wifi />,
+Wind: <Wind />,
+XCircle: <XCircle />,
+ZapOff: <ZapOff />,
+Zap: <Zap />,
+```
+
+Le stampanti 3D hanno inoltre:
+
+```
+Fan, 
+FeedRate, 
+FlowRate, 
+Extruder
+```
+
+CNC ha inoltre:
+
+```
+Fan, 
+FeedRate, 
+FlowRate,
+```
+
+Esempio:     
+`\{type:'icon', target:'webui', id:'Activity'\}`    
+
+**type** è `icon` (obbligatorio)     
+**target** è `webui` (obbligatorio)     
+**id** è `Activity` (obbligatorio)     
+
+* Formato della risposta: controlla `eventMsg.data`   
+
+    ```json
+    {
+    "type": "icon",
+    "content": {
+        "response": "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z'></path><polyline points='13 2 13 9 20 9'></polyline></svg>",
+        "initiator": {
+            "type": "icon",
+            "target": "webui",
+            "id": "Activity"
+        }
+    },
+    "id": "Activity"
+    }
+    ```
+
+    **type** è `icon`    
+    **id** è l'id dell'"Activity" richiesta    
+    **content** contiene la risposta stessa **response**, nel nostro caso svg usando le virgolette, inoltre **initiator** è il comando iniziale per riferimento     
+
+---
+### Invio di messaggi ad altre estensioni
+
+Esempio: 
+```json
+{
+    type:'dispatch', 
+    target:'webui', 
+    id:'senderpanel', 
+    content:'any message' , 
+    targetid:'receiverpanel'
+}
+```   
+
+**type** è `dispatch` (obbligatorio)    
+**target** è `webui` (obbligatorio)    
+**id** è `senderpanel` (facoltativo)    
+**content** il messaggio da inviare     
+
+Nota: non c'è una risposta perché lo scopo è inviare un messaggio.
+
+---
+
+### Documentazione della finestra di dialogo modale
+
+Questa documentazione descrive come utilizzare la funzionalità della finestra di dialogo modale. La finestra di dialogo modale è una finestra pop-up che mostra un messaggio all'utente e richiede all'utente di rispondere prima di poter continuare. La finestra di dialogo modale può essere utilizzata per mostrare messaggi semplici, conferme, campi di input e più campi di input.   
+
+#### Tipi di modale
+
+Il codice supporta quattro tipi di finestre di dialogo modali:   
+
+1. Modale semplice: mostra una modale di base con un titolo, un testo e un singolo pulsante.  
+2. Modale di conferma: mostra una modale con un titolo, un testo e due pulsanti per la conferma.  
+3. Modale di input: mostra una modale con un titolo, un testo, un campo di input e due pulsanti.   
+4. Modale di campi: mostra una modale con un titolo, più campi di input e due pulsanti.  
+
+#### Invio di messaggi
+
+Per aprire una finestra di dialogo modale, devi inviare un messaggio alla finestra genitore usando la funzione `sendMessage`. Il messaggio deve avere la seguente struttura:   
+
+```javascript
+sendMessage({
+  type: 'modal',
+  target: 'webui',
+  id: 'modalpanel',
+  content: {
+    // Modal-specific content
+  }
+});
+```
+
+* type: Impostare sempre su 'modal'.   
+* target: Impostare sempre su 'webui'.   
+* id: Impostare su 'modalpanel' per tutti i tipi di modale.   
+* content: Un oggetto contenente il contenuto specifico del modale.   
+
+#### Contenuto del modale
+Ogni tipo di modale ha la propria struttura di contenuto specifica:   
+
+1. Modale semplice   
+   Esempio:    
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'This is title', 
+            id:'simple_modal', 
+            style:'default', 
+            bt1Txt:'S126', 
+            response1:'ok', 
+            text:'some text', 
+            overlay:true
+        }
+}
+```   
+
+   - **type** (obbligatorio): 'modal'     
+   - **target** (obbligatorio): 'webui'   
+   - **id** (facoltativo): 'modalpanel'   
+   - **content** (obbligatorio): Descrizione del modale   
+     - **title** (obbligatorio): Titolo del modale. Usa un testo predefinito per la traduzione.   
+     - **id** (obbligatorio): ID del modale. Esempio: 'simple_modal'  
+     - **style** (obbligatorio): Stile del modale. Per il modale semplice, usa 'default'.   
+     - **bt1Txt** (facoltativo): Testo per il pulsante 1. 'S126' verrà tradotto come 'Ok'. Se non è definito, il pulsante non verrà visualizzato.   
+     - **response1** (facoltativo): Messaggio inviato se si fa clic sul pulsante 1. Esempio: 'ok'. Il clic chiude il modale.   
+     - **bt2Txt** (facoltativo): Testo per il pulsante 2. Se non è definito, il pulsante non verrà visualizzato.   
+     - **response2** (facoltativo): Messaggio inviato se si fa clic sul pulsante 2. Il clic chiude il modale.   
+     - **hideclose** (facoltativo): Se impostato su true, nasconde il pulsante di chiusura del modale.   
+     - **overlay** (facoltativo): Se impostato su true, chiude automaticamente il modale se perde il focus.   
+     - **text** (facoltativo): Testo da visualizzare nel modale. Se è un testo predefinito, verrà tradotto.   
+
+   Nota: il pulsante di chiusura e la funzione overlay non inviano alcuna notifica alla chiusura del modale.
+
+   Formato della risposta: controlla `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "ok",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "This is title",
+           "id": "simple_modal",
+           "style": "default",
+           "bt1Txt": "S126",
+           "response1": "ok",
+           "text": "some text",
+           "overlay": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**: 'modal'   
+   - **id**: ID impostato nel messaggio del comando per facilitare l'identificazione   
+   - **content**: Contiene la risposta stessa (**response**) e l'iniziatore (comando iniziale per riferimento)   
+
+2. Modale di conferma
+   Esempio: 
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S26', 
+            id:'confirm_modal', 
+            style:'question', 
+            bt1Txt:'S27', 
+            response1:'yes', 
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            text:'S30', 
+            hideclose:true
+        }
+}
+```
+   - **type** (obbligatorio): 'modal'   
+   - **target** (obbligatorio): 'webui'   
+   - **id** (facoltativo): 'modalpanel'   
+   - **content** (obbligatorio): Descrizione della modale   
+     - **title** (obbligatorio): Titolo della modale. 'S26' verrà tradotto come 'Please Confirm'.  
+     - **id** (obbligatorio): ID della modale. Esempio: 'confirm_modal'  
+     - **style** (obbligatorio): Stile della modale. Per la modale di conferma, usa 'question'.  
+     - **bt1Txt** (facoltativo): Testo del pulsante 1. 'S27' verrà tradotto come 'Yes'. Se non definito, il pulsante non verrà visualizzato.  
+     - **response1** (facoltativo): Messaggio inviato se viene cliccato il pulsante 1. Esempio: 'yes'. Il clic chiude la modale.  
+     - **bt2Txt** (facoltativo): Testo del pulsante 2. 'S28' verrà tradotto come 'Cancel'. Se non definito, il pulsante non verrà visualizzato.  
+     - **response2** (facoltativo): Messaggio inviato se viene cliccato il pulsante 2. Esempio: 'cancel'. Il clic chiude la modale.  
+     - **hideclose** (facoltativo): Se impostato su true, nasconde il pulsante di chiusura della modale.  
+     - **overlay** (facoltativo): Se impostato su true, chiude automaticamente la modale se questa perde il focus.  
+     - **text** (facoltativo): Testo da visualizzare nella modale. 'S30' verrà tradotto come 'Do you want to update?'.  
+
+   Nota: il pulsante di chiusura e la funzione overlay non inviano alcuna notifica quando il modal viene chiuso.   
+
+   Formato della risposta: controlla `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "yes",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "S26",
+           "id": "confirm_modal",
+           "style": "question",
+           "bt1Txt": "S27",
+           "response1": "yes",
+           "bt2Txt": "S28",
+           "response2": "cancel",
+           "text": "S30",
+           "hideclose": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**: 'modal'   
+   - **id**: ID impostato nel messaggio del comando per facilitare l'identificazione   
+   - **content**: Contiene la risposta stessa (**response**) e l'iniziatore (comando iniziale per riferimento)   
+
+3. Modal di input
+   Esempio: 
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S90', 
+            id:'input_modal', 
+            style:'input',
+            validation:'bt1', 
+            bt1Txt:'S106', 
+            response1:'create', 
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            text:'S104', 
+            hideclose:true
+        }
+}
+```
+   - **type** (obbligatorio): 'modal'   
+   - **target** (obbligatorio): 'webui'   
+   - **id** (facoltativo): 'modalpanel'   
+   - **content** (obbligatorio): Descrizione del modal   
+     - **title** (obbligatorio): Titolo del modal. 'S90' verrà tradotto come 'Create Directory'.   
+     - **id** (obbligatorio): ID del modal. Esempio: 'input_modal'   
+     - **style** (obbligatorio): Stile del modal. Per il modal di input, usa 'input'.   
+     - **bt1Txt** (facoltativo): Testo del pulsante 1. 'S106' verrà tradotto come 'Create'. Se non definito, il pulsante non verrà visualizzato.   
+     - **response1** (facoltativo): Messaggio inviato se si fa clic sul pulsante 1. Esempio: 'create'. Il clic chiude il modal.   
+     - **bt2Txt** (facoltativo): Testo del pulsante 2. 'S28' verrà tradotto come 'Cancel'. Se non definito, il pulsante non verrà visualizzato.   
+     - **response2** (facoltativo): Messaggio inviato se si fa clic sul pulsante 2. Esempio: 'cancel'. Il clic chiude il modal.   
+     - **hideclose** (facoltativo): Se impostato su true, nasconde il pulsante di chiusura del modal.   
+     - **overlay** (facoltativo): Se impostato su true, chiude automaticamente il modal se perde il focus.   
+     - **text** (facoltativo): Testo da visualizzare nel modal. 'S104' verrà tradotto come 'Please type directory name'.   
+
+   Nota: il pulsante di chiusura e la funzione overlay non inviano alcuna notifica quando il modal viene chiuso.
+
+   Formato della risposta: controlla `eventMsg.data`
+   ```json
+   {
+     "type": "modal",
+     "content": {
+       "response": "create",
+       "inputData": "mydir",
+       "initiator": {
+         "type": "modal",
+         "target": "webui",
+         "id": "modalpanel",
+         "content": {
+           "title": "S90",
+           "id": "input_modal",
+           "style": "input",
+           "bt1Txt": "S106",
+           "response1": "create",
+           "bt2Txt": "S28",
+           "response2": "cancel",
+           "text": "S104",
+           "hideclose": true
+         }
+       }
+     },
+     "id": "modalpanel"
+   }
+   ```
+
+   - **type**: 'modal'   
+   - **id**: ID impostato nel messaggio del comando per facilitare l'individuazione  
+   - **content**: Contiene la risposta stessa  
+
+4. Modal di campi   
+   Esempio:   
+```json
+{
+    type:'modal', 
+    target:'webui', 
+    id:'modalpanel', 
+    content:
+        {
+            title:'S90', 
+            id:'fields_modal',
+            validation:'bt1', 
+            style:'fields', 
+            bt1Txt:'S106', 
+            response1:'create',
+            bt2Txt:'S28', 
+            response2:'cancel', 
+            hideclose:true, 
+            fields:
+                [
+                      {
+                        id: "area",
+                        label: "Area",
+                        type: "group",
+                        value: [
+                            {
+                            id: "xmin",
+                            type: "number",
+                            label: "Xmin",
+                            value: 0
+                            },
+                            {
+                            id: "xmax",
+                            type: "number",
+                            label: "Xmax",
+                            value: 0
+                            }
+                        ]
+                        },
+                        {
+                        id: "precision",
+                        type: "number",
+                        label: "Precision",
+                        value: 0,
+                        min: "0",
+                        max: "5"
+                        }
+                ]
+        }
+    }
+```
+
+   - **type** (obbligatorio): 'modal'   
+   - **target** (obbligatorio): 'webui'   
+   - **id** (facoltativo): 'modalpanel'   
+   - **content** (obbligatorio): Descrizione del modal   
+     - **title** (obbligatorio): Titolo del modal. 'S90' verrà tradotto come 'Create Item'.   
+     - **id** (obbligatorio): ID del modal. Esempio: 'fields_modal'   
+     - **style** (obbligatorio): Stile del modal. Per il modal di campi, usa 'fields'.    
+     - **validation** (obbligatorio): Definisce quale pulsante esegue la convalida e restituisce i valori modificati: 'bt1' o 'bt2'.   
+     - **bt1Txt** (facoltativo): Testo del pulsante 1. 'S106' verrà tradotto come 'Create'. Se non definito, il pulsante non verrà visualizzato.   
+     - **response1** (facoltativo): Messaggio inviato se si fa clic sul pulsante 1. Esempio: 'create'. Il clic chiude il modal.   
+     - **bt2Txt** (facoltativo): Testo del pulsante 2. 'S28' verrà tradotto come 'Cancel'. Se non definito, il pulsante non verrà visualizzato.   
+     - **response2** (facoltativo): Messaggio inviato se si fa clic sul pulsante 2. Esempio: 'cancel'. Il clic chiude il modal.   
+     - **hideclose** (facoltativo): Se impostato su true, nasconde il pulsante di chiusura del modal.   
+     - **overlay** (facoltativo): Se impostato su true, chiude automaticamente il modal se questo perde il focus.   
+     - **fields** (obbligatorio): Un array di definizioni dei campi per il modal.   
+       - **id** (obbligatorio): ID del campo.   
+       - **label** (obbligatorio): Etichetta del campo.   
+       - **type** (obbligatorio): Tipo del campo. Tipi supportati: 'text', 'select', 'boolean', group.   
+       - **value** (facoltativo): Valore predefinito del campo.   
+
+   Nota: la funzione del pulsante di chiusura e dell'overlay non invierà alcuna notifica alla chiusura del modal.  
+
+   Formato della risposta: controlla `eventMsg.data`    
+
+```json
+{
+  "type": "modal",
+  "content": {
+    "response": "create",
+    "fields": {
+      "field1": "Value 1",
+      "field2": "Option 2"
+    },
+    "initiator": {
+      "type": "modal",
+      "target": "webui",
+      "id": "modalpanel",
+      "content": {
+        "title": "S90",
+        "id": "fields_modal",
+        "validation": "bt1",
+        "style": "fields",
+        "bt1Txt": "S106",
+        "response1": "create",
+        "bt2Txt": "S28",
+        "response2": "cancel",
+        "hideclose": true,
+        "fields": [
+          {
+            "id": "field1",
+            "label": "Field 1",
+            "type": "text"
+          },
+          {
+            "id": "field2",
+            "label": "Field 2",
+            "type": "select",
+            "options": [
+              "Option 1",
+              "Option 2"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "id": "modalpanel"
+}
+```
+
+   * type: 'modal'  
+* id: ID impostato nel messaggio del comando per facilitare l'identificazione   
+* content: contiene la risposta stessa (response), i valori dei campi inseriti dall'utente (fields) e l'iniziatore (comando iniziale per riferimento)  
+
+#### Tipi e opzioni dei campi  
+La finestra modale supporta gli stessi tipi di campo dell'interfaccia, ma con alcune limitazioni. Ogni tipo può supportare opzioni diverse.    
+I tipi e le opzioni esistenti sono:     
+
+1. "pickup":   
+Attualmente non supportato nella finestra modale; viene utilizzato nella scheda Interface per selezionare la lingua o il tema
+      - "id" (obbligatorio)  
+      - "type" (obbligatorio)  
+      - "label" (obbligatorio)  
+      - "value" (obbligatorio) una stringa con il valore selezionato    
+ 
+2. "boolean":  
+Supportato nella finestra modale; utilizzato per selezionare un valore booleano (ad esempio, una casella di controllo o un interruttore)  
+      - "id" (obbligatorio)  
+      - "type" (obbligatorio)  
+      - "label" (obbligatorio)     
+      - "value" (obbligatorio) un valore booleano  
+      - "help" (facoltativo) una stringa con il testo di aiuto in un tooltip  
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo  
+
+3. "group":  
+Supportato nella finestra modale; utilizzato per raggruppare più campi. Può contenere qualsiasi tipo di campo tranne un altro gruppo  
+      - "id" (obbligatorio)   
+      - "type" (obbligatorio)  
+      - "label" (facoltativo)  
+      - "value" (obbligatorio) un array di campi   
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo   
+
+4. "number":   
+Supportato nella finestra modale; utilizzato per selezionare un valore numerico (float o intero)  
+      - "id" (obbligatorio)  
+      - "type" (obbligatorio)  
+      - "label" (obbligatorio)  
+      - "min" (facoltativo) una stringa con il valore minimo   
+      - "max" (facoltativo) una stringa con il valore massimo  
+      - "help" (facoltativo) una stringa con il testo di aiuto in un tooltip  
+      - "step" (facoltativo) una stringa con il valore del passo per l'input; può essere un float  
+      - "placeholder" (facoltativo) una stringa con il testo del placeholder   
+      - "append" (facoltativo) una stringa da aggiungere all'input del valore, come un'unità   
+      - "value" (obbligatorio) un valore numerico   
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo   
+
+5. "text":   
+  Supportato nella finestra modale; utilizzato per selezionare un valore di testo   
+
+      - "id" (obbligatorio)   
+      - "type" (obbligatorio)   
+      - "label" (obbligatorio)   
+      - "value" (obbligatorio) una stringa con il valore selezionato   
+      - "help" (facoltativo) una stringa con il testo di aiuto in un tooltip   
+      - "placeholder" (facoltativo) una stringa con il testo del placeholder   
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo   
+      - "min" (facoltativo) lunghezza minima del testo   
+      - "max" (facoltativo) lunghezza massima del testo   
+      - "regexpattern" (facoltativo) una stringa con una regex per validare il testo   
+      - "append" (facoltativo) una stringa da aggiungere all'input del valore, come un'unità   
+
+6. "list":
+Attualmente non supportato nella finestra modale; viene utilizzato nella scheda Interface per selezionare un valore da un elenco (macro, contenuti extra, ordine dei pannelli, scorciatoie)
+      - "id" (obbligatorio)
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo
+      - "fixed" (facoltativo) 
+      - "sorted" (facoltativo)
+      - "type" (obbligatorio)
+      - "label" (obbligatorio)
+      - "value" (obbligatorio)
+      - "nodelete" (facoltativo)
+      - "editable" (facoltativo)
+
+7. "select":
+Supportato nella finestra modale; utilizzato per selezionare un valore da un elenco a discesa
+      - "id" (obbligatorio)
+      - "type" (obbligatorio)     
+      - "label" (facoltativo)
+      - "value" (obbligatorio) una stringa con il valore selezionato
+      - "options" (obbligatorio) un array di oggetti con le opzioni
+      - "help" (facoltativo) una stringa con il testo di aiuto in un tooltip
+      - "depend" (facoltativo) questo non è supportato nella finestra modale, ma viene utilizzato nella scheda Interface per mostrare o nascondere un campo in base al valore di un altro campo
+
+#### Gestione dei messaggi
+Il codice ascolta i messaggi dalla finestra genitore usando la funzione handleMessage. Quando riceve un messaggio, controlla le proprietà type e id per determinare se si tratta di un messaggio relativo alla finestra modale.
+
+Se il messaggio è una risposta modale, registra il pulsante cliccato (line.response) ed esegue azioni specifiche in base al tipo di modale e alla risposta.
+
+Per il Fields Modal, se la risposta è 'create' (response1 perché la validazione è bt1), aggiorna l'oggetto defaultSettings con i valori inseriti nei campi (line.inputData).
+Per l'Input Modal, se la risposta è 'create' (response1 perché la validazione è bt1), visualizza il valore di input inserito (line.inputData).
+
+## Installare un'estensione in Web UI
+
+### Caricarla nel filesystem locale o in qualsiasi percorso disponibile per il web server
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/upload_extension.png)
+
+### Aggiungere un pannello o una pagina extra usando questa estensione
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/add_extension.png)
+
+Verrà visualizzato in base alle tue impostazioni
+![image](../../../../../../ESP3D-WebUI/Version_3.X/documentation/extensions/extra_extension_panel.png)
+
+## Codici di esempio
+
+Le estensioni di esempio seguenti dimostrano ciascuna funzionalità dell'API. Ogni file contiene un manifest integrato ed è pronto all'uso.
+
+| Esempio | Descrizione | Download |
+|---|---|---|
+| **Hello World** | Esempio di manifest sidecar (file `.json` esterno) | [helloworld.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/helloworld.html.gz) / [helloworld.json](/esp3d-webui/version_3x/documentation/api/extensions/attachments/helloworld.json) |
+| **Capabilities 1** | Interroga le funzionalità di WebUI (connessione, caratteristiche, interfaccia, impostazioni, estensioni) | [capabilities1.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/capabilities1.html.gz) |
+| **Capabilities 2** | Interroga le funzionalità con un selettore a discesa | [capabilities2.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/capabilities2.html.gz) |
+| **Dispatch** | Trasmette messaggi in broadcast tra i pannelli delle estensioni | [dispatch.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/dispatch.html.gz) |
+| **Download** | Scarica i file dal filesystem del dispositivo | [download.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/download.html.gz) |
+| **Extension Settings** | Salva e carica in `preferences.json` i dati specifici dell'estensione | [extension_settings.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/extension_settings.html.gz) |
+| **Icons** | Carica e visualizza le icone di WebUI | [icons.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/icons.html.gz) |
+| **Modal** | Dimostra tutti e quattro i tipi di finestra di dialogo modale | [modal.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/modal.html.gz) |
+| **Query** | Invia query API (ad es. elencare i file) | [query.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/query.html.gz) |
+| **Sound** | Riproduce i suoni del dispositivo e sequenze personalizzate | [sound.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/sound.html.gz) |
+| **Terminal** | Invia comandi e visualizza l'output | [terminal.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/terminal.html.gz) |
+| **Toast** | Mostra notifiche toast | [toast.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/toast.html.gz) |
+| **Translate** | Traduce le stringhe dell'interfaccia per chiave | [translate.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/translate.html.gz) |
+| **Upload** | Carica i file dal browser al dispositivo | [upload.html.gz](/esp3d-webui/version_3x/documentation/api/extensions/attachments/upload.html.gz) |
+
+Per usare un esempio, carica il file `.html.gz` sul tuo dispositivo (ad es. in `/extensions/`) e usa **Scan for extensions** in Settings → Interface → Extra content per aggiungerlo.

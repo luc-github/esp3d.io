@@ -1,0 +1,100 @@
+---
+title: "Comandi real time"
+description: "Descrizione e firmware supportati"
+weight: 3
+---
+
+Na maggior parte dei casi i comandi real time non sono comandi stampabili, quindi può essere complicato digitarli nel terminale oppure vederli nel terminale come eco. Per aggirare il problema puoi usare e vedere le variabili `text equivalent`.
+
+Si applicano ai target CNC: GRBL, grblHAL e SandTable GRBL.
+
+## grbl
+
+-   0x18 (ctrl-x): Soft-Reset: #SOFTRESET#
+-   ?: Richiede un report real time #STATUSREPORT#
+-   ~: Avvio/ripresa ciclo #CYCLESTART#
+-   !: Feed hold #FEEDHOLD#
+-   0x84: Porta di sicurezza #SAFETYDOOR#
+-   0x85: Annulla jog #JOGCANCEL#
+
+### Override dell'avanzamento
+
+-   0x90: Imposta il 100% della velocità programmata. #FO100#
+-   0x91: Aumenta del 10% #FO+10#
+-   0x92: Riduce del 10% #FO-10#
+-   0x93: Aumenta dell'1% #FO+1#
+-   0x94: Riduce dell'1% #FO-1#
+
+### Override dei movimenti rapidi
+
+-   0x95: Imposta al 100% della velocità rapida massima. #RO100#
+-   0x96: Imposta al 50% della velocità rapida. #RO50#
+-   0x97: Imposta al 25% della velocità rapida. #RO25#
+
+### Override della velocità del mandrino 10%->200%
+
+-   0x99: Imposta il 100% della velocità programmata del mandrino #SSO100#
+-   0x9A: Aumenta del 10% #SSO+10#
+-   0x9B: Riduce del 10% #SSO-10#
+-   0x9C: Aumenta dell'1% #SSO+1#
+-   0x9D: Riduce dell'1% #SSO-1#
+
+### Comandi di attivazione/disattivazione
+
+-   0x9E: Alterna arresto mandrino #T-SPINDLESTOP#
+-   0xA0: Alterna refrigerante abbondante #T-FLOODCOOLANT#
+-   0xA1: Alterna nebbia refrigerante #T-MISTCOOLANT#
+
+## grblHAL
+
+-   0x18 (ctrl-x): Soft-Reset: #SOFTRESET#
+-   0x80: Al posto di ? per richiedere un report real time #STATUSREPORT#
+-   0x81: Al posto di ~ per richiedere l'avvio del ciclo #CYCLESTART#
+-   0x82: Al posto di ! per richiedere il feed hold #FEEDHOLD#
+-   0x83: Richiede un report dello stato del parser #PARSERREPORT#
+-   0x84: Porta di sicurezza #SAFETYDOOR#
+-   0x85: Annulla jog #JOGCANCEL#
+-   0x87: Richiede un report real time completo #COMPLETEREPORT#
+-   0x88: Alterna l'interruttore virtuale di stop opzionale #T-STOPSWITCH#
+-   0x8B: Alterna la modalità MPG #MPG-ENABLE-TOGGLE#
+
+### Override dell'avanzamento
+
+-   0x90: Imposta il 100% della velocità programmata. #FO100#
+-   0x91: Aumenta del 10% #FO+10#
+-   0x92: Riduce del 10% #FO-10#
+-   0x93: Aumenta dell'1% #FO+1#
+-   0x94: Riduce dell'1% #FO-1#
+
+### Override dei movimenti rapidi
+
+-   0x95: Imposta al 100% della velocità rapida massima. #RO100#
+-   0x96: Imposta al 50% della velocità rapida. #RO50#
+-   0x97: Imposta al 25% della velocità rapida. #RO25#
+
+### Override della velocità del mandrino 10%->200%
+
+-   0x99: Imposta il 100% della velocità programmata del mandrino #SSO100#
+-   0x9A: Aumenta del 10% #SSO+10#
+-   0x9B: Riduce del 10% #SSO-10#
+-   0x9C: Aumenta dell'1% #SSO+1#
+-   0x9D: Riduce dell'1% #SSO-1#
+
+### Attivazioni/disattivazioni e extra
+
+-   0x9E: Alterna arresto mandrino #T-SPINDLESTOP#
+-   0xA0: Alterna refrigerante abbondante #T-FLOODCOOLANT#
+-   0xA1: Alterna nebbia refrigerante #T-MISTCOOLANT#
+-   0xA2: Richiede un report PID #PIDREPORT#
+-   0xA3: Conferma una richiesta di cambio utensile #TOOLCHANGE#
+-   0xA4: Alterna l'interruttore virtuale di sonda collegata #T-PROBE#
+
+## Come la WebUI li invia
+
+-   Invia un comando real time da solo, per esempio `#JOGCANCEL#` da solo nel terminale o in una riga di una macro. La WebUI sostituisce la variabile con il suo byte e lo invia tramite `/command?cmd=`. ESP3D lo invia subito al controller, senza terminatore di riga.
+-   Un byte da 0x80 viene codificato in URL come UTF-8: `0x85` viaggia come `%C2%85`. ESP3D elimina lo `0xC2` e il controller riceve il singolo byte `0x85`. Le versioni di ESP3D successive alla 3.1.3 lo fanno; la 3.1.3 e le versioni precedenti inoltrano anche il byte `0xC2`.
+-   All'interno di una riga più lunga (`G0 X10 #FEEDHOLD#`), la variabile fa parte di quella riga: ESP3D non la gestisce come un comando real time.
+
+### Modalità MPG di grblHAL
+
+Quando una pulsantiera MPG ha il controllo (`MPG:1` nel report di stato), grblHAL disattiva la ricezione sulla porta ESP3D: ogni comando inviato dalla WebUI va perso, compresi i comandi real time (feed hold, reset, override), e nulla viene rieseguito dopo `MPG:0`. Solo i comandi ESP3D (`[ESP...]`) continuano a funzionare, perché ESP3D li gestisce direttamente. La WebUI mostra un badge `MPG` nel pannello di stato e un toast di errore per ogni comando perso; il comando viene comunque inviato. `0x8B` (#MPG-ENABLE-TOGGLE#) viene letto solo sulla porta MPG, quindi la WebUI non può attivare o disattivare la modalità MPG.

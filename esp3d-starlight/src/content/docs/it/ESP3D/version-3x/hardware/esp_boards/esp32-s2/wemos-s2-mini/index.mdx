@@ -1,0 +1,26 @@
+---
+title : "Wemos S2 mini"
+description :  "Wemos S2 mini"
+---
+[Documentation](https://www.wemos.cc/en/latest/s2/s2_mini.html)
+
+## Specifiche
+* ESP32-S2 (single-core) con 4MB di memoria flash, antenna ceramica da 2MB PSRAM
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+
+    La scheda non ha un chip USB-UART, la porta USB è l'USB nativa dell'ESP32-S2.
+
+    * Con l'ambiente PlatformIO `wemos_s2_mini`, la porta USB viene usata come porta seriale da un computer (client USB CDC, vedi [USB](../../../../documentation/usb/#usb-cdc)), mentre la stampante / CNC usa i pin Serial RX=GPIO37 / TX=GPIO39, perché i pin UART0 predefiniti (43/44) non sono esposti su questa scheda.
+    * Con `USB_SERIAL_FEATURE` invece, la porta USB è USB Serial OTG, quindi può essere collegata alla porta USB della stampante/CNC se supportata, vedi [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+<aside class="info-panel">
+  <p><strong>Nota 2:</strong></p>
+
+    La porta USB della stampante / CNC di solito non fornisce alcuna alimentazione, quindi potrebbe essere necessario alimentare la scheda per farla funzionare.
+
+</aside>
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/back.jpg)
+![image](/img/hardware/esp_boards/esp32-s2/wemos-s2-mini/pinout.jpg)

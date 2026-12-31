@@ -1,0 +1,42 @@
+---
+title: "[ESP510]"
+description: "Imposta/ottieni il timeout della sessione"
+---
+
+Imposta/mostra il timeout della sessione
+
+## Ingresso
+`[ESP510]<timeout> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* timeout
+  * se timeout è vuoto, mostra il timeout attuale (0~255 minuti); 0 significa timeout disabilitato
+  * se timeout non è vuoto, imposta il timeout
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":"10"
+}
+```
+
+* `cmd` ID del comando richiesto, deve essere `510`
+* `status` stato del comando, deve essere `ok`
+* `data` contenuto della risposta, qui il timeout attuale
+
+ - formato testo semplice
+
+```Text
+10
+```

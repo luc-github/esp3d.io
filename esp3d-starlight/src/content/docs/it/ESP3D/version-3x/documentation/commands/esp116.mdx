@@ -1,0 +1,35 @@
+---
+title : "[ESP116]"
+description : "Imposta/modalità IP della stazione display Ethernet"
+---
+Imposta/modalità IP della stazione display Ethernet
+
+## Input
+`[ESP116](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* mode
+  * se mode è vuoto, mostra la modalità corrente
+  * se mode non è vuoto, imposta la modalità configurata: `DHCP` o `STATIC`
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"116",
+   "status":"ok",
+   "data":"DHCP"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `116`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità

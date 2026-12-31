@@ -1,0 +1,68 @@
+---
+title : "Seeed Studio XIAO ESP32S3 Sense"
+description :  "Seeed Studio XIAO ESP32S3 Sense"
+---
+[Documentazione](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html)
+
+## Specifiche
+* ESP32-S3 con 8MB di memoria flash, 8MB PSRAM (opi), antenna con connettore ipex, fotocamera oV2640, microfono digitale, lettore di schede SD
+
+
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/back.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/pinout.png)
+
+
+SD (SPI):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funzione</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CS</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>MISO</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Fotocamera: CAMERA_MODEL_XIAO_ESP32S3
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+
+    La scheda non ha un chip USB-UART, la porta USB è l'USB nativa dell'ESP32-S3. Può essere usata in due modi:
+
+    * Come porta seriale per un computer (client USB CDC): compila con `USB_CDC_CLIENT_FEATURE` e `ARDUINO_USB_CDC_ON_BOOT=1`, la stampante / CNC è quindi collegata ai pin seriali (UART0 è `Serial0`), vedi [USB](../../../../documentation/usb/#usb-cdc) e [[ESP935]](../../../../documentation/commands/esp935/).
+    * Come USB Serial OTG: compila con `USB_SERIAL_FEATURE`, la scheda è collegata alla porta USB della stampante/CNC se supportata, vedi [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel" data-icon="tip">
+  <p><strong>Nota 2:</strong></p>
+
+    La porta USB della stampante / CNC di solito non fornisce alimentazione, quindi potrebbe essere necessario alimentare la scheda per farla funzionare.
+    </aside>

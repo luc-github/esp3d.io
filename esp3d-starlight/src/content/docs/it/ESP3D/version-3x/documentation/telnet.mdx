@@ -1,0 +1,67 @@
+---
+description : "Impostazioni Telnet"
+title : "Informazioni su Telnet"
+weight : 9
+---
+
+## Informazioni su Telnet
+
+L'ESP ha un server tcp raw che può essere usato per eseguire comandi. Viene chiamato Telnet anche se non è un vero protocollo telnet.
+Si comporta come una porta seriale: puoi inviare comandi terminanti con `\n` e ricevere la risposta.
+
+Il protocollo tcp raw non supporta alcuna autenticazione, ma se l'autenticazione è abilitata devi usare un comando ESPXXX qualsiasi con la password appropriata per autenticare la connessione durante la prima connessione. Gli altri comandi verranno eseguiti solo dopo il completamento dell'autenticazione. Non sarà necessario autenticarsi di nuovo per i comandi successivi fino alla disconnessione.
+
+## Impostazioni
+
+* Il server Telnet è abilitato per impostazione predefinita e ascolta sulla porta 23.
+Assicurati che `#define TELNET_FEATURE` sia definito in configuration.h
+
+* Puoi configurare il Telnet con le seguenti impostazioni:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Descrizione</th>
+      <th>Metodo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Enable Telnet</td>
+      <td>Abilita o disabilita il server Telnet</td>
+      <td>WebUI o comando ESP</td>
+    </tr>
+    <tr>
+      <td>Telnet port</td>
+      <td>La porta usata dal server Telnet</td>
+      <td>WebUI o comando ESP</td>
+    </tr>
+    <tr>
+      <td>Telnet user password</td>
+      <td>Password di livello utente</td>
+      <td>WebUI o comando ESP</td>
+    </tr>
+    <tr>
+      <td>Telnet admin password</td>
+      <td>Password di livello amministratore</td>
+      <td>WebUI o comando ESP</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+
+* Puoi anche disattivare il messaggio di benvenuto visualizzato quando il client si connette al server Telnet, se causa problemi con la tua applicazione client.
+
+    In configuration.h basta decommentare la seguente riga per abilitare il server Telnet:
+`#define DISABLE_TELNET_WELCOME_MESSAGE`

@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "Definisce gli script usati quando lo stream è in pausa/interrotto/ripristinato"
+---
+
+Definisce gli script usati quando lo stream è in pausa/interrotto/ripristinato
+
+## Input
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* action (pause/stop/resume)
+ assegna uno script all'azione
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `702`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui gli script correnti per ogni azione

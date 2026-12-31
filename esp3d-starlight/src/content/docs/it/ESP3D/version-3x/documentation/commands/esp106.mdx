@@ -1,0 +1,39 @@
+---
+title : "[ESP106]"
+description : "Imposta la password dell'access point"
+---
+Imposta la password dell'access point
+
+## Input
+`[ESP106]<password> <NOPASSWORD> json=<no> pwd=<admin/user password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password di amministratore se l'autenticazione è abilitata
+
+* password
+  * se la password non è vuota, imposta la password
+
+* NOPASSWORD
+  * se NOPASSWORD è presente, rimuove la password
+
+* se la password è vuota e NOPASSWORD non è presente, genera un errore: `Password not displayable``
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"106",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` identificativo del comando richiesto, dovrebbe essere `106`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok`

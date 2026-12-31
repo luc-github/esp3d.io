@@ -1,0 +1,52 @@
+---
+title : "VSCode & Platformio"
+---
+
+## Prepara l'ambiente di sviluppo
+
+* Scarica e installa [VSCode](https://code.visualstudio.com/download)
+
+* Aggiungi [PlatformIO IDE extension](https://platformio.org/install/ide?install=vscode) a VSCode
+
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+    Platformio ha interrotto il supporto con espressif per esp32 a partire dall'aggiornamento del core 3.0, ora per esp32 si usa al suo posto un progetto della community [pioarduino](https://github.com/pioarduino/platform-espressif32), i test sono stati eseguiti con arduino esp32 core 3.0.4 / IDF 5.1.4.
+
+    `platform = https://github.com/pioarduino/platform-espressif32/releases/download/51.03.04/platform-espressif32.zip`
+</aside>
+
+## Apri la cartella della directory ESP3D in VSCode
+La prima volta che apri il progetto, vscode deve scaricare tutti i file necessari, quindi abbi pazienza
+
+<img src="/img/installation/open_vscode2_1.png" alt="Apri ESP3D in VSCode" class="img-medium" />
+
+## Configurazione di ESP3D   
+
+Apri esp3d/configuration.h e imposta le funzionalità che desideri.
+
+Puoi anche generarlo usando il configuratore ESP3D, che semplifica molto questo passaggio.  
+
+[![badge](https://img.shields.io/badge/ESP3D-Configurator-red?plastic&logo=preact)](https://luc-github.github.io/)
+
+Vedi [configurazione](./configuration/).
+
+## Seleziona il target in VSCode
+
+<img src="/img/installation/vscode2_1.png" alt="Selezione del target PlatformIO in VSCode" class="img-medium" />
+
+
+* [env:esp32dev] per schede ESP32   
+* [env:esp32cam] per schede ESP32 Camera   
+* [env:esp32-TTGO_T_Display] per schede ESP32 con display TTGO_T   
+* [env:esp32-ST7789] per schede ESP32 con display ST7789   
+* [env:esp32-s2]per schede ESP32-S2   
+* [env:esp32-s3]per schede ESP32-S3  
+* [env:esp32-c3]per schede ESP32-C3  
+* [env:esp8266] per schede ESP8266 con flash da 4MB    
+* [env:esp01s_160mhz] per schede ESP8266 con flash da 1MB   
+
+## Collega la tua scheda
+
+## Compila e flasha il tuo modulo
+
+Usa Upload and monitor dell'ambiente target che hai selezionato per compilare e flashare il tuo modulo.

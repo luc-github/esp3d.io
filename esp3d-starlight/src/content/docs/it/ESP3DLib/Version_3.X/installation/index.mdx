@@ -1,0 +1,58 @@
+---
+title: "Installazione"
+---
+
+Nei file di configurazione di Marlin:
+### Configuration.h
+
+Seleziona una scheda basata su ESP32.
+
+Decommenta la seconda porta seriale per consentire a esp3d di ricevere tutti i feedback della stampante
+```cpp
+/**
+ * Select a secondary serial port on the board to use for communication with the host.
+ * :[-1, 0, 1, 2, 3, 4, 5, 6, 7]
+ */
+#define SERIAL_PORT_2 -1
+```
+### Configuration_adv.h
+
+Abilita il supporto di ESP3DLib usando:
+`#define ESP3D_WIFISUPPORT   // ESP3D Library WiFi management (https://github.com/luc-github/ESP3DLib)`
+
+Puoi opzionalmente definire l'access point a cui la tua scheda deve connettersi:
+
+  `#define WIFI_SSID "Wifi SSID"`   
+  `#define WIFI_PWD  "Wifi Password"`   
+se non sono definiti o li lasci così, la scheda fungerà da Access Point; potrai poi completare la configurazione usando la riga di comando o l'interfaccia web.
+
+Assicurati che queste impostazioni siano abilitate: sono obbligatorie per ESP3DLib
+```cpp
+#define WEBSUPPORT          // Start a webserver (which may include auto-discovery)
+#define WIFI_CUSTOM_COMMAND // Accept feature config commands (e.g., WiFi ESP3D) from the host|
+#define CUSTOM_SD_ACCESS    // Enable another lib accessing the SD card without conflicts
+```
+Web Update è supportato da ESP3DLib, ma puoi anche usare:
+```cpp
+#define OTASUPPORT          // Support over-the-air firmware updates
+```
+
+Per abilitare la funzione di autenticazione, che è disabilitata per impostazione predefinita:
+```cpp
+//AUTHENTICATION_FEATURE: protect pages by login password.
+#define AUTHENTICATION_FEATURE
+```
+per disabilitare una di queste funzioni, che sono abilitate per impostazione predefinita:
+
+```cpp
+//MDNS_FEATURE: this feature allow  type the name defined
+//in web browser by default: http:\\marlinesp.local and connect
+#define DISABLE_MDNS_FEATURE
+
+//SSDD_FEATURE: this feature is a discovery protocol, supported on Windows out of the box
+//Rely on Configuration_adv.h
+#define DISABLE_SSDP_FEATURE
+
+//CAPTIVE_PORTAL_FEATURE: In SoftAP redirect all unknow call to main page
+#define DISABLE_CAPTIVE_PORTAL_FEATURE
+```

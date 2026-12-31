@@ -1,0 +1,53 @@
+---
+title : "[ESP931]"
+description : "Ottieni / imposta il baudrate del Serial Bridge"
+---
+Imposta il baudrate del Serial Bridge
+
+## Ingresso
+`[ESP931](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+
+* baudrate
+  * se baudrate è vuoto, verrà visualizzato il baudrate corrente
+  * se baudrate non è vuoto, imposterà il baudrate
+    attualmente sono supportati solo questi baudrate:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"931",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `931`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui il baudrate corrente
+
+ - formato testo semplice
+
+```Text
+115200
+```

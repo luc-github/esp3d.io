@@ -1,0 +1,36 @@
+---
+title: "[ESP112]"
+description: "Imposta / Mostra hostname"
+---
+
+Imposta / Mostra hostname
+
+## Input
+`[ESP112]<hostname> json=<no> pwd=<admin/user password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password admin se l'autenticazione è abilitata
+
+* hostname
+  * se hostname è vuoto, mostra l'hostname corrente
+  * se hostname non è vuoto, imposta l'hostname
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `112`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui l'hostname

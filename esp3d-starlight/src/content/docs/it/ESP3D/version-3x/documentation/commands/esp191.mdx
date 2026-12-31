@@ -1,0 +1,35 @@
+---
+title : "[ESP191]"
+description : "Ottieni/Imposta la porta WebDav"
+---
+Ottieni/Imposta la porta WebDav
+
+## Input
+`[ESP191]<port> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+  * port
+      * se la porta è vuota, verrà visualizzata la porta corrente
+      * se la porta non è vuota, imposterà la porta
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"191",
+   "status":"ok",
+   "data":"80"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `191`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la porta

@@ -1,0 +1,28 @@
+---
+title: Notifica Pushover
+description: Configurazione della notifica Pushover in ESP3D 2.1.X
+---
+
+[Pushover](https://pushover.net/) è un servizio a pagamento.
+
+Supponendo che tu abbia un account Pushover (anche solo di prova) e che il client Pushover sia già installato sul telefono o sul PC:
+
+1. Vai su [https://pushover.net/](https://pushover.net/) e accedi con email e password  
+   ![Accesso a Pushover](/img/notifications/pushover/logon.png)
+
+2. Una volta connesso potrai ottenere il token 1, il token utente  
+   ![Token utente Pushover](/img/notifications/pushover/token1.png)
+
+3. Devi anche generare un token dell'applicazione, che è il token 2  
+   ![Token dell'app Pushover](/img/notifications/pushover/token2.png)
+
+4. Generazione del token 2:  
+   ![Generazione del token dell'applicazione Pushover](/img/notifications/pushover/token2b.png)
+
+5. Salva in ESP3D il token 1 e il token 2 generati e imposta PUSHOVER come fornitore di notifiche  
+   `[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`
+
+6. Digita `[ESP610]` per verificare (T1 e T2 non verranno mostrati)
+
+7. Prova a inviare un messaggio:  
+   `[ESP600]Hi there, test from ESP3D`

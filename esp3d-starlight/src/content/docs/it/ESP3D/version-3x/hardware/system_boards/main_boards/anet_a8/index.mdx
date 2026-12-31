@@ -1,0 +1,109 @@
+---
+title : "Schede Anet fino alla v1.5 e 1.7"
+description :  "Nessun socket disponibile"
+---
+
+#### Schede Anet fino alla v1.5
+
+* Passo 1
+
+Dovrai dissaldare le resistenze R52 e R53 – sono resistenze da zero ohm e non servono a nulla se non a collegare il chip atmega direttamente al convertitore USB-UART presente sulla scheda (il chip CH340). Fallo CON MOLTA attenzione – non vuoi danneggiare la scheda. Se non te la senti – non farlo.
+
+![step1](/img/hardware/system_boards/main_boards/anet_a8/image08-300x300.jpg)
+
+* Passo 2
+
+Prepara la scheda madre della stampante. Richiede una modifica semplice, che non interferisce con il suo funzionamento successivo – salda soltanto un header maschio a 3 pin x 2 file su J8 e aggiungi 2 jumper (o cavetti jumper) come mostrato nell’immagine:
+
+![step1](/img/hardware/system_boards/main_boards/anet_a8/image05-300x300.jpg)
+
+* Passo 3
+
+Collega l’ESP a J3 rispettando il pinout
+
+![step3](/img/hardware/system_boards/main_boards/anet_a8/image00-232x300.jpg)
+
+
+##### Pinout
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>ESP</th>
+      <th>J3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tx</td>
+      <td>Rx</td>
+    </tr>
+    <tr>
+      <td>Rx</td>
+      <td>Tx</td>
+    </tr>
+    <tr>
+      <td>GND</td>
+      <td>GND</td>
+    </tr>
+    <tr>
+      <td>VCC</td>
+      <td>3.3V</td>
+    </tr>
+    <tr>
+      <td>CH_PD</td>
+      <td>3.3V</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+####  Schede Anet v1.7
+
+A differenza delle schede più vecchie, questa scheda non richiede la rimozione di alcuna resistenza.  
+Dovrai saldue due fili dal numero 9 e dal numero 10; è consigliabile collegarli al pin 1 e 2 del connettore J3.  
+
+![step1](/img/hardware/system_boards/main_boards/anet_a8/board.jpg)
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tensione dei pin della scheda</td>
+      <td>5V</td>
+    </tr>
+    <tr>
+      <td>Firmware della scheda</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Nota sulla configurazione della scheda</td>
+      <td>Nessuna, usa la stessa seriale della porta USB, quindi non usarle entrambe insieme</td>
+    </tr>
+    <tr>
+      <td>Nota sulla configurazione di ESP3D</td>
+      <td>Seriale raw, nessuna SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

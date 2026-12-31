@@ -1,0 +1,46 @@
+---
+title: "Caricamento del file"
+description: "Parametri per il caricamento del file"
+weight: 2
+---
+
+Il caricamento del file avviene tramite una richiesta POST multipart form data.
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+Tutti i parametri vengono inviati prima dei dati del file stesso.
+
+Per ogni file:
+
+#### Il parametro path (obbligatorio)
+Il parametro path è il percorso in cui il file verrà caricato. È un percorso assoluto che parte dalla root del filesystem e non contiene il nome del file.
+
+#### Il parametro della dimensione del file (facoltativo ma consigliato)
+Il parametro della dimensione del file è la dimensione del file da caricare. Serve a verificare se il file può essere caricato e a verificare che il file sia stato caricato completamente.
+Il nome dell'argomento è il percorso completo del file con il nome del file, con suffisso `S`.
+Il valore è la dimensione del file in byte.
+
+#### Il parametro dell'ora del file (facoltativo)
+Il parametro dell'ora del file è l'ultima data di modifica del file da caricare. È facoltativo, ma consente di impostare l'ora corretta sul file sull'ESP che non ha una sincronizzazione dell'ora.
+Il nome dell'argomento è il percorso completo del file con il nome del file, con suffisso `T`.
+Il formato del valore è ISO 8601 (`YYYY-MM-DDThh:mm:ss`) senza fuso orario.
+
+#### Il dato binario del file (obbligatorio)
+Il dato binario del file è il dato del file stesso. È l'ultimo parametro della richiesta POST multipart form data e contiene anche il nome completo del file.

@@ -1,0 +1,48 @@
+---
+title : "[ESP301]"
+description : "Script di query e controllo ESP300"
+---
+Script di query e controllo ESP300
+
+## Input
+`[ESP301]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* action
+  * se action è vuoto, mostra lo stato corrente
+  * se action non è vuoto, imposta l'azione
+  attualmente sono supportate solo queste azioni:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * se CLEAR_ERROR è presente, cancella lo stato di errore corrente
+
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"301",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myscript.lua"
+   }
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `301`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato corrente dello script

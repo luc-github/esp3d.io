@@ -1,0 +1,56 @@
+---
+title: "ESP3D-X"
+---
+
+### Che cos'è ESP3D-X?
+
+ESP3D-X è il firmware di nuova generazione per pulsantiere basate su ESP32 con display TFT, progettato come successore di **ESP3D-TFT**.
+
+Offre un'interfaccia completa, touch e di controllo fisico, per le **macchine CNC** che eseguono FluidNC o grblHAL, ed è architettato per supportare anche le stampanti 3D.
+
+ESP3D-X è basato sul framework **ESP-IDF 5.4.x** e utilizza **LVGL 9.2.x** per l'interfaccia utente, offrendo un'esperienza moderna, reattiva e altamente configurabile.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Stato pre-alpha</h4>
+  <p>ESP3D-X si trova attualmente nella fase <strong>pre-alpha</strong>. Funzionalità, API e supporto hardware possono cambiare in modo significativo. I feedback e i contributi sono benvenuti.</p>
+</aside>
+
+### Stato attuale
+
+- **Versione:** 2.0 (pre-alpha)
+- **Scheda principale supportata:** [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+- **Firmware di macchina supportati:** FluidNC, grblHAL(in corso), Marlin (da realizzare), Repetier (da realizzare), Smoothieware (da realizzare),
+- **Schede aggiuntive:** il supporto per altre schede verrà portato progressivamente
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_X-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-X?style=flat-square)](https://github.com/luc-github/ESP3D-X/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-x?style=flat-square)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+### Precauzioni di cybersicurezza
+
+<aside class="info-panel">
+  <h4>Cybersicurezza</h4>
+  <p>Se intendi accedere al tuo ESP dall'esterno della tua rete privata, devi applicare alcune regole di sicurezza di base per evitare che chiunque possa accedere al tuo ESP.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Disclaimer</h4>
+  <p>Queste informazioni sono di riferimento — sei responsabile della tua scheda e della tua rete Internet; non siamo responsabili di eventuali danni ai dispositivi della tua rete.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Raccomandazioni</h4>
+  <p>Devono essere eseguiti i seguenti passaggi prima che il tuo ESP sia visibile su Internet pubblico:</p>
+  <ul>
+    <li>Attiva l'autenticazione nel file di configurazione prima di flashare</li>
+    <li>Cambia utente e password predefiniti (si può fare con i comandi o con l'interfaccia web)</li>
+  </ul>
+  <p>È inoltre fortemente consigliato:</p>
+  <ul>
+    <li>Usare password robuste</li>
+    <li>Usare password uniche, non uguali a quelle di altri account</li>
+    <li>Cambiare la password regolarmente</li>
+    <li>Configurare il tuo box per reindirizzare una porta diversa dalla 80 alla porta 80 dell'ESP</li>
+  </ul>
+</aside>

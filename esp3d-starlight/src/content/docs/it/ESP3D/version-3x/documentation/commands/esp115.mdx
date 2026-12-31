@@ -1,0 +1,35 @@
+---
+title : "[ESP115]"
+description : "Ottieni/Imposta lo stato immediato della rete"
+---
+Ottieni/Imposta lo stato immediato della rete (WiFi/BT/Ethernet) che può essere ON o OFF
+
+## Ingresso
+`[ESP115](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+* mode
+  * se mode è vuoto, mostra la modalità corrente
+  * se mode non è vuoto, imposta la modalità: `ON` o `OFF`
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"115",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `115`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità

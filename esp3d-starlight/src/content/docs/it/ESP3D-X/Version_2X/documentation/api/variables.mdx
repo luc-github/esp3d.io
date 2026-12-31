@@ -1,0 +1,129 @@
+---
+title: "Variabili"
+---
+
+# Variabili e impostazioni
+
+ESP3D-X espone le sue impostazioni interne tramite il comando `[ESP400]` (lettura di tutte) e il comando `[ESP401]` (scrittura di una). Ogni impostazione ha una **posizione** (`P`), un **tipo** (`T`) e un **valore** (`V`).
+
+## Struttura delle impostazioni
+
+Le impostazioni vengono restituite come array JSON da `[ESP400]json=yes`. Ogni voce contiene:
+- `P` — Posizione (indice)
+- `T` — Tipo (`B`=byte, `S`=stringa, `A`=indirizzo IP, `I`=intero)
+- `V` — Valore corrente
+- `H` — Etichetta leggibile
+- `O` — Elenco delle opzioni (per i valori enumerati)
+- `M` — Valore minimo
+- `X` — Valore massimo
+- `MS` — Lunghezza minima della stringa
+- `MX` — Lunghezza massima della stringa
+
+## Elenco delle impostazioni
+
+### Sistema
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| output | Client di output | B | porta seriale (1), porta usb (2) |
+| baud | Velocità baud | B | 9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000 |
+| usb-serial baud | Baud seriale USB | B | Uguale a baud |
+| targetfw | Firmware di destinazione | B | Unknown(0), Grbl(10), Marlin(20), Smoothieware(40), Repetier(50), grblHAL(80), HP_GL(90), FluidNC(100) |
+| language | Lingua dell'interfaccia | B | Dipende dai pacchetti linguistici integrati |
+
+### Rete
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| radio mode | Modalità radio | B | none(0), sta(1), ap(2), setup(3), bt_serial(4), bt_ble(5) |
+| radio_boot | Modalità di avvio radio | B | no(0), yes(1) |
+| hostname | Nome host | S | 1–32 caratteri |
+| SSID | SSID STA | S | 1–32 caratteri |
+| pwd | Password STA | S | 0–64 caratteri |
+| ip mode | Modalità IP STA | B | dhcp(0), static(1) |
+| sta fallback mode | Fallback STA | B | none(0), setup(3) |
+| ip | IP statico STA | A | Indirizzo IP |
+| msk | Maschera statica STA | A | Maschera IP |
+| gw | Gateway statico STA | A | Gateway IP |
+| DNS | DNS statico STA | A | DNS IP |
+| SSID | SSID AP | S | 1–32 caratteri |
+| pwd | Password AP | S | 8–64 caratteri |
+| ip | IP statico AP | A | Indirizzo IP |
+| channel | Canale AP | B | 1–14 |
+
+### Sicurezza
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| session timeout | Timeout della sessione | B | 0–255 min |
+| admin pwd | Password admin | S | 0–16 caratteri |
+| user pwd | Password utente | S | 0–16 caratteri |
+
+### Servizi
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| enable | Servizio HTTP | B | no(0), yes(1) |
+| port | Porta HTTP | I | 1–65535 |
+| port | Porta HTTPS | I | 1–65535 |
+| enable | WebDAV | B | no(0), yes(1) |
+| enable | Telnet/Socket | B | no(0), yes(1) |
+| port | Porta Telnet/Socket | I | 1–65535 |
+| enable | Server WebSocket | B | no(0), yes(1) |
+| notification | Tipo di notifica | B | none(0), pushover(1), email(2), telegram(3), ifttt(4), whatsapp(5), homeassistant(6) |
+| auto notif | Notifica automatica | B | no(0), yes(1) |
+| t1 | Token di notifica 1 | S | 0–63 caratteri |
+| t2 | Token di notifica 2 | S | 0–63 caratteri |
+| ts | Impostazione token di notifica | S | 0–63 caratteri |
+
+### Host G-code
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| pause_script | Script di pausa | S | 0–255 caratteri |
+| resume_script | Script di ripresa | S | 0–255 caratteri |
+| stop_script | Script di arresto | S | 0–255 caratteri |
+
+### Dispositivo
+
+| Posizione | Etichetta | Tipo | Valori / Intervallo |
+|----------|-------|------|----------------|
+| speedx | Divisore SPI (SD) | B | 1, 2, 4, 6, 8, 16, 32 |
+| SD updater | Controllo aggiornamento SD | B | no(0), yes(1) |
+| theme | Tema del display | B | Blue(0), Green(1), Red(2), Orange(3), Yellow(4), Purple(5), Pink(6), Gray(7), White(8) |
+| orientation | Orientamento del display | B | portrait(0), landscape(1), portrait_inverted(2), landscape_inverted(3) |
+| lockUI | Blocco UI | B | no(0), yes(1) |
+| HidelockUI | Nascondi blocco UI | B | no(0), yes(1) |
+| brightness | Luminosità | I | 0–100 |
+| buzzer | Buzzer | B | no(0), yes(1) |
+| interval | Intervallo sensore | I | 0–3600000 ms |
+| i-time | Ora Internet | B | no(0), yes(1) |
+| tzone | Fuso orario | S | Dall'elenco supportato |
+| t-server | Server ora 1–3 | S | 0–255 caratteri |
+
+## Lettura delle impostazioni
+
+```
+[ESP400]json=yes
+```
+
+## Scrittura di un'impostazione
+
+```
+[ESP401]P=<position> T=<type> V=<value>
+```
+
+Esempio:
+```
+[ESP401]P=baud T=B V=115200
+```
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>Le posizioni e la disponibilità delle impostazioni dipendono dalla configurazione della build (funzionalità CMake). Alcune impostazioni sono presenti solo quando il servizio corrispondente è compilato.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli di implementazione — architettura, flussi di dati, riferimenti al codice sorgente — consulta l'approfondimento del CodeWiki: [Modulo delle impostazioni](/esp3d-x/version_2x/documentation/codewiki/settings/).
+:::

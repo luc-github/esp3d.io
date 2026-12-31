@@ -1,0 +1,36 @@
+---
+title: "[ESP110]"
+description: "Imposta / Mostra lo stato della radio all'avvio"
+---
+
+Imposta / mostra lo stato della radio all'avvio, che può essere BT, STA, AP, CONFIG, OFF
+
+## Input
+`[ESP110]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+il formato dell'output
+può essere in JSON o in testo semplice  
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* mode
+  * se mode è vuoto, mostra la modalità corrente
+  * se mode non è vuoto, imposta l'impostazione della modalità: `BT`, `STA`, `AP`, `CONFIG` o `OFF`
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"110",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `110`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità `OFF`

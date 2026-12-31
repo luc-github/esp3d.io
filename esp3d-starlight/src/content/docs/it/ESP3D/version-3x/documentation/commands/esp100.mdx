@@ -1,0 +1,41 @@
+---
+title : "[ESP100]"
+description : "Imposta / Mostra SSID della stazione"
+prev:
+  link: /esp3d/version-3x/documentation/commands/
+  label: Overview
+next:
+  link: /esp3d/version-3x/documentation/commands/esp101/
+  label: ESP101
+---
+
+Imposta / Mostra SSID della stazione
+
+## Input
+`[ESP100](SSID) json=(no) pwd=(admin/user password)`
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* SSID
+  * se SSID è vuoto, verrà mostrata la SSID corrente
+  * se SSID non è vuoto, imposterà la SSID
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"100",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `100`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la SSID

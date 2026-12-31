@@ -1,0 +1,41 @@
+---
+title : "[ESP500]"
+description : "Ottieni lo stato di autenticazione / accesso / disconnessione"
+---
+Ottieni lo stato di autenticazione, accedi o disconnettiti
+
+## Input
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(user/admin password)`
+accesso: il client ottiene il livello di questa password (utente o admin) e lo mantiene per la sua sessione. Una password errata risponde `Wrong password` e il livello non cambia. Da un client in streaming (telnet, WebSocket, Bluetooth, USB CDC, bridge seriale), ecco come autenticarsi, vedi [Autenticazione](../../authentication/)
+
+* LOGOUT
+il client torna a guest. Dall'interfaccia web, chiude anche la sessione web e il WebSocket del terminale. Un collegamento seriale non protetto resta admin
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `500`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` il livello attuale di questo client: `admin`, `user`, `guest` o `Not authenticated`
+
+ - formato di testo semplice
+
+```Text
+admin
+```

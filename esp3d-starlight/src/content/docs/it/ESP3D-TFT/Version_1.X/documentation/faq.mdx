@@ -1,0 +1,57 @@
+---
+title: "Domande frequenti"
+description: "Domande frequenti e relative risposte"
+weight: 9
+---
+
+* [Rendere silenzioso l'avvio](#rendere-silenzioso-lavvio)
+<hr/> 
+
+### Rendere silenzioso l'avvio
+
+All'avvio il bootloader della scheda ESP genera un report visualizzato sulla seriale; questo report può disturbare la comunicazione con la scheda collegata.
+Può variare a seconda delle schede ma generalmente è simile a questo:
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+Pertanto renderlo silenzioso è indispensabile.
+
+#### Su ESP32
+Il report del bootloader non viene visualizzato se GPIO15 è collegato a GND all'avvio.
+
+#### Su ESP32-S3
+Su ESP32-S3 il report del bootloader viene sempre visualizzato per impostazione predefinita; la modifica del comportamento può essere effettuata una sola volta per il pin GPIO46:
+nel file sdkconfig modifica
+```
+#
+# Boot ROM Behavior
+#
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```   
+con   
+```
+#
+# Boot ROM Behavior
+#
+# CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH=y
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```
+
+Poi flasha la scheda; in seguito puoi annullare la modifica nel file di configurazione SDK, poiché non verrà più presa in considerazione, dato che la modifica è consentita una sola volta.
+Sulla [Panlee](/esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/) e sulla [HMI S3](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) il pin che attiva il report del bootloader è il GPIO 46 ed è a livello basso all'avvio.

@@ -1,0 +1,45 @@
+---
+title: "[ESP900]"
+description: "Ottieni / Imposta lo stato della comunicazione seriale principale"
+---
+
+Ottieni stato / Imposta comunicazione seriale
+
+## Input
+`[ESP900](state) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* state
+  * se state è vuoto, mostra lo stato attuale
+  * se state non è vuoto, imposta lo stato
+  attualmente sono supportati solo questi stati:
+    - ENABLE
+    - DISABLE
+
+* pwd=(admin password)
+la password admin se l'autenticazione è abilitata
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"900",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `900`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato attuale
+
+ -Testo
+
+```Text
+ENABLED
+```

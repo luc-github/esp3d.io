@@ -1,0 +1,51 @@
+---
+title: "[ESP401]"
+description: "Imposta le impostazioni di ESP3D"
+---
+
+Imposta le impostazioni di ESP3D
+
+## Input
+`[ESP401]<P=id> <T=type> <V=value> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di uscita
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* P
+    * P è l'id o la posizione in EEPROM dell'impostazione da modificare
+
+* T
+      * T è il tipo dell'impostazione da modificare
+      * T può essere:
+        -   S: per stringa
+        -   I: per intero
+        -   B: per Byte
+        -   A: per indirizzo IP / Maschera
+        -   F: per float (solo grblHAL)
+        -   M: per maschera di bit (solo grblHAL)
+        -   X: per campo di bit esclusivo (solo grblHAL)
+
+* V
+      * V è il valore da impostare
+      se il valore contiene uno spazio aggiungi `\`` davanti allo spazio, così non viene visto come separatore
+      es.: `[ESP401]P=1 T=S V=My\ SSID json`
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"401",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `401`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui l'id/posizione dell'impostazione modificata

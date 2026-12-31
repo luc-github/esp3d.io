@@ -1,0 +1,60 @@
+---
+title: Ecosistema ESP3D
+description: Documentazione ufficiale per ESP3D, ESP3DLib, ESP3D-TFT, ESP3D-X ed ESP3D-WebUI
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+<Mermaid />
+
+# Che cos'è l'ecosistema ESP3D?
+
+L'ecosistema ESP3D è una raccolta di progetti basati su schede Espressif come ESP8266 ed ESP32. Il suo scopo è fornire funzionalità WiFi agli utenti di stampanti 3D, macchine CNC, tavoli a sabbia e plotter.
+
+A seconda della configurazione e dell'hardware la soluzione può variare, ma l'obiettivo è fornire un insieme di funzionalità che funzionino su dispositivi diversi.
+
+Consulta il menu per vedere i progetti attuali: ciascuno ha un'implementazione diversa per lo stesso scopo.
+
+## Quale progetto dovrei usare?
+
+### In base all'hardware
+
+```mermaid
+graph LR
+  A{<strong>Hardware?</strong>} -->|ESP8266| B[ESP3D]
+  A -->|ESP32| C{<strong>È la scheda principale?</strong>}
+  C -->|No| D{<strong>Ha un touchscreen?</strong>}
+  C -->|Sì| E[ESP3DLib]
+  D -->|Sì| F[ESP3D-TFT]
+  D -->|No| G[ESP3D]
+```
+
+### In base alla connessione
+
+```mermaid
+graph LR
+  A{<strong>Connessione?</strong>} -->|Seriale| B{<strong>Ha un touchscreen?</strong>}
+  B -->|No| H[ESP3D]
+  B -->|Sì| I[ESP3D-TFT]
+  A -->|USB| C{<strong>È un ESP32-S3?</strong>}
+  C -->|No| D[Spiacenti, nessun supporto per questo]
+  C -->|Sì| E{<strong>Ha un touchscreen?</strong>}
+  E -->|Sì| F[ESP3D-TFT]
+  E -->|No| G[Sarà disponibile a breve in ESP3D]
+```
+
+### In base alle funzionalità
+
+```mermaid
+graph LR
+  A{<strong>È la scheda principale?</strong>} -->|Sì| B{<strong>Hardware?</strong>}
+  B -->|ESP8266| C[Spiacenti, nessun supporto per questo]
+  B -->|ESP32| D[ESP3DLib]
+  A -->|No| E{<strong>Hardware?</strong>}
+  E -->|ESP8266| F[ESP3D]
+  E -->|ESP32| G{<strong>Ha un touchscreen?</strong>}
+  G -->|Sì| H{<strong>Pulsantiera CNC?</strong>}
+  H -->|Sì| J[ESP3D-X]
+  H -->|No| K[ESP3D-TFT]
+  G -->|No| I[ESP3D]
+```

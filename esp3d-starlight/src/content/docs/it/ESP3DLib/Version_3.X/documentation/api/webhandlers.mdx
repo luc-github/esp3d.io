@@ -1,0 +1,161 @@
+---
+title: "Web handler"
+description: "Descrizione dei web handler e dei parametri"
+---
+
+### / (GET)
+La root è il handler predefinito in cui vengono serviti tutti i file. Se non è definito alcun file, cerca index.html o index.html.gz (compresso).
+Se chiami un file specifico, cerca filename e filename.gz (compresso).
+Se non è definito alcun file e non esiste index.html(.gz), mostra la pagina integrata.
+Un altro modo per mostrare la pagina integrata è /?forcefallback=yes.
+
+### /sd/ (GET)
+Serve qualsiasi file dalla scheda SD, se presente. È solo un wrapper per la lettura della scheda SD; nessun upload.
+
+### /files (GET/POST)
+Questo handler gestisce tutti i comandi del file system (FS), inclusi gli upload.   
+    Le opzioni/argomenti possibili sono:   
+- `quiet=yes` può essere usato quando non si vogliono elencare i file ma solo caricare quelli caricati    
+- `path=...` definisce il percorso del file    
+- `action=...` definisce l'azione da eseguire, che può essere:  
+        - delete   
+            elimina il file definito da `filename=...` userà anche `path=...` per ottenere il percorso completo  
+        - deletedir  
+            elimina la directory definita da `filename=...` userà anche `path=...` per ottenere il percorso completo    
+        - createdir
+             crea la directory definita da `filename=...` userà anche `path=...` per ottenere il percorso completo  
+- `createPath=yes` durante l'upload, se il percorso non esiste, viene creato (solo POST)
+- `(filename)S=...` indica la dimensione del file caricato con nome (filename), deve essere impostato prima che il file venga caricato, solo POST   
+
+L'output è un oggetto JSON:  
+
+    ```json
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /sdfiles (GET/POST) )
+Questo handler gestisce tutti i comandi per SD, inclusi gli upload su SD (solo SD condivisa e diretta).     
+    Le opzioni/argomenti possibili sono:   
+- `quiet=yes` può essere usato quando non si vogliono elencare i file ma solo caricare quelli caricati    
+- `path=...` definisce il percorso del file    
+- `action=...` definisce l'azione da eseguire, che può essere:  
+        - list
+            Aggiorna le statistiche dei file
+        - delete   
+            elimina il file definito da `filename=...` userà anche `path=...` per ottenere il percorso completo  
+        - deletedir  
+            elimina la directory definita da `filename=...` userà anche `path=...` per ottenere il percorso completo    
+        - createdir
+             crea la directory definita da `filename=...` userà anche `path=...` per ottenere il percorso completo  
+- `createPath=yes` durante l'upload, se il percorso non esiste, viene creato (solo POST)
+- `(filename)S=...` indica la dimensione del file caricato con nome (filename), deve essere impostato prima che il file venga caricato, solo POST   
+
+L'output è un oggetto JSON:   
+
+    ```json
+    {
+        "files":[ //the file list
+            {
+                "name":"3Oc-pika2.gco",//the name of the file
+                "shortname":"3Oc-pika2.gco", //the 8.3 short name if available; otherwise the file name
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (SD_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the size is -1 because it is a directory
+                "time":"" //no time for directories optional as it depends on (SD_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+### /upload (POST)
+Questo handler è per le schede MKS (quando il protocollo MKS è abilitato). Gestisce solo gli upload su SD.    
+
+### /command (GET)
+Questo handler è per tutti i comandi. Il parametro è `cmd=...`
+se è un comando `[ESPXXX]` la risposta è la risposta `[ESPXXX]`
+se non è un comando `[ESPXXX]` la risposta è `ESP3D says: command forwarded` e può essere ignorata
+
+### /login (GET/POST)
+Questo handler gestisce l'autenticazione quando è abilitata.
+    Le opzioni/argomenti possibili sono:  
+        - `DISCONNECT=YES`
+            azzera la sessione corrente, rimuove il cookie di autenticazione, imposta lo stato su `disconnected` e il codice di risposta a 401
+        - `SUBMIT=YES`
+            per effettuare il login servono anche `PASSWORD=...` e `USER=...`, la risposta sarà 200 in caso di successo e 401 in caso di fallimento
+            se l'utente è già autenticato può usare `NEWPASSWORD=...` al posto di `PASSWORD=...` per cambiare la propria password; in caso di successo la risposta viene restituita con codice 200, altrimenti il codice sarà 500 se la modifica non riesce o se il formato della password non è valido
+
+Output:
+
+- se autenticato e senza invio:   
+    `\{"status":"Identified","authentication_lvl":"admin"\}` e codice 200
+- se non autenticato e senza invio:  
+    `\{"status":"Wrong authentication!","authentication_lvl":"guest"\}` e codice 401
+
+### /config (GET)
+questo handler è una scorciatoia per il comando [ESP420] in modalità testo, per ottenere l'output in json aggiungi `json=yes`
+
+### /updatefw (GET/POST)
+Questo handler è per l'upload e l'aggiornamento del firmware.
+L'output della risposta è:
+`\{"status":"..."\}` se l'upload riesce l'ESP riavvia
+
+### /snap (GET)
+Questo handler è per ESP32-CAM con fotocamera abilitata, per catturare un frame.
+Risponde inviando un'immagine JPG. 
+
+### /description.xml (GET)
+Questo handler è per SSDP (se abilitato), per fornire le informazioni del dispositivo.  
+
+```json
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Handler per il bypass del captive portal
+Per evitare il reindirizzamento a index.html (e quindi l'aggiornamento della pagina), sono stati aggiunti alcuni handler classici; puntano tutti a /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/

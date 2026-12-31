@@ -1,0 +1,16 @@
+---
+title : "SOnOff"
+description : "SOnOff"
+---
+
+## Specifiche
+* ESP8266 con 4MB di memoria flash, antenna ceramica
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-1.png)
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.jpeg)
+![image](/img/hardware/esp_boards/esp8266/sonoff/Sonoff-2.png)
+
+![image](/img/hardware/esp_boards/esp8266/sonoff/sonoff.png)
+Il relè è collegato al GPIO12 e può essere gestito tramite il comando ESP201:
+
+Quindi `[ESP201]P=12 V=0` dovrebbe spegnerlo e `[ESP201]P=12 V=1` dovrebbe accenderlo

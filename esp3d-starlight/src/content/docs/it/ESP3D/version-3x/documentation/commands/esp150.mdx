@@ -1,0 +1,42 @@
+---
+title : "[ESP150]"
+description : "Ottieni/Imposta il ritardo di avvio in ms / Avvio verbose"
+---
+ Ottieni/Imposta il ritardo di avvio in ms / Avvio verbose
+
+## Ingresso
+`[ESP150](delay=time in milliseconds) (verbose=ON/OFF) json=(no) pwd=(admin/user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+ * delay
+    * se delay è vuoto, mostra il ritardo corrente
+    * se delay non è vuoto, imposta il ritardo
+
+* verbose
+    * se verbose è vuoto, mostra lo stato verbose corrente
+    * se verbose non è vuoto, imposta lo stato verbose
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"150",
+   "status":"ok",
+   "data": {
+      "delay": "100",
+      "verbose": "OFF"
+    }
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `150`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui il ritardo e lo stato verbose

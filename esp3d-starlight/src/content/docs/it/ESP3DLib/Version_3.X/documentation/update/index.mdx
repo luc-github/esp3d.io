@@ -1,0 +1,217 @@
+---
+title: "Supporto per l'aggiornamento"
+description: "Descrizione della funzione di aggiornamento"
+weight: 5
+---
+
+Puoi aggiornare Marlin con ESP3DLib usando la pagina di manutenzione, l'interfaccia web e il processo tramite scheda SD e OTA.
+
+### Pagina di manutenzione
+Puoi aggiornire/gestire il contenuto del file system flash e aggiornare il firmware.
+
+Questa pagina è disponibile automaticamente se non sono presenti index.html / index.html.gz nel file system flash.
+Un altro modo per accedervi è aggiungere il parametro `?forcefallback=yes` all'indirizzo IP nel browser.  
+![image](../../../../../ESP3DLib/Version_3.X/documentation/update/embedded.png)
+
+### Web UI
+
+Devi avere la funzione webupdate abilitata.
+
+Puoi aggiornire/gestire il contenuto del file system flash e aggiornare il firmware.  
+![image](../../../../../ESP3DLib/Version_3.X/documentation/update/webui-update.png)
+
+### Scheda SD  
+Devi avere la scheda SD abilitata e la funzione di aggiornamento da scheda SD abilitata in `configuration.h`.
+
+#### Impostazioni
+Puoi aggiornare tutte le impostazioni di ESP3DLib all'avvio della scheda usando un file ini denominato `esp3dcnf.ini` nella radice della scheda SD.
+
+```ini
+[network]
+#hostname string of 32 chars max
+hostname = myesp
+
+#radio mode bt, wifi-sta, wifi-ap, eth-sta, off
+radio_mode = wifi-sta 
+
+#station fallback mode bt, wifi-ap, off
+sta_fallback  = wifi-ap
+
+#active when boot device or not  yes / no
+radio_enabled = yes
+
+#sta ssid string of 32 chars max 
+sta_ssid = myssid
+
+#sta password string of 64 chars max, minimum  0 or 8 chars 
+sta_password = *******
+
+#sta ip mode dhcp / static
+sta_ip_mode = dhcp
+
+#sta static ip
+sta_ip = 192.168.0.2
+
+#sta static gateway
+sta_gw = 192.168.0.1
+
+#sta static mask
+sta_msk = 255.255.255.0
+
+#sta static dns
+sta_dns = 192.168.0.1
+
+#ap ssid string of 32 chars max 
+ap_ssid = myssid
+
+#ap password string of 64 chars max, minimum  0 or 8 chars
+ap_password = 12345678
+
+#ap static ip
+ap_ip = 192.168.0.1
+
+#ap channel 1~14
+ap_channel = 11
+
+[services] 
+#active or not serial bridge yes / no
+serial_bridge_active = yes
+
+# serial bridge baudrate
+serial_bridge_baud = 115200
+
+#active or not http yes / no
+http_active = yes
+
+#http port
+http_port = 80
+
+#active or not telnet yes / no
+telnet_active = yes
+
+#telnet port
+telnet_port = 23
+
+#active or not websocket yes / no
+websocket_active = yes
+
+#websocket port
+websocket_port = 8282
+
+#active or not webdav yes / no
+webdav_active = yes
+
+#websocket port
+webdav_port = 8282
+
+#active or not ftp yes / no
+ftp_active = yes
+
+#ftp control port
+ftp_control_port = 21
+
+#ftp active port
+ftp_active_port = 20
+
+#ftp passive port
+ftp_passive_port = 55600
+
+#auto notification
+autonotification = yes
+
+#notification type none / pushover / whatsapp / email / telegram /ifttt
+notif_type = none 
+
+#notification token 1 string of 64 chars max
+notif_token1 = 
+
+#notification token 2 string of 64 chars max
+notif_token2 = 
+
+#notification settings string of 127 chars max
+notif_token_settings= 
+
+#sd card speed factor 1 2 4 6 8 16 32
+sd_speed = 4
+
+#check update from sd yes / no
+check_for_update = yes
+
+#enable buzzer yes / no
+active_buzzer = yes
+
+#active internet time yes / no
+active_internet_time = yes
+
+#time servers string of 127 chars max
+time_server1 = 1.pool.ntp.org
+time_server2 = 2.pool.ntp.org
+time_server3 = 3.pool.ntp.org
+
+#time zone -12~12
+time_zone = 2
+#is dst yes/no
+time_dst = no
+
+#authentication passwords string of 20 chars max
+admin_password = xxxxxxx
+user_password = xxxxxxx
+#session time out in min
+sesion_timeout = 3
+
+#sensor type if enabled none / dht11 / dht22 / analog / bmp280 / bme280
+sensor_type = none
+#sensor poiling interval in ms
+sensor_interval = 30000
+
+[system]
+#target firmware marlin / repetier / marlinkimbra / smoothieware / grbl
+targetfw=marlin
+
+#baud rate
+baud_rate = 115200
+
+#boot delay in ms
+boot_delay = 5000
+
+#boot verbose yes / no
+boot_verbose = no
+
+#outputs
+#printer screen yes / no
+active_remote_screen = yes
+#esp3d screen yes / no
+active_esp3d_screen = yes
+#esp3d serial yes / no
+active_serial = yes
+#serial bridge yes / no
+active_serial_bridge = yes
+#websocket yes / no
+active_websocket = yes
+#telnet yes / no
+active_telnet = yes
+#bluetooth yes / no
+active_bt = yes
+```
+
+Una volta completato l'aggiornamento, tutte le password impostate nel file verranno sostituite con `********`.
+
+ 
+
+#### Firmware
+Puoi aggiornare Marlin con il firmware ESP3DLib all'avvio della scheda usando un'immagine binaria del firmware `esp3dfw.bin` nella radice della scheda SD.
+Se l'aggiornamento riesce, il file verrà rinominato in `esp3dfw.ok`; se `esp3dfw.ok` esiste già, verrà prima rinominato aggiungendo un indice.
+Se l'aggiornamento fallisce, il file viene rinominato in `esp3dfw.bad` per evitare di tentare l'aggiornamento a ogni avvio.
+
+#### File system flash
+Puoi aggiornare Marlin con il file system flash di ESP3DLib all'avvio della scheda usando un'immagine binaria del file system  `esp3dfs.bin` nella radice della scheda SD.
+Se l'aggiornamento riesce, il file verrà rinominato in `esp3dfs.ok`; se `esp3dfs.ok` esiste già, verrà prima rinominato aggiungendo un indice.
+Se l'aggiornamento fallisce, il file viene rinominato in `esp3dfs.bad` per evitare di tentare l'aggiornamento a ogni avvio.
+
+### OTA (Arduino IDE / PlatformIO)
+Questa funzione deve essere abilitata in `configuration.h`
+
+#### [Arduino IDE esp8266](https://arduino-esp8266.readthedocs.io/en/latest/ota_updates/readme.html#arduino-ide) 
+#### [Arduino IDE esp32](https://docs.arduino.cc/arduino-cloud/features/ota-getting-started)
+#### [PlatformIO esp8266](https://docs.platformio.org/en/latest/platforms/espressif8266.html#over-the-air-ota-update)
+#### [PlatformIO esp32](https://docs.platformio.org/en/latest/platforms/espressif32.html#over-the-air-ota-update)

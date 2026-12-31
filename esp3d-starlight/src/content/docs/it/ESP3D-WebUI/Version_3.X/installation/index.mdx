@@ -1,0 +1,37 @@
+---
+title: "Installazione"
+---
+
+L'interfaccia web è rappresentata da un solo file: index.html.gz   
+L'index.html.gz corrispondente al sistema di destinazione è disponibile [qui](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/dist).   
+
+Seleziona il file in base al tipo di sistema (CNC/stampante 3D/...) e al firmware del sistema (GRBL/Repetier...).   
+
+La lingua predefinita è l'inglese; in seguito è possibile aggiungere in modo indipendente altri pacchetti linguistici.
+
+### Caricamento di index.html.gz
+
+#### Utilizzo del uploader integrato
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/embedded_fs.png)
+
+Se il uploader integrato non è visibile, puoi raggiungerlo in qualsiasi momento all'indirizzo:
+`http://your_IP_address?forcefallback=yes`
+
+#### Utilizzo dell'interfaccia web
+* Puoi caricare i file usando il pannello file dell'interfaccia web
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/spiffs_access.png)
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/spiffs_modal.png)
+
+* Puoi anche aggiornare direttamente index.html.gz usando il pulsante di aggiornamento dell'interfaccia web
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/webui_update.png)
+
+### Completamento dell'aggiornamento
+
+Aggiorna la pagina all'indirizzo `http://your_IP` per visualizzare l'interfaccia web aggiornata.
+
+![image](../../../../ESP3D-WebUI/Version_3.X/installation/full.png)
+
+Nota: puoi anche caricare un `favicon.ico` personalizzato

@@ -1,0 +1,40 @@
+---
+title: "[ESP250]"
+description: "Riproduci un suono"
+---
+
+Riproduci un suono
+
+## Input
+`[ESP250]F=(frequency) D=(duration) json=(no) pwd=(user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+* F
+    * se F è vuoto, userà la frequenza corrente
+    * se F non è vuoto, userà la frequenza
+
+* D
+    * se D è vuoto, userà la durata corrente
+    * se D non è vuoto, userà la durata
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"250",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `250`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok`

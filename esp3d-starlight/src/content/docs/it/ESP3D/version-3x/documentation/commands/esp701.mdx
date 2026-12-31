@@ -1,0 +1,48 @@
+---
+title : "[ESP701]"
+description : "Interroga e controlla lo stream ESP700"
+---
+Interroga e controlla lo stream ESP700
+
+## Ingresso
+`[ESP701]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+* action
+  * se action è vuoto, mostra lo stato corrente
+  * se action non è vuoto, imposta l'azione
+  attualmente sono supportate solo queste azioni:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * se CLEAR_ERROR è presente, azzera lo stato di errore corrente
+
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"701",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myfile.gco"
+   }
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `701`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato corrente dello stream

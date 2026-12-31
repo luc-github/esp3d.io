@@ -1,0 +1,91 @@
+---
+title: " 5.0' ESP32-8048S050C"
+description: "ESP32-S3 5' (800x480) IPS TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-43-8048/
+  label: Sunton-43-8048
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-70-8048/
+  label: Sunton-70-8048
+---
+
+* Basata su ESP32-S3 + SDReader + PSRAM + TFT IPS da 5' (800x480) con touchscreen capacitivo
+  * [Aliexpress](https://www.aliexpress.com/item/1005004952694042.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-50-8048/front.jpg)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-50-8048/back.jpg)
+
+## Funzionalità
+* Microprocessatore ESP32-S3 dual-core Xtensa a 32 bit LX7, fino a 240 MHz, con 384KB di ROM e 512KB di SRAM. WiFi 2.4GHz e Bluetooth 5
+* FLASH: 16MB
+* PSRAM: 8MB
+* Slot per scheda Micro-SD (SPI)
+* Display IPS TFT da 5 pollici 800x480 - ST7262 (interfaccia parallela RGB-565)
+* Pannello touch capacitivo - GT911 (i2C - 0x5D o 0x14)
+* Amplificatore audio MAX98357 (i2s) Altoparlante
+* 1 USB-C verso seriale 0 (CH340C)
+* I2C / SPI / GPIO
+* Pulsanti di boot e reset
+* Dimensioni: 181.0mm x 108.0mm
+* Header P1 (4 pin) (UART): Gnd, Rx, Tx, +5V
+* Header P2 (4 pin) (SPI): IO13, IO12, IO11, IO19
+* Header P3 (4 pin) (USB/UART): IO20, IO19, IO18, IO17
+* Header P4 (4 pin) : IO18, IO17, +3.3v, Gnd
+* Header P5 (4 pin) : IO18, IO17, +3.3v, Gnd 
+* Header P6 (2 pin) Altoparlante: (+) (-)
+
+## Pin
+Pin | Utilizzo
+----|-----
+GPIO 0 | BOOT_BTN / I2S_BCLK (v1.1)
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | I2S_DIN
+GPIO 18 | CTP_INT* / I2S_LRCLK
+GPIO 19 | CTP_SDA / I2S_BCLK (v1.0)
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* Richiede una modifica hardware
+
+### Modifica hardware (aggiunta dell'interrupt hardware per GT911)
+NOTA: questo vale solo per il display con pannello touch capacitivo (ESP32_8048S050C)
+
+Per impostazione predefinita questa scheda non collega il pin di interrupt del GT911 del touchscreen capacitivo a nessun pin GPIO. Questo significa che il codice deve usare il polling invece degli interrupt hardware per stabilire quando lo schermo viene toccato. Di conseguenza l'utilizzo della CPU è eccessivo, superiore all'80%. Applicando le modifiche seguenti l'utilizzo della CPU si riduce notevolmente, in media sotto il 10% (su schermate statiche).
+
+#### Passaggi (vedi immagine)
+* Installa un resistore da 0 ohm o un ponte di stagno su R17. Questo collega il pin INT del GT911 al GPIO18.
+* (Se presente) Rimuovi il resistore (pull-up) R5 (GPIO18 a 3V3). Il pin INT del GT911 non è abbastanza forte da portare il GPIO18 a livello basso con questo resistore installato.
+* (Se presente) Rimuovi U1 (XPT2046). Non è necessario per il pannello touch capacitivo e potrebbe entrare in conflitto con GPIO18 se lasciato sulla scheda.
+
+NOTA: ricorda di abilitare l'opzione HARDWARE_MOD_GT911_INT in CMakeLists.txt

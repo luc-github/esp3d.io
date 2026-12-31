@@ -1,0 +1,33 @@
+---
+title: SD Card Formatter
+description: Formatta correttamente la tua scheda SD per l'uso con ESP3D tramite lo strumento ufficiale della SD Association
+---
+
+import { Card, CardGrid, LinkButton, Aside } from '@astrojs/starlight/components';
+
+**SD Memory Card Formatter** è lo strumento di formattazione ufficiale della SD Association. Formatta le schede SD / SDHC / SDXC / SDUC secondo le specifiche SD — è consigliato rispetto agli strumenti di formattazione nativi del sistema operativo, che non sono ottimizzati per le schede SD.
+
+---
+
+## Piattaforme supportate
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    Windows 10 (22H2) e Windows 11 (22H2, 23H2, 24H2).
+
+    Richiede privilegi di amministratore per essere eseguito.
+  </Card>
+  <Card title="macOS" icon="apple">
+    Da macOS Big Sur a Sequoia.
+
+    sui Mac con Apple Silicon potrebbe essere necessario installare prima Rosetta.
+  </Card>
+</CardGrid>
+
+<Aside type="tip">
+  Usa sempre questo strumento per formattare la scheda SD prima del primo utilizzo con ESP3D. Formattare con Esplora risorse di Windows o Utility Disco di macOS può produrre una disposizione non ottimizzata per le schede SD e causare problemi di lettura/scrittura.
+</Aside>
+
+<LinkButton href="https://www.sdcard.org/downloads/formatter/" icon="download" variant="primary">
+  Scarica SD Memory Card Formatter
+</LinkButton>

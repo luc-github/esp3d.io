@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "Ottieni/imposta l'output predefinito"
+---
+Ottieni/imposta l'output predefinito, che può essere USB o seriale. Solo su schede ESP32 S2-S3.
+
+## Input
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+il formato dell'output
+
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` ID del comando richiesto, dovrebbe essere `950`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità di output corrente
+
+ - formato testo semplice
+
+```Text
+SERIAL
+```
+
+Il sistema deve essere riavviato per applicare la modifica.

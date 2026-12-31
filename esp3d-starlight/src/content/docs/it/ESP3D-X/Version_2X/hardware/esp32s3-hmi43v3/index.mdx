@@ -1,0 +1,101 @@
+---
+title: "4.3' HMI-V3"
+description: "ESP32-S3 4.3' (800x480) TFT"
+---
+
+## Supporto ESP3D-X
+
+| | |
+|---|---|
+| Cartella della scheda | [`boards/esp32s3_hmi43v3`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_hmi43v3) |
+| Opzione CMake | `ESP32S3_HMI43V3` |
+| Stato | ✅ Supportato |
+| App di fabbrica | ✅ App di recupero di fabbrica portata (variante `factory_<N>mb`) |
+| Input | Solo touch: i pulsanti della pulsantiera, l'encoder e l'interruttore sono emulati sullo schermo |
+
+### Varianti di build
+
+| Variante | Flash | Connessione CNC | Firmware di destinazione |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | Seriale | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Seriale | grbl |
+| `8mb_serial_marlin` | 8 MB | Seriale | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (socket TCP verso la CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (socket TCP verso la CNC) | grblHAL |
+
+Consulta [Installazione](/esp3d-x/version_2x/installation/) per compilare e flashare una variante.
+
+## Hardware
+
+:::note
+La descrizione hardware che segue proviene dalla [pagina ESP3D-TFT](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) relativa a questa scheda. Non tutte le modifiche hardware e le opzioni menzionate lì sono state ancora ricontrollate con ESP3D-X.
+:::
+
+* Basata su ESP32-S3 + SDReader + PSRAM + TFT 4.3' (800x480) con touchscreen capacitivo
+  * [Aliexpress](https://www.aliexpress.com/item/1005003814428825.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-hmi43v3/front.png)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-hmi43v3/back.png)
+
+## Funzionalità
+* Microprocessatore ESP32-S3 dual-core Xtensa a 32 bit LX7, fino a 240 MHz con 384KB di ROM e 512KB di SRAM. WiFi 2.4GHz e Bluetooth 5
+* PSRAM: 2MB     
+* FLASH: 8MB
+* Slot per scheda Micro-SD (SPI)
+* Display TFT 800x480 da 4,3 pollici - RM68120 (bus parallelo 8080)  
+* Pannello touch capacitivo - ft5x06 (i2C 0x38)
+* Amplificatore audio RealNetworks (i2C 0x68) Altoparlante
+* Microfono integrato   
+* 1 porta USB-C OTG (DFU/CDC)
+* 1 porta USB-C di debug
+* Accelerometro a 3 assi / giroscopio a 3 assi mpu6050 (i2C)
+* Sensori di temperatura e umidità hdc1080 / htu21 (i2C)
+* I2C / SPI / GPIO
+* Pulsanti di wakeup e reset, 
+* Interruttore di alimentazione
+* Alimentazione: 5V / 1A
+* Dimensioni: 110 x 61 x 13.5mm   
+* Header 1 (10 pin): GND, 5V, EXT_IO2, EXT_IO1, 3.3V, RXD, TXD, GND, SCL, SDA
+* Header 2 (10 pin): GND, MOSI, CLK, MISO, CS, IO33, IO46, IO0, EXT_IO0
+
+## Pin 
+Pin | Utilizzo 
+----|-----
+GPIO 0 | Modalità di upload  
+GPIO 1 | LCD_D0 
+GPIO 2 | LCD_D2  
+GPIO 3 | LCD_D4
+GPIO 4 | LCD_D6 
+GPIO 5 | LCD_D8
+GPIO 6 | LCD_D10
+GPIO 7 | LCD_D12 
+GPIO 8 | LCD_D14 
+GPIO 9 | LCD_D1
+GPIO 10 | LCD_D3
+GPIO 11 | LCD_D5
+GPIO 12 | LCD_D7
+GPIO 13 | LCD_D9
+GPIO 14 | LCD_D11
+GPIO 15 | LCD_D13
+GPIO 16 | LCD_D15
+GPIO 17 | LCD_WR
+GPIO 18 | BAT_ADC
+GPIO 19 | ESP_USB_DM
+GPIO 20 | ESP_USB_DP
+GPIO 21 | LCD_RST
+GPIO 33 | GPIO 33
+GPIO 34 | ESP_SPI_CS_SD
+GPIO 35 | ESP_SPI_MOSI
+GPIO 36 | ESP_SPI_CLK
+GPIO 37 | ESP_SPI_MISO
+GPIO 38 | LCD_RS 
+GPIO 39 | ESP_I2C_SCL
+GPIO 40 | ESP_I2C_SDA
+GPIO 41 | ESP_I2S0_ASDOUT
+GPIO 42 | ESP_I2S0_SCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | ESP_I2S0_MCLK
+GPIO 46 | GPIO 46
+GPIO 47 | ESP_I2S0_DSDIN
+GPIO 48 | ESP_I2SS0_LRCK

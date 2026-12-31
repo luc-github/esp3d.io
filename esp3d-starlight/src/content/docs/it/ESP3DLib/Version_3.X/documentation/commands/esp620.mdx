@@ -1,0 +1,33 @@
+---
+title: "[ESP620]"
+description: "Invia una notifica usando un URL codificato"
+---
+
+Invia una notifica usando un URL codificato
+
+## Ingresso
+`[ESP620](url) json=(no) pwd=(admin password)`
+* json=no
+il formato di output può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+* url
+  l'URL da inviare, limitato a 128 caratteri, deve essere codificato
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"620",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID del comando richiesto, dovrebbe essere `620`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok` quando la notifica viene inviata

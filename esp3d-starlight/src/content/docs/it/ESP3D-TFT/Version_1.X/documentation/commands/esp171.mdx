@@ -1,0 +1,38 @@
+---
+title: "[ESP171]"
+description: "Salva il frame nel percorso e nel nome del file di destinazione"
+---
+
+Salva il frame nel percorso e nel nome del file di destinazione (destinazione predefinita = data odierna, nome predefinito=timestamp.jpg)
+
+## Ingresso
+`[ESP171]<json=no> path=<target path> filename=<target filename> pwd=<admin/user password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password admin se l'autenticazione è abilitata
+
+* path
+  * se path non è vuoto, imposta il percorso
+
+* filename
+  * se filename non è vuoto, imposta il nome del file
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"171",
+   "status":"ok",
+   "data":"Snapshot taken"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `171`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `Snapshot taken`

@@ -1,0 +1,29 @@
+---
+title: "FAQ"
+---
+
+# Domande frequenti
+
+## Generale
+
+### Che cos'è ESP3D-X?
+ESP3D-X è il firmware di nuova generazione per pulsantiere basate su ESP32 con display TFT, successore di ESP3D-TFT.
+
+### Quali schede sono supportate?
+Attualmente la PiBot CNC Pendant V1 è la scheda di riferimento. Altre schede verranno aggiunte progressivamente.
+
+### Quali firmware di macchina sono supportati?
+FluidNC e grblHAL sono attivamente supportati. Marlin e altri sono pianificati.
+
+## Risoluzione dei problemi
+
+### La compilazione fallisce
+Assicurati di usare ESP-IDF 5.4.x e di aver eseguito `idf.py set-target esp32`.
+
+### Impossibile connettersi al WiFi
+Usa [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) ed [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/) per configurare le credenziali STA.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>Le FAQ verranno ampliate con il progredire dello sviluppo di ESP3D-X.</p>
+</aside>

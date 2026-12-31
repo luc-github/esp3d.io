@@ -1,0 +1,36 @@
+---
+title: "[ESP160]"
+description: "Ottieni/Imposta lo stato del WebSocket"
+---
+
+Ottieni/Imposta lo stato del WebSocket, che può essere ON, OFF, CLOSE
+
+## Input
+`[ESP160](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+* mode
+  * se mode è vuoto, mostra la modalità corrente
+  * se mode non è vuoto, imposta la modalità configurata: `ON`, `OFF` o `CLOSE`
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"160",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `160`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità

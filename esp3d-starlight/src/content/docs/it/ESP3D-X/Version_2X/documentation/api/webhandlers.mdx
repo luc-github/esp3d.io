@@ -1,0 +1,89 @@
+---
+title: "Gestori web"
+---
+
+# Gestori web
+
+Il server HTTP integrato espone i seguenti endpoint. Tutti i percorsi sono relativi all'IP del dispositivo (ad es. `http://192.168.1.100/`).
+
+## Statici e di sistema
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/` | Serve la WebUI integrata (`index.html.gz`) |
+| GET | `/favicon.ico` | Favicon del dispositivo |
+| GET | `/description.xml` | XML di descrizione SSDP |
+
+## Comandi e configurazione
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | Esegue un comando ESP (ad es. `[ESP100]`) |
+| GET | `/config` | Serve `esp3dcnf.ini` grezzo dalla memoria flash |
+
+## Filesystem
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | Elenca il filesystem della flash |
+| POST | `/files` | Carica i file nella flash (multipart) |
+| GET | `/sdfiles?action=list&path=<path>` | Elenca la scheda SD |
+| POST | `/sdfiles` | Carica i file sulla SD (multipart) |
+
+Azioni supportate su `/files` e `/sdfiles`:
+- `list` — Elenca il contenuto della directory
+- `delete` — Elimina un file
+- `deletedir` — Elimina una directory
+- `createdir` — Crea una directory
+
+## Autenticazione
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| POST | `/login` | Accesso con `USER` + `PASSWORD` + `SUBMIT=yes` |
+
+## Fotocamera
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/snap` | Cattura un fotogramma della fotocamera (JPEG) |
+
+## Aggiornamento del firmware
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| POST | `/updatefw` | Carica il binario del firmware per l'aggiornamento OTA |
+
+## WebSocket
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/ws` | WebSocket del terminale/WebUI (sottoprocollo `webui-v3`) |
+| GET | `/wsdata` | WebSocket dati/strumenti (sottoprocollo `esp3d-v1`) |
+
+## WebDAV
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| GET | `/webdav/?*` | Legge file/directory |
+| PUT | `/webdav/?*` | Scrive un file |
+| DELETE | `/webdav/?*` | Elimina file/directory |
+| MKCOL | `/webdav/?*` | Crea una directory |
+| PROPFIND | `/webdav/?*` | Elenca le proprietà |
+| OPTIONS | `/webdav/?*` | CORS/opzioni |
+| HEAD | `/webdav/?*` | Verifica l'esistenza |
+
+## Gestione degli errori
+
+- **404** — il gestore `file_not_found` restituisce una pagina di errore generica
+- **401** — il gestore `not_authenticated` avvia il flusso di accesso
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>La disponibilità dei gestori dipende dalla configurazione della build (funzionalità CMake). Alcuni gestori sono presenti solo quando il servizio corrispondente viene compilato.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — architettura, flussi di dati, riferimenti al codice sorgente — consulta l'approfondimento di CodeWiki: [Modulo del servizio HTTP](/esp3d-x/version_2x/documentation/codewiki/http_service/).
+:::

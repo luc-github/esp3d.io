@@ -1,0 +1,35 @@
+---
+title: "[ESP550]"
+description: "Imposta/Modifica la password dell'amministratore"
+---
+
+Imposta/Modifica la password dell'amministratore, solo un amministratore autenticato può cambiare la password
+
+## Input
+`[ESP550]<password> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* password
+  per l'amministratore, limitata a 20 caratteri
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"550",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `550`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok` quando la password è stata cambiata

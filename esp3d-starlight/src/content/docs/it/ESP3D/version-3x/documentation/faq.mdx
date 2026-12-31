@@ -1,0 +1,161 @@
+---
+description : "Domande frequenti e relative risposte"
+title : "Domande frequenti"
+weight : 13
+---
+### Rendere silenzioso il boot
+
+A ogni reset, il bootloader ROM dell'ESP (fase 1) stampa un report diagnostico sulla console predefinita (UART0 e/o USB Serial/JTAG). Questo output può disturbare la comunicazione tra l'ESP e il controller collegato (stampante 3D, scheda CNC, ecc.).
+
+L'output varia da chip a chip ma in genere è simile a questo:
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+Silenziarlo è spesso un requisito indispensabile per l'uso in produzione.
+<aside class="info-panel">
+  <p><strong>Nota:</strong></p>
+L'output del bootloader ROM è separato dall'output del log del **bootloader di secondo livello** e dell'**applicazione**. Questi sono controllati tramite `menuconfig`:
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### Su ESP32 (classico)
+
+I messaggi della ROM possono essere silenziati semplicemente portando **GPIO15 a GND** durante il reset. GPIO15 ha un pull-up interno, quindi quando viene lasciato fluttuante va su HIGH e la ROM stampa normalmente. Portandolo a LOW durante il reset si silenzia il bootloader ROM.
+
+È una scelta a runtime: rimuovendo il pull-down l'output della ROM ritorna al reset successivo. È completamente reversibile.
+
+#### Su ESP32-S2 / S3 / C3 / C6 / H2 / P4
+<aside class="warning-panel">
+  <p><strong>Attenzione:</strong></p>
+Contrariamente a una convinzione comune, **non esiste alcun pin di strapping** su questi chip che silenzia il bootloader ROM. Pin come GPIO46 (S2/S3), GPIO8/GPIO9 (C3/C6) o GPIO8/GPIO27 (altri) sono pin di **selezione della modalità di boot**, non pin di controllo del log.
+</aside>
+Su questi target più recenti, il log della ROM si silenzia **esclusivamente tramite eFuse**. Due campi eFuse sono rilevanti, a seconda di dove stampa la ROM:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Campo eFuse</th>
+      <th>Canale di output</th>
+      <th>Disponibilità</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0 (`U0TXD`)</td>
+      <td>S2, S3, C3, C6, H2, P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>controller USB Serial/JTAG</td>
+      <td>S3, C3, C6, H2, P4 (non S2)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` è un **campo di 2 bit** (non un semplice on/off). I suoi valori sono:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Valore</th>
+      <th>Comportamento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>Abilitato forzatamente (predefinito)</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>Controllato da GPIO (il livello del pin decide al reset)</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>Controllato da GPIO (logica invertita)</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>Disabilitato forzatamente (log della ROM sempre silenzioso)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>Nota:</strong></p>
+Gli eFuse sono programmabili una sola volta.** I bit possono passare solo da `0` a `1`, mai al contrario. Una volta bruciato `UART_PRINT_CONTROL = 0b11` (silenzioso forzato), il log della ROM è **permanentemente disabilitato** e non può essere riattivato per il debug. Analogamente, `DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` è irreversibile.
+
+Testa a fondo il firmware prima di bruciare questi fuse.
+</aside>
+
+Le modalità "controllate da GPIO" (`0b01` / `0b10`) offrono un compromesso: un livello GPIO scelto decide al reset se la ROM stampa, con un principio simile a GPIO15 sull'ESP32 classico, ma il pin e la polarità sono fissati dal valore dell'eFuse e non possono essere cambiati in seguito.
+
+**Accesso programmatico** — ESP-IDF espone una funzione di supporto per impostare lo schema dal firmware:
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+Gli altri valori sono `ESP_EFUSE_ROM_LOG_ALWAYS_ON`, `ESP_EFUSE_ROM_LOG_ON_GPIO_LOW` e `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`.
+
+**Dalla riga di comando** — `espefuse.py` può bruciare i fuse direttamente:
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### Utilizzo di ESP3D
+
+ESP3D espone il comando `[ESP999]` per bruciare l'eFuse appropriato senza bisogno di `espefuse.py` o di un firmware separato:
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+Supportato su ESP32-S2, S3, C3, C6 (e varianti più recenti man mano che vengono aggiunte). **Questa azione è permanente** — valgono le stesse regole di irreversibilità indicate sopra.
+
+#### Su ESP8266
+
+Non esiste **alcun modo per silenziare il bootloader ROM** su ESP8266. I messaggi iniziali (su GPIO1 / `U0TXD` a 74880 baud, poi a 115200 una volta avviata l'applicazione) vengono sempre stampati e non possono essere disattivati.
+
+Soluzioni alternative, a seconda del design hardware:
+- Reindirizza la connessione della stampante/host su una **UART diversa** da UART0, così il traffico della ROM resta sulla porta di debug.
+- Rimappa il TX della UART0 su un pin non collegato all'host (ESP8266 consente di scambiare U0TXD con GPIO15).
+- Accetta il rumore e rendi il firmware host tollerante ai dati spazzatura iniziali.

@@ -1,0 +1,125 @@
+---
+title: "Guida alla compilazione"
+description: "Guida alla compilazione"
+weight: 9
+---
+
+## Passi di compilazione
+
+### Configurazione degli strumenti di sviluppo
+
+1 - Installa la versione nodejs LTS corrente (testata con v24.23.0)
+
+```
+node -v
+v24.23.0
+
+npm -v
+12.2.3
+```
+
+2 - Scarica tutti i pacchetti necessari nella directory ESP3D-WEBUI (root del repository)
+
+```
+npm install
+```
+
+### Avvio del dev server
+
+nella directory ESP3D-WEBUI (root del repository)
+
+```
+npm run dev-<system>-<firmware>
+```
+
+-   dove `<system>` è `cnc` (sistema CNC, laser, mandrino..) , `printer` (stampante 3D), `sand` (Sand Table)
+-   dove `<firmware>` è:
+    -   `grbl`, `grblhal` per `cnc`
+    -   `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` per `printer` 
+    -   `grbl` per `sand`
+
+aprirà http://localhost:8088 che mostra la WebUI usando un server di test locale
+
+### Compilazione di index.html.gz nella cartella /dist
+
+nella directory ESP3D-WEBUI (root del repository)
+
+```
+npm run buildall
+```
+
+Genererà la versione di produzione per ogni target e firmware nella directory dist.
+
+:::tip[Compressione Brotli]
+La toolchain di compilazione supporta la **compressione Brotli**, producendo pacchetti più efficienti che riducono le dimensioni delle risorse web consegnate alla pulsantiera.
+:::
+
+per compilare un index.html.gz specifico
+
+```
+npm run <system>-<firmware>
+```
+
+-   dove `<system>` è `cnc` (sistema CNC, laser, mandrino..) , `printer` (stampante 3D), `sand` (Sand Table)
+-   dove `<firmware>` è:
+    -   `grbl`, `grblhal` per `cnc`
+    -   `marlin`, `marlin-embedded` (esp3dlib), `repetier`, `smoothieware` per `printer` 
+    -   `grbl` per `sand`
+
+## Formattazione del codice
+
+### Come formattare il codice?
+
+#### File .js/.css/.scss/.json della directory embedded
+Il codice deve essere formattato usando lo strumento [prettier](https://prettier.io/). Lo stile di configurazione è `.prettierrc` presente nella directory root. Il file di configurazione è il seguente:
+```json
+{
+  "printWidth": 80,
+  "tabWidth": 4,
+  "useTabs": false,
+  "semi": false,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "requirePragma": false,
+  "insertPragma": false,
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.js",
+      "options": {
+        "parser": "babel"
+      }
+    },
+    {"files": "*.css",
+      "options": {
+        "parser": "css"
+      }
+    },
+    {"files": "*.scss",
+      "options": {
+        "parser": "scss"
+      }
+    },
+    {"files": "*.json",
+    "options": {
+      "printWidth": 120,
+    }
+    }
+  ]
+}
+```
+
+Lo strumento può essere aggiunto come estensione in vscode e installato con:
+```bash
+npx install -G prettier
+```
+Prettier formatta un file attivo alla volta per ogni richiesta o durante il processo di salvataggio, in base alle impostazioni di vscode.
+
+Nella repository è disponibile anche uno script python, nella directory `tools`: `format_sources.py`; questo script può essere usato per formattare tutti i file delle directory `config` e `src`, e tutte le sottodirectory in una volta.
+
+### Quando formattare il codice?
+
+Prima di ogni pull request o prima di inviare del codice, il codice deve essere formattato. La CI controllerà la formattazione del codice e fallirà se il codice non è formattato correttamente.

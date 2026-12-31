@@ -1,0 +1,45 @@
+---
+title: "[ESP930]"
+description: "Ottieni / imposta lo stato di Serial Bridge"
+---
+
+Imposta lo stato di Serial Bridge, che può essere ON, OFF, CLOSE
+
+## Input
+`[ESP930](state) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+
+* state
+  * se state è vuoto, mostra lo stato attuale
+  * se state non è vuoto, imposta lo stato
+  attualmente sono supportati solo questi stati:
+    - ENABLE
+    - DISABLE
+    - CLOSE
+
+* pwd=(admin password)
+la password admin se l'autenticazione è abilitata
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"930",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `930`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato attuale
+
+ - formato testo semplice
+
+```Text
+ENABLED
+```

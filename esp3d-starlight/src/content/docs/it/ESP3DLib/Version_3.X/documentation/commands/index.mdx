@@ -1,0 +1,29 @@
+---
+title: "Comandi ESP3D"
+description: "Sintassi e parametri"
+weight: 1
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## Convenzioni
+1 - Aggiungi uno spazio per separare i parametri  
+2 - Se il parametro contiene uno spazio aggiungi `\` davanti allo spazio, così non viene visto come separatore   
+3 - `json`, `json=YES`, `json=TRUE`, `json=1` sono parametri per impostare l'output in json  
+
+Per impostazione predefinita l'output è in testo semplice; per ottenere un output formattato in json aggiungi json o json=yes dopo i parametri principali.
+
+Il formato json è: 
+```json 
+{
+    cmd:"<command id>", //the id of requested command
+    status:"<ok/error>" //give if it is success or an failure
+    data:"<response>" // response corresponding to answer in json format too
+}
+```
+
+## Comandi
+* Mostra l'aiuto dei comandi   
+    `[ESP](command id) json=(no)`
+
+<AutoSubpagesList directory="ESP3DLib/Version_3.X/documentation/commands" maxDepth={3} />

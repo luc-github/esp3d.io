@@ -1,0 +1,36 @@
+---
+title: "[ESP180]"
+description: "Ottieni/Imposta lo stato Ftp"
+---
+
+Ottieni/Imposta lo stato Ftp che può essere ON, OFF, CLOSE
+
+## Input  
+`[ESP180](state) json=(no) pwd=(admin password)`
+
+* json=no
+il formato dell'output
+può essere in JSON o in testo semplice
+
+* pwd=(admin password)
+la password dell'amministratore se l'autenticazione è abilitata
+
+ * state
+    * se state è vuoto, verrà visualizzato lo stato corrente
+    * se state non è vuoto, imposterà lo stato su ON, OFF, CLOSE
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"180",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `180`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui lo stato

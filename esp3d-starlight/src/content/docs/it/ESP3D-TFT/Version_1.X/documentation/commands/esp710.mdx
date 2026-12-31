@@ -1,0 +1,48 @@
+---
+title: "[ESP710]"
+description: "Formatta il filesystem ESP"
+---
+
+Formatta il filesystem ESP
+
+## Ingresso
+`[ESP710]FORMATFS json=<no> pwd=<admin password>`
+
+* json=no
+il formato dell'output può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* FORMATFS
+   * se FORMATFS è presente, formatta il filesystem locale
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Starting formating..."
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `710`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `Starting formating...` quando il filesystem sta per iniziare
+
+viene inviato un nuovo messaggio quando la formattazione è completata
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Formating done"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `710`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `Formating done` quando il filesystem è completato

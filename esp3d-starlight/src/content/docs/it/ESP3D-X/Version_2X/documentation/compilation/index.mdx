@@ -1,0 +1,135 @@
+---
+title: "Compilazione"
+---
+
+# Compilazione
+
+## Prerequisiti
+
+- [ESP-IDF 5.4.3](https://docs.espressif.com/projects/esp-idf/en/v5.4.3/esp32/get-started/index.html), esportato nel terminale da cui compili (su Windows: ESP-IDF PowerShell, non Git Bash)
+- Python 3.8+
+
+## Compilazione
+
+Tutte le compilazioni passano da `tools/build_scripts/build_mgr.py`, interattiva se eseguita senza argomenti:
+
+```bash
+python tools/build_scripts/build_mgr.py
+python tools/build_scripts/build_mgr.py --list
+python tools/build_scripts/build_mgr.py --build_variant pibot_pendant_v1_0/8mb_wifi_fluidnc
+```
+
+L'uso completo (richieste interattive, opzioni da riga di comando, cartelle di output, flash del firmware con `flash_mgr.py`) è descritto in [Installazione → Compilazione da sorgenti](/esp3d-x/version_2x/installation/#build-from-source).
+
+## Come viene definita una variante
+
+Una variante è una voce di `VARIANTS` in `boards/<board>/build_scripts/variants.py`: un elenco di opzioni CMake attivate (scheda, dimensione della flash, firmware di destinazione, trasporti, servizi). Tutte le altre opzioni sono forzate disattivate.
+
+- **Opzioni di funzionalità** sono dichiarate con `OPTION()` nel `CMakeLists.txt` principale.
+- `cmake/features.cmake` le trasforma in definizioni di compilazione `ESP3D_*_FEATURE`.
+- `cmake/sanity_check.cmake` rifiuta le combinazioni non valide (esattamente una scheda e un firmware di destinazione, WiFi e Bluetooth mutualmente esclusivi, client socket vs WebUI / SSDP / WebSocket, …).
+- **Capacità hardware** (display, touch, SD, buzzer, encoder, …) non sono opzioni: ogni scheda le forza nel proprio `boards/<board>/board_config.cmake`.
+
+## Opzioni di compilazione
+
+Opzioni dichiarate con `OPTION()` nel `CMakeLists.txt` principale. Una variante attiva quelle di cui ha bisogno, `sanity_check.cmake` convalida la combinazione.
+
+:::caution[Non tutte le opzioni sono adatte a tutte le schede]
+Ciò che una scheda può eseguire dipende dalla sua flash, dalla RAM e dalla PSRAM. Un ESP32 senza PSRAM (PiBot, 2432S028R, 3248S035R/C, DLC32) non può eseguire WiFi e Bluetooth insieme, né HTTPS o la fotocamera, e una flash da 4 MB lascia meno spazio per il firmware e le sue risorse. Le varianti elencate da `build_mgr.py` sono le combinazioni convalidate per ogni scheda: parti da una di esse invece di aggiungere opzioni liberamente. Il sistema di compilazione offre molta flessibilità: chi modifica una variante è responsabile della verifica dell'impatto su flash, RAM e PSRAM e di testare il risultato sull'hardware.
+:::
+
+### Scheda, memoria e firmware di destinazione
+
+| Opzione | Descrizione |
+|---|---|
+| `ESP32_PIBOT_CNC_PENDANT_V1`, `ESP32_2432S028R`, `ESP32S3_8048S043C`, … | Selezione della scheda: esattamente una. L'elenco delle schede è in [Hardware](/esp3d-x/version_2x/hardware/) |
+| `MEMORY_4_MB` / `MEMORY_8_MB` / `MEMORY_16_MB` | Dimensione della flash |
+| `PSRAM_NONE` / `PSRAM_2_MB` / `PSRAM_4_MB` / `PSRAM_8_MB` | Dimensione della PSRAM per cui l'applicazione dimensiona i propri buffer (deve corrispondere allo sdkconfig della scheda, che abilita la PSRAM) |
+| `TARGET_FW_FLUIDNC` / `TARGET_FW_GRBLHAL` / `TARGET_FW_GRBL` | Firmware di destinazione CNC (interfaccia CNC) |
+| `TARGET_FW_MARLIN` / `TARGET_FW_REPETIER` / `TARGET_FW_SMOOTHIEWARE` | Firmware di destinazione per stampante 3D |
+| `TARGET_FW_NONE` | Nessun firmware di destinazione (bridge WiFi + SD autonomo) |
+
+### Collegamento CNC e trasporti
+
+| Opzione | Descrizione |
+|---|---|
+| `SERIAL_SERVICE` | Collegamento seriale (UART) con il CNC |
+| `UART_EXT_SERVICE` | Modulo UART esterno (esclusivo rispetto a `SERIAL_SERVICE`) |
+| `USB_SERIAL_SERVICE` | Collegamento seriale USB con il CNC (host USB, schede ESP32-S3 con USB-OTG) |
+| `USB_CDC_DEVICE_SERVICE` | Dispositivo USB CDC nativo: client di comandi per un PC (non un collegamento CNC), da attivare sulla scheda, esclusivo con `USB_SERIAL_SERVICE` |
+| `BT_SERVICE` + `BT_SERIAL_SERVICE` / `BT_BLE_SERVICE` | Collegamento Bluetooth con il CNC (SPP Classic o BLE) |
+| `WIFI_SERVICE` | WiFi (esclusivo con Bluetooth) |
+| `SOCKET_CLIENT_SERVICE` | Il WiFi è il collegamento CNC: TCP in uscita verso il CNC. Proibisce SSDP, WebUI e server/client WebSocket |
+| `SOCKET_SERVER_SERVICE` | Server socket TCP in ingresso: il CNC si collega alla pulsantiera (esclusivo con `SOCKET_CLIENT_SERVICE`) |
+
+Il WiFi viene usato o come collegamento CNC (`SOCKET_CLIENT_SERVICE`) o come accesso remoto (WebUI, discovery), mentre il CNC è su seriale / USB / Bluetooth; non entrambi.
+
+### Servizi
+
+| Opzione | Descrizione |
+|---|---|
+| `MDNS_SERVICE`, `SSDP_SERVICE` | Discovery della rete |
+| `TIME_SERVICE` | Ora / NTP (senza RTC) |
+| `WEB_SERVICES` | Server HTTP (base per le opzioni seguenti) |
+| `WEBUI_SERVER` | WebUI (servizio di file + WebUI WebSocket) |
+| `WEBDAV_SERVICES` | [WebDAV](/esp3d-x/version_2x/documentation/webdavservice/) |
+| `WS_SERVER_SERVICE` / `WS_CLIENT_SERVICE` | Server WebSocket per i dati (in ingresso) / client (in uscita verso il CNC) |
+| `HTTPS_SERVICE` | HTTPS / WSS quando è presente un certificato su LittleFS (richiede PSRAM) |
+| `CAMERA_SERVICE` | [Fotocamera](/esp3d-x/version_2x/documentation/camera/) (richiede hardware della fotocamera e PSRAM) |
+| `NOTIFICATIONS_SERVICE` | [Notifiche](/esp3d-x/version_2x/documentation/notifications/) |
+| `ESP3D_AUTHENTICATION`, `DISABLE_SERIAL_AUTHENTICATION` | [Autenticazione](/esp3d-x/version_2x/documentation/authentication/) sui client, facoltativamente non sulla seriale |
+| `LUA_INTERPRETER_SERVICE` | [Scripting Lua](/esp3d-x/version_2x/documentation/lua-scripting/) |
+| `UPDATE_SERVICE` | [Aggiornamento](/esp3d-x/version_2x/documentation/update/) del firmware da scheda SD o OTA via WebUI |
+| `USE_FAT_INSTEAD_OF_LITTLEFS` | FAT al posto di LittleFS per il filesystem della flash |
+| `PROD_BUILD` | Compilazione di produzione: strumenti di sviluppo (log, snapshot) rimossi. Impostata da `build_mgr.py` (richiesta della modalità dev / `--dev`) |
+
+### Capacità della scheda
+
+Le capacità hardware non sono scelte dalla variante: le forza il `board_config.cmake` della scheda.
+
+| Capacità | Descrizione |
+|---|---|
+| `TFT_UI_SERVICE` | Display con l'interfaccia LVGL |
+| `TFT_TOUCH_SERVICE` | Pannello touch |
+| `UI_TIER "SMALL"` | Dashboard piccola in sola lettura al posto dell'interfaccia completa della pulsantiera (schede da 1.47") |
+| `SD_CARD_SERVICE` | Scheda SD |
+| `SD_SHARED_SERVICE` | Scheda SD condivisa con il MCU della macchina tramite un multiplexer (FYSETC WiFi Pro) |
+| `BUZZER_SERVICE` | Buzzer |
+| `HARDWARE_BUTTONS` / `HARDWARE_ENCODER` / `HARDWARE_SWITCH` / `HARDWARE_POTENTIOMETER` | Ingressi fisici (PiBot). Se uno manca, viene emulato sullo schermo touch |
+| `FACTORY_SERVICE` | Partizione di recupero di fabbrica (`[ESP444]FACTORY` e la voce di menu Settings) |
+
+### Impostazioni del display e dell'interfaccia
+
+Anche queste sono impostate dalla scheda in `board_config.cmake`, non dalla variante.
+
+| Impostazione | Descrizione |
+|---|---|
+| `RESOLUTION_SCREEN` | Insieme di layout dell'interfaccia usato dalla scheda (ad esempio `res_320_240`, `res_480_320`, `res_480_272`, `res_800_480`) |
+| `DYNAMIC_ROTATION_FEATURE` | ON: la schermata Settings offre una voce *Rotation* per ruotare l'interfaccia a runtime. OFF: l'interfaccia è fissata a `DEFAULT_ORIENTATION` a tempo di compilazione e la voce è nascosta |
+| `DEFAULT_ORIENTATION` | Orientamento nativo della scheda: `PORTRAIT`, `LANDSCAPE`, `PORTRAIT_INVERTED` o `LANDSCAPE_INVERTED`. Obbligatoria quando `DYNAMIC_ROTATION_FEATURE` è OFF |
+| `FIXED_UI` | Solo con orientamento fisso, obbligatoria. ON: le posizioni sono assolute, allineate ai pulsanti fisici reali (PiBot). OFF: le posizioni sono calcolate dalla forma dello schermo (schede solo touch) |
+| `TFT_BRIGHTNESS_CONTROL` | La luminosità della retroilluminazione può essere impostata (retroilluminazione PWM) |
+| `SHOW_MENU_FACTORY` | Mostra la voce *Factory Reboot* nella schermata Settings (predefinito ON). OFF sulle schede con un altro modo per accedere all'app Factory (PiBot: `[ESP444]FACTORY`) |
+| `BOARD_DISPLAY_TEST` | Test di bring-up di LCD e touch, senza LVGL, per una nuova scheda (solo schede da 1.47"). Non previsto per l'uso normale |
+
+:::caution[La rotazione dinamica dell'interfaccia non è sempre possibile]
+Ruotare l'interfaccia a runtime costa memoria e CPU: LVGL alloca un livello di trasformazione per ogni oggetto ruotato (RAM, e un heap frammentato può far fallire l'operazione) e, sui pannelli RGB, il driver ruota ogni pixel in software, il che può causare deriva o tearing. Ecco perché ogni scheda viene attualmente distribuita con `DYNAMIC_ROTATION_FEATURE` OFF e un solo orientamento fisso. Attivala solo su una scheda con RAM / PSRAM sufficiente e testala sull'hardware.
+:::
+
+Dopo aver modificato un `variants.py` o aggiunto un'opzione, verifica la coerenza con:
+
+```bash
+python tools/build_scripts/validate_build_scripts.py
+```
+
+Per aggiungere una scheda o una variante, vedi [Porting](/esp3d-x/version_2x/documentation/porting/).
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>Il processo di compilazione può cambiare poiché ESP3D-X è ancora in attivo sviluppo.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — script di compilazione, gestione delle varianti, generazione delle risorse — consulta l'approfondimento del CodeWiki: [Strumenti di compilazione e sviluppo](/esp3d-x/version_2x/documentation/codewiki/Build_and_Development_Tools/).
+:::

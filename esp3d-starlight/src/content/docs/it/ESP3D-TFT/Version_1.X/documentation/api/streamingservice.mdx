@@ -1,0 +1,117 @@
+---
+title: "API di streaming GCode"
+description: "Descrizione e API dello streaming"
+---
+
+## Client
+Il Gcode Stream Client è il servizio di streaming effettivo, è l'unico che invia i messaggi al client di output. Invece il GcodeStreamClient è solo uno dei client attivi che riceverà i messaggi dal client di output.
+Il GcodeStreamClient usa il GCodeParser per analizzare i comandi in/out e gestire correttamente i messaggi.
+
+## Componenti
+1 - Tipi di streaming
+Esistono diversi tipi di servizi di streaming:   
+    A - Sconosciuto    
+    Il tipo non è ancora definito, questo tipo non può essere trasmesso in streaming finché non viene identificato.   
+
+    B - Comando singolo   
+    Riguarda qualsiasi comando GCODE o ESPXXX normale proveniente da un client; questo tipo non può essere interrotto una volta avviato, ESP700 / ESP701 non lo supportano. Questo tipo viene aggiunto alla coda degli script ed elaborato in FIFO.   
+
+    C - Comandi multipli   
+    Viene usato dagli script memorizzati in EEPROM (resume/pause/abort); questo tipo non può essere interrotto e tutti i comandi verranno eseguiti uno dopo l'altro fino alla fine, ESP700 / ESP701 non lo supportano. Questo tipo viene aggiunto alla coda degli script ed elaborato in FIFO  
+
+    D - Streaming di file dalla flash
+    È quello che viene usato per trasmettere in streaming un file dalla memoria flash; questo tipo può essere interrotto solo tra l'esecuzione di ogni comando.
+    Questo tipo viene messo in attesa se è presente un comando nella coda degli script e riprende quando la coda degli script è vuota.
+    Questo tipo si usa con il comando [ESP700]stream=/fs/mystream.gco  
+    il nome del file deve avere il prefisso /fs/ per essere sicuri che il file venga gestito correttamente; i comandi [ESP701] possono gestirlo ma solo tra l'esecuzione dei comandi, ed è lo scopo del tag stream=. Questo tipo viene aggiunto alla coda di streaming ed elaborato in FIFO.   
+   
+    E - Script di file dalla flash  
+    È quello che viene usato per trasmettere in streaming un file dalla memoria flash; a differenza del tipo precedente, questo tipo non può essere interrotto e viene eseguito fino alla fine. Si usa con il comando [ESP700]/fs/myfile.gco  
+    Il nome del file deve avere il prefisso /fs/ per essere sicuri che il file venga gestito correttamente. Il comando [ESP701] non lo gestisce. Il file dovrebbe contenere solo pochi comandi ed è usato solo dalle macro  
+    Questo tipo viene aggiunto alla coda degli script ed elaborato in FIFO  
+
+    F - Streaming di file da SD   
+    È quello che viene usato per trasmettere in streaming un file dalla scheda SD; questo tipo può essere interrotto solo tra l'esecuzione di ogni comando.  
+    Questo tipo viene messo in attesa se è presente un comando nella coda degli script e riprende quando la coda degli script è vuota.   
+    Questo tipo si usa con il comando [ESP700]stream=/sd/mystream.gco   
+    il nome del file deve avere il prefisso /sd/ per essere sicuri che il file venga gestito correttamente; i comandi [ESP701] possono gestirlo ma solo tra l'esecuzione dei comandi, ed è lo scopo del tag stream=. Questo tipo viene aggiunto alla coda di streaming ed elaborato in FIFO.
+   
+    G - Script di file da SD   
+    È quello che viene usato per trasmettere in streaming un file dalla scheda SD; a differenza del tipo precedente, questo tipo non può essere interrotto e viene eseguito fino alla fine. Si usa con il comando [ESP700]/sd/myfile.gco
+    Il nome del file deve avere il prefisso /sd/ per essere sicuri che il file venga gestito correttamente. Il comando [ESP701] non lo gestisce. Il file dovrebbe contenere solo pochi comandi ed è usato solo dalle macro
+    Questo tipo viene aggiunto alla coda degli script ed elaborato in FIFO   
+    
+    E - Non valido  
+    Il tipo non è ancora identificato, questo tipo non può essere trasmesso in streaming e genererà un errore.   
+
+2 - Code di streaming   
+Esistono 3 tipi di code per gli stream   
+    A - Coda di streaming   
+    Questa coda contiene gli stream sd e gli stream fs; questa coda ha una priorità di elaborazione inferiore rispetto alla coda degli script, il che significa che quando lo stream raggiunge un certo stato può essere interrotto, messo in attesa e ripreso.
+    Lo stream attivo di questa coda può essere monitorato e controllato con il comando [ESP701]   
+    B - Coda degli script   
+    Questa coda contiene comandi singoli, comandi multipli, script sd e script fs. La coda ha una priorità superiore rispetto alla coda degli script e viene elaborata prima della coda di streaming. Non esiste un controllo di questa coda dal punto di vista dell'utente.
+
+    C - Coda di emergenza => da confermare   
+    Questa coda contiene comandi singoli che verranno eseguiti il prima possibile.   
+
+3 - Stati della coda di streaming    
+Gli stati degli stream si applicano solo alla coda di streaming e solo allo stream attivo, non alla coda degli script.   
+    A - Inattivo    
+    La coda di streaming è vuota, ma la coda degli script potrebbe non essere vuota   
+    B - In elaborazione   
+    Significa che almeno uno stream nella coda di streaming viene elaborato, anche se messo in attesa perché la coda degli script non è vuota.  
+    C - In pausa   
+    Lo stream corrente nella coda di streaming è in pausa.   
+    D - Errore   
+    Attualmente non implementato perché quando uno stream va in errore viene rimosso dalla coda di streaming per elaborare quello successivo nella coda di streaming, se presente.  
+
+3 - Stati dei comandi di streaming   
+Gli stati dei comandi di streaming coprono tutti gli stati di un comando in elaborazione.   
+    A - Non definito  
+    Lo stato non è definito e il comando passerà allo stato di errore.  
+    B - Avvio  
+    È lo stato per avviare o riprendere un comando. Lo stato successivo è normalmente Pronto a leggere il cursore.  
+
+    C - Pronto a leggere il cursore  
+    È lo stato precedente l'effettiva elaborazione del comando; è lo stato usato per mettere uno stream in attesa per consentire la coda degli script o per rispondere a una modifica esterna dello stato dello stream, come pausa/annullamento. Se non viene richiesta una modifica di stato, lo stato successivo sarà lo stato di lettura del cursore
+    D - Lettura cursore   
+    Questo stato legge il comando in elaborazione in arrivo da un file, da una riga con comandi multipli o da un comando singolo.  
+    In base al comando, lo stato successivo sarà lo stato di invio del comando gcode o lo stato di invio del comando esp.   
+    E - Invio comando gcode   
+    Invia il comando gcode al client di output; il comando potrebbe essere stato completato con il numero di riga e il checksum, se richiesto.   
+    A seconda del comando, lo stato successivo sarà l'attesa dell'ack se è richiesto un ack oppure pronto a leggere il comando successivo se non è richiesto alcun ack.   
+    F - Invio comando esp  
+    Il comando è stato identificato come comando ESP, quindi verrà gestito internamente e la risposta verrà inviata al client originale   
+    Lo stato successivo sarà pronto a leggere il comando successivo.  
+
+    G - Attesa ack   
+    Se il comando è stato identificato come comando GCode e questo comando invierà un ack, questo stato serve ad attenderlo; se non viene ricevuto alcun ack prima di un timeout specifico, lo stato successivo sarà lo stato di errore, se l'ack viene ricevuto prima del timeout allora lo stato successivo sarà pronto a leggere il comando successivo.   
+    H - Nuovo invio del comando gcode   
+    Nel caso di un comando GCode completato con numero di riga e checksum, se viene ricevuto un errore di checksum, questo stato invierà di nuovo il comando gcode corrente; dopo un numero specifico di tentativi falliti il comando passerà allo stato di errore.  
+    I - Pausa   
+    Questo stato mette in attesa la coda di streaming corrente e aggiunge uno script specifico alla coda degli script, se definito nelle impostazioni; lo stato successivo sarà in pausa.   
+    J - In pausa   
+    Questo stato resta in attesa di una richiesta di ripresa o di annullamento per completare lo stream.   
+    K - Ripresa   
+    Se lo stream corrente è in pausa, lo riprende aggiungendo uno script specifico alla coda degli script, se definito nelle impostazioni, e imposta lo stato successivo come pronto a leggere il comando successivo   
+    L - Annullamento
+    Questo stato annulla lo stream corrente aggiungendo uno script specifico alla coda degli script, se definito nelle impostazioni, e imposta lo stato successivo come fine per il comando successivo.   
+    M - Fine
+    Questo stato chiude lo stream corrente e lo rimuove dalla coda corrispondente.
+    N - Errore
+    Se si verifica un errore durante l'elaborazione dello stream viene generato lo stato di errore; questo stato avvisa l'utente dell'errore e lo stato successivo sarà lo stato di fine, per rimuovere lo stream che ha generato l'errore.   
+
+## Operazioni
+Lo streaming è un ciclo di diverse operazioni  
+1 - Verifica delle notifiche / richieste esterne  
+Verifica se è presente una richiesta esterna di modifica dello stato dello stream, ad es.: pausa, ripresa o annullamento   
+
+2 - Verifica dello stream attivo corrente   
+Verifica se è necessario passare da una coda all'altra e quindi cambiare gli stream attivi: coda dei comandi di emergenza > coda degli script > coda di streaming   
+
+3 - Verifica dello stato dello stream attivo corrente   
+Verifica se è necessario modificare lo stato corrente dello stream attivo e lo applica   
+
+4 - Verifica della coda rx del client ed elaborazione   
+Verifica se nella coda rx è presente una risposta / un comando, analizza la risposta se necessario per cercare l'ack di un comando, aggiunge alla coda di streaming eventuali comandi esterni in arrivo, ecc...

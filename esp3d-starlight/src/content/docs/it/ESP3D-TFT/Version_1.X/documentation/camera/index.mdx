@@ -1,0 +1,16 @@
+---
+title: "Supporto per la fotocamera"
+description: "Configurazione della fotocamera"
+weight: 3
+---
+
+<aside class="warning-panel">
+  <strong>Note:</strong>
+
+  In ESP3D sono supportate solo le fotocamere con PSRAM, a causa di problemi di prestazioni in assenza di PSRAM.
+
+</aside>
+La fotocamera in realtà non trasmette un flusso video ma solo frame. Lo scopo è fornire più tempo all'MCU ESP3D per monitorare e controllare il sistema di destinazione.
+La frequenza massima è di 5 frame al secondo, più che sufficiente per catturare gli stati per il timelapse o per il monitoraggio.
+
+Se si desidera un flusso continuo, usare una fotocamera separata dedicata a questa funzione e aggiungere il flusso all'interfaccia web.

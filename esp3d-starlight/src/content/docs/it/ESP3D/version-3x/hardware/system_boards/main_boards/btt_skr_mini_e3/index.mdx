@@ -1,0 +1,47 @@
+---
+title : "Scheda Bigtreetech skr mini"
+description : "Nessun connettore disponibile"
+---
+Questa scheda è di Bigtreetech ed è passata attraverso varie revisioni hardware; tutte continuano a avere un header di pin TFT, sul quale puoi prelevare TX e RX necessari. Il cablaggio qui sotto è realizzato con una scheda versione 1.2, ma vale anche per le altre revisioni; se ti serve lo schema esatto per la versione della tua scheda principale, puoi consultare la [repository github di Bigtreetech](https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3/tree/master/hardware).
+
+![step1](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/mini_12_board.jpg)
+
+![step2](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/skr_mini_12_schematic.png)
+
+Il connettore TFT è etichettato sulla scheda; per il cablaggio puoi usare connettori dupont, senza bisogno di competenze di saldatura, purché il tuo ESP sia fornito con header pre-saldati.
+Nota: il connettore TFT fornisce 5V CC, quindi assicurati di collegarli al pin corretto dell'ESP.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tensione dei pin della scheda</td>
+      <td>3.3v</td>
+    </tr>
+    <tr>
+      <td>Firmware della scheda</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Nota per la configurazione della scheda</td>
+      <td>Abilita la seconda porta seriale nel file di configurazione di marlin</td>
+    </tr>
+    <tr>
+      <td>Nota per la configurazione di ESP3D</td>
+      <td>Seriale raw, senza SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

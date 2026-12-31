@@ -1,0 +1,54 @@
+---
+title: "ESP935"
+---
+
+# [ESP935]
+
+**Sintassi:** `[ESP935](ENABLE/DISABLE/CLOSE) json=(no) pwd=(admin password)`
+
+**Descrizione:** mostra/imposta lo stato nativo USB CDC
+
+Controlla il client di comandi USB CDC nativo: nelle schede che usano la porta USB nativa degli ESP32-S2/S3 (senza chip USB-UART), un computer apre la porta seriale USB per inviare comandi ESP3D e G-code e per vedere le risposte. Disponibile solo nelle build con la funzionalità dispositivo USB CDC.
+
+## Input
+
+* `State`
+  * vuoto: mostra lo stato e se un terminale ha la porta aperta
+  * `ENABLE`: abilita il client e lo avvia se è fermato
+  * `DISABLE`: disabilita il client, applicato al prossimo avvio (oppure usa `CLOSE`)
+  * `CLOSE`: ferma il client fino al prossimo avvio o a `ENABLE`
+* `json=no`: formato di output, JSON o testo semplice
+* `pwd=(admin password)`: la password admin se l'autenticazione è abilitata
+
+Stessa impostazione di "enable" in `service/usb_cdc` in [ESP400], e `USB_CDC_active` nella sezione `[services]` di `esp3dcnf.ini`. [ESP420] riporta il client come `usb_cdc`.
+
+## Accesso
+
+| Ospite | Utente | Amministratore |
+|---|---|---|
+| No | Get | Get/Set |
+
+## Output
+
+```json
+{
+   "cmd":"935",
+   "status":"ok",
+   "data":"ENABLED - Connected"
+}
+```
+
+* `cmd`: id del comando richiesto, dovrebbe essere `935`
+* `status`: stato del comando, dovrebbe essere `ok`
+* `data`: contenuto della risposta, qui lo stato corrente
+
+Testo semplice:
+
+```text
+ENABLED - Connected
+```
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I dettagli dei comandi possono cambiare perché ESP3D-X è ancora in piena fase di sviluppo.</p>
+</aside>

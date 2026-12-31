@@ -1,0 +1,39 @@
+---
+title: "[ESP460]"
+description: " Imposta/ottieni la lingua dell'interfaccia"
+---
+
+Elenca i moduli ESP3D disponibili / i dispositivi collegati a ESP3D
+
+## Input
+`[ESP460]DUMP json=<no> <pwd=admin/user> <language code>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password di amministrazione se l'autenticazione è abilitata
+
+* DUMP
+    * se DUMP non è vuoto, mostra il riferimento completo delle lingue
+
+* language code
+    * se il codice lingua non è vuoto, imposta il codice lingua
+    * se il codice lingua non è vuoto, mostra il codice lingua corrente (predefinito, fr, cn_tw, ecc.) il codice verrà usato per costruire il nome file `ui_<language code>.lng` che dovrebbe contenere il riferimento delle lingue tradotto
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"460",
+   "status":"ok",
+   "data":"fr"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `460`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui il codice lingua `fr`

@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: Riferimento API di ESP3D 2.1.X
+---
+
+## Web handler 
+
+### / (GET)
+La radice è l'handler predefinito in cui vengono serviti tutti i file. Se non è definito alcun file, cerca index.html o index.html.gz (compresso).
+Se richiami un file specifico, cerca filename e filename.gz (compresso).
+Se non è definito alcun file e non esiste index.html(.gz), mostra la pagina integrata.
+Un altro modo per mostrare la pagina integrata è /?forcefallback=yes.
+
+
+### /files (GET/POST)
+Questo handler elabora tutti i comandi per il file system (FS), inclusi gli upload.   
+    Le possibili opzioni/argomenti sono:   
+- `quiet=yes` può essere usato quando non si vogliono elencare i file ma solo caricarli    
+- `path=...` definisce il percorso del file    
+- `action=...` definisce l'azione da eseguire, che può essere:  
+        - `delete`   
+            elimina il file definito da `filename=...` userà anche `path=...` per il percorso completo    
+        - `deletedir`  
+            elimina la directory definita da `filename=...` userà anche `path=...` per il percorso completo    
+        - `createdir`
+             crea la directory definita da `filename=...` userà anche `path=...` per il percorso completo  
+- `<filename>S=...` indica la dimensione del file caricato con nome `<filename>`, deve essere impostato prima del caricamento del file, solo POST    
+
+L'output è un oggetto JSON:  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+questo handler serve per caricare i file sulla SD della stampante usando il protocollo M28/M29
+
+### /command (GET)
+Questo handler serve per tutti i comandi. Il parametro è `commandText=...`
+se è un comando `[ESPXXX]` la risposta è la risposta `[ESPXXX]`
+se non è un comando `[ESPXXX]` la risposta è `ESP3D says: command forwarded` e può essere ignorata
+
+### /login (GET/POST)
+Questo handler gestisce l'autenticazione quando è abilitata.
+    Le possibili opzioni/argomenti sono:  
+        - `DISCONNECT=YES`
+            eliminerà la sessione corrente, rimuove il cookie di autenticazione, imposta lo stato su `disconnected` e il codice di risposta a 401
+        - `SUBMIT=YES`
+            per effettuare il login servono anche `PASSWORD=...` e `USER=...`, la risposta sarà 200 in caso di successo e 401 in caso di errore
+            se l'utente è già autenticato può usare `NEWPASSWORD=...` invece di `PASSWORD=...` per cambiare la propria password; in caso di successo la risposta verrà restituita con codice 200, altrimenti il codice sarà 500 se la modifica non è riuscita o se il formato della password non è valido
+
+### /config (GET)
+questo handler è una scorciatoia per il comando [ESP420] in modalità testo, per ottenere l'output in json aggiungi `json=yes`
+
+### /updatefw (POST)
+Questo handler serve per il caricamento e l'aggiornamento del firmware.
+
+### /description.xml (GET)
+Questo handler serve per SSDP (se abilitato) a presentare le informazioni del dispositivo.   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Handler per il bypass del captive portal
+Per evitare il reindirizzamento a index.html (e quindi l'aggiornamento della pagina), sono stati aggiunti alcuni handler classici; puntano tutti a /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web Socket 
+**Solo per WebUI, non per i dati bridge**
+
+usa il subprotocollo `arduino` e la porta web +1 (ad es.: 80+1=>81)
+
+### <u>modalità testo</u>
+
+Riservato
+Messaggi tra WebUI / ESP
+Formato: `<label>:<message>`
+
+-   da ESP a WebUI
+
+    -   `CURRENT_ID:<id>`
+        Inviato quando il client si connette, è l'ultimo ID usato e diventa l'ID attivo
+
+    -   `ACTIVE_ID:<id>`
+        Diffonde l'ID attivo corrente; quando si connette un nuovo client, il client che non ha questo `<id>` dovrebbe chiudersi; ESP WS Server chiude tutte le connessioni WS aperte, anche questa
+
+    -   `ERROR:<code>:<message>`
+        Se si verifica un errore durante l'upload, informa il client che deve interrompere l'upload perché a volte la risposta http non è possibile,
+        oppure non è possibile annullare l'upload; questa è una soluzione alternativa poiché nell'web server attuale non esiste un'API per annullare l'upload attivo
+
+    -   `DHT: <value>C`
+        Il sensore DHT collegato all'ESP, come DHT22
+
+
+### <u>modalità binaria</u>
+
+Riservato
+
+-   da ESP a WebUI
+    dati del flusso seriale da ESP a WebUI
+
+-   da WEBUI a ESP  
+    [Non usato]

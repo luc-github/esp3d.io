@@ -1,0 +1,378 @@
+---
+title: "Web Sockets"
+description: "Descrizione, messaggi e parametri dei Web Sockets"
+---
+
+Sono presenti due server WebSocket:
+
+-   Terminal WebSocket
+    usato per trasmettere in streaming i dati a WebUI e per scambiare dati interni
+
+-   Data WebSocket
+    usato per scambiare dati con client esterni (non usato da WebUI)
+
+## Terminal WebSocket
+
+usa il sottoprocollo `webui-v3` e la porta è la porta web +1 (ad es.: 80+1=>81)
+
+### <u>modalità testo</u>
+
+Riservato
+Messaggi tra WebUI / ESP
+Formato: `(label):(message)`
+
+-   da ESP a WebUI
+
+    -   `currentID:(id)`
+        Inviato quando il client si connette, è l'ultimo ID utilizzato e diventa l'ID attivo
+
+    -   `activeID:(id)`
+        Trasmette in broadcast l'ID attivo corrente; quando un nuovo client si connette, il client che non ha questo ID (id) dovrebbe chiudersi; l'ESP WS Server chiude tutte le connessioni WS aperte tranne questa
+
+    -   `PING:<time left>:<time out>`
+        È una risposta al PING del client per informare il tempo rimanente in caso di nessuna attività (vedi sotto)
+
+    -   `ERROR:(code):(message)`
+        Se si verifica un errore durante un upload, informa il client che deve interrompere l'upload perché a volte la risposta http non è possibile,
+        oppure non è possibile annullare l'upload; questa è una soluzione alternativa poiché nel webserver attuale non è presente un'API per annullare un upload attivo
+
+    -   `NOTIFICATION:(message)`
+        Inoltra al sistema di toast di webUI il messaggio inviato da [ESP600]
+
+    -   `SENSOR: (value)[(unit)] (value2)[(unit2)] ...`
+        Il sensore collegato all'ESP, come il DHT22
+
+-   da WebUI a ESP
+    -   `PING:<current cookiesessionID / none >` se presente, oppure "none" se assente
+
+### <u>modalità binaria</u>
+
+Riservato
+
+-   da ESP a WebUI
+    trasmette in streaming i dati da ESP a WebUI
+
+-   da WEBUI a ESP  
+    [-> Trasferimento di file da WebUI a ESP: non ancora implementato]
+
+## Data WebSocket
+
+usa il sottoprocollo `arduino` e la porta è una qualsiasi porta definita (ad es.: 8282)
+
+### <u>modalità testo</u>
+
+Questa modalità viene usata per trasferire tutti i comandi G-code e le relative risposte dalla stampante/CNC.
+
+### <u>modalità binaria</u>
+
+Questa modalità viene usata per trasferire file verso/dalla scheda ESP.
+
+Utilizza frame di 1024 byte e può essere aumentato dopo i test.
+
+Il formato del frame è:
+ 2 byte: per il tipo di frame
+ 2 byte: per la dimensione del frame al fine di verificare una certa integrità; attualmente, essendo già parte del frame, non viene usato alcun checksum
+ x byte: dati extra in base al tipo di frame
+
+## Tipi di frame
+
+### Frame di richiesta di stato  
+ tipo: client -> esp
+  Richiesta di stato:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+con i valori esadecimali: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x53</td><td>0x52</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+ 
+
+ Il frame di risposta usa un header invertito:
+Risposta di stato:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+
+con i valori esadecimali: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>0x52</td><td>0x53</td><td>0</td><td>1</td><td>0x41</td></tr>
+</tbody>
+</table>
+</div>
+
+Il primo byte della risposta indica lo stato:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Codice</th>
+      <th>Hex</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`B`</td>
+      <td>0x42</td>
+      <td>occupato</td>
+    </tr>
+    <tr>
+      <td>`O`</td>
+      <td>0x4F</td>
+      <td>inattivo/ok</td>
+    </tr>
+    <tr>
+      <td>`E`</td>
+      <td>0x45</td>
+      <td>errore</td>
+    </tr>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>annullamento</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+|`D` | 0x44|download in corso
+|`U` | 0x55|upload in corso
+
+Possono essere aggiunti dati extra:
+
+#### Per Errori:
+codice e stringa di errore, 
+1 byte: codice di errore: 0->255
+1 byte: dimensione della stringa 0->255
+XX byte per la stringa:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`C`</td><td>4</td><td>X</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Per Upload:
+Informazioni di upload: 
+1 byte: dimensione del percorso 0->255
+XX byte: la stringa del percorso
+1 byte: dimensione del nome del file 0->255
+xx byte: stringa del nome del file
+4 byte: dimensione totale del file
+4 byte: byte elaborati attualmente
+4 byte: ultimo ID pacchetto elaborato
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`U`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+#### Per Download:
+Informazioni di download:
+1 byte: dimensione del percorso 0->255
+XX byte: la stringa del percorso
+1 byte: dimensione del nome del file 0->255
+xx byte: stringa del nome del file
+4 byte: dimensione totale del file
+4 byte: byte elaborati attualmente
+4 byte: ultimo ID pacchetto elaborato
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td><td>S2</td><td>S2</td><td>S2</td><td>S2</td></tr>
+</tbody>
+</table>
+</div>
+
+### Frame di avvio upload
+L'header è: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Il contenuto è: 
+1 byte: dimensione del percorso 0->255
+XX byte: la stringa del percorso
+1 byte: dimensione del nome del file 0->255
+xx byte: stringa del nome del file
+4 byte: dimensione totale del file 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Se la risposta è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Significa che il trasferimento può iniziare.
+
+### Frame di trasferimento upload
+L'header è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 byte sono l'ID del pacchetto
+XXXX byte sono i dati
+
+se il pacchetto viene ricevuto la risposta è 
+|`P`|`U`|0|5|`O`| ID | ID | ID | ID 
+|-|-|-|-|-|-|-|-|-|
+
+### Frame di avvio download
+L'header è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+
+Il contenuto è: 
+1 byte: dimensione del percorso 0->255
+XX byte: la stringa del percorso
+1 byte: dimensione del nome del file 0->255
+xx byte: stringa del nome del file
+4 byte: dimensione totale del file 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>x</td><td>x</td><td>`D`</td><td>X</td><td>..</td><td>..</td><td>X</td><td>..</td><td>..</td><td>S1</td><td>S1</td><td>S1</td><td>S1</td></tr>
+</tbody>
+</table>
+</div>
+
+Se la risposta è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0</td><td>1</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+
+Significa che il trasferimento può iniziare.
+
+### Frame di trasferimento download
+L'header è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>x</td><td>x</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td><td>..</td><td>..</td></tr>
+</tbody>
+</table>
+</div>
+
+4 byte sono l'ID del pacchetto
+XXXX byte sono i dati
+
+se il pacchetto viene ricevuto la risposta è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0</td><td>5</td><td>`O`</td><td>ID</td><td>ID</td><td>ID</td><td>ID</td></tr>
+</tbody>
+</table>
+</div>
+
+### Frame di comando
+L'header è:
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+Comandi:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Codice</th>
+      <th>Hex</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>annulla</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Frame di comando di annullamento: 
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0</td><td>1</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>

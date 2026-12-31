@@ -1,0 +1,54 @@
+---
+title: "[ESP901]"
+description: "Imposta il baudrate seriale per la comunicazione seriale principale"
+---
+
+ Imposta il baudrate seriale per la comunicazione seriale principale
+
+## Input
+`[ESP901]<baudrate> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* baudrate
+  * se baudrate è vuoto, verrà visualizzato il baudrate corrente
+  * se baudrate non è vuoto, verrà impostato il baudrate
+  attualmente sono supportati solo questi baudrate:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* pwd=`<admin password>`
+la password dell'amministratore se l'autenticazione è abilitata
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"901",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `901`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui il baudrate corrente
+
+ - formato in testo semplice
+
+```Text
+115200
+```

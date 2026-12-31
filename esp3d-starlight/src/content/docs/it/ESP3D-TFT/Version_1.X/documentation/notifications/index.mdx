@@ -1,0 +1,42 @@
+---
+title: "Notifiche"
+description: "Configurazione e impostazione"
+weight: 4
+---
+
+È possibile utilizzare un solo tipo di notifica tra quelli seguenti: 
+
+### [Pushover](https://pushover.net/)   
+Un servizio a pagamento
+
+Segui questo [link](pushover/) per ulteriori informazioni su come configurare un servizio di notifica pushover
+
+### Email tramite SMTP e HTTPS
+
+Segui questo [link](email_and_smtp.md) per ulteriori informazioni su come configurare un servizio di notifica via email
+
+### [IFTTT webhook](https://ifttt.com)   
+Un servizio gratuito fino a 5 applet
+
+Segui questo [link](ifttt.md) per ulteriori informazioni su come configurare un servizio iftt pushover   
+
+### [Telegram](https://telegram.org/)    
+Un servizio gratuito
+
+Segui questo [link](telegram/) per ulteriori informazioni su come configurare un servizio di notifica telegram
+
+La notifica verrà inviata anche alla WebUi 
+
+### Come inviare un messaggio?  
+Aggiungi semplicemente il seguente comando nello script di fine del tuo slicer, oppure manualmente nel tuo file GCODE:   
+`[ESP600]msg pwd=<admin password>`
+
+### Come chiedere alla stampante di inviare un comando da un file riprodotto da SD?
+* su Repetier   
+`M118 [ESP600]msg`
+
+* su Marlin   
+`M118 P0 [ESP600]msg`
+
+* su Smoothieware   
+`echo [ESP600]msg`

@@ -1,0 +1,49 @@
+---
+title: "ESP109"
+---
+
+# [ESP109]
+
+**Sintassi:** `[ESP109](State) json=(no) pwd=(admin password)`
+
+**Descrizione:** mostra/imposta il rientro della STA dal fallback di setup; può essere ON, OFF
+
+Quando è `ON` e la connessione alla station è fallita con il passaggio al punto di accesso di setup ([ESP104] `WIFI-SETUP`), ESP3D-X cerca ogni 2 minuti la rete della station e si riconnette quando è di nuovo visibile. Se il tentativo fallisce, torna al punto di accesso di setup.
+
+* La scansione viene eseguita solo finché nessun client è connesso al punto di accesso di setup, perché la scansione cambia il canale WiFi e disturberebbe quel client.
+* `Waiting for STA network` (quando il fallback di setup parte con l'impostazione `ON`) e `STA network found, reconnecting` vengono inviati a tutti i client, inclusa la seriale.
+* Una password errata non viene rilevata dalla scansione: la rete è visibile, quindi il dispositivo lascia il punto di accesso di setup ogni 2 minuti per un nuovo tentativo.
+* Predefinito: `OFF`. Stessa impostazione di `network/sta` "sta fallback retry" in [ESP400] e di `sta_fallback_retry` nella sezione `[network]` di `esp3dcnf.ini`.
+
+## Input
+
+* `State`
+  * vuoto: mostra lo stato corrente
+  * `ON` o `OFF`: imposta lo stato
+* `json=no`: formato di output, JSON o testo semplice
+* `pwd=(admin password)`: la password dell'amministratore se l'autenticazione è abilitata
+
+## Accesso
+
+| Ospite | Utente | Amministratore |
+|---|---|---|
+| No | Get | Get/Set |
+
+## Output
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd`: id del comando richiesto, dovrebbe essere `109`
+* `status`: stato del comando, dovrebbe essere `ok`
+* `data`: contenuto della risposta, qui lo stato
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I dettagli dei comandi possono cambiare perché ESP3D-X è ancora in piena fase di sviluppo.</p>
+</aside>

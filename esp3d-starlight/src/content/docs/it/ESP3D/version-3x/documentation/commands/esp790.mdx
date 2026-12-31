@@ -1,0 +1,43 @@
+---
+title : "[ESP790]"
+description : "Esegue alcune azioni sul Global Filesystem:  rmdir / remove / mkdir / exists / create"
+---
+Esegue alcune azioni sul Global Filesystem:  rmdir / remove / mkdir / exists / create
+
+## Input
+`[ESP790]<action>=<path> json=<no> pwd=<admin password>`
+
+* json=no
+il formato di output può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata
+
+* action
+  * se action non è vuoto, imposta l'azione
+  attualmente sono supportate solo queste azioni:
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+
+
+* path
+   il percorso da elaborare, deve essere un file o una directory valida su /FS o /SD
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"790",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `790`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok` quando l'azione è stata eseguita

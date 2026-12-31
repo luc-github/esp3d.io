@@ -1,0 +1,62 @@
+---
+title: "Click to go"
+description: " Un'estensione semplice che consente di spostare l'ugello della tua stampante o il tuo utensile CNC in una posizione specifica quando fai clic su una pagina web"
+---
+
+Questa estensione ESP3D-WebUI consente di visualizzare e interagire con una rappresentazione dell'area di lavoro della tua macchina. Offre le seguenti funzionalità:  
+
+* Visualizzazione dell'area di lavoro con gli assi X e Y, con graduazioni personalizzabili.
+* Supporto per le interazioni con mouse e touch, per un controllo intuitivo.
+* Visualizzazione in tempo reale delle coordinate della macchina del cursore o del punto touch.
+* Stili dell'interfaccia personalizzabili tramite variabili CSS.
+* Comando di spostamento da inviare alla macchina personalizzabile.
+* Precisione delle coordinate personalizzabile.
+
+#### Dove trovare l'estensione?
+
+L'estensione è disponibile su [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/click2go).
+
+Il pacchetto pronto all'uso è disponibile nella directory dist [qui](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/click2go/dist/esp3dext-click2go.html)
+
+#### Come installare l'estensione?
+
+Basta seguire le istruzioni per l'installazione standard delle estensioni disponibili [qui](../../../documentation/extensions/#install-an-extension-in-web-ui)
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Il pacchetto pronto all'uso include un manifest integrato e si chiama `esp3dext-click2go.html`. Caricalo così com'è nel filesystem di ESP3D-WebUI (ad esempio in `/extensions/`).
+
+</aside>
+#### Configurazione
+
+Vai nelle impostazioni
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/settings.png)
+
+Imposta i seguenti parametri:
+
+* definire le dimensioni dell'area di lavoro
+* definire la precisione delle coordinate
+* definire i passi che vuoi visualizzare nell'area di lavoro
+* definire la velocità del comando di spostamento
+* definire il comando di spostamento da inviare alla macchina
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Per impostazione predefinita il comando di spostamento usa le coordinate assolute G1, sulle macchine CNC potresti volerlo cambiare nel comando jog `$J=G1 X\{X\} Y\{Y\} F\{f\}`
+
+</aside>
+#### Come usare l'estensione?
+
+Interfaccia principale:   
+
+Le coordinate rosse indicano la posizione del cursore
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/mainui.png)
+
+Fai clic sull'area di lavoro per spostare la macchina nella posizione cliccata, è tutto!   
+
+Le coordinate blu indicano l'ultima posizione cliccata.
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/click.png)

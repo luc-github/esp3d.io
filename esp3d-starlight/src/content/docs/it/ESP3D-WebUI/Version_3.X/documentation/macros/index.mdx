@@ -1,0 +1,71 @@
+---
+title: "Macro"
+description: "Documentazione delle macro"
+weight: 6
+---
+
+## Panoramica
+Le macro sono una funzione potente che consente di automatizzare e semplificare le attività o i flussi di lavoro comuni all'interno dell'applicazione. Una macro è un pulsante o una scorciatoia personalizzabile che può essere configurata per eseguire un insieme specifico di azioni, come l'esecuzione di comandi G-code, il caricamento di file dall'archiviazione o l'attivazione di dispositivi remoti.
+
+I tipi di macro disponibili possono dipendere dal sistema di destinazione e dalle sue capacità. Questa documentazione è applicabile ad applicazioni come ESP3D, ESP3DLib, ESP3D-TFT o GrblHAL, che utilizzano ESP3D-webUI per la loro interfaccia utente.
+
+## Configurazione delle macro
+
+### Accesso all'interfaccia di configurazione delle macro 
+
+* L'interfaccia di configurazione delle macro è accessibile tramite un pannello dedicato "Macros" nella scheda Settings/Interface di ESP3D-WebUI.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/settings.png)
+
+* Questo pannello consente di visualizzare, creare e gestire le macro personalizzate.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/MacroList.png)
+
+### Visibilità e personalizzazione delle macro
+Il pannello delle macro può essere impostato su "Show" o "Visible when starting" per controllare la visibilità delle macro.
+Questo consente di gestire la visualizzazione delle macro in base alle preferenze e alle esigenze di lavoro.
+
+### Creazione di una nuova macro
+1. Per aggiungere una nuova macro, fai clic sul pulsante "Add macro" nell'interfaccia delle macro. Verrà creata una nuova macro con le impostazioni predefinite.
+2. Indica un nome per la macro e seleziona un'icona che la rappresenti.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroicons.png)
+3. Configura l'azione della macro, che può essere uno dei seguenti tipi:   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrotypes.png)
+   * Comando GCODE: inserisci un singolo comando G-code o una sequenza di comandi separati da punti e virgola. Si consiglia di usare un tipo file se ci sono più comandi.    
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macro.png)
+   * File flash: specifica un file memorizzato nella memoria flash del sistema che verrà inviato al dispositivo di destinazione.   
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroflash.png)
+   * File su scheda SD: seleziona un file memorizzato nella scheda SD del sistema da inviare al dispositivo di destinazione. Questa è l'opzione preferita rispetto all'uso della memoria flash, dato lo spazio limitato.    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrosd.png)
+   * Indirizzo URL: inserisci un URL che verrà raggiunto quando la macro viene attivata.    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrourl.png)
+
+4 . Facoltativamente, assegna una scorciatoia da tastiera (ad esempio "Shift+H") per eseguire rapidamente la macro.
+
+### Modifica di una macro
+Per modificare una macro esistente, fai clic sul pulsante della macro  che desideri aggiornare. Verrà aperta l'interfaccia di configurazione della macro, dove puoi modificare nome, icona, azione e scorciatoia da tastiera.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroedit.png)
+
+### Eliminazione di una macro
+Per rimuovere una macro, fai clic sul pulsante "Trash" accanto alla macro che desideri eliminare.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodelete.png)
+
+## Utilizzo delle macro
+
+### Accesso alle macro dalla dashboard
+Una volta configurate, le macro verranno visualizzate come pulsanti nella dashboard principale dell'applicazione.
+Basta fare clic sui pulsanti delle macro per attivare le azioni corrispondenti.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodashboard.png)
+
+Nella visualizzazione mobile, il nome della macro potrebbe non essere mostrato per risparmiare spazio nell'interfaccia, e verrà mostrato solo l'icona.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/themobileview.png)
+
+### Esecuzione delle macro tramite scorciatoie da tastiera
+Se è stata assegnata una scorciatoia da tastiera a una macro, è possibile premere la combinazione di tasti indicata per eseguire rapidamente la macro.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroshortcuts.png)
+
+È disponibile un aiuto che mostra l'elenco delle scorciatoie disponibili, comprese quelle delle macro.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/shortcutshelp.png)
+
+## Conclusione
+Sfruttando la funzione delle macro, è possibile semplificare l'interazione con l'applicazione, automatizzando le attività ripetitive e accedendo a comandi o funzionalità usati di frequente con solo pochi clic o tasti premuti. La possibilità di configurare macro di vari tipi garantisce di poter adattare il sistema alle proprie esigenze specifiche e migliorare la produttività complessiva.

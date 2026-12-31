@@ -1,0 +1,38 @@
+---
+title : "[ESP600]"
+description : "Invia notifica"
+---
+Invia la notifica usando il metodo definito; invierà anche la notifica alla webui ed eventualmente a qualsiasi schermo collegato
+
+## Input
+`[ESP600](message) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+* message
+  il messaggio da inviare, limitato a 128 caratteri.
+  Il messaggio può contenere alcune variabili:
+   - %ESP_NAME%: nome host ESP3D
+   - %ESP_IP%: indirizzo IP locale di ESP3D
+
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"600",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID del comando richiesto, dovrebbe essere `600`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok` quando la notifica è stata inviata

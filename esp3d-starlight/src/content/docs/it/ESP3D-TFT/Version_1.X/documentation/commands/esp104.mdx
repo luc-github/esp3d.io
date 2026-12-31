@@ -1,0 +1,35 @@
+---
+title: "[ESP104]"
+description: "Imposta lo stato della modalità di fallback della stazione all'avvio"
+---
+
+Imposta lo stato della modalità di fallback della stazione all'avvio, che può essere BT, CONFIG,  OFF
+
+## Input
+`[ESP104]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* pwd=`<admin password>`
+la password admin se l'autenticazione è abilitata
+
+* mode
+  * se mode è vuoto, visualizza la modalità corrente
+  * se mode non è vuoto, imposta la modalità di configurazione: `BT`, `CCONFIG` o `OFF`
+
+## Uscita
+
+- In formato json
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` Id del comando richiesto, dovrebbe essere `104`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui la modalità

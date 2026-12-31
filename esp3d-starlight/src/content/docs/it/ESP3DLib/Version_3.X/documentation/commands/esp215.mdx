@@ -1,0 +1,34 @@
+---
+title: "[ESP215]"
+description: "Avvia una calibrazione touch"
+---
+
+Avvia una calibrazione touch
+
+## Input
+`[ESP215](CALIBRATE) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+
+* pwd=(admin password)
+la password admin se l'autenticazione è abilitata
+
+* CALIBRATE
+  * se CALIBRATE è presente, avvierà la calibrazione
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"215",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `215`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui `ok`

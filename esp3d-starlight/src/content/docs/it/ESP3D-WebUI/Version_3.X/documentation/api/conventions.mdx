@@ -1,0 +1,72 @@
+---
+title: "Convenzioni di sintassi"
+description: "Convenzioni di sintassi nei linguaggi utilizzati"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Questo documento è una raccolta di convenzioni che potrebbero non essere ancora implementate, ma lo saranno d'ora in poi: il codice attuale verrà aggiornato secondo esse prima dello stato beta.
+
+</aside>
+Anche lo stile dovrebbe essere applicato
+
+## Javascript
+
+### Stile
+* Installa l'estensione prettier
+ `Prettier - Formattatore di codice da Prettier
+* Definisci il file di configurazione
+ Seleziona `.prettierrc` se presente nella directory root
+
+### Generale
+* Usa il DOM il più possibile, non usare `document.getElementById`
+* Evita l'istruzione switch, usa un oggetto con il metodo corrispondente
+* I tag HTML nativi devono essere in minuscolo
+
+### Nome del file
+* Usa un file o una directory per componente principale
+* Dividi il componente il più possibile in più componenti
+* Usa lo stesso nome del file come nome del componente
+* Se il file non contiene componenti, la prima lettera del nome del file deve essere minuscola
+* I nomi dei file JSON / directory sono in minuscolo
+
+### Variabile
+* Il primo carattere del nome deve essere minuscolo.
+* Usa una lettera maiuscola come separatore tra le parole
+* Ogni nome deve iniziare con una lettera dell'alfabeto.
+* Le cifre possono essere usate nel nome ma solo dopo le lettere.
+* Non possono essere usati simboli speciali / parole chiave nei nomi
+
+### Costante
+* Il primo carattere del nome deve essere minuscolo.
+* Usa una lettera maiuscola come separatore tra le parole
+* Ogni nome deve iniziare con una lettera dell'alfabeto.
+* Le cifre possono essere usate nel nome ma solo dopo le lettere.
+* Non possono essere usati simboli speciali / parole chiave nei nomi
+
+### Oggetto JSON
+* Inizia il nome con la prima lettera maiuscola
+* Usa la prima lettera maiuscola per separare le parole
+* Non usare underscore / trattino nel nome
+
+### Componente
+* Non usare class / render ma Fragments / Elements
+* Inizia il nome con la prima lettera maiuscola
+* Usa la prima lettera maiuscola per separare le parole
+* Non usare underscore / trattino nel nome
+* Esporta solo ciò che è necessario
+
+### Funzione/Procedura
+* Il primo carattere del nome deve essere minuscolo se ha più di una lettera, oppure maiuscolo.
+* Usa una lettera maiuscola come separatore tra le parole.
+* Ogni nome deve iniziare con una lettera dell'alfabeto.
+* Le cifre possono essere usate nel nome ma solo dopo le lettere.
+* Non possono essere usati simboli speciali / parole chiave nei nomi
+
+Ispirato a:
+
+* [Google JavaScript Style Guide+](https://google.github.io/styleguide/jsguide.html)
+* [Convenzioni di denominazione in React JS - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

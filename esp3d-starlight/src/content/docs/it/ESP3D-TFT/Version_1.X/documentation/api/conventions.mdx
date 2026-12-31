@@ -1,0 +1,216 @@
+---
+title: "Convenzioni di sintassi"
+description: "Convenzioni di sintassi nei linguaggi utilizzati"
+---
+
+<aside class="info-panel">
+  <strong>Note:</strong>
+
+  Questo documento è una raccolta di convenzioni che potrebbero non essere ancora implementate al momento, ma lo saranno d'ora in poi: il codice attuale verrà aggiornato di conseguenza prima della versione beta.
+
+</aside>
+Lo stile dovrebbe essere applicato anche in questo caso
+
+## C++
+
+### Stile
+* Usa Clang-format
+    - Scarica lo strumento in base al tuo sistema    
+    https://releases.llvm.org/
+    - Installa l'estensione client     
+    CLang-Format di Xaver Hellauer
+    - Definisci lo stile    
+    imposta `Google` come stile predefinito
+
+### Generale
+* Evita le abbreviazioni il più possibile
+* Evita nomi troppo lunghi non necessari
+* ESP3D è sempre in maiuscolo nel codice, esp3d è valido solo per i nomi dei file, qualsiasi uso misto delle maiuscole è vietato (es.:`Esp3D`/`esp3D`/`Esp3d`)
+* Il comando ESP è sempre in maiuscolo, quindi qualsiasi riferimento ad esso (es.: `ESP100`) deve essere in maiuscolo per evitare confusione; solo il nome del file può essere in minuscolo, qualsiasi uso misto delle maiuscole è vietato 
+
+### Nome del file
+* Usa il minuscolo per i nomi dei file 
+* Usa i trattini bassi come separatori di parole  
+es: `esp3d_settings.cpp`
+
+### Nome della directory
+* Usa il minuscolo per i nomi delle directory 
+* Usa i trattini bassi come separatori di parole  
+es: `esp3d_commansds`
+* Le directory Target sono gli unici nomi che usano il maiuscolo completo, a differenza delle altre directory  
+es: `ESP32S3_ZX3D50CE02S_USRC_4832`
+
+### Variabile
+* Qualsiasi nome deve iniziare con una lettera.
+* Il primo carattere deve essere minuscolo. 
+* Usa le lettere maiuscole come separatori di parole
+* Le cifre possono essere usate nel nome, ma solo dopo la lettera.
+* Non si possono usare simboli speciali nei nomi.
+* Non si possono usare parole chiave come nomi.
+* Le variabili puntatore devono essere precedute da ‘p’ e l'asterisco ‘*’ va posto vicino al nome invece che al tipo del puntatore.
+* Le variabili statiche devono essere precedute da ‘s’.
+* inizializza sempre la variabile   
+es:   
+`char adminPassword[20]\{0\};`  
+`char *pAdminLogin = nullptr;`  
+
+### Costante
+* Qualsiasi nome deve iniziare con una lettera.
+* Il primo carattere deve essere `k`. 
+* Usa le lettere maiuscole come separatori di parole
+* Le cifre possono essere usate nel nome, ma solo dopo la lettera.
+* Non si possono usare simboli speciali nei nomi.
+* Non si possono usare parole chiave come nomi.   
+es: `const int kTopLimit 100;`
+
+### Define
+Le define usano solo lettere maiuscole e trattini bassi come separatori di parole, il trattino non è consentito.    
+es: `#define LOWER_LIMIT 10;`
+
+### Enum
+* L'enum deve usare `enum class`, non `enum` semplice né `enum struct`
+* Se l'enum è usato da più file, l'enum deve essere definito in un file separato per evitare definizioni ripetute e aggiungere il suffisso `_type` al nome del file 
+* Il primo carattere del nome dell'enum deve essere maiuscolo.
+* Usa le lettere maiuscole come separatori di parole.
+* Non sono consentiti trattini bassi (‘_’) nel nome dell'enum.
+* I valori dell'enum sono in minuscolo e usano i trattini bassi come separatori di parole.
+* Non è necessario `typedef` per l'enum
+* Usa il tipo il più possibile per chiarire eventuali casting, se necessario
+* Definisci i valori dell'enum il più possibile per garantire la coerenza durante gli aggiornamenti
+* Non usare `#ifdef` nell'enum a meno che tutti i valori dell'enum non siano definiti esplicitamente   
+
+es: `esp3d_gcode_host_type.h`
+
+- non definiti esplicitamente   
+```
+enum class Esp3dGcodeHostWait : uint8_t {
+    no_wait = 0,
+    wait_ack,
+    wait_busy,
+    wait_processing,
+    wait_heating
+};
+```   
+Esempio di utilizzo: `Esp3dGcodeHostWait::no_wait`
+
+- definiti esplicitamente    
+```
+enum class Status: char
+{
+    high = 'h',
+    low = 'l'
+}; 
+```   
+Esempio di utilizzo: `Status::low`
+
+### Struct/Union
+* Se la struct/union è usata da più file, la struct deve essere definita in un file separato per evitare definizioni ripetute e aggiungere il suffisso `_type` al nome del file
+* Il primo carattere del nome della struct deve essere maiuscolo.
+* Usa le lettere maiuscole come separatori di parole
+* I valori della struct sono in minuscolo e usano i trattini bassi come separatori di parole se sono variabili.
+* Non è necessario `typedef` per la struct   
+* Poiché usiamo C++20, inizializza esplicitamente la struct
+
+es: `setting_description_type.h`
+
+```
+struct  SettingDescription{
+    uint16_t size = 0;
+    const char* defaultVal = nullptr;
+} ;
+```   
+esempio di utilizzo: `SettingDescription notificationSetting;`  
+
+### Classe
+* Il nome della classe deve essere un sostantivo.
+* Usa le lettere maiuscole come separatori di parole e il minuscolo per il resto della parola nel nome della classe.
+* Il primo carattere del nome della classe deve essere maiuscolo.
+* Non sono consentiti trattini bassi (‘_’) nel nome della classe.
+* Il nome degli attributi privati e protetti nella classe deve essere preceduto dal carattere underscore (‘_’).
+* Il nome di ogni metodo/funzione deve iniziare con un verbo.
+* Il primo carattere dei nomi degli argomenti della funzione/del metodo deve essere minuscolo.
+* Usa le lettere maiuscole come separatori di parole
+* Qualsiasi nome deve iniziare con una lettera.
+* Le cifre possono essere usate nel nome, ma solo dopo la lettera.
+* Non si possono usare simboli speciali nei nomi, tranne l'underscore (‘_’).
+* Non si possono usare parole chiave come nomi.
+* Le variabili puntatore devono essere precedute da ‘p’ e l'asterisco ‘*’ va posto vicino al nome invece che al tipo del puntatore.
+* Le variabili statiche devono essere precedute da ‘s’.
+* Il getter deve usare lo stesso nome dell'attributo.
+* Il setter deve usare lo stesso nome dell'attributo con il prefisso `set` e la prima lettera del nome in maiuscolo.    
+ 
+es: 
+```
+class Esp3dAuthenticationService {
+public:
+    bool begin();
+    bool isAdmin (const char *pwd);
+    char * getPassword ();
+private:
+    std::string _adminPwd;
+    char *_pName;
+    static char _sLogin; 
+}
+
+```
+
+### Funzione/Procedura
+* Il nome di ogni funzione/procedura deve iniziare con un verbo.
+* Il primo carattere dei nomi degli argomenti deve essere minuscolo.
+* Usa le lettere maiuscole come separatori di parole
+* Qualsiasi nome deve iniziare con una lettera.
+* Le cifre possono essere usate nel nome, ma solo dopo la lettera.
+* Non si possono usare simboli speciali nei nomi, tranne l'underscore (‘_’).
+* Non si possono usare parole chiave come nomi.
+
+### Namespace 
+* I nomi dei namespace sono tutti in minuscolo, con le parole separate da trattini bassi.   
+* Non usare `using` ma il namespace completo, per maggiore chiarezza  
+es: 
+```
+namespace esp3d_hal{
+    int64_t millis();
+}
+```
+esempio di utilizzo: `esp3d_hal::millis();` 
+
+### typedef
+* Se è una variabile 
+    * Usa il minuscolo per i nomi 
+    * Usa i trattini bassi come separatori di parole
+    * Aggiungi il suffisso `_t`
+    es: `typedef int setting_index_t`
+* Se è una funzione
+   * Segui la sintassi di denominazione delle funzioni
+   * Aggiungi il suffisso `_t`
+   es: `typedef std::function<bool(const char*, const char*,const char*)> processingFunction_t;`     
+
+### 0 e nullptr/NULL
+Usa nullptr per i puntatori e '\0' per i char (non il letterale 0).
+
+Per i puntatori (valori di indirizzo), usa nullptr, perché questo garantisce la sicurezza dei tipi.
+
+Usa '\0' per il carattere nullo. Usare il tipo corretto rende il codice più leggibile.
+
+### sizeof
+Preferisci sizeof(varname) a sizeof(type). sizeof(varname) si aggiornerà correttamente se qualcuno modifica il tipo della variabile, ora o in seguito. 
+
+### Tipo `auto`
+Usa il tipo auto solo se non c'è bisogno di dedurre il tipo; il codice C++ è di solito più chiaro quando i tipi sono espliciti, soprattutto quando la deduzione del tipo dipenderebbe da informazioni in parti distanti del codice. 
+
+### Casting 
+* Usa i cast in stile C++   
+es: `static_cast<float>(double_value)`
+* Non usare il cast in stile C a meno che il cast non sia verso void  
+es: `(int)3.5;` 
+
+### Inizializzazione 
+* Non mescolare l'inizializzazione con graffe e `=` per motivi di leggibilità
+
+### Espressioni lambda
+//TODO
+
+Ispirato a:   
+
+* [Convenzioni di denominazione in C++](https://www.geeksforgeeks.org/naming-convention-in-c/)
+* [Guida allo stile C++ di Google](https://google.github.io/styleguide/cppguide.html)

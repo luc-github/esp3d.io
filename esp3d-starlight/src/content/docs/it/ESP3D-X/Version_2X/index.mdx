@@ -1,0 +1,46 @@
+---
+title: "Versione 2.0"
+---
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/ESP3D--X-2.0_alpha-red?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/commit-activity/y/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/last-commit/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+[![badge](https://img.shields.io/badge/IDF-v5.4.x-blue?style=flat-square&label=IDF&logo=espressif)](https://github.com/espressif/esp-idf)
+</div>
+
+Questa versione è la versione di sviluppo, le funzionalità possono cambiare in qualsiasi momento: feedback, PR e suggerimenti sono benvenuti.
+
+## Firmware supportati
+
+* [FluidNC](https://github.com/bdring/FluidNC)
+* [grblHAL](https://github.com/grblHAL)
+* [grbl 1.x](https://github.com/gnea/grbl)
+* [Marlin](https://marlinfw.org/)
+* [Smoothieware](https://smoothieware.org/)
+* [Repetier](https://www.repetier.com/)
+
+## Architettura
+
+ESP3D-X è progettato attorno a tre assi:
+
+1. **Connettività** — Come la pulsantiera comunica con la macchina: UART, Bluetooth (BLE / BTSerial) o IP (TCP / WebSocket)
+2. **Scheda / Ingressi** — Periferiche fisiche: TFT, touch, encoder rotativo, pulsanti, buzzer, scheda SD, ecc.
+3. **Persona della macchina** — L'interfaccia si adatta al controller di destinazione (CNC vs stampante 3D)
+
+```mermaid
+flowchart TD
+    A["Connettività (seriale / BT / WiFi IP)"] --> B["Core condiviso (host G-code, impostazioni, comandi)"]
+    B --> C["BSP della scheda (ingressi)"]
+    B --> D["Persona FW di destinazione (UI CNC vs 3D)"]
+    C --> E["UI LVGL"]
+    D --> E
+```
+
+## Build e installazione
+
+- [Hardware](/esp3d-x/version_2x/hardware/): schede supportate e il loro stato
+- [Installation](/esp3d-x/version_2x/installation/): installer web, flash di binari già pronti con `flash_mgr.py`, compilazione dai sorgenti con `build_mgr.py`
+- [Compilation](/esp3d-x/version_2x/documentation/compilation/): come viene definita una variante di build, opzioni di build e capacità della scheda
+- [Porting](/esp3d-x/version_2x/documentation/porting/): aggiunta di una scheda o di una variante di build

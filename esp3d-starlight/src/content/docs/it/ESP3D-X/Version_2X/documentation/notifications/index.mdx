@@ -1,0 +1,44 @@
+---
+title: "Notifiche"
+---
+
+# Notifiche
+
+ESP3D-X può inviare notifiche push quando si verificano eventi (ad es. stampa terminata, allarme).
+
+## Servizi supportati
+
+- [Email / SMTP](/esp3d-x/version_2x/documentation/notifications/email_and_smtp/)
+- [Pushover](/esp3d-x/version_2x/documentation/notifications/pushover/)
+- [Telegram](/esp3d-x/version_2x/documentation/notifications/telegram/)
+- [IFTTT](/esp3d-x/version_2x/documentation/notifications/ifttt/)
+- [WhatsApp](/esp3d-x/version_2x/documentation/notifications/whatsapp/)
+- [Home Assistant](/esp3d-x/version_2x/documentation/notifications/homeassistant/)
+
+Un servizio alla volta. Le notifiche richiedono una connessione a Internet (o, per Home Assistant, a una rete locale): solo build WiFi.
+
+| Tipo | `T1` | `T2` | `TS` |
+|---|---|---|---|
+| `PUSHOVER` | Chiave utente | Token API | — |
+| `TELEGRAM` | Token del bot | ID chat | — |
+| `IFTTT` | Nome dell'evento webhook | Chiave webhook | — |
+| `WHATSAPP` | Numero di telefono con prefisso nazionale | Chiave API CallMeBot | — |
+| `EMAIL` | Login SMTP | Password SMTP | `recipient#server:port[:method]` (metodo `SSL`, predefinito, o `TLS` = STARTTLS) |
+| `HOMEASSISTANT` | Token di accesso di lunga durata | — | `server:port` |
+
+`AUTO=YES` ([ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)) invia una notifica automaticamente quando il dispositivo è online.
+
+## Comandi
+
+- [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) — Invia notifica
+- [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) — Configura le impostazioni di notifica
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I dettagli delle notifiche possono cambiare poiché ESP3D-X è ancora in fase di sviluppo attivo.</p>
+</aside>
+
+
+:::tip[Dettagli tecnici]
+Per i dettagli sull'implementazione — architettura, flussi di dati, riferimenti al codice sorgente — consulta l'approfondimento CodeWiki: [Modulo notifiche](/esp3d-x/version_2x/documentation/codewiki/notifications/).
+:::

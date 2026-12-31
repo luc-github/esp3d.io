@@ -1,0 +1,50 @@
+---
+title : "[ESP450]"
+description : "Elenca i moduli ESP3D disponibili / i dispositivi correlati a ESP3D nelle vicinanze"
+---
+Elenca i moduli ESP3D disponibili / i dispositivi correlati a ESP3D nelle vicinanze
+
+## Input
+`[ESP450] json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password admin se l'autenticazione è abilitata
+
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"450",
+   "status":"ok",
+   "data":[
+      {
+         "Hostname":"esp3d-tft",
+         "IP":"192.168.1.108",
+         "port":"80",
+         "TxT":[
+            {"key":"version","value":"1.0.0.a18"},
+            {"key":"firmware","value":"ESP3D-TFT"}
+         ]
+      }
+   ]
+}
+```
+
+* `cmd` Id del comando richiesto, dovrebbe essere `450`
+* `status` stato del comando, dovrebbe essere `ok`
+* `data` contenuto della risposta, qui l'elenco dei moduli rilevati con hostname, IP, porta e record TXT
+
+ - formato in testo semplice
+
+```Text
+Start Scan
+esp3d-tft (192.168.1.108:80) version=1.0.0.a18,firmware=ESP3D-TFT
+End Scan
+```

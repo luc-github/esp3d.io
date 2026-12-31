@@ -1,0 +1,21 @@
+---
+title: "ESP250"
+---
+
+# [ESP250]
+
+**Sintassi:** `[ESP250]F=<frequency> D=<duration>`
+
+**Descrizione:** Genera un suono del buzzer
+
+- `F`: frequenza in Hz, da 100 a 5000
+- `D`: durata in ms, da 1 a 3000
+
+Il tono viene riprodotto in background (il comando restituisce immediatamente il controllo). Restituisce un errore se il suono è disabilitato, se un tono `[ESP250]` precedente è ancora in riproduzione oppure se un valore è fuori intervallo.
+
+Utile per provare una nota prima di scriverla in `esp3dsound.ini` — vedi [Personalizzazione → Suoni](/esp3d-x/version_2x/documentation/customization/#sounds).
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Documentazione pre-alpha</h4>
+  <p>I dettagli dei comandi possono cambiare perché ESP3D-X è ancora in fase di sviluppo attivo.</p>
+</aside>

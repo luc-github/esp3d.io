@@ -1,0 +1,33 @@
+---
+title: "Supporto per la telecamera"
+description: "Configurazione della telecamera"
+weight: 4
+---
+
+Puoi visualizzare il flusso della tua telecamera usando un pannello aggiuntivo o una pagina aggiuntiva.
+
+### ESPCAM32
+Se la tua scheda è una scheda ESPCAM32 e hai abilitato la funzione telecamera, puoi configurarla come segue:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>Nota:</strong>
+
+  Non impostare un refresh inferiore a 200ms perché non verrà elaborato così velocemente e farà semplicemente alcuni tentativi prima di andare a buon fine
+
+</aside>
+Nella Dashboard verrà visualizzato:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### Telecamera IP esterna
+Sarà supportata qualsiasi telecamera con un indirizzo IP e una pagina di streaming; in questo caso non è necessario usare alcuna impostazione di refresh.   
+* Se la tua telecamera trasmette un flusso mjpg (molti frame jpeg), usa queste impostazioni, con un indirizzo corrispondente alla tua telecamera.   
+es.:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* Se la tua telecamera ha una pagina web per visualizzare l'output dello streaming, usa queste impostazioni, con un indirizzo corrispondente alla tua telecamera.   
+es.:   
+   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

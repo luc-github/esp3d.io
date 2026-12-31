@@ -1,0 +1,273 @@
+---
+title: "Comandi di polling"
+description: "Elenco dei comandi di polling"
+weight: 2
+---
+
+La WebUI supporta l'autoreporting, ma se c'è la necessità di ottenere alcune informazioni su richiesta è possibile usare i comandi di polling.
+
+Un comando di polling è un comando GCode che viene inviato alla stampante: la risposta viene analizzata e visualizzata nella WebUI ogni xxxxms.
+
+Un tempo di aggiornamento di 3000ms è di solito sufficiente; tempi di aggiornamento più brevi potrebbero non essere elaborati correttamente a causa della latenza della rete.
+
+È possibile aggiungere insieme più comandi di polling con lo stesso tempo di aggiornamento, separati da `;`
+
+Nota: un tempo di aggiornamento di 0 significa che il polling viene eseguito una sola volta all'avvio della WebUI.
+
+Ecco l'elenco dei comandi di polling disponibili per tipo di firmware:
+
+## Marlin
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Ottieni le temperature</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Ottieni le posizioni correnti</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>Ottieni lo stato di stampa SD</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>Ottieni il nome del file corrente</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Ottieni il feedrate</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Ottieni il flowrate</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>Ottieni la velocità della ventola</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Ottieni le funzionalità della stampante</td>
+    </tr>
+    <tr>
+      <td>M31</td>
+      <td>Ottieni il tempo di stampa</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Ottieni lo stato corrente dello streaming</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Repetier
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Ottieni le temperature</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Ottieni le posizioni correnti</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>Ottieni lo stato di stampa SD</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>Ottieni il nome del file corrente</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Ottieni il feedrate</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Ottieni il flowrate</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>Ottieni la velocità della ventola</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Ottieni le funzionalità della stampante</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Ottieni lo stato corrente dello streaming</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Smoothieware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Ottieni le temperature</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Ottieni le posizioni correnti</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>Ottieni lo stato di stampa SD</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Ottieni il feedrate</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Ottieni il flowrate</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Ottieni le funzionalità della stampante</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Ottieni lo stato corrente dello streaming</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Grbl
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>Ottieni lo stato corrente</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>Visualizza lo stato del parser GCode</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>Visualizza i parametri GCode</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Ottieni lo stato corrente dello streaming</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## grblHAL
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>Ottieni lo stato corrente</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>Visualizza lo stato del parser GCode</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>Visualizza i parametri GCode</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## ESP3D-TFT
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrizione</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Ottieni lo stato corrente dello streaming</td>
+    </tr>
+  </tbody>
+</table>
+</div>

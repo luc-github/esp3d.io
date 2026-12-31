@@ -1,0 +1,61 @@
+---
+title : "Notifiche"
+description : "Impostazione e configurazione"
+weight : 3
+---
+
+Puoi usare un solo tipo di notifica tra quelle seguenti: 
+
+### [Pushover](https://pushover.net/)   
+Un servizio a pagamento
+
+Segui questo [link](pushover/) per ulteriori informazioni su come configurare un servizio di notifica pushover
+
+### Email tramite SMTP e HTTPS
+
+Segui questo [link](email_and_smtp/) per ulteriori informazioni su come configurare un servizio di notifica email
+
+### [IFTTT webhook](https://ifttt.com)   
+Un servizio gratuito fino a 5 applet
+
+Segui questo [link](ifttt/) per ulteriori informazioni su come configurare un servizio iftt pushover   
+
+### [Telegram](https://telegram.org/)    
+Un servizio gratuito
+
+Segui questo [link](telegram/) per ulteriori informazioni su come configurare un servizio di notifica telegram
+
+### [What's App using callmebot ](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+Un servizio gratuito
+
+Segui questo [link](whatsapp/) per ulteriori informazioni su come configurare un servizio di notifica what's app
+
+La notifica verrà inviata anche alla WebUi 
+
+### [Home Assistant](https://developers.home-assistant.io/docs/api/rest//)    
+Comunica direttamente con il tuo home assistant locale
+
+Segui questo [link](home-assistant/) per ulteriori informazioni su come configurare un servizio di notifica Home Assistant
+
+### Come inviare un messaggio?  
+Aggiungi semplicemente il seguente comando nello script di fine del tuo slicer, oppure manualmente nel tuo file GCODE:   
+`[ESP600]msg pwd=<admin password>`
+
+### Come chiedere alla stampante di inviare un comando da un file riprodotto da SD?
+* su Repetier   
+`M118 [ESP600]msg`
+
+* su Marlin   
+`M118 P0 [ESP600]msg`
+
+* su Smoothieware   
+`echo [ESP600]msg`
+
+<aside class="info-panel">
+  <p><strong>Informazioni:</strong></p>
+    Il messaggio può contenere anche le seguenti variabili:
+
+    * %ESP_IP% : l'indirizzo IP dell'ESP
+    * %ESP_NAME% : il nome dell'ESP
+    * %ESP_DATETIME% : la data e l'ora correnti
+</aside>

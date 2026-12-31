@@ -1,0 +1,35 @@
+---
+title : "[ESP202]"
+description : "Ottieni/Imposta il fattore di velocità della scheda SD"
+---
+ Ottieni/Imposta il fattore di velocità della scheda SD 1 2 4 6 8 16 32
+
+## Input
+`[ESP202]SPEED=(factor) json=(no) pwd=(admin password)`
+
+* json=no
+il formato di output
+può essere in JSON o in testo semplice
+
+* `pwd=(admin password)`
+la password dell'amministratore se l'autenticazione è abilitata 
+
+* `SPEED=(factor)`
+    * se il fattore è vuoto, verrà visualizzato il fattore corrente
+    * se il fattore non è vuoto, verrà impostato il fattore
+
+## Output
+
+- In formato json
+
+```json
+{
+   "cmd":"202",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` ID del comando richiesto, deve essere `202`
+* `status` stato del comando, deve essere `ok`
+* `data` contenuto della risposta, qui il fattore SPI corrente

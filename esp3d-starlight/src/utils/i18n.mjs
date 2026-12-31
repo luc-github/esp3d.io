@@ -17,7 +17,8 @@ export const locales = {
 	fr: { label: 'Français', lang: 'fr' },
 	'zh-tw': { label: '繁體中文', lang: 'zh-TW' },
 	'zh-cn': { label: '简体中文', lang: 'zh-CN' },
-	es: { label: 'Español', lang: 'es' }
+	es: { label: 'Español', lang: 'es' },
+	it: { label: 'Italiano', lang: 'it' }
 };
 
 /** Locale keys other than `root` — the URL prefixes of the non-default languages. */
