@@ -1,4 +1,4 @@
-[English](README.md) | [Français](README.fr.md) | **Español** | [简体中文](README.zh-cn.md) | [繁體中文](README.zh-tw.md)
+[English](README.md) | [Français](README.fr.md) | **Español** | [Italiano](README.it.md) | [简体中文](README.zh-cn.md) | [繁體中文](README.zh-tw.md)
 
 # esp3d.io
 
@@ -8,7 +8,7 @@
 
 Código fuente de [esp3d.io](https://esp3d.io/es/), el sitio de documentación del ecosistema ESP3D: ESP3D, ESP3D-WebUI, ESP3D-X, ESP3DLib, ESP3D-TFT y sus herramientas.
 
-El sitio está creado con [Astro](https://astro.build) y [Starlight](https://starlight.astro.build). Está disponible en inglés, francés, español, chino simplificado y chino tradicional.
+El sitio está creado con [Astro](https://astro.build) y [Starlight](https://starlight.astro.build). Está disponible en inglés, francés, español, italiano, chino simplificado y chino tradicional.
 
 ## Ejecutar el sitio en local
 
@@ -38,7 +38,7 @@ Todas las rutas están en `esp3d-starlight/`.
 | Carpeta o archivo | Contenido |
 |---|---|
 | `src/content/docs/` | Páginas en inglés, una carpeta por producto |
-| `src/content/docs/fr/`, `es/`, `zh-cn/`, `zh-tw/` | Páginas traducidas, con las mismas rutas que las páginas en inglés |
+| `src/content/docs/fr/`, `es/`, `it/`, `zh-cn/`, `zh-tw/` | Páginas traducidas, con las mismas rutas que las páginas en inglés |
 | `astro.config.mjs` | Configuración del sitio y menú lateral |
 | `docs/` | Especificaciones compartidas por los proyectos ESP3D (no publicadas como páginas) |
 

@@ -1,6 +1,6 @@
 # Spanish (es) translation tracking
 
-- **Status:** in progress — translation run prepared by coord on 2026-12-25
+- **Status:** complete: all 933 pages in `es/` (2026-12-28; translation run prepared by coord on 2026-12-25)
 - **Revision:** 1 (2026-12-25)
 - **Language:** `es` — pages go to `src/content/docs/es/<same path>`
 

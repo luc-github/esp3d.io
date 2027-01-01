@@ -1,6 +1,6 @@
 # French (fr) translation tracking
 
-- **Status:** complete: all 919 pages in `fr/` (2026-12-18; plan step 3.1, `docs/roadmap/multilingual_i18n_plan.md`)
+- **Status:** in progress: 919 / 933 pages in `fr/` (the initial 919 on 2026-12-18; 14 pages added in English on 2026-12-27 still to translate; plan step 3.1, `docs/roadmap/multilingual_i18n_plan.md`)
 - **Revision:** 1 (2026-12-13)
 - **Language:** `fr` — pages go to `src/content/docs/fr/<same path>`
 

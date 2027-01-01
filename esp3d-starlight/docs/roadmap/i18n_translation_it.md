@@ -1,6 +1,6 @@
 # Italian (it) translation tracking
 
-- **Status:** in progress — translation run prepared by coord on 2026-12-30
+- **Status:** complete: all 933 pages in `it/` (2026-12-31; translation run prepared by coord on 2026-12-30)
 - **Revision:** 1 (2026-12-30)
 - **Language:** `it` — pages go to `src/content/docs/it/<same path>`
 

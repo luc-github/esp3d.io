@@ -109,7 +109,7 @@ Inclusi anche: `font_c_to_fnt.py`/`image_c_to_bin.py`, che convertono un file `.
 
 ## Pacchetti di lingua
 
-Le schermate della pulsantiera sono mostrate **in inglese per impostazione predefinita**: questa lingua è sempre disponibile, integrata nel firmware, e non può essere rimossa. È possibile installare fino a 3 lingue aggiuntive contemporaneamente (francese, spagnolo e italiano sono inclusi per impostazione predefinito), con lo stesso tipo di aggiornamento tramite scheda SD usato per icone/font/colori dei temi descritti sopra.
+Le schermate della pulsantiera sono mostrate **in inglese per impostazione predefinita**: questa lingua è sempre disponibile, integrata nel firmware, e non può essere rimossa. È possibile installare fino a 3 lingue aggiuntive contemporaneamente (francese, spagnolo e italiano sono inclusi per impostazione predefinita), con lo stesso tipo di aggiornamento tramite scheda SD usato per icone/font/colori dei temi descritti sopra.
 
 Consulta **[`language_packs.md`](language-packs.md)** per la guida completa: cambio della lingua sul dispositivo, installazione/sostituzione di un pacchetto di lingua dalla scheda SD, scrittura della propria traduzione (restrizioni del set di caratteri, segnaposto) e risoluzione dei problemi.
 
