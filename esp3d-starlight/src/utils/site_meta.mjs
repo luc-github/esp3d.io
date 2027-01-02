@@ -34,6 +34,10 @@ export const siteMeta = {
 		title: 'Ecosistema ESP3D',
 		description: "Documentazione ufficiale dell'ecosistema ESP3D",
 	},
+	de: {
+		title: 'ESP3D-Ökosystem',
+		description: 'Offizielle Dokumentation des ESP3D-Ökosystems',
+	},
 };
 
 /** `{ en: 'ESP3D Ecosystem', fr: … }`, the shape of Starlight's `title` option. */

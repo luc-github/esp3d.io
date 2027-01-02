@@ -1,8 +1,11 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import AdSense from './AdSense.astro';
+import { restoreSvgs } from '../../integrations/rehype-svg-store.js';
 
 const leftContentAdSlot = '3557629913';
+/** Diagrams are kept out of Astro's content store: see integrations/rehype-svg-store.js. */
+const content = restoreSvgs(await Astro.slots.render('default'));
 ---
 
 <div class="md-content-with-left-ad">
@@ -11,7 +14,7 @@ const leftContentAdSlot = '3557629913';
   </aside>
   <div class="md-content-main">
     <Default>
-      <slot />
+      <Fragment set:html={content} />
     </Default>
   </div>
 </div>

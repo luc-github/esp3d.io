@@ -1,0 +1,74 @@
+---
+title : "Olimex ESP32-POE"
+description :  "Olimex ESP32-POE"
+---
+
+
+
+## Spezifikationen
+* ESP32 mit 4 MB Flash-Speicher, keramische Antenne, Micro-SD-Kartenleser, RJ45-Ethernet-Port
+
+<aside class="info-panel">
+  <p><strong>Info:</strong></p>
+
+    Das Netzwerk steht jeweils nur für ein Peripheriegerät zur Verfügung. Es unterstützt nur Wi-Fi-Kommunikation oder nur Ethernet-Kommunikation oder Bluetooth-Kommunikation, nicht alles gleichzeitig.
+</aside>
+
+![image](/img/hardware/esp_boards/esp32/olimex-poe/front.png)
+![image](/img/hardware/esp_boards/esp32/olimex-poe/back.png)
+![image](/img/hardware/esp_boards/esp32/olimex-poe/pinout.png)
+
+SD (SPIO 1bit):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funktion</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>15</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Wie aktivieren?
+
+In configuration.h:
+
+```cpp
+#define ETH_FEATURE
+
+//Ethernet type (Check ETH.h eth_phy_type_t)
+#define ESP3D_ETH_PHY_TYPE TYPE_ETH_PHY_LAN8720
+
+//Ethernet board Clock mode
+#define ESP3D_ETH_CLK_MODE ETH_CLOCK_GPIO17_OUT
+
+//Pins of ethernet board
+#define ESP3D_ETH_PHY_POWER_PIN 12
+#define ESP3D_ETH_PHY_MDC_PIN 23
+#define ESP3D_ETH_PHY_MDIO_PIN 18
+
+//Address of ethernet board
+#define ESP3D_ETH_PHY_ADDR 0
+```

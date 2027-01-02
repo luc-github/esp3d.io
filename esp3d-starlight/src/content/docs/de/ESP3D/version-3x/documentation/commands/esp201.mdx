@@ -1,0 +1,49 @@
+---
+title : "[ESP201]"
+description : "Pin-Wert lesen/setzen"
+---
+Pin-Wert lesen/setzen
+
+## Eingabe
+`[ESP201]P=<pin> V=<value> <json=YES/NO> <PULLUP=YES> <RAW=YES> <ANALOG=NO> <ANALOG_RANGE=255>  pwd=<admin password> Range can be 255 / 1024 / 2047 / 4095 / 8191`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+  * P
+      * wenn P nicht leer ist, wird der Pin-Wert verwendet
+
+  * V
+      * wenn V leer ist, wird der aktuelle Pin-Wert angezeigt
+      * wenn V nicht leer ist, wird der Pin-Wert gesetzt
+ * RAW
+      * wenn RAW vorhanden ist, wird der Pin-Modus gesetzt
+
+  * PULLUP
+      * wenn PULLUP vorhanden ist, wird der Pin-Modus Pullup gesetzt
+
+  * ANALOG
+      * wenn ANALOG vorhanden ist, wird der Pin als ANALOG gesetzt
+
+  * ANALOG_RANGE
+      * wenn ANALOG_RANGE nicht leer ist, wird ANALOG_RANGE gesetzt
+  
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"201",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `201` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier ist der Pin-Wert 1 oder High

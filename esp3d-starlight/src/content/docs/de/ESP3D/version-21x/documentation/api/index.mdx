@@ -1,0 +1,145 @@
+---
+title: ESP3D API
+description: ESP3D 2.1.X API-Referenz
+---
+
+## Web-Handler 
+
+### / (GET)
+Die Wurzel ist der Standard-Handler, über den alle Dateien ausgeliefert werden. Wenn keine Datei definiert ist, sucht er nach index.html oder index.html.gz (komprimiert).
+Wenn eine bestimmte Datei aufgerufen wird, sucht er nach dem Dateinamen und filename.gz (komprimiert).
+Wenn keine Datei definiert ist und es kein index.html(.gz) gibt, wird die eingebettete Seite angezeigt.
+Eine andere Möglichkeit, die eingebettete Seite anzuzeigen, ist /?forcefallback=yes.
+
+
+### /files (GET/POST)
+Dieser Handler verarbeitet alle Befehle für das Dateisystem (FS), einschließlich der Uploads.   
+    Mögliche Optionen/Argumente sind:   
+- `quiet=yes` kann verwendet werden, wenn man die Dateien nicht auflisten, sondern nur hochladen möchte    
+- `path=...` definiert den Pfad zur Datei    
+- `action=...` definiert die auszuführende Aktion, die eine der folgenden sein kann:  
+        - `delete`   
+            löscht die durch `filename=...` definierte Datei; dabei wird auch `path=...` verwendet, um den vollständigen Pfad zu bilden    
+        - `deletedir`  
+            löscht das durch `filename=...` definierte Verzeichnis; dabei wird auch `path=...` verwendet, um den vollständigen Pfad zu bilden    
+        - `createdir`
+             erstellt das durch `filename=...` definierte Verzeichnis; dabei wird auch `path=...` verwendet, um den vollständigen Pfad zu bilden  
+- `<filename>S=...` gibt die Größe der hochgeladenen Datei mit dem Namen `<filename>` an; muss gesetzt werden, bevor die Datei hochgeladen wird, nur per POST    
+
+Die Ausgabe ist ein JSON-Objekt:  
+
+    ```
+    {   
+        "files":[ //the file list  
+            {  
+                "name":"index.html.gz", //the name of the file
+                "size":"83.46 KB", //the formatted size of the file 
+                "time":"2022-09-04 11:56:05" //the last modification time, this one is optional and depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            },
+            {
+                "name":"subdir", //the name of the file/directory
+                "size":"-1", //the formatted size of the file 
+                "time":"" //no time for directories (optional, depends on (FILESYSTEM_TIMESTAMP_FEATURE)
+            }
+        ],
+        "path":"/", //current path
+        "occupation":"52", //occupation in %
+        "status":"subdir created", //status
+        "total":"192.00 KB", //Formatted total filesystem space
+        "used":"100.00 KB" //Formatted used filesystem space
+    }
+    ```
+
+### /upload_serial (POST)
+Dieser Handler dient zum Hochladen von Dateien auf die SD-Karte des Druckers mithilfe des M28/M29-Protokolls
+
+### /command (GET)
+Dieser Handler ist für alle Befehle zuständig. Der Parameter ist `commandText=...`
+Wenn es ein `[ESPXXX]`-Befehl ist, lautet die Antwort die `[ESPXXX]`-Antwort
+Wenn es kein `[ESPXXX]`-Befehl ist, lautet die Antwort `ESP3D says: command forwarded` und kann ignoriert werden
+
+### /login (GET/POST)
+Dieser Handler verwaltet die Authentifizierung, wenn sie aktiviert ist.
+    Mögliche Optionen/Argumente sind:  
+        - `DISCONNECT=YES`
+            er löscht die aktuelle Sitzung, entfernt das Authentifizierungs-Cookie, setzt den Status auf `disconnected` und den Antwortcode auf 401
+        - `SUBMIT=YES`
+            zum Anmelden werden zusätzlich `PASSWORD=...` und `USER=...` benötigt; die Antwort ist 200 bei Erfolg und 401 bei Fehlschlag
+            wenn der Benutzer bereits authentifiziert ist, kann er `NEWPASSWORD=...` anstelle von `PASSWORD=...` verwenden, um sein Passwort zu ändern; bei Erfolg wird die Antwort mit dem Code 200 zurückgegeben, andernfalls ist der Code 500, wenn die Änderung fehlgeschlagen ist oder das Passwortformat ungültig ist
+
+### /config (GET)
+Dieser Handler ist eine Abkürzung für den Befehl [ESP420] im Textmodus; um die Ausgabe in JSON zu erhalten, `json=yes` hinzufügen
+
+### /updatefw (POST)
+Dieser Handler dient zum Hochladen und Aktualisieren der Firmware.
+
+### /description.xml (GET)
+Dieser Handler dient SSDP (falls aktiviert), um Geräteinformationen bereitzustellen.   
+
+```
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+    <specVersion>
+        <major>1</major>
+        <minor>0</minor>
+    </specVersion>
+    <URLBase>http://192.168.2.178:80/</URLBase>
+    <device>
+        <deviceType>urn:schemas-upnp-org:device:upnp:rootdevice:1</deviceType>
+        <friendlyName>esp3d</friendlyName>
+        <presentationURL>/</presentationURL>
+        <serialNumber>52332</serialNumber>
+        <modelName>ESP Board</modelName>
+        <modelDescription/>
+        <modelNumber>ESP3D 3.0</modelNumber>
+        <modelURL>https://www.espressif.com/en/products/devkits</modelURL>
+        <manufacturer>Espressif Systems</manufacturer>
+        <manufacturerURL>https://www.espressif.com</manufacturerURL>
+        <UDN>uuid:38323636-4558-4dda-9188-cda0e600cc6c</UDN>
+        <serviceList/>
+        <iconList/>
+    </device>
+</root>
+```
+### Handler zum Umgehen des Captive Portals
+Um eine Weiterleitung zu index.html (und damit ein Neuladen der Seite) zu vermeiden, wurden einige klassische Handler hinzugefügt; sie alle zeigen auf /.
+ - /generate_204
+ - /gconnectivitycheck.gstatic.com
+ - /fwlink/
+
+
+## Web Socket 
+**Nur für WebUI, nicht für Bridge-Daten**
+
+das Subprotokoll `arduino` und Web-Port +1 verwenden (z. B.: 80+1=>81)
+
+### <u>Textmodus</u>
+
+Reserviert
+Nachrichten zwischen WebUI / ESP
+Format: `<label>:<message>`
+
+-   von ESP zu WebUI
+
+    -   `CURRENT_ID:<id>`
+        Wird gesendet, wenn ein Client verbunden wird; es ist die zuletzt verwendete ID und wird zur aktiven ID
+
+    -   `ACTIVE_ID:<id>`
+        Broadcastet die aktuelle aktive ID; wenn ein neuer Client verbunden wird, sollte der Client ohne diese `<id>` die Verbindung schließen; der ESP-WS-Server schließt alle offenen WS-Verbindungen, auch diese
+
+    -   `ERROR:<code>:<message>`
+        Tritt beim Hochladen ein Fehler auf, informiert es den Client, dass er das Hochladen beenden muss, da die HTTP-Antwort manchmal nicht möglich ist,
+        oder das Hochladen nicht abgebrochen werden kann; dies ist eine Lösung, da der aktuelle Webserver keine API zum Abbrechen eines aktiven Uploads besitzt
+
+    -   `DHT: <value>C`
+        Der am ESP angeschlossene DHT-Sensor wie DHT22
+
+
+### <u>Binärmodus</u>
+
+Reserviert
+
+-   von ESP zu WebUI
+    serielle Stream-Daten von ESP zu WebUI
+
+-   von WEBUI zu ESP  
+    [Nicht verwendet]

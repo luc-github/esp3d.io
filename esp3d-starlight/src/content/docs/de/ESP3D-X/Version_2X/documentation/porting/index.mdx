@@ -1,0 +1,300 @@
+---
+title: "Portierung"
+description: "So fügen Sie ESP3D-X ein neues Board oder eine neue Build-Variante hinzu"
+---
+
+:::note
+Diese Seite ist eine Kopie von [`docs/guides/board_build_guidelines.md`](https://github.com/luc-github/ESP3D-X/blob/main/docs/guides/board_build_guidelines.md) im ESP3D-X-Repository. Die Pfade sind relativ zum Repository-Root. Um das Ergebnis zu bauen und zu flashen, siehe [Installation](/esp3d-x/version_2x/installation/#build-from-source).
+:::
+
+Dieses Dokument erklärt, wie ein neues Board hinzugefügt wird und wie Build-Varianten für ein bestehendes Board hinzugefügt werden.
+
+## Übersicht des Build-Systems
+
+- `tools/build_scripts/build_mgr.py` ist der zentrale Launcher (interaktiv, wenn ohne Argumente ausgeführt, siehe `docs/guides/tools.md`).
+- Er erkennt Varianten, indem er `VARIANTS` und `FACTORY_VARIANTS` aus der `build_scripts/variants.py` jedes Boards liest. Ein Board wird nur gelistet, wenn sein Ordner `build_scripts/` sowohl `variants.py` als auch `build_one.py` enthält.
+- Jedes Board stellt drei feste Skripte bereit: `variants.py` (Variantendefinitionen), `common.py` (gemeinsame Helfer) und `build_one.py` (generischer Einstiegspunkt).
+- Ein Wrapper-Skript pro Variante ist nicht nötig. Eine Variante hinzuzufügen bedeutet, einen Eintrag in `variants.py` hinzuzufügen.
+- `tools/build_scripts/validate_build_scripts.py` prüft die Konsistenz der Optionen zwischen `CMakeLists.txt` und den Board-Varianten.
+
+## Ein neues Board hinzufügen
+
+0. Das Board in der `CMakeLists.txt` im Root deklarieren.
+   - `OPTION(<BOARD_OPTION> "<short description>" OFF)` im Block *Select one targeted hardware* hinzufügen.
+   - `<BOARD_OPTION>` zu `PLATFORMS_LIST` hinzufügen (`cmake/sanity_check.cmake` erwartet genau eine aus dieser Liste ausgewählte Plattform).
+   - `cmake/targets.cmake` bindet jede `boards/*/board_config.cmake` ein, daher ist keine weitere Registrierung nötig.
+
+1. `boards/<board>/board_config.cmake` erstellen.
+   - Den gesamten Inhalt in `if (<BOARD_OPTION>)` … `endif()` einschließen.
+   - `TFT_TARGET` für das Board setzen.
+   - Hardware-Fähigkeiten definieren, die auf diesem Board immer vorhanden sind.
+   - `set(<OPTION> "ON" CACHE BOOL "..." FORCE)` für Board-Fähigkeiten verwenden.
+   - Board-spezifische Komponenten, SDKCONFIG-Standardwerte oder andere zielsspezifische Einstellungen hinzufügen.
+
+2. Ein board-spezifisches Verzeichnis `build_scripts/` erstellen.
+   - `boards/<board>/build_scripts/`
+
+3. Eine `variants.py`-Datei für das Board erstellen.
+   - `ROOT_CMAKE_OPTIONS` definieren, wenn dieses Board die gemeinsame Root-Optionstabelle verwendet.
+   - Eine `DEFAULT_OFF_CMAKE_ARGS`-Strategie verwenden, damit jede Variante nur die Optionen aktiviert, die sie benötigt.
+   - Variantendefinitionen klein und lesbar halten.
+
+4. `build_one.py` erstellen — ein einziger generischer Einstiegspunkt für alle Varianten.
+   - Es liest den Namen der Variante aus `sys.argv[1]` und sucht ihn in `VARIANTS` und `FACTORY_VARIANTS`.
+   - Das Muster von der `build_one.py` eines bestehenden Boards übernehmen.
+   - Keine Skriptdatei pro Variante nötig.
+
+5. Wenn das Board ein Factory-Projekt hat, bei Bedarf eine Build-Konfiguration `Factory/` hinzufügen.
+
+6. Optional — wenn das Board ein eigenes Boot-Logo, Icons, Schriftarten oder Designfarben benötigt,
+   `boards/<board>/resources/` erstellen, das die Struktur von `resources/` nachbildet.
+   Überschreibungen werden automatisch auf die Auflösung des Boards und auf die Ziel-Firmware
+   begrenzt. Siehe *Board-level overrides* in `docs/ui_resources/development.md`.
+   Diesen Schritt überspringen (und keinen leeren Ordner erstellen), wenn die gemeinsamen Assets ausreichen.
+
+7. Das neue Board validieren.
+   - `python tools/build_scripts/validate_build_scripts.py` ausführen
+   - `python tools/build_scripts/build_mgr.py --list` ausführen
+   - Mindestens eine Variante bauen, um die Board-Integration zu bestätigen (`python tools/build_scripts/build_mgr.py --build_board <board>`).
+
+## Eine neue Variante für ein bestehendes Board hinzufügen
+
+1. `boards/<board>/build_scripts/variants.py` bearbeiten.
+   - Einen neuen Eintrag unter `VARIANTS` hinzufügen.
+   - `make_variant_args(...)` verwenden, damit die Variante nur die Flags angibt, die aktiviert werden sollen.
+   - Nicht alle Standard-`OFF`-Flags in jeder Variante wiederholen.
+
+2. Wenn Sie eine neue CMake-Option auf Root-Ebene einführen:
+   - Die Option in `CMakeLists.txt` hinzufügen.
+   - Die Option in `ROOT_CMAKE_OPTIONS` in der `variants.py`-Datei des Boards hinzufügen.
+   - `README.md` aktualisieren, wenn die Option dokumentiert werden soll.
+
+3. Die Änderung validieren.
+   - `python tools/build_scripts/validate_build_scripts.py`
+   - `python tools/build_scripts/build_mgr.py --list`
+   - `python tools/build_scripts/build_mgr.py --build_variant <board>/<new_variant>` (das Präfix `<board>/` ist erforderlich, wenn der Variantenname auf mehreren Boards existiert)
+
+## Neues Board vs. neue Feature-Option
+
+- Board-Fähigkeiten gehören in `boards/<board>/board_config.cmake`.
+- Feature-Optionen gehören in `CMakeLists.txt` und werden über die Variantendefinitionen verwaltet.
+
+## Schnelle Validierung
+
+- `python tools/build_scripts/validate_build_scripts.py` prüft beides:
+  - ob die Tabelle `ROOT_CMAKE_OPTIONS` mit `CMakeLists.txt` übereinstimmt
+  - ob die Build-Skripte nur unterstützte Optionen verwenden.
+
+- `python tools/build_scripts/build_mgr.py --list` zeigt alle verfügbaren Build-Ziele.
+
+---
+
+## Hardware-Fähigkeiten
+
+> Siehe auch: [features.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/features/features.md) für die Capability-×-SKU-Matrix und
+> [pibot-cnc-pendant-hardware-documentation.md](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+> für Pinout und Schaltplan des Referenz-Boards PiBot V1.
+
+### Board-Fähigkeit vs. Feature-Option
+
+| Typ | Wo deklariert | Mechanismus |
+|------|---------------|-----------|
+| **Hardware-Fähigkeit** | `boards/<board>/board_config.cmake` | `set(FLAG "ON" CACHE BOOL "..." FORCE)` — kann vom Benutzer nicht überschrieben werden |
+| **Software-Feature-Option** | `CMakeLists.txt` `OPTION(...)` | Vom Benutzer pro Build-Variante wählbar |
+
+Fähigkeiten spiegeln **das, was physisch vorhanden** ist (ein Buzzer ist verlötet oder nicht). Feature-Optionen spiegeln **das, was der Benutzer für einen bestimmten Build aktiviert haben möchte** (z. B. WiFi vs. BT).
+
+### Fünf-Datei-Muster für Hardware
+
+Jeder Hardware-Peripherie folgt derselbe Fünf-Datei-Vertrag:
+
+| Datei | Rolle |
+|------|------|
+| `boards/<board>/board_config.cmake` | Deklariert das Fähigkeits-Flag mit `FORCE` |
+| `boards/<board>/components/bsp/board_config.h` | Pin-/Bus-/Parameter-`#define`s |
+| `boards/<board>/components/bsp/<hw>_def.h` | Statische Konfigurationsstruktur, initialisiert aus den obigen Defines |
+| `boards/<board>/components/bsp/board_init.c` | Ruft `<hw>_configure(&cfg)` auf, geschützt durch `#if ESP3D_<HW>_FEATURE` |
+| `boards/<board>/components/bsp/CMakeLists.txt` | Fügt die Treiberkomponente zu `REQUIRES` hinzu, wenn das Flag gesetzt ist |
+
+`cmake/features.cmake` wandelt das CMake-Flag in ein Compile-Time-Define `ESP3D_<HW>_FEATURE=1` um.
+
+---
+
+### Hardware-Katalog
+
+Die folgende Tabelle listet alle Hardware-Fähigkeiten auf, die von der Firmware derzeit unterstützt werden.
+
+| Peripherie | CMake-Flag | Treiberpfad | `_def.h` erforderlich | Hinweise |
+|------------|-----------|-------------|-------------------|-------|
+| TFT-Bildschirm | `TFT_UI_SERVICE` | BSP-Display-Treiber | — | Immer mit Touch gekoppelt |
+| Touch-Controller | `TFT_TOUCH_SERVICE` | BSP-Touch-Treiber | — | Teilt den I2C-Bus |
+| Backlight-PWM | `TFT_BRIGHTNESS_CONTROL` | BSP-Backlight-Treiber | — | Innerhalb des `TFT_UI_SERVICE`-Blocks gesetzt |
+| SD-Karte | `SD_CARD_SERVICE` | BSP-SD-Treiber | — | SPI oder SDIO (`SD_INTERFACE_TYPE`) |
+| Buzzer | `BUZZER_SERVICE` | `hardware/common/drivers/buzzer/` | `buzzer_def.h` | PWM über LEDC |
+| Taster | `HARDWARE_BUTTONS` | BSP-Taster-Treiber | — | Debounce in `board_config.h` |
+| Drehgeber | `HARDWARE_ENCODER` | BSP-Encoder-Treiber | — | PCNT-Peripherie |
+| Positionsschalter | `HARDWARE_SWITCH` | BSP-Schalter-Treiber | — | GPIO mit mehreren Positionen |
+| Potentiometer | `HARDWARE_POTENTIOMETER` | BSP-Analog-Treiber | — | ADC-Oneshot |
+| DHT11 / DHT22 | `SENSOR_SERVICE` + `SENSOR_DHT` | `hardware/common/drivers/sensor_dht/` | `sensor_dht_def.h` | 1-Wire-Bit-Banging; benötigt externen 4,7-kΩ-Pull-up |
+| BMP280 / BME280 | `SENSOR_SERVICE` + `SENSOR_BMP280` | `hardware/common/drivers/sensor_bmp280/` | `sensor_bmp280_def.h` | I2C; kann den Touch-Bus teilen |
+| Analogsensor | `SENSOR_SERVICE` + `SENSOR_ANALOG` | `hardware/common/drivers/sensor_analog/` | `sensor_analog_def.h` | ADC-Oneshot; Konverterfunktion in `customizations/sensor_analog/` |
+| Kamera | *(noch nicht portiert)* | ESP-IDF-Kameratreiber | — | Erfordert PSRAM; nicht auf PiBot V1 |
+
+Pro Build kann nur **ein Sensortyp** aktiv sein (`cmake/sanity_check.cmake` erzwingt dies).
+
+---
+
+### Einen Sensor zu einem neuen Board hinzufügen
+
+Die drei Sensortreiber (`sensor_dht`, `sensor_bmp280`, `sensor_analog`) befinden sich in
+`hardware/common/drivers/` und sind boardunabhängig. So binden Sie einen an ein neues Board ein:
+
+#### Schritt 1 — Die Fähigkeit in `board_config.cmake` deklarieren
+
+```cmake
+# Exactly one of the three lines below:
+set(SENSOR_SERVICE "ON" CACHE BOOL "Sensor available on this board" FORCE)
+set(SENSOR_DHT     "ON" CACHE BOOL "DHT11/DHT22 sensor"            FORCE)
+# set(SENSOR_BMP280  "ON" ...)
+# set(SENSOR_ANALOG  "ON" ...)
+```
+
+#### Schritt 2 — Pin-/Bus-Defines in `board_config.h` hinzufügen
+
+**DHT11 / DHT22**
+```c
+#define SENSOR_DHT_DATA_PIN   GPIO_NUM_4    // any free GPIO; needs 4.7 kΩ pull-up to 3.3 V
+#define SENSOR_DHT_TYPE       SENSOR_DHT22  // SENSOR_DHT11 or SENSOR_DHT22
+```
+
+**BMP280 / BME280**
+```c
+#define SENSOR_BMP280_I2C_PORT  I2C_NUM_1  // can share touch bus if speed matches
+#define SENSOR_BMP280_I2C_ADDR  0x76       // 0x76 (SDO=GND) or 0x77 (SDO=VCC)
+```
+
+**Analogsensor**
+```c
+#define SENSOR_ANALOG_ADC_UNIT      ADC_UNIT_1
+#define SENSOR_ANALOG_ADC_CHANNEL   ADC_CHANNEL_6   // GPIO34
+#define SENSOR_ANALOG_ADC_ATTEN     ADC_ATTEN_DB_12 // 0–3.9 V
+#define SENSOR_ANALOG_ADC_BITWIDTH  ADC_BITWIDTH_12
+```
+
+#### Schritt 3 — `<sensor>_def.h` im BSP erstellen
+
+**`sensor_dht_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_dht_config.h"
+
+sensor_dht_config_t sensor_dht_cfg = {
+    .type     = SENSOR_DHT_TYPE,
+    .data_pin = SENSOR_DHT_DATA_PIN,
+};
+```
+
+**`sensor_bmp280_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_bmp280_config.h"
+
+sensor_bmp280_config_t sensor_bmp280_cfg = {
+    .i2c_port       = SENSOR_BMP280_I2C_PORT,
+    .i2c_addr       = SENSOR_BMP280_I2C_ADDR,
+    .os_temperature = SENSOR_BMP280_OS_1X,
+    .os_pressure    = SENSOR_BMP280_OS_1X,
+    .os_humidity    = SENSOR_BMP280_OS_1X,
+    .mode           = SENSOR_BMP280_MODE_FORCED,
+    .standby        = SENSOR_BMP280_STANDBY_1000MS,
+    .filter         = SENSOR_BMP280_FILTER_OFF,
+};
+```
+
+**`sensor_analog_def.h`**
+```c
+#pragma once
+#include "board_config.h"
+#include "sensor_analog_config.h"
+#include "sensor_analog/customizations.h"  // provides SENSOR_ANALOG_CONVERTER_FN and SENSOR_ANALOG_UNIT_STR
+
+sensor_analog_config_t sensor_analog_cfg = {
+    .adc_unit     = SENSOR_ANALOG_ADC_UNIT,
+    .adc_channel  = SENSOR_ANALOG_ADC_CHANNEL,
+    .adc_atten    = SENSOR_ANALOG_ADC_ATTEN,
+    .adc_bitwidth = SENSOR_ANALOG_ADC_BITWIDTH,
+    .converter    = SENSOR_ANALOG_CONVERTER_FN,
+    .unit         = SENSOR_ANALOG_UNIT_STR,
+};
+```
+
+Für den Analogsensor erstellen Sie zusätzlich `customizations/sensor_analog/customizations.h` mit der
+Zeichenkette für die Einheit und der Konverterfunktion für Ihre spezifische Sonde:
+
+```c
+#pragma once
+#define SENSOR_ANALOG_UNIT_STR  "V"
+
+// converter must be a real function (not a macro) — it is assigned to a function pointer
+static inline float sensor_analog_converter(int raw_value) {
+    return (float)raw_value * 3.9f / 4095.0f;
+}
+#define SENSOR_ANALOG_CONVERTER_FN  sensor_analog_converter
+```
+
+#### Schritt 4 — Einbindung in `board_init.c`
+
+```c
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+#include "sensor_dht_def.h"
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+#include "sensor_bmp280_def.h"
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+#include "sensor_analog_def.h"
+#endif
+
+// inside bsp_init():
+#if defined(ESP3D_SENSOR_DHT_FEATURE) && ESP3D_SENSOR_DHT_FEATURE == 1
+    sensor_dht_configure(&sensor_dht_cfg);
+#endif
+#if defined(ESP3D_SENSOR_BMP280_FEATURE) && ESP3D_SENSOR_BMP280_FEATURE == 1
+    sensor_bmp280_configure(&sensor_bmp280_cfg);
+#endif
+#if defined(ESP3D_SENSOR_ANALOG_FEATURE) && ESP3D_SENSOR_ANALOG_FEATURE == 1
+    sensor_analog_configure(&sensor_analog_cfg);
+#endif
+```
+
+#### Schritt 5 — Treiber zu `CMakeLists.txt` REQUIRES hinzufügen
+
+```cmake
+set(REQUIRES_LIST ...)  # existing list
+
+if(SENSOR_SERVICE)
+    if(SENSOR_DHT)
+        list(APPEND REQUIRES_LIST sensor_dht)
+    elseif(SENSOR_BMP280)
+        list(APPEND REQUIRES_LIST sensor_bmp280)
+    elseif(SENSOR_ANALOG)
+        list(APPEND REQUIRES_LIST sensor_analog)
+    endif()
+endif()
+
+idf_component_register(... REQUIRES ${REQUIRES_LIST})
+```
+
+---
+
+### Hinweise zur Laufzeit
+
+- **Polling** — `esp3d_sensor.handle()` wird aus dem Netzwerk-Task aufgerufen (Core 0, alle ~10 ms).  
+  Das eigentliche Auslesen des Sensors erfolgt erst, wenn das konfigurierte Intervall abgelaufen ist (NVS-Schlüssel `sens_interval`, Standard 30 000 ms).
+- **DHT-Timing** — Der DHT-Treiber hält während des Auslesens für ~4–5 ms einen FreeRTOS-Critical-Section an.  
+  Die Ausführung auf Core 0 hält dies vom LVGL-Task auf Core 1 fern.
+- **Intervall** — zur Laufzeit konfigurierbar über `[ESP210] interval=<ms>` oder `[ESP401] P=<idx> T=I V=<ms>`.
+- **Exklusivität** — pro Build nur ein Sensortyp; `cmake/sanity_check.cmake` erzeugt einen fatalen Fehler, wenn
+  mehr als einer von `SENSOR_DHT`, `SENSOR_BMP280`, `SENSOR_ANALOG` gesetzt ist.

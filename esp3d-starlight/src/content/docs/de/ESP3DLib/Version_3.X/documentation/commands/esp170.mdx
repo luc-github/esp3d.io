@@ -1,0 +1,39 @@
+---
+title: "[ESP170]"
+description: "Befehle/Werte zum Abrufen/Setzen der Kamera"
+---
+
+Kamera-Befehlwert abrufen/setzen / alle Werte in JSON/Klartext auflisten
+
+## Eingabe
+`[ESP170](label=value) (json=no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+ * label
+    * wenn label leer ist, wird der aktuelle Wert angezeigt
+    * wenn label nicht leer ist, wird der Wert gesetzt
+
+    label kann sein: light/framesize/quality/contrast/brightness/saturation/gainceiling/colorbar/awb/agc/aec/hmirror/vflip/awb_gain/agc_gain/aec_value/aec2/cw/bpc/wpc/raw_gma/lenc/special_effect/wb_mode/ae_level    
+    der Wert hängt von label ab   
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"170",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `170` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

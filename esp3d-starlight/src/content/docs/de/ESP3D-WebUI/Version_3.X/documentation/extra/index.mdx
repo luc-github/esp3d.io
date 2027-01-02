@@ -1,0 +1,106 @@
+---
+title: "Extra-Inhalte"
+description: "Dokumentation zu Extra-Inhalten"
+weight: 5
+---
+
+## Übersicht
+
+Der ESP3D-WebUI bietet eine umfassende Palette an Funktionen für Extra-Inhalte, mit denen Benutzer die Funktionalität und die Anpassungsmöglichkeiten der Weboberfläche erweitern können. Diese Funktionen ermöglichen es Benutzern, eine Vielzahl zusätzlicher Informationen, Steuerelemente und spezialisierter Schnittstellen in der Anwendung anzuzeigen und die Erfahrung an ihre jeweiligen Bedürfnisse anzupassen.
+
+Die Extra-Inhalte können auf zwei Weise in die Hauptbenutzeroberfläche integriert werden: durch Einbindung in ein Panel auf dem Dashboard oder als eigene Seite. Diese Flexibilität erlaubt es den Benutzern, auf ergänzende Inhalte zuzugreifen – entweder direkt im aktuellen Kontext oder in einer separaten, ausgedehnteren Ansicht.
+
+Zu den unterstützten Arten von Extra-Inhalten gehören HTML-Inhalte, erweiterungsbasierte Inhalte, Bildinhalte und ESP32-CAM-Aufnahmen. Jeder Typ bietet eigene Möglichkeiten und Anwendungsfälle, sodass Benutzer das am besten geeignete Format für ihre Anforderungen einsetzen können.
+
+## Einrichten von Extra-Inhalten
+
+### Aufrufen der Konfigurationsoberfläche für Extra-Inhalte 
+
+* Die Konfigurationsoberfläche für Extra-Inhalte kann über ein eigenes Panel "Extra content" im Tab Settings/Interface des ESP3D-WebUI aufgerufen werden.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_setting.png)
+
+* In diesem Panel können Benutzer ihre Extra-Inhalte anzeigen, erstellen und verwalten.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_list.png)
+
+### Suchen nach Erweiterungen, Designs und Sprachpaketen
+
+Seit WebUI 3.1 enthält das Panel Extra content eine Funktion **Scan**, die automatisch kompatible Erweiterungen, Designs und Sprachpakete im Dateisystem findet:
+
+- **Erweiterungen** — durchsucht `/extensions` (oder das Wurzelverzeichnis `/`) nach `esp3dext-*`-Dateien und -Verzeichnissen, liest deren Manifest und filtert nach WebUI-Version und Zielsystem.
+- **Designs** — durchsucht `/themes` (oder das Wurzelverzeichnis `/`) nach `theme-*`-Dateien, liest das Manifest, falls vorhanden, und filtert nach Version und Ziel.
+- **Sprachpakete** — durchsucht `/languages` (oder das Wurzelverzeichnis `/`) nach `lang-*.json`-Dateien und liest das `_manifest`, falls vorhanden.
+
+Der Scan zeigt den Kompatibilitätsstatus jedes Elements an. Mehrere Elemente können ausgewählt und mit einem Klick über **Add selected** hinzugefügt werden.
+
+### Sichtbarkeit und Anpassung der Extra-Inhalte
+Die Extra-Inhalte können auf "Show" gesetzt werden, um die Sichtbarkeit der Panels und Seiten zu steuern. Die Einstellung "Visible when starting" betrifft nur Extra-Inhalte, die auf dem Dashboard angezeigt werden.
+Dies ermöglicht es den Benutzern, die Anzeige der Extra-Inhalte entsprechend ihren Vorlieben und ihren Arbeitsabläufen zu verwalten.
+
+### Erstellen eines neuen Extra-Inhalts
+1. Um einen neuen Extra-Inhalt hinzuzufügen, klicken Sie im Panel für Extra-Inhalte auf die Schaltfläche "Add content". Dadurch wird ein neuer Extra-Inhalt mit den Standardeinstellungen erstellt.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_sample.png)
+2. Geben Sie einen Namen für den Inhalt an und wählen Sie ein Symbol, das ihn repräsentiert.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_icons.png)
+3. Wählen Sie den Ausgabetyp des Inhalts; dieser kann einer der folgenden Typen sein: 
+   * In-Panel Rendering (Dashboard):
+     * Extra-Inhalte können direkt in einem Panel des Dashboards angezeigt werden.
+     * Dies ist nützlich, um schnell auf zusätzliche Informationen oder Funktionen zuzugreifen, ohne den aktuellen Kontext zu verlassen.
+   * Dedicated Page:
+     * Extra-Inhalte können auch auf einer separaten, eigenen Seite innerhalb der Webanwendung dargestellt werden.
+       Dieser Ansatz eignet sich für komplexere oder umfangreichere Extra-Inhalte, die einen größeren Anzeigebereich erfordern.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_output.png)
+4. Legen Sie die URL-Adresse fest, unter der sich der Extra-Inhalt befindet.    
+   Hinweis: Die URL-Syntax hängt von der Art des Inhalts ab, der angezeigt werden soll.
+
+5. Wählen Sie die Arten von Extra-Inhalten
+   Der ESP3D-WebUI unterstützt vier Hauptarten von Extra-Inhalten:
+   * Content:
+    Diese Art von Extra-Inhalten wird als reiner HTML-Inhalt angezeigt.
+    Beginnt die URL nicht mit "http", bedeutet dies, dass sich der Inhalt im Flash-Speicher oder auf der SD-Karte des Systems befindet.
+    Für Inhalte, die auf der SD-Karte gespeichert sind, sollte die URL mit "/sd" beginnen.
+   * Extension:
+    Diese Art von Extra-Inhalten ist ebenfalls HTML-basiert, nutzt jedoch die [Erweiterungs-API](/esp3d-webui/version_3x/documentation/api/extensions/).
+    Die [Erweiterungs-API](/esp3d-webui/version_3x/documentation/api/extensions/) ermöglicht es den Extra-Inhalten, CSS-Stile einzubinden und über eine [Erweiterungs-API](/esp3d-webui/version_3x/documentation/api/extensions/) mit der Haupt-Weboberfläche zu interagieren.
+   * Image:
+    Diese Art von Extra-Inhalten kann verwendet werden, um ein Bild oder eine Aufnahme einer entfernten IP-Kamera anzuzeigen.
+    Die URL kann auf eine lokale Bilddatei oder auf einen Stream einer entfernten IP-Kamera zeigen.
+   * ESP32-CAM Snapshot:
+    Wenn ein ESP32-CAM-Gerät erkannt wird, kann diese Art von Extra-Inhalten verwendet werden, um eine Live-Aufnahme der Kamera anzuzeigen.
+    Die URL wird automatisch auf "/snap" gesetzt.   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_type.png)
+
+6. Für manche Inhalte muss möglicherweise die Aktualisierungsrate des Inhalts festgelegt werden.
+    Dies ist für ESP32-CAM-Aufnahmen und Streams entfernter IP-Kameras erforderlich.
+
+### Bearbeiten eines Extra-Inhalts
+Um einen vorhandenen Extra-Inhalt zu ändern, klicken Sie auf die Inhaltsschaltfläche, die Sie aktualisieren möchten. Dadurch wird die Konfigurationsoberfläche geöffnet, auf der Sie Änderungen an Name, Symbol, Ausgabe, URL, Typ und Aktualisierungszeit vornehmen können.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_edit.png)
+
+### Löschen eines Extra-Inhalts
+Um einen Extra-Inhalt zu entfernen, klicken Sie auf die Schaltfläche "Trash" neben dem Extra-Inhalt, den Sie löschen möchten.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_delete.png)
+
+## Verwenden von Extra-Inhalten
+
+### Zugreifen auf Inhalte aus dem Menü
+Jeder Extra-Inhalt, der die eigene Seite als Ausgabe verwendet, wird als Menüpunkt in der Menüleiste angezeigt.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_menu.png)
+
+Und das Auswählen des Menüpunkts zeigt den Inhalt auf einer eigenen Seite an.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_page_content.png)
+
+### Zugreifen auf Inhalte vom Dashboard
+Jeder Extra-Inhalt, der ein Panel als Ausgabe verwendet, wird als Panel im Dashboard angezeigt.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/extra/extra_panel_content.png)
+
+<aside class="warning-panel">
+  <strong>Hinweis:</strong>
+
+  Ein Extra-Inhalt funktioniert als unabhängiger Inhalt, aber wenn das Panel / die Seite geschlossen wird, bleibt die Verbindung zum Inhalt bestehen; der Seiten-/Panel-Inhalt wird nur ausgeblendet. Wird das Panel / die Seite also erneut angezeigt, wird der Inhalt im selben Zustand wie vor dem Schließen wieder sichtbar geschaltet.
+
+</aside>
+## Fazit
+Mit den Funktionen für Extra-Inhalte können Benutzer die Funktionalität und die Möglichkeiten des ESP3D-WebUI an ihre jeweiligen Bedürfnisse anpassen. Ob ergänzende Informationen, benutzerdefinierte Steuerelemente oder spezialisierte Schnittstellen – die Optionen für Extra-Inhalte bieten eine flexible und erweiterbare Plattform, um die Benutzererfahrung zu verbessern. Die Möglichkeit, Extra-Inhalte im laufenden Betrieb zu erstellen, zu bearbeiten und zu löschen, versetzt die Benutzer in die Lage, ihren 3D-Druck-Arbeitsablauf im ESP3D-WebUI kontinuierlich zu optimieren und zu personalisieren.

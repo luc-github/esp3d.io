@@ -1,0 +1,39 @@
+---
+title : "[ESP200]"
+description : "SD-Status abrufen/setzen"
+---
+SD-Status abrufen/setzen
+
+## Eingabe
+`[ESP200] json=(YES/NO) (RELEASESD) (REFRESH) pwd=(user/admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+  * RELEASESD
+      * wenn RELEASESD angegeben ist, wird die SD-Karte freigegeben (shared SD). Ein laufender SD-Stream wird abgebrochen und alle offenen SD-Dateien werden zuerst geschlossen, damit nichts mehr auf die freigegebene Karte liest. Eine Dateiübertragung zur SD-Karte oder von ihr in diesem Moment schlägt fehl
+
+  * REFRESH
+      * wenn REFRESH angegeben ist, wird die SD-Karte aktualisiert
+      
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"200",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+Status können sein: `Busy`. `"Not available`, `ok`, `No SD card`
+
+* `cmd` ID des angeforderten Befehls, sollte `200` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

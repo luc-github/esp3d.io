@@ -1,0 +1,40 @@
+---
+title: "[ESP210]"
+description: "Sensorwert / Typ lesen/setzen"
+---
+
+Sensorwert / Typ lesen / Sensortyp setzen
+
+## Eingabe
+`[ESP210](type=NONE/xxx) (interval=XXX in millisec) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=(admin password)
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+  * type
+      * wenn type leer ist, wird der aktuelle Typ angezeigt
+      * wenn type nicht leer ist, wird der Typ gesetzt
+
+  * interval
+      * wenn interval leer ist, wird das aktuelle Intervall angezeigt
+      * wenn interval nicht leer ist, wird das Intervall gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"210",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `210` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

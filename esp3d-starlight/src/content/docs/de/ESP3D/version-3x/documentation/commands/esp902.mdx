@@ -1,0 +1,54 @@
+---
+title : "[ESP902]"
+description : "Baudrate der seriellen USB-Schnittstelle für die Hauptserienkommunikation festlegen"
+---
+ Baudrate der seriellen USB-Schnittstelle für die Hauptserienkommunikation festlegen. Nur auf ESP32 S2-S3-Boards.
+
+## Eingabe
+`[ESP902](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* baudrate
+  * wenn baudrate leer ist, wird die aktuelle Baudrate angezeigt
+  * wenn baudrate nicht leer ist, wird die Baudrate gesetzt
+ derzeit werden nur diese Baudraten unterstützt:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"902",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `902` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die aktuelle Baudrate
+
+ - Im Klartext-Format
+
+```Text
+115200
+```

@@ -1,0 +1,36 @@
+---
+title: "[ESP131]"
+description: "TELNET-Port abfragen/setzen"
+---
+
+TELNET-Port abfragen/setzen
+
+## Eingabe
+`[ESP131](port) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* port
+  * wenn port leer ist, wird der aktuelle Port angezeigt
+  * wenn port nicht leer ist, wird der Port gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"131",
+   "status":"ok",
+   "data":"23"
+}
+```
+
+* `cmd` Kennung des angeforderten Befehls, sollte `131` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Port

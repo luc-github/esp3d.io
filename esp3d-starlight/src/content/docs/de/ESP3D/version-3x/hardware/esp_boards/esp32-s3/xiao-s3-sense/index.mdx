@@ -1,0 +1,68 @@
+---
+title : "Seeed Studio XIAO ESP32S3 Sense"
+description :  "Seeed Studio XIAO ESP32S3 Sense"
+---
+[Documentation](https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html)
+
+## Spezifikationen
+* ESP32-S3 mit 8MB Flash-Speicher, 8MB PSRAM (opi), Antennenanschluss mit IPEX-Stecker, oV2640-Kamera, digitales Mikrofon, SD-Kartenleser
+
+
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/back.png)
+![image](/img/hardware/esp_boards/esp32-s3/xiao-s3-sense/pinout.png)
+
+
+SD (SPI):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funktion</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CS</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>MISO</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>MOSI</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Kamera: CAMERA_MODEL_XIAO_ESP32S3
+
+<aside class="info-panel">
+  <p><strong>Hinweis:</strong></p>
+
+    Das Board hat keinen USB-UART-Chip, der USB-Port ist das native USB des ESP32-S3. Er kann auf zwei Arten verwendet werden:
+
+    * Als serielle Schnittstelle für einen Computer (USB CDC client): Build mit `USB_CDC_CLIENT_FEATURE` und `ARDUINO_USB_CDC_ON_BOOT=1`, der Drucker / CNC ist dann an den seriellen Pins angeschlossen (UART0 ist `Serial0`), siehe [USB](../../../../documentation/usb/#usb-cdc) und [[ESP935]](../../../../documentation/commands/esp935/).
+    * Als USB-Serial-OTG: Build mit `USB_SERIAL_FEATURE`, das Board wird mit dem USB-Port des Druckers/CNC verbunden, sofern dies unterstützt wird, siehe [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel" data-icon="tip">
+  <p><strong>Hinweis 2:</strong></p>
+
+    Der USB-Port des Druckers / CNC liefert in der Regel keine Spannung, daher muss das Board möglicherweise separat mit Strom versorgt werden, damit es funktioniert.
+    </aside>

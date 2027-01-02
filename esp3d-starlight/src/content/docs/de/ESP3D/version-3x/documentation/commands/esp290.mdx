@@ -1,0 +1,35 @@
+---
+title : "[ESP290]"
+description : "Verzögerungs-/Pause-Befehl"
+---
+Verzögerungs-/Pause-Befehl
+
+## Eingabe
+`[ESP290](delay in ms) json=(no) pwd=(user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+* delay
+    * wenn delay leer ist, wird eine Verzögerung von 0 verwendet
+    * wenn delay nicht leer ist, wird der delay-Wert verwendet
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"290",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `290` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

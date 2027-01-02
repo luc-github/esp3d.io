@@ -1,0 +1,36 @@
+---
+title : "[ESP104]"
+description : "Zustand des Fallback-Modus der Station beim Booten festlegen"
+---
+Legt den Zustand des Fallback-Modus der Station beim Booten fest; möglich sind BT, WIFI-SETUP, OFF
+
+Mit `WIFI-SETUP` kann ESP3D dem Netzwerk der Station wieder beitreten, sobald es wieder verfügbar ist, siehe [[ESP109]](../esp109/).
+
+## Eingabe
+`[ESP104](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat  
+kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Modus gesetzt: `BT`, `WIFI-SETUP` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"104",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+* `cmd` ID des angeforderten Befehls, sollte `104` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

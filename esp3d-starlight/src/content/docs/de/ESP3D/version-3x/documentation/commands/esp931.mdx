@@ -1,0 +1,53 @@
+---
+title : "[ESP931]"
+description : "Baudrate für die Serial Bridge abrufen / setzen"
+---
+Baudrate der Serial Bridge festlegen
+
+## Eingabe
+`[ESP931](baudrate) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+
+* baudrate
+  * wenn baudrate leer ist, wird die aktuelle Baudrate angezeigt
+  * wenn baudrate nicht leer ist, wird die Baudrate gesetzt
+derzeit werden nur diese Baudraten unterstützt:
+    - 9600
+    - 19200
+    - 38400
+    - 57600
+    - 74880
+    - 115200
+    - 230400
+    - 250000
+    - 500000
+    - 921600
+    - 1958400
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"931",
+   "status":"ok",
+   "data":"115200"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `931` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die aktuelle Baudrate
+
+ - Klartextformat
+
+```Text
+115200
+```

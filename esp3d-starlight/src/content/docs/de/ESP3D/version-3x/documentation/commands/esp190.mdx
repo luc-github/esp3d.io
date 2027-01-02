@@ -1,0 +1,36 @@
+---
+title : "[ESP190]"
+description : "WebDav-Status abrufen/setzen"
+---
+Legt den WebDav-Status fest, der ON, OFF oder CLOSE sein kann
+
+## Eingabe
+
+`[ESP190](state) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+ * state
+    * wenn state leer ist, wird der aktuelle Status angezeigt
+    * wenn state nicht leer ist, wird der Status auf ON, OFF oder CLOSE gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"190",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `190` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Status

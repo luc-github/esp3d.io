@@ -1,0 +1,42 @@
+---
+title: "[ESP216]"
+description: "Einen Snapshot des aktuellen Bildschirms erstellen"
+---
+
+Erstellt einen Snapshot des aktuellen Bildschirms und speichert ihn auf der SD-Karte; dazu muss `LV_USE_SNAPSHOT=1` in cmake\dev_tools.make aktiviert werden
+
+## Eingabe
+`[ESP216]<SNAP> json=<no> pwd=<admin/user password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=`<admin/user password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* SNAP
+  * wenn SNAP gesetzt ist, wird ein Snapshot erstellt
+  * wenn SNAP nicht gesetzt ist, wird kein Snapshot erstellt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"216",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `216` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`
+
+Zusätzlich wird eine Raw-Datei mit dem Namen `snapshot<timestamp>.raw` auf der SD-Karte gespeichert, wenn der Snapshot aktiviert ist
+
+Die Raw-Datei kann mit dem Skript `tools/imageconv/conv.py` in eine PNG-Datei konvertiert werden   
+z. B. erzeugt `python conv.py snapshot<timestamp>.raw` eine Datei:   
+`snapshot<timestamp>.raw.png`

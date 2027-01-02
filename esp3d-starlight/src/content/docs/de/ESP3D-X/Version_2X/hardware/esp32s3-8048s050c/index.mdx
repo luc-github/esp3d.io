@@ -1,0 +1,113 @@
+---
+title: "5.0' ESP32-8048S050C"
+description: "ESP32-S3 5' (800x480) IPS TFT"
+---
+
+## ESP3D-X-Unterstützung
+
+| | |
+|---|---|
+| Board-Ordner | [`boards/esp32s3_8048s050c`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_8048s050c) |
+| CMake-Option | `ESP32S3_8048S050C` |
+| Status | ✅ Unterstützt |
+| Factory-App | ✅ Portierte Factory-Recovery-App (Variante `factory_<N>mb`) |
+| Eingaben | Nur Touch: Die Tasten des CNC-Handbediengeräts, der Encoder und der Schalter werden auf dem Bildschirm emuliert |
+
+### Build-Varianten
+
+| Variante | Flash | CNC-Verbindung | Zielfirmware |
+|---|---|---|---|
+| `16mb_serial_fluidnc` | 16 MB | Seriell | FluidNC |
+| `16mb_serial_grbl` | 16 MB | Seriell | grbl |
+| `16mb_serial_marlin` | 16 MB | Seriell | Marlin |
+| `16mb_wifi_fluidnc` | 16 MB | WiFi (TCP-Socket zur CNC) | FluidNC |
+| `16mb_wifi_grblhal` | 16 MB | WiFi (TCP-Socket zur CNC) | grblHAL |
+
+Siehe [Installation](/esp3d-x/version_2x/installation/), um eine Variante zu erstellen und zu flashen.
+
+## Hardware
+
+:::note
+Die folgende Hardware-Beschreibung stammt von der [ESP3D-TFT-Seite](/esp3d-tft/version_1x/hardware/esp32-s3/sunton-50-8048/) zu diesem Board. Die dort genannten Hardware-Mods und Optionen wurden noch nicht alle mit ESP3D-X überprüft.
+:::
+
+* Basierend auf ESP32-S3 + SDReader + PSRAM + 5' IPS TFT (800x480) mit kapazitivem Touchscreen
+  * [Aliexpress](https://www.aliexpress.com/item/1005004952694042.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048s050c/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048s050c/back.jpg)
+
+## Funktionen
+* ESP32-S3 Dual-Core-Mikroprozessor Xtensa 32-Bit LX7, bis 240 MHz mit 384KB ROM, 512KB SRAM. 2,4GHz WiFi und Bluetooth 5
+* FLASH: 16MB
+* PSRAM: 8MB
+* Micro-SD-Kartensteckplatz (SPI)
+* 5-Zoll-800x480-IPS-TFT-Anzeige - ST7262 (paralleles RGB-565-Interface)
+* Kapazitives Touchpanel - GT911 (i2C - 0x5D oder 0x14)
+* Audioverstärker MAX98357 (i2s) Lautsprecher
+* 1 USB-C zu serieller Schnittstelle 0 (CH340C)
+* I2C / SPI / GPIOs
+* Boot- und Reset-Tasten
+* Abmessungen: 181,0 mm x 108,0 mm
+* Stecker P1 (4 Pins) (UART): Gnd, Rx, Tx, +5V
+* Stecker P2 (4 Pins) (SPI): IO13, IO12, IO11, IO19
+* Stecker P3 (4 Pins) (USB/UART): IO20, IO19, IO18, IO17
+* Stecker P4 (4 Pins) : IO18, IO17, +3.3v, Gnd
+* Stecker P5 (4 Pins) : IO18, IO17, +3.3v, Gnd 
+* Stecker P6 (2 Pins) Lautsprecher: (+) (-)
+
+## Pins
+Pin | Verwendung
+----|-----
+GPIO 0 | BOOT_BTN / I2S_BCLK (v1.1)
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | I2S_DIN
+GPIO 18 | CTP_INT* / I2S_LRCLK
+GPIO 19 | CTP_SDA / I2S_BCLK (v1.0)
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* Erfordert einen Hardware-Mod
+
+### Hardware-Mod (Hardware-Interrupt für GT911 hinzufügen)
+HINWEIS: Dies gilt nur für den Bildschirm mit dem kapazitiven Touchpanel (ESP32_8048S050C)
+
+Standardmäßig verbindet dieses Board den Interrupt-Pin des GT911 des kapazitiven Touchscreens mit keinem GPIO-Pin. Das bedeutet, dass der Code anstelle von Hardware-Interrupts Polling verwenden muss, um zu erkennen, wann der Bildschirm berührt wird. Dies führt zu einer übermäßigen CPU-Auslastung von mehr als 80 %. Durch die folgenden Änderungen sinkt die CPU-Auslastung durchschnittlich deutlich auf unter 10 % (bei statischen Bildschirmen).
+
+#### Schritte (siehe Abbildung)
+* Installieren Sie einen 0-Ohm-Widerstand oder eine Lötbrücke über R17. Dadurch wird der INT-Pin des GT911 mit GPIO18 verbunden.
+* (Falls vorhanden) Entfernen Sie den (Pull-up-)Widerstand R5 (GPIO18 zu 3V3). Der INT-Pin des GT911 ist mit diesem Widerstand nicht stark genug, um GPIO18 auf Low zu ziehen.
+* (Falls vorhanden) Entfernen Sie U1 (XPT2046). Dies wird für das kapazitive Touchpanel nicht benötigt und kann mit GPIO18 in Konflikt treten, wenn es auf dem Board verbleibt.
+
+HINWEIS: Denken Sie daran, die Option HARDWARE_MOD_GT911_INT in CMakeLists.txt zu aktivieren.

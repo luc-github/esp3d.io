@@ -1,0 +1,50 @@
+---
+title : "WiFi-Backpack"
+description : "WiFi-Backpack"
+---
+
+## Spezifikationen
+* ESP8266 mit 4MB Flash-Speicher, keramische Antenne/Ipex-Stecker, ermöglicht das gemeinsame Verwenden der SPI-Pins der SD-Karte zwischen ESP und SD-Kartenleser des Druckers 
+
+Von [Panucatt-Geräten](https://www.panucatt.com/product_p/wb8266.htm)
+
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_rrdgl.png)
+![image](/img/hardware/esp_boards/esp8266/wifibackpack/wifibackpack_viki.png)
+
+## Pinbelegung
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Pin</th>
+      <th>Funktion</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IO05</td>
+      <td>CS SPI</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>IO04</td>
+      <td>SD-Erkennungs-Pin</td>
+      <td>Low = SD-Karte vorhanden</td>
+    </tr>
+    <tr>
+      <td>IO0</td>
+      <td>Flag-Pin</td>
+      <td>ESP = LOW, Drucker = HIGH</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

@@ -1,0 +1,41 @@
+---
+title: "[ESP750]"
+description: "Führt einige Aktionen auf der SD-Karte aus:  rmdir / remove / mkdir / exists / create"
+---
+
+Führt einige Aktionen auf der SD-Karte aus:  rmdir / remove / mkdir / exists / create
+
+## Eingabe
+`[ESP750]<action>=<path> json=<no> pwd=<admin password>`
+
+* json=no
+Das Ausgabeformat kann in JSON oder als Klartext sein
+
+* action
+  * Wenn action nicht leer ist, wird die Aktion festgelegt
+  derzeit werden nur diese Aktionen unterstützt:
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+   
+
+* path
+   Der zu verarbeitende Pfad, muss eine gültige Datei oder ein Verzeichnis auf /SD sein
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"750",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `750` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn die Aktion ausgeführt wurde

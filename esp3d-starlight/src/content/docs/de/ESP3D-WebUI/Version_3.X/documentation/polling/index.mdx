@@ -1,0 +1,273 @@
+---
+title: "Abfragebefehle"
+description: "Liste der Abfragebefehle"
+weight: 2
+---
+
+Die WebUI unterstützt Autoreporting, aber falls Informationen bei Bedarf abgerufen werden müssen, können Abfragebefehle verwendet werden.
+
+Ein Abfragebefehl ist ein GCode-Befehl, der an den Drucker gesendet wird; die Antwort wird geparst und alle xxxx ms in der WebUI angezeigt.
+
+Eine Aktualisierungszeit von 3000 ms ist in der Regel ausreichend; eine kürzere Aktualisierungszeit für Abfragebefehle wird aufgrund von Netzwerklatenz möglicherweise nicht korrekt verarbeitet.
+
+Mehrere Abfragebefehle für dieselbe Aktualisierungszeit können auf einmal hinzugefügt werden, getrennt durch `;`
+
+Hinweis: Eine Aktualisierungszeit von 0 bedeutet, dass die Abfrage nur einmal beim Start der WebUI durchgeführt wird.
+
+Hier ist die Liste der Abfragebefehle, die je nach Firmware-Typ verfügbar sind:
+
+## Marlin 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Temperaturen abrufen</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Aktuelle Positionen abrufen</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>SD-Druckstatus abrufen</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>Aktuellen Dateinamen abrufen</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Vorschubgeschwindigkeit abrufen</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Flussrate abrufen</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>Lüfterdrehzahl abrufen</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Fähigkeiten des Druckers abrufen</td>
+    </tr>
+    <tr>
+      <td>M31</td>
+      <td>Druckzeit abrufen</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Aktuellen Streaming-Status abrufen</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Repetier
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Temperaturen abrufen</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Aktuelle Positionen abrufen</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>SD-Druckstatus abrufen</td>
+    </tr>
+    <tr>
+      <td>M27 C</td>
+      <td>Aktuellen Dateinamen abrufen</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Vorschubgeschwindigkeit abrufen</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Flussrate abrufen</td>
+    </tr>
+    <tr>
+      <td>M106</td>
+      <td>Lüfterdrehzahl abrufen</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Fähigkeiten des Druckers abrufen</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Aktuellen Streaming-Status abrufen</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Smoothieware
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>M105</td>
+      <td>Temperaturen abrufen</td>
+    </tr>
+    <tr>
+      <td>M114</td>
+      <td>Aktuelle Positionen abrufen</td>
+    </tr>
+    <tr>
+      <td>M27</td>
+      <td>SD-Druckstatus abrufen</td>
+    </tr>
+    <tr>
+      <td>M220</td>
+      <td>Vorschubgeschwindigkeit abrufen</td>
+    </tr>
+    <tr>
+      <td>M221</td>
+      <td>Flussrate abrufen</td>
+    </tr>
+    <tr>
+      <td>M115</td>
+      <td>Fähigkeiten des Druckers abrufen</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Aktuellen Streaming-Status abrufen</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Grbl
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>Aktuellen Status abrufen</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>Zustand des GCode-Parsers anzeigen</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>GCode-Parameter anzeigen</td>
+    </tr>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Aktuellen Streaming-Status abrufen</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## grblHAL
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>?</td>
+      <td>Aktuellen Status abrufen</td>
+    </tr>
+    <tr>
+      <td>$G</td>
+      <td>Zustand des GCode-Parsers anzeigen</td>
+    </tr>
+    <tr>
+      <td>$#</td>
+      <td>GCode-Parameter anzeigen</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## ESP3D-TFT
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Befehl</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[ESP701]json</td>
+      <td>Aktuellen Streaming-Status abrufen</td>
+    </tr>
+  </tbody>
+</table>
+</div>

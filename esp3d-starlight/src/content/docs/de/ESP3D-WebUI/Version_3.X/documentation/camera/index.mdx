@@ -1,0 +1,33 @@
+---
+title: "Kamera-Unterstützung"
+description: "Konfiguration der Kamera"
+weight: 4
+---
+
+Sie können Ihren Kamera-Stream in einem zusätzlichen Panel oder auf einer zusätzlichen Seite anzeigen.
+
+### ESPCAM32
+Wenn Ihr Board ein ESPCAM32-Board ist und Sie die Kamerafunktion aktiviert haben, können Sie wie folgt konfigurieren:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera_extra_panel.png)
+
+<aside class="info-panel">
+  <strong>Hinweis:</strong>
+
+  Stellen Sie die Aktualisierung nicht unter 200 ms ein, da dies nicht so schnell verarbeitet wird und einfach mehrere Versuche ausgeführt werden, bevor es erfolgreich ist
+
+</aside>
+Im Dashboard wird es dann angezeigt:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/camera.png)
+
+### Externe IP-Kamera
+Jede Kamera mit einer IP-Adresse und einer Stream-Seite wird unterstützt; in diesem Fall müssen Sie keine Aktualisierungseinstellung verwenden.   
+* Wenn Ihre Kamera einen mjpg-Stream (viele JPEG-Bilder) überträgt, verwenden Sie diese Einstellungen und geben Sie die Adresse Ihrer Kamera ein.   
+z. B.:   
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/mjpg.png)
+* Wenn Ihre Kamera eine Webseite zum Anzeigen der Stream-Ausgabe hat, verwenden Sie diese Einstellungen und geben Sie die Adresse Ihrer Kamera ein.   
+z. B.:   
+   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/camera/streaming_camera.png)

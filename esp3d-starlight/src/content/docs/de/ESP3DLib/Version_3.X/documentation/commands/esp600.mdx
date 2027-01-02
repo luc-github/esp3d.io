@@ -1,0 +1,38 @@
+---
+title: "[ESP600]"
+description: "Benachrichtigung senden"
+---
+
+Send Notification mit der definierten Methode sendet außerdem eine Benachrichtigung an die WebUI und gegebenenfalls an einen angeschlossenen Bildschirm
+
+## Eingabe
+`[ESP600](message) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=(admin password)
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+* message
+  die zu sendende Nachricht, maximal 128 Zeichen.
+  Die Nachricht kann einige Variablen enthalten:
+   - %ESP_NAME%: Hostname von ESP3D
+   - %ESP_IP%: lokale IP-Adresse von ESP3D
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"600",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Kennung des angeforderten Befehls, sollte `600` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn die Benachrichtigung gesendet wurde

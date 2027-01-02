@@ -1,0 +1,110 @@
+---
+title : "Arduino IDE"
+description : Anleitung
+---
+
+## Die Entwicklungsumgebung vorbereiten
+* Bitte laden Sie die IDE von https://www.arduino.cc/en/software herunter
+
+<aside class="warning-panel">
+  <p><strong>Warnung:</strong></p>
+      Bitte verwenden Sie die veraltete IDE (1.8.X) oder die neueste Arduino IDE 2.X 
+</aside>
+
+
+* Installieren Sie den ESP-Core je nach Zielboard:    
+
+      &#9755;&nbsp;Wenn [ESP8266](https://github.com/esp8266/arduino#contents)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>Warnung:</strong></p>
+
+      Bitte verwenden Sie die Version 3.1.1. 
+</aside>
+   
+   &nbsp;&nbsp;&nbsp;&nbsp;&#9755;&nbsp;Wenn [ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)
+
+<aside class="warning-panel" data-icon="alert">
+  <p><strong>Warnung:</strong></p>
+
+      Bitte verwenden Sie die Version 3.0.4.
+</aside>
+
+
+* Kopieren Sie den Inhalt des [Bibliotheksverzeichnisses](https://github.com/luc-github/ESP3D/tree/3.X/libraries) und des [Verzeichnisses für zusätzliche Bibliotheken](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries) (je nach Zielboard [ESP8266](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries/ESP8266) oder [ESP32](https://github.com/luc-github/ESP3D/tree/3.X/extra-libraries/ESP32) ) in Ihr Arduino-Bibliotheksverzeichnis
+
+<aside class="warning-panel">
+  <p><strong>Warnung:</strong></p>
+      Versuchen Sie nicht, eine andere Version als die bereitgestellten zu verwenden, diese funktionieren möglicherweise nicht korrekt. 
+</aside>
+
+## Datei esp3d/esp3d.ino in der Arduino IDE öffnen
+
+<img src="/img/installation/arduinoIde.png" alt="Screenshot der Arduino IDE" class="img-medium" />
+
+## ESP3D-Konfiguration   
+
+Öffnen Sie esp3d/configuration.h und legen Sie die gewünschten Funktionen fest.
+
+Sie können sie auch mit dem ESP3D-Configurator generieren, was diesen Schritt stark vereinfacht.   
+
+[![badge](https://img.shields.io/badge/ESP3D-Configurator-red?plastic&logo=preact)](https://luc-github.github.io/)
+
+Siehe [Konfiguration](./configuration/).
+
+## Flash-Einstellungen konfigurieren
+
+### Für ESP8266 mit 4 MB Flash
+
+* Board: Generic ESP8266 Module
+* Upload Speed:  115200
+* CPU frequency: 160 MHz
+* Flash Size:  4M (2M SPIFFS)
+* Flash Mode: DIO
+* Flash Frequency: 40Mhz
+* Reset Method: CK
+* Debug Port: Disabled
+* Debug Level: None
+
+### Für ESP8266 mit 1 MB Flash (dieses unterstützt möglicherweise kein Web-Update aufgrund der begrenzten Flash-Größe)
+
+* Board: Generic ESP8266 Module
+* Upload Speed:  115200
+* CPU frequency: 160 MHz
+* Flash Size:  1M (128K SPIFFS)
+* Flash Mode: DIO
+* Flash Frequency: 40Mhz
+* Reset Method: CK
+* Debug Port: Disabled
+* Debug Level: None
+
+### Für ESP32 mit 4 MB Flash
+
+* Board: ESP32 Dev Module
+* Upload Speed:  115200
+* CPU frequency: 240 MHz 
+* Flash Frequency: 80Mhz
+* Flash Mode: QIO
+* Flash Size:  4MB
+* Partition Scheme: Default 4MB with SPIFFS
+* Core Debug Level: None
+* PSRAM: Disabled
+
+### Für ESP32 mit 4 MB Flash und Kamera
+
+* Board: ESP32 Dev Module
+* Upload Speed:  115200
+* CPU frequency: 240 MHz 
+* Flash Frequency: 80Mhz
+* Flash Mode: QIO
+* Flash Size:  4MB
+* Partition Scheme: Default 4MB with SPIFFS
+* Core Debug Level: None
+* PSRAM: Enabled
+
+
+## Ihr Board anschließen
+
+## Ihr Modul kompilieren und flashen
+
+Wählen Sie den Port, an dem Ihr Gerät angeschlossen ist, und wählen Sie `Upload` im Menü Sketch, um zu kompilieren und zu flashen.

@@ -1,0 +1,63 @@
+---
+title: mDNS-Discovery
+description: Finden Sie Ihr ESP3D-Gerät mit mDNS (Multicast DNS)
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Icon } from 'astro-icon/components';
+
+Mit mDNS (Multicast DNS) können Sie Ihr ESP3D-Gerät über einen menschenlesbaren Hostnamen wie `esp3d.local` anstatt einer IP-Adresse erreichen — kein DNS-Server erforderlich.
+
+Standardmäßig meldet ESP3D sich als **`esp3d.local`** im lokalen Netzwerk an.
+
+---
+
+## Nach Betriebssystem
+
+<CardGrid>
+  <Card title="Windows" icon="seti:windows">
+    Windows 10 und neuer enthalten eine integrierte mDNS-Unterstützung.
+
+    Wenn dies nicht funktioniert, installieren Sie **[Bonjour](https://support.apple.com/kb/DL999)** von Apple (in iTunes enthalten).
+
+    Sie können auch einen speziellen Browser wie **[Bonjour Browser for Windows](https://hobbyistsoftware.com/bonjourbrowser)** verwenden, um alle mDNS-Dienste aufzulisten.
+
+    Rufen Sie danach auf:
+    ```
+    http://esp3d.local
+    ```
+  </Card>
+  <Card title="macOS / iOS / iPadOS" icon="apple">
+    Wird nativ über Bonjour unterstützt — keine Installation erforderlich.
+
+    Verwenden Sie **[Discovery - DNS-SD Browser](https://apps.apple.com/us/app/discovery-dns-sd-browser/id1381004916?mt=12)**, um alle mDNS-Dienste zu durchsuchen und Ihr ESP3D-Gerät zu finden.
+
+    Suchen Sie in der App nach `esp3d`.
+
+    ![mDNS auf dem iPad](/img/discovery/mdns-ipad.png)
+  </Card>
+  <Card title="Linux" icon="linux">
+    Installieren Sie **Avahi**, den standardmäßigen mDNS-Daemon für Linux:
+
+    ```bash
+    sudo apt install avahi-daemon avahi-utils
+    ```
+
+    Danach durchsuchen oder auflösen:
+    ```bash
+    avahi-browse -a
+    avahi-resolve -n esp3d.local
+    ```
+  </Card>
+  <Card title="">
+    <span class="card-platform-header"><span class="card-platform-icon"><Icon name="simple-icons:android" /></span><span class="card-platform-title">Android</span></span>
+
+    Verwenden Sie **[mDNS Discovery](https://play.google.com/store/apps/details?id=com.mdns_discovery.app)** — suchen Sie nach `esp3d`, um Ihr Gerät zu finden.
+
+    ![mDNS auf Android](/img/discovery/mdns-android.jpg)
+  </Card>
+</CardGrid>
+
+<Aside type="note">
+  Der mDNS-Hostname kann in den ESP3D-Einstellungen geändert werden. Wenn Sie mehrere ESP3D-Geräte im selben Netzwerk haben, geben Sie jedem Gerät einen eindeutigen Hostnamen, um Konflikte zu vermeiden.
+</Aside>

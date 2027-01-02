@@ -1,0 +1,67 @@
+---
+title: "[ESP220]"
+description: "ESP3D-Pindefinitionen abrufen"
+---
+
+ESP3D-Pindefinitionen abrufen
+
+## Eingabe
+`[ESP220] json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=(admin password)
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+## Ausgabe
+
+- Im JSON-Format
+```json
+{
+ "cmd": "220",
+ "status": "ok",
+ "data": [
+  {
+   "id": "SD CS",
+   "value": "13"
+  },
+  {
+   "id": "SD MOSI",
+   "value": "15"
+  },
+  {
+   "id": "SD MISO",
+   "value": "2"
+  },
+  {
+   "id": "SD SCK",
+   "value": "14"
+  },
+  {
+   "id": "SD DETECT",
+   "value": "-1"
+  },
+  {
+   "id": "SD SWITCH",
+   "value": "26"
+  }
+ ]
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `220` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die Pin-Definitionen
+
+ - Klartextformat
+
+```text
+SD CS: 13
+SD MOSI: 15
+SD MISO: 2
+SD SCK: 14
+SD DETECT: -1
+SD SWITCH: 26
+```

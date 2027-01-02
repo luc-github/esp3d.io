@@ -1,0 +1,45 @@
+---
+title : "[ESP910]"
+description : "Status des Buzzers abrufen / setzen"
+---
+Status des Buzzers abrufen / Enable / Disable setzen
+
+## Eingabe
+`[ESP910](state) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* state
+  * wenn state leer ist, wird der aktuelle Status angezeigt
+  * wenn state nicht leer ist, wird der Status gesetzt
+  derzeit werden nur diese Zustände unterstützt:
+    - ENABLE
+    - DISABLE
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"910",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` Kennung des angeforderten Befehls, sollte `910` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Status
+
+ - Klartextformat
+
+```Text
+ENABLED
+```

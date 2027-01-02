@@ -1,0 +1,150 @@
+---
+title : "ESP32-S3-LCD-1.47"
+description :  "Waveshare ESP32-S3-LCD-1.47"
+---
+
+[Documentation](https://www.waveshare.com/esp32-s3-lcd-1.47.htm)   
+[wiki](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47)
+
+## Spezifikationen
+* ESP32-S3 mit 16MB Flash-Speicher, 8MB PSRAM, Keramikantenne, RGB-LED, Octal SPI, OTG-Port, 1,47-Zoll-Display (ST7789 SPI), Micro SD (SPI/SDIO 4 Bit)
+
+![image](/img/hardware/esp_boards/esp32-s3/esp32-s3-lcd-1_47/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/esp32-s3-lcd-1_47/back.jpg)
+1 - ESP32-S3R8   
+Doppelkern-Prozessor, Taktfrequenz bis zu 240MHz   
+2 - 16MB Flash   
+3 - TF-Kartensteckplatz   
+4 - ME6217C33M5G   
+Low-Dropout-Regler, 800mA Ausgang (Max.)   
+5 - Keramikantenne auf dem Board    
+6 - RESET-Taste   
+7 - BOOT-Taste    
+
+![image](/img/hardware/esp_boards/esp32-s3/esp32-s3-lcd-1_47/pinout.jpg)
+
+## Pinbelegung
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>LCD</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MOSI</td>
+      <td>GPIO45</td>
+    </tr>
+    <tr>
+      <td>SCLK</td>
+      <td>GPIO40</td>
+    </tr>
+    <tr>
+      <td>LCD_CS</td>
+      <td>GPIO42</td>
+    </tr>
+    <tr>
+      <td>LCD_DC</td>
+      <td>GPIO41</td>
+    </tr>
+    <tr>
+      <td>LCD_RST</td>
+      <td>GPIO39</td>
+    </tr>
+    <tr>
+      <td>LCD_BL</td>
+      <td>GPIO48</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>RGB-LED</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LED_R</td>
+      <td>GPIO38</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>SD-Karte</th>
+      <th>ESP32-S3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SD_D0 / MISO</td>
+      <td>GPIO16</td>
+    </tr>
+    <tr>
+      <td>SD_CMD / MOSI</td>
+      <td>GPIO15</td>
+    </tr>
+    <tr>
+      <td>SD_SCK / SCLK</td>
+      <td>GPIO14</td>
+    </tr>
+    <tr>
+      <td>SD_D3 / CS</td>
+      <td>GPIO21</td>
+    </tr>
+    <tr>
+      <td>SD_D1</td>
+      <td>GPIO18</td>
+    </tr>
+    <tr>
+      <td>SD_D2</td>
+      <td>GPIO17</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+  <p><strong>Hinweis:</strong></p>
+
+    Das Board hat keinen USB-UART-Chip, der USB-Port ist das native USB des ESP32-S3. Er kann auf zwei Arten verwendet werden:
+
+    * Als serielle Schnittstelle für einen Computer (USB-CDC-Client): Build mit `USB_CDC_CLIENT_FEATURE` und `ARDUINO_USB_CDC_ON_BOOT=1`, wobei der Drucker / die CNC dann an den seriellen Pins angeschlossen ist (UART0 ist `Serial0`); siehe [USB](../../../../documentation/usb/#usb-cdc) und [[ESP935]](../../../../documentation/commands/esp935/).
+    * Als USB-Serial-OTG: Build mit `USB_SERIAL_FEATURE`, das Board wird dann an den USB-Port des Druckers/der CNC angeschlossen, sofern dies unterstützt wird; siehe [USB](../../../../documentation/usb/#usb-serial-otg).
+</aside>
+
+<aside class="info-panel">
+  <p><strong>Hinweis 2:</strong></p>
+
+    Dies ist nicht das [ESP32-S3-Touch-LCD-1.47](../esp32-s3-touch-lcd-1_47/) (JD9853-Display mit Touch), die Pinbelegung der SD-Karte ist eine andere.
+</aside>
+
+<aside class="info-panel">
+  <p><strong>Hinweis 3:</strong></p>
+
+    Beim Löten an diesem Board ist sehr vorsichtig zu arbeiten; das Board scheint leicht beschädigt zu werden, wenn man nicht vorsichtig ist.
+</aside>

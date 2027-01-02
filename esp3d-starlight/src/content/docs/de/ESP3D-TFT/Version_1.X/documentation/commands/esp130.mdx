@@ -1,0 +1,36 @@
+---
+title: "[ESP130]"
+description: "TELNET-Status abfragen/setzen"
+---
+
+ TELNET-Status abfragen/setzen, der ON, OFF oder CLOSE sein kann
+
+## Eingabe
+`[ESP130]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Einstellungsmodus gesetzt: `ON`, `OFF` oder `CLOSE`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"130",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `130` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

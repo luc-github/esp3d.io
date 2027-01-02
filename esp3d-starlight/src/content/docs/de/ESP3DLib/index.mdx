@@ -1,0 +1,68 @@
+---
+title: "ESP3DLib"
+---
+
+### Was ist ESP3DLib?
+
+ESP3DLib ist eine Marlin-Bibliothek für ESP32-Boards mit Marlin 2.x, die ESP3D-Funktionen wie WiFi und WebUI ermöglicht.
+Welche Funktionen zur Verfügung stehen, hängt von der installierten Version von ESP3DLib ab.
+
+Marlin verwendet das Arduino-Framework und das PlatformIO-System
+
+### Getestete Boards
+
+Die Liste befindet sich [hier](./Version_1.X/hardware/) für 1.0 und [hier](./Version_3.X/hardware/) für 3.0
+
+Für weitere Informationen zu den spezifischen Konfigurationen der einzelnen Boards siehe die Marlin-Dokumentation.
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3DLib-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3DLib?style=flat-square)](https://github.com/luc-github/ESP3DLib/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3dlib?style=flat-square)](https://github.com/luc-github/ESP3DLib)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+<aside class="warning-panel">
+  <strong>Warnung:</strong>
+
+  Dies gilt NICHT für esp8266-, esp8285- und esp32-Boards als Tochterboards, die an Ihr Hauptboard angeschlossen sind.
+
+</aside>
+
+Es gibt eine Produktionsversion und eine Entwicklungsversion.
+
+### Bedenken hinsichtlich der Cybersicherheit
+
+<aside class="info-panel">
+  <h4>Cybersicherheit</h4>
+
+  <p>Wenn Sie von außerhalb Ihres privaten Netzwerks auf Ihren ESP zugreifen möchten, müssen Sie einige grundlegende Sicherheitsregeln anwenden, damit niemand auf Ihren ESP zugreifen kann.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Haftungsausschluss</h4>
+
+  <p>Dies dient als Referenz ??Sie sind für Ihr Board und Ihr Internetnetzwerk verantwortlich; wir haften nicht für Schäden an Ihren Netzwerkgeräten.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Empfehlungen</h4>
+
+  <p>Die folgenden Schritte müssen ausgeführt werden, bevor Ihr ESP im öffentlichen Internet sichtbar ist:</p>
+  <ul>
+    <li>Aktivieren Sie die Authentifizierung in der Konfigurationsdatei vor dem Flashen</li>
+    <li>Ändern Sie den Standardbenutzer und das Standardpasswort (das kann per Befehlen oder über die Weboberfläche erfolgen)</li>
+  </ul>
+
+  <p>Es wird außerdem dringend empfohlen:</p>
+  <ul>
+    <li>Verwenden Sie starke Passwörter</li>
+    <li>Verwenden Sie eindeutige Passwörter, die nicht denen anderer Konten entsprechen</li>
+    <li>Ändern Sie das Passwort regelmäßig</li>
+    <li>Konfigurieren Sie Ihren Router so, dass ein anderer Port als 80 auf den Port 80 des ESP weitergeleitet wird</li>
+    <li>Nutzen Sie die DMZ-Funktion Ihres Routers</li>
+  </ul>
+</aside>
+<aside class="info-panel" data-icon="tip">
+  <h4>Weitere Hinweise</h4>
+
+  <p>Beachten Sie, dass der Webserver kein HTTPS verwendet, was bedeutet, dass der Server niemals vollständig sicher sein wird. Vermeiden Sie insbesondere, sich aus einem öffentlichen Netzwerk, das Ihnen nicht gehört, mit Ihrem Drucker zu verbinden. Bleiben Sie in Ihrem 4G-Netzwerk oder an anderen sicheren Orten, um MITM-Angriffe zu vermeiden.</p>
+</aside>

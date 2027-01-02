@@ -1,0 +1,52 @@
+---
+title : "MKS GEN v1.2 bis 1.4 Board"
+description : "Keine Buchse verfügbar"
+---
+
+
+Ein ESP12E mit dem Standard-Schaltplan: Die beiden Widerstände, die am RX-Pin angeschlossen sind, werden durch eine 1N4148-Diode ersetzt, so wie auf dem Adafruit-Huzzah-Board.  
+
+![step1](/img/hardware/system_boards/main_boards/mks_gen/wires.png)
+
+ESP12E ist an AUX1 angeschlossen
+
+ESP12E RX ist mit dem Pin NEAR GND der oberen Reihe verbunden (im Pinout als TXD markiert.)  
+ESP12E TX ist mit dem angrenzenden Pin am Ende der oberen Reihe verbunden (im Pinout als RXD markiert.)
+
+![step2](/img/hardware/system_boards/main_boards/mks_gen/board.png)
+
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spannung an den Board-Pins</td>
+      <td>5v</td>
+    </tr>
+    <tr>
+      <td>Board-Firmware</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Hinweis zur Board-Konfiguration</td>
+      <td>Keiner, es wird dieselbe serielle Schnittstelle wie der USB-Port verwendet, daher nicht beide gleichzeitig verwenden</td>
+    </tr>
+    <tr>
+      <td>Hinweis zur ESP3D-Konfiguration</td>
+      <td>Rohe serielle Schnittstelle, kein SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

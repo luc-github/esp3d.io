@@ -1,0 +1,55 @@
+---
+title: "Hardware"
+---
+
+ESP3D-X läuft auf dem PiBot CNC Pendant V1 (Referenz-Board) und auf einer wachsenden Liste von ESP32 / ESP32-S3-Boards mit TFT-Display. Die meisten dieser Boards wurden bereits von ESP3D-TFT 1.x unterstützt.
+
+## Boards mit Display
+
+| Board | MCU | Flash | PSRAM | Display | Touch | SD | Factory-App | Status |
+|---|---|---|---|---|---|---|---|---|
+| [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/) | ESP32 | 4 / 8 MB | ❌ | 3.2" 320×240 SPI | Kapazitiv | ✓ | ✓ | ✅ **Referenz-Board** |
+| [ESP32-2432S028R](/esp3d-x/version_2x/hardware/esp32-2432s028r/) | ESP32 | 4 MB | ❌ (Mod verfügbar¹) | 2.8" 320×240 SPI | Resistiv | ✓ | ✓ | ✅ Unterstützt |
+| [ESP32-3248S035R / C](/esp3d-x/version_2x/hardware/esp32-3248s035r/) | ESP32 | 4 MB | ❌ (Mod verfügbar¹) | 3.5" 480×320 SPI | Resistiv / Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [DLC32 MAX LCD](/esp3d-x/version_2x/hardware/dlc32-max-lcd/) | ESP32 | 8 MB | ❌ | 3.5" 480×320 SPI | Kapazitiv | — | — | ✅ Unterstützt |
+| [BZM-V1 (TFT35 GT911)](/esp3d-x/version_2x/hardware/esp32s3-bzm-tft35-gt911/) | ESP32-S3 | 8 MB | 8 MB | 3.5" 480×320 SPI | Kapazitiv | ✓ | ✓ | 🗓️ Geplant / noch nicht getestet |
+| [ZX3D50CE02S-USRC-4832](/esp3d-x/version_2x/hardware/esp32s3-zx3d50ce02s-usrc-4832/) | ESP32-S3 | 8 MB | 2 MB | 3.5" 480×320 i80 | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [ESP32-4827S043C](/esp3d-x/version_2x/hardware/esp32s3-4827s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 480×272 RGB | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [HMI-V3 (4.3")](/esp3d-x/version_2x/hardware/esp32s3-hmi43v3/) | ESP32-S3 | 8 MB | 2 MB | 4.3" 800×480 i80 | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [ESP32-8048S043C](/esp3d-x/version_2x/hardware/esp32s3-8048s043c/) | ESP32-S3 | 16 MB | 8 MB | 4.3" 800×480 RGB | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [ESP32-8048S050C](/esp3d-x/version_2x/hardware/esp32s3-8048s050c/) | ESP32-S3 | 16 MB | 8 MB | 5" 800×480 RGB | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [ESP32-8048S070C](/esp3d-x/version_2x/hardware/esp32s3-8048s070c/) | ESP32-S3 | 16 MB | 8 MB | 7" 800×480 RGB | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [Waveshare ESP32-S3-Touch-LCD-7](/esp3d-x/version_2x/hardware/esp32s3-8048-touch-lcd-7/) | ESP32-S3 | 8 MB | 8 MB | 7" 800×480 RGB | Kapazitiv | ✓ | ✓ | ✅ Unterstützt |
+| [Waveshare ESP32-S3-Touch-LCD-1.47](/esp3d-x/version_2x/hardware/esp32-s3-touch-lcd-1-47/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | Kapazitiv | ✓ | — | ✅ Unterstützt (einfache kleine Benutzeroberfläche) |
+| [Waveshare ESP32-S3-LCD-1.47B](/esp3d-x/version_2x/hardware/esp32-s3-lcd-1-47b/) | ESP32-S3 | 16 MB | 8 MB | 1.47" 172×320 SPI | — | ✓ | — | ✅ Unterstützt (einfache kleine Benutzeroberfläche) |
+
+Nur der PiBot hat physische Tasten, einen Encoder und einen Schalter. Auf den anderen Boards für Handbediengeräte werden diese Eingaben über den Touchscreen emuliert. Die beiden 1.47"-Boards verwenden eine kleine, schreibgeschützte Dashboard-Benutzeroberfläche anstelle der vollständigen Benutzeroberfläche des Handbediengeräts.
+
+¹ Das Board hat einen Footprint für einen externen PSRAM-Chip (siehe Board-Seite, *Hardware Mod (Add External PSRAM)*). Die ESP3D-X-Varianten dieser Boards werden vorerst ohne PSRAM-Unterstützung gebaut.
+
+**Status**: ✅ unterstützt (auf echter Hardware getestet) · 🗓️ geplant: Builds, noch nicht auf Hardware getestet.
+
+## Boards ohne Display
+
+| Board | MCU | Flash | PSRAM | Rolle | Status |
+|---|---|---|---|---|---|
+| ESP32-C3 Bare | ESP32-C3 | 4 MB | ❌ | Nur WiFi-Brücke | Nur WiFi-Brücke |
+| ESP32-S3 WROOM CAM | ESP32-S3 | 16 MB | 8 MB | WiFi + Kamera + SD | In Entwicklung |
+| FYSETC WiFi Pro | ESP32 | 4 MB | ❌ | WiFi-Brücke + gemeinsame SD-Karte | Nur WiFi-Brücke |
+| [ESP32-S2-Boards](/esp3d/version-3x/hardware/esp_boards/esp32-s2/) (Wemos S2 mini, Saola-1, LILYGO T8) | ESP32-S2 | 4 MB | ❌ / 2 MB (Wemos S2 mini) | WiFi-Brücke, natives USB | 🗓️ Geplant (die gleichen Referenz-Boards wie ESP3D 3.x) |
+
+Der Kamera-Service benötigt PSRAM: Nur Kamera-Boards mit PSRAM werden unterstützt (zum Beispiel 4 MB bei einem klassischen ESP32-CAM, 8 MB beim ESP32-S3 WROOM CAM).
+
+## Board-Profile
+
+Die Firmware trennt die Verantwortlichkeiten, damit dasselbe Board der Klasse ESP32 + TFT in verschiedenen Rollen ausgeliefert werden kann:
+
+- **Konnektivität**: UART, Bluetooth oder IP (TCP / WebSocket)
+- **Eingaben**: TFT, Touch, Drehgeber, Tasten, Summer, SD usw.
+- **Zielfirmware**: CNC (FluidNC / grblHAL / grbl) oder 3D-Drucker (Marlin / Smoothieware / Repetier)
+
+Jedes Board stellt eine `board_config.cmake` bereit, die seine Hardware-Fähigkeiten deklariert, sowie eine `build_scripts/variants.py`, die seine Build-Varianten auflistet.
+
+## Hinzufügen eines neuen Boards
+
+Siehe [Portierung](/esp3d-x/version_2x/documentation/porting/) für eine Schritt-für-Schritt-Anleitung zum Hinzufügen eines neuen Boards und Erstellen von Build-Varianten.

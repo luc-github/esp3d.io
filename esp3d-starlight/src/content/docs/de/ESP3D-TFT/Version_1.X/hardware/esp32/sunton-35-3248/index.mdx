@@ -1,0 +1,305 @@
+---
+title: " 3.5' ESP32-3248S035R/C"
+description: "ESP32 - 3.5' (480x320) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-28-2432
+  label: Sunton-28-2432
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32/zrotrics/
+  label: Rotrics TFT
+---
+
+* Basierend auf ESP32 + SDReader + 3.5' TFT (480x320) mit resistivem oder kapazitivem Touchscreen
+  * [Aliexpress](https://www.aliexpress.com/item/3256804446638703.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/front.jpg)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/back.jpg)
+
+### Funktionen
+* ESP32
+* FLASH: 4MB* (*Bis zu 16MB mit Hardware-Mod)
+* PSRAM: NEIN* (*Bis zu 8MB mit Hardware-Mod - siehe Abschnitt Hardware Mod unten...)
+* Micro-SD-Kartensteckplatz (SPI)
+* 3,5-Zoll-480x320-TFT-Anzeige - ST7796 (SPI)
+* Optionen für das Touchpanel:
+  * ESP32-3248S035R - Resistives Touchpanel - XPT2046 (SPI)
+  * ESP32-3248S035C - Kapazitives Touchpanel - GT911 (i2C - 0x5D oder 0x14)
+* 1 RGB-LED
+* 1 USB-Micro zu serieller Schnittstelle 0 (CH340C)
+* Boot- und Reset-Tasten
+* Stromversorgung: 5V / 1A
+* Header P3 : GND - GPIO 35 - GPIO 22 - GPIO 21 
+* Header CN1 :  GND - NC (oder GPIO 22 auf einigen Boards) - GPIO 21 - V3.3
+* Header Stromversorgung : VIN - TX - RX - GND
+
+### Pins
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>ESP-Pin</th>
+      <th>GPIO</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST (Reset / LCD)</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / RTP_IRQ (resistiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>Header P3 Pin 3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>CTP_SCL (kapazitiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>CTP_SDA (kapazitiver Touchscreen) / RTP_CS (resistiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>CTP_RST (kapazitiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>TFT_BL (TFT)</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK (TFT) / RTP_CLK (resistiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO (TFT) / RTP_OUT (resistiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI (TFT) / RTP_DIN (resistiver Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK (SPI Flash)</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI (SPI Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS (TFT)</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS (TFT)</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB (PSRAM_CS*)</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB (PSRAM_SCK*)</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>NA</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>CTP_INT* (kapazitiver Touchscreen) / Header: P3 Pin 1, CN1 Pin 2</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 Header P1 Pin 3</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 Header P1 Pin 2</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>Header P3 Pin 2 (auch Header CN1 Pin 3 auf einigen Boards)</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* Erfordert einen Hardware-Mod
+
+### Hardware-Mod (Hardware-Interrupt für GT911 hinzufügen)
+HINWEIS: Dies gilt nur für den Bildschirm mit dem kapazitiven Touchpanel (ESP32_3248S035C)
+
+Auf dem Board ESP32_3248S035C befindet sich ein Routing-Fehler, der den Interrupt-Pin des GT911 des kapazitiven Touchscreens versehentlich mit GND verbindet, anstatt über den Jumper R25 mit GPIO21. Das bedeutet, dass der Code standardmäßig Polling anstelle von Hardware-Interrupts verwenden muss, um zu erkennen, ob der Bildschirm berührt wird. Dies führt zu einer übermäßigen CPU-Auslastung von mehr als 80 %. Durch die folgenden Änderungen sinkt die CPU-Auslastung im Durchschnitt deutlich auf unter 10 % (bei statischen Bildschirmen).
+
+#### Schritte (siehe Bild)
+* Die Leiterbahn zum INT-Pin des GT911 durchtrennen (auf dem Flexkabel als Pin 5 beschriftet). Dadurch wird der INT-Pin des GT911 von GND getrennt.
+* Eine Überbrückungsleitung vom INT-Pin des GT911 zur nächstgelegenen Seite von R25 anlöten (dadurch wird er mit GPIO21 verbunden).
+* Den (Pull-up-)Widerstand R18 (GPIO21 zu 3V3) entfernen. Der INT-Pin des GT911 ist mit diesem Widerstand nicht stark genug, um GPIO21 auf Low zu ziehen.
+
+HINWEIS: Denken Sie daran, die Option HARDWARE_MOD_GT911_INT in CMakeLists.txt zu aktivieren.
+
+![image-gt911-int-after-mod](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/sunton-35-3248/gt911-int-after-mod.jpg)
+
+### Hardware-Mod (externen PSRAM hinzufügen)
+Dieses Board hat in der Nähe des ESP32-Moduls einen externen SOIC-8-Footprint, der parallel zum eingebauten SPI-Flash verschaltet ist. Dieser kann (mit einigen Änderungen) verwendet werden, um einen externen SPI-PSRAM hinzuzufügen und so mehr verfügbaren Speicher zu erhalten.
+
+HINWEIS: Es gibt (mindestens) zwei Revisionen dieses Boards.
+
+* Bei einer Revision ist der externe SOIC-8-Footprint mit der SPI-Flash-IC bestückt. Details zum Mod finden Sie bei Option 1 unten.
+* Bei einer anderen Revision ist der externe SOIC-8-Footprint unbestückt (der SPI-Flash ist im ESP32-Modul integriert). Details zum Mod finden Sie bei Option 2 unten.
+
+In beiden Fällen benötigt man zuerst eine kompatible PSRAM-IC. Diese kann von einem vorhandenen Board (z. B. ESP32-CAM-Board) ausgelötet oder separat gekauft werden. Achten Sie darauf, dass die gewählte IC 3,3 V und mindestens 80 MHz unterstützt. Idealerweise sollte sie auch Quad SPI (QIO) unterstützen.
+
+Zu den kompatiblen 8MB-PSRAM-ICs gehören:
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+HINWEIS: Denken Sie daran, in CMakeLists.txt die richtige Variante auszuwählen, um die PSRAM-Unterstützung zu aktivieren.
+
+#### Option 1
+Bei dieser Revision muss der PSRAM auf die externe Flash-IC aufgesteckt werden.
+
+* Die PSRAM-IC direkt auf die Flash-IC setzen (mit der gleichen Ausrichtung für Pin 1).
+* Alle Pins (außer Pin 1 und 6) direkt mit den entsprechenden Pins der darunterliegenden Flash-IC verbinden.
+* Die RGB-LED entfernen, da sie mit GPIO 16 und 17 kollidiert, die für die neue PSRAM-IC benötigt werden.
+* Eine Überbrückungsleitung von Pin 1 nach GPIO 16 anlöten.
+* Eine Überbrückungsleitung von Pin 6 nach GPIO 17 anlöten.
+* Einen 10k-Widerstand zwischen Pin 1 und 8 der PSRAM-IC anlöten. Dies ist ein Pull-up-Widerstand, der sicherstellt, dass der PSRAM standardmäßig nicht ausgewählt ist (d. h. wenn die Flash-IC verwendet wird).
+
+#### Option 2
+Bei dieser Revision kann der PSRAM auf den unbestückten SOIC-8-Footprint gelötet werden.
+
+* Die Leiterbahn zu Pin 1 sowie die Leiterbahn zu Pin 6 durchtrennen.
+* Die PSRAM-IC auf den SOIC-8-Footprint löten (darauf achten, dass Pin 1 in der richtigen Ausrichtung ist).
+* Die RGB-LED entfernen, da sie mit GPIO 16 und 17 kollidiert, die für die neue PSRAM-IC benötigt werden.
+* Eine Überbrückungsleitung von Pin 1 nach GPIO 16 anlöten.
+* Eine Überbrückungsleitung von Pin 6 nach GPIO 17 anlöten.
+* Einen 10k-Widerstand zwischen Pin 1 und 8 der PSRAM-IC anlöten. Dies ist ein Pull-up-Widerstand, der sicherstellt, dass der PSRAM standardmäßig nicht ausgewählt ist (d. h. wenn die Flash-IC verwendet wird).

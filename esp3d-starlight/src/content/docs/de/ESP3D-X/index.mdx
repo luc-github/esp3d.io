@@ -1,0 +1,56 @@
+---
+title: "ESP3D-X"
+---
+
+### Was ist ESP3D-X?
+
+ESP3D-X ist die Firmware der nächsten Generation für auf ESP32 basierende CNC-Handbediengeräte mit TFT-Displays und wurde als Nachfolger von **ESP3D-TFT** konzipiert.
+
+Sie bietet eine umfassende Touchscreen- und physische Benutzeroberfläche zur Steuerung von **CNC-Maschinen** mit FluidNC oder grblHAL und ist so ausgelegt, dass sie künftig auch 3D-Drucker unterstützen wird.
+
+ESP3D-X basiert auf dem Framework **ESP-IDF 5.4.x** und verwendet **LVGL 9.2.x** für die Benutzeroberfläche, wodurch ein modernes, reaktionsschnelles und hochgradig konfigurierbares Erlebnis entsteht.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Status</h4>
+  <p>ESP3D-X befindet sich derzeit in der <strong>Pre-Alpha</strong>-Phase. Funktionen, APIs und Hardware-Unterstützung können sich noch erheblich ändern. Feedback und Beiträge sind willkommen.</p>
+</aside>
+
+### Aktueller Stand
+
+- **Version:** 2.0 (Pre-Alpha)
+- **Primär unterstütztes Board:** [PiBot CNC Pendant V1](/esp3d-x/version_2x/hardware/pibot-pendant-v1/)
+- **Unterstützte Maschinen-Firmwares:** FluidNC, grblHAL (in Arbeit), Marlin (steht noch aus), Repetier (steht noch aus), Smoothieware (steht noch aus),
+- **Weitere Boards:** Die Unterstützung für weitere Boards wird schrittweise portiert
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/Github-ESP3D_X-green?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/github/stars/luc-github/ESP3D-X?style=flat-square)](https://github.com/luc-github/ESP3D-X/stargazers)
+[![badge](https://img.shields.io/github/contributors/luc-github/esp3d-x?style=flat-square)](https://github.com/luc-github/ESP3D-X)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+</div>
+
+### Sicherheitsbedenken
+
+<aside class="info-panel">
+  <h4>Cybersicherheit</h4>
+  <p>Wenn Sie planen, von außerhalb Ihres privaten Netzwerks auf Ihren ESP zuzugreifen, müssen Sie einige grundlegende Sicherheitsregeln anwenden, damit niemand auf Ihren ESP zugreifen kann.</p>
+</aside>
+<aside class="warning-panel" data-icon="alert">
+  <h4>Haftungsausschluss</h4>
+  <p>Dies dient als Referenz — Sie sind für Ihr Board und Ihr Internetnetzwerk verantwortlich; wir haften nicht für Schäden an Ihren Netzwerkgeräten.</p>
+</aside>
+<aside class="info-panel" data-icon="info">
+  <h4>Empfehlungen</h4>
+  <p>Die folgenden Schritte müssen ausgeführt werden, bevor Ihr ESP im öffentlichen Internet sichtbar ist:</p>
+  <ul>
+    <li>Aktivieren Sie die Authentifizierung in der Konfigurationsdatei vor dem Flashen</li>
+    <li>Ändern Sie den Standardbenutzer und das Standardpasswort (das kann per Befehlen oder über die Weboberfläche erfolgen)</li>
+  </ul>
+  <p>Ebenfalls dringend empfohlen wird:</p>
+  <ul>
+    <li>Verwenden Sie starke Passwörter</li>
+    <li>Verwenden Sie eindeutige Passwörter, die nicht mit anderen Konten übereinstimmen</li>
+    <li>Ändern Sie das Passwort regelmäßig</li>
+    <li>Konfigurieren Sie Ihre Box so, dass ein anderer Port als 80 auf den Port 80 des ESP weitergeleitet wird</li>
+  </ul>
+</aside>

@@ -1,0 +1,45 @@
+---
+title : "[ESP109]"
+description : "Wiederverbindung der Station aus dem Setup-Fallback setzen / anzeigen"
+---
+Wiederverbindung der Station aus dem Setup-Fallback setzen / anzeigen, wobei ON oder OFF möglich ist
+
+Wenn die Stationsverbindung ausfällt und der Stations-Fallback-Modus `WIFI-SETUP` ist (siehe [[ESP104]](../esp104/)), startet ESP3D den Setup-Zugangspunkt.
+Ist diese Einstellung auf `ON`, sucht ESP3D alle 2 Minuten nach dem Stationsnetzwerk, jedoch nur, solange kein Client mit dem Setup-Zugangspunkt verbunden ist, damit ein Benutzer, der das Board konfiguriert, nicht getrennt wird.
+Wenn die konfigurierte SSID wieder sichtbar ist, startet ESP3D das Netzwerk neu und verbindet sich erneut damit. Schlägt dieser Versuch fehl, kehrt ESP3D wie zuvor in den Setup-Modus zurück.
+
+Diese Meldungen werden an alle Clients gesendet, auch an die serielle Schnittstelle:
+* `Waiting for STA network`, wenn der Setup-Fallback mit dieser Einstellung auf `ON` startet
+* `STA network found, reconnecting`, wenn das Stationsnetzwerk wieder sichtbar ist
+
+Standardwert ist `OFF`.
+
+## Eingabe
+`[ESP109](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* state
+  * wenn state leer ist, wird der aktuelle Zustand angezeigt
+  * wenn state nicht leer ist, wird der Zustand gesetzt: `ON` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"109",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Kennung des angeforderten Befehls, sollte `109` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Zustand

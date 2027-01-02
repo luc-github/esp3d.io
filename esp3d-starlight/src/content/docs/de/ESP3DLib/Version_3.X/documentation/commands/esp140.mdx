@@ -1,0 +1,54 @@
+---
+title: "[ESP140]"
+description: "Aktuelle Zeit synchronisieren / setzen / abrufen"
+---
+
+Aktuelle Zeit synchronisieren / setzen / abrufen
+
+## Eingabe
+`[ESP140](SYNC) (srv1=XXXXX) (srv2=XXXXX) (srv3=XXXXX) (tzone=+HH:SS) (ntp=YES/NO) (time=YYYY-MM-DDTHH:mm:ss) NOW json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+ * srv1 / srv2 / srv3
+    * wenn srv1 / srv2 / srv3 leer sind, werden die aktuellen NTP-Server angezeigt
+    * wenn srv1 / srv2 / srv3 nicht leer sind, werden die NTP-Server gesetzt
+
+* tzone
+    * wenn tzone leer ist, wird die aktuelle Zeitzone angezeigt
+    * wenn tzone nicht leer ist, wird die Zeitzone gesetzt 
+
+* time
+    * wenn time leer ist, wird die aktuelle Zeit angezeigt
+    * wenn time nicht leer ist, wird die Zeit gesetzt
+
+* ntp
+    * wenn ntp leer ist, wird der aktuelle NTP-Status angezeigt
+    * wenn ntp nicht leer ist, wird der NTP-Status gesetzt
+
+* SYNC
+    * bei SYNC wird der NTP-Dienst neu gestartet, um die Zeit zu synchronisieren
+
+* NOW
+    * bei NOW wird die aktuelle Zeit im ISO-8601-Format mit Zeitzone angezeigt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"140",
+   "status":"ok",
+   "data":"2020-01-01T00:00:00 (+08:00)"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `140` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die Zeit

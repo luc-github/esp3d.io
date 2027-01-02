@@ -1,0 +1,80 @@
+---
+title : "UICPAL ESP32 S3"
+description :  "UICPAL ESP32 S3"
+---
+
+[AliExpress](https://aliexpress.com/item/1005006095863180.html)
+
+## Spezifikationen
+* ESP32-S3 mit 16MB Flash-Speicher, 8MB PSRAM (qspi), 3D-Antenne, RGB-LED, Kamera und SD-Kartenleser (SDIO 1bit)
+
+
+![image](/img/hardware/esp_boards/esp32-s3/uicpal/front.png)
+![image](/img/hardware/esp_boards/esp32-s3/uicpal/schematic.png)
+
+## Pinout
+
+SD:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funktion</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>42</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>41</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Kamera: CAMERA_MODEL_UICPAL_ESP32S3
+
+RGB-LED:  WS2812_PIN  33
+ 
+
+<aside class="warning-panel">
+  <p><strong>Warnung:</strong></p>
+
+    Der UART-Wandler auf diesem Board erfordert, dass DTR und RTS deaktiviert sind, um die serielle Ausgabe zu empfangen.
+
+</aside>
+    In Platform.io die folgenden Zeilen hinzufügen:
+
+    ```
+    monitor_dtr = 0
+    monitor_rts = 0
+    ```
+
+    Oder, wenn arduino-cli verwendet wird, die folgenden Argumente verwenden:
+
+    ```
+    $ arduino-cli monitor --port COM5 -c baudrate=115200,rts=off,dtr=off
+    ```
+
+    Die Arduino IDE unterstützt dieses Board nicht einzeln, und die
+    Systemdateien zu hacken, ist zu viel Aufwand. Eine einfache Lösung
+    besteht darin, beim Debuggen vorübergehend zu "ESP Dev Module" zu
+    wechseln und beim Kompilieren wieder zu "ESPS3 Dev Module"
+    zurück.
+
+    Lösung gefunden von [@levak](https://github.com/levak)

@@ -1,0 +1,51 @@
+---
+description : "Beschreibung der Update-Funktion"
+title : "Update-Unterstützung"
+weight : 5
+---
+
+import updateIniText from '../../../../../ESP3D/version-3x/documentation/update/esp3dcnf.ini?raw';
+
+Sie können ESP3D über die Wartungsseite, die Weboberfläche sowie über SD-Karte und OTA aktualisieren.
+
+### Wartungsseite
+Sie können den Inhalt des Flash-Dateisystems aktualisieren/verwalten und die Firmware aktualisieren.
+
+Diese Seite ist automatisch verfügbar, wenn sich keine index.html / index.html.gz auf dem Flash-Dateisystem befindet.  
+Eine andere Möglichkeit, darauf zuzugreifen, besteht darin, den Parameter `?forcefallback=yes` in Ihrem Browser zu Ihrer IP-Adresse hinzuzufügen.  
+![image](/img/documentation/update/embedded.png)
+
+### Weboberfläche
+
+Die webupdate-Funktion muss aktiviert sein.
+
+Sie können den Inhalt des Flash-Dateisystems aktualisieren/verwalten und die Firmware aktualisieren.  
+![image](/img/documentation/update/webui-update.png)
+
+### SD-Karte  
+Die SD-Karte muss aktiviert sein und die SD-Update-Funktion muss in `configuration.h` aktiviert sein.
+
+#### Einstellungen
+Sie können alle ESP3D-Einstellungen beim Start des Boards aktualisieren, indem Sie eine ini-Datei mit dem Namen `esp3dcnf.ini` im Hauptverzeichnis der SD-Karte ablegen.
+
+<pre><code className="language-ini">{updateIniText}</code></pre>
+
+Sobald das Update abgeschlossen ist, werden alle in der Datei festgelegten Passwörter durch `********` ersetzt.
+
+#### Firmware
+Sie können die ESP3D-Firmware beim Start des Boards aktualisieren, indem Sie eine Binärdatei mit dem Firmware-Image `esp3dfw.bin` im Hauptverzeichnis der SD-Karte ablegen.
+Wenn das Update erfolgreich ist, wird die Datei in `esp3dfw.ok` umbenannt; wenn `esp3dfw.ok` bereits existiert, wird sie zuerst mit einem Index umbenannt.
+Wenn das Update fehlschlägt, wird die Datei in `esp3dfw.bad` umbenannt, um zu vermeiden, dass bei jedem Booten ein Updateversuch unternommen wird.
+
+#### Flash-Dateisystem
+Sie können das ESP3D-Flash-Dateisystem beim Start des Boards aktualisieren, indem Sie eine Binärdatei mit dem Image des Dateisystems `esp3dfs.bin` im Hauptverzeichnis der SD-Karte ablegen.
+Wenn das Update erfolgreich ist, wird die Datei in `esp3dfs.ok` umbenannt; wenn `esp3dfs.ok` bereits existiert, wird sie zuerst mit einem Index umbenannt.
+Wenn das Update fehlschlägt, wird die Datei in `esp3dfs.bad` umbenannt, um zu vermeiden, dass bei jedem Booten ein Updateversuch unternommen wird.
+
+### OTA (Arduino IDE / PlatformIO)
+Diese Funktion muss in `configuration.h` aktiviert werden
+
+#### [Arduino IDE esp8266](https://arduino-esp8266.readthedocs.io/en/latest/ota_updates/readme.html#arduino-ide) 
+#### [Arduino IDE esp32](https://docs.arduino.cc/arduino-cloud/features/ota-getting-started)
+#### [PlatformIO esp8266](https://docs.platformio.org/en/latest/platforms/espressif8266.html#over-the-air-ota-update)
+#### [PlatformIO esp32](https://docs.platformio.org/en/latest/platforms/espressif32.html#over-the-air-ota-update)

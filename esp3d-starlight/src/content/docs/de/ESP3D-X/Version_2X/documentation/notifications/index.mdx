@@ -1,0 +1,44 @@
+---
+title: "Benachrichtigungen"
+---
+
+# Benachrichtigungen
+
+ESP3D-X kann Push-Benachrichtigungen senden, wenn Ereignisse eintreten (z. B. Druck fertig, Alarm).
+
+## Unterstützte Services
+
+- [E-Mail / SMTP](/esp3d-x/version_2x/documentation/notifications/email_and_smtp/)
+- [Pushover](/esp3d-x/version_2x/documentation/notifications/pushover/)
+- [Telegram](/esp3d-x/version_2x/documentation/notifications/telegram/)
+- [IFTTT](/esp3d-x/version_2x/documentation/notifications/ifttt/)
+- [WhatsApp](/esp3d-x/version_2x/documentation/notifications/whatsapp/)
+- [Home Assistant](/esp3d-x/version_2x/documentation/notifications/homeassistant/)
+
+Einer gleichzeitig. Benachrichtigungen benötigen eine Internetverbindung (oder bei Home Assistant ein lokales Netzwerk): nur WiFi-Builds.
+
+| Typ | `T1` | `T2` | `TS` |
+|---|---|---|---|
+| `PUSHOVER` | Benutzerschlüssel | API-Token | — |
+| `TELEGRAM` | Bot-Token | Chat-ID | — |
+| `IFTTT` | Webhook-Ereignisname | Webhookschlüssel | — |
+| `WHATSAPP` | Telefonnummer mit Landesvorwahl | CallMeBot-API-Schlüssel | — |
+| `EMAIL` | SMTP-Login | SMTP-Passwort | `recipient#server:port[:method]` (Methode `SSL`, Standard, oder `TLS` = STARTTLS) |
+| `HOMEASSISTANT` | Langfristig gültiges Access-Token | — | `server:port` |
+
+`AUTO=YES` ([ESP610](/esp3d-x/version_2x/documentation/commands/esp610/)) sendet automatisch eine Benachrichtigung, wenn das Gerät online ist.
+
+## Befehle
+
+- [ESP600](/esp3d-x/version_2x/documentation/commands/esp600/) — Benachrichtigung senden
+- [ESP610](/esp3d-x/version_2x/documentation/commands/esp610/) — Einstellungen für Benachrichtigungen konfigurieren
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zu Benachrichtigungen können sich noch ändern, da ESP3D-X weiterhin aktiv entwickelt wird.</p>
+</aside>
+
+
+:::tip[Technische Details]
+Details zur Implementierung — Architektur, Datenflüsse, Quellverweise — finden Sie im CodeWiki-Deep-Dive: [Benachrichtigungsmodul](/esp3d-x/version_2x/documentation/codewiki/notifications/).
+:::

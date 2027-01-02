@@ -1,0 +1,325 @@
+---
+title: "Übersetzungen"
+description: "Schritte und unterstützte Sprachen"
+weight: 
+---
+
+## Sprachpack-Manifest (`_manifest`)
+
+Seit WebUI 3.1 kann eine Sprachpack-Datei einen optionalen `_manifest`-Schlüssel auf oberster Ebene enthalten. Er wird entfernt, bevor die Übersetzungen angewendet werden, und den Benutzern niemals als übersetzter Text angezeigt. Vorhandene Packs ohne `_manifest` funktionieren weiterhin ohne Änderungen.
+
+```json
+{
+    "_manifest": {
+        "version": "1.2.0",
+        "owner": "Jane Doe",
+        "github": "https://github.com/janedoe/esp3d-lang-ar",
+        "description": "Arabic translation for ESP3D WebUI.",
+        "supportedVersion": "3.*",
+        "targetSystem": "*",
+        "rtl": true,
+        "fonts": [
+            {
+                "family": "Noto Naskh Arabic",
+                "src": "https://fonts.gstatic.com/s/notonaskharabic/v33/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc9smDZ.woff2",
+                "format": "woff2",
+                "weight": "400",
+                "display": "swap"
+            }
+        ]
+    },
+    "lang": "العربية",
+    "S1": "الاتصال",
+    "S2": "قطع الاتصال"
+}
+```
+
+Der `_manifest`-Schlüssel muss der **erste** Schlüssel in der Datei sein.
+
+### Felder von `_manifest`
+
+| Feld | Typ | Beschreibung |
+|---|---|---|
+| `version` | string | Pack-Version (semver) |
+| `owner` | string | Name des Autors / Betreuers |
+| `github` | string | Repository- oder Homepage-URL |
+| `description` | string | Kurze Beschreibung (Englisch) |
+| `supportedVersion` | string | WebUI-Versionsmuster. Nur Informationszwecke — das Pack wird niemals abgelehnt. |
+| `targetSystem` | string | Kommagetrennte Ziele. Nur Informationszwecke. |
+| `rtl` | boolean | `true` → setzt `dir="rtl"` auf `<html>`, wenn diese Sprache aktiv ist |
+| `fonts` | array | Eigene Schriftarten, die geladen werden, wenn diese Sprache aktiv ist (gleiches Format wie Design-Schriftarten) |
+
+Alle Felder sind optional. Ein leeres `_manifest: {}` ist gültig.
+
+### RTL-Unterstützung
+
+Wenn `rtl: true` gesetzt ist, fügt die WebUI `dir="rtl"` zu `<html>` hinzu, solange die Sprache aktiv ist. Dies kehrt die Flex-Richtung, die Textausrichtung, Scrollbars und Ränder für alle Standard-CSS um, die `dir` berücksichtigt. Im Pack ist kein zusätzliches CSS erforderlich.
+
+RTL wird auch automatisch in die Iframes von Erweiterungen übernommen.
+
+### Schriftarten
+
+Einige Sprachen benötigen eine bestimmte Schriftart, um korrekt angezeigt zu werden (Arabisch, Hebräisch, Chinesisch, Japanisch, Koreanisch usw.). Das `fonts`-Array ermöglicht es dem Sprachpack, diese Schriftart zu laden, wenn sie aktiv ist, unabhängig vom aktiven Design. Das Sprachpack stellt sicher, dass die Schriftart-*Daten* verfügbar sind; das Design stellt sicher, dass das CSS `font-family` gesetzt ist.
+
+Schriftart-Objekte unterstützen dieselben drei Quellenformate wie Design-Schriftarten (`data`, `src`, `sources`).
+
+## Templatedateien generieren
+
+Verwenden Sie das Skript `npm run template`, um aktuelle Templatedateien für alle Packs zu generieren
+
+<aside class="info-panel">
+  <strong>Hinweis:</strong>
+
+  Dies ist nur erforderlich, wenn Sie neue Einträge hinzufügen, die noch nicht in der Templatedatei enthalten sind.
+  Falls nicht, können Sie diesen Schritt überspringen und ein neues [Sprachpack](#sprachpack-dateien-generieren) generieren
+
+</aside>
+Dadurch wird die Master-Datei im Verzeichnis `languages` generiert: `master_translations.json`, und die verwendeten Übersetzungen werden in die Unterverzeichnisse aufgeteilt: `cncgrblpack`, `cncgrblhalpack`, `printerpack`, `sandtablepack`
+
+Derzeit:
+
+-   CNC GRBL in `languages/cncgrblpack`
+-   CNC grblHAL `languages/cncgrblhalpack`
+-   3D-Drucker (alle) `languages/printerpack`
+-   Sand Table (alle) `languages/sandtablepack`
+
+## Sprachpack-Dateien generieren
+
+Die Liste der derzeit unterstützten Sprachen befindet sich in `src/components/Translations/languages.json`. Wenn eine neue Sprache hinzugefügt wird, bitte fügen Sie sie der Liste hinzu, indem Sie einen PR erstellen oder ein Issue öffnen.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Sprache</th>
+      <th>Name</th>
+      <th>Code</th>
+      <th>Dateiname</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Französisch</td>
+      <td>Français</td>
+      <td>fr</td>
+      <td>lang-fr.json</td>
+    </tr>
+    <tr>
+      <td>Deutsch</td>
+      <td>Deutsch</td>
+      <td>de</td>
+      <td>lang-de.json</td>
+    </tr>
+    <tr>
+      <td>Ungarisch</td>
+      <td>Magyar</td>
+      <td>hu</td>
+      <td>lang-hu.json</td>
+    </tr>
+    <tr>
+      <td>Indonesisch</td>
+      <td>Bahasa Indonesia</td>
+      <td>id</td>
+      <td>lang-id.json</td>
+    </tr>
+    <tr>
+      <td>Italienisch</td>
+      <td>Italiano</td>
+      <td>it</td>
+      <td>lang-it.json</td>
+    </tr>
+    <tr>
+      <td>Spanisch</td>
+      <td>Español</td>
+      <td>es</td>
+      <td>lang-es.json</td>
+    </tr>
+    <tr>
+      <td>Polnisch</td>
+      <td>Polski</td>
+      <td>pl</td>
+      <td>lang-pl.json</td>
+    </tr>
+    <tr>
+      <td>Russisch</td>
+      <td>Русский</td>
+      <td>ru</td>
+      <td>lang-ru.json</td>
+    </tr>
+    <tr>
+      <td>Ukrainisch</td>
+      <td>Українська</td>
+      <td>uk</td>
+      <td>lang-uk.json</td>
+    </tr>
+    <tr>
+      <td>Portugiesisch-Br</td>
+      <td>Português</td>
+      <td>ptbr</td>
+      <td>lang-ptbr.json</td>
+    </tr>
+    <tr>
+      <td>Türkisch</td>
+      <td>Türkçe</td>
+      <td>tr</td>
+      <td>lang-tr.json</td>
+    </tr>
+    <tr>
+      <td>Thailändisch</td>
+      <td>ไทย</td>
+      <td>th</td>
+      <td>lang-th.json</td>
+    </tr>
+    <tr>
+      <td>Koreanisch</td>
+      <td>한국어</td>
+      <td>ko</td>
+      <td>lang-ko.json</td>
+    </tr>
+    <tr>
+      <td>Chinesisch (vereinfacht)</td>
+      <td>简体中文</td>
+      <td>zhcn</td>
+      <td>lang-zhcn.json</td>
+    </tr>
+    <tr>
+      <td>Chinesisch (traditionell)</td>
+      <td>繁體中文</td>
+      <td>zhtw</td>
+      <td>lang-zhtw.json</td>
+    </tr>
+    <tr>
+      <td>Japanisch</td>
+      <td>日本語</td>
+      <td>ja</td>
+      <td>lang-ja.json</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Um eine Sprachpack-Datei zu generieren, müssen Sie:
+
+-  Eine vorhandene Referenzdatei verwenden oder, wenn es sich um eine neue Sprache handelt, eine Kopie der Templatedatei entsprechend dem Sprachcode http://www.lingoes.net/en/translator/langcode.htm umbenennen, dabei ggf. `-` entfernen und `lang-` vor den Namen stellen.
+    zum Beispiel:
+
+    -   für das französische Sprachpack sollte die Datei `master_translations.json` in `lang-fr.json` umbenannt werden
+    -   für das Sprachpack Chinesisch (vereinfacht) sollte die Datei `master_translations.json` in `lang-zhcn.json` umbenannt werden
+
+-   Die Sprachpack-Datei entsprechend der Sprache anpassen, die Sie erstellen oder aktualisieren möchten
+
+-   Die endgültigen Packs mit dem folgenden Befehl erstellen, um das finale Pack mit der Zieldatei zu komprimieren:
+
+    `npm run buildlangpack lang-<target language>.json`
+
+    zum Beispiel:
+
+    `npm run buildlangpack lang-fr.json`
+
+    Dadurch wird in jedem Unterverzeichnis des Verzeichnisses `languageS` eine unkomprimierte und eine komprimierte Datei gemäß dem System erzeugt:
+
+    - `languages/cncgrblpack/lang-fr.json`
+    - `languages/cncgrblpack/lang-fr.json.gz`
+    - `languages/cncgrblhalpack/lang-fr.json`
+    - `languages/cncgrblhalpack/lang-fr.json.gz`
+    - `languages/printerpack/lang-fr.json`
+    - `languages/printerpack/lang-fr.json.gz`
+    - `languages/sandtablepack/lang-fr.json`
+    - `languages/sandtablepack/lang-fr.json.gz`
+
+Sie können anschließend die komprimierte Datei in der WebUI verwenden oder die unkomprimierte Datei, um das Sprachpack mit dem Testserver der WebUI zu testen
+
+## Alle Sprachpacks auf einmal generieren
+
+Erstellen Sie ausgehend von den Dateien `languages/lang-*.json` im Wurzelverzeichnis alle Packs (und komprimieren Sie sie) in einem Durchlauf:
+
+```bash
+npm run buildlangpack:all
+```
+
+Dies führt `buildlangpack` für jede `lang-*.json`-Datei im Wurzelverzeichnis aus. Stellen Sie sicher, dass zuvor `npm run template` ausgeführt wurde.
+
+## Template-Pack mit Sprachpack-Datei vergleichen
+
+Wenn Sie unsicher sind, ob Einträge fehlen oder zu viele vorhanden sind, können Sie das folgende Skript verwenden, um den aktuellen Inhalt des Sprachpacks mit dem Template-Sprachpack zu vergleichen und zu prüfen, ob das Sprachpack aktualisiert werden muss.
+
+`npm run check reference=<template path file> target=<not compressed language pack>`
+
+```
+npm run check target=languages/printerpack/lang-fr.json reference=languages/printerpack/en.json
+
+> ESP3D-WEBUI@3.1.0 check
+> node ./config/checkpack.js "target=languages/printerpack/lang-fr.json" "reference=languages/printerpack/en.json"
+
+Comparing files
+
+Checking extra entries...
+S724 : Fermer l'application
+...done, found  1 extra entries
+
+Checking missing entries...
+S14 : Settings
+S24 : Close
+...done, found  2 missing entries
+
+Comparaison done
+```
+
+## Fehlende Einträge hinzufügen und nicht übersetzte melden
+
+1. **Fehlende Schlüssel in den Sprachdateien im Wurzelverzeichnis hinzufügen** (damit diese jeden Schlüssel aus dem Template enthalten; nicht übersetzt = `""`):
+   ```bash
+   npm run template
+   npm run fill-missing-root
+   ```
+2. **Alle Packs neu erstellen** (die Packs enthalten nun jeden Schlüssel; fehlende Übersetzungen sind `""`):
+   ```bash
+   npm run buildlangpack:all
+   ```
+3. **Fehlende Schlüssel nur in den vorhandenen Pack-Dateien hinzufügen** (ohne Neuerstellung aus dem Wurzelverzeichnis):
+   ```bash
+   npm run fill-missing-keys
+   ```
+4. **Schlüssel melden, die fehlen, leer sind oder identisch mit dem Englischen sind** (für die Übersetzung oder Auto-Übersetzung):
+   ```bash
+   npm run report-untranslated
+   ```
+   Der Bericht wird in `languages/untranslated-report.json` geschrieben.
+
+## Automatische Übersetzung aus dem Bericht
+
+Nach dem Erzeugen von `untranslated-report.json` können Sie fehlende/leere Einträge mit **LibreTranslate** (oder einer kompatiblen API) oder **Anthropic (Claude)** füllen.
+
+```bash
+npm run translate-from-report
+```
+
+**Optionen** (Umgebung oder CLI):
+- `--report=<path>` — Pfad zum Bericht (Standard: `languages/untranslated-report.json`)
+- `--pack=<name>` — nur dieses Pack (z. B. `printerpack`)
+- `--lang=<code>` — nur diese Sprache (z. B. `fr`)
+- `--include-same` — auch Schlüssel übersetzen, die derzeit identisch mit dem Englischen sind
+- `--dry-run` — keine Dateien schreiben; nur protokollieren, was übersetzt würde
+- `--backend=anthropic` — Claude anstelle von LibreTranslate verwenden
+
+**Umgebung:**
+- `TRANSLATE_BACKEND` — `libretranslate` (Standard) oder `anthropic`
+- `LIBRE_TRANSLATE_URL` — Basis-URL von LibreTranslate
+- `LIBRE_TRANSLATE_KEY` — optionaler LibreTranslate-API-Schlüssel
+- `ANTHROPIC_API_KEY` — erforderlich für `--backend=anthropic`
+
+## Nach Sprachpacks suchen
+
+Seit WebUI 3.1 kann die WebUI in `/languages` (oder im Wurzelverzeichnis `/` als Fallback) nach Sprachpacks suchen. Der Suchlauf liest das `_manifest`, falls vorhanden, und zeigt die Metadaten in der Sprachliste an. Sprachpacks werden niemals auf der Grundlage von `supportedVersion` oder `targetSystem` abgelehnt — diese Felder dienen nur Informationszwecken.
+
+## Sprachpack-Dateien vorschlagen / aktualisieren
+
+Bitte erstellen Sie einen PR für den GitHub-Branch von WebUI 3.1 oder reichen Sie ein Ticket mit mindestens der Referenzdatei ein; ein vollständiger PR enthält zusätzlich die generierte komprimierte und die unkomprimierte Version der Sprachpack-Dateien für jedes Ziel mithilfe des Skripts `npm run buildlangpack lang-<target language>.json`

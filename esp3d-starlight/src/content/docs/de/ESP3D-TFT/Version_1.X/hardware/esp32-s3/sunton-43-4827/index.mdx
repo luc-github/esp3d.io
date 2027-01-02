@@ -1,0 +1,91 @@
+---
+title: " 4.3' ESP32-4827S043R/C"
+description: "ESP32-S3 4.3' (480x272) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/bzm-35-4832/
+  label: BZM-V1
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/sunton-43-8048/
+  label: Sunton-43-8048
+---
+
+* ESP32-S3-basiert + SDReader + PSRAM + 4.3' TFT (470x272) mit resistivem oder kapazitivem Touchscreen
+  * [Aliexpress](https://www.aliexpress.com/item/1005004788147691.html)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-43-4827/front.jpg)
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32-s3/sunton-43-4827/back.jpg)
+
+## Funktionen
+* ESP32-S3 Dual-Core-Xtensa-32-Bit-LX7-Mikroprozessor, bis zu 240 MHz mit 384KB ROM, 512KB SRAM. 2.4GHz WiFi und Bluetooth 5
+* FLASH: 16MB
+* PSRAM: 8MB
+* Micro-SD-Kartensteckplatz (SPI)
+* 4.3-Zoll-480x272-TFT-Anzeige - ILI9485 (Parallel-RGB-565-Schnittstelle)
+  * (https://lang-ship.com/blog/work/esp32-4827s043/)
+* Touchpanel-Optionen:
+  * ESP32-4827S043R - Resistives Touchpanel - XPT2046 (SPI) - noch nicht unterstützt
+  * ESP32-4827S043C - Kapazitives Touchpanel - GT911 (i2C - 0x5D oder 0x14)
+* 1 USB-C zu serieller Schnittstelle 0 (CH340C)
+* I2C / SPI / GPIOs
+* Boot- und Reset-Tasten
+* Abmessungen: 181.0mm x 108.0mm
+* Stecker P1 (4 Pins) (UART): Gnd, Rx, Tx, +5V
+* Stecker P2 (4 Pins) (SPI): IO13, IO12, IO11, IO19
+* Stecker P3 (4 Pins) (USB/UART): IO20, IO19, IO18, IO17
+* Stecker P4 (4 Pins) : IO18, IO17, +3.3v, Gnd
+
+## Pins
+Pin | Verwendung
+----|-----
+GPIO 0 | BOOT_BTN
+GPIO 1 | LCD_B4
+GPIO 2 | TFT_BL
+GPIO 3 | LCD_B1
+GPIO 4 | LCD_G5
+GPIO 5 | LCD_G0
+GPIO 6 | LCD_G1
+GPIO 7 | LCD_G2
+GPIO 8 | LCD_B0
+GPIO 9 | LCD_B3
+GPIO 10 | SD_CS
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | LCD_R4
+GPIO 15 | LCD_G3
+GPIO 16 | LCD_G4
+GPIO 17 | NC
+GPIO 18 | CTP_INT*
+GPIO 19 | CTP_SDA
+GPIO 20 | CTP_SCL
+GPIO 21 | LCD_R3
+GPIO 33 | NA
+GPIO 34 | NA
+GPIO 35 | NC / NA
+GPIO 36 | NC / NA
+GPIO 37 | NC / NA
+GPIO 38 | CTP_RST
+GPIO 39 | LCD_HSYNC
+GPIO 40 | LCD_DE
+GPIO 41 | LCD_VSYNC
+GPIO 42 | LCD_PCLK
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | LCD_R0
+GPIO 46 | LCD_B2
+GPIO 47 | LCD_R2
+GPIO 48 | LCD_R1
+
+\* Erfordert einen Hardware-Mod
+
+### Hardware-Mod (Hardware-Interrupt für GT911 hinzufügen)
+HINWEIS: Dies gilt nur für den Bildschirm mit dem kapazitiven Touchpanel (ESP32_4827S043C)
+
+Standardmäßig verbindet dieses Board den Interrupt-Pin des GT911 des kapazitiven Touchscreens mit keinem GPIO-Pin. Das bedeutet, dass der Code polling anstelle von Hardware-Interrupts verwenden muss, um zu erkennen, wann der Bildschirm berührt wird. Dies führt zu einer übermäßigen CPU-Auslastung von mehr als 80 %. Durch die folgenden Änderungen sinkt die CPU-Auslastung durchschnittlich deutlich auf unter 10 % (bei statischen Bildschirmen).
+
+#### Schritte (siehe Abbildung)
+* Ein 0-Ohm-Widerstand oder eine Lötbrücke über R17 einsetzen. Dadurch wird der INT-Pin des GT911 mit GPIO18 verbunden.
+* (Falls vorhanden) Den (Pull-up-)Widerstand R5 (GPIO18 zu 3V3) entfernen. Der INT-Pin des GT911 ist mit eingesetztem Widerstand nicht stark genug, um GPIO18 auf Low zu ziehen.
+* (Falls vorhanden) U1 (XPT2046) entfernen. Dies wird für das kapazitive Touchpanel nicht benötigt und kann mit GPIO18 in Konflikt geraten, wenn es auf dem Board verbleibt.
+
+HINWEIS: Denken Sie daran, die Option HARDWARE_MOD_GT911_INT in CMakeLists.txt zu aktivieren.

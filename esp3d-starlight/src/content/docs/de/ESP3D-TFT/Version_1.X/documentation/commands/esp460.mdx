@@ -1,0 +1,39 @@
+---
+title: "[ESP460]"
+description: " Weboberflächensprache abrufen/setzen"
+---
+
+Liste der verfügbaren ESP3D-Module/ ESP3D-bezogener Geräte in der Umgebung auflisten
+
+## Eingabe
+`[ESP460]DUMP json=<no> <pwd=admin/user> <language code>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* DUMP
+    * wenn DUMP nicht leer ist, wird die vollständige Sprachreferenz angezeigt
+
+* language code
+    * wenn language code nicht leer ist, wird der Sprachcode gesetzt 
+    * wenn language code nicht leer ist, wird der aktuelle Sprachcode angezeigt (Standard, fr, cn_tw usw.) Der Code wird zum Erstellen eines Dateinamens `ui_<language code>.lng` verwendet, der die übersetzte Sprachreferenz enthalten sollte  
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"460",
+   "status":"ok",
+   "data":"fr"
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `460` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Sprachcode `fr`

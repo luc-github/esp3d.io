@@ -1,0 +1,57 @@
+---
+title: "Häufig gestellte Fragen"
+description: "Häufig gestellte Fragen und ihre Antworten"
+weight: 9
+---
+
+* [Boot-Ausgabe stumm schalten](#boot-ausgabe-stumm-schalten)
+<hr/> 
+
+### Boot-Ausgabe stumm schalten
+
+Beim Start erzeugt der Bootloader des ESP-Boards einen Bericht, der seriell ausgegeben wird; dieser Bericht kann die Kommunikation mit dem angeschlossenen Board stören.
+Er kann je nach Board unterschiedlich ausfallen, sieht im Allgemeinen aber so aus:
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+Deshalb ist es unbedingt erforderlich, ihn stumm zu schalten.
+
+#### Bei ESP32
+Der Bootloader-Bericht wird nicht angezeigt, wenn GPIO15 beim Hochfahren mit GND verbunden ist.
+
+#### Bei ESP32-S3
+Beim ESP32-S3 wird der Bootloader-Bericht standardmäßig immer angezeigt; das Verhalten lässt sich nur einmal für den Pin GPIO46 ändern:
+Änderung in der Datei sdkconfig:
+```
+#
+# Boot ROM Behavior
+#
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH is not set
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```   
+durch   
+```
+#
+# Boot ROM Behavior
+#
+# CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# CONFIG_BOOT_ROM_LOG_ALWAYS_OFF is not set
+CONFIG_BOOT_ROM_LOG_ON_GPIO_HIGH=y
+# CONFIG_BOOT_ROM_LOG_ON_GPIO_LOW is not set
+# end of Boot ROM Behavior
+```
+
+Flashen Sie anschließend das Board. Sie können die Änderung in der SDK-config-Datei danach wieder rückgängig machen, da sie nicht mehr berücksichtigt wird – die Änderung ist nur einmal zulässig.
+Bei [Panlee](/esp3d-tft/version_1x/hardware/esp32-s3/cpanlee/) und [HMI S3](/esp3d-tft/version_1x/hardware/esp32-s3/hmis3/) ist der Pin, der den Bootloader-Bericht auslöst, GPIO 46, und er ist beim Booten low.

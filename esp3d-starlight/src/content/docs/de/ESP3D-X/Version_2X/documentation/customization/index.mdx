@@ -1,0 +1,253 @@
+---
+title: "Anpassung"
+---
+
+# Anpassung
+
+Aussehen und Klänge des Handbediengeräts können **ohne Neuinstallation der Firmware** angepasst werden: Designfarben, Klänge, Anzeigesprachen, Symbole, Logo und Schriftarten. Alles wird beim Einschalten von der SD-Karte übernommen.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Dokumentation in der Pre-Alpha-Phase</h4>
+  <p>ESP3D-X befindet sich in aktiver Entwicklung. Details zur Anpassung können sich ändern.</p>
+</aside>
+
+## Übersicht
+
+| Was | Datei(en) im Stammverzeichnis der SD-Karte | PC erforderlich? |
+|:-----|:----------------------------|:------------|
+| [Designfarben](#designfarben) | `esp3dtheme.ini` | Nein — Textdatei |
+| [Klänge](#klänge) | `esp3dsound.ini` | Nein — Textdatei |
+| [Anzeigesprachen](#anzeigesprachen) | `ui_<code>.lng` (z. B. `ui_de.lng`) | Nein — Textdatei |
+| [Symbole, Logo, Schriftarten](#symbole-logo-und-schriftarten) | `ui_resources.bin` oder einzelne Patches in einem Ordner `esp3dres/` | Ja — Python + Anpassungs-Kit |
+
+**Ablauf eines SD-Updates:**
+
+1. Die Datei in das **Stammverzeichnis** der SD-Karte kopieren (nicht in einen Unterordner) und den genauen Dateinamen beibehalten.
+2. Die Karte einlegen und das Handbediengerät einschalten.
+3. Die Update-Ansicht erscheint, die Änderung wird geschrieben, und das Handbediengerät **startet automatisch neu**.
+4. Die Datei wird umbenannt, damit sie nicht noch einmal ausgeführt wird: `.ok`, wenn alles gut lief, `.bad`, wenn sie abgelehnt wurde (in diesem Fall wurde nichts geändert).
+
+:::note[Ein Update pro Hochfahren]
+Wenn sich mehrere Update-Dateien auf der Karte befinden, wird pro Neustart eine Datei angewendet, in dieser Reihenfolge: Firmware (`esp3dfw.bin`), Einstellungen (`esp3dcnf.ini`), `ui_resources.bin`, `esp3dtheme.ini`, Sprachpakete, `esp3dsound.ini`, dann die Patches aus `esp3dres/`. Die Karte einfach drin lassen: Das Handbediengerät ketten die Neustarts von selbst aneinander.
+:::
+
+Alle diese Anpassungen werden im `ui_resources`-Bereich des Handbediengeräts gespeichert, getrennt von den Einstellungen. Sie überstehen Firmware-Updates, die von der SD-Karte aus durchgeführt werden, und werden zurückgesetzt, wenn `ui_resources` neu geflasht wird (z. B. bei einer vollständigen Installation mit dem [Web Installer](/esp3d-x/version_2x/installation/)).
+
+Anpassungen wirken nur auf Handbediengeräte mit SD-Kartensteckplatz. Klänge wirken nur auf Handbediengeräte mit Summer.
+
+---
+
+## Designfarben
+
+Das Handbediengerät hat 4 Designs ("Theme 1" bis "Theme 4", wählbar in [Settings → Theme](/esp3d-x/version_2x/user-guide/#theme-selection)), und **jedes davon ist anpassbar**.
+
+Eine Textdatei mit dem Namen `esp3dtheme.ini` erstellen, mit einem Abschnitt pro Design, das geändert werden soll, und nur den Farben, die geändert werden sollen — alles, was nicht angegeben wird, behält seinen aktuellen Wert:
+
+```ini
+[theme2]
+accent_active = 0x00FF88
+text_primary  = 0xDDDDDD
+
+[theme4]
+bg_main = 0x101020
+```
+
+- Abschnitte: `[theme1]` bis `[theme4]`.
+- Farben sind hexadezimal `0xRRGGBB`. Eine optionale Deckkraft kann als letztes Byte angehängt werden, `0xRRGGBBAA` (z. B. `0x00FF004C` = Grün mit 30 %).
+- Ein optionaler Schlüssel `name = My Theme` gibt dem Design einen eigenen Anzeigenamen.
+
+Die 26 Farbnamen:
+
+| Gruppe | Namen |
+|:------|:------|
+| Hintergrundfarben | `bg_main`, `bg_panel`, `bg_overlay`, `bg_disabled` |
+| Text und Symbole | `text_primary`, `text_secondary`, `text_disabled`, `icon_idle` |
+| Rahmen | `border_idle`, `border_focus` |
+| Akzentfarben (Schaltflächenzustände) | `accent_select`, `accent_active`, `accent_alert`, `accent_action` |
+| Halos um Akzentfarben | `glow_select`, `glow_active`, `glow_alert`, `glow_action` |
+| Text auf einer Akzentfarbe | `text_on_select`, `text_on_active`, `text_on_alert`, `text_on_action` |
+| Statusanzeigen | `indicator_success`, `indicator_info`, `indicator_error`, `indicator_warning` |
+
+:::tip
+Jede `text_on_*`-Farbe explizit festlegen, damit sie einen guten Kontrast zur zugehörigen `accent_*`-Hintergrundfarbe hat. Die Standardwerte aller Designs stehen in `defaults/themes_default.ini` des Anpassungs-Kits — von dort einen Abschnitt als Ausgangspunkt kopieren oder, um ein Design wiederherzustellen.
+:::
+
+---
+
+## Klänge
+
+Bei Handbediengeräten mit Summer kann jeder Klang einzeln geändert oder stummgeschaltet werden. Die globale Klang-Ein/Aus-Schaltung ([Settings → Sound](/esp3d-x/version_2x/user-guide/#sound-control)) gilt weiterhin zusätzlich.
+
+Eine Textdatei mit dem Namen `esp3dsound.ini` erstellen, mit einem Abschnitt pro Klang, der geändert werden soll — jeder Klang, der nicht angegeben wird, behält seinen aktuellen Wert:
+
+```ini
+# Triple beep on error
+[error]
+notes = 200:100, 0:50, 200:100, 0:50, 200:100
+
+# Silent encoder in one direction
+[forward]
+notes = off
+
+# New startup melody
+[startup]
+notes = C5:100, E5:100, G5:100, C6:300
+```
+
+So schreibt man `notes`:
+
+- Eine Liste von Paaren `frequency:duration`, getrennt durch Kommas; die Dauer ist in Millisekunden.
+- Die Frequenz ist in Hz (100 bis 5000) oder ein Notename von `C3` bis `B8`, mit `#` für Kreuze (`C#5`). `0` steht für Stille.
+- `notes = off` schaltet diesen Klang stumm.
+- Eine Zeile enthält höchstens 127 Zeichen. Für eine lange Melodie weitere `notes =`-Zeilen im selben Abschnitt hinzufügen: Sie werden an die erste angehängt.
+- Kommentare stehen nur in einer eigenen Zeile (`#` ist auch das Kreuzzeichen).
+
+Die Klänge und ihre Grenzen (alles Längere wird von der Firmware gekürzt, ein Klang kann den Bildschirm daher nie lahmlegen):
+
+| Abschnitt | Wann er abgespielt wird | Max |
+|:--------|:--------------|:----|
+| `forward`, `backward` | Encoder-Schritt, jeweils Richtung | 1 Note, 40 ms |
+| `selection` | Tastendruck / Bestätigung | 2 Noten, 150 ms |
+| `back` | Verlassen einer Ansicht | 2 Noten, 150 ms |
+| `active_item` | In einer Liste gewählter Wert | 2 Noten, 150 ms |
+| `response_no` | "No" / Abbrechen in einem Dialog | 2 Noten, 150 ms |
+| `error` | Fehler (Befehl abgelehnt, Alarm, Störung) | 5 Noten, 800 ms |
+| `lock` | Verriegelung aktiviert oder Aktion durch die Verriegelung blockiert | 5 Noten, 800 ms |
+| `unlock` | Verriegelung gelöst | 5 Noten, 800 ms |
+| `wakeup` | Aufwecken des Bildschirms | 5 Noten, 1 s |
+| `success` | Update abgeschlossen | 5 Noten, 1 s |
+| `startup` | Melodie beim Einschalten | 16 Noten, 3 s |
+
+Die Standardklänge:
+
+```ini
+[selection]
+notes = C5:50
+[forward]
+notes = 500:20
+[backward]
+notes = 600:20
+[active_item]
+notes = 600:100
+[back]
+notes = 300:50
+[response_no]
+notes = C4:100
+[error]
+notes = 100:200
+[lock]
+notes = 150:80, 0:40, 150:80
+[unlock]
+notes = 150:80, 0:40, 300:80
+[wakeup]
+notes = C5:50, E5:50, G5:80
+[success]
+notes = C5:100, E5:100, G5:200
+[startup]
+notes = E5:150, E5:150, 0:75, E5:150, 0:75, C5:150, E5:300, G5:300
+```
+
+:::tip
+Um eine Frequenz auszuprobieren, bevor man sie aufschreibt, [`[ESP250]F=<Hz> D=<ms>`](/esp3d-x/version_2x/documentation/commands/esp250/) an das Handbediengerät senden (eine Note nach der anderen). Um alle Standardklänge wiederherzustellen, den obigen Block in `esp3dsound.ini` eintragen.
+:::
+
+---
+
+## Anzeigesprachen
+
+Die Ansichten werden **standardmäßig auf Englisch** angezeigt — in die Firmware integriert, immer verfügbar. Bis zu **3 zusätzliche Sprachen** sind auf dem Handbediengerät gespeichert (standardmäßig Französisch, Spanisch und Italienisch) und werden in [Settings → Language](/esp3d-x/version_2x/user-guide/#languages-screen) ausgewählt.
+
+**Eine Sprache installieren oder ersetzen:**
+
+1. Eine `ui_<code>.lng`-Datei besorgen, z. B. `ui_de.lng` für Deutsch.
+2. Sie in das Stammverzeichnis der SD-Karte kopieren, die Karte einlegen und einschalten.
+3. Nach dem automatischen Neustart wird die Datei in `ui_de.ok` umbenannt (oder `ui_de.bad`, wenn sie abgelehnt wurde).
+4. Die neue Sprache in **Settings → Language** auswählen.
+
+Jedes Paket deklariert, welchen der 3 Slots es verwendet (`target_slot`): Das Installieren eines Pakets **ersetzt** die Sprache, die sich derzeit in diesem Slot befindet. Englisch ist nie betroffen. Es können bis zu 3 `.lng`-Dateien (eine pro Slot) gleichzeitig installiert werden.
+
+**Die eigene Übersetzung schreiben** — eine `.lng`-Datei ist Text:
+
+```ini
+[info]
+code=de
+name=Deutsch
+target_slot=1
+
+[translations]
+l_0=Deutsch
+l_1=Einstellungen
+```
+
+- `code` ist der kurze Sprachcode, der im Dateinamen verwendet wird (`ui_<code>.lng`), `name` wird in der Sprachliste angezeigt, `target_slot` ist 1, 2 oder 3 (Standard: Französisch = 1, Spanisch = 2, Italienisch = 3).
+- Mit der Vorlage `tools/language_packs/template.lng` aus dem Firmware-Repository beginnen: Sie listet jeden Text (etwa 170) mit seinem englischen Standardwert auf. Jede ausgelassene Zeile greift auf Englisch zurück.
+- Die Platzhalter `%d`, `%s`, `%c` genau wie im englischen Text beibehalten.
+- Nur lateinische Zeichen werden unterstützt (ASCII, Akzentbuchstaben, die in Französisch/Spanisch/Deutsch/Italienisch/Portugiesisch verwendet werden, `°`, `¡`, `¿`). Typografische Anführungszeichen, `«»`, `œ`/`æ` und nicht-lateinische Schriftzeichen vermeiden.
+- Übersetzungen kurz halten: Lange Texte werden auf dem kleinen Bildschirm mit `...` abgeschnitten.
+- Ein Paket ist auf 8 KB begrenzt.
+
+---
+
+## Symbole, Logo und Schriftarten
+
+Bilder und Schriftarten werden auf einem PC mit dem **Anpassungs-Kit** (`ui_resources_kit`) konvertiert, das zu jedem Firmware-Release gehört (ein Kit pro Firmware-Variante). Das Kit enthält ein Manifest, Python-Skripte und einen Ordner `defaults/` mit jedem Bild, jeder Schriftart, jedem Design und jedem Klang, das von der Firmware verwendet wird. Es benötigt Python 3 (`pip install -r requirements.txt`), nicht die Firmware-Quellen.
+
+:::caution
+Immer das Kit verwenden, das zur **derzeit installierten** Firmware passt (gleiche Version, gleicher Verbindungstyp, gleiche CNC-Firmware) — sonst werden die Symbole möglicherweise falsch angezeigt.
+:::
+
+### Vollständiger Neuaufbau
+
+1. Einen Ordner erstellen, z. B. `my_files/`, und die Ersetzungsdateien darin mit **genau demselben Namen** wie das Original in `defaults/` ablegen:
+   - Bilder: PNG mit **exakt denselben Abmessungen** wie das Original;
+   - Schriftarten: eine `.c`-Datei, die mit [lv_font_conv](https://github.com/lvgl/lv_font_conv) und den am Anfang der originalen `.c`-Datei angegebenen Optionen generiert wird, oder eine `.fnt`-Datei, die mit `ttf_to_fnt.py` aus dem Kit erzeugt wird (kein Node.js erforderlich);
+   - optional die eigenen `esp3dtheme.ini` und `esp3dsound.ini`, die ebenfalls eingebaut werden.
+2. Im Kit-Ordner ausführen:
+
+   ```bash
+   python build_ui_resources_from_manifest.py --manifest ui_resources_manifest_XXXXX.json --defaults defaults/ --overrides my_files/ --out ui_resources.bin
+   ```
+
+   Das Skript prüft jede Datei (Abmessungen, Format) und schreibt nichts, wenn etwas nicht übereinstimmt. `--dry-run` hinzufügen, um nur zu prüfen.
+3. `ui_resources.bin` in das Stammverzeichnis der SD-Karte kopieren, die Karte einlegen und einschalten.
+
+### Einzelnes Symbol oder Schriftart
+
+Um nur ein Bild (z. B. das Logo) ohne vollständigen Neuaufbau zu ändern:
+
+```bash
+python generate_single_resource.py image --name logo --png my_logo.png --manifest ui_resources_manifest_XXXXX.json --out logo.bin
+```
+
+Das Ergebnis in einen Ordner mit dem Namen `esp3dres` im Stammverzeichnis der SD-Karte kopieren (mehrere Dateien können gleichzeitig angewendet werden). `python generate_single_resource.py list --manifest ...` listet die verfügbaren Namen auf.
+
+Das `README.md` des Kits beschreibt jedes Bild (Name, Größe, wo es verwendet wird) und die Optionen für Schriftarten im Detail.
+
+---
+
+## Wiederherstellen der Standardwerte
+
+| Was | Wie |
+|:-----|:----|
+| Ein Design | Den Abschnitt aus `defaults/themes_default.ini` des Kits nach `esp3dtheme.ini` kopieren |
+| Klänge | Den Block [Standardklänge](#klänge) in `esp3dsound.ini` eintragen |
+| Eine Sprache | Die originalen `ui_fr.lng` / `ui_es.lng` / `ui_it.lng` erneut installieren |
+| Alles | `ui_resources.bin` aus dem Kit **ohne** `--overrides` neu bauen oder den `ui_resources`-Bereich neu flashen |
+
+---
+
+## Fehlerbehebung
+
+| Symptom | Wahrscheinliche Ursache | Lösung |
+|:--------|:-------------|:---------|
+| Beim Einschalten passiert nichts | Datei nicht im Stammverzeichnis der SD-Karte oder falscher Name | Genauen Namen (`esp3dtheme.ini`, `esp3dsound.ini`, `ui_<code>.lng`, `ui_resources.bin`) und Speicherort prüfen |
+| `esp3dsound.bad` | Syntaxfehler (fehlendes `:`, unbekannter Notename, mehr als 16 Noten, Zeile länger als 127 Zeichen) oder ein `ui_resources`-Bereich, der älter ist als die Klang-Anpassung | Datei korrigieren und wieder in `.ini` umbenennen; wenn es weiterhin fehlschlägt, `ui_resources` aktualisieren (vollständige Installation oder eine `ui_resources.bin` aus dem aktuellen Kit) |
+| `esp3dtheme.bad` | Ungültige Datei | Abschnittsnamen (`[theme1]`…`[theme4]`) und Farbwerte prüfen |
+| `ui_<code>.bad` | `target_slot` fehlt oder ist nicht 1–3, `code`/`name` fehlt, oder die Datei ist größer als 8 KB | Den `[info]`-Abschnitt vervollständigen, Datei kürzen |
+| Das Kit-Skript verweigert den Build | Ein Bild hat nicht die originalen Abmessungen oder eine Schriftart hat das falsche Farbformat | Bild skalieren / die Schriftart mit den originalen Optionen neu generieren |
+| Symbole sehen nach einem Update falsch aus | Das Kit passt nicht zur installierten Firmware | Das Kit von **Ihrer** Firmware-Version verwenden |
+| Ein Klang ist kürzer als geschrieben | Er überschreitet sein [Limit](#klänge) | Kürzen |
+
+:::tip[Technische Details]
+Für Implementierungsdetails siehe das CodeWiki: [Update-Service](/esp3d-x/version_2x/documentation/codewiki/update_service/), [Summer](/esp3d-x/version_2x/documentation/codewiki/buzzer/), [Übersetzungen](/esp3d-x/version_2x/documentation/codewiki/translations/), [UI-Ressourcen-Tools](/esp3d-x/version_2x/documentation/codewiki/tools_build_scripts_ui_resources/).
+:::

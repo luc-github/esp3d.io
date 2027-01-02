@@ -1,0 +1,102 @@
+---
+title : "Modul-Client"
+description : "Architektur der ESP3D-Modul-Clients"
+weight : 12
+---
+
+## Zusammenfassung
+
+Ein Modul-Client ist eine Klasse, die einen Client darstellt. Er verarbeitet Kommandos von außen zum ESP3D und verarbeitet Kommandos vom ESP3D nach außen.
+
+WebDAV, FTP, SSDP und mDNS sind **keine** Modul-Clients — sie sind Module, die Ein-/Ausgabedaten anders verarbeiten.
+
+Die wichtigsten Clients sind:
+- **Serial** — Full-Duplex, Standard-Ausgabe-Client für Drucker/CNC
+- **USB Serial** — Full-Duplex, optionale Ausgabe nur für ESP32-S2/S3
+- **USB CDC** — Full-Duplex, native USB-Schnittstelle von ESP32-S2/S3/C3/C6, die von einem Computer als serielle Schnittstelle verwendet wird
+- **Telnet** — Full-Duplex
+- **WebSocket** — Full-Duplex
+- **HTTP** — Half-Duplex für alles außer ESP3D-Kommandos (Full-Duplex für ESP-Kommandos)
+
+## Allgemeine Beschreibung des Datenflusses
+
+Der Modul-Client füllt einen Puffer Zeichen für Zeichen, bis `\n` oder `\r` gefunden wird oder der Puffer voll ist. Die Daten kommen von außen: serielle Schnittstelle, USB-Port, telnet, websocket.
+
+Das Abfangen der Kommandos erfolgt durch eine spezifische Bibliothek, und die Bibliothek informiert den Modul-Client darüber, dass ein Kommando empfangen wurde. Der Modul-Client leitet das Kommando dann an den ESP3D weiter.
+
+Dazu fügt der Modul-Client dem Kommando Kontextdaten hinzu:
+- Client-Typ
+- Authentifizierungsstufe
+- Ursprung des Kommandos
+- Ziel des Kommandos
+- Größe der Daten
+- die Daten selbst
+
+Dies wird als **Nachricht** bezeichnet.
+
+### Weiterleitungsfälle
+
+Es gibt 3 Fälle:
+
+1. **Nicht-ESP-Kommando, Ursprung ≠ Drucker/CNC** — die Nachricht wird an den Kommunikations-Modul-Client mit dem Drucker/CNC übertragen.
+2. **ESP-Kommando, beliebiger Ursprung** — die Nachricht wird an den ESP3D übertragen. Der Ursprung wird zum Ziel, um das Kommando zu beantworten.
+3. **Nicht-ESP-Kommando, Ursprung = Drucker/CNC** — die Nachricht wird an **alle** Clients weitergeleitet.
+
+Die Nachrichten werden in einer FIFO gespeichert, auf die auf dem ESP32 aus verschiedenen Threads zugegriffen werden kann, auf dem ESP8266 dagegen sequenziell.
+
+<aside class="warning-panel">
+  <strong>Hinweis:</strong>
+
+  Jede Nachricht ist ein eindeutiges Objekt — es ist nicht möglich, dieselbe Nachricht zweimal zu senden. Bei mehreren Clients wird die Nachricht dupliziert.
+
+  Nachrichten werden dynamisch im Speicher zugewiesen. Wenn die Weiterleitung abgeschlossen ist oder fehlschlägt, muss die Nachricht freigegeben werden, um Speicherverluste zu vermeiden.
+
+</aside>
+
+## Serial
+
+Serial ist ein Full-Duplex-Client und der Standard-Ausgabe-Client für Drucker/CNC. Er verwendet die native `Serial`-Bibliothek des ESP32 und ESP8266.
+
+### Ausgabe → ESP3D
+
+Die Serial-API ermöglicht es, eine Funktion einzuhängen, die aufgerufen wird, wenn Daten empfangen werden:
+
+```cpp
+Serials[_serialIndex]->onReceive(receiveSerialCb);
+```
+
+Wenn sie aufgerufen wird, liest die Funktion Daten Zeichen für Zeichen, bis `\n` oder `\r` gefunden wird oder der Puffer voll ist. Die Daten werden als Nachricht verpackt und von der Flush-Funktion an die FIFO-Liste weitergeleitet.
+
+Die Handle-Funktion leitet die Nachricht an das definierte Ziel weiter.
+
+### ESP3D → Ausgabe
+
+Wenn sie weitergeleitet wird, wird die Nachricht verpackt und von der Funktion `dispatch(ESP3DMessage *message)` an den Ziel-Ausgabe-Client gesendet.
+
+Die Nachrichtendaten werden von `writeBytes(const uint8_t *buffer, size_t size)` zugestellt, wobei `availableForWrite()` verwendet wird, um zu wissen, wie viele Daten gesendet werden können.
+
+## USB Serial
+
+USB Serial ist ein Full-Duplex-Client und ein optionaler Ausgabe-Client nur für **ESP32-S2/S3**. Er verwendet die Bibliothek `esp32-usb-serial`.
+
+Die Bibliothek hat zwei Initialisierungsfunktionen:
+- `usb_serial_init()` — grundlegende Initialisierung
+- `usb_serial_create_task()` — erstellt einen dedizierten Task zum Verarbeiten von USB-Ereignissen
+
+Wenn keine USB-Ereignisse verarbeitet werden müssen, einfach `usb_serial_init()` aufrufen und `usb_serial_create_task()` nicht aufrufen.
+
+Der USB-Serial-Client hat einen dedizierten Task, der prüft, ob ein unterstütztes USB-Serial-Gerät angeschlossen ist. Er probiert alle Treiber nacheinander aus, bis er einen findet, der zu den unterstützten passt. Wenn ein Gerät gefunden wird, hängt er eine USB-Ereignisfunktion und eine `onReceive`-Funktion ein, um Daten zu verarbeiten.
+
+## USB-CDC-Client
+
+Der USB-CDC-Client ist ein Full-Duplex-Client für Boards, die die native USB-Schnittstelle des **ESP32-S2/S3/C3/C6** als serielle Schnittstelle verwenden (USB-CDC-Gerät): Ein Computer, der mit diesem Port verbunden ist, kann ESP3D-Kommandos senden und die Ausgabe des Druckers/CNC empfangen.
+Es ist nicht dasselbe wie [USB Serial](#usb-serial): Bei USB Serial ist der ESP der USB-Host und der Drucker ist damit verbunden, bei USB CDC ist der ESP das USB-Gerät und er ist mit einem Computer verbunden.
+
+Siehe [USB](../usb/#usb-cdc) für die Konfiguration und die Log-Ausgabe.
+
+### Verhalten
+
+* Die Ausgabe an den Drucker wird auch an den USB-CDC-Client gesendet, wenn ein Host verbunden ist, sodass der Computer dieselben Daten wie die anderen Clients sieht
+* Wie beim seriellen Client folgt die Authentifizierung der seriellen Sicherheitseinstellung; wenn der Host die Verbindung trennt, muss der nächste Host sich erneut authentifizieren
+* Der Puffer wird geleert, wenn nach 1,5 Sekunden kein `\n` oder `\r` empfangen wird
+* Sein Zustand wird von [[ESP420]](../commands/esp420/) als `usb_cdc` und von mDNS als `usb-cdc`-TXT-Datensatz gemeldet

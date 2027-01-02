@@ -1,0 +1,24 @@
+---
+title: Benachrichtigungen
+description: Benachrichtigungsdienste von ESP3D 2.1.X
+---
+
+Der Abschnitt Benachrichtigungen behandelt die Alarmdienste und Benachrichtigungskanäle von ESP3D 2.1.X.
+Sie können jeweils nur einen Benachrichtigungstyp konfigurieren.
+
+### Unterstützte Benachrichtigungsdienste
+
+- [Pushover](./pushover/)
+- [WhatsApp](./whatsapp/)
+- [E-Mail / SMTP](./email_and_smtp/)
+- [IFTTT](./ifttt/)
+
+### Eine Benachrichtigung senden
+Fügen Sie den folgenden Befehl einfach in das Endskript Ihres Slicers oder manuell in eine GCODE-Datei ein:  
+`[ESP600]msg pwd=<admin password>`
+
+### Benachrichtigungsbefehle von der SD-Karte verwenden
+
+- bei Repetier: `M118 [ESP600]msg`
+- bei Marlin: `M118 P0 [ESP600]msg`
+- bei Smoothieware: `echo [ESP600]msg`

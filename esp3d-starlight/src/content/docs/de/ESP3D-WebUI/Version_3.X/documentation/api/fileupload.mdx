@@ -1,0 +1,46 @@
+---
+title: "Datei-Upload"
+description: "Parameter für den Datei-Upload"
+weight: 2
+---
+
+Der Datei-Upload erfolgt über eine POST-Anfrage mit Multipart-Formulardaten.
+```
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="path"
+
+/
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgS"
+
+3308
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="/8822552.jpgT"
+
+2022-08-24T20:17:30
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6
+Content-Disposition: form-data; name="myfiles"; filename="/8822552.jpg"
+Content-Type: image/jpeg
+
+------WebKitFormBoundaryYz6fcTCJfjQG8Wp6--
+```
+
+Alle Parameter werden vor den eigentlichen Dateidaten gesendet.
+
+Für jede Datei:
+
+#### Der Pfad-Parameter (erforderlich)
+Der Pfad-Parameter ist der Pfad, unter dem die Datei hochgeladen wird. Es handelt sich um einen absoluten Pfad ab dem Wurzelverzeichnis des Dateisystems, der keinen Dateinamen enthält.
+
+#### Der Parameter für die Dateigröße (optional, aber empfohlen)
+Der Parameter für die Dateigröße ist die Größe der hochzuladenden Datei. Er dient dazu zu prüfen, ob die Datei hochgeladen werden kann, und um zu kontrollieren, ob die Datei vollständig hochgeladen wurde.
+Der Name des Arguments ist der vollständige Dateipfad mit Dateinamen und dem Suffix `S`.
+Der Wert ist die Größe der Datei in Bytes.
+
+#### Der Parameter für die Dateizeit (optional)
+Der Parameter für die Dateizeit ist der Zeitpunkt der letzten Änderung der hochzuladenden Datei. Er ist optional, ermöglicht es aber, auf dem ESP, der keine Zeitsynchronisierung besitzt, die richtige Zeit auf der Datei zu setzen.
+Der Name des Arguments ist der vollständige Dateipfad mit Dateinamen und dem Suffix `T`.
+Das Format des Wertes ist ISO 8601 (`YYYY-MM-DDThh:mm:ss`) ohne Zeitzone.
+
+#### Die Binärdatei mit den Dateidaten (erforderlich)
+Die Binärdatei mit den Dateidaten sind die eigentlichen Dateidaten. Sie ist der letzte Parameter der POST-Anfrage mit Multipart-Formulardaten und enthält zusätzlich den vollständigen Dateinamen.

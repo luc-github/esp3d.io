@@ -1,0 +1,48 @@
+---
+title: "[ESP701]"
+description: "ESP700-Stream abfragen und steuern"
+---
+
+ESP700-Stream abfragen und steuern
+
+## Eingabe
+`[ESP701]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat kann JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* action
+  * wenn action leer ist, wird der aktuelle Zustand angezeigt
+  * wenn action nicht leer ist, wird die Aktion gesetzt
+  derzeit werden nur diese Aktionen unterstützt:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * wenn CLEAR_ERROR vorhanden ist, wird der aktuelle Fehlerzustand gelöscht
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"701",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myfile.gco"
+   }
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `701` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Zustand des Streams

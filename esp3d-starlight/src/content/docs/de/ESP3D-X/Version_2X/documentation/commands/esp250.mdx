@@ -1,0 +1,21 @@
+---
+title: "ESP250"
+---
+
+# [ESP250]
+
+**Syntax:** `[ESP250]F=<frequency> D=<duration>`
+
+**Beschreibung:** Erzeugt einen Buzzer-Ton
+
+- `F`: Frequenz in Hz, 100 bis 5000
+- `D`: Dauer in ms, 1 bis 3000
+
+Der Ton wird im Hintergrund abgespielt (der Befehl gibt sofort zurück). Der Befehl gibt einen Fehler zurück, wenn der Ton deaktiviert ist, ein vorheriger `[ESP250]`-Ton noch abgespielt wird oder ein Wert außerhalb des zulässigen Bereichs liegt.
+
+Nützlich, um einen Ton auszuprobieren, bevor Sie ihn in `esp3dsound.ini` schreiben — siehe [Anpassung → Töne](/esp3d-x/version_2x/documentation/customization/#sounds).
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zu Befehlen können sich noch ändern, da sich ESP3D-X weiterhin in aktiver Entwicklung befindet.</p>
+</aside>

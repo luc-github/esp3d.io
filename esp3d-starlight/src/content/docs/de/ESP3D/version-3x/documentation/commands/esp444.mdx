@@ -1,0 +1,35 @@
+---
+title : "[ESP444]"
+description : "ESP3D-Status setzen"
+---
+ESP3D-Status setzen
+
+## Eingabe
+`[ESP444](state) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* state
+  * RESET, um alle Einstellungen auf die Standardwerte zurückzusetzen
+  * RESTART, um ESP3D neu zu starten
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"444",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `444` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

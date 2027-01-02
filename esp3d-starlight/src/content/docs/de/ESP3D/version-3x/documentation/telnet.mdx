@@ -1,0 +1,67 @@
+---
+description : "Telnet-Einstellungen"
+title : "Über Telnet"
+weight : 9
+---
+
+## Über Telnet
+
+Der ESP verfügt über einen rohen TCP-Server, mit dem Befehle ausgeführt werden können. Er heißt Telnet, obwohl es kein echtes Telnet-Protokoll ist.
+Er verhält sich wie eine serielle Schnittstelle, Sie können Befehle senden, die mit `\n` enden, und die Antwort empfangen.
+
+Das rohe TCP-Protokoll unterstützt keine Authentifizierung, aber wenn die Authentifizierung aktiviert ist, müssen Sie beim ersten Verbindungsaufbau einen ESPXXX-Befehl mit dem entsprechenden Passwort verwenden, um die Verbindung zu authentifizieren. Andere Befehle werden erst ausgeführt, nachdem die Authentifizierung abgeschlossen ist. Für weitere Befehle müssen Sie sich nicht erneut authentifizieren, bis Sie die Verbindung trennen.
+
+## Einstellungen
+
+* Der Telnet-Server ist standardmäßig aktiviert und lauscht auf Port 23.
+Stellen Sie sicher, dass `#define TELNET_FEATURE` in configuration.h definiert ist
+
+* Sie können die folgenden Telnet-Einstellungen konfigurieren:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Beschreibung</th>
+      <th>Methode</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Enable Telnet</td>
+      <td>Den Telnet-Server aktivieren oder deaktivieren</td>
+      <td>WebUI oder ESP-Befehl</td>
+    </tr>
+    <tr>
+      <td>Telnet port</td>
+      <td>Der Port, der vom Telnet-Server verwendet wird</td>
+      <td>WebUI oder ESP-Befehl</td>
+    </tr>
+    <tr>
+      <td>Telnet user password</td>
+      <td>Passwort auf Benutzerebene</td>
+      <td>WebUI oder ESP-Befehl</td>
+    </tr>
+    <tr>
+      <td>Telnet admin password</td>
+      <td>Passwort auf Admin-Ebene</td>
+      <td>WebUI oder ESP-Befehl</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+
+
+* Sie können auch die Willkommensmeldung deaktivieren, die angezeigt wird, wenn sich der Client mit dem Telnet-Server verbindet, falls dies bei Ihrer Client-Anwendung Probleme verursacht.
+
+    In configuration.h einfach das Kommentarzeichen der folgenden Zeile entfernen, um den Telnet-Server zu aktivieren:
+`#define DISABLE_TELNET_WELCOME_MESSAGE`

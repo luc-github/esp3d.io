@@ -1,0 +1,117 @@
+---
+title: "GCode-Streaming-API"
+description: "Beschreibung des Streamings und API"
+---
+
+## Clients
+Der Gcode Stream Client ist der eigentliche Streaming-Dienst, er ist der einzige, der Nachrichten an den Ausgabeclient sendet. Andererseits ist der GcodeStreamClient nur einer der aktiven Clients, die die Nachrichten vom Ausgabeclient erhalten.
+Der GcodeStreamClient verwendet den GCodeParser, um ein-/ausgehende Befehle zu parsen und Nachrichten korrekt zu verarbeiten.
+
+## Komponenten
+1 - Streaming-Typen
+Es gibt mehrere Arten von Streaming-Diensten:   
+    A - Unbekannt    
+    Der Typ ist noch nicht definiert, dieser Typ kann nicht gestreamt werden, bis er identifiziert wurde.   
+
+    B - Einzelner Befehl   
+    Dies gilt für jeden normalen GCODE- oder ESPXXX-Befehl, der von einem beliebigen Client kommt; dieser Typ kann nach dem Start nicht unterbrochen werden, ESP700 / ESP701 unterstützen ihn nicht. Dieser Typ wird der Skript-Warteschlange hinzugefügt und FIFO verarbeitet.   
+
+    C - Mehrere Befehle   
+    Dies wird von in der EEPROM gespeicherten Skripten verwendet (Fortsetzen/Pause/Abbruch); dieser Typ kann nicht unterbrochen werden, und alle Befehle werden der Reihe nach bis zum Ende ausgeführt, ESP700 / ESP701 unterstützen ihn nicht. Dieser Typ wird der Skript-Warteschlange hinzugefügt und FIFO verarbeitet  
+
+    D - Flash-Datei-Stream
+    Dies ist der Typ, der zum Streamen einer Datei aus dem Flash verwendet wird; dieser Typ kann nur zwischen den einzelnen Befehlsausführungen unterbrochen werden.
+    Dieser Typ wird angehalten, wenn ein Befehl in der Skript-Warteschlange vorhanden ist, und fortgesetzt, wenn die Skript-Warteschlange leer ist.
+    Dieser Typ wird mit dem Befehl [ESP700]stream=/fs/mystream.gco verwendet  
+    Der Dateiname muss das Präfix /fs/ haben, um sicherzustellen, dass die Datei korrekt verarbeitet wird; die [ESP701]-Befehle können dies handhaben, aber nur zwischen den Befehlsausführungen, das ist der Zweck des Tags stream=. Dieser Typ wird der Stream-Warteschlange hinzugefügt und FIFO verarbeitet.   
+   
+    E - Flash-Datei-Skript  
+    Dies ist der Typ, der zum Streamen einer Datei aus dem Flash verwendet wird; anders als der vorherige Typ kann dieser Typ nicht unterbrochen werden und wird bis zum Ende ausgeführt. Er wird mit dem Befehl [ESP700]/fs/myfile.gco verwendet  
+    Der Dateiname muss das Präfix /fs/ haben, um sicherzustellen, dass die Datei korrekt verarbeitet wird. Der [ESP701]-Befehl handhabt dies nicht. Die Datei sollte nur wenige Befehle enthalten und wird nur von Makros verwendet  
+    Dieser Typ wird der Skript-Warteschlange hinzugefügt und FIFO verarbeitet  
+
+    F - SD-Datei-Stream   
+    Dies ist der Typ, der zum Streamen einer Datei von der SD-Karte verwendet wird; dieser Typ kann nur zwischen den einzelnen Befehlsausführungen unterbrochen werden.  
+    Dieser Typ wird angehalten, wenn ein Befehl in der Skript-Warteschlange vorhanden ist, und fortgesetzt, wenn die Skript-Warteschlange leer ist.   
+    Dieser Typ wird mit dem Befehl [ESP700]stream=/sd/mystream.gco verwendet   
+    Der Dateiname muss das Präfix /sd/ haben, um sicherzustellen, dass die Datei korrekt verarbeitet wird; die [ESP701]-Befehle können dies handhaben, aber nur zwischen den Befehlsausführungen, das ist der Zweck des Tags stream=. Dieser Typ wird der Stream-Warteschlange hinzugefügt und FIFO verarbeitet.
+   
+    G - SD-Datei-Skript   
+    Dies ist der Typ, der zum Streamen einer Datei von der SD-Karte verwendet wird; anders als der vorherige Typ kann dieser Typ nicht unterbrochen werden und wird bis zum Ende ausgeführt. Er wird mit dem Befehl [ESP700]/sd/myfile.gco verwendet
+    Der Dateiname muss das Präfix /sd/ haben, um sicherzustellen, dass die Datei korrekt verarbeitet wird. Der [ESP701]-Befehl handhabt dies nicht. Die Datei sollte nur wenige Befehle enthalten und wird nur von Makros verwendet
+    Dieser Typ wird der Skript-Warteschlange hinzugefügt und FIFO verarbeitet   
+    
+    E- Ungültig  
+    Der Typ ist noch nicht identifiziert, dieser Typ kann nicht gestreamt werden und löst einen Fehler aus.   
+
+2 - Streaming-Warteschlangen   
+Es gibt 3 Arten von Warteschlangen für Streams   
+    A - Stream-Warteschlange   
+    Diese Warteschlange enthält SD-Streams und FS-Streams; diese Warteschlange hat eine niedrigere Verarbeitungspriorität als die Skript-Warteschlange, was bedeutet, dass der Stream, wenn er einen bestimmten Zustand erreicht, unterbrochen, angehalten und fortgesetzt werden kann.
+    Der aktive Stream dieser Warteschlange kann mit dem Befehl [ESP701] überwacht und gesteuert werden   
+    B - Skript-Warteschlange   
+    Diese Warteschlange enthält einzelne Befehle, mehrere Befehle, SD-Skripte und FS-Skripte. Die Warteschlange hat eine höhere Priorität als die Skript-Warteschlange und wird vor der Stream-Warteschlange verarbeitet. Aus Benutzersicht gibt es keine Steuerung dieser Warteschlange.
+
+    C - Notfall-Warteschlange => TBC   
+    Diese Warteschlange enthält einzelne Befehle, die so schnell wie möglich ausgeführt werden.   
+
+3 - Zustände der Streaming-Warteschlange    
+Die Stream-Zustände gelten nur für die Stream-Warteschlange und nur für den aktiven Stream, nicht für die Skript-Warteschlange.   
+    A - Leerlauf    
+    Die Stream-Warteschlange ist leer, aber die Skript-Warteschlange ist möglicherweise nicht leer   
+    B - Verarbeitung   
+    Das bedeutet, dass mindestens ein Stream in der Stream-Warteschlange verarbeitet wird, auch wenn er wegen einer nicht leeren Skript-Warteschlange angehalten ist.  
+    C - Pausiert   
+    Der aktuelle Stream in der Stream-Warteschlange ist pausiert.   
+    D - Fehler   
+    Derzeit nicht implementiert, denn wenn ein Stream in den Fehlerzustand wechselt, wird er aus der Stream-Warteschlange entfernt, um den nächsten Stream in der Stream-Warteschlange zu verarbeiten, falls vorhanden.  
+
+3 - Zustände der Stream-Befehle   
+Die Zustände der Stream-Befehle umfassen alle Zustände eines verarbeiteten Befehls.   
+    A - Nicht definiert  
+    Der Zustand ist nicht definiert und der Befehl geht in den Fehlerzustand.  
+    B - Start  
+    Dies ist der Zustand, um einen Befehl zu starten oder fortzusetzen. Der nächste Zustand ist normalerweise Bereit zum Lesen des Cursors.  
+
+    C - Bereit zum Lesen des Cursors  
+    Dies ist der Zustand vor der eigentlichen Befehlsverarbeitung; dies ist der Zustand, um einen Stream anzuhalten, um die Skript-Warteschlange zuzulassen, oder um auf eine externe Zustandsänderung des Streams wie Pause/Abbruch zu reagieren. Wenn keine Zustandsänderung angefordert wird, ist der nächste Zustand der Zustand Cursor lesen
+    D - Cursor lesen   
+    In diesem Zustand wird der nächste zu verarbeitende Befehl aus einer Datei/Zeile mit mehreren Befehlen oder aus einem einzelnen Befehl gelesen.  
+    Je nach Befehl ist der nächste Zustand der Zustand GCode-Befehl senden oder der Zustand ESP-Befehl senden.   
+    E - GCode-Befehl senden   
+    GCode-Befehl an den Ausgabeclient senden; der Befehl wurde möglicherweise mit Zeilennummer und Prüfsomme ergänzt, wenn dies angefordert wurde.   
+    Je nach Befehl ist der nächste Zustand Auf Ack warten, wenn ein Ack angefordert wurde, oder Bereit zum Lesen des nächsten Befehls, wenn kein Ack angefordert wurde.   
+    F - ESP-Befehl senden  
+    Der Befehl wurde als ESP-Befehl identifiziert, daher wird er intern verarbeitet und die Antwort wird an den ursprünglichen Client gesendet   
+    Der nächste Zustand ist Bereit zum Lesen des nächsten Befehls.  
+
+    G - Auf Ack warten   
+    Wenn der Befehl als GCode-Befehl identifiziert wurde und dieser Befehl ein Ack senden wird, besteht dieser Zustand darin, darauf zu warten; wenn vor einem bestimmten Timeout kein Ack empfangen wird, ist der nächste Zustand der Fehlerzustand, wenn das Ack vor dem Timeout empfangen wird, ist der nächste Zustand Bereit zum Lesen des nächsten Befehls.   
+    H - GCode-Befehl erneut senden   
+    Im Fall eines GCode-Befehls, der mit Zeilennummer und Prüfsomme ergänzt wurde, und wenn ein Prüfsummenfehler empfangen wird, wird in diesem Zustand der aktuelle GCode-Befehl erneut gesendet; nach einer bestimmten Anzahl von Fehlern geht der Befehl in den Fehlerzustand über.  
+    I - Pause   
+    In diesem Zustand wird die aktuelle Stream-Warteschlange angehalten und es wird ein bestimmtes Skript zur Skript-Warteschlange hinzugefügt, falls in den Einstellungen definiert; der nächste Zustand ist pausiert.   
+    J - Pausiert   
+    In diesem Zustand wird auf eine Fortsetzungs- oder Abbruchanforderung gewartet, um den Stream abzuschließen.   
+    K - Fortsetzen   
+    Wenn der aktuelle Stream pausiert ist, wird er fortgesetzt, indem ein bestimmtes Skript zur Skript-Warteschlange hinzugefügt wird, falls in den Einstellungen definiert, und der nächste Zustand auf Bereit zum Lesen des nächsten Befehls geändert wird   
+    L - Abbruch
+    In diesem Zustand wird der aktuelle Stream abgebrochen, indem ein bestimmtes Skript zur Skript-Warteschlange hinzugefügt wird, falls in den Einstellungen definiert, und der nächste Zustand für den nächsten Befehl auf Ende geändert wird.   
+    M - Ende
+    In diesem Zustand wird der aktuelle Stream geschlossen und aus der entsprechenden Warteschlange entfernt.
+    N - Fehler
+    Wenn während der Stream-Verarbeitung ein Fehler auftritt, wird der Fehlerzustand ausgelöst; in diesem Zustand wird der Benutzer über den Fehler informiert, und der nächste Zustand ist der Endzustand, um den fehlgeschlagenen Stream zu entfernen.   
+
+## Operationen
+das Streaming ist eine Schleife aus verschiedenen Operationen  
+1 - Externe Benachrichtigungen / Anforderungen prüfen  
+Hier wird geprüft, ob eine externe Anforderung zur Änderung des Stream-Status vorliegt, z. B.: Pause oder Fortsetzen oder Abbruch   
+
+2 - Prüfen, was der aktuell aktive Stream ist   
+Hier wird geprüft, ob ein Wechsel zwischen den Warteschlangen nötig ist und somit zwischen den aktiven Streams gewechselt werden muss: Notfall-Befehlswarteschlange > Skript-Warteschlange > Stream-Warteschlange   
+
+3 - Prüfen, was der aktuelle Zustand des aktiven Streams ist   
+Hier wird geprüft, ob der aktuelle Zustand des aktuell aktiven Streams geändert werden muss, und dieser wird angewendet   
+
+4 - Die RX-Warteschlange des Clients prüfen und verarbeiten   
+Hier wird geprüft, ob sich in der RX-Warteschlange eine Antwort / ein Befehl befindet, die Antwort wird bei Bedarf geparst, um nach einem Befehls-Ack zu suchen, eingehende externe Befehle werden der Stream-Warteschlange hinzugefügt usw.

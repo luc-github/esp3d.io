@@ -1,0 +1,25 @@
+---
+title: "ESP510"
+---
+
+# [ESP510]
+
+**Syntax:**
+- `[ESP510] json=<no> pwd=<user/admin password>` - beide Timeouts anzeigen
+- `[ESP510]HTTP=<minutes> STREAM=<minutes> json=<no> pwd=<admin password>` - einen oder beide festlegen
+- `[ESP510]<minutes> json=<no> pwd=<admin password>` - den HTTP-Timeout festlegen (veraltete Form, wie bei ESP3D)
+
+**Beschreibung:** Sitzungs-Timeouts in Minuten (0~255) anzeigen/festlegen, 0 bedeutet kein Ablaufen
+
+* `HTTP` - Sitzungs-Timeout für HTTP / WebUI (Standard 3). Die WebUI hält ihre Sitzung am Leben, solange die Seite geöffnet ist.
+* `STREAM` - Inaktivitäts-Timeout für telnet- und WebSocket-Daten-Sitzungen (`/wsdata`) (Standard 0, kein Ablaufen): Jede vom Client empfangene Zeile setzt es neu. Ist es abgelaufen, muss sich der Client erneut authentifizieren (`[ESP500] pwd=<password>`).
+
+**Ausgabe:**
+
+- Klartext: `HTTP=3 STREAM=0`
+- json: `{"cmd":"510","status":"ok","data":{"HTTP":"3","STREAM":"0"}}`
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zu Befehlen können sich noch ändern, da ESP3D-X weiterhin aktiv entwickelt wird.</p>
+</aside>

@@ -1,0 +1,72 @@
+---
+title: "Funktionen"
+---
+
+Die Funktionen von V3.X sind:
+
+* Eingebaute Wartungsseite (Terminal / lokales FS-Update / ESP3D-Firmware-Update)
+* Unterstützung für WebUI
+* Unterstützung für ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3
+* Unterstützung für Wifi / Ethernet
+* Unterstützung für Raw-TCP-/serielle Bridge (leichtgewichtiges Telnet)
+* Konfiguration der Boot-Verzögerung
+* Unterstützung für Websocket-/serielle Bridge
+* Unterstützung für seriell / serielle Bridge
+* Unterstützung für Bluetooth-serielle Bridge (sofern BT unterstützt wird)
+* Unterstützung für das MKS-serielle Protokoll
+* Konfiguration serieller Befehle
+* Unterstützung für Authentifizierung (Admin / Benutzer)
+* Unterstützung für FTP (maximal 1 Verbindung gleichzeitig)
+* Unterstützung für WebDav
+* Unterstützung für lokales FS:
+    * Little FS
+    * Fat (nur ESP32)
+* Unterstützung für SD
+    * Dateiformat
+      * Natives SPI
+      * Natives SDIO (nur ESP32)
+      * SDFat 1.x
+      * SDFat 2.x
+    * Anschluss
+      * Direkte Verbindung
+        * z. B.: ESP32cam
+      * Geteilte Verbindung über Hardware-Schalter
+        * z. B.: Panucatt Wifi Backpack / Azteeg X5 WiFi
+      * Schneller MKS-Upload über serielle Schnittstelle
+    * NICHT MEHR UNTERSTÜTZT
+        * M28/M29 Dateiübertragungsprotokoll
+    * Dateiübertragung über serielle Schnittstelle mit eigenem Protokoll (geplant)
+* Unterstützung für USB
+    * geplant
+* Globales FS unter FTP / Webdav: SD + lokales FS im selben Verzeichnis
+* Unterstützung für Buzzer
+* Unterstützung für Recovery-Pin
+* Steuerung der Pins per Befehle
+* Unterstützung für ESP32-Kamera (nur mit PSRAM)
+* Grundlegende Unterstützung für OLED-Bildschirme
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* Grundlegende Unterstützung für TFT-Bildschirme
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* Unterstützung für Zeitsynchronisierung (manuell / Internetserver)
+* Unterstützung für den Lua-Interpreter (in Arbeit)
+* Unterstützung für Benachrichtigungen
+    * WebUI
+    * TFT/OLED
+    * E-Mail
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+* Unterstützung für Sensoren
+    * DHT 11/22
+    * Analog
+    * BMX280
+* Unterstützung für automatische Skripte beim Start
+* Grundlegender Host-GCODE-Stream für Makros, die auf dem lokalen FS liegen (in Arbeit)
+* Update
+    * ESP3D-Konfiguration mit ini-Datei auf SD
+    * ESP3D-Update mit Binärdatei auf SD
+    * Unterstützung für OTA
+    * Update über WebUI

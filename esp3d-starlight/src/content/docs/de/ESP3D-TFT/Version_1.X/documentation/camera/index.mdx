@@ -1,0 +1,16 @@
+---
+title: "Unterstützung für Kameras"
+description: "Konfiguration der Kamera"
+weight: 3
+---
+
+<aside class="warning-panel">
+  <strong>Hinweis:</strong>
+
+  In ESP3D werden nur Kameras mit PSRAM unterstützt, da ohne PSRAM Performanceprobleme auftreten.
+
+</aside>
+Die Kamera sendet tatsächlich keinen Videostrom, sondern nur Einzelbilder. Der Zweck besteht darin, dem ESP-MCU mehr Zeit zu geben, das Zielsystem zu überwachen und zu steuern.
+Die maximale Bildrate liegt bei 5 Bildern pro Sekunde, was mehr als genug ist, um Zustände für Zeitrafferaufnahmen oder zur Überwachung aufzunehmen.
+
+Wenn Sie einen kontinuierlichen Stream möchten, verwenden Sie eine separate Kamera, die dieser Funktion gewidmet ist, und fügen Sie den Stream der Weboberfläche hinzu.

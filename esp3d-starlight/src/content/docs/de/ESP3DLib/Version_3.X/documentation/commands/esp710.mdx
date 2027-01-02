@@ -1,0 +1,48 @@
+---
+title: "[ESP710]"
+description: "ESP-Dateisystem formatieren"
+---
+
+ESP-Dateisystem formatieren
+
+## Eingabe
+`[ESP710]FORMATFS json=(no) pwd=(admin password)`
+
+* json=no
+Das Ausgabeformat kann JSON oder Klartext sein
+
+* pwd=(admin password)
+Das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+* FORMATFS
+   * wenn FORMATFS angegeben ist, wird das lokale Dateisystem formatiert
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Starting formating..."
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `710` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `Starting formating...`, wenn das Dateisystem den Start beginnt
+
+Eine neue Nachricht wird gesendet, wenn die Formatierung abgeschlossen ist
+
+```json
+{
+   "cmd":"710",
+   "status":"ok",
+   "data":"Formating done"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `710` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `Formating done`, wenn das Dateisystem fertig ist

@@ -1,0 +1,42 @@
+---
+title: "[ESP730]"
+description: "Führt einige Aktionen auf dem ESP-Dateisystem aus: rmdir / remove / mkdir / exists / create"
+---
+
+Führt einige Aktionen auf dem ESP-Dateisystem aus: rmdir / remove / mkdir / exists / create
+
+## Eingabe
+
+`[ESP730](action)=(path) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat kann in JSON oder als Klartext sein
+
+* action
+  * wenn action nicht leer ist, wird die Aktion festgelegt
+  derzeit werden nur diese Aktionen unterstützt:
+    - RMDIR (dir)
+    - REMOVE (file)
+    - MKDIR (dir)
+    - EXISTS (file/dir)
+    - CREATE (file)
+   
+
+* path
+   der zu bearbeitende Pfad, muss eine gültige Datei oder ein gültiges Verzeichnis auf /FS sein
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"730",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `730` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn die Aktion ausgeführt wurde

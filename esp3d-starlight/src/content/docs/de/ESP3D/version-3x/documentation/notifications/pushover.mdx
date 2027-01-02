@@ -1,0 +1,26 @@
+---
+title : " Pushover-Benachrichtigung"
+---
+[Pushover](https://pushover.net/) ist ein kostenpflichtiger Dienst
+
+Unter der Annahme, dass Sie ein Pushover-Konto haben (selbst nur ein Testkonto) und den Pushover-Client auf Ihrem Telefon/PC installiert haben:  
+
+1 - Gehen Sie zu https://pushover.net/ und melden Sie sich mit E-Mail-Adresse und Passwort an  
+![image](/img/notifications/pushover/logon.png)
+
+2 - Sobald Sie verbunden sind, können Sie Token 1 abrufen, den Benutzertoken  
+![image](/img/notifications/pushover/token1.png)
+
+3 - Sie müssen außerdem einen Anwendungs-Token generieren, das ist Token 2  
+![image](/img/notifications/pushover/token2.png)
+
+4 - Die Generierung von Token 2:
+![image](/img/notifications/pushover/token2b.png)
+
+5 - Speichern Sie den generierten Token 1 und Token 2 in ESP3D und legen Sie PUSHOVER als Benachrichtigungsdienst fest  
+`[ESP610]type=PUSHOVER T1=xxxxxxxxxxxxxxxxxx T2=yyyyyyyyyyyyyyyyy`  
+
+6 - Geben Sie `[ESP610]` ein, um zu überprüfen (T1 und T2 werden nicht angezeigt)  
+
+7 - Versuchen Sie, eine Nachricht zu senden:  
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

@@ -1,0 +1,41 @@
+---
+title : "[ESP500]"
+description : "Authentifizierungsstatus abfragen / Anmeldung / Abmeldung"
+---
+Authentifizierungsstatus abfragen, anmelden oder abmelden
+
+## Eingabe
+`[ESP500] json=(no) pwd=(user/admin password)`
+`[ESP500]LOGOUT json=(no)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(user/admin password)`
+Anmeldung: Der Client erhält die Stufe dieses Passworts (Benutzer oder Admin) und behält sie für seine Sitzung. Bei einem falschen Passwort antwortet `Wrong password`, und die Stufe ändert sich nicht. Bei einem Stream-Client (telnet, WebSocket, Bluetooth, USB CDC, serielle Brücke) ist dies die Möglichkeit, sich zu authentifizieren, siehe [Authentifizierung](../../authentication/)
+
+* LOGOUT
+Der Client kehrt zum Gast zurück. Über die Weboberfläche schließt er außerdem die Websitzung und den WebSocket des Terminals. Eine ungesicherte serielle Verbindung bleibt Admin
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` Kennung des angeforderten Befehls, sollte `500` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` die aktuelle Stufe dieses Clients: `admin`, `user`, `guest` oder `Not authenticated`
+
+ - Im Klartextformat
+
+```Text
+admin
+```

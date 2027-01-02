@@ -1,0 +1,332 @@
+---
+title: "2.8' ESP32-2432S028R"
+description: "ESP32 - 2.8' (320x240) TFT"
+---
+
+## ESP3D-X-Unterstützung
+
+| | |
+|---|---|
+| Board-Ordner | [`boards/esp32_2432s028r`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32_2432s028r) |
+| CMake-Option | `ESP32_2432S028R` |
+| Status | ✅ Unterstützt |
+| Factory-App | ✅ Factory-Wiederherstellungs-App portiert (`factory_<N>mb`-Variante) |
+| Eingaben | Nur Touch: Die Tasten des CNC-Handbediengeräts, der Encoder und der Schalter werden auf dem Bildschirm emuliert |
+
+### Build-Varianten
+
+| Variante | Flash | CNC-Verbindung | Zielfirmware |
+|---|---|---|---|
+| `4mb_serial_fluidnc` | 4 MB | Seriell | FluidNC |
+| `4mb_serial_grbl` | 4 MB | Seriell | grbl |
+| `4mb_serial_marlin` | 4 MB | Seriell | Marlin |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi (TCP-Socket zur CNC) | FluidNC |
+| `4mb_wifi_grblhal` | 4 MB | WiFi (TCP-Socket zur CNC) | grblHAL |
+
+Siehe [Installation](/esp3d-x/version_2x/installation/), um eine Variante zu erstellen und zu flashen.
+
+## Hardware
+
+:::note
+Die folgende Hardware-Beschreibung stammt von der [ESP3D-TFT-Seite](/esp3d-tft/version_1x/hardware/esp32/sunton-28-2432/) zu diesem Board. Die dort genannten Hardware-Mods und Optionen wurden noch nicht alle mit ESP3D-X überprüft.
+:::
+
+* ESP32-basiert + SDReader + 2.8' TFT (320x240) mit resistivem Touchscreen
+  * [Aliexpress](https://www.aliexpress.com/item/3256804315935867.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/front.jpg)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/back.jpg)
+
+### Funktionen
+
+* ESP32
+* FLASH: 4MB* (*Bis zu 16MB mit Hardware-Mod)
+* PSRAM: NEIN* (*Bis zu 8MB mit Hardware-Mod - Siehe Abschnitt Hardware-Mod unten...)
+* Micro-SD-Kartensteckplatz (SPI)
+* 2,8-Zoll 320x240 TFT-Display - ILI9341 (SPI)   
+* Resistives Touchpanel - XPT2046 (SPI)
+* 1 RGB-LED
+* 1 USB-Micro zu serieller Schnittstelle 0 (CH340C)
+* Boot- und Reset-Tasten
+* Stromversorgung: 5V / 1A
+* Header P3 : GND - GPIO 35 - GPIO 22 - GPIO 21 
+* Header CN1 :  GND - NC (oder GPIO 22 auf einigen Boards) - GPIO 27 - V3.3
+* Header power : VIN - TX - RX - GND
+
+### Pins
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>ESP-Pin</th>
+      <th>GPIO</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>VCC</td>
+      <td>+3V3</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>EN</td>
+      <td>RST / TFT_RST (Reset / LCD)</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>GPIO36</td>
+      <td>SENSOR_VP / TP_IRQ (Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>GPIO39</td>
+      <td>SENSOR_VN / TP_OUT (Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>GPIO34</td>
+      <td>ADC</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>GPIO35</td>
+      <td>Header P3 Pin 3</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>GPIO32</td>
+      <td>TP_DIN (Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>GPIO33</td>
+      <td>TP_CS (Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>GPIO25</td>
+      <td>TP_CLK (Touchscreen)</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>GPIO26</td>
+      <td>AUDIO IN-</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>GPIO27</td>
+      <td>Header CN1 Pin 2</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>GPIO14</td>
+      <td>TFT_SCK (TFT)</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>GPIO12</td>
+      <td>TFT_SDO (TFT)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>GPIO13</td>
+      <td>TFT_SDI (TFT)</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>SHD/SD2</td>
+      <td>HOLD (SPI-Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>SWP/SD3</td>
+      <td>WP (SPI-Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>SCS/CMD</td>
+      <td>CS (SPI-Flash)</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>SCK/CLK</td>
+      <td>SCK (SPI-Flash)</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>SDO/SD0</td>
+      <td>SO (SPI-Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>SDI/SD1</td>
+      <td>SI (SPI-Flash / PSRAM*)</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>GPIO15</td>
+      <td>TFT_CS (TFT)</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>GPIO02</td>
+      <td>TFT_RS (TFT)</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>GPIO0</td>
+      <td>BOOT_SW</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>GPIO04</td>
+      <td>LED_RGB</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>GPIO16</td>
+      <td>LED_RGB (PSRAM_CS*)</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>GPIO17</td>
+      <td>LED_RGB (PSRAM_SCK*)</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>GPIO05</td>
+      <td>TF_CS (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>GPIO18</td>
+      <td>TF_CLK (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>GPIO19</td>
+      <td>MCU_MISO (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>NC</td>
+      <td>n. v.</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>GPIO21</td>
+      <td>TFT_BL (TFT) / Header P3 Pin 1</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>RXD0</td>
+      <td>RXD2 Header P1 Pin 3</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>TXD0</td>
+      <td>TXD2 Header P1 Pin 2</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td>GPIO22</td>
+      <td>Header P3 Pin 2 (auch Header CN1 Pin 3 auf einigen Boards)</td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td>GPIO23</td>
+      <td>MCU_MOSI (SD-Karte)</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td>GND</td>
+      <td>Masse</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+\* Erfordert einen Hardware-Mod
+
+### Hardware-Mod (Externe PSRAM hinzufügen)
+Dieses Board hat in der Nähe des ESP32-Moduls einen externen SOIC-8-Footprint, der parallel zum eingebauten SPI-Flash verschaltet ist. Dieser kann (mit einigen Änderungen) verwendet werden, um einen externen SPI-PSRAM hinzuzufügen und so mehr verfügbaren Speicher zu erhalten.
+
+HINWEIS: Es gibt (mindestens) zwei Revisionen dieses Boards.
+
+* Bei einer Revision ist der externe SOIC-8-Footprint mit dem SPI-Flash-IC bestückt. Details zum Mod finden Sie unten bei Option 1.
+* Bei einer anderen Revision ist der externe SOIC-8-Footprint unbestückt (der SPI-Flash ist im ESP32-Modul integriert). Details zum Mod finden Sie unten bei Option 2.
+
+In beiden Fällen muss man zuerst einen kompatiblen PSRAM-IC besorgen. Dieser kann von einem vorhandenen Board (z. B. einem ESP32-CAM-Board) ausgelötet oder separat gekauft werden. Achten Sie darauf, dass der von Ihnen gewählte IC 3,3 V und mindestens 80 MHz unterstützt. Idealerweise unterstützt er auch Quad SPI (QIO).
+
+Zu den kompatiblen 8MB-PSRAM-ICs gehören:
+
+* ESP-PSRAM64H
+* IPS6404L-SQ-SPN
+* APM6404-SQ-SPN
+* APS6404L-3SQR-SN
+
+HINWEIS: Denken Sie daran, die richtige Variante in CMakeLists.txt auszuwählen, um die PSRAM-Unterstützung zu aktivieren.
+
+#### Option 1
+Bei dieser Revision muss der PSRAM auf den externen Flash-IC aufgesetzt werden.
+
+* Platzieren Sie den PSRAM-IC direkt auf dem Flash-IC (mit der gleichen Ausrichtung für Pin 1).
+* Verbinden Sie alle Pins (außer Pin 1 und 6) direkt mit den entsprechenden Pins des darunter liegenden Flash-IC.
+* Entfernen Sie die RGB-LED, da sie mit GPIO 16 und 17 kollidiert, die für den neuen PSRAM-IC benötigt werden.
+* Verbinden Sie eine Brückenleitung von Pin 1 mit GPIO 16 (der Pad der RGB-LED am nächsten zum ESP32-Modul kann verwendet werden).
+* Verbinden Sie eine Brückenleitung von Pin 6 mit GPIO 17 (der Pad der RGB-LED am weitesten vom ESP32-Modul in der unteren Reihe kann verwendet werden).
+* Setzen Sie einen 10k-Widerstand zwischen Pin 1 und 8 des PSRAM-IC ein. Dies ist ein Pull-up-Widerstand, der sicherstellt, dass der PSRAM standardmäßig nicht ausgewählt ist (d. h. wenn der Flash-IC verwendet wird).
+
+#### Option 2
+Bei dieser Revision kann der PSRAM auf den unbestückten SOIC-8-Footprint gelötet werden.
+
+* Trennen Sie die Leiterbahn zum Pin 1 sowie die Leiterbahn zum Pin 6.
+* Löten Sie den PSRAM-IC auf den SOIC-8-Footprint (achten Sie darauf, dass Pin 1 die richtige Ausrichtung hat).
+* Entfernen Sie die RGB-LED, da sie mit GPIO 16 und 17 kollidiert, die für den neuen PSRAM-IC benötigt werden.
+* Verbinden Sie eine Brückenleitung von Pin 1 mit GPIO 16 (der Pad der RGB-LED am nächsten zum ESP32-Modul kann verwendet werden).
+* Verbinden Sie eine Brückenleitung von Pin 6 mit GPIO 17 (der Pad der RGB-LED am weitesten vom ESP32-Modul in der unteren Reihe kann verwendet werden).
+* Setzen Sie einen 10k-Widerstand zwischen Pin 1 und 8 des PSRAM-IC ein. Dies ist ein Pull-up-Widerstand, der sicherstellt, dass der PSRAM standardmäßig nicht ausgewählt ist (d. h. wenn der Flash-IC verwendet wird).
+
+##### Vorher:
+![image-before](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/opt2-before-mod.jpg)   
+
+##### Nachher:
+![image-after](../../../../../ESP3D-X/Version_2X/hardware/esp32-2432s028r/opt2-after-mod.jpg)
+
+<aside class="warning-panel">
+  <strong>Warnung:</strong>
+
+  Es scheint, dass es mehrere Versionen dieses Boards gibt, ich habe nur eine.
+
+  Der Pinout weicht von dem in den Bildern ab, und die Treiber können unterschiedlich sein.
+  
+  Die Pinouts der Boards sind [hier](https://github.com/rzeldent/platformio-espressif32-sunton)
+
+</aside>
+Da ich die beiden anderen Boards nicht habe, kann ich hier kein Update durchführen; wenn Sie in der Lage sind, kontaktieren Sie mich bitte, ich werde die Dokumentation gerne aktualisieren.
+
+Ich füge auch die Dateien hier als Referenz bei:

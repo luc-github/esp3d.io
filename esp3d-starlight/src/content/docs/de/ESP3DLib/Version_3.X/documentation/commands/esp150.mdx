@@ -1,0 +1,43 @@
+---
+title: "[ESP150]"
+description: "Boot-Verzögerung in ms lesen/setzen / Verbose boot"
+---
+
+ Boot-Verzögerung in ms lesen/setzen / Verbose boot
+
+## Eingabe
+`[ESP150](delay=time in milliseconds) (verbose=ON/OFF) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+ * delay
+    * wenn delay leer ist, wird die aktuelle Verzögerung angezeigt
+    * wenn delay nicht leer ist, wird die Verzögerung gesetzt
+
+* verbose
+    * wenn verbose leer ist, wird der aktuelle Verbose-Status angezeigt
+    * wenn verbose nicht leer ist, wird der Verbose-Status gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"150",
+   "status":"ok",
+   "data": {
+      "delay": "100",
+      "verbose": "OFF"
+    }
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `150` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die Verzögerung und der Verbose-Status

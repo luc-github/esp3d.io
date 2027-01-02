@@ -1,0 +1,38 @@
+---
+title: "[ESP500]"
+description: "Status der Authentifizierung abrufen"
+---
+
+Status der Authentifizierung abrufen
+
+## Eingabe
+`[ESP500] json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* pwd=(admin password)
+das Administratorpasswort, wenn die Authentifizierung aktiviert ist
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"500",
+   "status":"ok",
+   "data":"admin"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `500` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuell authentifizierte Benutzer
+
+ - Klartextformat
+
+```Text  
+admin
+```

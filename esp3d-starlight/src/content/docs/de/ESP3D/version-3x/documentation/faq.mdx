@@ -1,0 +1,196 @@
+---
+description : "Häufig gestellte Fragen und ihre Antworten"
+title : "Häufig gestellte Fragen"
+weight : 13
+---
+### Den Boot-Vorgang stummschalten
+
+Bei jedem Reset gibt der ESP-ROM-Bootloader (Stufe 1) einen Diagnosebericht auf 
+der Standardkonsole (UART0 und/oder USB Serial/JTAG) aus. Diese Ausgabe kann die 
+Kommunikation zwischen dem ESP und dem angeschlossenen Controller (3D-Drucker, 
+CNC-Board usw.) stören.
+
+Die Ausgabe unterscheidet sich von Chip zu Chip, sieht aber im Allgemeinen so 
+aus:
+
+```
+ets Jun  8 2016 00:22:57
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13104
+load:0x40080400,len:3036
+entry 0x400805e4
+```
+
+Eine Stummschaltung ist für den Einsatz in der Produktion oft unverzichtbar.
+<aside class="info-panel">
+  <p><strong>Hinweis:</strong></p>
+Die Ausgabe des ROM-Bootloaders ist getrennt von der Log-Ausgabe des 
+**Bootloaders zweiter Stufe** und der **Anwendung**. Beide werden über 
+`menuconfig` gesteuert:
+- `Bootloader config` → `Bootloader log verbosity` → `No output`
+- `Component config` → `Log output` → `Default log verbosity` → `No output`
+</aside>
+
+#### Beim ESP32 (klassisch)
+
+Die ROM-Meldungen lassen sich zum Schweigen bringen, indem **GPIO15 während des 
+Resets auf GND gezogen** wird. GPIO15 hat einen internen Pull-up, bleibt der Pin 
+offen, so liegt der Pegel auf HIGH und das ROM gibt normal aus. Wird der Pegel 
+beim Reset auf LOW gezogen, schaltet sich der ROM-Bootloader stumm.
+
+Dies ist eine Entscheidung zur Laufzeit: Entfernt man den Pull-down, so erscheint 
+die ROM-Ausgabe beim nächsten Reset wieder. Der Vorgang ist vollständig 
+rückgängig machbar.
+
+#### Auf ESP32-S2 / S3 / C3 / C6 / H2 / P4
+<aside class="warning-panel">
+  <p><strong>Warnung:</strong></p>
+Entgegen einer verbreiteten Fehlannahme gibt es auf diesen Chips **keinen 
+Strapping-Pin**, der den ROM-Bootloader zum Schweigen bringt. Pins wie GPIO46 
+(S2/S3), GPIO8/GPIO9 (C3/C6) oder GPIO8/GPIO27 (andere) sind Pins zur 
+**Auswahl des Boot-Modus** und keine Pins zur Log-Steuerung.
+</aside>
+Bei diesen neueren Zielgeräten erfolgt die Stummschaltung des ROM-Logs 
+**ausschließlich über eFuses**. Zwei eFuse-Felder sind relevant, je nachdem, wo 
+das ROM ausgibt:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>eFuse-Feld</th>
+      <th>Ausgabekanal</th>
+      <th>Verfügbarkeit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`UART_PRINT_CONTROL`</td>
+      <td>UART0 (`U0TXD`)</td>
+      <td>S2, S3, C3, C6, H2, P4</td>
+    </tr>
+    <tr>
+      <td>`DIS_USB_SERIAL_JTAG_ROM_PRINT`</td>
+      <td>USB-Serial/JTAG-Controller</td>
+      <td>S3, C3, C6, H2, P4 (nicht S2)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+`UART_PRINT_CONTROL` ist ein **2-Bit-Feld** (kein einfaches Ein/Aus). Seine Werte 
+sind:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Wert</th>
+      <th>Verhalten</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`0b00`</td>
+      <td>Erzwungen aktiviert (Standard)</td>
+    </tr>
+    <tr>
+      <td>`0b01`</td>
+      <td>Steuerung über GPIO (der Pin-Pegel entscheidet beim Reset)</td>
+    </tr>
+    <tr>
+      <td>`0b10`</td>
+      <td>Steuerung über GPIO (invertierte Logik)</td>
+    </tr>
+    <tr>
+      <td>`0b11`</td>
+      <td>Erzwungen deaktiviert (ROM-Log immer stumm)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+<p><strong>Hinweis:</strong></p>
+eFuses sind einmalig programmierbar.** Bits können nur von `0` auf `1` gesetzt 
+werden, niemals zurück. Sobald man `UART_PRINT_CONTROL = 0b11` (erzwungen stumm) 
+brennt, ist das ROM-Log **dauerhaft deaktiviert** und kann zum Debuggen nicht 
+wieder aktiviert werden. Ebenso ist `DIS_USB_SERIAL_JTAG_ROM_PRINT = 1` 
+irreversibel.
+
+Testen Sie Ihre Firmware gründlich, bevor Sie diese eFuses brennen.
+</aside>
+
+Die Modi "GPIO-gesteuert" (`0b01` / `0b10`) bieten einen Kompromiss: Ein 
+gewählter GPIO-Pegel beim Reset entscheidet, ob das ROM etwas ausgibt, ähnlich 
+wie bei GPIO15 beim klassischen ESP32 — aber der Pin und die Polarität werden 
+durch den eFuse-Wert festgelegt und können danach nicht mehr geändert werden.
+
+**Programmierbarer Zugriff** — ESP-IDF stellt einen Helper bereit, um das Schema 
+aus der Firmware zu setzen:
+
+```c
+#include "esp_efuse.h"
+
+// Permanently silence UART ROM log (writes UART_PRINT_CONTROL eFuse)
+esp_efuse_set_rom_log_scheme(ESP_EFUSE_ROM_LOG_ALWAYS_OFF);
+```
+
+Andere Werte sind `ESP_EFUSE_ROM_LOG_ALWAYS_ON`, `ESP_EFUSE_ROM_LOG_ON_GPIO_LOW` 
+und `ESP_EFUSE_ROM_LOG_ON_GPIO_HIGH`.
+
+**Über die Kommandozeile** — `espefuse.py` kann die eFuses direkt brennen:
+
+```bash
+# Permanently disable UART ROM boot log
+espefuse.py --port /dev/ttyUSB0 burn_efuse UART_PRINT_CONTROL 3
+
+# Permanently disable USB Serial/JTAG ROM boot log (S3/C3/C6/H2/P4)
+espefuse.py --port /dev/ttyUSB0 burn_efuse DIS_USB_SERIAL_JTAG_ROM_PRINT 1
+```
+
+#### Verwendung von ESP3D
+
+ESP3D stellt den Befehl `[ESP999]` bereit, um den entsprechenden eFuse zu brennen, 
+ohne dass `espefuse.py` oder eine separate Firmware benötigt wird:
+
+```
+[ESP999]QUIETBOOT pwd=<admin password>
+```
+
+Unterstützt auf ESP32-S2, S3, C3, C6 (und neueren Varianten, sobald sie 
+hinzugefügt werden). **Diese Aktion ist dauerhaft** — die gleichen 
+Irreversibilitätsregeln wie oben gelten.
+
+#### Beim ESP8266
+
+Es gibt auf dem ESP8266 **keine Möglichkeit, den ROM-Bootloader zum Schweigen zu 
+bringen**. Die anfänglichen Meldungen (auf GPIO1 / `U0TXD` mit 74880 Baud, danach 
+mit 115200, sobald die Anwendung startet) werden immer ausgegeben und können 
+nicht deaktiviert werden.
+
+Workarounds, je nach Hardware-Design:
+- Die Drucker-/Host-Verbindung auf einem **anderen UART** als UART0 legen, damit 
+  der ROM-Text auf dem Debug-Port bleibt.
+- UART0 TX auf einen Pin umlegen, der nicht mit dem Host verbunden ist (der 
+  ESP8266 erlaubt das Tauschen von U0TXD zu GPIO15).
+- Die Störzeichen akzeptieren und die Host-Firmware tolerant gegenüber dem 
+  anfänglichen Datenmüll machen.

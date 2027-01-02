@@ -1,0 +1,29 @@
+---
+title: "ESP3D-Befehle"
+description: "Syntax und Parameter"
+weight: 1
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## Konventionen
+1 - Leerzeichen einfügen, um Parameter zu trennen  
+2 - Wenn ein Parameter ein Leerzeichen enthält, `\` vor das Leerzeichen setzen, damit es nicht als Trennzeichen gewertet wird   
+3 - `json`, `json=YES`, `json=TRUE`, `json=1` sind Parameter, um die Ausgabe auf json umzuschalten  
+
+Standardmäßig ist die Ausgabe reiner Text. Um eine im json-Format formatierte Ausgabe zu erhalten, hängen Sie json oder json=yes nach den Hauptparametern an.
+
+Das json-Format ist: 
+```json 
+{
+    cmd:"<command id>", //the id of requested command
+    status:"<ok/error>" //give if it is success or an failure
+    data:"<response>" // response corresponding to answer in json format too
+}
+```
+
+## Befehle
+* Hilfe zu Befehlen anzeigen   
+    `[ESP]<command id> json=<no>`
+
+<AutoSubpagesList directory="ESP3D-TFT/Version_1.X/documentation/commands" maxDepth={3} />

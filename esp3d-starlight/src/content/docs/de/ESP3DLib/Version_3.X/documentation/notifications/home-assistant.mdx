@@ -1,0 +1,21 @@
+---
+title: " Home Assistant"
+---
+
+[Home Assistant](https://www.home-assistant.io/) ist eine Plattform für Heimautomatisierung
+
+Wenn Sie Home Assistant in Ihrem lokalen Netzwerk betreiben:
+
+1 - Öffnen Sie [![Open your Home Assistant instance and show your Home Assistant user's profile.](https://my.home-assistant.io/badges/profile.svg)](https://my.home-assistant.io/redirect/profile/) und erstellen Sie ein langlebiges Zugriffstoken
+
+2 - Speichern Sie das generierte Token in ESP3D und legen Sie HOMEASSISTANT als Benachrichtigungsdienst fest    
+`[ESP610]type=HOMEASSISTANT T1=xxxxxxxxxxxxx TS=homeassistant.local:8123`  
+
+3 - Geben Sie `[ESP610]` ein, um es zu überprüfen (T1 wird nicht angezeigt)   
+
+4 - Versuchen Sie, eine Nachricht zu senden:   
+  * `[ESP600]/api/services/light/toggle#\{"entity_id":"light.wintergarten_spots"\}`
+
+5 - Am Ende Ihres Gcode können Sie Folgendes einfügen, damit Ihr Staubsaugerroboter meldet, dass der Druck fertig ist:
+  * `M118 P3 [ESP600]/api/services/tts/cloud_say#\{"entity_id":"media_player.vacuum_audio","message":"3d\ print\ ready"\}`
+  * Besuchen Sie https://developers.home-assistant.io/docs/api/rest/, um auch zu erfahren, wie Zustände und Ereignisse gesendet werden

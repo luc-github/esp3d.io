@@ -1,0 +1,45 @@
+---
+title : "[ESP510]"
+description : "Sitzungs-Timeout festlegen/abfragen"
+---
+Sitzungs-Timeout festlegen/anzeigen
+
+## Eingabe
+`[ESP510](timeout) json=(no) pwd=(admin password)`
+`[ESP510]HTTP=(timeout) STREAM=(timeout) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* timeout, in Minuten (0~255), 0 bedeutet kein Timeout
+  * kein Parameter: beide Timeouts anzeigen
+  * `HTTP=(timeout)`: Sitzungs-Timeout der Weboberfläche
+  * `STREAM=(timeout)`: Sitzungs-Timeout der Stream-Clients (telnet, WebSocket, Bluetooth, USB CDC, serielle Brücke), siehe [Authentifizierung](../../authentication/)
+  * `(timeout)` allein: dasselbe wie `HTTP=(timeout)` (alte Syntax, aus Kompatibilitätsgründen beibehalten)
+  * beide Werte werden geprüft, bevor etwas gespeichert wird: wenn einer ungültig ist, wird nichts geändert
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"510",
+   "status":"ok",
+   "data":{"HTTP":"3","STREAM":"0"}
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `510` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die aktuellen Timeouts (beim Setzen: `ok`)
+
+ - Klartextformat
+
+```Text
+HTTP=3 STREAM=0
+```

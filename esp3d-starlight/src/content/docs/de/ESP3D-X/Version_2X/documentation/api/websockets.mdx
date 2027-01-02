@@ -1,0 +1,167 @@
+---
+title: "WebSockets"
+---
+
+# WebSocket-Protokoll
+
+ESP3D-X stellt **zwei separate WebSocket-Endpunkte** auf demselben HTTP-Port bereit. Sie verwenden unterschiedliche URI-Pfade und Subprotokolle. Ein Client **muss** das richtige Paar verwenden.
+
+| Endpunkt | URI | Subprotokoll (`Sec-WebSocket-Protocol`) | Rolle |
+|----------|-----|----------------------------------------|------|
+| **Terminal / WebUI** | `/ws` | `webui-v3` | Maschinen-/serieller Datenstrom + WebUI-Nachrichten |
+| **Daten (Werkzeuge)** | `/wsdata` | `esp3d-v1` | ESP-Befehle + binäre Dateiübertragung V1 |
+
+**Häufiger Fehler:** Senden von binären V1-Opcodes auf `/ws`. Der Server behandelt Binärdaten als rohen Datenstrom — **Übertragungen sind auf diesem Socket konstruktionsbedingt nicht möglich**.
+
+---
+
+## 1. Terminal-WebSocket — `/ws`, Subprotokoll `webui-v3`
+
+### Textframes (ESP → WebUI)
+
+Format: `<label>:<message>`
+
+| Nachricht | Beschreibung |
+|---------|-------------|
+| `currentID:<id>` | Wird bei der Verbindung gesendet; zuletzt verwendete Sitzungs-ID |
+| `activeID:<id>` | Broadcast, wenn ein neuer Client verbunden wird; bei abweichenden IDs sollte die Verbindung getrennt werden |
+| `PING:<time_left>:<timeout>` | Antwort zum Keepalive der Authentifizierung |
+| `PONG:<server_millis>` | Keepalive-Antwort, wenn die Authentifizierung deaktiviert ist |
+| `ERROR:<code>:<message>` | Hochladefehler (z. B. HTTP-Abbruch nicht möglich) |
+| `NOTIFICATION:<message>` | Weitergeleitete `[ESP600]`-Meldung für den WebUI-Toast |
+| `SENSOR:<value>[<unit>]` | Sensordaten (z. B. DHT22) |
+
+### Textframes (WebUI → ESP)
+
+| Nachricht | Beschreibung |
+|---------|-------------|
+| `PING:<sessionId>` | Keepalive mit aktivierter Authentifizierung |
+| `PING:0` | Keepalive ohne Authentifizierung |
+
+### Binäre Frames
+
+**ESP → Client:** Rohe Bytes aus dem CNC-/seriellen Datenstrom. Kein Anwendungsheader.
+
+**Client → ESP:** Eingehende Binärdaten werden nicht ausgewertet; Befehle als TEXT mit Zeilenende `\n` senden.
+
+### Echtzeitbefehle (beide Endpunkte)
+
+Ein Echtzeitbefehl (`?`, `!`, `~`, `0x18` und die erweiterten Befehle `0x80`–`0xA4`: Overrides, Bestätigung des Werkzeugwechsels, …) wird **allein** gesendet, am Anfang einer Zeile, ohne `\n`; er geht sofort an den Controller. Ein Textframe ist UTF-8, daher sendet ein Browser das Byte `0x80`–`0xA4` als das Paar `C2 xx`: Das Paar ist nur dann ein Echtzeitbefehl, wenn `xx` das **letzte Byte seines Frames** ist; folgt etwas anderes, ist es Text (`¡Hola`, `£5`). Über HTTP muss der Parameter `cmd=` von `/command` genau den Echtzeitbefehl enthalten.
+
+Vollständiges Protokoll (gemeinsam mit ESP3D): [WebSocket-Protokoll V1](https://github.com/luc-github/esp3d.io/blob/starlight-astro-porting/esp3d-starlight/docs/specs/websockets_protocol_V1.md).
+
+---
+
+## 2. Daten-WebSocket — `/wsdata`, Subprotokoll `esp3d-v1`
+
+Dieser Endpunkt trägt das **ESP3D WebSocket Protocol V1**: binäre Frames für Dateiübertragung und Status sowie einen Textkanal für ESP-Befehle.
+
+### Bei der Verbindung
+
+Der Server sendet zuerst **einen TEXT-Frame**: eine Willkommenszeile (`Welcome to ESP3D-X V…`). Lesen Sie sie, bevor Sie annehmen, dass die nächste Nachricht eine Befehlsantwort ist.
+
+### Textmodus
+
+Wird für ESP-Befehle und die Weiterleitung von G-Code verwendet (z. B. `[ESP720]` Liste des Flash-Speichers, `[ESP740]` Liste der SD-Karte). Für Verzeichnislisten `json=yes` verwenden.
+
+Zeilenende: Der TEXT des Clients wird gesammelt, bis `\n` oder `\r` ankommt.
+
+### Binärmodus — V1-Frame-Format
+
+Die Paketdatengröße beträgt standardmäßig **1024 Bytes**.
+
+Alle Frames haben denselben Header:
+
+| Offset | Größe | Inhalt |
+|--------|------|---------|
+| 0 | 2 | Opcode ASCII (z. B. `SR`, `RS`) |
+| 2 | 2 | Payload-Länge, **little-endian** |
+| 4 | N | Payload |
+
+**Statusbyte** (erstes Payload-Byte von `US`, `DS`, `PU`, `UE`):
+
+| Byte | Hex | Bedeutung |
+|------|-----|---------|
+| `O` | 0x4F | ok / im Leerlauf |
+| `E` | 0x45 | Fehler |
+| `B` | 0x42 | beschäftigt |
+| `A` | 0x41 | Abbruch |
+
+#### Frame-Typen
+
+**SR — Status Request (Client → ESP)**
+```
+| S | R | 0 | 0 |
+```
+
+**RS — Status Response (ESP → Client)**
+- V1 im Leerlauf: Payload = `O` + `1` (2 Bytes)
+- Veraltet: Payload = `O` (1 Byte)
+- Upload läuft: `U` + Pfad + Dateiname + Größen
+- Download läuft: `D` + Pfad + Dateiname + Größen
+
+**SU — Start Upload (Client → ESP)**
+```
+| S | U | len | path_len | path... | name_len | name... | total_size(4B LE) |
+```
+
+**US — Upload Start ACK (ESP → Client)**
+```
+| U | S | 0 | 1 | O |
+```
+
+**UP — Upload Packet (Client → ESP)**
+```
+| U | P | len | packet_id(4B LE) | data... |
+```
+
+**PU — Packet Upload ACK (ESP → Client)**
+```
+| P | U | 0 | 5 | O | id | id | id | id |
+```
+
+**EU / UE — End Upload**
+Standardaustausch zum Abschluss der Übertragung.
+
+**SD — Start Download (Client → ESP)**
+```
+| S | D | len | path_len | path... | name_len | name... |
+```
+
+**DS — Download Start ACK (ESP → Client)**
+```
+| D | S | 0 | 1 | O |
+```
+
+**DP — Download Packet (ESP → Client)**
+```
+| D | P | len | packet_id(4B LE) | data... |
+```
+
+**PD — Packet Download ACK (Client → ESP)**
+```
+| P | D | 0 | 5 | O | id | id | id | id |
+```
+
+**CM — Command (Client → ESP)**
+```
+| C | M | 0 | 1 | A |   ← abort
+```
+
+### Fähigkeitsprüfung
+
+1. WebSocket zu `/wsdata` mit dem Subprotokoll `esp3d-v1` öffnen.
+2. Den verpflichtenden Willkommens-TEXT-Frame entgegennehmen.
+3. Binäres `SR` senden (`53 52 00 00`).
+4. Auf binäres `RS` warten (Timeout: 2–5 s).
+5. Wenn das `RS`-Payload ≥ 2 Bytes hat und Byte 1 = `1` ist, unterstützt der Server die binäre Übertragung V1.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zum WebSocket-Protokoll können sich noch ändern, da ESP3D-X weiterhin aktiv entwickelt wird.</p>
+</aside>
+
+
+:::tip[Technische Einzelheiten]
+Details zur Implementierung — Architektur, Datenflüsse, Quellverweise — finden Sie im CodeWiki im Detail: [WebSocket-Server-Modul](/esp3d-x/version_2x/documentation/codewiki/websocket_server/).
+:::

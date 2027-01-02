@@ -1,0 +1,35 @@
+---
+title: "[ESP100]"
+description: "Station-SSID festlegen / anzeigen"
+---
+
+Station-SSID festlegen / anzeigen
+
+## Eingabe
+`[ESP100]<SSID> json=<no> pwd=<admin/user password>`
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* SSID
+  * wenn SSID leer ist, wird die aktuelle SSID angezeigt
+  * wenn SSID nicht leer ist, wird die SSID festgelegt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"100",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `100` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die SSID

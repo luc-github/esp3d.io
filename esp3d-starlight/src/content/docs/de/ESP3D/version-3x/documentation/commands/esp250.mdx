@@ -1,0 +1,39 @@
+---
+title : "[ESP250]"
+description : "Ton abspielen"
+---
+Ton abspielen
+
+## Eingabe
+`[ESP250]F=(frequency) D=(duration) json=(no) pwd=(user password)`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+* F
+    * wenn F leer ist, wird die aktuelle Frequenz verwendet
+    * wenn F nicht leer ist, wird die angegebene Frequenz verwendet
+
+* D
+    * wenn D leer ist, wird die aktuelle Dauer verwendet
+    * wenn D nicht leer ist, wird die angegebene Dauer verwendet
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"250",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `250` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

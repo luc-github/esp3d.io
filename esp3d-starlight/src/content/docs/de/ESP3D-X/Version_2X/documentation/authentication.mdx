@@ -1,0 +1,49 @@
+---
+title: "Authentifizierung"
+---
+
+# Authentifizierung
+
+ESP3D-X unterstützt eine optionale Authentifizierung, um den Zugriff auf das Gerät zu schützen.
+
+## Level
+
+- **Admin** — Voller Zugriff auf alle Befehle und Einstellungen
+- **User** — Begrenzter Zugriff (Kann den Status anzeigen, kann aber keine kritischen Einstellungen ändern)
+- **Guest** — Nur-Lese-Zugriff
+
+## Befehle
+
+- [ESP550](/esp3d-x/version_2x/documentation/commands/esp550/) — Admin-Passwort festlegen
+- [ESP555](/esp3d-x/version_2x/documentation/commands/esp555/) — Benutzerpasswort festlegen
+- [ESP500](/esp3d-x/version_2x/documentation/commands/esp500/) — Level anzeigen, authentifizieren oder abmelden (`[ESP500]LOGOUT`)
+- [ESP510](/esp3d-x/version_2x/documentation/commands/esp510/) — Timeouts für Inaktivität bei HTTP und Streams (`[ESP510]HTTP=<minutes> STREAM=<minutes>`)
+
+## Weboberfläche (HTTP, `/ws`)
+
+Die WebUI meldet sich einmal an und behält eine Sitzung; die Sitzung läuft nach dem HTTP-Timeout ab (Standard 3 Minuten) und wird verlängert, solange die Seite geöffnet ist.
+
+## Streams (telnet, WebSocket `/wsdata`, USB CDC, serielle Konsole)
+
+- Der Level wird bei **jeder Zeile** geprüft. Ein Gast kann nur ESP-Befehle senden: Er authentifiziert sich mit `[ESP500] pwd=<password>` (oder `pwd=` bei einem beliebigen ESP-Befehl).
+- Ein **falsches Passwort** erhält die Antwort `Wrong password`: Der Befehl wird nicht ausgeführt, und der Client **behält seinen Level**.
+- `[ESP500]LOGOUT` löscht nur die Sitzung dieses Clients; die Verbindung bleibt offen und der Client ist wieder ein Gast.
+- **Timeout bei Inaktivität** (`[ESP510]STREAM=<minutes>`, Standard 0 = kein Ablauf): Jede empfangene Zeile setzt ihn neu zurück. Nach dem Ablauf erhält der Client bei seiner nächsten Zeile oder seinem nächsten Frame `session expired` und muss sich erneut authentifizieren. Broadcast-Daten werden nur an authentifizierte Clients gesendet, deren Sitzung nicht abgelaufen ist.
+- **Ein telnet-Client und ein `/wsdata`-Client** gleichzeitig: Ein zweiter erhält `error: another client is already connected` und wird geschlossen.
+- Die serielle Konsole und die USB-CDC-Konsole folgen den gleichen Regeln, wenn die serielle Authentifizierung bei der Kompilierung aktiviert wurde.
+
+Design-Referenz: [esp3d_x_stream_authentication.md](https://github.com/luc-github/ESP3D-X/blob/main/docs/architecture/esp3d_x_stream_authentication.md).
+
+## Empfehlungen
+
+Aktivieren Sie die Authentifizierung immer, wenn Ihr Gerät über ein öffentliches Netzwerk erreichbar ist.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zur Authentifizierung können sich noch ändern, da ESP3D-X weiterhin aktiv entwickelt wird.</p>
+</aside>
+
+
+:::tip[Technische Details]
+Details zur Implementierung — Architektur, Datenflüsse, Quellverweise — finden Sie in der CodeWiki-Tiefenanalyse: [Authentifizierungsmodul](/esp3d-x/version_2x/documentation/codewiki/authentication/).
+:::

@@ -1,0 +1,45 @@
+---
+title: "[ESP900]"
+description: "Status abfragen / setzen für die serielle Hauptkommunikation"
+---
+
+Status abfragen / serielle Kommunikation setzen
+
+## Eingabe
+`[ESP900]<state> json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* state
+  * wenn state leer ist, wird der aktuelle Status angezeigt
+  * wenn state nicht leer ist, wird der Status gesetzt
+  derzeit werden nur diese Zustände unterstützt:
+    - ENABLE
+    - DISABLE
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"900",
+   "status":"ok",
+   "data":"ENABLED"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `900` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Status
+
+ -Text
+
+```Text
+ENABLED
+```

@@ -1,0 +1,54 @@
+---
+title : "[ESP780]"
+description : "Globales Dateisystem auflisten"
+---
+Globales Dateisystem auflisten
+
+## Eingabe
+`[ESP780](Root) json=(no) pwd=(admin password)`
+
+* json=no
+Das Ausgabeformat kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* Root
+  * wenn Root leer ist, werden die Dateien in /FS aufgelistet
+  * wenn Root nicht leer ist, werden die Dateien im angegebenen Repository aufgelistet
+
+
+## Ausgabe
+
+* json
+
+```json
+{
+   "cmd":"780",
+   "status":"ok",
+   "data":{
+      "path":"/",
+      "files":[
+         {"name":"FS","size":"-1"},
+         {"name":"SD","size":"-1"}
+      ], 
+      "total":"0 B",
+      "used":"0 B",
+      "occupation":"0"
+   }
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `780` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die Liste der Dateien in /FS oder im angegebenen Repository
+
+* text
+   
+```text
+Directory on Global FS : /
+[DIR]   FS
+[DIR]   SD
+Files: 0, Dirs :2
+Total: 0 B, Used: 0 B, Available: 0 B
+```

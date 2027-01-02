@@ -1,0 +1,40 @@
+---
+title : "[ESP950]"
+description : "Standardausgabe abrufen/setzen"
+---
+Standardausgabe abrufen/setzen, die USB oder seriell sein kann. Nur auf ESP32 S2-S3 Boards.
+
+## Eingabe
+`[ESP950](USB/SERIAL) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"SERIAL"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `950` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Ausgabemodus
+
+ - Im Textformat
+
+```Text
+SERIAL
+```
+
+Das System muss neu gestartet werden, um die Änderung zu übernehmen.

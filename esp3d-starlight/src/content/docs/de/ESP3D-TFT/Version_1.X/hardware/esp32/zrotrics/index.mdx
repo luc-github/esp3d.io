@@ -1,0 +1,98 @@
+---
+title: "3.5' Rotrics"
+description: "ESP32 - 3.5' (480x320) TFT"
+prev:
+  link: /esp3d-tft/version_1x/hardware/esp32/sunton-35-3248/
+  label: Sunton-35-3248
+next:
+  link: /esp3d-tft/version_1x/hardware/esp32-s3/bzm-35-4832/
+  label: BZM-V1
+---
+
+* ESP32 + SDReader + PSRAM + 3.5' TFT (480x320) mit resistivem Touchscreen
+  * [Rotrics](https://rotrics.com/products/3-5-inch-touchscreen)
+
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/zrotrics/front.png)
+
+## Anschlüsse
+* ESP32
+* PSRAM: 8MB   
+* FLASH: 8MB
+* Micro-SD-Kartensteckplatz (SDIO 1 Bit)
+* 3,5-Zoll-480x320-TFT-Display - ILI9488 (SPI)   
+* Kapazitives Touchpanel - XPT2046 (SPI)    
+* Integriertes Mikrofon   
+* Lautsprecher
+* 1 USB-C (Serielle Schnittstelle 1)
+* 1 Debug-Port: GND, 5V, EN, GPIO 0, GPIO 2, GPIO 1 (TX), GPIO 3 (RX)
+* Stromversorgung: 5V / 1A
+
+<aside class="warning-panel">
+  <strong>Hinweis:</strong>
+
+  Der USB-C-Anschluss ist tatsächlich eine reine serielle Schnittstelle 1 und kein echter USB-Anschluss.   
+
+  Die serielle Schnittstelle 1 ist die serielle Schnittstelle, die zur Kommunikation mit anderen Geräten verwendet wird.   
+
+  Die serielle Schnittstelle 0 ist die serielle Schnittstelle, die zum Programmieren des ESP32 verwendet wird; diese Schnittstelle ist nicht leicht zugänglich, da der Anschluss nicht verlötet ist.
+
+  Versuchen Sie daher nicht, das TFT über den USB-C-Anschluss zu flashen, das funktioniert nicht. 
+
+</aside>
+<aside class="warning-panel">
+  <strong>Hinweis zum USB-C-Anschluss:</strong>
+
+  Das TX der seriellen Schnittstelle 1 des ESP32 liegt an TX3 des USB-Anschlusses und das RX der seriellen Schnittstelle 1 des ESP32 liegt an RX3 des USB-Anschlusses, GND ist GND, 5V ist 5V; D+, D-, TX6 und RX6 scheinen nicht angeschlossen zu sein. 
+
+</aside>
+![image](../../../../../../ESP3D-TFT/Version_1.X/hardware/esp32/zrotrics/usb.png)
+
+## Anschlüsse
+Pin | Verwendung 
+----|-----
+GPIO 0 | GPIO 0  / CODEC_ES8388_I2S_MCLK
+GPIO 1 | TX 0
+GPIO 2 | GPIO 2  / SDIO DAT0
+GPIO 3 | RX 0
+GPIO 4 | SDIO DAT1
+GPIO 5 | CODEC_ES8388_I2S_SCLK
+GPIO 6 | SPI FLASH
+GPIO 7 | SPI FLASH 
+GPIO 8 | SPI FLASH 
+GPIO 9 | SPI FLASH
+GPIO 10 | SPI FLASH
+GPIO 11 | SPI FLASH
+GPIO 12 | TFT_BL
+GPIO 13 | TFT_TOUCH_CS
+GPIO 14 | SDIO CLK
+GPIO 15 | SDIO CMD
+GPIO 16 | 
+GPIO 17 | 
+GPIO 18 | CODEC_ES8388_I2C_SDA - CE(low) mit GND verdrahtet
+GPIO 19 | TFT_CS
+GPIO 21 | TX 1
+GPIO 22 | TFT_TOUCH_IRQ
+GPIO 23 | CODEC_ES8388_I2C_SCL
+GPIO 25 | CODEC_ES8388_I2S_LRCK
+GPIO 26 | CODEC_ES8388_I2S_DSDIN
+GPIO 27 | TFT_DC
+GPIO 32 | TFT_MOSI
+GPIO 33 | TFT_SCLK 
+GPIO 34 | TFT_MISO
+GPIO 35 | CODEC_ES8388_I2S_ASDOUT
+GPIO 36 | RX 1
+GPIO 37 | SD_DETECT (Low)
+GPIO 38 | 
+GPIO 39 | 
+
+## CODEC_ES8388
+Pin | Verwendung 
+----|-------
+ROUT1  |
+LOUT1  |
+ROUT2  | Lautsprecher
+LOUT2  |
+RIN2   |
+LIN2   |
+RIN1   |
+LIN1   | Mikrofon

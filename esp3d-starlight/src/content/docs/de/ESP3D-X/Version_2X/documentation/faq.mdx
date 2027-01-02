@@ -1,0 +1,29 @@
+---
+title: "Häufig gestellte Fragen"
+---
+
+# Häufig gestellte Fragen
+
+## Allgemein
+
+### Was ist ESP3D-X?
+ESP3D-X ist die Firmware der nächsten Generation für ESP32-basierte CNC-Handbediengeräte mit TFT-Displays und der Nachfolger von ESP3D-TFT.
+
+### Welche Boards werden unterstützt?
+Derzeit ist das PiBot CNC Pendant V1 das Referenz-Board. Weitere Boards werden schrittweise ergänzt.
+
+### Welche Maschinen-Firmwares werden unterstützt?
+FluidNC und grblHAL werden aktiv unterstützt. Marlin und andere sind geplant.
+
+## Fehlerbehebung
+
+### Der Build schlägt fehl
+Stellen Sie sicher, dass Sie ESP-IDF 5.4.x verwenden und `idf.py set-target esp32` ausgeführt haben.
+
+### Keine Verbindung zu WiFi
+Verwenden Sie [ESP100](/esp3d-x/version_2x/documentation/commands/esp100/) und [ESP101](/esp3d-x/version_2x/documentation/commands/esp101/), um die STA-Zugangsdaten zu konfigurieren.
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Die FAQ werden erweitert, sobald die Entwicklung von ESP3D-X fortschreitet.</p>
+</aside>

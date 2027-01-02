@@ -1,0 +1,34 @@
+---
+title : "[ESP300]"
+description : "Lokale lua-Skriptdatei auf /FS oder /SD verarbeiten"
+---
+Lokale lua-Skriptdatei auf /FS oder /SD verarbeiten
+
+## Eingabe
+`[ESP300](filename) json=(no) pwd=(admin password)`
+
+* json=no
+Das Ausgabeformat kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+Das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* filename
+  Der zu verarbeitende Dateiname, muss eine gültige lua-Skriptdatei auf /FS oder /SD sein
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"300",
+   "status":"ok",
+   "data":"Processing (filename)"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `300` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `Processing (filename)`, wenn die Datei verarbeitet wird

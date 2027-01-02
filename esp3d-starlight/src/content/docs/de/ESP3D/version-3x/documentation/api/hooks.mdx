@@ -1,0 +1,61 @@
+---
+description : "Beschreibung der Hooks"
+
+title : "Hooks"
+---
+
+Einige Hooks sind verfügbar, sie werden bei bestimmten Ereignissen ausgelöst.
+
+Ein Hook ist eine Definition, die eine Reihe von Befehlen enthält, die ausgeführt werden, wenn ein Ereignis ausgelöst wird.
+
+Sie können die Hooks in configuration.h an Ihre Bedürfnisse anpassen.
+
+## Hooks
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Beschreibung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`ESP_GOT_IP_HOOK`</td>
+      <td>Wird ausgelöst, wenn der ESP eine IP-Adresse erhält, führt einen Befehl aus</td>
+    </tr>
+    <tr>
+      <td>`ESP_GOT_DATE_TIME_HOOK`</td>
+      <td>Wird ausgelöst, wenn der ESP eine Datum/Uhrzeit-Angabe erhält, führt einen Befehl aus</td>
+    </tr>
+    <tr>
+      <td>`ESP_AUTOSTART_SCRIPT`</td>
+      <td>Wird beim Start des ESP ausgelöst, führt eine Reihe von Befehlen aus, getrennt durch `;`</td>
+    </tr>
+    <tr>
+      <td>`ESP_AUTOSTART_SCRIPT_FILE`</td>
+      <td>Wird beim Start des ESP ausgelöst, führt Befehle aus einer Datei aus</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+<aside class="info-panel">
+  <p><strong>Hinweis:</strong></p>
+
+    Es kann nur entweder AUTOSTART_SCRIPT oder AUTOSTART_SCRIPT_FILE definiert werden.
+</aside>
+
+## Beispiele
+
+* `#define ESP_GOT_IP_HOOK "[ESP212]IP:%ESP_IP%`
+    Zeigt die IP-Adresse auf dem Druckerbildschirm an, wenn der ESP eine IP-Adresse erhalten hat
+
+* `#define ESP_GOT_DATE_TIME_HOOK "[ESP212]Date:%ESP_DATETIME%"`
+    Zeigt Datum und Uhrzeit auf dem Druckerbildschirm an, wenn der ESP eine Datum/Uhrzeit-Angabe erhalten hat

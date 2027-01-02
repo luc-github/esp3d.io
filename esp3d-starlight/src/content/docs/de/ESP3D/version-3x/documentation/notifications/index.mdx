@@ -1,0 +1,61 @@
+---
+title : "Benachrichtigungen"
+description : "Einrichtung und Konfiguration"
+weight : 3
+---
+
+Sie können nur eine Art von Benachrichtigung aus den folgenden verwenden: 
+
+### [Pushover](https://pushover.net/)   
+Ein kostenpflichtiger Dienst
+
+Bitte folgen Sie diesem [Link](pushover/) für weitere Informationen dazu, wie Sie einen Pushover-Benachrichtigungsdienst einrichten
+
+### E-Mail über SMTP und HTTPS
+
+Bitte folgen Sie diesem [Link](email_and_smtp/) für weitere Informationen dazu, wie Sie einen E-Mail-Benachrichtigungsdienst einrichten
+
+### [IFTTT-Webhook](https://ifttt.com)   
+Ein kostenloser Dienst mit bis zu 5 Applets
+
+Bitte folgen Sie diesem [Link](ifttt/) für weitere Informationen dazu, wie Sie einen Pushover-IFTT-Dienst einrichten   
+
+### [Telegram](https://telegram.org/)    
+Ein kostenloser Dienst
+
+Bitte folgen Sie diesem [Link](telegram/) für weitere Informationen dazu, wie Sie einen Telegram-Benachrichtigungsdienst einrichten
+
+### [What's App mit callmebot ](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+Ein kostenloser Dienst
+
+Bitte folgen Sie diesem [Link](whatsapp/) für weitere Informationen dazu, wie Sie einen What's App-Benachrichtigungsdienst einrichten
+
+Die Benachrichtigung wird auch an die WebUi gesendet 
+
+### [Home Assistant](https://developers.home-assistant.io/docs/api/rest//)    
+Spricht direkt mit Ihrem lokalen Home Assistant
+
+Bitte folgen Sie diesem [Link](home-assistant/) für weitere Informationen dazu, wie Sie einen Home-Assistant-Benachrichtigungsdienst einrichten
+
+### Wie sendet man eine Nachricht?  
+Fügen Sie den folgenden Befehl einfach in das Endskript Ihres Slicers oder manuell in Ihre GCODE-Datei ein:   
+`[ESP600]msg pwd=<admin password>`
+
+### Wie fordert man den Drucker auf, einen Befehl aus einer von der SD-Karte abgespielten Datei zu senden?
+* bei Repetier   
+`M118 [ESP600]msg`
+
+* bei Marlin   
+`M118 P0 [ESP600]msg`
+
+* bei Smoothieware   
+`echo [ESP600]msg`
+
+<aside class="info-panel">
+  <p><strong>Info:</strong></p>
+    Die Nachricht kann auch die folgenden Variablen enthalten:
+
+    * %ESP_IP% : die IP-Adresse des ESP
+    * %ESP_NAME% : der Name des ESP
+    * %ESP_DATETIME% : das aktuelle Datum und die aktuelle Uhrzeit
+</aside>

@@ -1,0 +1,71 @@
+---
+title: "Makros"
+description: "Makro-Dokumentation"
+weight: 6
+---
+
+## Übersicht
+Makros sind eine leistungsstarke Funktion, mit der Benutzer häufige Aufgaben oder Arbeitsabläufe in der Anwendung automatisieren und vereinfachen können. Ein Makro ist eine anpassbare Schaltfläche oder Verknüpfung, die so konfiguriert werden kann, dass sie eine bestimmte Reihe von Aktionen ausführt, etwa das Ausführen von G-Code-Befehlen, das Laden von Dateien aus dem Speicher oder das Ansteuern von Ferngeräten.
+
+Die verfügbaren Makrotypen können vom Zielsystem und seinen Fähigkeiten abhängen. Diese Dokumentation gilt für Anwendungen wie ESP3D, ESP3DLib, ESP3D-TFT oder GrblHAL, die die ESP3D-webUI für ihre Benutzeroberfläche verwenden.
+
+## Makros einrichten
+
+### Aufrufen der Schnittstelle zur Makro-Einrichtung 
+
+* Die Schnittstelle zur Makro-Einrichtung kann über ein eigenes "Macros"-Panel im Tab Settings/Interface von ESP3D-WebUI aufgerufen werden.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/settings.png)
+
+* In diesem Panel können Benutzer ihre eigenen Makros anzeigen, erstellen und verwalten.
+
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/MacroList.png)
+
+### Sichtbarkeit und Anpassung der Makros
+Im Makros-Panel kann die Option "Show" oder "Visible when starting" festgelegt werden, um die Sichtbarkeit der Makros zu steuern.
+So können Benutzer die Anzeige der Makros entsprechend ihren Vorlieben und den Anforderungen ihres Arbeitsablaufs verwalten.
+
+### Erstellen eines neuen Makros
+1. Um ein neues Makro hinzuzufügen, klicken Sie auf die Schaltfläche "Add macro" in der Makroschnittstelle. Es wird ein neues Makro mit den Standardeinstellungen erstellt.
+2. Geben Sie einen Namen für das Makro ein und wählen Sie ein Symbol, das es repräsentiert.   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroicons.png)
+3. Konfigurieren Sie die Aktion des Makros; sie kann eine der folgenden Typen sein:   
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrotypes.png)
+   * GCODE Command: Geben Sie einen einzelnen G-Code-Befehl oder eine Folge von Befehlen ein, die durch Semikola getrennt sind. Es wird empfohlen, stattdessen einen Dateityp zu verwenden, wenn mehrere Befehle vorhanden sind.    
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macro.png)
+   * Flash File: Geben Sie eine Datei an, die im Flash-Speicher des Systems gespeichert ist und an das Zielgerät gesendet wird.   
+   ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroflash.png)
+   * SD Card File: Wählen Sie eine Datei auf der SD-Karte des Systems, die an das Zielgerät gesendet werden soll. Dies ist die bevorzugte Option gegenüber dem Flash-Speicher, da dort nur begrenzter Platz zur Verfügung steht.    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrosd.png)
+   * URL Address: Geben Sie eine URL ein, die aufgerufen wird, wenn das Makro ausgelöst wird.    
+    ![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrourl.png)
+
+4 . Optional können Sie ein Tastenkürzel (z. B. "Shift+H") zuweisen, um das Makro schnell auszuführen.
+
+### Bearbeiten eines Makros
+Um ein vorhandenes Makro zu ändern, klicken Sie auf die Makroschaltfläche, die Sie aktualisieren möchten. Dadurch wird die Konfigurationsschnittstelle des Makros geöffnet, in der Sie Name, Symbol, Aktion und Tastenkürzel des Makros ändern können.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroedit.png)
+
+### Löschen eines Makros
+Um ein Makro zu entfernen, klicken Sie auf die Schaltfläche "Trash" neben dem Makro, das Sie löschen möchten.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodelete.png)
+
+## Verwenden von Makros
+
+### Makros vom Dashboard aus aufrufen
+Sobald die Makros eingerichtet sind, werden sie auf dem Haupt-Dashboard der Anwendung als Schaltflächen angezeigt.
+Benutzer können einfach auf die Makroschaltflächen klicken, um die entsprechenden Aktionen auszulösen.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macrodashboard.png)
+
+In der mobilen Ansicht wird der Makroname möglicherweise nicht angezeigt, um UI-Platz zu sparen; stattdessen wird nur das Symbol angezeigt.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/themobileview.png)
+
+### Makros mit Tastenkürzeln ausführen
+Wenn einem Makro ein Tastenkürzel zugewiesen wurde, können Benutzer die angegebene Tastenkombination drücken, um das Makro schnell auszuführen.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/macroshortcuts.png)
+
+Eine Hilfe steht zur Verfügung, die die Liste der verfügbaren Tastenkürzel anzeigt, einschließlich der Makrokürzel.    
+![image](../../../../../ESP3D-WebUI/Version_3.X/documentation/macros/shortcutshelp.png)
+
+## Fazit
+Mit der Makro-Funktion können Benutzer ihre Interaktionen mit der Anwendung vereinfachen, indem sie wiederkehrende Aufgaben automatisieren und häufig verwendete Befehle oder Funktionen mit nur wenigen Klicks oder Tastendrücken aufrufen. Die Flexibilität, Makros verschiedener Typen zu konfigurieren, stellt sicher, dass Benutzer das System an ihre spezifischen Anforderungen anpassen und ihre Gesamtleistung steigern können.

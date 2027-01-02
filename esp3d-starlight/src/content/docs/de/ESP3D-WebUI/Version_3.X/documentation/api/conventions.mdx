@@ -1,0 +1,72 @@
+---
+title: "Syntaxkonventionen"
+description: "Syntaxkonventionen in den verwendeten Sprachen"
+weight: 1
+---
+
+<aside class="info-panel">
+  <strong>Hinweis:</strong>
+
+  Dieses Dokument ist eine Sammlung von Konventionen, die derzeit möglicherweise noch nicht implementiert sind, es aber ab sofort sein werden; der vorhandene Code wird entsprechend aktualisiert, bevor der Beta-Zustand erreicht wird.
+
+</aside>
+Der Stil sollte ebenfalls angewendet werden
+
+## Javascript
+
+### Stil
+* Prettier-Erweiterung installieren
+ `Prettier - Code-Formatierer von Prettier
+* Konfigurationsdatei definieren
+ Auswählen, ob `.prettierrc` im Wurzelverzeichnis vorhanden ist
+
+### Allgemein
+* DOM so weit wie möglich verwenden, `document.getElementById` nicht verwenden
+* switch-Anweisungen vermeiden, stattdessen ein Objekt mit der entsprechenden Methode verwenden
+* Native HTML-Tags müssen in Kleinbuchstaben geschrieben werden
+
+### Dateiname
+* Eine Datei oder ein Verzeichnis pro Hauptkomponente verwenden
+* Komponenten so weit wie möglich in mehrere Komponenten aufteilen
+* Den gleichen Dateinamen wie den Namen der Komponente verwenden
+* Wenn eine Datei keine Komponenten enthält, sollte der erste Buchstabe des Dateinamens klein geschrieben werden
+* JSON-Dateinamen / -Verzeichnisse sind in Kleinbuchstaben
+
+### Variable
+* Das erste Zeichen des Namens sollte klein geschrieben sein.
+* Großbuchstaben als Worttrenner verwenden
+* Jeder Name sollte mit einem Buchstaben beginnen.
+* Ziffern dürfen im Namen verwendet werden, aber nur nach einem Buchstaben.
+* In Namen dürfen keine Sonderzeichen / Schlüsselwörter verwendet werden
+
+### Konstante
+* Das erste Zeichen des Namens sollte klein geschrieben sein.
+* Großbuchstaben als Worttrenner verwenden
+* Jeder Name sollte mit einem Buchstaben beginnen.
+* Ziffern dürfen im Namen verwendet werden, aber nur nach einem Buchstaben.
+* In Namen dürfen keine Sonderzeichen / Schlüsselwörter verwendet werden
+
+### JSON-Objekt
+* Den Namen mit einem Großbuchstaben beginnen
+* Großbuchstaben für die Worttrennung verwenden
+* Keine Unterstriche / Bindestriche im Namen verwenden
+
+### Komponente
+* Keine class / render, sondern Fragments / Elements verwenden
+* Den Namen mit einem Großbuchstaben beginnen
+* Großbuchstaben für die Worttrennung verwenden
+* Keine Unterstriche / Bindestriche im Namen verwenden
+* Nur das exportieren, was benötigt wird
+
+### Funktion/Prozedur
+* Das erste Zeichen des Namens sollte klein geschrieben sein, wenn er mehr als einen Buchstaben enthält, oder groß geschrieben werden.
+* Großbuchstaben als Worttrenner verwenden.
+* Jeder Name sollte mit einem Buchstaben beginnen.
+* Ziffern dürfen im Namen verwendet werden, aber nur nach einem Buchstaben.
+* In Namen dürfen keine Sonderzeichen / Schlüsselwörter verwendet werden
+
+Inspiriert von:   
+
+* [Google JavaScript Style Guide+](https://google.github.io/styleguide/jsguide.html)
+* [Namenskonventionen in React JS - Upbeat Code](https://www.upbeatcode.com/react/react-naming-conventions/)
+* [10-react-naming-conventions-best-practices](https://climbtheladder.com/10-react-naming-conventions-best-practices/)

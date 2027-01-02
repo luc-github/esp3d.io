@@ -1,0 +1,46 @@
+---
+title: "Version 2.0"
+---
+
+<div class="badges">
+[![badge](https://img.shields.io/badge/ESP3D--X-2.0_alpha-red?style=flat-square&logo=github)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/commit-activity/y/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/github/last-commit/luc-github/ESP3D-X/main?style=flat-square)](https://github.com/luc-github/ESP3D-X/tree/main)
+[![badge](https://img.shields.io/discord/752822148795596940?color=blue&label=discord-esp3d&logo=discord)](https://discord.gg/Z4ujTwE)
+[![badge](https://img.shields.io/badge/IDF-v5.4.x-blue?style=flat-square&label=IDF&logo=espressif)](https://github.com/espressif/esp-idf)
+</div>
+
+Diese Version ist die Entwicklungsversion, Funktionen können sich jederzeit ändern; Feedback, PRs und Vorschläge sind willkommen.
+
+## Unterstützte Firmwaren
+
+* [FluidNC](https://github.com/bdring/FluidNC)
+* [grblHAL](https://github.com/grblHAL)
+* [grbl 1.x](https://github.com/gnea/grbl)
+* [Marlin](https://marlinfw.org/)
+* [Smoothieware](https://smoothieware.org/)
+* [Repetier](https://www.repetier.com/)
+
+## Architektur
+
+ESP3D-X ist um drei Achsen herum aufgebaut:
+
+1. **Konnektivität** — Wie das CNC-Handbediengerät mit der Maschine kommuniziert: UART, Bluetooth (BLE / BTSerial) oder IP (TCP / WebSocket)
+2. **Board / Eingaben** — Physische Peripheriegeräte: TFT, Touch, Drehgeber, Tasten, Summer, SD-Karte usw.
+3. **Maschinen-Persona** — Die Benutzeroberfläche passt sich dem Ziel-Controller an (CNC vs. 3D-Drucker)
+
+```mermaid
+flowchart TD
+    A["Konnektivität (seriell / BT / WiFi IP)"] --> B["Gemeinsamer Kern (G-Code-Host, Einstellungen, Befehle)"]
+    B --> C["Board-BSP (Eingaben)"]
+    B --> D["Ziel-FW-Persona (CNC vs. 3D-UI)"]
+    C --> E["LVGL UI"]
+    D --> E
+```
+
+## Build und Installation
+
+- [Hardware](/esp3d-x/version_2x/hardware/): unterstützte Boards und ihr Status
+- [Installation](/esp3d-x/version_2x/installation/): Web-Installer, Flashen fertiger Binärdateien mit `flash_mgr.py`, Bauen aus dem Quellcode mit `build_mgr.py`
+- [Kompilierung](/esp3d-x/version_2x/documentation/compilation/): wie eine Build-Variante definiert wird, Build-Optionen und Board-Fähigkeiten
+- [Portierung](/esp3d-x/version_2x/documentation/porting/): Hinzufügen eines Boards oder einer Build-Variante

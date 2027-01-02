@@ -1,0 +1,35 @@
+---
+title: "[ESP550]"
+description: "Admin-Passwort festlegen/ändern"
+---
+
+Admin-Passwort festlegen/ändern, nur ein authentifizierter Administrator kann das Passwort ändern
+
+## Eingabe
+`[ESP550](password) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* password
+  für das Admin-Passwort, auf 20 Zeichen begrenzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"550",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `550` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn das Passwort geändert wurde

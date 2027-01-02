@@ -1,0 +1,87 @@
+---
+title: "PiBot CNC Pendant V1"
+---
+
+Das **PiBot CNC Pendant V1** ist das Referenz-Board für die ESP3D-X-Entwicklung. Es handelt sich um ein ESP32-basiertes Handbediengerät, das eine umfassende und vielseitige Benutzeroberfläche für CNC-Maschinen bereitstellen soll.
+
+![Übersicht über das PiBot Pendant](/img/esp3d-x/images/hardware/overview.png)
+
+## Spezifikationen
+
+- **MCU**: ESP32 (Varianten mit 4 MB oder 8 MB Flash)
+- **Bildschirm**: 3,2" Farb-TFT (320 × 240)
+- **Touch**: Kapazitiver Touch-Controller (FT6336U)
+- **Eingänge:**
+  - Drehgeber
+  - 3 physische Tasten
+  - Schalter mit 4 Positionen
+  - 10K-Potentiometer (analoger Eingang)
+- **Audio**: Passiver Summer (SC8002B)
+- **Speicher**: Schnittstelle für MicroSD-Karte
+- **Konnektivität**: Bluetooth (BLE / BTSerial), WiFi, serielle Schnittstelle
+
+## ESP32-GPIO-Konfiguration
+
+### Tabelle der GPIO-Funktionen
+
+| GPIO | Funktion | Komponente | Beschreibung |
+|------|----------|-----------|-------------|
+| GPIO0 | BOOT | System | Pin zur Auswahl des Boot-Modus (Strapping-Pin) |
+| GPIO1 | TX0 | System-UART0 | Sendeleitung der seriellen Schnittstelle |
+| GPIO2 | TFT_DC | TFT-Bildschirm | Daten-/Befehlsauswahl für den Bildschirm |
+| GPIO3 | RX0 | System-UART0 | Empfangsleitung der seriellen Schnittstelle |
+| GPIO4 | Button 1 | Tastenmatrix | Taste mit direkter Masseverbindung |
+| GPIO5 | SD_CS | MicroSD-Karte | Chip Select für microSD |
+| GPIO6–11 | SPI Flash | System | Interne SPI-Flash-Anbindung, nicht verfügbar |
+| GPIO12 | TFT_MISO | TFT-Bildschirm | Master In Slave Out für den Bildschirm |
+| GPIO13 | TFT_MOSI | TFT-Bildschirm | Master Out Slave In für den Bildschirm |
+| GPIO14 | TFT_CLK | TFT-Bildschirm | SPI-Takt für den Bildschirm |
+| GPIO15 | TFT_CS | TFT-Bildschirm | Chip Select für den Bildschirm |
+| GPIO16 | Button 2 | Tastenmatrix | Taste mit direkter Masseverbindung |
+| GPIO17 | Button 3 | Tastenmatrix | Taste mit direkter Masseverbindung |
+| GPIO18 | SD_CLK | MicroSD-Karte | Taktsignal für microSD |
+| GPIO19 | SD_MISO | MicroSD-Karte | Master In Slave Out für microSD |
+| GPIO21 | TFT_LED | TFT-Bildschirm | Steuerung der Hintergrundbeleuchtung |
+| GPIO22 | Encoder A | Drehgeber | A-Signal (keine Pull-up-Widerstände) |
+| GPIO23 | SD_MOSI | MicroSD-Karte | Master Out Slave In für microSD |
+| GPIO25 | TOUCH_SCL | Touch-Controller | I2C-Takt für FT6336U |
+| GPIO26 | Buzzer | Audio | Passiver Summer (SC8002B) |
+| GPIO27 | Encoder B | Drehgeber | B-Signal (keine Pull-up-Widerstände) |
+| GPIO32 | TOUCH_SDA | Touch-Controller | I2C-Daten für FT6336U |
+| GPIO33 | Analog Input | Potentiometer | Mittlerer Abgriff des 10K-Potentiometers |
+| GPIO34 | Switch Pos 1 | 4-Positionsschalter | Mit 10K-Pull-up-Widerstand |
+| GPIO35 | Switch Pos 2 | 4-Positionsschalter | Mit 10K-Pull-up-Widerstand |
+| GPIO36 | TOUCH_IRQ | Touch-Controller | Interrupt-Signal vom FT6336U |
+| GPIO39 | Switch Pos 3 | 4-Positionsschalter | Mit 10K-Pull-up-Widerstand |
+
+## Schaltpläne
+
+![Schaltpläne des PiBot](/img/esp3d-x/schematics.png)
+
+## Build-Varianten
+
+Das PiBot V1 unterstützt mehrere Build-Varianten, die Speichergröße, Konnektivität und Zielfirmware kombinieren:
+
+| Variante | Flash | CNC-Anbindung | Zielfirmware |
+|---|---|---|---|
+| `4mb_bt_ble_fluidnc` | 4 MB | Bluetooth BLE | FluidNC |
+| `4mb_bt_serial_fluidnc` | 4 MB | Bluetooth seriell | FluidNC |
+| `4mb_serial_fluidnc` | 4 MB | seriell | FluidNC |
+| `4mb_wifi_fluidnc` | 4 MB | WiFi (TCP-Socket zur CNC) | FluidNC |
+| `8mb_bt_ble_fluidnc` | 8 MB | Bluetooth BLE | FluidNC |
+| `8mb_bt_ble_grbl` | 8 MB | Bluetooth BLE | grbl |
+| `8mb_bt_ble_grblhal` | 8 MB | Bluetooth BLE | grblHAL |
+| `8mb_bt_serial_fluidnc` | 8 MB | Bluetooth seriell | FluidNC |
+| `8mb_bt_serial_grbl` | 8 MB | Bluetooth seriell | grbl |
+| `8mb_bt_serial_grblhal` | 8 MB | Bluetooth seriell | grblHAL |
+| `8mb_serial_fluidnc` | 8 MB | seriell | FluidNC |
+| `8mb_serial_grbl` | 8 MB | seriell | grbl |
+| `8mb_serial_grblhal` | 8 MB | seriell | grblHAL |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (TCP-Socket zur CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (TCP-Socket zur CNC) | grblHAL |
+
+Die Factory-Wiederherstellungs-App wird mit den Varianten `factory_4mb` / `factory_8mb` erstellt. PiBot-Varianten werden auch fertig zum Flashen im [Web-Installer](/esp3d-x/version_2x/installation/#web-installer) veröffentlicht.
+
+## Ressourcen
+
+- [Benutzerhandbuch](/esp3d-x/version_2x/user-guide/)

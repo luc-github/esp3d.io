@@ -1,0 +1,36 @@
+---
+title: "[ESP120]"
+description: "HTTP-Status abrufen/setzen"
+---
+
+HTTP-Status abrufen/setzen, der ON oder OFF sein kann
+
+## Eingabe
+`[ESP120](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Modus gesetzt: `ON` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"120",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `120` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

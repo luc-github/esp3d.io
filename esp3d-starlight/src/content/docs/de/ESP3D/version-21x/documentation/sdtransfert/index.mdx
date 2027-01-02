@@ -1,0 +1,16 @@
+---
+title: SD-Übertragung
+description: Dokumentation zur SD-Karten-Übertragung mit ESP3D 2.1.X
+---
+
+<aside class="warning-panel" data-icon="alert">
+<strong>Wichtig</strong>
+Die SD-Übertragung verwendet das GCODE-Protokoll auf Basis der Befehle M28/M29. Dieses Protokoll wird häufig durch externe Abfragen oder Auto Reporting gestört. Außerdem ist die SD-Übertragung sehr langsam: ~0.4KB/s, was sie fast unbrauchbar macht.
+
+Deshalb wird dieses Protokoll in ESP3D nicht mehr unterstützt, und die Funktion wird `as it is` bereitgestellt.
+
+Für Dateiübertragungen ist die einzige zuverlässige Lösung für ESP3D 2.1.X eine WiFi-SD-Karte wie Toshiba FlashAir oder FYSETC SD WIFI Pro.
+
+</aside>
+
+[ESP3D 3.X](/esp3d/version-3x/) bietet bereits einige Lösungen und laufende Pläne für eine bessere SD-Unterstützung, je nach verwendeter Hardware.

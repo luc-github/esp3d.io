@@ -1,0 +1,245 @@
+---
+title: "WebDAV API"
+description: "Verwendung und API von WebDAV"
+---
+
+Der WebDAV-Server stellt Flash und SD gleichzeitig bereit.
+
+## Einführung
+Das Protokoll basiert auf HTTP und wurde entwickelt, damit Clients remote Web-Inhalte erstellen und bearbeiten können.   
+Das WebDAV-Protokoll stellt Funktionen bereit, um Ressourcen zu kopieren, zu verschieben und zu löschen sowie Eigenschaften von Ressourcen abzufragen und zu setzen.   
+Dieses Protokoll hat mehrere Funktionen, von denen viele für den Zweck dieses Projekts nutzlos sind, daher wird das Protokoll nur mit den tatsächlich benötigten Funktionen eingehalten.   
+
+Die Authentifizierung ist noch nicht implementiert.   
+
+Ein Namespace wird für XML-Tags nicht als erforderlich angesehen, da es in WebDAV-Anfragen/-Antworten keine möglichen Konflikte gibt; Windows scheint sie jedoch anzufordern, daher wurden sie hinzugefügt.  
+
+Da es sich um ein eingebettetes System im lokalen Netzwerk handelt, wird der Header `Date` nicht unterstützt; es ergibt tatsächlich keinen Sinn, ein auf 1970 basierendes Jahresdatum anzugeben, wenn das Systemdatum nicht initialisiert ist.
+
+## WebDAV-Version
+Die verwendeten Version von WebDAV ist 1, da wir die Methoden PROPATCH, LOCK und UNLOCK nicht benötigen.
+Der DAV-Header wird auf 1 gesetzt.
+Der Allow-Header wird auf GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, MKCOL, COPY, MOVE gesetzt.
+
+## Zeitformat
+Das Datumsformat für WebDAV, etwa für Änderungs- und Erstellungsdatum, ist das GMT-Zeitformat mit dem Tages- und Monatsnamen auf Englisch: `Thu, 01 Jan 1970 00:04:34 GMT`, denn auch wenn die RFC sagt, dass es in diesem Format gehen würde:`1997-12-01T17:42:21-08:00`, scheint es in Filezilla Pro und Windows nicht verwendbar zu sein, daher ist ein englisches Datum zwingend erforderlich.
+
+## GET-Methode
+Die GET-Methode wird verwendet, um Informationen über die durch die Request-URI identifizierte Ressource abzurufen. Der Inhalt der Ressource wird als Antwort-Body zurückgegeben.
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (wenn die Ressource eine Datei ist)
+- Content-Type (wenn die Ressource eine Datei ist)
+
+Der Inhalt der Antwort ist:
+ - die Datei, wenn die Ressource eine Datei ist
+ - leer, wenn die Ressource ein Verzeichnis ist
+
+Der Antwortcode ist:
+- 200, wenn die Ressource eine Datei oder ein Verzeichnis ist und die Anfrage erfolgreich war
+- 404, wenn die Ressource nicht existiert
+- 500, wenn ein Fehler beim Streamen der Datei auftritt
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+
+## HEAD-Methode
+Die HEAD-Methode wird verwendet, um Informationen über die durch die Request-URI identifizierte Ressource abzurufen. 
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+- Last-Modified
+- Content-Length (wenn die Ressource eine Datei ist)
+- Content-Type (wenn die Ressource eine Datei ist)
+
+Anders als die GET-Methode gibt die HEAD-Methode den Inhalt der Ressource nicht zurück.
+
+Der Antwortcode ist:
+- 200, wenn die Ressource eine Datei oder ein Verzeichnis ist und die Anfrage erfolgreich war
+- 404, wenn die Ressource nicht existiert
+- 500, wenn ein Fehler beim Streamen der Datei auftritt
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+
+## OPTIONS-Methode
+Die OPTIONS-Methode wird verwendet, um die Kommunikationsoptionen für WebDAV abzurufen.
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+Kein Inhalt
+Der Antwortcode ist immer 200.
+
+## DELETE-Methode
+Die DELETE-Methode wird verwendet, um die durch die Request-URI identifizierte Ressource zu löschen.
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+Kein Inhalt
+Der Antwortcode ist:
+- 204 bei Erfolg
+- 404, wenn die Ressource nicht existiert
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+- 500, wenn ein Fehler beim Löschen der Datei/des Verzeichnisses auftritt
+- 400, wenn die Ressource / oder /sd oder /fs ist
+
+## MKCOL-Methode
+Die MKCOL-Methode wird verwendet, um eine neue Sammelressource an der durch die Request-URI angegebenen Stelle zu erstellen.
+Die Anfrage hat die folgenden Header:   
+- Destination ist der Pfad der zu erstellenden Ressource. Er wird anstelle der Request-URI verwendet, wenn er vorhanden ist.
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+Kein Inhalt
+Der Antwortcode ist:
+- 201 bei Erfolg
+- 409, wenn die Ressource bereits existiert
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+- 500, wenn ein Fehler beim Erstellen des Verzeichnisses auftritt
+- 400, wenn die Ressource / oder /sd oder /fs ist
+
+## PUT-Methode
+Die PUT-Methode wird verwendet, um eine neue Ressource, die keine Collection ist, an der durch die Request-URI angegebenen Stelle zu erstellen.
+Die Anfrage hat die folgenden Header:   
+- Content-Length ist die Größe der Datei.
+- Content-Type ist der Typ der Datei.
+
+Kein Overwrite-Header, da wir die Datei immer überschreiben.
+
+Der Inhalt der Anfrage ist der Inhalt der zu erstellenden Ressource.
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+- Last-Modified
+Kein Inhalt
+Der Antwortcode ist:
+- 201 bei Erfolg und die Datei wird erstellt
+- 204 bei Erfolg und die Datei wird überschrieben
+- 412, wenn die Ressource ein Verzeichnis ist
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+- 500, wenn ein Fehler beim Erstellen der Datei auftritt
+- 507, wenn die Datei zu groß für das Ziel-Dateisystem ist
+
+## PROPFIND-Methode  
+Die PROPFIND-Methode ruft die Eigenschaften der durch die Request-URI identifizierten Ressource ab; wenn die Request-URI eine Collection ist, werden die Eigenschaften der Collection und die Eigenschaften der Mitglieder der Collection zurückgegeben.
+Die Anfrage hat die folgenden Header:
+- Depth kann 0, 1 oder infinity sein, aber wir unterstützen infinity nicht, daher verwenden wir stattdessen 1, und dieser Wert wird als Depth in der PROPFIND-Antwort zurückgegeben
+- Content-Type ist der Typ des Anfrage-Bodys. Er kann text/xml, application/xml, application/x-www-form-urlencoded oder multipart/form-data sein, aber wir unterstützen nur text/xml.
+Dieser Inhalt kann ignoriert werden, da wir immer denselben Inhaltstyp zurückgeben.
+- Content-Length ist die Größe des Anfrage-Bodys.
+
+Der Anfrage-Body kann ignoriert werden, da wir immer denselben Inhalt zurückgeben
+
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+- Content-Type ist text/xml
+- Connection: close
+- Content-Length ist die Größe des Antwort-Bodys, aber da es nicht möglich ist, die Größe des Antwort-Bodys vor dem Erstellen zu kennen, weil wir die Anzahl der Ressourcen im Verzeichnis nicht kennen, verwenden wir chunked transfer encoding. Dieser Header ist daher nicht in der Antwort vorhanden.
+ - depth=1 wird nur hinzugefügt, wenn eine Anfrage mit depth=infinity erfolgt
+
+Der Antwort-Body ist ein XML-Dokument, das die Eigenschaften der Ressource enthält.
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:">
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Wed, 25 Oct 2023 04:44:55 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>/</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/fs</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Wed, 31 Dec 1969 23:59:59 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>fs</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+  <D:response xmlns:esp3d="DAV:">
+	<D:href>/webdav/sd</D:href>
+	<D:propstat>
+	  <D:status>HTTP/1.1 200 OK</D:status>
+	  <D:prop>
+		<esp3d:getlastmodified>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:getlastmodified>
+		<esp3d:creationdate>Thu, 01 Jan 1970 00:00:00 GMT</esp3d:creationdate>
+		<D:resourcetype>
+		  <D:collection/>
+		</D:resourcetype>
+		<esp3d:displayname>sd</esp3d:displayname>
+	  </D:prop>
+	</D:propstat>
+  </D:response>
+</D:multistatus>
+
+```
+
+Der Antwortcode ist:
+- 207 bei Erfolg
+- 404, wenn die Ressource nicht existiert
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+
+## COPY-Methode
+Die COPY-Methode wird verwendet, um die durch die Request-URI identifizierte Ressource an die Ziel-URI zu kopieren.
+Das Kopieren ist nur für eine Datei und nicht für ein Verzeichnis erlaubt.
+Nur verschieben von /fs nach /fs und von /sd nach /sd
+
+Die Anfrage hat die folgenden Header:
+- Destination ist der Pfad der zu erstellenden Ressource. Er wird anstelle der Request-URI verwendet, wenn er vorhanden ist.
+- Overwrite ist ein boolescher Wert, der angibt, ob die Zielressource überschrieben werden soll, wenn sie bereits existiert. Wenn der Header nicht vorhanden ist, ist der Standardwert false.
+- Depth kann 0, 1 oder infinity sein, aber wir unterstützen das Kopieren von Collections nicht, daher wird dieser Header ignoriert 
+
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+
+Kein Inhalt
+
+Der Antwortcode ist:
+- 201 bei Erfolg und die Datei wird erstellt
+- 204 bei Erfolg und die Datei wird überschrieben
+- 404, wenn die Ressource nicht existiert
+- 413, wenn die Ressource ein Verzeichnis ist
+- 412, wenn die Zielressource bereits existiert und overwrite false ist
+- 409, wenn overwrite true ist und Ziel und Quelle unterschiedliche Typen sind (Datei oder Verzeichnis)
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+- 500, wenn ein Fehler beim Erstellen der Datei auftritt
+- 507, wenn die Datei zu groß für das Ziel-Dateisystem ist
+- 400, wenn Quelle oder Ziel / oder /sd oder /fs ist oder versucht wird, /sd nach /fs oder /fs nach /sd zu kopieren
+
+## MOVE-Methode
+Die MOVE-Methode wird verwendet, um die durch die Request-URI identifizierte Ressource an die Ziel-URI zu verschieben.
+Es gibt kein Zusammenführen von Zielressource und Quellenressource, aber die Zielressource wird überschrieben/ersetzt, wenn sie bereits existiert.
+Nur verschieben von /fs nach /fs und von /sd nach /sd
+
+Die Anfrage hat die folgenden Header:
+- Destination ist der Pfad der zu erstellenden Ressource. Er wird anstelle der Request-URI verwendet, wenn er vorhanden ist.
+- Overwrite ist ein boolescher Wert, der angibt, ob die Zielressource überschrieben werden soll, wenn sie bereits existiert. Wenn der Header nicht vorhanden ist, ist der Standardwert false.
+
+Die erforderlichen Header in der Antwort sind:
+- DAV
+- Allow
+
+Kein Inhalt
+
+Der Antwortcode ist:
+- 201 bei Erfolg und die Datei wird erstellt
+- 204 bei Erfolg und die Datei wird überschrieben
+- 404, wenn die Ressource nicht existiert
+- 412, wenn die Zielressource bereits existiert und overwrite false ist
+- 409, wenn overwrite true ist und Ziel und Quelle unterschiedliche Typen sind (Datei oder Verzeichnis)
+- 503, wenn ein Fehler beim Zugriff auf das lokale Dateisystem auftritt (z. B. Zugriff verweigert)
+- 500, wenn ein Fehler beim Erstellen der Datei auftritt
+- 400, wenn Quelle oder Ziel / oder /sd oder /fs ist oder versucht wird, /sd nach /fs oder /fs nach /sd zu verschieben

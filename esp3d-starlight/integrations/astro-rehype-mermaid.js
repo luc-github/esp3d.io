@@ -3,6 +3,7 @@ import { toHtml } from 'hast-util-to-html';
 import { toHast } from 'mdast-util-to-hast';
 import { visit } from 'unist-util-visit';
 import rehypeMermaid from './rehype-mermaid-cached.js';
+import rehypeSvgStore, { storeId } from './rehype-svg-store.js';
 
 /** Transforme le bloc mermaid en HTML avant le highlighting */
 const remarkMermaidToHtml = () => (tree) => {
@@ -35,6 +36,7 @@ export default function astroRehypeMermaid(options = {}) {
             rehypePlugins: [
               rehypeMermaidRawToHast,
               [rehypeMermaid, options],
+              [rehypeSvgStore, { storeId: storeId() }],
             ],
           },
         });

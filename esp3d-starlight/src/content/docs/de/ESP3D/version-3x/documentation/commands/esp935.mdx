@@ -1,0 +1,46 @@
+---
+title : "[ESP935]"
+description : "Native USB CDC-Client-Status festlegen / anzeigen"
+---
+Native USB CDC-Client-Status festlegen / anzeigen
+
+Nur verfügbar auf Boards, die natives USB als serielle Schnittstelle verwenden: ESP32-S2/S3/C3/C6, kompiliert mit `USB_CDC_CLIENT_FEATURE` und `ARDUINO_USB_CDC_ON_BOOT=1`. Siehe [USB](../../usb/#usb-cdc).
+
+## Eingabe
+`[ESP935](state) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* state
+  * wenn state leer ist, wird der aktuelle Status und die Verbindung eines Hosts angezeigt
+  * wenn state nicht leer ist, wird der Status gesetzt:
+    - `ENABLE`: aktiviert den Client und startet ihn sofort
+    - `DISABLE`: deaktiviert den Client, wird beim nächsten Boot angewendet (oder `CLOSE` verwenden)
+    - `CLOSE`: stoppt den Client bis zum nächsten Boot oder bis `ENABLE`; die Antwort wird gesendet, bevor der Client gestoppt wird
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"935",
+   "status":"ok",
+   "data":"ENABLED - Connected"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `935` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Status
+
+ - Klartextformat
+
+```text
+ENABLED - Connected
+```

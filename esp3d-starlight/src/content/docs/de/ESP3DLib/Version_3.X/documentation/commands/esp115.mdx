@@ -1,0 +1,36 @@
+---
+title: "[ESP115]"
+description: "Netzwerkstatus (WiFi/BT/Ethernet) sofort abrufen/setzen"
+---
+
+Netzwerkstatus (WiFi/BT/Ethernet) sofort abrufen/setzen; er kann ON oder OFF sein
+
+## Eingabe
+`[ESP115](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Einstellungsmodus gesetzt: `ON` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"115",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `115` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

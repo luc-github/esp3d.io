@@ -1,0 +1,57 @@
+---
+title : " Telegram-Benachrichtigung"
+---
+[Telegram](https://telegram.org/) ist ein kostenloser Dienst
+
+Unter der Voraussetzung, dass Sie ein Telegram-Konto haben und Telegram bereits auf Ihrem Telefon/PC installiert ist:   
+
+Sie benötigen einen Bot-Token und eine Chat-/Kanal-ID:  
+1 - Erstellen Sie einen Bot mit [BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot)
+
+* Öffnen Sie die Telegram-Anwendung und öffnen Sie den Chat mit BotFather.  
+* Geben Sie `/newbot` ein oder wählen Sie es aus  
+  ![image](/img/notifications/telegram/newbot.jpg)
+* Geben Sie den Namen des Bots (2) und seinen Benutzernamen (3) ein  
+  ![image](/img/notifications/telegram/newbot2.jpg)
+* Auf diese Weise erhalten Sie Ihren Bot-Token (4), den Sie für `T1=<bot token>` benötigen
+* Sie können Benachrichtigungen direkt von Ihrem Bot erhalten, indem Sie die numerische Chat-ID ermitteln.
+  Dazu müssen Sie Ihrem Bot etwas schreiben:
+  ![image](/img/notifications/telegram/talktobot.png)
+  Kopieren Sie diese URL in Ihren Browser und passen Sie sie mit dem Token Ihres Bots an `https://api.telegram.org/bot<TOKEN>/getUpdates?offset=-1`
+  So finden Sie schnell Ihre numerische Chat-ID `T2=<numeric chat id>`
+  ![image](/img/notifications/telegram/chatidjson.png)
+
+2 - Alternativ können Sie einen öffentlichen Kanal erstellen, wenn Sie Ihren Drucker teilen möchten. Falls nicht, fahren Sie mit Schritt 4 fort.
+   
+* Wählen Sie in Telegram einen neuen Kanal  
+![image](/img/notifications/telegram/newchannel.jpg)  
+* Geben Sie den Kanalnamen (1) und die Beschreibung (2) ein  
+![image](/img/notifications/telegram/create_channel_1.png)  
+* Machen Sie den Kanal öffentlich und erstellen Sie Ihre Kanal-ID/Chat-ID
+![image](/img/notifications/telegram/create_channel_2.png)  
+* Jetzt haben Sie Ihre Chat-ID ohne das `@`
+
+3 - Weisen Sie Ihren Bot als Administrator Ihres Kanals zu, damit er ihn nutzen kann
+
+* Drücken Sie den Titel Ihres Kanals, das obige Banner wird erweitert  
+![image](/img/notifications/telegram/channel.jpg)  
+* Wählen Sie Manage Channel
+![image](/img/notifications/telegram/create_channel_3.png)  
+* Klicken Sie auf Administrators  
+![image](/img/notifications/telegram/create_channel_4.png)   
+* Suchen Sie Ihren Bot und fügen Sie ihn hinzu  
+![image](/img/notifications/telegram/adminchannel2.jpg)
+* Bestätigen Sie, dass der Bot Zugriff auf den Kanal hat
+![image](/img/notifications/telegram/create_channel_5.png)  
+* Bestätigen Sie, dass der Bot den Kanal verwalten kann
+![image](/img/notifications/telegram/create_channel_6.png)  
+
+4 - Speichern Sie den generierten Token und die Chat-ID in ESP3D und legen Sie Telegram als Benachrichtigungsdienst fest  
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<numeric chat id>` 
+
+`[ESP610]type=TELEGRAM T1=<bot token> T2=<@chatID>` (für einen Kanal)
+
+5 - Geben Sie `[ESP610]` ein, um zu überprüfen (T1/T2 werden nicht angezeigt)  
+
+6 - Versuchen Sie, eine Nachricht zu senden:  
+`[ESP600]Hi\ there,\ test\ from\ ESP3D`

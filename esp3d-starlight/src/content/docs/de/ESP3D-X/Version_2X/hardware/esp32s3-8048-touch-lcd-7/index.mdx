@@ -1,0 +1,102 @@
+---
+title: "7.0' Waveshare ESP32-S3-Touch-LCD-7 V1.1"
+description: "ESP32-S3 7' (800×480) TFT"
+---
+
+## ESP3D-X-Unterstützung
+
+| | |
+|---|---|
+| Board-Ordner | [`boards/esp32s3_8048_touch_lcd_7`](https://github.com/luc-github/ESP3D-X/tree/main/boards/esp32s3_8048_touch_lcd_7) |
+| CMake-Option | `ESP32S3_8048_TOUCH_LCD_7` |
+| Status | ✅ Unterstützt |
+| Wiederherstellungs-App | ✅ Wiederherstellungs-App ab Werk portiert (`factory_<N>mb`-Variante) |
+| Eingaben | Nur Touch: Die Tasten des CNC-Handbediengeräts, der Encoder und der Schalter werden auf dem Bildschirm simuliert |
+
+### Build-Varianten
+
+| Variante | Flash | CNC-Verbindung | Ziel-Firmware |
+|---|---|---|---|
+| `8mb_serial_fluidnc` | 8 MB | Seriell | FluidNC |
+| `8mb_serial_grbl` | 8 MB | Seriell | grbl |
+| `8mb_serial_marlin` | 8 MB | Seriell | Marlin |
+| `8mb_wifi_fluidnc` | 8 MB | WiFi (TCP-Socket zur CNC) | FluidNC |
+| `8mb_wifi_grblhal` | 8 MB | WiFi (TCP-Socket zur CNC) | grblHAL |
+
+Siehe [Installation](/esp3d-x/version_2x/installation/), um eine Variante zu erstellen und zu flashen.
+
+## Hardware
+
+:::note
+Die folgende Hardware-Beschreibung stammt von der [ESP3D-TFT-Seite](/esp3d-tft/version_1x/hardware/esp32-s3/waveshare-70-8048/) zu diesem Board. Die dort genannten Hardware-Modifikationen und Optionen wurden noch nicht alle mit ESP3D-X überprüft.
+:::
+
+* Basierend auf ESP32-S3 + SDReader + PSRAM + 7' TFT (800x480) mit kapazitivem Touchscreen
+  * [Wavesshare](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-7)   
+  * [Aliexpress](https://www.aliexpress.com/item/1005007096249725.html)
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/front.png)
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32s3-8048-touch-lcd-7/back.png)
+
+## Funktionen
+* ESP32-S3 Dual-Core-Xtensa-32-Bit-LX7-Mikroprozessor, bis 240 MHz mit 384KB ROM, 512KB SRAM. 2.4GHz WiFi und Bluetooth 5
+* FLASH: 8MB
+* PSRAM: 8MB(OPI)
+* Micro-SD-Kartensteckplatz (SPI)
+* 7-Zoll-800x480-TFT-Anzeige - EK9716 (parallele RGB-565-Schnittstelle)
+* Kapazitives Touchpanel - GT911 (I2C - 0x5D oder 0x14)
+* IO-Expander: CH422G (I2C - 0x24)
+* 1 USB-C zu serieller Schnittstelle 0 (CH343P)
+* 1 USB-C OTG
+* I2C / SPI / GPIOs
+* Boot- und Reset-Tasten
+* UART1/2-Schalter 
+* Abmessungen: 192.96mm x 110.76mm
+* Pinleiste P1 (4 Pins) (UART2): Gnd, Rx, Tx, +3.3V
+* Pinleiste P2 (3 Pins) (Sensor AD): 3.3v, Gnd, AD
+* Pinleiste P3 (2 Pins) (CAN): L, H\
+* Pinleiste P4 (4 Pins) (I2C): VCC,Gnd, SDA, SCL
+* Pinleiste P5 (2 Pins) (RS-485): A, B
+* Pinleiste P6 (2 Pins) (Batterie): A, B
+
+## Pins
+Pin | Verwendung
+----|-----
+GPIO 0 | G1 / D6
+GPIO 1 | R0 / D9
+GPIO 2 | R1 / D10
+GPIO 3 | VSYNC
+GPIO 4 | TP_IRQ
+GPIO 5 | DE
+GPIO 6 | AD
+GPIO 7 | PCLK
+GPIO 8 | TP_SDA
+GPIO 9 | TP_SCL
+GPIO 10 | B4 / D4
+GPIO 11 | SD_MOSI
+GPIO 12 | SD_SCK
+GPIO 13 | SD_MISO
+GPIO 14 | B0 / D0
+GPIO 15 | RS485_TX
+GPIO 16 | RS485_RX
+GPIO 17 | B3 / D3
+GPIO 18 | B2 / D2
+GPIO 19 | USB_DN/CANRX
+GPIO 20 | USB_DP/CANTX
+GPIO 21 | G5 / D10
+GPIO 38 | B1 / D1
+GPIO 39 | G0 / D5
+GPIO 40 | R4 / D15
+GPIO 41 | R3 / D14
+GPIO 42 | R2 / D13
+GPIO 43 | U0TXD
+GPIO 44 | U0RXD
+GPIO 45 | G2 / D7
+GPIO 46 | HSYNC
+GPIO 47 | G4 / D9
+GPIO 48 | G3 / D8
+EXI01   | TP_RST
+EXI02   | DISP
+EXI03   | LCD_RST
+EXI04   | SD_CS
+EXI05   | USB (Low) / CAN (High)

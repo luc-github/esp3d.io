@@ -1,0 +1,717 @@
+---
+title : "Authentifizierung"
+description : "Was ist Authentifizierung bei ESP3D?"
+weight : 2
+---
+
+## Definition
+Die Authentifizierung ist eine zusätzliche Sicherheitsebene, um die ESP3D-Weboberfläche und die ESP3D-Befehle vor unbefugtem Zugriff zu schützen. Sie basiert auf einem Benutzernamen und einem Passwort. Die Authentifizierung ist optional und kann in der ESP3D-Konfiguration aktiviert/deaktiviert werden. Es gibt 3 Anmeldeebenen:
+- guest, die keine Authentifizierung erfordert
+- user, die nur eingeschränkten Zugriff auf die ESP3D-Funktionen hat
+- admin, die vollen Zugriff auf die ESP3D-Funktionen hat
+
+Derzeit können die Login-Konten nicht angepasst werden, daher ist die Authentifizierung auf die Ebenen `user` und `admin` beschränkt. Die Ebene `guest` ist immer verfügbar und kann nicht deaktiviert werden.
+
+## Konfiguration
+
+Entfernen Sie in `configuration.h` die Kommentarzeichen der folgenden Zeile, um die Authentifizierung zu aktivieren:
+```c++
+#define AUTHENTICATION_FEATURE
+```
+Das Standardpasswort für `admin` ist `admin`, für `user` ist es `user`. Sie können sie über die Weboberfläche oder die Befehle [ESP550] und [ESP555] ändern.
+
+## Verwendung
+
+### Weboberfläche
+
+Wenn die Benutzerauthentifizierung aktiviert ist, fragt die Weboberfläche nach einem Benutzernamen und einem Passwort. Ist die Authentifizierung erfolgreich, wird der Benutzer zur Weboberfläche weitergeleitet. Schlägt die Authentifizierung fehl, wird der Benutzer zur Anmeldeseite weitergeleitet.
+
+Die Weboberfläche unterstützt auch eine Inline-Authentifizierung. Das bedeutet, dass Sie den Benutzernamen und das Passwort in der URL übergeben können. Dies ist nützlich, wenn Sie Befehlszeilentools wie `curl` oder `wget` verwenden möchten, um auf die Weboberfläche zuzugreifen. Das URL-Format lautet:
+
+```html
+http://user:password@<ip_address>
+```
+
+In der Weboberfläche bleibt eine authentifizierte Sitzung offen, bis der Browser geschlossen wird. Wenn Sie den Browser schließen und wieder öffnen, werden Sie aufgefordert, sich erneut zu authentifizieren. Diese Sitzung kann auch eine Zeitüberschreitung haben. Der Standard-Timeout beträgt 3 Minuten ohne Aktivität. Sie können diesen Timeout in der Konfigurations-Weboberfläche von ESP3D oder mit dem Befehl `[ESP510]` ändern.
+
+### ESPXXX-Befehl
+
+Wenn die Benutzerauthentifizierung aktiviert ist, fragen die ESPXXX-Befehle nach einem Passwort. Ist die Authentifizierung erfolgreich, wird der Befehl ausgeführt. Schlägt die Authentifizierung fehl, wird der Befehl abgelehnt.
+
+Die Sitzung für ESPXXX-Befehle bleibt bestehen: Sobald ein Client authentifiziert ist, bleibt er authentifiziert, bis ESP3D neu gestartet wird, der Client die Verbindung trennt, er `[ESP500]LOGOUT` sendet oder das Zeitlimit seiner Sitzung abläuft.
+
+### Stream-Clients (Telnet, WebSocket, Bluetooth, USB CDC, serielle Brücke)
+
+Wenn die Authentifizierung aktiviert ist, muss sich ein Stream-Client anmelden, bevor er etwas an den Drucker senden kann:
+
+- Bis zu seiner Anmeldung kann er nur ESP-Befehle senden. Jede andere Zeile wird mit `error: authentication required, use [ESP500] pwd=<password>` abgelehnt.
+- Zum Anmelden einen beliebigen ESP-Befehl mit `pwd=` senden, zum Beispiel `[ESP500] pwd=<password>`. Der Client hat dann die Stufe dieses Passworts (Benutzer oder Admin). Ein falsches Passwort antwortet mit `Wrong password`.
+- Die Sitzung läuft nach dem Stream-Sitzungs-Timeout ab, angegeben in Minuten, in denen nichts vom Client empfangen wird (Standard 0 = kein Timeout). Festlegen mit `[ESP510]STREAM=<minutes>` oder Einstellung 1259. Wenn er abläuft, erhält der Client `session expired` und muss sich erneut anmelden.
+- `[ESP500]LOGOUT` beendet die Sitzung sofort. Ein laufender WebSocket-Datentransfer wird gestoppt, wenn die Sitzung endet.
+
+Dies hat sich in ESP3D 3.2.0 geändert (Sicherheitsfix GHSA-fr7r-qv3v-233q): Zuvor konnte ein Stream-Client G-Code senden, ohne sich anzumelden. Ein Tool, das sich per telnet oder WebSocket verbindet, muss jetzt zuerst `[ESP500] pwd=<password>` senden.
+
+## Einschränkungen
+
+Dem aktuellen Authentifizierungssystem fehlen viele Funktionen, zum Beispiel:
+- Benutzerverwaltung
+- https-Unterstützung
+- Passwortverschlüsselung
+- Passwort-Wiederherstellung   
+- Ablauf von Passwörtern nach einer Zeitspanne
+- Sperrung des Passworts bei zu vielen fehlgeschlagenen Versuchen
+
+Diese Authentifizierung sollte also nicht als unverwundbare Sicherheit betrachtet werden. Sie ist nur eine zusätzliche Sicherheitsebene.
+
+Da ESPXXX-Befehle nur auf Passwörtern beruhen, verwenden Sie nicht dasselbe Passwort für Benutzer- und Admin-Konten. Wenn Sie es tun, können Sie ESPXXX-Befehle auf Benutzerebene nicht verwenden; nach der Authentifizierung wird alles als Admin behandelt.
+
+Passwörter werden niemals im Klartext angezeigt, aber in der ESP3D-Konfiguration werden sie im Klartext gespeichert. Wenn Sie also ein Passwort ändern möchten, müssen Sie dafür die Weboberfläche oder ESPXXX-Befehle verwenden.
+In der Weboberfläche werden Passwörter durch `*******` ersetzt, daher muss jede Änderung vollständig sein und nicht nur teilweise.
+
+Alle Passwörter und sensiblen Informationen werden im Klartext gesendet. Wenn Sie ESP3D also in einem öffentlichen Netzwerk oder außerhalb Ihres lokalen Netzwerks verwenden möchten (was nicht empfohlen wird), müssen Sie ein VPN verwenden.
+
+## Geltungsbereich
+
+Hier ist der Umfang der Rechte für jede Authentifizierungsstufe:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funktion</th>
+      <th>nicht authentifiziert</th>
+      <th>Gast</th>
+      <th>Benutzer</th>
+      <th>Admin</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Weboberfläche</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>Telnet</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>WebSocket</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>WebDav</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>Bluetooth</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>Upload</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>Update</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>[[ESP0]](../commands/#commands)</td>
+      <td>Ja</td>
+      <td>Ja</td>
+      <td>Ja</td>
+      <td>Ja</td>
+    </tr>
+    <tr>
+      <td>[[ESP100]](../commands/esp100/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP101]](../commands/esp101/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP102]](../commands/esp102/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP103]](../commands/esp103/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP104]](../commands/esp104/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP105]](../commands/esp105/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP106]](../commands/esp106/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP107]](../commands/esp107/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP108]](../commands/esp108/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP109]](../commands/esp109/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP110]](../commands/esp110/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP111]](../commands/esp111/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP112]](../commands/esp112/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP114]](../commands/esp114/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP115]](../commands/esp115/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP116]](../commands/esp116/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP117]](../commands/esp117/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP118]](../commands/esp118/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP120]](../commands/esp120/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP121]](../commands/esp121/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP130]](../commands/esp130/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP131]](../commands/esp131/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP140]](../commands/esp140/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP150]](../commands/esp150/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP160]](../commands/esp160/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP161]](../commands/esp161/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP170]](../commands/esp170/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP171]](../commands/esp171/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP180]](../commands/esp180/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP181]](../commands/esp181/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP190]](../commands/esp190/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP191]](../commands/esp191/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP200]](../commands/esp200/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP201]](../commands/esp201/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP202]](../commands/esp202/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP210]](../commands/esp210/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP212]](../commands/esp212/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP214]](../commands/esp214/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP215]](../commands/esp215/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP220]](../commands/esp220/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP250]](../commands/esp250/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP290]](../commands/esp290/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP300]](../commands/esp300/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP301]](../commands/esp301/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP400]](../commands/esp400/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP401]](../commands/esp401/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP402]](../commands/esp402/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP410]](../commands/esp410/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP420]](../commands/esp420/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP444]](../commands/esp444/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set(nur RESTART)</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP450]](../commands/esp450/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP500]](../commands/esp500/)</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP510]](../commands/esp510/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP550]](../commands/esp550/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP555]](../commands/esp555/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP600]](../commands/esp600/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP610]](../commands/esp610/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP620]](../commands/esp620/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP700]](../commands/esp700/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP701]](../commands/esp701/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP710]](../commands/esp710/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP715]](../commands/esp715/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP720]](../commands/esp720/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP730]](../commands/esp730/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP740]](../commands/esp740/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP750]](../commands/esp750/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP780]](../commands/esp780/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get</td>
+    </tr>
+    <tr>
+      <td>[[ESP790]](../commands/esp790/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP800]](../commands/esp800/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP900]](../commands/esp900/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP901]](../commands/esp901/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP902]](../commands/esp902/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP910]](../commands/esp910/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get/Set</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP930]](../commands/esp930/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP931]](../commands/esp931/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP935]](../commands/esp935/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP950]](../commands/esp950/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Get</td>
+      <td>Get/Set</td>
+    </tr>
+    <tr>
+      <td>[[ESP999]](../commands/esp999/)</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Nein</td>
+      <td>Set</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## API-Beschreibung
+
+### Global
+Jede authentifizierte Sitzung hat eine eindeutige Sitzungs-ID, die auf ESP3D zusammen mit zusätzlichen Informationen gespeichert wird:
+- Sitzungs-ID (25 Zeichen)
+- Sitzungsebene (Guest / Admin / User)
+- client_id (seriell / http / telnet / WebSocket)
+- letzte Aktivität der Sitzung (Zeitstempel)
+- Client-IP (http)
+- Client-Socket-ID (telnet / WebSocket)
+
+### HTTP
+Wenn die Authentifizierung aktiviert ist, prüft der HTTP-Server, ob die Sitzung authentifiziert ist. Falls nicht, wird die Authentifizierung angefragt. Ist die Sitzung authentifiziert, wird geprüft, ob die Sitzung noch gültig ist. Falls nicht, wird die Authentifizierung erneut angefragt. Ist die Sitzung noch gültig, wird die Anfrage verarbeitet.
+Die Sitzungs-ID ist in dem Cookie `ESP3D_SESSIONID` gespeichert.

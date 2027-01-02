@@ -1,0 +1,36 @@
+---
+title: "[ESP112]"
+description: "Hostname festlegen / anzeigen"
+---
+
+Hostname festlegen / anzeigen
+
+## Eingabe
+`[ESP112](hostname) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn Authentifizierung aktiviert ist
+
+* hostname
+  * wenn hostname leer ist, wird der aktuelle Hostname angezeigt
+  * wenn hostname nicht leer ist, wird der Hostname festgelegt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"112",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` ID der angeforderten Kommando, sollte `112` sein
+* `status` Status des Kommandos, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Hostname

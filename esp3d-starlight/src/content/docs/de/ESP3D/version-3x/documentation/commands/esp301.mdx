@@ -1,0 +1,48 @@
+---
+title : "[ESP301]"
+description : "ESP300-Skript abfragen und steuern"
+---
+ESP300-Skript abfragen und steuern
+
+## Eingabe
+`[ESP301]action=(action) (CLEAR_ERROR)json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* action
+  * wenn action leer ist, wird der aktuelle Zustand angezeigt
+  * wenn action nicht leer ist, wird die Aktion gesetzt
+  derzeit werden nur diese Aktionen unterstützt:
+    - ABORT
+    - PAUSE
+    - RESUME
+
+* CLEAR_ERROR
+   * wenn CLEAR_ERROR vorhanden ist, wird der aktuelle Fehlerzustand gelöscht
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"301",
+   "status":"ok",
+   "data":{
+      "status":"processing",
+      "total":"1000",
+      "processed":"500",
+      "type":"1",
+      "name":"/SD/myscript.lua"
+   }
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `301` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle Zustand des Skripts

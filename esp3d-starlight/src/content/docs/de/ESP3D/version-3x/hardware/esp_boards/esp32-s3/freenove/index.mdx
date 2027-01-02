@@ -1,0 +1,66 @@
+---
+title : "Freenove ESP32 S3"
+description :  "Freenove ESP32 S3"
+---
+
+[Github](https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board)
+
+## Spezifikationen
+* ESP32-S3 mit 8MB Flash-Speicher, 8MB PSRAM (opi), keramische Antenne, RGB-LED, Kamera und SD-Kartenleser (SDIO 1bit)
+
+
+![image](/img/hardware/esp_boards/esp32-s3/freenove/front.jpg)
+![image](/img/hardware/esp_boards/esp32-s3/freenove/pinout.png)
+
+## Pinout
+
+SD:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Funktion</th>
+      <th>GPIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMD</td>
+      <td>38</td>
+    </tr>
+    <tr>
+      <td>CLK</td>
+      <td>39</td>
+    </tr>
+    <tr>
+      <td>D0</td>
+      <td>40</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Kamera: CAMERA_MODEL_ESP32S3_EYE
+
+RGB-LED:  WS2812_PIN  48
+ 
+
+<aside class="warning-panel">
+  <p><strong>Warnung:</strong></p>
+
+    Dieses Board kann erhebliche Erdungs- oder EMV-Probleme haben.    
+
+    Wenn Sie bei aktiviertem PSRAM eine schlechte Leistung feststellen, zum Beispiel dass die Weboberfläche 20 Sekunden im Browser zum Laden braucht oder die Kamera ruckelt, können Sie einen Workaround versuchen:
+
+    Stecken Sie das Board in ein Steckbrett und achten Sie darauf, dass jeder Pin keine Verbindung zu den anderen Pins hat, um die externen Pins abzuschirmen. Drücken Sie außerdem mit dem Finger auf die ESP-Abdeckung. Die Leistung sollte sich innerhalb weniger Sekunden wieder normalisieren.   
+
+    Lösung gefunden von [@levak](https://github.com/levak)
+
+</aside>

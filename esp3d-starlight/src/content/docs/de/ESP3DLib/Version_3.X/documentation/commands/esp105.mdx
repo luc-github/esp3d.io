@@ -1,0 +1,36 @@
+---
+title: "[ESP105]"
+description: "Access-Point-SSID festlegen / anzeigen"
+---
+
+Access-Point-SSID festlegen / anzeigen
+
+## Eingabe
+`[ESP105](SSID) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat   
+kann in JSON oder als Klartext erfolgen
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* SSID
+  * wenn SSID leer ist, wird die aktuelle SSID angezeigt
+  * wenn SSID nicht leer ist, wird die SSID festgelegt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"105",
+   "status":"ok",
+   "data":"esp3d"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `105` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die SSID

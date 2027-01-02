@@ -1,0 +1,36 @@
+---
+title: "[ESP114]"
+description: "Boot-Radio-Status abrufen/setzen"
+---
+
+Boot-Radio-Status abrufen/setzen, der ON oder OFF sein kann
+
+## Eingabe
+`[ESP114]<mode> json=<no> pwd=<admin/user password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Einstellungsmodus gesetzt: `ON` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"114",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `114` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

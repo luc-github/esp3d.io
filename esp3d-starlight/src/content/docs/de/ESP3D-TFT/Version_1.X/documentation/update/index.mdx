@@ -1,0 +1,181 @@
+---
+title: "Update-Unterstützung"
+description: "Beschreibung der Update-Funktion"
+weight: 7
+---
+
+Sie können ESP3D-TFT über die Wartungsseite, die Weboberfläche sowie über die SD-Karte und OTA aktualisieren.
+
+### Wartungsseite
+Sie können den Inhalt des Flash-Dateisystems aktualisieren/verwalten und die Firmware aktualisieren.
+
+Diese Seite ist automatisch verfügbar, wenn sich keine index.html / index.html.gz im Flash-Dateisystem befindet.  
+Eine andere Möglichkeit, darauf zuzugreifen, besteht darin, den Parameter `?forcefallback=yes` an Ihre IP-Adresse im Browser anzuhängen.  
+![image](../../../../../ESP3D-TFT/Version_1.X/documentation/update/embedded.png)
+
+### Web UI
+
+Die Webupdate-Funktion muss aktiviert sein.
+
+Sie können den Inhalt des Flash-Dateisystems aktualisieren/verwalten und die Firmware aktualisieren.  
+![image](../../../../../ESP3D-TFT/Version_1.X/documentation/update/webui-update.png)
+
+### SD-Karte  
+Die SD-Karte muss aktiviert sein und die SD-Update-Funktion muss in `configuration.h` aktiviert sein.
+
+#### Einstellungen
+Sie können alle ESP3D-Einstellungen beim Start des Boards aktualisieren, indem Sie eine ini-Datei mit dem Namen `esp3dcnf.ini` im Hauptverzeichnis der SD-Karte verwenden.
+
+```ini
+```ini
+[network]
+#Hostname string of 32 chars max
+hostname = myesp
+
+#Radio mode BT, STA, AP, SETUP, OFF
+radio_mode = STA 
+
+#Station fallback mode BT, SETUP, OFF
+sta_fallback  = SETUP
+#Active when boot device or not  Yes / No
+Radio_enabled = Yes
+
+#STA SSID string of 32 chars max 
+STA_SSID = myssid
+
+#STA Password string of 64 chars max, minimum  0 or 8 chars 
+STA_Password = *******
+
+#STA IP Mode DHCP / STATIC
+STA_IP_mode = DHCP
+
+#STA static IP
+STA_IP = 192.168.0.2
+
+#STA static gateway
+STA_GW = 192.168.0.1
+
+#STA static mask
+STA_MSK = 255.255.255.0
+
+#STA static dns
+STA_DNS = 192.168.0.1
+
+#AP SSID string of 32 chars max 
+AP_SSID = myssid
+
+#AP Password string of 64 chars max, minimum  0 or 8 chars
+AP_Password = 12345678
+
+#AP static IP
+AP_IP = 192.168.0.1
+
+#AP channel 1~14
+AP_channel = 11
+
+[services] 
+#Active or not HTTP Yes / No
+HTTP_active = Yes
+
+#HTTP Port
+HTTP_Port = 80
+
+#Active or not Telnet Yes / No
+TELNET_active = Yes
+
+#Telnet Port
+TELNET_Port = 23
+
+#Active or not WebSocket Yes / No
+WebSocket_active = Yes
+
+#WebSocket Port
+WebSocket_Port = 8282
+
+#Active or not WebDav Yes / No
+WebDav_active = Yes
+
+#WebSocket Port
+WebDav_Port = 8282
+
+#Active or not FTP Yes / No
+FTP_active = Yes
+
+#FTP control Port
+FTP_Control_Port = 21
+
+#FTP active Port
+FTP_Active_Port = 20
+
+#FTP passive Port
+FTP_Passive_Port = 55600
+
+#Auto notification
+AUTONOTIFICATION = Yes
+
+#Notification type None / PushOver / Email / Telegram /IFTTT
+NOTIF_TYPE = None 
+
+#Notification token 1 string of 64 chars max
+NOTIF_TOKEN1 = 
+
+#Notification token 2 string of 64 chars max
+NOTIF_TOKEN2 = 
+
+#Notification settings string of 127 chars max
+NOTIF_TOKEN_Settings= 
+
+#SD card Speed factor 1 2 4 6 8 16 32
+SD_SPEED = 4
+
+#Check update from SD Yes / No
+CHECK_FOR_UPDATE = Yes
+
+#Enable Buzzer Yes / No
+Active_buzzer = yes
+
+#Active Internet time Yes / No
+Active_Internet_time = yes
+
+#Time servers string of 127 chars max
+Time_server1 = 1.pool.ntp.org
+Time_server2 = 2.pool.ntp.org
+Time_server3 = 3.pool.ntp.org
+
+#time zone +/-HH:mm
+Time_zone = +08:00
+
+#Authentication passwords string of 20 chars max
+ADMIN_PASSWORD = xxxxxxx
+USER_PASSWORD = xxxxxxx
+#session time out in min
+Sesion_timeout = 3
+
+[system]
+#Target Firmware: Marlin / Repetier  / Smoothieware / GRBL / grblHAL / HP_GL
+TargetFW=Marlin
+
+#Output: SERIAL / USB
+output=SERIAL
+
+#Baud Rate
+Baud_rate = 115200
+
+#Baud Rate
+USB_Serial_Baud_rate = 115200
+```
+```
+
+Sobald das Update abgeschlossen ist, werden alle in der Datei festgelegten Passwörter durch `********` ersetzt.
+
+ 
+
+#### Firmware
+Sie können die ESP3D-Firmware beim Start des Boards aktualisieren, indem Sie eine Binärdatei mit dem Firmware-Image `esp3dfw.bin` im Hauptverzeichnis der SD-Karte verwenden.
+Wenn das Update erfolgreich ist, wird die Datei in `esp3dfw.ok` umbenannt; wenn `esp3dfw.ok` bereits existiert, wird sie zuerst mit einem Index umbenannt.
+Wenn das Update fehlschlägt, wird die Datei in `esp3dfw.bad` umbenannt, um zu vermeiden, dass bei jedem Booten ein Updateversuch gestartet wird.
+
+#### Flash-Dateisystem
+Sie können das ESP3D-Flash-Dateisystem beim Start des Boards aktualisieren, indem Sie eine Binärdatei mit dem Dateiimage `esp3dfs.bin` im Hauptverzeichnis der SD-Karte verwenden.
+Wenn das Update erfolgreich ist, wird die Datei in `esp3dfs.ok` umbenannt; wenn `esp3dfs.ok` bereits existiert, wird sie zuerst mit einem Index umbenannt.
+Wenn das Update fehlschlägt, wird die Datei in `esp3dfs.bad` umbenannt, um zu vermeiden, dass bei jedem Booten ein Updateversuch gestartet wird.

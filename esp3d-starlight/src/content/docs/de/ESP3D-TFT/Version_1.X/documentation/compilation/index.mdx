@@ -1,0 +1,57 @@
+---
+title: "Kompilierungsanleitung"
+description: "Kompilierungsanleitung"
+weight: 8
+---
+
+## Code-Formatierung
+
+### Wie wird die Code-Formatierung durchgeführt?
+#### .c/.cpp/.h/.ino-Dateien der Verzeichnisse main und hardware im Verzeichnis esp3d-tft
+Der Code muss mit dem Tool [clang-format](https://clang.llvm.org/docs/ClangFormat.html) formatiert werden. Der Konfigurationsstil ist [Google](https://google.github.io/styleguide/cppguide.html), weitere Anpassungen sind nicht erforderlich. Das Tool kann als Erweiterung in vscode hinzugefügt werden und formatiert jeweils eine aktive Datei pro Anfrage oder während des Speichervorgangs gemäß Ihren vscode-Einstellungen.
+
+In dem Repository steht ebenfalls ein Python-Skript im Wurzelverzeichnis `tools` bereit: `format_sources.py`. Dieses Skript kann verwendet werden, um alle Dateien der Verzeichnisse `main` und `hardware` sowie aller Unterverzeichnisse auf einmal zu formatieren.
+
+#### .js/.css-Dateien des Verzeichnisses embedded
+Der Code muss mit dem Tool [prettier](https://prettier.io/) formatiert werden. Der Konfigurationsstil ist `.prettierrc`, das sich im Wurzelverzeichnis des Verzeichnisses `embedded` befindet. Die Konfigurationsdatei sieht wie folgt aus:
+```json
+{
+  "printWidth": 80,
+  "tabWidth": 4,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "arrowParens": "always",
+  "requirePragma": false,
+  "insertPragma": false,
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "*.js",
+      "options": {
+        "parser": "babel"
+      }
+    },
+    {"files": "*.scss",
+      "options": {
+        "parser": "css"
+      }
+    }
+  ]
+}
+```
+
+Das Tool kann als Erweiterung in vscode hinzugefügt und wie folgt installiert werden:
+```bash
+npx install -G prettier
+```
+Prettier formatiert jeweils eine aktive Datei pro Anfrage oder während des Speichervorgangs gemäß Ihren vscode-Einstellungen.
+
+In dem Repository steht ebenfalls ein Python-Skript im Verzeichnis `embedded/tools` bereit: `format_sources.py`. Dieses Skript kann verwendet werden, um alle Dateien der Verzeichnisse `embedded/config` und `embedded/src` sowie aller Unterverzeichnisse auf einmal zu formatieren.
+
+### Wann wird die Code-Formatierung durchgeführt?
+
+Vor jedem Pull Request und vor dem Einreichen von Code muss der Code formatiert werden. Die CI prüft die Code-Formatierung und schlägt fehl, wenn der Code nicht korrekt formatiert ist.

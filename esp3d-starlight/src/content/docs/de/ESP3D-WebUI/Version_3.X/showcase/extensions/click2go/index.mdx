@@ -1,0 +1,62 @@
+---
+title: "Click to go"
+description: " Eine einfache Erweiterung, mit der Sie die Düse Ihres Druckers oder Ihr CNC-Werkzeug an eine bestimmte Position bewegen können, wenn Sie auf eine Webseite klicken"
+---
+
+Diese ESP3D-WebUI-Erweiterung ermöglicht es Ihnen, eine Darstellung des Arbeitsbereichs Ihrer Maschine anzuzeigen und damit zu interagieren. Sie bietet folgende Funktionen:  
+
+* Anzeige des Arbeitsbereichs mit X- und Y-Achse sowie anpassbaren Einteilungen.
+* Unterstützung für Maus- und Touch-Bedienung für eine intuitive Steuerung.
+* Echtzeit-Anzeige der Maschinenkoordinaten des Cursors oder des Touch-Punkts.
+* Anpassbare Styles der Benutzeroberfläche mithilfe von CSS-Variablen.
+* Anpassbares Fahrkommando, das an die Maschine gesendet wird.
+* Anpassbare Genauigkeit der Koordinaten.
+
+#### Wo findet man die Erweiterung?
+
+Die Erweiterung ist auf [ESP3D github](https://github.com/luc-github/ESP3D-WEBUI/tree/3.0/extensions/click2go) verfügbar.
+
+Das fertige Paket ist im dist-Verzeichnis [hier](https://github.com/luc-github/ESP3D-WEBUI/raw/refs/heads/3.0/extensions/click2go/dist/esp3dext-click2go.html) verfügbar
+
+#### Wie wird die Erweiterung installiert?
+
+Folgen Sie einfach den Anweisungen zur Standardinstallation einer Erweiterung [hier](../../../documentation/extensions/#install-an-extension-in-web-ui)
+
+<aside class="info-panel">
+  <strong>Hinweis:</strong>
+
+  Das fertige Paket enthält ein eingebettetes Manifest und heißt `esp3dext-click2go.html`. Laden Sie es unverändert in das Dateisystem der ESP3D-WebUI hoch (z. B. in `/extensions/`).
+
+</aside>
+#### Konfiguration
+
+Gehen Sie zu den Einstellungen
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/settings.png)
+
+Legen Sie die folgenden Parameter fest:
+
+* die Größe des Arbeitsbereichs festlegen
+* die Genauigkeit der Koordinaten festlegen
+* die Schritte festlegen, die im Arbeitsbereich angezeigt werden sollen
+* die Geschwindigkeit des Fahrkommandos festlegen
+* das Fahrkommando festlegen, das an die Maschine gesendet wird
+
+<aside class="info-panel">
+  <strong>Hinweis:</strong>
+
+  Standardmäßig verwendet das Fahrkommando absolute Koordinaten G1; auf CNC-Maschinen möchten Sie möglicherweise zum Jog-Kommando `$J=G1 X\{X\} Y\{Y\} F\{f\}` wechseln
+
+</aside>
+#### Wie verwendet man die Erweiterung?
+
+Hauptoberfläche:   
+
+Die roten Koordinaten sind die Cursorposition
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/mainui.png)
+
+Klicken Sie auf den Arbeitsbereich, um die Maschine an die angeklickte Position zu bewegen, das ist alles!   
+
+Die blauen Koordinaten sind die zuletzt angeklickte Position.
+
+![image](../../../../../../ESP3D-WebUI/Version_3.X/showcase/extensions/click2go/click.png)

@@ -1,0 +1,54 @@
+---
+title: "1.47' Waveshare ESP32-S3-LCD-1.47B"
+description: "ESP32-S3 1.47' (172x320) TFT, ohne Touch"
+---
+
+## Unterstützung für ESP3D-X
+
+| | |
+|---|---|
+| Board-Ordner | [`boards/ESP32_S3_LCD_1_47B`](https://github.com/luc-github/ESP3D-X/tree/main/boards/ESP32_S3_LCD_1_47B) |
+| CMake-Option | `ESP32_S3_LCD_1_47B` |
+| Status | ✅ Unterstützt (kleine Basis-Benutzeroberfläche: Dashboard nur lesbar) |
+| Factory-App | — Noch keine Factory-Recovery-App vorhanden. |
+| Eingaben | BOOT-Taste (wechselt die Dashboard-Seiten) |
+
+### Build-Varianten
+
+| Variante | Flash | CNC-Verbindung | Ziel-Firmware |
+|---|---|---|---|
+| `16mb_wifi_fluidnc` | 16 MB | USB + WiFi-Remote (WebUI) | FluidNC |
+
+Siehe [Installation](/esp3d-x/version_2x/installation/), um eine Variante zu erstellen und zu flashen.
+
+## Hardware
+
+![image](../../../../../ESP3D-X/Version_2X/hardware/esp32-s3-lcd-1-47b/front.png)
+
+* [Waveshare](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47B)
+* ESP32-S3R8 + W25Q128: 16MB Flash-Speicher, 8MB Oktal-PSRAM
+* 1,47-Zoll-172x320-TFT-Display - ST7789 (SPI)
+* Kein Touch-Panel
+* Micro-SD-Kartensteckplatz (SDMMC, 4-bit)
+* Natives USB (USB-CDC-Gerät an einem PC)
+* Kleine Benutzeroberflächenebene: ein Dashboard mit zwei Seiten, nur lesbar (kein Jog), die BOOT-Taste wechselt die Seiten
+
+## Pins
+
+Pin | Verwendung
+----|-----
+GPIO 0 | BOOT / Taste für die UI-Seite
+GPIO 14 | SD_CLK
+GPIO 15 | SD_CMD
+GPIO 16 | SD_D0
+GPIO 17 | SD_D2
+GPIO 18 | SD_D1
+GPIO 21 | SD_D3
+GPIO 39 | LCD_RST
+GPIO 40 | LCD_SCLK
+GPIO 41 | LCD_DC
+GPIO 42 | LCD_CS
+GPIO 43 | UART_TX
+GPIO 44 | UART_RX
+GPIO 45 | LCD_MOSI
+GPIO 48 | LCD_BL

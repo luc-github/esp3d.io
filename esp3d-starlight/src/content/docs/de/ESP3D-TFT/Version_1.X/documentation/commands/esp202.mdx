@@ -1,0 +1,36 @@
+---
+title: "[ESP202]"
+description: "SD-Karten-Geschwindigkeitsfaktor abrufen/setzen"
+---
+
+ SD-Karten-Geschwindigkeitsfaktor abrufen/setzen 1 2 4 6 8 16 32
+
+## Eingabe
+`[ESP202]SPEED=<factor> json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist 
+
+* SPEED=`<factor>`
+    * wenn der Faktor leer ist, wird der aktuelle Faktor angezeigt
+    * wenn der Faktor nicht leer ist, wird der Faktor gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"202",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `202` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der aktuelle SPI-Faktor

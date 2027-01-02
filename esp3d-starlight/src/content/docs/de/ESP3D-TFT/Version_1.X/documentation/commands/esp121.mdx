@@ -1,0 +1,36 @@
+---
+title: "[ESP121]"
+description: "HTTP-Port lesen/setzen"
+---
+
+HTTP-Port lesen/setzen
+
+## Eingabe
+`[ESP121]<port> json=<no> pwd=<admin/user password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* port
+  * wenn port leer ist, wird der aktuelle Port angezeigt
+  * wenn port nicht leer ist, wird der Port gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"121",
+   "status":"ok",
+   "data":"80"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `121` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Port

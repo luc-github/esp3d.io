@@ -1,0 +1,47 @@
+---
+title: "Benachrichtigungen"
+description: "Einrichtung und Konfiguration"
+weight: 3
+---
+
+Sie können nur eine Art von Benachrichtigung aus den folgenden verwenden: 
+
+### [Pushover](https://pushover.net/)   
+Ein kostenpflichtiger Dienst
+
+Bitte folgen Sie diesem [Link](pushover/) für weitere Informationen darüber, wie Sie einen Pushover-Benachrichtigungsdienst einrichten
+
+### [WhatsApp](https://www.callmebot.com/blog/free-api-whatsapp-messages/)    
+Ein kostenloser Dienst
+
+Bitte folgen Sie diesem [Link](whatsapp/) für weitere Informationen darüber, wie Sie einen WhatsApp-Benachrichtigungsdienst einrichten
+
+### E-Mail mit SMTP und HTTPS
+
+Bitte folgen Sie diesem [Link](email_and_smtp.md) für weitere Informationen darüber, wie Sie einen E-Mail-Benachrichtigungsdienst einrichten
+
+### [IFTTT-Webhook](https://ifttt.com)   
+Ein kostenloser Dienst mit bis zu 5 Applets
+
+Bitte folgen Sie diesem [Link](ifttt.md) für weitere Informationen darüber, wie Sie einen Pushover-iftt-Dienst einrichten   
+
+### [Telegram](https://telegram.org/)    
+Ein kostenloser Dienst
+
+Bitte folgen Sie diesem [Link](telegram/) für weitere Informationen darüber, wie Sie einen Telegram-Benachrichtigungsdienst einrichten
+
+Die Benachrichtigung wird auch an die WebUi gesendet 
+
+### Wie sendet man eine Nachricht?  
+Fügen Sie einfach den folgenden Befehl in das Endskript Ihres Slicers ein oder manuell in Ihre GCODE-Datei:   
+`[ESP600]msg pwd=<admin password>`
+
+### Wie bittet man den Drucker, einen Befehl aus einer von der SD abgespielten Datei zu senden?
+* bei Repetier   
+`M118 [ESP600]msg`
+
+* bei Marlin   
+`M118 P0 [ESP600]msg`
+
+* bei Smoothieware   
+`echo [ESP600]msg`

@@ -1,0 +1,90 @@
+---
+title: "Dateiübertragung"
+---
+
+# Dateiübertragung
+
+ESP3D-X unterstützt mehrere Methoden, um Dateien auf das Gerät und vom Gerät zu übertragen.
+
+## HTTP-Multipart-Upload
+
+### Upload in das Flash-Dateisystem
+
+```http
+POST /files
+Content-Type: multipart/form-data
+```
+
+Feldnamen:
+- `path` — Zielpfad des Verzeichnisses
+- `myfiles` — Datei(en) zum Hochladen
+- `<path><name>S` — Größenfeld für jede Datei
+
+### Upload auf die SD-Karte
+
+```http
+POST /sdfiles
+```
+
+Gleiches Multipart-Format wie beim Flash-Upload.
+
+### Firmware-Update
+
+```http
+POST /updatefw
+```
+
+Laden Sie eine `.bin`-Firmware-Datei für ein OTA-Update hoch.
+
+## WebDAV
+
+WebDAV bietet Standard-Dateioperationen über HTTP-Methoden an:
+
+| Methode | Aktion |
+|--------|--------|
+| GET | Datei lesen / Verzeichnis auflisten |
+| PUT | Datei schreiben |
+| DELETE | Datei/Verzeichnis löschen |
+| MKCOL | Verzeichnis erstellen |
+| PROPFIND | Eigenschaften auflisten |
+
+Basis-URL: `http://<esp-ip>/webdav/`
+
+Aktivieren mit: `[ESP190]STATE=ON`
+
+## WebSocket V1 Binärübertragung
+
+Der Endpunkt `/wsdata` (Subprotokoll `esp3d-v1`) unterstützt die schnelle Binärdateiübertragung mit dem ESP3D WebSocket Protocol V1.
+
+### Upload-Sequenz
+
+1. **Probe** — `SR` senden, `RS` mit Leerzustand empfangen
+2. **Start** — `SU` mit Pfad + Dateiname + Gesamtgröße senden → `US` empfangen (Bestätigung)
+3. **Pakete** — `UP` mit Paket-ID + Daten senden → `PU`-Bestätigung empfangen
+4. **Ende** — `EU` senden → `UE` empfangen
+
+### Download-Sequenz
+
+1. **Probe** — `SR` senden, `RS` mit Leerzustand empfangen
+2. **Start** — `SD` mit Pfad + Dateiname senden → `DS` empfangen (Bestätigung)
+3. **Pakete** — Server sendet `DP` mit Paket-ID + Daten → Client sendet `PD`-Bestätigung
+4. **Ende** — Server sendet `ED` → Client sendet `DE`
+
+Siehe [WebSockets API](/esp3d-x/version_2x/documentation/api/websockets/) für das vollständige V1-Frame-Format.
+
+## SD-Tools
+
+Dateien auf der SD-Karte können auch über ESP-Befehle verwaltet werden:
+- [ESP720](/esp3d-x/version_2x/documentation/commands/esp720/) — Flash-Dateisystem auflisten
+- [ESP740](/esp3d-x/version_2x/documentation/commands/esp740/) — SD-Dateisystem auflisten
+- [ESP750](/esp3d-x/version_2x/documentation/commands/esp750/) — SD-Dateioperationen (entfernen, mkdir usw.)
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Übertragungsverfahren und Protokolldetails können sich noch ändern, da sich ESP3D-X weiterhin in aktiver Entwicklung befindet.</p>
+</aside>
+
+
+:::tip[Technische Internas]
+Details zur Implementierung — Speicherebenen, Pfad-Routing, Backend-Treiber — finden Sie im CodeWiki-Deep-Dive: [Dateimodul](/esp3d-x/version_2x/documentation/codewiki/filesystem/).
+:::

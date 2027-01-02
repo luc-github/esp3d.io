@@ -1,0 +1,40 @@
+---
+title : "[ESP212]"
+description : "Ausgabe des Status an den ESP3D-Bildschirm"
+---
+Ausgabe des Status an den ESP-Bildschirm
+
+## Eingabe
+`[ESP212](Text) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* Text
+  * wenn Text nicht leer ist, wird der Text festgelegt
+  * wenn Text leer ist, wird der aktuelle Text gelöscht
+
+  Der Text kann auch die folgenden Variablen enthalten:
+  * %ESP_IP%: die IP-Adresse des ESP
+  * %ESP_NAME%: der Name des ESP
+  * %ESP_DATETIME%: das aktuelle Datum und die aktuelle Uhrzeit
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"212",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `212` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

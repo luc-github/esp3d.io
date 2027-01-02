@@ -1,0 +1,34 @@
+---
+title: "[ESP950]"
+description: "Ausgabe der Get-/Set-Befehle"
+---
+
+Ausgabe der Get-/Set-Befehle, nur zu verwenden mit einem Board mit USB-serieller Funktion
+
+## Eingabe
+` [ESP950]<SERIAL/USB> j json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* SERIAL/USB
+die zu verwendende serielle Schnittstelle, kann SERIAL oder USB sein
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"950",
+   "status":"ok",
+   "data":"USB"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `950` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, die Methode, über die mit Drucker/CNC kommuniziert wird, hier: `USB`

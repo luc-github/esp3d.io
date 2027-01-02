@@ -1,0 +1,92 @@
+---
+title: "Dokumentation"
+---
+
+import AutoSubpagesList from '~/components/AutoSubpagesList.astro';
+
+## Browserkompatibilität für ESP3D 2.1.X
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>OS</th>
+      <th>Browser</th>
+      <th>Unterstützung</th>
+      <th>Kommentar</th>
+      <th>Aktion</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Win7/Win10</td>
+      <td>IE 11</td>
+      <td>Begrenzt</td>
+      <td>Das Dashboard hat nur eine Spalte, da kein Grid-Layout unterstützt wird</td>
+      <td>Als Einschränkung definiert</td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Safari 5.1.7 2012</td>
+      <td>Gering</td>
+      <td>Das Dashboard hat nur eine Spalte, da kein Grid-Layout unterstützt wird / keine gute SVG-Unterstützung, daher keine Jog-Benutzeroberfläche</td>
+      <td>Als Einschränkung definiert</td>
+    </tr>
+    <tr>
+      <td>Win10</td>
+      <td>Edge</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7 /Win10</td>
+      <td>Chrome</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Opera</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Win7</td>
+      <td>Firefox</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Android</td>
+      <td>Chrome</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>OSX</td>
+      <td>Safari 11.1.2 2018</td>
+      <td>OK</td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+Der Dokumentationsbereich hilft Ihnen bei:
+
+<AutoSubpagesList directory="ESP3D-WebUI/Version_2.X/documentation" maxDepth={3} />

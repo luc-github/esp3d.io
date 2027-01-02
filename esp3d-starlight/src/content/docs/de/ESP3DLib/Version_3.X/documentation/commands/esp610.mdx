@@ -1,0 +1,52 @@
+---
+title: "[ESP610]"
+description: "Benachrichtigungseinstellungen festlegen/abfragen"
+---
+
+ Benachrichtigungseinstellungen festlegen/abfragen
+
+## Eingabe
+`[ESP610]type=(NONE/PUSHOVER/EMAIL/WHATSAPP/TELEGRAM/IFTTT/HOMEASSISTANT) T1=(token1) T2=(token2) TS=(Settings) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* type
+  * wenn type leer ist, wird der aktuelle Typ angezeigt
+  * wenn type nicht leer ist, wird der Typ festgelegt
+  derzeit werden nur diese Typen unterstützt:
+    - NONE
+    - PUSHOVER
+    - EMAIL
+    - TELEGRAM
+    - IFTTT (per Webhook)
+    * HOMEASSISTANT (per Webhook)
+
+* T1
+   * wenn T1 nicht leer ist, wird token1 festgelegt, was von der [Benachrichtigungsart](/esp3dlib/version_3x/documentation/notifications/) abhängt 
+
+* T2
+   * wenn T2 nicht leer ist, wird token2 festgelegt, was von der [Benachrichtigungsart](/esp3dlib/version_3x/documentation/notifications/) abhängt 
+
+* TS
+ wenn TS nicht leer ist, wird das Einstellungstoken festgelegt, was von der [Benachrichtigungsart](/esp3dlib/version_3x/documentation/notifications/) abhängt 
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"610",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `610` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn die Benachrichtigung gesendet wurde

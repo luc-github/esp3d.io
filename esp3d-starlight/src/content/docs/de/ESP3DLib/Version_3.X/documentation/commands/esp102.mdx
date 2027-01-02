@@ -1,0 +1,36 @@
+---
+title: "[ESP102]"
+description: "Station-IP-Modus festlegen / anzeigen"
+---
+
+Station-IP-Modus festlegen / anzeigen
+
+## Eingabe
+`[ESP102](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der Einstellungsmodus festgelegt: `DHCP` oder `STATIC`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"102",
+   "status":"ok",
+   "data":"DHCP"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `102` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus

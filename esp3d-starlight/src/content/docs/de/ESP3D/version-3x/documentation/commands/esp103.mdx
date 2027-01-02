@@ -1,0 +1,52 @@
+---
+title : "[ESP103]"
+description : "Station-IP-Adresse festlegen / anzeigen"
+---
+Station-IP-Adresse festlegen / anzeigen
+
+## Eingabe
+`[ESP103]IP=(IP) MSK=(IP) GW=(IP) DNS=(IP) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* IP
+  * wenn IP leer ist, wird die festgelegte IP angezeigt
+  * wenn IP nicht leer ist, wird die IP festgelegt
+
+* MSK
+    * wenn MSK leer ist, wird die festgelegte Netzwerkmaske angezeigt
+    * wenn MSK nicht leer ist, wird die Netzwerkmaske festgelegt
+
+* GW
+    * wenn GW leer ist, wird das festgelegte Gateway angezeigt
+    * wenn GW nicht leer ist, wird das Gateway festgelegt
+
+* DNS
+    * wenn DNS leer ist, wird der festgelegte DNS angezeigt
+    * wenn DNS nicht leer ist, wird der DNS festgelegt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+ "cmd": "103",
+ "status": "ok",
+ "data": {
+  "ip": "192.168.0.1",
+  "gw": "192.168.0.1",
+  "msk": "255.255.255.0",
+  "dns": "192.168.0.1"
+ }
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `103` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die IP, GW, MSK und DNS

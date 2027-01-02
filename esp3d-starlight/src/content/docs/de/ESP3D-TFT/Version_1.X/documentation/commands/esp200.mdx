@@ -1,0 +1,40 @@
+---
+title: "[ESP200]"
+description: "SD-Zustand abrufen/setzen"
+---
+
+SD-Zustand abrufen/setzen
+
+## Eingabe
+`[ESP200] json=<YES/NO> <RELEASESD> <REFRESH> pwd=<user/admin password>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+  * RELEASESD
+      * wenn RELEASESD angegeben ist, wird die SD-Karte freigegeben
+
+  * REFRESH
+      * wenn REFRESH angegeben ist, wird die SD-Karte neu gelesen
+      
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"200",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+Zustände können sein: `Busy`. `"Not available`, `ok`, `No SD card`
+
+* `cmd` ID des angeforderten Befehls, sollte `200` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`

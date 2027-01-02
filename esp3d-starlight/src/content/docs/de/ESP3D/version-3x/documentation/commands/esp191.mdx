@@ -1,0 +1,35 @@
+---
+title : "[ESP191]"
+description : "WebDav-Port abrufen/setzen"
+---
+WebDav-Port abrufen/setzen
+
+## Eingabe
+`[ESP191]<port> json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+  * port
+      * wenn port leer ist, wird der aktuelle Port angezeigt
+      * wenn port nicht leer ist, wird der Port gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"191",
+   "status":"ok",
+   "data":"80"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `191` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Port

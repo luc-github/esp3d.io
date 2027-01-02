@@ -1,0 +1,39 @@
+---
+title: PlatformIO
+description: PlatformIO-Einrichtung für ESP3D 2.1.X
+---
+
+## Entwicklungsumgebung vorbereiten
+
+- [VSCode](https://code.visualstudio.com/download) herunterladen und installieren
+- Die [PlatformIO-IDE-Erweiterung](https://platformio.org/install/ide?install=vscode) zu VSCode hinzufügen
+
+## Das ESP3D-Verzeichnis in VSCode öffnen
+
+Beim ersten Öffnen des Projekts muss VSCode alle erforderlichen Dateien herunterladen, also bitte geduldig sein.
+
+<div class="text-center">
+  <img src="/img/installation/open_vscode2_1.png" alt="ESP3D in VSCode öffnen" class="img-medium" />
+</div>
+
+## ESP3D konfigurieren
+
+Siehe die [Konfigurationsseite](../configuration/).
+
+## Das Ziel in VSCode auswählen
+
+<div class="text-center">
+  <img src="/img/installation/vscode2_1.png" alt="PlatformIO-Zielauswahl" class="img-medium" />
+</div>
+
+- Verwenden Sie `env:esp32dev` für ESP32-Boards
+- Verwenden Sie `env:esp8266` für ESP8266-Boards mit 4MB Flash
+- Verwenden Sie `env:esp01s_160mhz-2.7.4` für ESP8266-Boards mit 1MB Flash
+
+## Ihr Board anschließen
+
+Weitere Informationen finden Sie im [Abschnitt zur Hardware](../hardware/).
+
+## Ihr Modul kompilieren und flashen
+
+Verwenden Sie Upload and Monitor der von Ihnen ausgewählten Zielumgebung, um Ihr Modul zu kompilieren und zu flashen.

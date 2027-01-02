@@ -1,0 +1,89 @@
+---
+title: "Web-Handler"
+---
+
+# Web-Handler
+
+Der integrierte HTTP-Server stellt die folgenden Endpunkte bereit. Alle Pfade sind relativ zur Geräte-IP (z. B. `http://192.168.1.100/`).
+
+## Statisch & System
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/` | Liefert die integrierte WebUI (`index.html.gz`) |
+| GET | `/favicon.ico` | Favicon des Geräts |
+| GET | `/description.xml` | SSDP-Beschreibungs-XML |
+
+## Befehle & Konfiguration
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/command?cmd=<command>` | Führt einen ESP-Befehl aus (z. B. `[ESP100]`) |
+| GET | `/config` | Liefert die rohe `esp3dcnf.ini` aus dem Flash-Speicher |
+
+## Dateisystem
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/files?action=list&path=<path>` | Flash-Dateisystem auflisten |
+| POST | `/files` | Datei(en) auf den Flash-Speicher hochladen (multipart) |
+| GET | `/sdfiles?action=list&path=<path>` | SD-Karte auflisten |
+| POST | `/sdfiles` | Datei(en) auf die SD-Karte hochladen (multipart) |
+
+Unterstützte Aktionen für `/files` und `/sdfiles`:
+- `list` — Verzeichnisinhalte auflisten
+- `delete` — Eine Datei löschen
+- `deletedir` — Ein Verzeichnis löschen
+- `createdir` — Ein Verzeichnis erstellen
+
+## Authentifizierung
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| POST | `/login` | Anmeldung mit `USER` + `PASSWORD` + `SUBMIT=yes` |
+
+## Kamera
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/snap` | Ein Kamerabild aufnehmen (JPEG) |
+
+## Firmware-Update
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| POST | `/updatefw` | Firmware-Binärdatei für ein OTA-Update hochladen |
+
+## WebSocket
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/ws` | WebSocket für Terminal/WebUI (Subprotokoll `webui-v3`) |
+| GET | `/wsdata` | WebSocket für Daten/Tools (Subprotokoll `esp3d-v1`) |
+
+## WebDAV
+
+| Methode | Pfad | Beschreibung |
+|--------|------|-------------|
+| GET | `/webdav/?*` | Datei/Verzeichnis lesen |
+| PUT | `/webdav/?*` | Datei schreiben |
+| DELETE | `/webdav/?*` | Datei/Verzeichnis löschen |
+| MKCOL | `/webdav/?*` | Verzeichnis erstellen |
+| PROPFIND | `/webdav/?*` | Eigenschaften auflisten |
+| OPTIONS | `/webdav/?*` | CORS/Optionen |
+| HEAD | `/webdav/?*` | Existenz prüfen |
+
+## Fehlerbehandlung
+
+- **404** — Der Handler `file_not_found` gibt eine allgemeine Fehlerseite zurück
+- **401** — Der Handler `not_authenticated` löst den Anmeldeablauf aus
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Die Verfügbarkeit der Handler hängt von der Build-Konfiguration ab (CMake-Funktionen). Einige Handler sind nur vorhanden, wenn der entsprechende Dienst mitkompiliert wurde.</p>
+</aside>
+
+
+:::tip[Technische Details]
+Details zur Implementierung — Architektur, Datenflüsse, Quellverweise — finden Sie in der tiefgehenden Analyse im CodeWiki: [HTTP-Dienstmodul](/esp3d-x/version_2x/documentation/codewiki/http_service/).
+:::

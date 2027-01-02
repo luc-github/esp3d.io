@@ -1,0 +1,36 @@
+---
+title : "[ESP118]"
+description : "Zustand des Fallback-Modus der Ethernet-Station beim Booten festlegen"
+---
+Legt den Zustand des Fallback-Modus der Ethernet-Station beim Booten fest; möglich sind BT, OFF
+
+## Eingabe
+
+`[ESP118](mode) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat   
+kann in JSON oder als Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * ist mode leer, wird der aktuelle Modus angezeigt
+  * ist mode nicht leer, wird der Einstellungswert festgelegt: `BT`, `WIFI-SETUP` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"118",
+   "status":"ok",
+   "data":"OFF"
+}
+``` 
+
+* `cmd` ID des angeforderten Befehls, sollte `118` sein  
+* `status` Status des Befehls, sollte `ok` sein  
+* `data` Inhalt der Antwort, hier der Modus

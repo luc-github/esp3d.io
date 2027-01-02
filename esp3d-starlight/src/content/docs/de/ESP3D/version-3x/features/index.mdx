@@ -1,0 +1,78 @@
+---
+title : "Funktionen"
+
+---
+Die Funktionen von V3.X sind:
+
+* Integrierte Wartungsseite (Terminal / lokales FS-Update / ESP3D-Firmware-Update)
+* WebUI-Unterstützung
+    * Hinweis: Der integrierte Webserver stellt keine Brotli-komprimierten (`.br`) Assets bereit. Brotli erfordert HTTPS mit einem gültigen (nicht selbstsignierten) Zertifikat und zusätzlichen Speicher, der in ESP3D derzeit nicht verfügbar ist:
+        * **ESP8266 / ESP8285**: Unzureichender Speicher für HTTPS → nicht unterstützt
+        * **ESP32**: Derzeit ist kein HTTPS-Server implementiert → möglicherweise zukünftige Ergänzung
+* Unterstützung für ESP8285 / ESP8266 / ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3
+* WiFi-/Ethernet-Unterstützung
+* Unterstützung für Raw-TCP-/serielle Bridge (leichtgewichtiges telnet)
+* Konfiguration der Boot-Verzögerung
+* Unterstützung für Websocket-/serielle Bridge
+* Unterstützung für seriell / serielle Bridge
+* Unterstützung für Bluetooth-Serial-Bridge (sofern BT unterstützt wird)
+* Unterstützung für Dateiübertragung per WebSocket (binäres V1-Protokoll auf `/wsdata`)
+* Unterstützung für das MKS-Serial-Protokoll
+* Konfiguration serieller Befehle
+* Unterstützung der Authentifizierung (Administrator / Benutzer)
+* FTP-Unterstützung (auf 1 Verbindung gleichzeitig begrenzt)
+* WebDav-Unterstützung
+* Unterstützung für lokales FS:
+    * Little FS
+    * Fat (nur ESP32)
+* SD-Unterstützung
+    * Dateiformat
+      * Natives SPI
+      * Natives SDIO (nur ESP32)
+      * SDFat 2.x
+    * Verbindung
+      * Direkte Verbindung
+        * z. B.: ESP32cam
+      * Geteilte Verbindung über Hardware-Schalter (V2.2-Mechanismus)
+        * z. B.: Panucatt Wifi Backpack / Azteeg X5 WiFi
+        * FYSETC WiFi SD
+      * Schneller Upload von MKS über serielle Schnittstelle
+    * NICHT MEHR UNTERSTÜTZT
+        * M28/M29-Dateiübertragungsprotokoll
+    * Dateiübertragung per WebSocket mit binärem V1-Protokoll auf `/wsdata`
+* USB-Unterstützung (nur ESP32-S2/S3)
+    * USB Serial: Der ESP ist USB-Host, der Drucker ist an den OTG-Port angeschlossen, siehe [USB](../documentation/usb/#usb-serial-otg)
+    * USB-CDC-Client: Der ESP ist USB-Gerät, ein Computer, der an seinen nativen USB-Port angeschlossen ist, kann Befehle senden (ESP32-S2/S3/C3/C6), siehe [USB](../documentation/usb/#usb-cdc)
+* Globales FS unter FTP / Webdav: SD + lokales FS im selben Verzeichnis
+* Buzzer-Unterstützung
+* Unterstützung für Recovery-Pin
+* Steuerung von Pins per Befehlen
+* ESP32-Kamera-Unterstützung (nur mit PSRAM)
+* Grundlegende Unterstützung für OLED-Bildschirme
+    * I2C SSD1306 128x64
+    * I2C SSDSH1106 132x64
+* Grundlegende Unterstützung für TFT-Bildschirme
+    * SPI ST7789 135x240
+    * SPI ST7789 240x240
+* Unterstützung für Zeitsynchronisierung (manuell / Internetserver)
+* Unterstützung für den Lua-Interpreter (in Arbeit)
+* Unterstützung für Benachrichtigungen
+    * WebUI
+    * TFT/OLED
+    * E-Mail
+    * WhatsApp
+    * Telegram
+    * PushOver
+    * IFTTT
+    * Home Assistant
+* Unterstützung für Sensoren
+    * DHT 11/22
+    * Analog
+    * BMX280
+* Unterstützung für automatische Skripte beim Start
+* Grundlegender Host-GCODE-Stream für Makros, die auf dem lokalen FS liegen (in Arbeit)
+* Update
+    * ESP3D-Konfiguration mithilfe einer ini-Datei auf der SD
+    * ESP3D-Update mithilfe einer Binärdatei auf der SD
+    * OTA-Unterstützung
+    * Update per WebUI

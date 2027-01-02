@@ -1,0 +1,36 @@
+---
+title: "[ESP402]"
+description: "SD-Updater-Prüfung beim Booten abrufen/setzen"
+---
+
+ SD-Updater-Prüfung beim Booten abrufen/setzen
+
+## Eingabe
+`[ESP402]<state> json=<no> pwd=<admin password>`   
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* state
+  * wenn state leer ist, wird der aktuelle Zustand angezeigt
+  * wenn state nicht leer ist, wird der Zustand ON, OFF gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"402",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `402` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Zustand

@@ -1,0 +1,35 @@
+---
+title : "[ESP161]"
+description : "WebSocket-Port abrufen/setzen"
+---
+WebSocket-Port abrufen/setzen
+
+## Eingabe
+`[ESP161]<port> json=<no> pwd=<admin/user password>`  
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* Port
+  * wenn Port leer ist, wird der aktuelle Port angezeigt
+  * wenn Port nicht leer ist, wird der Port gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"161",
+   "status":"ok",
+   "data":"81"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `161` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Port

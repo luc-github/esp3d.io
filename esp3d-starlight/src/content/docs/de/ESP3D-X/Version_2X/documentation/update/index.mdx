@@ -1,0 +1,47 @@
+---
+title: "Update"
+---
+
+# Update
+
+ESP3D-X unterstützt Firmware- und WebUI-Updates über die SD-Karte oder per OTA.
+
+## Update über SD-Karte
+
+Kopieren Sie die Datei in das **Wurzelverzeichnis** der SD-Karte und starten Sie das Gerät neu: Das Update wird beim Booten ausgeführt. Pro Bootvorgang wird nur ein Update angewendet, und zwar in dieser Reihenfolge:
+
+| Priorität | Datei | Was es aktualisiert |
+|---|---|---|
+| 1 | `esp3dfw.bin` | Firmware (benötigt eine zweite App-Partition, siehe unten) |
+| 2 | `esp3dcnf.ini` | Alle Einstellungen |
+| 3 | `ui_resources.bin` | Gesamte UI-Ressourcen-Partition (Symbole, Schriftarten, Farben, Sprachen, Töne) |
+| 4 | `esp3dtheme.ini` | Designfarben |
+| 5 | `ui_*.lng` | Sprachpakete |
+| 6 | `esp3dsound.ini` | UI-Töne (Ereignisse, die nicht gelistet sind, behalten ihren Ton) |
+| 7 | `esp3dres/*.bin`, `esp3dres/*.fnt` | Einzelne Symbole oder Schriftarten |
+
+Nach dem Update wird die Datei in `.ok` umbenannt (Erfolg; die Passwörter in `esp3dcnf.ok` sind verschleiert) oder in `.bad` (Fehler). Eine ältere `.ok`- / `.bad`-Datei wird als `.ok1`, `.ok2`, … aufbewahrt.
+
+**Boards mit einer einzigen App-Partition** können `esp3dfw.bin` nicht selbst flashen: Verwenden Sie die **Factory-Wiederherstellungs-App** (`[ESP444]FACTORY` oder das TFT-Menü), die die Firmware von der SD-Karte flashet. Die anderen Dateien werden weiterhin von der Hauptfirmware aktualisiert.
+
+## OTA-Update
+
+Wenn WiFi aktiviert ist, können Firmware-Updates kabellos durchgeführt werden.
+
+## Anpassungsdateien
+
+Dieselbe SD-Karten-Mechanik wendet Designfarben, Töne, Sprachpakete, Symbole, Logo und Schriftarten an — siehe [Anpassung](/esp3d-x/version_2x/documentation/customization/).
+
+## Befehle
+
+- [ESP402](/esp3d-x/version_2x/documentation/commands/esp402/) — Prüfen des Updates beim Booten
+
+<aside class="warning-panel" data-icon="alert">
+  <h4>Pre-Alpha-Dokumentation</h4>
+  <p>Details zum Update können sich noch ändern, da ESP3D-X weiterhin aktiv entwickelt wird.</p>
+</aside>
+
+
+:::tip[Technische Einzelheiten]
+Details zur Implementierung — Architektur, Datenflüsse, Quellverweise — finden Sie im CodeWiki im Detail: [Update Service](/esp3d-x/version_2x/documentation/codewiki/update_service/).
+:::

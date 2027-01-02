@@ -1,0 +1,37 @@
+---
+title: "[ESP110]"
+description: "Funkzustand beim Booten setzen / anzeigen"
+---
+
+Funkzustand beim Booten setzen / anzeigen; möglich sind BT, STA, AP, CONFIG, OFF
+
+## Eingabe
+
+`[ESP110]<mode> json=<no> pwd=<Admin-/Benutzerpasswort>`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext sein  
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* mode
+  * wenn mode leer ist, wird der aktuelle Modus angezeigt
+  * wenn mode nicht leer ist, wird der eingestellte Modus gesetzt: `BT`, `STA`, `AP`, `CONFIG` oder `OFF`
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"110",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `110` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Modus `OFF`

@@ -1,0 +1,36 @@
+---
+title: "[ESP108]"
+description: "Wert des Access-Point-Kanals festlegen / anzeigen"
+---
+
+Wert des Access-Point-Kanals festlegen / anzeigen
+
+## Eingabe
+`[ESP108](channel) json=(no) pwd=(admin/user password)`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* channel
+  * wenn channel leer ist, wird der definierte Kanal angezeigt
+  * wenn channel nicht leer ist, wird der Kanal festgelegt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"108",
+   "status":"ok",
+   "data":"1"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `108` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Kanal

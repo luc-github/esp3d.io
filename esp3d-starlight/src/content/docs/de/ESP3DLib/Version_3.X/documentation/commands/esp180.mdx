@@ -1,0 +1,36 @@
+---
+title: "[ESP180]"
+description: "Ftp-Status abrufen/setzen"
+---
+
+Ftp-Status abrufen/setzen, der ON, OFF oder CLOSE sein kann
+
+## Input  
+`[ESP180](state) json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+kann in JSON oder als Klartext erfolgen
+
+* pwd=(admin password)
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+ * state
+    * wenn state leer ist, wird der aktuelle Status angezeigt
+    * wenn state nicht leer ist, wird der Status ON, OFF, CLOSE gesetzt
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"180",
+   "status":"ok",
+   "data":"OFF"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `180` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier der Status

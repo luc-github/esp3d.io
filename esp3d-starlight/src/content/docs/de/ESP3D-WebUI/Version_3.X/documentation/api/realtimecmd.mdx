@@ -1,0 +1,100 @@
+---
+title: "Echtzeitbefehle"
+description: "Beschreibung und unterstützte Firmwaren"
+weight: 3
+---
+
+Echtzeitbefehle sind in den meisten Fällen keine druckbaren Befehle, daher ist es schwierig, sie im Terminal einzugeben oder sie im Terminal als Echo zu sehen. Als Abhilfe können die Variablen `text equivalent` verwendet und angezeigt werden.
+
+Sie gelten für die CNC-Ziele: GRBL, grblHAL und SandTable GRBL.
+
+## grbl
+
+-   0x18 (ctrl-x): Soft-Reset: #SOFTRESET#
+-   ?: Echtzeitbericht anfordern #STATUSREPORT#
+-   ~: Zyklusstart / Fortsetzen #CYCLESTART#
+-   !: Vorschub-Halt #FEEDHOLD#
+-   0x84: Sicherheitstür #SAFETYDOOR#
+-   0x85: Jog-Abbruch #JOGCANCEL#
+
+### Vorschub-Overrides
+
+-   0x90: 100% der programmierten Vorschubrate setzen. #FO100#
+-   0x91: Um 10% erhöhen #FO+10#
+-   0x92: Um 10% verringern #FO-10#
+-   0x93: Um 1% erhöhen #FO+1#
+-   0x94: Um 1% verringern #FO-1#
+
+### Eilvorschub-Overrides
+
+-   0x95: Auf 100% der vollständigen Eilvorschubrate setzen. #RO100#
+-   0x96: Auf 50% der Eilvorschubrate setzen. #RO50#
+-   0x97: Auf 25% der Eilvorschubrate setzen. #RO25#
+
+### Spindeldrehzahl-Overrides 10%->200%
+
+-   0x99: 100% der programmierten Spindeldrehzahl setzen #SSO100#
+-   0x9A: Um 10% erhöhen #SSO+10#
+-   0x9B: Um 10% verringern #SSO-10#
+-   0x9C: Um 1% erhöhen #SSO+1#
+-   0x9D: Um 1% verringern #SSO-1#
+
+### Umschaltbefehle
+
+-   0x9E: Spindlstopp umschalten #T-SPINDLESTOP#
+-   0xA0: Flutkühlung umschalten #T-FLOODCOOLANT#
+-   0xA1: Nebelkühlung umschalten #T-MISTCOOLANT#
+
+## grblHAL
+
+-   0x18 (ctrl-x): Soft-Reset: #SOFTRESET#
+-   0x80: Anstelle von ? zum Anfordern eines Echtzeitberichts #STATUSREPORT#
+-   0x81: Anstelle von ~ zum Anfordern eines Zyklusstarts #CYCLESTART#
+-   0x82: Anstelle von ! zum Anfordern eines Vorschub-Halts #FEEDHOLD#
+-   0x83: Parser-Statusbericht anfordern #PARSERREPORT#
+-   0x84: Sicherheitstür #SAFETYDOOR#
+-   0x85: Jog-Abbruch #JOGCANCEL#
+-   0x87: Vollständigen Echtzeitbericht anfordern #COMPLETEREPORT#
+-   0x88: Den virtuellen optionalen Stoppschalter umschalten #T-STOPSWITCH#
+-   0x8B: Den MPG-Modus umschalten #MPG-ENABLE-TOGGLE#
+
+### Vorschub-Overrides
+
+-   0x90: 100% der programmierten Vorschubrate setzen. #FO100#
+-   0x91: Um 10% erhöhen #FO+10#
+-   0x92: Um 10% verringern #FO-10#
+-   0x93: Um 1% erhöhen #FO+1#
+-   0x94: Um 1% verringern #FO-1#
+
+### Eilvorschub-Overrides
+
+-   0x95: Auf 100% der vollständigen Eilvorschubrate setzen. #RO100#
+-   0x96: Auf 50% der Eilvorschubrate setzen. #RO50#
+-   0x97: Auf 25% der Eilvorschubrate setzen. #RO25#
+
+### Spindeldrehzahl-Overrides 10%->200%
+
+-   0x99: 100% der programmierten Spindeldrehzahl setzen #SSO100#
+-   0x9A: Um 10% erhöhen #SSO+10#
+-   0x9B: Um 10% verringern #SSO-10#
+-   0x9C: Um 1% erhöhen #SSO+1#
+-   0x9D: Um 1% verringern #SSO-1#
+
+### Umschaltungen und Extras
+
+-   0x9E: Spindlstopp umschalten #T-SPINDLESTOP#
+-   0xA0: Flutkühlung umschalten #T-FLOODCOOLANT#
+-   0xA1: Nebelkühlung umschalten #T-MISTCOOLANT#
+-   0xA2: PID-Bericht anfordern #PIDREPORT#
+-   0xA3: Werkzeugwechselanforderung bestätigen #TOOLCHANGE#
+-   0xA4: Den virtuellen optionalen Schalter für angeschlossene Sonde umschalten #T-PROBE#
+
+## Wie die WebUI sie sendet
+
+-   Einen Echtzeitbefehl allein senden, zum Beispiel `#JOGCANCEL#` allein im Terminal oder in einer Makrozeile. Die WebUI ersetzt die Variable durch ihr Byte und sendet sie über `/command?cmd=`. ESP3D sendet sie sofort an die Steuerung, ohne Zeilenende.
+-   Ein Byte ab 0x80 wird als UTF-8 URL-kodiert: `0x85` wird als `%C2%85` übertragen. ESP3D verwirft das `0xC2`, und die Steuerung erhält das einzelne Byte `0x85`. ESP3D-Versionen nach 3.1.3 tun das; 3.1.3 und ältere geben auch das `0xC2`-Byte weiter.
+-   Innerhalb einer längeren Zeile (`G0 X10 #FEEDHOLD#`) ist die Variable Teil dieser Zeile: ESP3D behandelt sie nicht als Echtzeitbefehl.
+
+### MPG-Modus von grblHAL
+
+Wenn ein MPG-Handbediengerät die Kontrolle hat (`MPG:1` im Statusbericht), schaltet grblHAL den Empfang auf dem ESP3D-Port ab: Jeder von der WebUI gesendete Befehl geht verloren, einschließlich der Echtzeitbefehle (Vorschub-Halt, Reset, Overrides), und nach `MPG:0` wird nichts erneut gesendet. Nur ESP3D-Befehle (`[ESP...]`) funktionieren weiterhin, weil ESP3D sie selbst verarbeitet. Die WebUI zeigt ein `MPG`-Badge im Statusbereich und einen Fehler-Toast für jeden verlorenen Befehl; der Befehl wird trotzdem gesendet. `0x8B` (#MPG-ENABLE-TOGGLE#) wird nur auf dem MPG-Port ausgewertet, daher kann die WebUI den MPG-Modus nicht ein- oder ausschalten.

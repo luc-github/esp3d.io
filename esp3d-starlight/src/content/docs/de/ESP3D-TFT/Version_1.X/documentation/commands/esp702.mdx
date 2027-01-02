@@ -1,0 +1,38 @@
+---
+title: "[ESP702]"
+description: "Skripte definieren, die verwendet werden, wenn der Stream pausiert/abgebrochen/fortgesetzt wird"
+---
+
+Skripte definieren, die verwendet werden, wenn der Stream pausiert/abgebrochen/fortgesetzt wird
+
+## Eingabe
+`[ESP702]<pause/stop/resume>=<script> json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat kann in JSON oder in Klartext sein
+
+* pwd=`<admin password>`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* action (pause/stop/resume)
+ ein Skript der Aktion zuweisen
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"702",
+   "status":"ok",
+   "data":{
+      "pause":"/fs/mypause.gco",
+      "stop":"/fs/mystop.gco",
+      "resume":"/fs/mystop.gco"
+   }
+}
+```
+
+* `cmd` Id des angeforderten Befehls, sollte `702` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier die aktuellen Skripte für jede Aktion

@@ -1,0 +1,47 @@
+---
+title : "Bigtreetech skr mini Board"
+description : "Keine Buchse verfügbar"
+---
+Dieses Board stammt von Bigtreetech und hatte mehrere Hardware-Revisionen; alle davon verfügen weiterhin über einen TFT-Pin-Header, an dem Sie die benötigten TX- und RX-Signale abgreifen können. Die folgende Verdrahtung wurde an einem Board der Version 1.2 erstellt, gilt aber auch für die anderen Revisionen; falls Sie das genaue Schaltbild für Ihre Mainboard-Version benötigen, können Sie [das GitHub-Repository von Bigtreetech](https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3/tree/master/hardware) prüfen.
+
+![step1](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/mini_12_board.jpg)
+
+![step2](/img/hardware/system_boards/main_boards/btt_skr_mini_e3/skr_mini_12_schematic.png)
+
+Der TFT-Stecker ist auf dem Board beschriftet; für die Verdrahtung können Sie Dupont-Stecker verwenden, Sie benötigen keine Lötfertigkeiten, solange Ihr ESP mit vorgelöteten Headern ausgeliefert wird. 
+Hinweis: Der TFT-Stecker stellt 5V DC bereit, stellen Sie also sicher, dass diese am richtigen ESP-Pin anliegen. 
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>&nbsp;</th>
+      <th>&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spannung an den Board-Pins</td>
+      <td>3.3v</td>
+    </tr>
+    <tr>
+      <td>Board-Firmware</td>
+      <td>Marlin</td>
+    </tr>
+    <tr>
+      <td>Hinweis zur Board-Konfiguration</td>
+      <td>Zweite serielle Schnittstelle in der Marlin-Konfigurationsdatei aktivieren</td>
+    </tr>
+    <tr>
+      <td>Hinweis zur ESP3D-Konfiguration</td>
+      <td>Rohe serielle Schnittstelle, kein SD</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

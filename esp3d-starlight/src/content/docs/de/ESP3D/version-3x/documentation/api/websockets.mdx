@@ -1,0 +1,782 @@
+---
+description : "Beschreibung des WebSocket-Protokolls, Nachrichten und Parameter für ESP3D V3"
+
+title : "Web Sockets"
+---
+
+import Mermaid from '../../../../../../../components/Mermaid.astro';
+
+<Mermaid />
+
+## Auf dieser Seite
+
+- [Unterschiede bei der Implementierung: ESP-IDF vs Arduino](#unterschiede-bei-der-implementierung-esp-idf-vs-arduino)
+- [1. Terminal-WebSocket — `/ws`, Subprotokoll `webui-v3`](#1-terminal-websocket--ws-subprotokoll-webui-v3)
+- [2. Daten-WebSocket — `/wsdata`, Subprotokoll `esp3d-v1`](#2-daten-websocket--wsdata-subprotokoll-esp3d-v1)
+- [Rahmentypen](#rahmentypen)
+- [Fähigkeitsprüfung](#prüfung-der-fähigkeiten)
+- [Zusammenfassung des Übertragungsablaufs](#zusammenfassung-des-übertragungsablaufs)
+- [Leitfaden für die Serverimplementierung](#leitfaden-zur-serverimplementierung)
+- [Tests](#tests)
+- [Referenzimplementierung](#referenzimplementierung)
+
+---
+
+Es gibt **zwei separate WebSocket-Endpunkte**. Sie verwenden **unterschiedliche URI-Pfade und Subprotokolle**; ein Client **muss** das richtige Paar verwenden. Wird das falsche Subprotokoll oder der falsche Pfad ausgehandelt, wird die Verbindung vom **falschen** Dienst behandelt — die Dateiübertragung funktioniert dann **nicht**.
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Endpunkt</th>
+      <th>Typische URI (ESP-IDF)</th>
+      <th>Subprotokoll (<code>Sec-WebSocket-Protocol</code>)</th>
+      <th>Rolle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Terminal / WebUI</strong></td>
+      <td><strong><code>/ws</code></strong></td>
+      <td><strong><code>webui-v3</code></strong></td>
+      <td><strong>BINARY</strong> = rohe Maschine-/serielle Bytes (kein V1-Header). <strong>TEXT</strong> = <code>PING</code>, <code>NOTIFICATION:</code>, <code>currentID:</code> usw.</td>
+    </tr>
+    <tr>
+      <td><strong>Daten (externe Tools)</strong></td>
+      <td><strong><code>/wsdata</code></strong></td>
+      <td><strong><code>esp3d-v1</code></strong></td>
+      <td>ESP-Befehle + G-Code in <strong>TEXT</strong>; <strong>BINARY</strong> = V1-Status und Datei-Upload/Download (<code>SR</code>, <code>SU</code>, …).</td>
+    </tr>
+  </tbody>  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**Häufiger Fehler:** Senden von V1-Binary-Opcodes auf `/ws`. Der Server behandelt Binary als Streamdaten, nicht als Frames für die Dateiübertragung — **Übertragungen sind auf diesem Socket per Design nicht möglich**.
+
+---
+
+## Unterschiede bei der Implementierung: ESP-IDF vs Arduino
+
+Je nach dem zugrunde liegenden HTTP-Server-Framework unterscheidet sich die Bereitstellung dieser beiden Endpunkte:
+
+- **ESP-IDF (`httpd_ws`)**: `/ws` und `/wsdata` laufen auf dem **selben HTTP-Port** (Port 80). Der Server leitet Verbindungen strikt anhand des angeforderten URI-Pfads an den richtigen Handler weiter.
+- **Arduino (`WebSocketsServer`)**: Der Server kann WebSockets auf dem Haupt-HTTP-Port 80 nicht nativ multiplexen. Stattdessen erstellt ESP3D **zwei separate TCP-Listener auf verschiedenen Ports**. Typischerweise verwendet der Terminal-WebSocket `HTTP_PORT + 1` (z. B. 81) und der Daten-WebSocket den in den Einstellungen konfigurierten Port (`ESP_WEBSOCKET_PORT`, typischerweise 82). Der URI-Pfad (`/ws` vs `/wsdata`) wird ignoriert; der Client muss sich direkt mit dem richtigen **Port** verbinden.
+
+---
+
+## 1. Terminal-WebSocket — `/ws`, Subprotokoll `webui-v3`
+
+### Textmodus
+
+Reservierte Nachrichten zwischen WebUI und ESP.  
+Format: `<label>:<message>`
+
+**ESP → WebUI:**
+
+-   `currentID:<id>`  
+    Wird gesendet, wenn der Client verbindet. Es ist die zuletzt verwendete ID und wird zur aktiven ID.
+
+-   `activeID:<id>`  
+    Broadcast, wenn ein neuer Client verbindet. Clients ohne diese ID sollten die Verbindung schließen.  
+    Der ESP-WS-Server schließt alle offenen WS-Verbindungen bis auf diese.
+
+-   `PING:<time left>:<time out>`  
+    **Wenn die Authentifizierung aktiviert ist**: Antwort auf ein `PING:<sessionId>` des Clients, die die restliche Zeit bis zum Inaktivitäts-Timeout mitteilt.
+
+-   `PONG:<server_millis>`  
+    **Wenn die Authentifizierung deaktiviert ist** (oder der Client ein reines `PING` ohne sessionId sendet): Die Firmware antwortet mit einem monotonen Millisekundenwert. Wird als Keepalive-Antwort verwendet.
+
+-   `ERROR:<code>:<message>`  
+    Wird während des Uploads ausgelöst, wenn die HTTP-Antwort ihn nicht abbrechen kann.  
+    Dies ist ein Workaround: Im aktuellen Webserver gibt es keine API, um einen aktiven Upload abzubrechen.
+
+-   `NOTIFICATION:<message>`  
+    Leitet die von `[ESP600]` gesendete Nachricht an das Toast-System der WebUI weiter.
+
+-   `SENSOR: <value>[<unit>] <value2>[<unit2>] …`  
+    Sensordaten (z. B. DHT22 Temperatur/Feuchte).
+
+**WebUI → ESP:**
+
+-   `PING:<sessionId>`  
+    **Wenn die Authentifizierung aktiviert ist**: Keepalive-Ping, der die aktuelle Session-Cookie-ID sendet.
+
+-   `PING:0`  
+    Optionales Keepalive **ohne Authentifizierung**; ESP antwortet mit `PONG:<server_millis>`.
+
+### Keepalive / Heartbeat
+
+-   Clients sollten TEXT-Frames vom Server lesen (`PONG:…`, `currentID`, Stream-Zeilen usw.).
+-   Unter **ESP-IDF 5.4.x** können WebSocket-`DATA`-Handler `req->content_len == 0` sehen, obwohl noch ein TEXT-Frame aussteht; die Firmware muss `httpd_ws_recv_frame()` verwenden, um ihn zu lesen, sonst wird das `PING` des Clients nie verarbeitet und die Heartbeats schlagen fehl.
+
+### Binärmodus — Maschine-Stream (nicht V1)
+
+**ESP → Client:** Die Payloads sind **rohe Bytes** aus dem CNC-/seriellen Stream, die an die WebUI weitergeleitet werden. Es gibt **keinen** Anwendungs-Header — nicht das 4 Byte große Layout `opcode + u16 length`, das auf `/wsdata` verwendet wird.
+
+**Wie die eingebettete WebUI Binary dekodiert** (`embedded/src/index.js`): Jedes Byte wird mit `String.fromCharCode(byte)` gemappt (ISO-8859-1-Stil). Gebuffert wird bis `\n` (0x0A) oder `\r` (0x0D), danach wird es als Zeile an die Konsole übergeben.
+
+**Client → ESP:** Eingehende Binary auf `/ws` wird **nicht interpretiert** (Stub). Benutzerbefehle und G-Code werden als TEXT-Frames mit `\n`/`\r`-Zeilenweise gesendet.
+
+---
+
+## 2. Daten-WebSocket — `/wsdata`, Subprotokoll `esp3d-v1`
+
+Dieser Endpunkt trägt das **ESP3D WebSocket Protocol V1**: binäre Frames für Dateiübertragung und Status sowie einen Textkanal für ESP-Befehle.
+
+### Geltungsbereich
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Im Geltungsbereich</th>
+      <th>Nicht im Geltungsbereich</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Binäre Frames: Status, Upload, Download, Abbruch</td>
+      <td>Terminal-WebSocket (<code>webui-v3</code>)</td>
+    </tr>
+    <tr>
+      <td>Textkanal auf demselben Socket (ESP-Befehle, Verzeichnisaufstellungen)</td>
+      <td>HTTP-Upload / WebDAV</td>
+    </tr>
+    <tr>
+      <td>Reihenfolge, Timeouts, Fähigkeitsprüfung</td>
+      <td>WebSocket-Session / Cookie-Authentifizierung (künftig)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+### Authentifizierung
+
+**V1 ist für den Fall ohne WebSocket-Authentifizierung spezifiziert:** Nach dem Verbinden liest der Client den Willkommens-TEXT-Frame und kann danach binäres **SR** oder Textbefehle ohne Tokens senden.
+
+Builds mit `ESP3D_AUTHENTICATION_FEATURE` können `/wsdata` ohne dieselben Prüfungen wie HTTP bereitstellen, bis eine künftige Revision den Handshake dokumentiert. Einfachste Interoperabilität: **Socket öffnen → Willkommensnachricht → SR / SU / …** ohne zusätzliche Schritte.
+
+### Protokollversion
+
+V1 wird explizit erkannt, wenn der Server im Leerzustand auf **SR** antwortet: siehe [Fähigkeitsprüfung](#prüfung-der-fähigkeiten) unten. Künftige Revisionen können das Versionsbyte erhöhen oder Opcodes hinzufügen; Clients müssen unbekannte Opcodes ignorieren, wenn sie nur eine Teilmenge benötigen.
+
+### Zwei Client-Prüfungen
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Schritt</th>
+      <th>Was er prüft</th>
+      <th>Fehler bedeutet</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>(1) WebSocket-Handshake</strong></td>
+      <td>TCP + HTTP-Upgrade auf <code>/wsdata</code> mit ausgehandeltem <code>esp3d-v1</code></td>
+      <td>Falscher Host/Port, 404, Subprotokoll abgelehnt — kein Datenkanal</td>
+    </tr>
+    <tr>
+      <td><strong>(2) Statusbefehl SR → RS</strong></td>
+      <td>Nach dem Öffnen des Sockets binäres <strong>SR</strong> senden und <strong>RS</strong> innerhalb des Timeouts empfangen</td>
+      <td>Endpunkt offen, aber kein V1-Binary-Handler — <strong>V1 nicht allein aus dem Handshake ableiten</strong></td>
+    </tr>
+  </tbody>
+   <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+  </table>
+</div>
+
+### Beim Verbinden
+
+Der Server sendet zuerst **einen TEXT-Frame**: eine Willkommenszeile (`Welcome to ESP3D-X V…`). Clients müssen ihn **lesen**, bevor sie annehmen, dass die nächste Nachricht eine Befehlsantwort ist.
+
+### Textmodus
+
+Wird für ESP-Befehle und G-Code-Relay verwendet (z. B. `[ESP720]` Flash-Liste, `[ESP740]` SD-Liste). Verwenden Sie **`json=yes`** für Verzeichnisaufstellungen — ein JSON-Objekt, schneller und eindeutig. Aufstellungen als Klartext enden mit Zeilen `Total:…` / `Available:…` ohne ein abschließendes `ok`.
+
+**Zeilenabschluss:** Der TEXT des Clients wird bis `\n` oder `\r` gesammelt. Ein Frame ohne Zeilenabschluss wird empfangen, führt den Befehl aber nicht aus. Tools sollten `[ESP720]…\n` senden.
+
+**Flash-Pfade:** `[ESP720]` erwartet Pfade relativ zum logischen Flash-Root; verwenden Sie `/` für den Root.
+
+### Binärmodus — V1-Frame-Format
+
+Die Paketdatengröße beträgt standardmäßig **1024 Bytes** (`ESP3D_WS_TRANSFER_PACKET_SIZE`).
+
+Alle Frames haben denselben Header:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Byte 0</th>
+      <th>Byte 1</th>
+      <th>Byte 2–3</th>
+      <th>Byte 4+</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Opcode MSB</td>
+      <td>Opcode LSB</td>
+      <td>Payload-Länge (uint16_t LE)</td>
+      <td>Payload</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+- **Opcode**: 2 ASCII-Bytes, die den Frame-Typ identifizieren (z. B. `SR`, `UP`).
+- **Payload-Länge**: Anzahl der Bytes nach dem Header, little-endian uint16_t.
+- Alle mehrbyte Integer-Felder in der Payload sind **little-endian**.
+
+**Start-/ACK-Statusbyte** (erstes Byte von **US**, **DS**, **PU**, **UE**, wo zutreffend):
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Byte</th>
+      <th>Hex</th>
+      <th>Bedeutung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>ok / Leerlauf</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>Fehler</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>beschäftigt</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>Abbruch</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+---
+
+## Rahmentypen
+
+### Statusabfrage — `SR` / `RS`
+
+**Client → ESP** (keine Payload):
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`R`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client**:
+
+Antwort auf **SR**. Erstes Payload-Byte = Übertragungsstatus:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Byte</th>
+      <th>Hex</th>
+      <th>Bedeutung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>O</code></td>
+      <td>0x4F</td>
+      <td>Leerlauf / ok</td>
+    </tr>
+    <tr>
+      <td><code>B</code></td>
+      <td>0x42</td>
+      <td>beschäftigt</td>
+    </tr>
+    <tr>
+      <td><code>E</code></td>
+      <td>0x45</td>
+      <td>Fehler</td>
+    </tr>
+    <tr>
+      <td><code>A</code></td>
+      <td>0x41</td>
+      <td>Abbruch</td>
+    </tr>
+    <tr>
+      <td><code>D</code></td>
+      <td>0x44</td>
+      <td>Download läuft</td>
+    </tr>
+    <tr>
+      <td><code>U</code></td>
+      <td>0x55</td>
+      <td>Upload läuft</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+**Leerlauf (V1):** Payload = `O` (0x4F) + `1` (0x01) — Protokollversionsbyte.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>R</td><td>S</td><td>0x02</td><td>0x00</td><td>O</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+
+*Hinweis:* veraltete Server senden möglicherweise nur `O` (1 Byte Payload, keine Version).
+
+**Fehler:**
+
+Nach dem Statusbyte: 1 Byte Fehlercode, 1 Byte Stringlänge, dann der String.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`E`</td><td>ERR_CODE</td><td>STR_LEN</td><td>STR...</td></tr>
+</tbody>
+</table>
+</div>
+**Upload läuft:**
+
+Nach dem Statusbyte: Pfadgröße (1 Byte), Pfad, Dateinamengröße (1 Byte), Dateiname,  
+Gesamtdateigröße (uint32_t LE), verarbeitete Bytes (uint32_t LE), letzte Paket-ID (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`U`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+**Download läuft:**
+
+Gleiches Layout wie beim laufenden Upload, mit `D`-Statusbyte.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`R`</td><td>`S`</td><td>PL_LO</td><td>PL_HI</td><td>`D`</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>TOTAL(4)</td><td>DONE(4)</td><td>LAST_ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Upload starten — `SU` / `US`
+
+**Client → ESP:**
+
+Payload: Pfadgröße (1 Byte), Pfad, Dateinamengröße (1 Byte), Dateiname, Gesamtdateigröße (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`U`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK — Übertragung kann starten):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Fehler — Übertragung abgelehnt):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Upload-Paket — `UP` / `PU`
+
+**Client → ESP:**
+
+Payload: Paket-ID (uint32_t LE), danach die Datenbytes.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (ACK):**
+
+Erfolg (5 Bytes): `O` + packet_id (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`U`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+Fehler (5 Bytes): `E` + packet_id (uint32_t LE). Wenn der **UP**-Payload zu kurz war, um eine ID zu enthalten, ist id = `0xFFFFFFFF`.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>P</td><td>U</td><td>0x05</td><td>0x00</td><td>E</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+
+*Hinweis:* Clients können **PU** mit Länge 1 und nur `E` als veraltete Antwort vor der Korrelation behandeln.
+
+---
+
+### Upload beenden — `EU` / `UE`
+
+Wird vom Client nach dem letzten Upload-Paket gesendet.
+
+**Client → ESP** (kein Payload):
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`E`</td><td>`U`</td><td>0x00</td><td>0x00</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Fehler):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`U`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Download starten — `SD` / `DS`
+
+**Client → ESP:**
+
+Payload: Pfadgröße (1 Byte), Pfad, Dateinamengröße (1 Byte), Dateiname.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`S`</td><td>`D`</td><td>PL_LO</td><td>PL_HI</td><td>PATH_SZ</td><td>PATH...</td><td>NAME_SZ</td><td>NAME...</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (OK — Übertragung kann starten):**
+
+Payload: Status `O`, danach die Gesamtdateigröße (uint32_t LE).
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>FILE_SIZE(4)</td></tr>
+</tbody>
+</table>
+</div>
+**ESP → Client (Fehler):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`S`</td><td>0x01</td><td>0x00</td><td>`E`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Download-Paket — `DP` / `PD`
+
+**ESP → Client:**
+
+Payload: Paket-ID (uint32_t LE), danach die Datenbytes.
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`P`</td><td>PL_LO</td><td>PL_HI</td><td>ID(4)</td><td>DATA...</td></tr>
+</tbody>
+</table>
+</div>
+**Client → ESP (ACK):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`P`</td><td>`D`</td><td>0x05</td><td>0x00</td><td>`O`</td><td>ID(4)</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Download beenden — `ED` / `DE`
+
+Wird vom ESP nach dem letzten Download-Paket gesendet.
+
+**ESP → Client** (kein Payload):
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr>
+<td>`E`</td><td>`D`</td><td>0x00</td><td>0x00</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+**Client → ESP (ACK):**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`D`</td><td>`E`</td><td>0x01</td><td>0x00</td><td>`O`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+### Befehl — `CM`
+
+**Client → ESP** (Payload mit 1 Byte: Befehlscode):
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>CMD</td></tr>
+</tbody>
+</table>
+</div>
+Befehlscodes:
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Hex</th>
+      <th>Bedeutung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>0x41</td>
+      <td>Aktuelle Übertragung abbrechen</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+**Abbruch-Frame:**
+
+
+<div class="rounded-table">
+<table class="table-line">
+<tbody>
+<tr><td>`C`</td><td>`M`</td><td>0x01</td><td>0x00</td><td>`A`</td></tr>
+</tbody>
+</table>
+</div>
+---
+
+## Prüfung der Fähigkeiten
+
+Clients **müssen** annehmen, dass keine binäre Dateiübertragung unterstützt wird, bis die Prüfung **(2)** erfolgreich ist, auch wenn **(1)** erfolgreich war.
+
+1.  Sobald die WebSocket-Verbindung geöffnet ist, den **verpflichtenden Willkommens-TEXT**-Frame auslesen.
+2.  Binäres **SR** mit leerem Payload senden (nur Header: `S`, `R`, Länge `0` LE).
+3.  Auf eine binäre Antwort warten (empfohlener Timeout: **2–5 s**).
+4.  Interpretation:
+    -   Kein binäres **RS** vor dem Timeout → **keine binäre Unterstützung** (falscher Endpunkt/Subprotokoll oder alte Firmware).
+    -   Binäres **RS** mit nicht-leerem Payload → binärer Statuskanal vorhanden; erstes Payload-Byte = Übertragungsstatus.
+    -   Leerlauf (`O`), Payload ≥ 2 Bytes: Byte 1 = Protokollversion; Wert `1` = hier definierte V1.
+    -   Leerlauf (`O`), Payload 1 Byte: veralteter Server — Clients können trotzdem V1 versuchen, aber ein explizites Versionsbyte ist vorzuziehen.
+
+---
+
+## Zusammenfassung des Übertragungsablaufs
+
+### Upload
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SU (path, name, size)
+    ESP-->>Client: US (O)
+
+    loop Paketübertragung
+        Client->>ESP: UP (id=N, data)
+        ESP-->>Client: PU (O, id=N)
+    end
+
+    Client->>ESP: EU
+    ESP-->>Client: UE (O)
+```
+
+### Download
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: SD (path, name)
+    ESP-->>Client: DS (O, file_size)
+
+    loop Paketübertragung
+        ESP-->>Client: DP (id=N, data)
+        Client->>ESP: PD (O, id=N)
+    end
+
+    ESP-->>Client: ED
+    Client->>ESP: DE (O)
+```
+
+### Abbruch (zu jedem Zeitpunkt während der Übertragung)
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ESP
+
+    Client->>ESP: CM (A)
+```
+
+---
+
+## Leitfaden zur Serverimplementierung
+
+**Verbindung:**
+
+-   Pfad: `/wsdata` (anders als `/ws`).
+-   Subprotokoll: `esp3d-v1` aushandeln. Clients, die für diesen URI nur `webui-v3` anbieten, ablehnen.
+-   Unmittelbar nach dem Accept einen TEXT-Willkommensframe senden.
+
+**Mindestverhalten V1:**
+
+1.  **SR → RS** — im Leerlauf: `O` + Version `1` (2-Byte-Payload). Upload/Download läuft: Statusbyte + Pfad + Dateiname + Größen.
+2.  **Upload-Sequenz** — **SU**, **UP**, **EU** annehmen; **US**, **PU** (5-Byte-Payload), **UE** antworten.
+3.  **Download-Sequenz** — **SD** annehmen; **DS** mit der Dateigröße antworten, dann **DP** / **ED**; der Client sendet **PD** / **DE**.
+4.  **Gleichzeitigkeit** — ein aktiver Transfer pro Verbindung; bei **US**/**DS** `B` zurückgeben, wenn die Verbindung belegt ist.
+5.  **Textkanal** — derselbe Socket trägt TEXT-Frames für `[ESP720]`/`[ESP740]` und G-code.
+
+**Fehlerbehandlung:**
+
+-   Ungültiger Opcode: protokollieren/verwerfen; ein optionales TEXT-Fehlerpaket ist produktspezifisch.
+-   Payload zu kurz: mit `E` auf den zuständigen ACK antworten, falls das Protokoll für diesen Schritt eines definiert.
+
+---
+
+## Tests
+
+```bash
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> status
+python tools/websocket/ws_transfer_test.py --host <ip> --port <port> roundtrip <file> /fs
+```
+
+Die Testwerkzeuge befinden sich im Verzeichnis [`tools/websocket`](https://github.com/luc-github/ESP3D/tree/3.X/tools/websocket) des ESP3D-Repositorys.
+
+![wsterm.html client interface](../../../../../ESP3D/version-3x/documentation/api/wsterm_html.png)
+
+*wsterm.html , Test des WebSocket-Clients*
+
+---
+
+## Referenzimplementierung
+
+-   Server: `main/modules/websocket_server/esp3d_ws_data_service.cpp` / `.h`
+-   Konstanten: `WS_OP_*`, `WS_STATUS_*`, `WS_BINARY_PROTOCOL_V1`
+-   Paketgröße: `ESP3D_WS_TRANSFER_PACKET_SIZE`
+
+### Hinweis zum Client
+
+Der WebSocket-**Client**-Build des CNC-Handbediengeräts ist auf Text-Streaming an die CNC ausgerichtet; er implementiert **nicht** den binären Client für die Dateiübertragung V1. Server von Drittanbietern auf der Werkzeugmaschine können dieses Dokument implementieren, damit PC- oder Telefon-Clients die Dateiübertragung über `ws://` durchführen.

@@ -1,0 +1,44 @@
+---
+title : "[ESP181]"
+description : "Ftp-Ports abrufen/setzen"
+---
+Ftp-Ports abrufen/setzen
+
+## Eingabe
+`[ESP181]ctrl=<port> active=<port> passive=<port> json=<no> pwd=<admin password>`
+
+* json=no
+das Ausgabeformat
+kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, falls die Authentifizierung aktiviert ist
+
+* ctrl
+  * wenn ctrl leer ist, wird der aktuelle ctrl-Port angezeigt
+  * wenn ctrl nicht leer ist, wird der ctrl-Port gesetzt
+
+* active
+  * wenn active leer ist, wird der aktuelle active-Port angezeigt
+  * wenn active nicht leer ist, wird der active-Port gesetzt
+
+* passive
+  * wenn passive leer ist, wird der aktuelle passive-Port angezeigt
+  * wenn passive nicht leer ist, wird der passive-Port gesetzt
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"181",
+   "status":"ok",
+   "data":{
+      "ctrl":"21",
+      "active":"50000",
+      "passive":"50001"
+   }
+}
+```

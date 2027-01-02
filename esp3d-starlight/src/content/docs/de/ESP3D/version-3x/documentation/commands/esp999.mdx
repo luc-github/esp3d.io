@@ -1,0 +1,46 @@
+---
+title : "[ESP999]"
+description : "Quiet-Boot festlegen"
+---
+Quiet-Boot festlegen, wenn der Strapping-Pin auf High liegt; dies kann nur einmal geschehen und lässt sich nicht rückgängig machen
+
+<aside class="info-panel">
+  <p><strong>Info:</strong></p>
+
+    Dieser Befehl ist nur verfügbar, wenn ESP32-S3, ESP32-C3 oder ESP32-S2 verwendet wird
+</aside>
+
+## Eingabe
+`[ESP999]QUIETBOOT json=(no) pwd=(admin password)`
+
+* json=no
+das Ausgabeformat
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* QUIETBOOT
+  * wenn QUIETBOOT angegeben ist, wird das Quiet-Boot-Flag gesetzt
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"999",
+   "status":"ok",
+   "data":"ok"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `999` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `ok`, wenn Quiet-Boot gesetzt wurde
+
+ - Im Klartextformat
+
+```Text
+ok
+```

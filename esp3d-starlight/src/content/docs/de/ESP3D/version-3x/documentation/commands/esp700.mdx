@@ -1,0 +1,34 @@
+---
+title : "[ESP700]"
+description : "Lokale Datei auf /FS oder /SD verarbeiten"
+---
+Lokale Datei auf /FS oder /SD verarbeiten
+
+## Eingabe
+`[ESP700](filename) json=(no) pwd=(admin password)`
+
+* json=no
+Das Ausgabeformat kann JSON oder Klartext sein
+
+* `pwd=(admin password)`
+das Admin-Passwort, wenn die Authentifizierung aktiviert ist
+
+* filename
+  der zu verarbeitende Dateiname, muss eine gültige Datei auf /FS oder /SD sein
+
+
+## Ausgabe
+
+- Im JSON-Format
+
+```json
+{
+   "cmd":"700",
+   "status":"ok",
+   "data":"Processing (filename)"
+}
+```
+
+* `cmd` ID des angeforderten Befehls, sollte `700` sein
+* `status` Status des Befehls, sollte `ok` sein
+* `data` Inhalt der Antwort, hier `Processing (filename)`, wenn die Datei verarbeitet wird

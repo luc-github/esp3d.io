@@ -1,0 +1,124 @@
+---
+title: Übersicht der ESP3D-Partitionen (Arduino)
+draft: true
+---
+
+## Übersicht der ESP3D-Partitionen (Arduino)
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Flash-Größe</th>
+      <th>Größe der App-Partition</th>
+      <th>SPIFFS-Größe</th>
+      <th>Coredump-Größe</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>4 MB</td>
+      <td>1,89 MB (0x1D0000)</td>
+      <td>250 KB (0x3E800)</td>
+      <td>64 KB (0x10000)</td>
+    </tr>
+    <tr>
+      <td>8 MB</td>
+      <td>2,5 MB (0x280000)</td>
+      <td>2,88 MB (0x2E0000)</td>
+      <td>64 KB (0x10000)</td>
+    </tr>
+    <tr>
+      <td>16 MB</td>
+      <td>2,5 MB (0x280000)</td>
+      <td>10,88 MB (0xAE0000)</td>
+      <td>64 KB (0x10000)</td>
+    </tr>
+    <tr>
+      <td>32 MB</td>
+      <td>2,5 MB (0x280000)</td>
+      <td>26,88 MB (0x1AE0000)</td>
+      <td>64 KB (0x10000)</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+
+## Struktur
+
+<div class="rounded-table">
+<table class="table-compact">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Typ</th>
+      <th>SubType</th>
+      <th>Offset</th>
+      <th>Größe</th>
+      <th>Flags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>nvs</td>
+      <td>data</td>
+      <td>nvs</td>
+      <td>0x9000</td>
+      <td>0x5000</td>
+    </tr>
+    <tr>
+      <td>otadata</td>
+      <td>data</td>
+      <td>ota</td>
+      <td>0xe000</td>
+      <td>0x2000</td>
+    </tr>
+    <tr>
+      <td>app0</td>
+      <td>app</td>
+      <td>ota_0</td>
+      <td>0x10000</td>
+      <td>TBD</td>
+    </tr>
+    <tr>
+      <td>app1</td>
+      <td>app</td>
+      <td>ota_1</td>
+      <td>TBD</td>
+      <td>TBD</td>
+    </tr>
+    <tr>
+      <td>spiffs</td>
+      <td>data</td>
+      <td>spiffs</td>
+      <td>TBD</td>
+      <td>TBD</td>
+    </tr>
+    <tr>
+      <td>coredump</td>
+      <td>data</td>
+      <td>coredump</td>
+      <td>TBD</td>
+      <td>0x10000</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tfoot>
+</table>
+</div>

@@ -1,0 +1,2941 @@
+---
+title: "Benutzerhandbuch"
+---
+
+# ESP3D-X-Firmware für das PiBot-Handbediengerät - Benutzerdokumentation
+
+Dieses Dokument bietet eine umfassende Anleitung zu allen Ansichten, die in der ESP3D-X-Firmware für das PIBot-Handbediengerät für FluidNC-, GRBL- und grblHAL-CNC-Maschinen verfügbar sind.
+
+> **Version 2.0.0a14 — November 2026**
+
+
+<div align="center">
+
+<img src="/img/esp3d-x/images/wofty2.png" width="50%"/>
+
+</div>
+
+
+---
+
+## Inhaltsverzeichnis
+
+- [Übersicht](#übersicht)
+- [Benutzeroberfläche](#benutzeroberfläche)
+  - [Bildschirmaufteilung](#bildschirmaufteilung)
+  - [Eingabemethoden](#eingabemethoden)
+  - [Audio-Feedback](#audio-feedback)
+  - [Stromverwaltung](#stromverwaltung)
+  - [Kommunikationsmethoden](#kommunikationsmethoden)
+  - [Updates über die SD-Karte](#updates-über-die-sd-karte)
+- [Navigationsablauf](#navigationsablauf)
+- [Beschreibungen der Ansichten](#beschreibung-der-ansichten)
+  - [Update-Ansicht](#update-ansicht)
+  - [Splash-Ansicht](#splash-ansicht)
+  - [Hauptansicht](#hauptansicht)
+  - [Symbol/Ansicht des Verbindungsstatus](#symbolansicht-verbindungsstatus)
+  - [Symbol/Ansicht des Firmware-Status](#symbolansicht-firmware-status)
+  - [Informationsansicht](#informationsansicht)
+  - [Statusansicht](#statusansicht)
+  - [Jog-Ansicht](#jog-ansicht)
+  - [SD-Ansicht](#sd-ansicht)
+  - [Makros-Ansicht](#makros-ansicht)
+  - [Probe-Ansicht](#sonden-ansicht)
+  - [Werkzeugwechsel-Ansicht](#ansicht-werkzeug-wechseln)
+  - [Einstellungen-Ansicht](#einstellungsansicht)
+  - [Einstellungen zurücksetzen](#einstellungen-zurücksetzen)
+  - [Designauswahl](#designauswahl)
+  - [Sprachansicht](#sprachenansicht)
+  - [Stufe der Hintergrundbeleuchtung](#hintergrundbeleuchtungsstufe)
+  - [Ausrichtungsauswahl](#ausrichtungsauswahl)
+  - [Soundsteuerung](#tonsteuerung)
+  - [Anzeige der Sperrtaste](#anzeige-der-sperrtaste)
+
+  - [Auswahlansicht der Ausgabe](#ansicht-der-ausgabewahl)
+  - [Konfiguration des Ausgabemodus](#konfiguration-des-ausgabemodus)
+    - [Baudratenansicht](#baudrate-ansicht)
+    - [Bluetooth-Scan-Ansicht](#bluetooth-scan-ansicht)
+    - [WiFi-Scan-Ansicht](#wifi-scan-ansicht)
+    - [Server-Scan-Ansicht](#wifi-scan-server)
+  - [BT-Host-Adresse](#bt-host-adresse)
+  - [WiFi-SSID](#wifi-ssid)
+  - [WiFi-Passwort](#wifi-passwort)
+  - [Verbindung vergessen](#verbindung-vergessen)
+  - [TCP-Server-Adresse](#tcp-server-adresse)
+  - [TCP-Server-Port](#tcp-server-port)
+  - [Einstellungslisten-Ansicht](#ansicht-der-einstellungsliste)
+  - [Polling-Ansicht](#abfrage-ansicht)
+  - [Timeout-Ansicht](#timeout-ansicht)
+  - [Erweiterungsansicht](#ansicht-für-dateiendungen)
+  - [Menü Makros ein-/ausblenden](#show-hide-macros-menu)
+  - [Menü Probe ein-/ausblenden](#show-hide-probe-menu)
+  - [Menü Werkzeugwechsel ein-/ausblenden](#show-hide-change-tool-menu)
+  - [Bypass-Sicherheit aktivieren / deaktivieren](#enable-disable-the-bypass-safety)
+  - [Liste der Achsschritte für Jog bearbeiten](#liste-der-achsschritte-für-jog-bearbeiten)
+  - [Liste der Achsvorschübe für Jog bearbeiten](#liste-der-achsvorschübe-für-jog-bearbeiten)
+  - [Rx / Tx-Pins aktivieren / deaktivieren](#enable-disable-the-rx-tx-pins)
+- [Referenz der Einstellungen](#referenz-der-einstellungen)
+- [Anhang](#anhang)
+  - [Zusammenfassung der Bedienelemente](#übersicht-der-hardware-steuerungen)
+  - [Referenz der Bildschirmhierarchie](#referenz-zur-ansichtshierarchie)
+  - [Referenz der Konfigurationsdatei](#referenz-zur-konfigurationsdatei)
+
+---
+
+## Übersicht
+
+Das ESP3D-X-Handbediengerät bietet eine Touchscreen-Schnittstelle zur Steuerung von CNC-Maschinen, die mit der Firmware FluidNC, GRBL oder grblHAL laufen. Es kombiniert mehrere Eingabemethoden, um ein vielseitiges und effizientes Bedienungserlebnis zu bieten – egal ob Sie die Touch-Bedienung oder physische Bedienelemente bevorzugen.
+
+
+<div align="center">
+
+<div align="center">
+
+<img alt="Übersicht des Handbediengeräts" src="/img/esp3d-x/images/hardware/overview.png" width="50%"/>
+
+**Übersicht des Handbediengeräts**
+
+</div>
+
+
+</div>
+
+**Wichtigste Funktionen:**
+
+- Touchscreen-Anzeige mit drehbarer Benutzeroberfläche
+- Mehrere physische Bedienelemente (Tasten, Encoder, Schalter, Potentiometer)
+- Bluetooth- und serielle Anbindung an die CNC-Firmware
+- Unterstützung für die SD-Karte für Firmware-Updates und Konfiguration
+- Batterieschonende Stromverwaltung
+
+---
+
+## Benutzeroberfläche
+
+### Bildschirmaufteilung
+
+Das Display des Handbediengeräts ist in zwei Hauptbereiche unterteilt:
+
+
+<div align="center">
+
+<img alt="Bildschirmaufteilung" src="/img/esp3d-x/images/hardware/screen.png"/>
+
+</div>
+
+
+| Bereich | Größe | Beschreibung |
+|:-----|:-----|:------------|
+| **Hauptbereich** (1) | 240 × 240 px | Hauptinhaltsbereich, der Ansichten, Menüs und Bedienelemente anzeigt |
+| **Tastenbereich** (2) | 80 × 240 px | Virtuelle Tasten, die die physischen Tasten unter dem Bildschirm widerspiegeln |
+
+
+**Bildschirmrotation:**
+
+Das gesamte Display (beide Bereiche) kann in den Einstellungen um 90°, 180° oder 270° gedreht werden, um unterschiedliche Einbaurichtungen zu berücksichtigen. Die Drehung gilt für die gesamte 320 × 240 Anzeigefläche.
+
+
+| <img alt="Drehung 0°" src="/img/esp3d-x/images/screens/screen_0.png"/> Drehung 0° | <img alt="Drehung 90°" src="/img/esp3d-x/images/screens/screen_90.png"/> Drehung 90° | <img alt="Drehung 180°" src="/img/esp3d-x/images/screens/screen_180.png"/> Drehung 180° | <img alt="Drehung 270°" src="/img/esp3d-x/images/screens/screen_270.png"/> Drehung 270° |
+|---|---|---|---|
+
+
+**Virtuelle Tasten:**
+
+Der Tastenbereich zeigt je nach aktuellem Kontext 0 bis 3 virtuelle Tasten an. Diese Tasten spiegeln die physischen Tasten und geben beim Drücken ein visuelles Feedback.
+Typische Beispiele sind:
+
+| <img alt="Ok-Taste" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> Ok-/Set-Taste, um eine Aktion zu bestätigen oder die aktive Steuerung zu aktivieren | <img alt="Zurück-/Abbrechen-Taste" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> Abbrechen-/Zurück-Taste, um die aktuelle Aktion abzubrechen oder zur vorherigen Ansicht zu wechseln |
+|---|---|
+
+
+Wenn die mittlere Taste Folgendes anzeigt:
+
+<div align="center">
+
+<img alt="Schaltertaste" src="/img/esp3d-x/images/icons/buttons/up_down_b.png"/>
+
+**Schaltertaste**
+
+</div>
+
+
+Dem Benutzer beim Drücken die Möglichkeit, die seitlichen Tasten zu wechseln, sodass mehr Aktionen als die Anzahl der physisch verfügbaren Tasten möglich sind.
+Diese zusätzlichen Aktionen können je nach Ansicht und Kontext zugewiesen werden.
+Die Tasten können ebenfalls je nach Kontext / Firmware-Zustand deaktiviert werden.
+
+---
+
+### Eingabemethoden
+
+Das Handbediengerät bietet fünf Eingabemethoden, die zusammen eine effiziente Steuerung ermöglichen:
+
+
+<div align="center">
+
+<img alt="Gerätebeschreibung" src="/img/esp3d-x/images/hardware/device.png"/>
+
+</div>
+
+
+| # | Bedienelement | Position | Beschreibung |
+|:-:|:--------|:---------|:------------|
+| 1 | **Touchscreen** | Displayoberfläche | Direkte Interaktion mit UI-Elementen. Tasten antippen, Listen scrollen und Elemente auswählen |
+| 2 | **Physische Tasten** | Zwischen Bildschirm und Encoder | 3 Tasten für Navigation, Auswahl und schnelle Aktionen. Auf dem Bildschirm als virtuelle Tasten gespiegelt |
+| 3 | **Drehgeber** | Unter den Tasten | Drehen zur Navigation in Listen, zur Wertanpassung oder zum Senden aufeinanderfolgender Befehle. Drücken für die Auswahl |
+| 4 | **4-Stufen-Schalter** | Rechte Seite, unter der Ein-/Aus-Taste | Drehschalter für die kontextabhängige Auswahl: Ansichtsmodi, aktive Achse oder Betriebsmodi |
+| 5 | **Potentiometer** | Oben rechts, in der Nähe der USB- und RJ11-Anschlüsse | Analoges Bedienelement, das je nach Position verschiedene Aktionsmodi ermöglicht |
+
+
+**Verwendung der Bedienelemente nach Kontext:**
+
+| Bedienelement | Haupt-/Einstellungen | Jog | Status | SD/Makros |
+|:--------|:--------------|:----|:-------|:----------|
+| Touchscreen | Menüauswahl | Achstasten antippen | Overrides antippen | Dateiauswahl |
+| Tasten | Navigieren/Auswählen | Jog +/- | Ansichten navigieren | Navigieren/Auswählen |
+| Encoder | Menüs scrollen | Jog in Schritten | Ansichten scrollen | Dateiliste scrollen |
+| Schalter | - | Achse auswählen | Positionsanzeige auswählen | Modus auswählen |
+| Potentiometer | - | - | Detailansicht auswählen | - |
+
+### Betrieb nur per Touch (emulierte Bedienelemente)
+
+Einige Varianten des Handbediengeräts sind nicht mit dem Drehgeber, dem 4-Stufen-Schalter und/oder dem
+Potentiometer ausgestattet. Bei diesen Varianten bietet der Touchscreen für jedes fehlende Bedienelement ein
+**Äquivalent auf dem Bildschirm**, sodass jede Funktion per Touch verfügbar bleibt. Wenn das physische Bedienelement *vorhanden* ist,
+werden diese Bildschirmelemente nicht angezeigt und das physische Bedienelement wird wie gewohnt verwendet.
+
+| Fehlendes Bedienelement | Äquivalent auf dem Bildschirm | Verwendung |
+|:----------------|:---------------------|:-----------|
+| **4-Stufen-Schalter** | Die **Modusbeschriftung/-ikone** wird zu einer Taste | Den Titel des Positionsmodus (Status) oder das Symbol des Aktionsmodus am Ende der Datei-/Makrolisten antippen, um zum nächsten Modus zu wechseln. Ein Rahmen zeigt an, dass man darauf tippen kann. |
+| **Potentiometer** | Eine **Ansichtsauswahlleiste** (ein Segment pro Ansicht) | Auf der Statusansicht ein Segment antippen, um direkt zu dieser Detailansicht zu springen. Die aktive Ansicht wird hervorgehoben. |
+| **Drehgeber** (Wertbearbeitung) | Die 3 Tasten werden zu **OK / ▲ / ▼** | Bei der Bearbeitung eines Werts (z. B. einer Einstellung) erhöht die mittlere Taste den Wert (eine Drehstufe entspricht einem Schritt), die rechte Taste verringert ihn, und die linke **OK**-Taste bestätigt. |
+| **Aktive Achse** (Jog / Probe) | Die **Achsenbeschriftung** wird zu einer Taste | Den Achsnamen antippen, um zur nächsten Achse zu wechseln (X → Y → Z → …). |
+
+> **Hinweis:** Das Sperren der Benutzeroberfläche erfolgt immer über das dafür vorgesehene **Lock**-Bedienelement auf der Hauptansicht —
+> es ist bewusst nicht Teil des Moduswechselns per Touch.
+
+---
+
+### Audio-Feedback
+
+Das Handbediengerät gibt Audio-Feedback für Benutzerinteraktionen aus:
+
+- **Tastendruck** - Bestätigungston
+- **Auswahl** - Eigener Ton für Auswahlen
+- **Fehler/Warnungen** - Warnsignale für wichtige Benachrichtigungen
+- **Navigation** - Dezentes Feedback beim Scrollen
+- **Sperren / Entsperren** - Eigene Töne, wenn die Benutzeroberfläche gesperrt oder entsperrt wird
+
+Das Audio-Feedback kann in der [Einstellungen-Ansicht](#einstellungsansicht) aktiviert oder deaktiviert werden. Die
+Sounds selbst können mit einer `esp3dsound.ini`-Datei auf der SD-Karte angepasst werden (siehe das
+Dokument *UI Resources Customization*, `ui_resources_customization.md`).
+
+---
+
+### Stromverwaltung
+
+Um die Batterielaufzeit zu schonen und die Lebensdauer des Bildschirms zu verlängern, enthält das Handbediengerät eine automatische Bildschirm-Timeout-Funktion:
+
+- Nach einem einstellbaren Zeitraum ohne Benutzeraktivität schaltet sich die Hintergrundbeleuchtung des Bildschirms automatisch ab
+- Jede Benutzerinteraktion (Touch, Tastendruck, Drehen am Encoder, Wechsel des Schalterzustands, Verwendung des Potentiometers) weckt den Bildschirm auf
+- Die Timeout-Dauer kann in der [Timeout-Ansicht](#time-out-screen) konfiguriert oder vollständig deaktiviert werden
+
+---
+
+### Kommunikationsmethoden
+
+Das Handbediengerät kann über mehrere Methoden mit der CNC-Firmware kommunizieren:
+
+**Integrierte Kommunikation:**
+
+| Methode | Beschreibung |
+|:-------|:------------|
+| **Seriell** | Verkabelte Verbindung über den RJ11-Anschluss zum CNC-Controller |
+| **Bluetooth seriell** | Klassische Bluetooth-Funkverbindung (SPP-Profil) |
+| **Bluetooth BLE** | Bluetooth-Low-Energy-Funkverbindung |
+| **WiFi und Socket TCP** | Funkverbindung TCP zu einem CNC-Controller mit Telnet-/Socket-Server |
+
+**Externes Modul (über seriellen Eingang):**
+
+| Methode | Beschreibung |
+|:-------|:------------|
+| **Externes Modul** | Externes BT-/BLE- oder anderes Modul, das über den UART-Erweiterungsanschluss angeschlossen ist |
+
+> **WiFi-Einschränkungen:** Nur der Modus **Socket TCP** wird unterstützt. WebSocket-Client, WebUI (HTTP-Server), WebDAV usw. werden im Handbediengerät-Build **nicht unterstützt** — sie sind für ein CNC-Handbediengerät unnötig und würden zu viel RAM und zu viele MCU-Zyklen auf dem ESP32 verbrauchen.
+
+> **Hinweis:** Die Kommunikationsmethode kann in der [Auswahlansicht der Ausgabe](#ansicht-der-ausgabewahl) geändert werden. Nach dem Ändern der Ausgabemethode ist ein Neustart erforderlich.
+
+---
+
+### Updates über die SD-Karte
+
+Die SD-Karte kann verwendet werden, um die Firmware des Handbediengeräts zu aktualisieren oder die Benutzereinstellungen wiederherzustellen:
+
+| Datei | Zweck |
+|:-----|:--------|
+| `esp3dfw.bin` | Firmware-Update-Datei |
+| `esp3dcnf.ini` | Konfigurationsdatei für Einstellungen |
+| `ui_resources.bin` | Vollständiger Satz aus Symbolen, Schriftarten, Farben, Sprachen und Sounds, erstellt mit dem Anpassungs-Kit, das mit **Ihrer** Firmware ausgeliefert wird (Variante und Version müssen übereinstimmen, sonst wird die Datei abgelehnt und in `ui_resources.bad` umbenannt) |
+| `esp3dtheme.ini` | Designfarben |
+| `esp3dsound.ini` | UI-Sounds (nur die aufgeführten Ereignisse ändern sich) |
+| `ui_*.lng` | Sprachpakete |
+| `esp3dres/`-Ordner | Einzelne Ersetzungen von Symbolen oder Schriftarten |
+
+Pro Start wird nur eine Art von Update angewendet, in dieser Reihenfolge: Firmware, Einstellungen, `ui_resources.bin`, Designfarben, Sprachpakete, Sounds, einzelne Ersetzungen. Die Anpassungsdateien werden in den Dokumenten *UI Resources Customization* und *Language Packs* beschrieben (`ui_resources_customization.md`, `language_packs.md`).
+
+**Update-Vorgang:**
+
+1. Kopieren Sie die Update-Datei(en) in das Wurzelverzeichnis der SD-Karte
+2. Legen Sie die SD-Karte ein und schalten Sie das Handbediengerät ein
+3. Die [Update-Ansicht](#update-ansicht) wird automatisch angezeigt
+4. Folgen Sie den Anweisungen auf dem Bildschirm
+
+> ⚠️ **Einschränkungen beim Firmware-Update:**
+> 
+> Das Update über die SD-Karte flasht nur die Firmware-Partition. Es aktualisiert **nicht**:
+> - den Bootloader
+> - die Partitionstabelle
+> 
+> Das bedeutet, dass die Datei `esp3dfw.bin` mit der bereits auf dem Gerät installierten ESP-IDF-Version und dem vorhandenen Partitionslayout kompatibel sein muss.
+> 
+> Für ein vollständiges Update (einschließlich Bootloader und Partitionstabelle) verwenden Sie den [Web Installer](https://esp3d.io/esp3d-x/installation/) oder führen Sie ein manuelles Flashen über USB durch.
+
+Details zum Verhalten und zu den Statusanzeigen finden Sie im Abschnitt [Update-Ansicht](#update-ansicht).
+
+Das Format der Konfigurationsdatei finden Sie in der [Referenz zur Konfigurationsdatei](#referenz-zur-konfigurationsdatei) im Anhang.
+
+---
+
+## Navigationsablauf
+
+### Globales Navigationsdiagramm
+
+```mermaid
+flowchart TD
+    subgraph Startup
+        UPDATE[Update-Ansicht]
+        SPLASH[Splash-Ansicht]
+    end
+
+    subgraph Hauptnavigation
+        MAIN[Hauptansicht]
+        SETTINGS[Einstellungen-Ansicht]
+        INFO[Informationsansicht]
+        STATUS[Statusansicht]
+        JOG[Jog-Ansicht]
+        SD[SD-Ansicht]
+        MACROS[Makros-Ansicht]
+        PROBE[Sonden-Ansicht]
+        TOOL[Werkzeugwechsel-Ansicht]
+        GCSTATUS[GC-Statusansicht]
+    end
+
+    subgraph Untermenü der Einstellungen
+        LANG[Sprachen]
+        OUTPUT[Auswahlfeld für die Ausgabe]
+        BLUETOOTH[Bluetooth suchen]
+        BAUD[Baudrate]
+        WIFISCAN[WiFi-Scan]
+        SERVERSCAN[Server-Scan]
+        SETLIST[Einstellungsliste]
+        CONNSTATUS[Verbindungsstatus]
+    end
+
+    subgraph Untermenü der Einstellungsliste
+        POLLING[Abfrage]
+        TIMEOUT[Zeitüberschreitung]
+    end
+
+    subgraph Gemeinsame Ansichten
+        MSGBOX[Nachrichtenfeld]
+        INPUT[Eingabeansicht]
+        FWSTATUS[Firmware-Status]
+    end
+
+    UPDATE -->|Erfolg/Fehler| SPLASH
+    SPLASH -->|Automatik| MAIN
+
+    MAIN --> SETTINGS
+    MAIN --> INFO
+    MAIN --> STATUS
+    MAIN --> JOG
+    MAIN --> SD
+    MAIN --> MACROS
+    MAIN --> PROBE
+    MAIN --> TOOL
+    MAIN -.->|Statussymbol berühren| FWSTATUS
+    MAIN -.->|Verbindungssymbol berühren| CONNSTATUS
+
+    SETTINGS --> LANG
+    SETTINGS --> OUTPUT
+    SETTINGS --> BLUETOOTH
+    SETTINGS --> BAUD
+    SETTINGS --> WIFISCAN
+    SETTINGS --> SERVERSCAN
+    SETTINGS --> SETLIST
+    SETTINGS --> CONNSTATUS
+
+    SETLIST --> POLLING
+    SETLIST --> TIMEOUT
+    SETLIST --> INPUT
+    SETLIST --> RANGE[Bereichseditor]
+
+    OUTPUT --> MSGBOX
+
+    CONNSTATUS -->|WiFi-Authentifizierung fehlgeschlagen| WIFISCAN
+    WIFISCAN --> INPUT
+    WIFISCAN --> CONNSTATUS
+    SERVERSCAN --> CONNSTATUS
+    CONNSTATUS -->|Kein Server / nicht erreichbar| SERVERSCAN
+    STATUS --> GCSTATUS
+
+    STATUS -.->|Auf das Statussymbol tippen| FWSTATUS
+    JOG -.->|Auf das Statussymbol tippen| FWSTATUS
+    PROBE -.->|Auf das Statussymbol tippen| FWSTATUS
+    TOOL -.->|Auf das Statussymbol tippen| FWSTATUS
+
+    STATUS -.->|Auf das Verbindungssymbol tippen| CONNSTATUS
+    JOG -.->|Auf das Verbindungssymbol tippen| CONNSTATUS
+    PROBE -.->|Auf das Verbindungssymbol tippen| CONNSTATUS
+    TOOL -.->|Auf das Verbindungssymbol tippen| CONNSTATUS
+
+    STATUS --> INPUT
+    JOG --> INPUT
+    SD --> INPUT
+    MACROS --> INPUT
+    TOOL --> INPUT
+
+    TOOL <-->|Optional| PROBE
+```
+
+## Beschreibung der Ansichten
+
+### Update-Ansicht
+
+Die Update-Ansicht erscheint automatisch, wenn beim Start Firmware-Update-Dateien auf der SD-Karte erkannt werden.
+
+**Hardware-Bedienung:** Touch, Tasten
+
+**Unterstützte Dateien:**
+
+- `esp3dfw.bin` - Firmware-Update
+- `esp3dcnf.ini` - Einstellungskonfiguration
+- `ui_resources.bin`, `esp3dtheme.ini`, `esp3dsound.ini`, `ui_*.lng`, `esp3dres/` - Anpassung (siehe [Updates über die SD-Karte](#updates-über-die-sd-karte))
+
+**Verhalten:**
+
+- Bei Erfolg: Datei wird auf die Dateiendung `.ok` umbenannt, automatischer Neustart
+- Bei Fehler: Datei wird auf die Dateiendung `.bad` umbenannt, vor dem Neustart ist eine Bestätigung durch den Benutzer erforderlich
+- Wenn beide Dateien vorhanden sind: Zuerst wird das Firmware-Update angewendet, danach das Einstellungs-Update nach dem Neustart
+
+
+| <img alt="Update-Ansicht - Firmware" src="/img/esp3d-x/images/screens/update_screen.png"/> | <img alt="Update-Ansicht - Einstellungen" src="/img/esp3d-x/images/screens/update_screen_settings.png"/> | <img alt="Update-Ansicht - Fehlgeschlagen" src="/img/esp3d-x/images/screens/update_screen_failed.png"/> |
+|---|---|---|
+| Firmware-Update läuft | Einstellungs-Update läuft | Update fehlgeschlagen |
+
+
+---
+
+### Splash-Ansicht
+
+Eine kurze Informationsansicht, die Details zur Firmware anzeigt. Sie wechselt automatisch nach einigen Sekunden zur Hauptansicht, während die Kernfunktionen im Hintergrund initialisiert werden.
+
+**Hardware-Bedienung:** Keine (automatischer Wechsel)
+
+
+| <img alt="Splash-Ansicht" src="/img/esp3d-x/images/screens/splash_fluidnc.png"/> Splash-Ansicht | <img alt="Splash-Ansicht" src="/img/esp3d-x/images/screens/splash_grblhal.png"/> Splash-Ansicht |
+|---|---|
+
+
+---
+
+### Hauptansicht
+
+Das zentrale Element des Handbediengeräts mit einem kreisförmigen Menü zur Auswahl von Aufgaben.
+
+**Hardware-Bedienung:** Touch, Tasten, Encoder
+
+**Funktionen:**
+
+- Kreisförmiges Navigationsmenü zur Auswahl der Ansicht. Der ausgewählte Abschnitt wird hervorgehoben und
+  umrahmt; ein Tippen auf sein Symbol, ein Tippen auf die **mittlere Scheibe** oder das Drücken von OK öffnet sie (die
+  Hervorhebung wird beim Gedrückthalten dunkler)
+
+<div align="center">
+
+<img alt="Hauptansicht" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**Hauptansicht**
+
+</div>
+
+
+- Anklickbarer Firmware-Statusindikator (öffnet die Ansicht Firmware-Status)
+- Anklickbarer Verbindungsindikator (öffnet die detaillierten Informationen des Verbindungsstatus)
+- Schalter zum Sperren/Entsperren der Benutzeroberfläche, um versehentliche Eingaben zu verhindern
+
+Wenn gesperrt (Benutzerentscheidung oder keine Verbindung), sind nur die folgenden Ansichten zugänglich:
+
+- Informationen
+- Status
+- Einstellungen
+
+
+<div align="center">
+
+<img alt="Hauptansicht" src="/img/esp3d-x/images/screens/main_screen.png"/>
+
+**Hauptansicht**
+
+</div>
+
+
+Wenn entsperrt, sind alle Ansichten zugänglich:
+
+
+<div align="center">
+
+<img alt="Hauptansicht entsperrt" src="/img/esp3d-x/images/screens/main_screen_unlocked.png"/>
+
+**Hauptansicht entsperrt**
+
+</div>
+
+
+Hinweis: Einige Ansichten werden optional angezeigt - der Benutzer kann sie ein-/ausblenden: die Ansichten Tool Change, Makros und Probe.
+
+---
+
+### Symbol/Ansicht Verbindungsstatus
+
+Das Symbol für den Verbindungsstatus wird in der Hauptansicht und in anderen Ansichten angezeigt. Ein Tippen darauf öffnet die Ansicht Verbindungsstatus.
+
+**Statussymbole:**
+
+
+| <img alt="Nicht verbunden" src="/img/esp3d-x/images/icons/status/no_connection.png"/> Nicht verbunden | <img alt="Verbindungsaufbau" src="/img/esp3d-x/images/icons/status/connecting.png"/> Verbindungsaufbau | <img alt="Verbunden" src="/img/esp3d-x/images/icons/status/connected.png"/> Verbunden |
+|---|---|---|
+
+
+**Hardware-Bedienung:** Touch, Tasten
+
+**Anzeige:**
+
+Die Ansicht Verbindungsstatus zeigt eine farbcodierte Titelleiste und detaillierte Transportinformationen:
+
+| Farbe der Titelleiste | Zustand | Bedeutung |
+|:--------------|:------|:--------|
+| Grün | Verbunden | Transport und CNC-Server beide verbunden |
+| Blau | Verbindungsaufbau | Verbindungsaufbau läuft (Spinner wird angezeigt) |
+| Orange | Authentifizierung fehlgeschlagen / Nur-Lesen | Falsche Zugangsdaten oder Verbindung im Nur-Lesen-Modus |
+| Rot | Nicht verbunden | Transport getrennt |
+| Grau | Funk deaktiviert | Funk deaktiviert |
+
+Die Ansicht betrifft nur die **CNC-Verbindung**. Sie zeigt immer:
+- **Transportprotokoll** (Seriell, Socket-TCP, Bluetooth, Externes Modul)
+- **Netzwerkebene** (WiFi: SSID) — nur, wenn WiFi die CNC-Verbindung trägt, orange, wenn WiFi nicht verfügbar ist.
+  Bei einer seriellen Verbindung oder einem externen Modul wird ein WiFi, das für einen anderen Zweck verwendet wird
+  (Fernzugriff oder Debugging), hier nicht angezeigt und ändert das Verbindungssymbol nicht
+- **Geräteinformationen** (CNC-Host:Port, BT-Gerätename + MAC oder serielle Baudrate)
+- **Animierter Spinner** — nur während des Verbindungsaufbaus sichtbar
+
+
+<div align="center">
+
+<img alt="Ansicht Verbindungsstatus" src="/img/esp3d-x/images/screens/connection_status.png"/>
+
+**Ansicht Verbindungsstatus**
+
+</div>
+
+
+**Taste 0 (LINKS) — Transportaktion:**
+
+Hängt von der Transportart und dem aktuellen Zustand ab:
+
+| Transport | Zustand | Symbol | Aktion |
+|:----------|:------|:----:|:-------|
+| WiFi | WiFi nicht verfügbar| (deaktiviert) |
+| WiFi | Nicht verbunden / getrennt | <img alt="WiFi verbinden" src="/img/esp3d-x/images/icons/buttons/wifi_s.png"/> | WiFi neu verbinden |
+| WiFi | Verbunden | <img alt="WiFi trennen" src="/img/esp3d-x/images/icons/buttons/no_wifi_s.png"/> | WiFi trennen |
+| WiFi | Authentifizierung fehlgeschlagen | <img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | Passworteingabe öffnen, um die Zugangsdaten zu korrigieren |
+| Seriell | Nicht verbunden | <img alt="Seriell verbinden" src="/img/esp3d-x/images/icons/buttons/serial_m.png"/> | Serielle Verbindung neu verbinden |
+| Seriell | Verbunden | <img alt="Seriell trennen" src="/img/esp3d-x/images/icons/buttons/disconnect_serial_m.png"/> | Serielle Verbindung trennen |
+| Externes Modul | Nicht verbunden | <img alt="Extern verbinden" src="/img/esp3d-x/images/icons/buttons/ext_module_m.png"/> | Externes Modul neu verbinden |
+| Externes Modul | Verbunden | <img alt="BT verbinden" src="/img/esp3d-x/images/icons/buttons/connect_bt.png"/> | Externes Modul trennen |
+| Bluetooth | Nicht verbunden |<img alt="BT trennen" src="/img/esp3d-x/images/icons/buttons/disconnect_bt.png"/> | Bluetooth verbinden |
+| Bluetooth | Verbunden | <img alt="Extern trennen" src="/img/esp3d-x/images/icons/buttons/disconnect_ext_module_m.png"/> | Bluetooth trennen |
+| Bluetooth | Authentifizierung fehlgeschlagen | <img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | PIN-Eingabe öffnen, um die Bluetooth-PIN/den Passkey zu korrigieren |
+
+**Taste 1 (MITTE) — IP-CNC-Aktion** *(nur für WiFi + Socket TCP Builds):*
+
+| Zustand | Symbol | Aktion |
+|:------|:----:|:-------|
+| Nicht verbunden | <img alt="Telnet verbinden" src="/img/esp3d-x/images/icons/buttons/connect_telnet_b.png"/> | Verbindung zum CNC-Socket-Server herstellen |
+| Verbunden / Verbindungsaufbau | <img alt="Telnet trennen" src="/img/esp3d-x/images/icons/buttons/disconnect_telnet_b.png"/> | Verbindung zum CNC-Server trennen |
+| Authentifizierung fehlgeschlagen | <img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/> | Zugangsdaten des Servers korrigieren |
+| WiFi nicht verfügbar | *(deaktiviert)* | — |
+
+Wenn noch kein CNC-Server gespeichert ist, öffnet Taste 1 stattdessen die [Server-Scan-Ansicht](#wifi-scan-server).
+Solange das Handbediengerät versucht, seinen gespeicherten Server zu erreichen, öffnet die Ansicht nach etwa 20 s ohne
+Erfolg die Server-Scan-Ansicht, damit Sie den Server bestätigen oder ändern können (das Handbediengerät versucht es
+weiterhin). Eine mit Taste 1 beendete Verbindung wird als nicht verbunden und nicht als Verbindungsaufbau angezeigt.
+
+> Bei seriellen Ausgängen und externen Modulen zeigt Taste 1 ein Aktualisierungssymbol (<img alt="Aktualisieren" src="/img/esp3d-x/images/icons/buttons/refresh.png"/>) wenn sie verbunden ist — ein Tippen darauf sendet die Initialisierungsbefehle erneut an den CNC.
+
+**Taste 2 (RECHTS) — Zurück:** Kehrt zur aufrufenden Ansicht zurück.
+
+**Ablauf zum Entsperren bei fehlgeschlagener WiFi-Authentifizierung:**
+
+Wenn der WiFi-Status **Authentifizierung fehlgeschlagen** ist (falsches Passwort):
+1. Die Titelleiste wird orange und Taste 0 zeigt das Symbol <img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/>
+2. Taste 0 tippen → Es öffnet sich eine Passworteingabe-Ansicht, vorbefüllt mit dem gespeicherten Passwort
+3. Passwort bearbeiten und OK drücken → Das neue Passwort wird gespeichert, die Verbindung wird erneut versucht
+4. Cancel drücken → Rückkehr zur WiFi-Scan-Ansicht ohne neuen Verbindungsversuch
+
+**Fehlgeschlagene Bluetooth-Authentifizierung / PIN-Änderung:**
+
+Wenn die Bluetooth-Verbindung **Authentifizierung fehlgeschlagen** anzeigt:
+1. Taste 0 zeigt das Symbol <img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/>
+2. Taste 0 tippen → Es öffnet sich eine PIN-Eingabe-Ansicht (4 Ziffern für BT Classic, 6 für BLE)
+3. Die richtige PIN eingeben → Die gekoppelten Geräte werden gelöscht und die Verbindung wird erneut versucht
+
+**Verhalten bei erneuten Versuchen mit serieller Verbindung/WiFi:**
+
+Wenn WiFi nach 10 Versuchen fehlschlägt oder die SSID nicht gefunden wird, ändert sich der Zustand zu Nicht verbunden. Drücken Sie Taste 0, um einen neuen Verbindungszyklus zu starten.
+
+---
+
+### Symbol/Ansicht Firmware-Status
+
+
+<div align="center">
+
+<img alt="Symbol für den Firmware-Status" src="/img/esp3d-x/images/icons/status/connecting.png"/>
+
+**Symbol für den Firmware-Status mit unbekanntem Status**
+
+</div>
+
+
+**Statussymbole:**
+
+| Status | Symbol | Beschreibung |
+|:-------|:----:|:------------|
+| Unbekannt| <img alt="Unbekannt" src="/img/esp3d-x/images/icons/status/connecting.png"/> | Warten auf Systemmeldung |
+| IDLE | <img alt="Leerlauf" src="/img/esp3d-x/images/icons/status/idle.png"/> | Maschine bereit |
+| RUN | <img alt="Läuft" src="/img/esp3d-x/images/icons/status/run.png"/> | Programm wird ausgeführt |
+| ALARM | <img alt="Alarm" src="/img/esp3d-x/images/icons/status/alarm.png"/> | Alarmzustand aktiv |
+| CHECK | <img alt="Prüfung" src="/img/esp3d-x/images/icons/status/check.png"/> | Prüfmodus |
+| DOOR | <img alt="Tür" src="/img/esp3d-x/images/icons/status/door.png"/> | Tür offen |
+| HOLD | <img alt="Halt" src="/img/esp3d-x/images/icons/status/hold.png"/> | Vorschub-Halt aktiv |
+| HOME | <img alt="Referenzfahrt" src="/img/esp3d-x/images/icons/status/home.png"/> | Referenzfahrt läuft |
+| SLEEP | <img alt="Schlaf" src="/img/esp3d-x/images/icons/status/sleep.png"/> | Schlafmodus |
+| JOG | <img alt="Jog" src="/img/esp3d-x/images/icons/status/jog.png"/> | Jogging läuft |
+| TOOL | <img alt="Werkzeug" src="/img/esp3d-x/images/icons/status/tools.png"/> | Werkzeugwechsel läuft |
+| ERROR | <img alt="Fehler" src="/img/esp3d-x/images/icons/status/error.png"/> | Fehlerzustand |
+
+Echtzeitüberwachung und -steuerung des Firmware-Zustands, auf die durch Tippen auf die Statusanzeige in kompatiblen Ansichten zugegriffen werden kann.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder (scrollt durch den Nachrichtenverlauf)
+
+**Anzeige:**
+
+- Aktueller Firmware-Zustand
+- Scrollbare Liste der letzten 20 Nachrichten
+- Farbcodierung der Nachrichten: Rot = Fehler, Blau = Information
+- Ein Balken über der Liste zeigt, welche Nachrichten aufgeführt sind: der Name der CNC-Firmware (Nachrichten, die von der CNC empfangen wurden) oder der Board-Name (die eigenen Nachrichten des Handbediengeräts). Durch Tippen wird zwischen den beiden Listen gewechselt.
+
+
+<div align="center">
+
+<img alt="Firmware-Status-Ansicht" src="/img/esp3d-x/images/screens/firmware_status_screen.png"/>
+
+**Firmware-Status-Ansicht**
+
+</div>
+
+
+**Verfügbare Befehle nach Zustand:**
+
+| Zustand | Primäre Aktion | Symbol | Sekundäre Aktion | Symbol |
+|:------|:---------------|:----:|:-----------------|:----:|
+| **ALARM** | Unlock (`$X` + `?`) | <img alt="Freigeben" src="/img/esp3d-x/images/icons/buttons/alarm_off.png"/> | Soft Reset (`0x18` + `?`) | <img alt="Zurücksetzen" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> |
+| **HOLD** | Resume (`~`) | <img alt="Fortsetzen" src="/img/esp3d-x/images/icons/buttons/play.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **RUN** | Feed Hold (`!`) | <img alt="Halt" src="/img/esp3d-x/images/icons/buttons/hold_feed.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **JOG** | Stop Jog (`0x85`) | <img alt="Stopp" src="/img/esp3d-x/images/icons/buttons/stop_jog.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **IDLE** | Soft Reset (`0x18` + `?`) | <img alt="Zurücksetzen" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **ERROR** | Soft Reset (`0x18` + `?`) | <img alt="Zurücksetzen" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+| **Andere** | Soft Reset (`0x18` + `?`) | <img alt="Zurücksetzen" src="/img/esp3d-x/images/icons/buttons/soft_reset.png"/> | Statusabfrage (`?`) | <img alt="Statusabfrage" src="/img/esp3d-x/images/icons/buttons/status_query.png"/> |
+
+Die Taste **Status query** (kreisförmige Pfeile mit einem `?`) fragt die CNC nach ihrem aktuellen Zustand ab (`?`): Sie liest nur den Zustand, sie verändert nichts an der Maschine.
+
+**Soft Reset** leert außerdem zuerst die eigenen Befehlswarteschlangen des Handbediengeräts: Der Controller verwirft beim Zurücksetzen seinen Puffer, daher darf das Handbediengerät nicht weiter auf eine Antwort auf einen Befehl warten, der verloren gegangen ist.
+
+**Input overflow:** Wenn das Handbediengerät mehr Daten empfängt, als es speichern kann (zum Beispiel ein Strom von Befehlen von einem Computer, während der Speicher knapp ist), gehen einige Befehle verloren. Um einen beschädigten Job zu verhindern, tut das Handbediengerät dann:
+
+- hält alle Befehlswarteschlangen an und leert sie (ein laufender Job wird mit einem Feed Hold angehalten, die Maschine behält ihre Position);
+- zeigt den Zustand **ERROR** auf dem Firmware-Status-Symbol und in der Firmware-Status-Ansicht, unabhängig davon, was die CNC meldet, bis Sie hier **Soft Reset** drücken;
+- öffnet eine **Input overflow**-Meldung über der aktuellen Ansicht ("Commands were lost, all queues purged. Recover resets the controller and the pendant."). **Recover** führt einen Soft Reset des Controllers durch und löscht den Fehler.
+
+Weitere Hinweise können in den eigenen Nachrichten des Handbediengeräts (Liste des Board-Namens) erscheinen, wenn Daten verloren gehen: *Low memory: command dropped*, *Controller restarted: job aborted* (der Controller wurde während eines Jobs zurückgesetzt oder neu gestartet), *buffer full, lines lost*, *CNC responses lost: stream stopped*, *Lines to CNC not sent: stream stopped*. Prüfen Sie nach einem solchen Hinweis den Zustand der Maschine, bevor Sie fortfahren.
+
+
+---
+
+### Informationsansicht
+
+
+<div align="center">
+
+<img alt="Informations-Symbol" src="/img/esp3d-x/images/icons/screens/information.png"/>
+
+**Informations-Symbol**
+
+</div>
+
+
+Zeigt Firmware- und Systemdetails an.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+**Angezeigte Inhalte:**
+
+| Feld | Beschreibung |
+|:------|:------------|
+| Version | Firmware-Version von ESP3D-X |
+| Target Firmware | Name und Version der CNC-Firmware (FluidNC / grblHAL / grbl) |
+| Communication | Aktiver Ausgang (Serial, WiFi Socket-TCP, Bluetooth, External Module…) |
+| Board / Machine | Name des Ziel-Boards |
+| UI Language | Aktives Sprachpaket |
+| Lock State | Locked / Unlocked |
+| Axis Count | Anzahl der konfigurierten CNC-Achsen |
+
+Eine Zeile, die für die Ansicht zu lang ist, endet mit `...` statt über den Rand zu laufen.
+
+
+<div align="center">
+
+<img alt="Informationsansicht" src="/img/esp3d-x/images/screens/information_screen.png"/>
+
+**Informationsansicht**
+
+</div>
+
+
+---
+
+### Statusansicht
+
+
+<div align="center">
+
+<img alt="Status-Symbol" src="/img/esp3d-x/images/icons/screens/status.png"/>
+
+**Status-Symbol**
+
+</div>
+
+
+Bietet einen globalen Überblick über den Zustand der CNC-Maschine.
+
+**Hardware-Steuerung:** Touch, Tasten, Schalter, Encoder, Potentiometer
+
+**Anzeigemodi der Position** (Auswahl über den Schalter mit 4 Positionen):
+1. Maschinenposition (MPos)
+
+<div align="center">
+
+<img alt="Statusansicht MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**Statusansicht MPos-Modus**
+
+</div>
+
+
+2. Werkstückposition (WPos)
+
+<div align="center">
+
+<img alt="Statusansicht WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_wpos.png"/>
+
+**Statusansicht WPos-Modus**
+
+</div>
+
+
+3. Sowohl MPos als auch WPos
+
+<div align="center">
+
+<img alt="Statusansicht MPos & WPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos_wpos.png"/>
+
+**Statusansicht MPos & WPos-Modus**
+
+</div>
+
+
+4. UI-Sperrmodus
+
+<div align="center">
+
+<img alt="Statusansicht Gesperrt" src="/img/esp3d-x/images/screens/status_screen_locked.png"/>
+
+**Statusansicht UI-Sperrmodus**
+
+</div>
+
+
+**Detailansichten** (Auswahl über das Potentiometer):
+
+- Steuerung für Vorschub und Spindel-Override
+
+<div align="center">
+
+<img alt="Statusansicht MPos" src="/img/esp3d-x/images/screens/status_screen_spindle_mpos.png"/>
+
+**Override-Ansicht**
+
+</div>
+
+
+- Steuerung des Rapid-Overrides
+
+<div align="center">
+
+<img alt="Statusansicht Rapid Override" src="/img/esp3d-x/images/screens/status_screen_rapid_override.png"/>
+
+**Rapid-Override-Ansicht**
+
+</div>
+
+
+- Zustand von Control Spindle / Kühlmittelaktionen
+
+<div align="center">
+
+<img alt="Statusansicht Control-Ansicht" src="/img/esp3d-x/images/screens/status_screen_m3_m9.png"/>
+
+**Control-Ansicht**
+
+</div>
+
+
+- G-Code-Status: Taste für Koordinatensystem / Einheit (öffnet die GC-Status-Ansicht), Steuerung für Vorschub und Spindel
+
+<div align="center">
+
+<img alt="Statusansicht GC-Status-Ansicht" src="/img/esp3d-x/images/screens/status_screen_gc_status.png"/>
+
+**GC-Status-Ansicht**
+
+</div>
+
+
+In der GC-Status-Ansicht zeigt die linke Taste das aktive Werkstückkoordinatensystem und die Werkstückeinheit (zum Beispiel `G54` über `G21`). Durch Drücken wird die **GC-Status-Ansicht** geöffnet: Sie zeigt den vollständigen Zustand des G-Code-Parsers und zwei Tasten zum Ändern des Werkstückkoordinatensystems (G54…G59, Auswahl mit dem Encoder oder den Pfeiltasten) und der Einheit. Jede Taste zeigt, was sie auswählen wird: das nächste Koordinatensystem und die andere Einheit (`in` oder `mm`). Die Taste für die Einheit schaltet sowohl die Werkstückeinheit (G20 / G21) als auch die Einheit der gemeldeten Positionen um, sodass Jog-Werte und Positionen in derselben Einheit sind. Beide Tasten sind nur verfügbar, wenn die Maschine im Leerlauf ist und kein Job läuft. Ändert ein Programm nur G20 / G21, behalten die Positionen die von der Firmware gemeldete Einheit bei, die neben MPos / WPos angezeigt wird (siehe auch die Einstellung *Commands in position unit*).
+
+
+- Fortschritt des SD-Karten-Jobs
+
+<div align="center">
+
+<img alt="Statusansicht Job-Ansicht" src="/img/esp3d-x/images/screens/status_screen_job.png"/>
+
+**Job-Ansicht**
+
+</div>
+
+
+- Schneller Zugriff auf die Tasten Stop / Pause / Resume
+
+Um einen besseren Einfluss auf den Jobverlauf zu haben, kann der Tastenmodus jederzeit mit der mittleren Taste auf stop/pause oder stop/resume umgeschaltet werden, entsprechend dem Kontext des Firmware-Zustands.
+
+**Stop** beendet das Senden des Jobs und führt anschließend einen Soft Reset des Controllers durch, um seinen Bewegungspuffer zu leeren. Diese Taste ist nur verfügbar, während sich die Maschine bewegt oder im Halt ist, oder während ein Job läuft. **Pause** (Feed Hold) ist verfügbar, während die Maschine läuft oder joggt, **Resume** (Cycle Start), während sie im Halt ist. In der Job-Ansicht hat die Taste OK nichts zu bearbeiten und ist ausgegraut.
+
+Der Vorschub (F) der GC-Status-Ansicht wird in der Werkstückeinheit eingegeben und angezeigt (mm/min bei G21, in/min bei G20), ebenso wie die Jog-Vorschübe. Wenn der angezeigte Wert ohne Änderung bestätigt wird, wird nichts gesendet.
+
+
+| <img alt="Stop-Taste" src="/img/esp3d-x/images/icons/buttons/stop.png"/> Stop-Taste | <img alt="Pause-Taste" src="/img/esp3d-x/images/icons/buttons/pause_b.png"/> Pause-Taste | <img alt="Resume-Taste" src="/img/esp3d-x/images/icons/buttons/play.png"/> Resume-Taste |
+|---|---|---|
+
+
+**Weitere Funktionen:**
+
+- Echtzeit-Anzeige des Endschalterzustands
+- Anklickbare Firmware-Status-Anzeige (öffnet die Firmware-Status-Ansicht)
+- Anklickbare Verbindungsanzeige (öffnet die detaillierten Informationen der Verbindungsstatus-Ansicht)
+
+---
+
+### Jog-Ansicht
+
+
+| <img alt="Jog-Ansicht" src="/img/esp3d-x/images/screens/jog_screen.png"/> Jog-Ansicht | <img alt="Jog-Ansicht Gesperrt" src="/img/esp3d-x/images/screens/jog_screen_locked.png"/> Jog-Ansicht Gesperrt |
+|---|---|
+
+
+Manuelle Steuerung der Maschinenbewegung mit mehreren Eingabemöglichkeiten.
+
+**Hardware-Steuerung:** Touch, Tasten, Schalter, Encoder
+
+**Achsauswahl** (über den Schalter mit 4 Positionen):
+
+- Maschinen mit 3 Achsen: X, Y, Z, + Sperrmodus
+- Maschinen mit 4-6 Achsen: X, Y, Z, + Tasten zur Achswahl
+
+**Jog-Modi:**
+- **Schrittmodus** - Diskrete Bewegungen über den Encoder oder die Tasten
+
+<div align="center">
+
+<img alt="Jog-Ansicht Schritte" src="/img/esp3d-x/images/screens/jog_screen_steps.png"/>
+
+**Diskrete Jog-Ansicht**
+
+</div>
+
+
+- **Kontinuierlicher Modus** - Dauernde Bewegung, solange die Taste gedrückt gehalten wird
+
+<div align="center">
+
+<img alt="Jog-Ansicht kontinuierlich" src="/img/esp3d-x/images/screens/jog_screen_continous.png"/>
+
+**Kontinuierliche Jog-Ansicht**
+
+</div>
+
+
+**Benutzerdefinierter Schritt / Vorschub (manueller Wert):**
+
+Nach dem letzten Wert der Schritteliste (und der Vorschubsliste) folgt ein **Custom**-Eintrag. Befindet sich die Taste für den Schritt oder den Vorschub darauf, erscheint ein kleines Bearbeitungssymbol (✎) über der Taste: Drücken Sie **OK** oder tippen Sie auf das Symbol, um einen Wert mit der numerischen Tastatur einzugeben. Solange kein Wert eingegeben wurde, wird der erste Wert der Liste verwendet. Grenzen und Genauigkeit:
+
+| Wert | Bereich | Dezimalstellen |
+|:------|:------|:---------|
+| Schritt | 0.001 bis 1000 (0.0001 in Zoll) | 3 (4 in Zoll) |
+| Vorschub | 1 bis 20000 | 0 (1 in in/min) |
+
+Der eingegebene Wert bleibt erhalten, solange das Handbediengerät eingeschaltet ist (er wird nicht gespeichert: nach einem Neustart oder wenn sich die Einheit oder die Anzahl der Achsen ändert, beginnt der Custom-Eintrag wieder beim ersten Wert der Liste). Um die Listen selbst zu ändern, siehe [Edit Axis Steps List used for Jog](#liste-der-achsschritte-für-jog-bearbeiten).
+
+**Jog mit Handrad (Encoder):**
+
+Wenn die Jog-Steuerung aktiv ist, bewegt das Drehen am Encoder die ausgewählte Achse. Jeder Rastpunkt wird gezählt, auch bei schneller Drehung. Das Verhalten hängt von der Einstellung **Wheel Sensitivity** ab (siehe [Jog Wheel Sensitivity](#empfindlichkeit-des-jog-rads)):
+
+- **0 (Classic, Standard):** 1 Rastpunkt = 1 Schritt mit dem gewählten Vorschub. Jeder Rastpunkt wird ausgeführt, auch wenn die Maschine nicht so schnell folgen kann, wie sich das Handrad dreht.
+- **1 bis 100:** Die Geschwindigkeit folgt dem Handrad (bis zum gewählten Vorschub), und bei schneller Drehung wird der nächste Schritt der Liste verwendet. Dreht sich das Handrad schneller, als sich die Maschine bewegen kann, werden die zusätzlichen Rastpunkte ignoriert, sodass die Achse kurz nach dem Handrad stoppt.
+
+Ein Wechsel der Drehrichtung hält die laufenden Jog-Bewegungen immer an, bevor in die entgegengesetzte Richtung bewegt wird.
+
+**Funktionen:**
+
+- Konfigurierbare Schrittweiten und Vorschübe, mit einer Liste pro Einheit: Die mm-Liste wird in G21 und die Zoll-Liste in G20 verwendet (siehe [Edit Axis Steps List used for Jog](#liste-der-achsschritte-für-jog-bearbeiten)); Drechachsen (A, B, C) verwenden immer Grad
+- Anzeige des Endschalterzustands (wenn aktiviert)
+- Taste **Zero**: Legt die aktuelle Position der Achse als Nullpunkt des aktiven Werkstückkoordinatensystems fest (`G10 L20 P0`), sodass der Nullpunkt vom Controller gespeichert und nach dem Ausschalten beibehalten wird
+- Taste **WCS**: Jeder Druck aktiviert das nächste Werkstückkoordinatensystem (G54 → G55 → … → G59 → G54). Die Taste zeigt das Koordinatensystem, das beim nächsten Druck ausgewählt wird; das aktive wird unten rechts im Positionsbereich angezeigt. Nur verfügbar, wenn die Maschine im Leerlauf, verbunden und entsperrt ist und kein Job läuft
+- Homing pro Achse oder für alle Achsen (je nach Firmware-Konfiguration)
+- Taste **Stop Jog**: Solange die Maschine joggt, werden die Tasten Home / Home All / WCS / Zero durch eine Taste Stop Jog ersetzt, die alle ausstehenden Jog-Bewegungen abbricht. Solange die Maschine homingt, stoppt dieselbe Taste das Homing (Soft Reset: Die Maschine endet dann im Alarmzustand, wie bei Stop in der Statusansicht)
+- Echtzeit-Anzeige der Position, mit der Einheit der Positionen (`mm` / `in`) oben rechts im Positionsbereich
+
+**Zusätzliche Funktionen:**
+
+- Anzeige des Endschalter-Status in Echtzeit
+- Klickbarer Firmware-Status-Indikator (öffnet die Ansicht Firmware Status)
+- Klickbarer Verbindungsindikator (öffnet die detaillierten Informationen von Connection Status)
+
+---
+
+### SD-Ansicht
+
+
+<div align="center">
+
+<img alt="SD-Symbol" src="/img/esp3d-x/images/icons/screens/sd.png"/>
+
+**SD-Symbol**
+
+</div>
+
+
+Dateibrowser für die SD-Karte der CNC-Firmware.
+
+**Hardware-Steuerung:** Touch, Tasten, Schalter, Encoder
+
+**Betriebsmodi** (Auswahl über den 4-Stufen-Schalter):
+
+
+**Funktionen:**
+
+- Manuelles Aktualisieren der Dateiliste
+- Filterung nach Dateiendung (in den Einstellungen konfigurierbar)
+- Lange Verzeichnislisten werden vollständig empfangen, auch bei 115200 Baud
+- Meldet die CNC beim Auflisten einen Fehler, zeigt die Liste **No SD Card**: Die Karte fehlt
+  oder kann nicht gelesen werden
+- Eine fehlende SD-Karte ist kein Maschinenfehler: Die FluidNC-Meldungen dazu (`sdmmc_card_init
+  failed`, `Failed to mount device`, `SD Card is inaccessible`) setzen den Firmware-Status nicht
+  mehr auf ERROR und werden nicht zu den Meldungen von [Firmware Status](#symbolansicht-firmware-status)
+  hinzugefügt
+
+| Modus | Symbol | Beschreibung | 
+|:-----|:----:|:------------|
+| **Process** | <img alt="Ausführungsmodus" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | Ausgewählte Datei als Job verarbeiten |
+| **Informations / Add Macro** (wenn Makros in den Einstellungen aktiviert sind) | <img alt="Makro hinzufügen-Modus" src="/img/esp3d-x/images/icons/modes/mode_add_macro.png"/> | Dateiinformationen anzeigen und Datei als Makro zuweisen/entfernen für schnellen Zugriff |
+| **Informations** (wenn Makros in den Einstellungen nicht aktiviert sind) | <img alt="Informationen" src="/img/esp3d-x/images/icons/modes/mode_information.png"/> |  Dateiinformationen anzeigen |
+| **Rename** *(nur FluidNC)* | <img alt="Umbenennen-Modus" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | Die ausgewählte Datei umbenennen |
+| **Delete** | <img alt="Löschen-Modus" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | Datei von der SD-Karte entfernen |
+
+> **Hinweis zur Firmware — grblHAL:** Die SD-Karten-Befehle von grblHAL umfassen keinen
+> Umbenennungsvorgang, daher gibt es bei grblHAL **keinen Rename-Modus**. Der 4-Stufen-Schalter
+> ist belegt als **Process / Informations (oder Add Macro) / Delete / Process** (die vierte
+> Position wiederholt Process). Bei FluidNC ist der vierte Modus wie oben aufgeführt **Rename**.
+
+**Process-Modus**
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen.png"/>
+
+**SD-Ansicht Process-Modus**
+
+</div>
+
+
+Mit der Set-Taste wird die Dateiverarbeitung gestartet, wenn der Benutzer die Aktion bestätigt
+
+<div align="center">
+
+<img alt="SD-Ansicht Bestätigung der Verarbeitung" src="/img/esp3d-x/images/screens/files_screen_processing.png"/>
+
+**Bestätigung der Verarbeitung**
+
+</div>
+
+
+**Informations / Add Macro-Modus** (wenn Makros in den Einstellungen aktiviert sind)
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_macro_enabled.png"/>
+
+**Modus Makro zuweisen / entfernen**
+
+</div>
+
+
+Mit der Set-Taste wird die Informationsanzeige geöffnet, in der der Benutzer die Datei als Makro
+zuweisen/entfernen kann
+
+
+| <img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_add_macro.png"/> Datei zur Makroliste hinzufügen | <img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_remove_macro.png"/> Datei aus der Makroliste entfernen |
+|---|---|
+
+
+**Informations-Modus** (wenn Makros in den Einstellungen nicht aktiviert sind) 
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_no_macro.png"/>
+
+**Informations-Modus**
+
+</div>
+
+
+Mit der Set-Taste wird die Anzeige der Dateiinformationen geöffnet
+
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_no_macro_enabled.png"/>
+
+**Dateiinformationen**
+
+</div>
+
+
+**Rename-Modus** *(nur FluidNC — bei grblHAL nicht verfügbar)*
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_rename.png"/>
+
+**Rename-Modus (nur FluidNC)**
+
+</div>
+
+
+Mit der Set-Taste wird die Eingabebearbeitung geöffnet, um die Datei umzubenennen oder die Aktion
+ abzubrechen
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_input_screen.png"/>
+
+**Eingabebearbeitung zum Umbenennen**
+
+</div>
+
+
+**Löschen-Modus**
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**Löschen-Modus**
+
+</div>
+
+
+Mit der Set-Taste wird die Datei gelöscht, wenn der Benutzer die Aktion bestätigt
+
+<div align="center">
+
+<img alt="SD-Ansicht" src="/img/esp3d-x/images/screens/files_screen_delete_confirmation.png"/>
+
+**Löschbestätigung**
+
+</div>
+
+
+---
+
+### Makros-Ansicht
+
+
+<div align="center">
+
+<img alt="Makro-Symbol" src="/img/esp3d-x/images/icons/screens/macros.png"/>
+
+**Makro-Symbol**
+
+</div>
+
+
+Schneller Zugriff auf zugewiesene Makrodateien für häufig verwendete Vorgänge.
+
+**Hardware-Steuerung:** Touch, Tasten, Schalter, Encoder
+
+**Betriebsmodi** (Auswahl über den 4-Stufen-Schalter):
+
+| Modus | Symbol | Beschreibung |
+|:-----|:----:|:------------|
+| **Process** | <img alt="Ausführungsmodus" src="/img/esp3d-x/images/icons/modes/mode_run.png"/> | Das Makro ausführen |
+| **Rename** | <img alt="Umbenennen-Modus" src="/img/esp3d-x/images/icons/modes/mode_rename.png"/> | Anzeigename des Makros ändern (wirkt sich nicht auf den tatsächlichen Dateinamen aus) |
+| **Reorder** | <img alt="Neuordnen-Modus" src="/img/esp3d-x/images/icons/modes/mode_reorder.png"/> | Position des Makros in der Liste ändern |
+| **Remove** | <img alt="Entfernen-Modus" src="/img/esp3d-x/images/icons/modes/mode_remove.png"/> | Aus der Makroliste entfernen (inklusive Option zum vollständigen Löschen) |
+
+**Process-Modus**
+
+| <img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_no_description.png"/> Makros-Ansicht ohne bearbeitete Beschreibung | <img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_renamed.png"/> Makros-Ansicht mit Beschreibungen |
+|---|---|
+
+
+Mit der Set-Taste wird die Verarbeitung der Makrodatei gestartet, wenn der Benutzer die Aktion bestätigt
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_confirm_processing.png"/>
+
+**Verarbeitung bestätigen**
+
+</div>
+
+
+**Rename-Modus**
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_edition.png"/>
+
+**Rename-Modus**
+
+</div>
+
+
+Mit der Set-Taste wird die Eingabebearbeitung geöffnet, um die Dateibeschreibung zu ändern oder
+ die Aktion abzubrechen
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_rename.png"/>
+
+**Beschreibung ändern**
+
+</div>
+
+
+**Neuordnen-Modus**
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_reorder.png"/>
+
+**Neuordnen-Modus**
+
+</div>
+
+
+**Löschen-Modus**
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_delete.png"/>
+
+**Löschen-Modus**
+
+</div>
+
+
+Mit der Set-Taste wird die ausgewählte Datei aus der Makroliste entfernt, wenn der Benutzer bestätigt
+
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_confirm_delete.png"/>
+
+**Löschen-Modus**
+
+</div>
+
+
+Mit der Clear-Taste wird die gesamte Makroliste geleert, wenn der Benutzer bestätigt
+ 
+<div align="center">
+
+<img alt="Makros-Ansicht" src="/img/esp3d-x/images/screens/macros_screen_confirm_clear.png"/>
+
+**Löschen-Modus**
+
+</div>
+
+
+---
+
+### Sonden-Ansicht
+
+
+<div align="center">
+
+<img alt="Sondensymbol" src="/img/esp3d-x/images/icons/screens/probe.png"/>
+
+**Sondensymbol**
+
+</div>
+
+
+Schnittstelle für das Achsaufmaß zur Werkzeugvermessung und zum Einrichten des Werkstücks. 
+
+**Hardware-Steuerung:** Touch, Tasten, Schalter, Encoder
+
+**Funktionen:**
+
+- Aufmaß-Konfiguration pro Achse: **Offset** (die Arbeitsposition wird am Berührungspunkt gesetzt),
+  **max. Verfahrweg** (negativ = in Richtung des Maschinennullpunkts), **Rückzugsdistanz** und
+  **Vorschubgeschwindigkeit**
+- Automatisches Speichern der Aufmaß-Einstellungen pro Achse mit je einem Wertesatz pro Einheit:
+  Die mm-Werte werden bei G21 und die Zoll-Werte bei G20 verwendet (keine Umrechnung). Drehachsen
+  verwenden Grad
+- Werte mit bis zu 4 Nachkommastellen (zum Beispiel eine 15.05-mm-Tastplatte)
+- Integration in den Change-Tool-Ablauf (wird vom Werkzeugwechsel aus geöffnet, die Sonde verwendet Z)
+- Klickbarer Firmware-Status-Indikator (öffnet die Ansicht Firmware Status)
+- Klickbarer Verbindungsindikator (öffnet die detaillierten Informationen von Connection Status)
+
+**Achsauswahl** (über den 4-Stufen-Schalter):
+
+- 3-Achs-Maschinen: X, Y, Z, + Sperrmodus
+- 4-6-Achs-Maschinen: X, Y, Z, + Achswahl über die Tasten
+
+
+| <img alt="Sonden-Ansicht" src="/img/esp3d-x/images/screens/probe_screen.png"/> Sonden-Ansicht | <img alt="Sonden-Ansicht" src="/img/esp3d-x/images/screens/probe_screen_lock.png"/> Gesperrter Zustand |
+|---|---|
+
+
+**Ablauf der Sonde:** Play prüft zuerst den Maschinenzustand. Eine im Ruhezustand befindliche
+Maschine startet sofort; auf eine Maschine, die sich bewegt oder homingt, wird gewartet; eine
+Maschine, die angehalten ist, im Alarm ist, eine offene Tür hat oder sich in einem Fehlerzustand
+befindet, wird abgelehnt (zuerst beheben). Danach fährt die Sonde schnell auf, zieht mit der
+gewählten Vorschubgeschwindigkeit zurück, tastet erneut mit halber Geschwindigkeit auf und setzt
+den Werkstück-Offset mit `G10 L20 P0` im aktiven Werkstückkoordinatensystem. Das aktive
+Koordinatensystem und die Einheit werden im Positionsbereich angezeigt. Ein Sicherheitstimeout
+deckt die gesamte Sequenz ab (bis zu 5 Minuten).
+
+Wenn **Commands in position unit** aktiviert ist (Settings List), verwenden die Aufmaßwerte und
+-Aufmaßfahrten die Einheit der gemeldeten Positionen anstelle von G20 / G21; nach einem
+erfolgreichen Aufmaß werden die Werkstückeinheit und der Distanzmodus der Maschine wiederhergestellt.
+
+**Stop:** hält die Maschine mit einem Feed Hold an und hält sie angehalten. Die abgebrochene
+Aufmaßfahrt kann niemals neu gestartet werden: Der nächste Resume (`~`) wird zu einem Soft-Reset
+der Steuerung.
+
+#### Ablauf des Aufmaßvorgangs
+
+```mermaid
+flowchart TD
+    START([Probensicht öffnen])
+    AXIS[Achse auswählen]
+    CONFIG[Probeneinstellungen konfigurieren]
+    POSITION[Werkzeug positionieren]
+    EXECUTE[Probe ausführen]
+    RESULT{Erfolgreich?}
+    SAVE[Referenz speichern]
+    RETRY[Anpassen & erneut versuchen]
+    DONE([Beenden])
+
+    START --> AXIS
+    AXIS --> CONFIG
+    CONFIG --> POSITION
+    POSITION --> EXECUTE
+    EXECUTE --> RESULT
+    RESULT -->|Ja| SAVE
+    RESULT -->|Nein| RETRY
+    RETRY --> POSITION
+    SAVE --> DONE
+```
+
+---
+
+### Ansicht Werkzeug wechseln
+
+
+<div align="center">
+
+<img alt="Symbol Werkzeug wechseln" src="/img/esp3d-x/images/icons/screens/change_tool.png"/>
+
+**Symbol Werkzeug wechseln**
+
+</div>
+
+
+Geführter Werkzeugwechsel, kompatibel mit den Einstellungen von FluidNC und grblHAL.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+**Funktionen:**
+
+- Anzeige und Auswahl des aktuellen Werkzeugs
+- Anleitung für den manuellen Werkzeugwechsel
+- Optionaler integrierter Ablauf für den Tastvorgang
+- Kein Zeitlimit beim Werkzeugwechsel: der 60-s-Timeout startet erst wieder, wenn die
+  Sequenz weitergeht
+- Abbrechen während die Maschine sich bewegt: Die Maschine wird mit einem Feed-Hold
+  angehalten und der nächste Resume wird zu einem Soft-Reset, sodass die abgebrochene
+  Sequenz nie neu startet (FluidNC und grbl)
+- Fehler werden mit einem Warnsymbol unter der Meldung angezeigt
+- **FluidNC:** Das Handbediengerät liest die Controller-Konfiguration (`$CD`) einmal pro
+  Verbindung, um zu wissen, ob ein Werkzeugwechsler konfiguriert ist (`atc:` oder
+  `m6_macro:` an der Spindel). Solange dieser Wert gelesen wird, bleibt Start im M6T-Modus
+  deaktiviert; ohne Werkzeugwechsler kann M6T nicht gestartet werden, und eine Meldung
+  erklärt den Grund (M61Q verwenden, um die Werkzeugnummer festzulegen). Wenn FluidNC nur
+  die Werkzeugnummer aktualisiert, ohne sich zu bewegen, wird der Wechsel nach 1 s Leerlauf
+  als erledigt gemeldet
+- Klickbarer Firmware-Statusindikator (Ansicht Firmware-Status öffnen)
+- Klickbarer Verbindungsindikator (detaillierte Informationen zur Ansicht Verbindungsstatus öffnen)
+
+#### Ablauf des Werkzeugwechsels mit optionalem Tastvorgang
+
+```mermaid
+flowchart TD
+    START([Werkzeugwechsel starten])
+    SELECT[Neues Werkzeug auswählen]
+    CONFIRM{Tastfahren erforderlich?}
+    MANUAL[Manueller Werkzeugwechsel]
+    PROBE[Tastfahren-Ansicht]
+    SETREF[Werkzeugreferenz festlegen]
+    COMPLETE([Werkzeugwechsel abgeschlossen])
+
+    START --> SELECT
+    SELECT --> CONFIRM
+    CONFIRM -->|Ja| PROBE
+    CONFIRM -->|Nein| MANUAL
+    PROBE --> SETREF
+    MANUAL --> SETREF
+    SETREF --> COMPLETE
+```
+
+1. Aktuelles Werkzeug festlegen, falls noch nicht geschehen, und mit Play bestätigen, oder direkt zu 3 gehen 
+
+<div align="center">
+
+<img alt="Ansicht Werkzeug wechseln" src="/img/esp3d-x/images/screens/change_tool_screen_set_tool.png"/>
+
+**Aktuelles Werkzeug festlegen**
+
+</div>
+
+
+2. Play drücken und bei Bedarf den Tastvorgang durchführen oder ihn überspringen
+
+<div align="center">
+
+<img alt="Ansicht Werkzeug wechseln" src="/img/esp3d-x/images/screens/change_tool_screen_probe.png"/>
+
+**Aktuelles Werkzeug tasten**
+
+</div>
+
+
+3. Zum Werkzeugwechsel-Modus wechseln
+
+<div align="center">
+
+<img alt="Ansicht Werkzeug wechseln" src="/img/esp3d-x/images/screens/change_tool_screen_change_tool.png"/>
+
+**Aktuelles Werkzeug einstellen**
+
+</div>
+
+
+4. Neues Werkzeug über den Eingabeeditor auswählen
+
+<div align="center">
+
+<img alt="Ansicht zum Werkzeugwechsel" src="/img/esp3d-x/images/screens/change_tool_screen_tool.png"/>
+
+**Neuen Werkzeugindex einstellen**
+
+</div>
+
+
+5. Play drücken und das manuelle Wechselverfahren befolgen
+6. (Optional) Neue Werkzeuglänge antasten
+7. Werkzeugwechsel bestätigen
+
+---
+
+### Einstellungsansicht
+
+
+<div align="center">
+
+<img alt="Symbol für Einstellungen" src="/img/esp3d-x/images/icons/screens/settings.png"/>
+
+**Symbol für Einstellungen**
+
+</div>
+
+
+Umfassende Konfigurationsoberfläche zum Anpassen des Verhaltens des Handbediengeräts.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder, virtuelle Hardware
+
+**Zugriff auf:**
+- Einstellungen zurücksetzen
+- Designauswahl
+- Sprachauswahl
+- Hintergrundbeleuchtungsstufe
+- Ausrichtungsauswahl
+- Tonsteuerung
+- Anzeige der Sperrtaste
+- Ausgabewahl (Kommunikationsmethode)
+    - Bluetooth Serial
+    - Bluetooth Ble
+    - Serial
+- Konfiguration des Ausgabemodus:
+    - Bluetooth-Scan
+    - Baudratenkonfiguration
+- Liste der zusätzlichen Einstellungen
+
+Siehe [Referenz zu den Einstellungen](#referenz-der-einstellungen) für die vollständige Liste der verfügbaren Einstellungen.
+
+
+<div align="center">
+
+<img alt="Einstellungsansicht" src="/img/esp3d-x/images/screens/settings_screen.png"/>
+
+**Einstellungsansicht**
+
+</div>
+
+
+---
+
+### Einstellungen zurücksetzen
+
+
+<div align="center">
+
+<img alt="Symbol für das Zurücksetzen der Einstellungen" src="/img/esp3d-x/images/icons/settings/sound.png"/>
+
+**Symbol für das Zurücksetzen der Einstellungen**
+
+</div>
+
+
+**Hardware-Steuerung:** Touch, Tasten
+
+Dadurch werden alle Einstellungen auf ihren Standardzustand zurückgesetzt; ein Neustart ist erforderlich, damit die Änderung ordnungsgemäß übernommen wird.
+
+
+<div align="center">
+
+<img alt="Symbol für das Menü zum Zurücksetzen der Einstellungen" src="/img/esp3d-x/images/screens/reset_settings.png"/>
+
+**Menü zum Zurücksetzen der Einstellungen**
+
+</div>
+
+
+<div align="center">
+
+<img alt="Bestätigung des Neustarts" src="/img/esp3d-x/images/screens/restart.png"/>
+
+**Bestätigung des Zurücksetzens**
+
+</div>
+
+
+---
+
+### Designauswahl
+
+
+<div align="center">
+
+<img alt="Symbol für das Design" src="/img/esp3d-x/images/icons/settings/theme.png"/>
+
+**Symbol für das Design**
+
+</div>
+
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+Damit lässt sich das Farbschema der Benutzeroberfläche ändern.
+
+1 - Zum Designmenü gehen
+
+<div align="center">
+
+<img alt="Designmenü" src="/img/esp3d-x/images/screens/setting_theme.png"/>
+
+**Designmenü**
+
+</div>
+
+
+2 - Auswahl der Einstellung aktivieren, indem Sie die Menu- oder die Set-Taste drücken
+
+<div align="center">
+
+<img alt="Designauswahl" src="/img/esp3d-x/images/screens/setting_theme_selector.png"/>
+
+**Designauswahl aktivieren**
+
+</div>
+
+
+3 - Design mit dem Encoder ändern
+
+<div align="center">
+
+<img alt="Design ändern" src="/img/esp3d-x/images/screens/setting_theme_new.png"/>
+
+**Design ändern**
+
+</div>
+
+
+4 - Design auswählen, indem Sie die Menu- oder die Set-Taste drücken
+
+<div align="center">
+
+<img alt="Design ändern" src="/img/esp3d-x/images/screens/setting_theme_activated.png"/>
+
+**Design übernehmen**
+
+</div>
+
+Die Einstellung wird automatisch gespeichert, wenn Sie die Menu- oder die Set-Taste drücken; drücken Sie stattdessen die Cancel-Taste, wird der Vorgang abgebrochen.
+
+---
+
+### Sprachenansicht
+
+
+<div align="center">
+
+<img alt="Symbol für Sprachen" src="/img/esp3d-x/images/icons/screens/languages.png"/>
+
+**Symbol für Sprachen**
+
+</div>
+
+
+Auswahl des Sprachpakets für die Benutzeroberfläche.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+
+<div align="center">
+
+<img alt="Spracheinstellung" src="/img/esp3d-x/images/screens/languages_setting.png"/>
+
+**Sprachenmenü**
+
+</div>
+
+
+**Funktionen:**
+
+- Listet alle auf der SD-Karte verfügbaren Sprachpakete auf
+- Sofortiges Umschalten der Sprache
+
+> **Hinweis:** Das Sprachpaket muss beim Start auf der SD-Karte vorhanden sein, damit es geladen wird.
+
+
+<div align="center">
+
+<img alt="Sprachenansicht" src="/img/esp3d-x/images/screens/languages_screen.png"/>
+
+**Sprachenansicht**
+
+</div>
+
+
+---
+
+### Hintergrundbeleuchtungsstufe
+
+<div align="center">
+
+<img alt="Symbol für die Hintergrundbeleuchtung" src="/img/esp3d-x/images/icons/settings/backlight.png"/>
+
+**Symbol für die Hintergrundbeleuchtung**
+
+</div>
+
+
+Helligkeit der Hintergrundbeleuchtung des Bildschirms ändern.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+
+<div align="center">
+
+<img alt="Einstellung der Hintergrundbeleuchtung" src="/img/esp3d-x/images/screens/setting_light.png"/>
+
+**Menü für die Hintergrundbeleuchtung**
+
+</div>
+
+
+Sobald das Menü aktiviert ist, kann die Hintergrundbeleuchtungsstufe mit dem Encoder von 0 % auf 100 % geändert werden
+
+
+<div align="center">
+
+<img alt="Einstellung der Hintergrundbeleuchtung" src="/img/esp3d-x/images/screens/setting_light_enabled.png"/>
+
+**Änderung der Hintergrundbeleuchtungsstufe**
+
+</div>
+
+Die Einstellung wird automatisch gespeichert, wenn Sie die Menu- oder die Set-Taste drücken; drücken Sie stattdessen die Cancel-Taste, wird der Vorgang abgebrochen.
+
+---
+
+### Ausrichtungsauswahl
+
+
+<div align="center">
+
+<img alt="Symbol für die Ausrichtung" src="/img/esp3d-x/images/icons/settings/orientation.png"/>
+
+**Symbol für die Ausrichtung**
+
+</div>
+
+
+Bildschirmausrichtung in 0, 90, 180 und 270 Grad ändern.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+
+<div align="center">
+
+<img alt="Menü für die Ausrichtung" src="/img/esp3d-x/images/screens/setting_orientation.png"/>
+
+**Menü für die Ausrichtung**
+
+</div>
+
+
+Sobald das Menü aktiviert ist, kann die Ausrichtung mit dem Encoder geändert werden.
+
+| <img alt="Ausrichtungseinstellung" src="/img/esp3d-x/images/screens/setting_orientation_enabled.png"/> 0 Grad | <img alt="Ausrichtungseinstellung" src="/img/esp3d-x/images/screens/setting_orientation_90.png"/> 90 Grad |
+|---|---|
+
+
+Die Einstellung wird automatisch gespeichert, wenn Sie die Menu- oder die Set-Taste drücken; drücken Sie stattdessen die Cancel-Taste, wird der Vorgang abgebrochen.
+
+---
+
+### Tonsteuerung
+
+
+| <img alt="Symbol für Ton" src="/img/esp3d-x/images/icons/settings/sound.png"/> Symbol für Ton | <img alt="Symbol für Stummschaltung" src="/img/esp3d-x/images/icons/settings/no_sound.png"/> Symbol für Stummschaltung |
+|---|---|
+
+
+Ton aktivieren oder stummschalten per Umschalter; das angezeigte Symbol stellt den aktuellen Zustand dar.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+| <img alt="Menü für Stummschaltung" src="/img/esp3d-x/images/screens/setting_sound.png"/> Menü für Stummschaltung | <img alt="Menü zum Aktivieren" src="/img/esp3d-x/images/screens/setting_no_sound.png"/> Menü zum Aktivieren |
+|---|---|
+
+
+Die Einstellung wird automatisch gespeichert, wenn Sie die Menu- oder die Set-Taste drücken.
+
+---
+### Anzeige der Sperrtaste
+
+
+| <img alt="Symbol für die UI-Sperre" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> Symbol für die UI-Sperre | <img alt="Symbol für die UI-Entsperrung" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> Symbol für die UI-Entsperrung |
+|---|---|
+
+
+Steuerelement der UI-Sperre einblenden bzw. ausblenden; das angezeigte Symbol stellt den aktuellen Zustand dar
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+| <img alt="Menü für Stummschaltung" src="/img/esp3d-x/images/screens/settings_screen.png"/> Steuerelement der UI-Sperre ausblenden | <img alt="Menü zum Aktivieren" src="/img/esp3d-x/images/screens/show_lock.png"/> Steuerelement der UI-Sperre einblenden |
+|---|---|
+
+
+Die Einstellung wird automatisch gespeichert, wenn Sie die Menu- oder die Set-Taste drücken.
+
+---
+
+
+### Ansicht der Ausgabewahl
+
+
+| <img alt="Symbol für serielle Schnittstelle" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> Serial | <img alt="Symbol für BT Serial" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> BTSerial | <img alt="Symbol für BT Ble" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> BTBLE | <img alt="WiFi-Symbol" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> WiFi | <img alt="Symbol für externes Modul" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> ExternalModule |
+|---|---|---|---|---|
+
+
+Auswahl der Kommunikationsmethode. Das Menüsymbol zeigt den aktuell aktiven Modus an.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+**Verfügbare Optionen:**
+
+| Option | Beschreibung |
+|:-------|:------------|
+| **Serial** | Verkabelte Verbindung über den RJ11-Port |
+| **Bluetooth Serial** | Klassisches Bluetooth SPP |
+| **Bluetooth BLE** | Bluetooth Low Energy |
+| **WiFi Socket TCP** | Drahtlose TCP-/telnet-Verbindung zu einem CNC-Controller *(bei WiFi-Build)* |
+| **External Module** | Externes BT-/BLE- oder anderes UART-Modul *(bei Ext-Module-Build)* |
+
+
+| <img alt="Serial ausgewählt" src="/img/esp3d-x/images/screens/setting_serial.png"/> Serial ausgewählt | <img alt="BT Serial ausgewählt" src="/img/esp3d-x/images/screens/setting_bt_serial.png"/> BT Serial ausgewählt |
+|---|---|
+| <img alt="WiFi ausgewählt" src="/img/esp3d-x/images/screens/setting_wifi.png"/> WiFi ausgewählt | <img alt="Ext Module ausgewählt" src="/img/esp3d-x/images/screens/setting_ext_module.png"/> Ext Module ausgewählt |
+
+
+| <img alt="Ansicht der Ausgabewahl" src="/img/esp3d-x/images/screens/output_selection_screen.png"/> Ansicht der Ausgabewahl (BT-Firmware) | <img alt="Ansicht der Ausgabewahl WiFi" src="/img/esp3d-x/images/screens/output_selection_screen_wifi.png"/> Ansicht der Ausgabewahl (WiFi-Firmware) |
+|---|---|
+
+
+> **Hinweis:** Nach dem Ändern der Ausgabemethode ist ein Neustart erforderlich, egal welche Methode: Die neue Wahl wird gespeichert, danach bietet eine Bestätigungsmeldung einen Neustart an. Wenn Sie dies ablehnen, arbeitet das Handbediengerät weiter mit der aktuellen Methode, bis der nächste Neustart erfolgt.
+
+**Zeilenindikatoren:**
+
+| Indikator | Bedeutung |
+|:---------:|:--------|
+| ✓ (grün) | Methode wird verwendet und ist gespeichert |
+| `->` (grün) | Methode wird verwendet, für den nächsten Neustart ist jedoch eine andere Methode gespeichert |
+| ⚠ (orange) | Für den nächsten Neustart gespeicherte Methode, noch nicht in Verwendung |
+
+Wählt man die Zeile mit ⚠ erneut an, wird der Neustart wieder angeboten. Die Einstellungsansicht (Eintrag zur Ausgabekonfiguration: Baudrate, WiFi- oder Bluetooth-Scan) folgt immer der Methode, die **in Verwendung** ist, nicht der für den nächsten Neustart gespeicherten.
+
+
+<div align="center">
+
+<img alt="Bestätigung der Ausgabewahl" src="/img/esp3d-x/images/screens/output_com.png"/>
+
+**Bestätigung des Neustarts**
+
+</div>
+
+
+---
+
+### Konfiguration des Ausgabemodus
+
+Das Konfigurationssymbol in der Einstellungsansicht passt sich dem aktiven Ausgabemodus an:
+
+| Aktive Ausgabe | Konfigurationssymbol | Öffnet |
+|:-------------|:-----------------:|:------|
+| Serial | <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [Baudrate-Ansicht](#baudrate-ansicht) |
+| BT Serial / BT BLE | <img alt="BT-Scan" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | [Bluetooth-Scan-Ansicht](#bluetooth-scan-ansicht) |
+| WiFi (WiFi Part 1)  | <img alt="WiFi-Scan" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| [WiFi-Scan-Ansicht](#wifi-scan-ansicht) |
+| Socket TCP (WiFi Part 2)| <img alt="Server-Scan" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| [Server-Scan](#wifi-scan-server) |
+| External Module | <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | [Baudrate-Ansicht](#baudrate-ansicht) (Baudrate des Ext-Moduls) |
+
+> **WiFi — Zweistufiges Verbindungsmodell:**
+>
+> Der WiFi-Modus erfordert **zwei separate Verbindungsschritte**, anders als bei Serial oder Bluetooth, wo eine einzige Verbindung den CNC-Controller direkt erreicht.
+>
+> | Schritt | Aktion | Ansicht |
+> |:----:|:-------|:-------|
+> | **1** | Das Handbediengerät mit einem WiFi-Zugangspunkt verbinden (die Netzwerkübertragung) | [WiFi-Scan-Ansicht](#wifi-scan-ansicht) → wählt den AP aus und speichert die Zugangsdaten |
+> | **2** | Mit dem TCP-Socket-Server des CNC-Controllers verbinden (die CNC-Verbindung) | [Server-Scan-Ansicht](#wifi-scan-server) → wählt host:port aus; oder Taste 1 in [Verbindungsstatus](#symbolansicht-verbindungsstatus) verwenden |
+>
+> WiFi ist nur die **Fernkommunikationsschicht** — sie ersetzt das Kabel. Die eigentliche CNC-Verbindung ist die TCP-Socket-Verbindung in Schritt 2. Beide Schritte müssen erfolgreich sein, damit das Handbediengerät mit dem CNC kommunizieren kann.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+
+| <img alt="Menü für Baudrate" src="/img/esp3d-x/images/screens/baudrate.png"/> Baudrate (Serial) | <img alt="Menü für BT-Scan" src="/img/esp3d-x/images/screens/scan_bt_serial_bt.png"/> BT-Scan (BT BLE) |
+|---|---|
+| <img alt="Menü für BT-Serial-Scan" src="/img/esp3d-x/images/screens/scan_bt_bt_ble.png"/> BT-Scan (BT Serial) | <img alt="Menü für WiFi-Scan" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> WiFi-Scan |
+| <img alt="Menü für Server-Scan" src="/img/esp3d-x/images/screens/scan_server.png"/> Server-Scan (WiFi) | <img alt="Menü für Baudrate" src="/img/esp3d-x/images/screens/baudrate_ext_module.png"/> Baudrate (External Module) |
+
+
+---
+
+#### Baudrate-Ansicht
+
+
+<div align="center">
+
+<img alt="Symbol für Baudrate" src="/img/esp3d-x/images/icons/screens/baudrate.png"/>
+
+**Symbol für Baudrate**
+
+</div>
+
+
+Konfiguration der seriellen Übertragungsgeschwindigkeit.
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+> **Sichtbarkeit:** Verfügbaer, wenn die aktuelle Ausgabe **Serial** oder **External Module** ist
+
+**Funktionen:**
+
+- Auswahl aus den verfügbaren Baudraten
+- Änderungen werden sofort übernommen
+
+
+<div align="center">
+
+<img alt="Baudrate-Ansicht" src="/img/esp3d-x/images/screens/baudrate_screen.png"/>
+
+**Baudrate-Ansicht**
+
+</div>
+
+
+---
+
+#### Bluetooth-Scan-Ansicht
+
+
+<div align="center">
+
+<img alt="Bluetooth-Scan-Symbol" src="/img/esp3d-x/images/icons/screens/scan_bluetooth.png"/>
+
+**Bluetooth-Scan-Symbol**
+
+</div>
+
+
+Suchen und Koppeln von Bluetooth-Geräten.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+> **Sichtbarkeit:** Nur verfügbar, wenn die aktuelle Ausgabe **Bluetooth Serial** oder **Bluetooth BLE** ist
+
+**Funktionen:**
+
+- Suchen nach verfügbaren Bluetooth-Geräten (bis zu 30 s)
+- Ein Gerät auswählen und koppeln
+- Ziel-BT-Host für die automatische Verbindung bei späteren Starts speichern
+- Eintrag **Enter manually** (direkt nach **None**): die Host-Adresse selbst eingeben, wenn das
+  Gerät beim Scan nicht gefunden wird
+
+
+<div align="center">
+
+<img alt="Bluetooth-Scan-Ansicht" src="/img/esp3d-x/images/screens/scan_bt_screen.png"/>
+
+**Bluetooth-Scan-Ansicht**
+
+</div>
+
+
+**Enter manually:**
+
+1. **Enter manually** auswählen und OK drücken (oder das Element antippen)
+2. Die Host-Adresse eingeben: `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` oder `AABBCCDDEEFF`
+   (Groß- oder Kleinschreibung). Eine ungültige Adresse wird abgelehnt (Fehlerpiepton)
+3. **BT Serial:** danach öffnet sich die PIN-Eingabe; OK speichert die Adresse und die PIN und
+   startet die Verbindung, wie bei einem in der Liste ausgewählten Gerät
+4. **BT BLE:** OK speichert die Adresse und startet die Verbindung, wie bei einem in der Liste
+   ausgewählten Gerät
+5. Die Ansicht kehrt zu den Einstellungen zurück. Cancel in einem beliebigen Schritt kehrt zum
+   Scan zurück, ohne zu speichern
+
+Bis der Host seinen eigenen Namen meldet, wird seine Adresse als Name angezeigt (BT Serial: der
+Name wird beim Verbinden gelesen; BT BLE: wenn der Host in einem späteren Scan ausgewählt wird).
+Die Adresse kann auch in der Einstellungsliste bearbeitet werden:
+[BT-Host-Adresse](#bt-host-adresse).
+
+**Bluetooth-PIN / Passkey:**
+
+Wenn der CNC-Controller eine PIN (BT Classic) oder einen Passkey (BLE) verlangt, werden Sie auf
+der [Verbindungsstatus-Ansicht](#symbolansicht-verbindungsstatus) aufgefordert, dies einzugeben, wenn
+die Verbindung mit **Auth Failed** fehlschlägt. Tippen Sie auf die
+<img alt="Entsperren" src="/img/esp3d-x/images/icons/buttons/unlock_b.png"/>-Schaltfläche, um die
+PIN einzugeben oder zu korrigieren.
+
+- BT Classic: 4-stellige PIN
+- BLE: 6-stelliger Passkey
+- Leer = keine Authentifizierung (SEC_NONE)
+
+---
+
+#### WiFi-Scan-Ansicht
+
+Suchen von WiFi-Zugriffspunkten und Konfiguration der Zugangsdaten.
+
+> **Schritt 1 von 2 — Nur Netzwerktransport.** Diese Ansicht verbindet das Handbediengerät mit
+> einem WiFi-Netzwerk. Nach diesem Schritt hat das Handbediengerät Netzwerkzugriff, ist aber
+> **noch nicht mit dem CNC-Controller verbunden**. Fahren Sie mit der
+> [Server-Scan-Ansicht](#wifi-scan-server) fort (Schritt 2), um die CNC-Socket-Verbindung
+> herzustellen.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+> **Sichtbarkeit:** Nur verfügbar, wenn die aktuelle Ausgabe **WiFi** ist
+
+**Funktionen:**
+
+- Asynchroner Scan (die Benutzeroberfläche bleibt während des Scans bedienbar)
+- APs nach Signalstärke sortiert (stärkste zuerst)
+- Signalprozentsatz für jeden AP angezeigt
+- Schlosssymbol <img alt="Schloss" src="/img/esp3d-x/images/icons/buttons/lock.png"/> für
+  passwortgeschützte Netzwerke
+- Häkchen für die aktuell konfigurierte SSID
+- Scanergebnisse werden bei der Rückkehr aus der Passworteingabe wiederverwendet (kein erneuter
+  Scan erforderlich)
+- Eintrag **Enter manually** (erste Zeile): für ein verstecktes Netzwerk oder einen beim Scan
+  nicht gefundenen Zugriffspunkt
+
+**Tasten:**
+
+| Taste | Symbol | Aktion |
+|:-------|:----:|:-------|
+| Select / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | Verbindung mit dem ausgewählten AP herstellen |
+| Refresh | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | Scan neu starten |
+| Back | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | Zu den Einstellungen zurückkehren |
+
+
+| <img alt="WiFi-Scan - Ergebnisse" src="/img/esp3d-x/images/screens/wifi_scan_screen.png"/> Scanergebnisse | <img alt="AP-Liste" src="/img/esp3d-x/images/screens/ap_list.png"/> AP-Liste | <img alt="WiFi-Scan - Passworteingabe" src="/img/esp3d-x/images/screens/wifi_scan_password.png"/> Passworteingabe |
+|---|---|---|
+
+
+**Auswahlablauf:**
+
+1. Einen AP aus der Liste auswählen und OK drücken (oder das Element antippen)
+2. **Offenes Netzwerk:** SSID wird gespeichert, die Verbindung startet sofort → navigiert zur
+   Verbindungsstatus-Ansicht
+3. **Geschütztes Netzwerk:** Die Passworteingabe öffnet sich (vorausgefüllt mit dem gespeicherten
+   Passwort)
+   - OK drücken → speichert das Passwort, startet die Verbindung → navigiert zur
+     Verbindungsstatus-Ansicht
+   - Cancel drücken → kehrt zu den Scanergebnissen zurück (kein erneuter Verbindungsversuch)
+4. Sobald WiFi verbunden ist und noch kein CNC-Server gespeichert ist, öffnet die
+   [Server-Scan-Ansicht](#wifi-scan-server) von selbst, sodass Sie mit Schritt 2 fortfahren können.
+
+**Enter manually:**
+
+1. **Enter manually** auswählen und OK drücken (oder das Element antippen)
+2. Die SSID eingeben (vorausgefüllt mit der gespeicherten) und OK drücken: Die SSID wird
+   gespeichert, wie bei einem in der Liste ausgewählten Netzwerk, und die Passworteingabe öffnet
+   sich
+3. Das Passwort eingeben oder für ein offenes Netzwerk leer lassen und OK drücken: Das Passwort
+   wird gespeichert und die Verbindung startet → navigiert zur Verbindungsstatus-Ansicht, wie bei
+   einem geschützten Netzwerk
+4. Cancel bei der SSID-Eingabe kehrt ohne Speichern zu den Scanergebnissen zurück; Cancel bei der
+   Passworteingabe kehrt zu den Scanergebnissen zurück (die SSID bleibt gespeichert, wie bei einem
+   in der Liste ausgewählten Netzwerk)
+
+---
+
+#### Server-Scan-Ansicht
+
+Suchen und Auswählen von TCP-Servern.
+
+> **Schritt 2 von 2 — CNC-Socket-Verbindung.** Diese Ansicht verbindet das Handbediengerät mit dem
+> TCP-Socket-Server des CNC-Controllers (telnet/Telnet-Port). Das Handbediengerät muss bereits mit
+> einem WiFi-Netzwerk verbunden sein ([WiFi-Scan-Ansicht](#wifi-scan-ansicht), Schritt 1), bevor
+> diese Ansicht verwendet wird. Sobald ein Server ausgewählt ist, stellt das Handbediengerät die
+> eigentliche CNC-Kommunikationsverbindung her.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+> **Sichtbarkeit:** Nur verfügbar, wenn die aktuelle Ausgabe **WiFi** ist
+
+**Funktionen:**
+
+- Asynchroner Scan (die Benutzeroberfläche bleibt während des Scans bedienbar)
+- Suche über die Verfügbarkeit des mDNS-Telnet-Dienstes
+- Häkchen für den aktuell ausgewählten Server
+- Der gespeicherte Server bleibt in der Liste, auch wenn er nicht auf den Scan antwortet: Er wird
+  zuerst, ausgegraut, mit seiner IP-Adresse als Name und einem ⚠-Symbol angezeigt, damit Sie ihn
+  bestätigen oder einen anderen auswählen können
+- Eintrag **Enter manually** (erste Zeile): für einen Server ohne mDNS (z. B. einen reinen
+  Telnet-Server)
+
+
+**Tasten:**
+
+| Taste | Symbol | Aktion |
+|:-------|:----:|:-------|
+| Select / OK | <img alt="OK" src="/img/esp3d-x/images/icons/buttons/ok_b.png"/> | Verbindung mit dem ausgewählten Server herstellen |
+| Refresh | <img alt="Refresh" src="/img/esp3d-x/images/icons/buttons/refresh.png"/> | Scan neu starten |
+| Back | <img alt="Back" src="/img/esp3d-x/images/icons/buttons/back_b.png"/> | Zu den Einstellungen zurückkehren |
+
+
+| <img alt="Server-Scan" src="/img/esp3d-x/images/screens/scan_server.png"/> Server-Scan | <img src="/img/esp3d-x/images/screens/server_list.png"/> Serverliste |
+|---|---|
+
+
+**Auswahlablauf:**
+
+1. Einen Server aus der Liste auswählen und OK drücken (oder das Element antippen)
+2. Seine Adresse und sein Port werden gespeichert und das Handbediengerät verbindet sich (es wird
+   nichts neu gestartet, wenn bereits eine Verbindung zu diesem Server besteht)
+3. Die Ansicht kehrt zu den Einstellungen zurück
+
+**Enter manually:** **Enter manually** auswählen, die Server-Adresse eingeben (vorausgefüllt mit der
+gespeicherten), dann den Port (1–65535, vorausgefüllt mit dem gespeicherten). Beide werden
+gespeichert und das Handbediengerät verbindet sich, wie bei einem in der Liste ausgewählten Server;
+danach kehrt die Ansicht zu den Einstellungen zurück. Cancel in einem beliebigen Schritt kehrt ohne
+Speichern zu den Scanergebnissen zurück.
+
+Wenn der gespeicherte Server innerhalb von etwa 20 s nicht erreichbar ist, öffnet die
+[Verbindungsstatus-Ansicht](#symbolansicht-verbindungsstatus) diese Ansicht erneut, damit Sie den
+Server bestätigen oder einen anderen auswählen können; das Handbediengerät versucht es im
+Hintergrund weiterhin.
+
+---
+
+### Ansicht der Einstellungsliste
+
+
+<div align="center">
+
+<img alt="Symbol der Einstellungsliste" src="/img/esp3d-x/images/icons/screens/settings_list.png"/>
+
+**Symbol der Einstellungsliste**
+
+</div>
+
+
+Menü mit zusätzlichen Konfigurationsoptionen für Benutzeroberfläche und Hardware.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+**Bietet Zugriff auf:**
+
+- Konfiguration des Abfrageintervalls
+- Einstellungen für das Bildschirm-Timeout
+- Liste der Dateiendungen
+- Menü Makro ein-/ausblenden
+- Menü Tastprobe ein-/ausblenden
+- Menü Werkzeugwechsel ein-/ausblenden
+- Umgehung des safety focus aktivieren/deaktivieren
+- Empfindlichkeit des Handrads für den Jog-Betrieb (Boards mit Encoder, siehe
+  [Jog-Radempfindlichkeit](#empfindlichkeit-des-jog-rads))
+- Alle Achsen anzeigen: die Jog-Einstellungen der 6 Achsen auflisten (ein) oder nur die der
+  erkannten Achsen (aus, Standard)
+- Befehle in Positionseinheit: Jog und Tastprobe in der Einheit der angezeigten Positionen statt
+  G20 / G21
+- Liste der für den Jog verfügbaren Schritte der Achsen X~C
+- Liste der für den Jog verfügbaren Vorschübe der Achsen X~C
+- Rx/Tx-Tausch aktivieren/deaktivieren
+
+
+<div align="center">
+
+<img alt="Menü des Einstellungs-Editors" src="/img/esp3d-x/images/screens/settings_editor.png"/>
+
+**Menü des Einstellungs-Editors**
+
+</div>
+
+
+<div align="center">
+
+<img alt="Liste des Einstellungs-Editors" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**Liste des Einstellungs-Editors**
+
+</div>
+
+
+---
+### Abfrage-Ansicht
+
+
+<div align="center">
+
+<img alt="Liste des Einstellungs-Editors" src="/img/esp3d-x/images/screens/setting_editor_polling_interval.png"/>
+
+**Abfrageintervall**
+
+</div>
+
+
+Den Intervall für die automatische Statusmeldung konfigurieren.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+**Verwendung:**
+
+- FluidNC: Auto-report time
+- grblHAL: Polling period
+
+
+Bei FluidNC konfiguriert es das Autoreporting-Intervall, das festgelegt wird, wenn die Firmware die
+Kommunikation mit FluidNC bestätigt. 
+Der Wert 0 deaktiviert die Autoreporting-Anforderung und verwendet die vorhandene, falls sie
+eingerichtet ist.
+
+
+<div align="center">
+
+<img alt="Liste des Einstellungs-Editors" src="/img/esp3d-x/images/screens/setting_polling_screen.png"/>
+
+**Abfrageintervall-Ansicht**
+
+</div>
+
+
+> **Hinweis:** Das Handbediengerät benötigt periodische Meldungen, um aktuelle Informationen
+> anzuzeigen. Wenn Sie dies im Handbediengerät deaktivieren, stellen Sie bitte sicher, dass häufige
+> Aktualisierungen von der Firmware kommen, um die Konsistenz der Benutzeroberfläche zu erhalten.
+
+---
+
+### Timeout-Ansicht
+
+<div align="center">
+
+<img alt="Timeout-Ansicht" src="/img/esp3d-x/images/screens/setting_editor_screen_timeout.png"/>
+
+**Timeout-Ansicht**
+
+</div>
+
+
+Konfiguration der automatischen Abschaltung der Bildschirm-Hintergrundbeleuchtung.
+
+**Hardware-Steuerungselemente:** Touch, Tasten, Encoder
+
+**Funktionen:**
+
+- Dauer des Inaktivitäts-Timeouts aus der vordefinierten Liste auswählen
+- Option, die automatische Abschaltung vollständig zu deaktivieren
+
+
+<div align="center">
+
+<img alt="Timeout-Ansicht" src="/img/esp3d-x/images/screens/setting_timeout_screen.png"/>
+
+**Timeout-Ansicht**
+
+</div>
+
+
+---
+
+### Ansicht für Dateiendungen
+
+
+<div align="center">
+
+<img alt="Menü Erweiterungen" src="/img/esp3d-x/images/screens/setting_editor_extensions.png"/>
+
+**Menü Dateiendungen**
+
+</div>
+
+
+Die Liste der Dateiendungen bearbeiten, mit der die nutzbaren Dateien gefiltert werden.
+
+**Hardware-Steuerungselemente:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Ansicht Dateiendungen" src="/img/esp3d-x/images/screens/setting_editor_extensions_screen.png"/>
+
+**Editor-Ansicht für Dateiendungen**
+
+</div>
+
+
+Die Endungen werden mit `;` getrennt und die Groß-/Kleinschreibung spielt keine Rolle.
+
+---
+
+### BT-Host-Adresse
+
+Hier kann die Bluetooth-Host-Adresse bearbeitet werden, dieselbe Adresse, die die
+[Bluetooth-Scan-Ansicht](#bluetooth-scan-ansicht) speichert.
+
+> **Sichtbarkeit:** Nur verfügbar, wenn die aktuelle Ausgabe **Bluetooth Serial** oder
+> **Bluetooth BLE** ist
+
+**Hardware-Steuerungselemente:** Touch, Tasten
+
+- Akzeptierte Formate: `AA:BB:CC:DD:EE:FF`, `AA-BB-CC-DD-EE-FF` oder `AABBCCDDEEFF` (Groß- oder
+  Kleinschreibung), gespeichert als `AA:BB:CC:DD:EE:FF`
+- Eine ungültige Adresse wird abgelehnt (Fehlerpiepton), der Editor bleibt geöffnet
+- Die Adresse wird nur gespeichert, es wird keine Verbindung gestartet (wie bei den anderen
+  Verbindungsfeldern dieser Liste)
+- Wenn sich die Adresse ändert, wird die Host-Adresse als Name angezeigt, bis der Host seinen
+  eigenen Namen meldet
+
+---
+
+### WiFi-SSID 
+
+<div align="center">
+
+<img alt="Menü WiFi-SSID" src="/img/esp3d-x/images/screens/setting_wifi_ssid.png"/>
+
+**SSID des Zugriffspunkts manuell ändern**
+
+</div>
+
+
+Hier kann die SSID des WiFi-Zugriffspunkts bearbeitet werden
+
+**Hardware-Steuerungselemente:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Editor-Ansicht SSID" src="/img/esp3d-x/images/screens/setting_editor_ssid.png"/>
+
+**SSID-Editor-Ansicht**
+
+</div>
+
+
+---
+
+### WiFi-Passwort 
+
+<div align="center">
+
+<img alt="Menü WiFi-Passwort" src="/img/esp3d-x/images/screens/setting_wifi_password.png"/>
+
+**WiFi-Passwort manuell ändern**
+
+</div>
+
+
+Hier kann das WiFi-Passwort bearbeitet werden
+
+**Hardware-Steuerungselemente:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Bildschirm zum Bearbeiten des WiFi-Passworts" src="/img/esp3d-x/images/screens/setting_editor_wifi_password.png"/>
+
+**Bildschirm zum Bearbeiten des WiFi-Passworts**
+
+</div>
+
+
+---
+
+### Verbindung vergessen 
+
+<div align="center">
+
+<img alt="Menü Verbindung vergessen" src="/img/esp3d-x/images/screens/setting_forget_connection.png"/>
+
+**Alle Verbindungsparameter löschen**
+
+</div>
+
+
+Dies erlaubt das Löschen aller aktuellen Verbindungsparameter: Bluetooth-Host, Passwort, WiFi-SSID, Passwort, IP-Adresse des Verbindungsservers und Port.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+Die Aktion ist destruktiv, daher wird eine Bestätigung durch den Benutzer angefordert.
+
+
+<div align="center">
+
+<img alt="Bildschirm der Bestätigung für das Vergessen der Verbindung" src="/img/esp3d-x/images/screens/confirmation_forget_connection.png"/>
+
+**Bestätigungsdialog**
+
+</div>
+
+
+---
+
+### TCP-Server-Adresse 
+
+<div align="center">
+
+<img alt="Menü TCP-Server-Adresse" src="/img/esp3d-x/images/screens/setting_server_address.png"/>
+
+**TCP-Server-Adresse manuell ändern**
+
+</div>
+
+
+Dies erlaubt das Bearbeiten der WiFi-TCP-Socket-Adresse
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Bildschirm zum Bearbeiten der TCP-Server-Adresse" src="/img/esp3d-x/images/screens/setting_editor_server_address.png"/>
+
+**Bildschirm zum Bearbeiten der TCP-Socket-Server-Adresse**
+
+</div>
+
+
+---
+
+### TCP-Server-Port 
+
+<div align="center">
+
+<img alt="Menü TCP-Server-Port" src="/img/esp3d-x/images/screens/setting_server_port.png"/>
+
+**TCP-Server-Port manuell ändern**
+
+</div>
+
+
+Dies erlaubt das Bearbeiten des WiFi-TCP-Socket-Ports
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Bildschirm zum Bearbeiten des TCP-Server-Ports" src="/img/esp3d-x/images/screens/setting_editor_server_port.png"/>
+
+**Bildschirm zum Bearbeiten des TCP-Socket-Server-Ports**
+
+</div>
+
+
+---
+
+### Menü Makros ein-/ausblenden
+
+
+<div align="center">
+
+<img alt="Menü Makros" src="/img/esp3d-x/images/screens/settings_editor_macros.png"/>
+
+**Menü Makros ein-/ausblenden**
+
+</div>
+
+
+Schaltet die Anzeige des Menüs Makros um.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+---
+### Menü Sonde ein-/ausblenden
+
+
+<div align="center">
+
+<img alt="Menü Erweiterungen" src="/img/esp3d-x/images/screens/setting_editor_probe.png"/>
+
+**Menü Sonde ein-/ausblenden**
+
+</div>
+
+
+Schaltet die Anzeige des Menüs Sonde um.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+---
+
+### Menü Werkzeugwechsel ein-/ausblenden
+
+
+<div align="center">
+
+<img alt="Menü Werkzeugwechsel" src="/img/esp3d-x/images/screens/setting_editor_change_tool.png"/>
+
+**Menü Werkzeugwechsel ein-/ausblenden**
+
+</div>
+
+
+Schaltet die Anzeige des Menüs Werkzeugwechsel um.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+---
+
+### Bypass der Sicherheit aktivieren / deaktivieren
+
+
+<div align="center">
+
+<img alt="Menü Werkzeugwechsel" src="/img/esp3d-x/images/screens/setting_editor_bypass_safety.png"/>
+
+**Umgehung der Sicherheits-Fokussteuerung aktivieren / deaktivieren**
+
+</div>
+
+
+Schaltet die Sicherheits-Fokussteuerung um. Wenn der Bypass deaktiviert ist, muss der Benutzer den Fokus manuell auf die zu bedienende Steuerung setzen (z. B. Jog).
+Wenn er aktiviert ist, erhält die aktive Steuerung automatisch den Fokus und wird beim Öffnen des Bildschirms aktiviert (z. B. Jog-Steuerung: Der Benutzer kann Tasten / Encoder direkt zum Joggen verwenden, wenn er den Jog-Bildschirm betritt).
+
+>**Hinweis:** Es wird empfohlen, diese Einstellung deaktiviert zu lassen.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+---
+### Empfindlichkeit des Jog-Rads
+
+*Nur an Handbediengeräten mit Hardware-Encoder.*
+
+Legt fest, wie der Encoder (Handrad) die Achse im Jog-Bildschirm joggt.
+
+| Wert | Verhalten |
+|:------|:---------|
+| **0** (Standard) | **Klassisch:** 1 Rastung = 1 Schritt bei der gewählten Vorschubrate, jede Rastung wird ausgeführt |
+| **1 - 33** | **Niedrig:** Die Geschwindigkeit folgt dem Rad; der nächste Schritt der Liste wird nur bei einer starken Drehung verwendet |
+| **34 - 66** | **Mittel:** Der nächste Schritt wird bei einer schnellen Drehung verwendet |
+| **67 - 100** | **Hoch:** Der nächste Schritt wird früh verwendet |
+
+Bei einem Wert über 0 überschreitet die Jog-Geschwindigkeit den gewählten Vorschub nie, und die Rastungen,
+denen die Maschine nicht folgen kann, werden ignoriert. Der neue Wert wird beim nächsten Öffnen des Jog-Bildschirms
+verwendet.
+
+**Werteditor:**
+
+Der Wert wird auf einem Bogen bearbeitet, der seine Position zwischen 0 und 100 anzeigt, mit einer Beschreibung
+des aktuellen Werts in der Mitte.
+
+- **Encoder:** Drehen, um den Wert zu verringern / zu erhöhen
+- **Linke / rechte Tasten:** `-` / `+`
+- **Mittlere Taste:** schaltet die linken / rechten Tasten zwischen `-` / `+` und `Set` / `Back` um
+  (`Set` speichert den Wert, `Back` verlässt die Ansicht ohne zu speichern)
+- **Touch:** Den Bogen ziehen
+
+**Hardware-Steuerung:** Touch, Tasten, Encoder
+
+---
+
+### Liste der Achsschritte für Jog bearbeiten
+
+
+<div align="center">
+
+<img alt="Menü zum Bearbeiten der Schrittliste" src="/img/esp3d-x/images/screens/setting_editor_x_steps.png"/>
+
+**Menü zum Bearbeiten der Schrittliste**
+
+</div>
+
+
+Die Schrittliste bearbeiten, die vom Jog-Bildschirm verwendet wird. Jede Achse hat ihre eigene Liste.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Bildschirm zum Bearbeiten der Schrittliste" src="/img/esp3d-x/images/screens/setting_editor_x_steps_editor.png"/>
+
+**Bildschirm zum Bearbeiten der Schrittliste**
+
+</div>
+
+
+die Werte werden mit `;` getrennt
+
+Bei den Achsen X, Y und Z kann die Liste einen Satz von Werten pro Arbeitseinheit enthalten: Die Tastatur
+hat eine Taste **mm / in** (neben Backspace), mit der der bearbeitete Satz gewechselt wird, und die Einheit
+wird im Titel angezeigt. Der Jog-Bildschirm verwendet den Satz, der zur aktuellen Einheit der Maschine passt
+(G21 = mm, G20 = inch), oder bei der Einstellung *Commands in position unit* die Einheit der Positionen.
+Wenn nur ein Satz (oder eine Liste ohne Einheit) definiert ist, wird er für beide Einheiten unverändert
+verwendet — prüfen Sie die neben den Werten angezeigte Einheit. Drehachsen (A, B, C) sind in Grad
+und haben eine einzige Liste.
+
+
+---
+
+### Liste der Achsvorschübe für Jog bearbeiten
+
+
+<div align="center">
+
+<img alt="Menü zum Bearbeiten der Vorschubsliste" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates.png"/>
+
+**Menü zum Bearbeiten der Vorschubsliste**
+
+</div>
+
+
+Die Schrittliste bearbeiten, die vom Jog-Bildschirm verwendet wird. Jede Achse hat ihre eigene Liste.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+
+<div align="center">
+
+<img alt="Bildschirm zum Bearbeiten der Vorschubsliste" src="/img/esp3d-x/images/screens/setting_editor_x_feedrates_editor.png"/>
+
+**Bildschirm zum Bearbeiten der Vorschubsliste**
+
+</div>
+
+
+die Werte werden mit `;` getrennt
+
+Bei den Achsen X, Y und Z kann die Liste einen Satz von Werten pro Arbeitseinheit enthalten: Die Tastatur
+hat eine Taste **mm / in** (neben Backspace), mit der der bearbeitete Satz gewechselt wird, und die Einheit
+wird im Titel angezeigt. Der Jog-Bildschirm verwendet den Satz, der zur aktuellen Einheit der Maschine passt
+(G21 = mm, G20 = inch), oder bei der Einstellung *Commands in position unit* die Einheit der Positionen.
+Wenn nur ein Satz (oder eine Liste ohne Einheit) definiert ist, wird er für beide Einheiten unverändert
+verwendet — prüfen Sie die neben den Werten angezeigte Einheit. Drehachsen (A, B, C) sind in Grad
+und haben eine einzige Liste.
+
+---
+
+### Rx / Tx Pins aktivieren / deaktivieren
+
+
+<div align="center">
+
+<img alt="Menü Makros" src="/img/esp3d-x/images/screens/setting_editor_swap_rxtx.png"/>
+
+**Rx/Tx-Tausch aktivieren / deaktivieren**
+
+</div>
+
+
+Schaltet die Pin-Definitionen um, die für Rx und Tx in der seriellen Kommunikation verwendet werden.
+
+**Hardware-Steuerung:** Touch, Tasten
+
+---
+## Referenz der Einstellungen
+
+Vollständige Liste der verfügbaren Einstellungen:
+
+### Anzeige & Benutzeroberfläche
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Sprache" src="/img/esp3d-x/images/icons/screens/languages.png"/> | Language Pack Selection | Sprache der Benutzeroberfläche |
+| <img alt="Design" src="/img/esp3d-x/images/icons/settings/theme.png"/> | Theme Selection | Visuelles Design |
+| <img alt="Ausrichtung" src="/img/esp3d-x/images/icons/settings/orientation.png"/> | Screen Orientation | Bildschirmdrehung (0°, 90°, 180°, 270°) |
+| <img alt="Hintergrundbeleuchtung" src="/img/esp3d-x/images/icons/settings/backlight.png"/> | Backlight % | Bildschirmhelligkeit |
+| <img alt="Timeout" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Screen Time Out | Verzögerung für das automatische Ausschalten |
+
+### Audio
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Ton" src="/img/esp3d-x/images/icons/settings/sound.png"/> | Sound On/Off | Audio-Feedback aktivieren / deaktivieren |
+
+### Kommunikation
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Ausgabe" src="/img/esp3d-x/images/icons/settings/output_serial.png"/> <img alt="Ausgabe" src="/img/esp3d-x/images/icons/settings/output_bt_serial.png"/> <img alt="Ausgabe" src="/img/esp3d-x/images/icons/settings/output_bt_ble.png"/> <img alt="Ausgabe" src="/img/esp3d-x/images/icons/settings/output_wifi.png"/> <img alt="Ausgabe" src="/img/esp3d-x/images/icons/settings/output_ext_module.png"/> | Output Selector | Seriell / BT Seriell / BT BLE / WiFi Socket TCP / Externes Modul |
+| <img alt="Baudrate" src="/img/esp3d-x/images/icons/settings/baudrate.png"/> | Baudrate Configuration | Geschwindigkeit der seriellen Kommunikation oder der Kommunikation mit dem externen Modul |
+| <img alt="Bluetooth" src="/img/esp3d-x/images/icons/settings/scan_bluetooth.png"/> | Scan Bluetooth Devices | Suchen nach BT-Geräten und Koppeln |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_wifi.png"/>| WiFi Scan | Suchen nach WiFi-APs und Einrichten der Zugangsdaten |
+| <img alt="wifi" src="/img/esp3d-x/images/icons/settings/scan_server.png"/>| Server Scan | Suche nach TCP-Socket-Servern mit mDNS (telnet) |
+| — | WiFi SSID | Gespeicherter Name des WiFi-Netzwerks (über die WiFi-Suche festgelegt) |
+| — | WiFi Password | Gespeichertes WiFi-Passwort (über die WiFi-Suche oder den Entsperrovorgang festgelegt) |
+| — | Hostname | Netzwerkname des Geräts (wird für WiFi, mDNS verwendet) |
+| <img alt="Makros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Makros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Swap Rx/Tx Pins | Konfiguration der Hardware-Pins |
+| <img alt="Abfrage" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Polling Interval | Häufigkeit der Statusaktualisierung |
+
+### Sichtbarkeit der Funktionen
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Sperre" src="/img/esp3d-x/images/icons/settings/lock_screen.png"/> <img alt="Sperre" src="/img/esp3d-x/images/icons/settings/lock_disabled.png"/> | Show/Hide Lock Screen Control | Funktion zur Sperre der Benutzeroberfläche |
+| <img alt="Makros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Makros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Macros Feature | Zugriff auf den Bildschirm Makros |
+| <img alt="Makros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Makros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Probe Feature | Zugriff auf den Bildschirm Sonde |
+| <img alt="Makros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Makros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show/Hide Change Tool Feature | Zugriff auf den Bildschirm Werkzeugwechsel |
+
+### Dateiverwaltung
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Erweiterungen" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Files Extensions Filter | Sichtbare Dateitypen im SD-Browser |
+
+### Sicherheit
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Makros" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Makros" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Bypass Safety Focus | Sicherheitsbestätigungen überspringen |
+
+### Jog
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Radempfindlichkeit" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Jog Wheel Sensitivity | Jog-Verhalten des Handrads: 0 = klassisch, 1-100 = die Geschwindigkeit folgt dem Rad (nur mit Hardware-Encoder) |
+| <img alt="Alle Achsen anzeigen" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Alle Achsen anzeigen" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Show All Axes | Aus (Standard): Die Achseinstellungen unten gelten nur für die erkannten Achsen (X, Y, Z, solange noch keine verbunden ist). Ein: Einstellungen der 6 Achsen, z. B. um A / B / C vorzubereiten, bevor die Maschine verbunden wird |
+| <img alt="Befehle in Positionseinheit" src="/img/esp3d-x/images/icons/settings/enabled.png"/> <img alt="Befehle in Positionseinheit" src="/img/esp3d-x/images/icons/settings/disabled.png"/> | Commands in Position Unit | Aus (Standard): Jog-Schritte / Vorschübe und Sondenparameter folgen der Arbeitseinheit der Maschine (G21 mm / G20 inch). Ein: Sie folgen der Einheit der angezeigten Positionen, egal ob G20/G21, sodass Sie immer in der Einheit joggen und messen, die Sie lesen; die Arbeitseinheit der Maschine wird nach einer Sondeierung wiederhergestellt |
+
+### Achsenkonfiguration
+
+Jede Achse (X, Y, Z, A, B, C) hat (nur die erkannten Achsen, sofern **Show All Axes** nicht aktiviert ist):
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Steps" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Steps Supported List | Verfügbare Schrittinkremente |
+| <img alt="Feedrate" src="/img/esp3d-x/images/icons/settings/settings_list.png"/> | Feedrate Supported List | Verfügbare Vorschübe |
+
+### System
+
+| Symbol | Einstellung | Beschreibung |
+|:----:|:--------|:------------|
+| <img alt="Reset" src="/img/esp3d-x/images/icons/settings/reset_settings.png"/> | Reset Settings | Standardkonfiguration wiederherstellen |
+
+
+---
+
+## Anhang
+
+### Übersicht der Hardware-Steuerungen
+
+| Ansicht | Touch | Tasten | Schalter | Encoder | Potentiometer | Virtuelle HW |
+|:-------|:-----:|:-------:|:------:|:-------:|:-------------:|:----------:|
+| Update | ✓ | ✓ | | | | |
+| Splash | | | | | | |
+| Main | ✓ | ✓ | | ✓ | | |
+| Settings | ✓ | ✓ | | ✓ | | ✓ |
+| Information | ✓ | ✓ | | | | |
+| Status | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Jog | ✓ | ✓ | ✓ | ✓ | | |
+| SD | ✓ | ✓ | ✓ | ✓ | | |
+| Macros | ✓ | ✓ | ✓ | ✓ | | |
+| Probe | ✓ | ✓ | ✓ | ✓ | | |
+| Change Tool | ✓ | ✓ | | ✓ | | |
+| Firmware Status | ✓ | ✓ | | ✓ | | |
+| Connection Status | ✓ | ✓ | | | | |
+| Message Box | ✓ | ✓ | | | | |
+| Input Screen | ✓ | ✓ | | | | |
+| Languages | ✓ | ✓ | | ✓ | | |
+| WiFi Scan | ✓ | ✓ | | ✓ | | |
+| Server Scan | ✓ | ✓ | | ✓ | | |
+| Scan Bluetooth | ✓ | ✓ | | ✓ | | |
+| Baudrate | ✓ | ✓ | | ✓ | | |
+| Output Selector | ✓ | ✓ | | ✓ | | |
+| Settings List | ✓ | ✓ | | ✓ | | |
+| Polling | ✓ | ✓ | | ✓ | | |
+| Time Out | ✓ | ✓ | | ✓ | | |
+
+**Legende:**
+
+- **Touch** - Touchscreen-Interaktion aktiviert
+- **Tasten** - Physische Tasten aktiv
+- **Schalter** - 4-Stufen-Schalter zur Modusauswahl
+- **Encoder** - Drehgeber zur Navigation/Verstellung
+- **Potentiometer** - Analogeingang aktiv
+- **Virtuelle HW** - Virtuelle Hardware-Steuerungen auf dem Bildschirm verfügbar
+
+---
+
+### Referenz zur Ansichtshierarchie
+
+| Ansicht | Übergeordnete Ansicht(en) | Untergeordnete Ansicht(en) |
+|:-------|:----------|:----------------|
+| Update | - | - |
+| Splash | - | Main |
+| Main | Splash | Settings, Information, Status, Jog, SD, Macros, Probe, Change Tool, Message Box, Firmware Status, Connection Status |
+| Settings | Main | Message Box, Languages, Settings List, Scan Bluetooth, WiFi Scan, Server Scan, Baudrate, Output Selector, Connection Status |
+| Information | Main | - |
+| GC Status | Status | - |
+| Status | Main | GC Status, Message Box, Input Screen, Firmware Status, Connection Status |
+| Jog | Main | Message Box, Input Screen, Firmware Status, Connection Status |
+| SD | Main | Message Box, Input Screen |
+| Macros | Main | Message Box, Input Screen |
+| Probe | Main, Change Tool | Message Box, Input Screen, Firmware Status, Connection Status |
+| Change Tool | Main | Probe, Message Box, Input Screen, Firmware Status, Connection Status |
+| Firmware Status | Main, Probe, Status, Change Tool, Jog | - |
+| Connection Status | Mehrere (Symbol antippen) | Input Screen (WiFi-Passwort), WiFi Scan (Authentifizierung fehlgeschlagen), Server Scan (kein Server gespeichert oder Server nicht erreichbar) |
+| Message Box | Mehrere | - |
+| Input Screen | Mehrere | - |
+| Languages | Settings | - |
+| WiFi Scan | Settings, Connection Status | Input Screen (Passwort), Connection Status |
+| Server Scan | Settings, Connection Status | Connection Status |
+| Scan Bluetooth | Settings | - |
+| Baudrate | Settings | - |
+| Output Selector | Settings | Message Box |
+| Settings List | Settings | Polling, Time Out, Input Screen, Range Editor (Empfindlichkeit des Rads) |
+| Polling | Settings List | - |
+| Time Out | Settings List | - |
+| Range Editor | Settings List | - |
+
+Der Hinweis **Input overflow** (siehe [Firmware Status](#symbolansicht-firmware-status)) kann über jeder Ansicht erscheinen.
+
+---
+
+### Referenz zur Konfigurationsdatei
+
+Mit der Datei `esp3dcnf.ini` können Sie die Einstellungen des Handbediengeräts über die SD-Karte konfigurieren. Platzieren Sie diese Datei im Hauptverzeichnis der SD-Karte, dann wird sie beim Hochfahren verarbeitet.
+
+**Dateiformat:**
+
+- INI-Format mit Abschnitten in eckigen Klammern `[section]`
+- Kommentare beginnen mit einem Semikolon `;`
+- Boolean-Werte: `yes/no`, `on/off`, `true/false`, `1/0`
+- Geschützte Werte (Passwörter/Tokens) werden nach der Verarbeitung in der `.ok`-Datei durch `********` ersetzt
+
+**Beispiel für eine Konfigurationsdatei:**
+
+```ini
+; =============================================================================
+; ESP3D-X Configuration File
+; =============================================================================
+; 
+; Place this file on the SD card root as: esp3dcnf.ini
+; The firmware will process it on boot and rename it to esp3dcnf.ok
+;
+; Boolean values: yes/no, on/off, true/false, 1/0
+; Protected values (passwords/tokens) will be replaced with ******** in .ok file
+;
+; =============================================================================
+
+; =============================================================================
+; [system] - Core system settings
+; =============================================================================
+[system]
+
+; Serial baud rate (9600, 19200, 38400, 57600, 74880, 115200, 230400, 250000, 500000, 921600, 1000000)
+Baud_rate = 115200
+
+; Target firmware: None, GRBL, GRBLHAL, MARLIN, SMOOTHIEWARE, REPETIER, HP_GL, FLUIDNC
+TargetFW = FLUIDNC
+
+; Output client: SERIAL or USB-OTG (USB still accepted)
+output = SERIAL
+
+; USB serial baud rate (if USB_SERIAL feature enabled)
+; USB_Serial_Baud_rate = 115200
+
+; Swap RX/TX pins (hardware configuration)
+Swap_RX_TX = no
+
+; =============================================================================
+; [network] - Network and connectivity settings
+; =============================================================================
+[network]
+
+; Device hostname (max 32 characters)
+hostname = ESP3D-X
+
+; Radio mode: OFF, BT, STA, AP, SETUP
+radio_mode = BT
+
+; WiFi Station settings (if WIFI feature enabled)
+; sta_fallback = WIFI-SETUP
+; sta_fallback_retry = no
+; STA_SSID = MyNetwork
+; STA_Password = MyPassword
+; STA_IP_mode = DHCP
+; STA_IP = 192.168.1.100
+; STA_MSK = 255.255.255.0
+; STA_GW = 192.168.1.1
+; STA_DNS = 192.168.1.1
+
+; WiFi Access Point settings (if WIFI feature enabled)
+; AP_SSID = ESP3D-X
+; AP_Password = 12345678
+; AP_IP = 192.168.0.1
+; AP_channel = 2
+
+; Bluetooth settings (if BT feature enabled)
+BT_Address = 00:00:00:00:00:00
+BT_Pin = 1234
+BT_Name = ESP3D-Pendant
+BLE_Address = 00:00:00:00:00:00
+BLE_Passkey = 123456
+BLE_Name = ESP3D-BLE
+
+; =============================================================================
+; [services] - Services configuration
+; =============================================================================
+[services]
+
+; Enable radio at boot
+Radio_enabled = yes
+
+; Check for update files on SD card at boot
+CHECK_FOR_UPDATE = yes
+
+; HTTP server (if WIFI feature enabled)
+; HTTP_Port = 80
+; HTTP_active = yes
+
+; Telnet server (if TELNET feature enabled)
+; TELNET_Port = 23
+; TELNET_active = yes
+
+; WebSocket (if WEBSOCKET feature enabled)
+; WebSocket_active = yes
+
+; Native USB CDC command client (if USB CDC device feature enabled)
+; USB_CDC_active = yes
+
+; WebDAV (if WEBDAV feature enabled)
+; WebDav_active = yes
+
+; Authentication (if AUTHENTICATION feature enabled)
+; ADMIN_PASSWORD = admin
+; USER_PASSWORD = user
+; Session_timeout = 3
+; Stream_session_timeout = 0
+
+; Notifications (if NOTIFICATIONS feature enabled)
+; NOTIF_TYPE = None
+; AUTONOTIFICATION = no
+; NOTIF_TOKEN1 = 
+; NOTIF_TOKEN2 = 
+; NOTIF_TOKEN_Settings = 
+
+; Time settings (if TIMESTAMP feature enabled)
+; Active_Internet_time = yes
+; Time_server1 = 0.pool.ntp.org
+; Time_server2 = 1.pool.ntp.org
+; Time_server3 = 2.pool.ntp.org
+; Time_zone = +00:00
+
+; =============================================================================
+; [screen] - Display and UI settings
+; =============================================================================
+[screen]
+
+; UI language (default, en, fr, de, es, it, etc.)
+UI_language = default
+
+; Status polling interval in milliseconds (0, 50, 75, 100, 200, 300, 500, 1000, 3000, 10000, 30000)
+Polling_interval = 200
+
+; Buzzer enabled
+Buzzer_on = yes
+
+; Brightness level (0-100)
+Brightness = 100
+
+; Screen timeout in seconds (0 = disabled)
+Screen_timeout = 0
+
+; Display orientation (0=portrait, 1=landscape, 2=portrait_inverted, 3=landscape_inverted)
+Orientation = 1
+
+; UI lock enabled
+UI_lock = no
+
+; Hide lock icon when unlocked
+Hide_lock_icon = no
+
+; Theme color index (0-n depending on available themes)
+Theme = 0
+
+; File extensions filter (semicolon-separated, uppercase)
+Files_extensions = GCODE;GCO;NC;TAP;TXT
+
+; =============================================================================
+; [scripts] - GCode scripts
+; =============================================================================
+[scripts]
+
+; Script to run on pause (semicolon-separated GCode commands)
+Pause_script = 
+
+; Script to run on stop
+Stop_script = 
+
+; Script to run on resume
+Resume_script = 
+
+; =============================================================================
+; [pendant] - CNC Pendant specific settings
+; =============================================================================
+[pendant]
+
+; Enable probe feature in UI
+Probe_enabled = yes
+
+; Enable macros feature in UI
+Macros_enabled = yes
+
+; Enable tool change feature in UI
+Tool_change_enabled = yes
+
+; Bypass safety focus check (advanced users only)
+Bypass_safety_focus = no
+
+; Settings list: show the jog settings of all 6 axes (yes), or only of the
+; detected axes (no, 3 axes when not connected yet)
+Show_all_axes = no
+
+; "Commands in position unit": jog and probe in the unit of the positions
+; ($13 / report_inches) instead of the machine work unit G20/G21 (yes),
+; or classic jog in the modal G20/G21 unit (no)
+Jog_in_position_unit = no
+
+; Jog step values (semicolon-separated). X / Y / Z: one list per unit,
+; "mm;<mm values>;in;<inch values>" (a list without unit is used for both).
+; Rotary axes: degrees, a single list
+X_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Y_jog_steps = mm;0.01;0.1;1;10;50;100;in;0.001;0.01;0.1;1;2;4
+Z_jog_steps = mm;0.01;0.1;1;10;50;in;0.001;0.01;0.1;0.5;1
+A_jog_steps = 0.1;1;5;15;45;90
+B_jog_steps = 0.1;1;5;15;45;90
+C_jog_steps = 0.1;1;5;15;45;90
+
+; Jog feedrate values (semicolon-separated, mm/min and in/min, deg/min for rotary)
+X_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Y_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+Z_jog_feedrates = mm;100;500;1000;2000;5000;in;4;20;40;80;200
+A_jog_feedrates = 60;180;360;720;1440
+B_jog_feedrates = 60;180;360;720;1440
+C_jog_feedrates = 60;180;360;720;1440
+
+; Probe parameters per axis: offset;max_travel;retract;feed_rate
+; (X / Y / Z: one set per unit, rotary axes in degrees). Edited from the probe screen.
+X_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Y_probe_params = mm;0;30;5;300;in;0;1.2;0.2;12
+Z_probe_params = mm;10;-50;3;200;in;0.4;-2;0.12;8
+A_probe_params = 0;360;10;100
+B_probe_params = 0;360;10;100
+C_probe_params = 0;360;10;100
+
+; Handwheel jog sensitivity, 0-100 (boards with an encoder only):
+; 0 = classic (1 detent = 1 step), 1-100 = speed follows the wheel
+Jog_wheel_sensitivity = 0
+```
+
+> **Hinweis:** Einstellungen, die mit Kommentaren (`;`) markiert sind, sind optional oder hängen von den Funktionen ab, die in Ihrer Firmware-Version aktiviert sind. Komentrieren Sie nur die Einstellungen aus, die Sie benötigen, und nehmen Sie die gewünschten Änderungen vor.
